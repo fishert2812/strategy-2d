@@ -7,7 +7,11 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 80 # полная проверка 25.11 идёт 24–30 мин; при 30 прогоны пачек снимались на финише; 27.11 шагов «Капли» 80+, проверка 44–45 мин, при 45 main снимался до ИТОГ
+    strategy:
+      fail-fast: false # красная пачка не снимает остальные: в отчёте видны все красные шаги сразу
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] # 28.11: один прогон шёл 73 мин; шаги разложены на 10 пачек равного веса (tools/check_shard.sh), каждая своим заданием
+    timeout-minutes: 30 # пачка идёт 7–9 мин; прежние 80 были для одного прогона: # полная проверка 25.11 идёт 24–30 мин; при 30 прогоны пачек снимались на финише; 27.11 шагов «Капли» 80+, проверка 44–45 мин, при 45 main снимался до ИТОГ
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,9 +19,10 @@ jobs:
       - name: check.sh
         env:
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          CHECK_SHARD: ${{ matrix.shard }}/10
         run: bash tools/check.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: check-out
+          name: check-out-${{ matrix.shard }}
           path: out/

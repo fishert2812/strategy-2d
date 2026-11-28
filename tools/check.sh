@@ -18,7 +18,7 @@ steps=0; failed=""
 if [[ "$got" != "$want".stable* ]]; then
   echo "Godot $got, а в .godot-version $want"; failed="godot"
 else
-  for step in tools/checks/*.sh; do
+  for step in $(bash tools/check_shard.sh); do # CHECK_SHARD=i/N — своя пачка шагов (CI), иначе все
     name=$(basename "$step" .sh); name=${name#*_}
     echo "== $name"
     steps=$((steps + 1))
@@ -27,6 +27,6 @@ else
 fi
 t=$(( $(date +%s) - start ))
 if [ -z "$failed" ]; then verdict="ЗЕЛЁНЫЙ"; else verdict="КРАСНЫЙ (${failed# })"; fi
-line="ИТОГ: $verdict sha=$sha шагов=$steps время=$((t / 60))м$((t % 60))с"
+line="ИТОГ: $verdict sha=$sha шагов=$steps${CHECK_SHARD:+ пачка=$CHECK_SHARD} время=$((t / 60))м$((t % 60))с"
 echo "$line" | tee out/check.txt
 [ -z "$failed" ]

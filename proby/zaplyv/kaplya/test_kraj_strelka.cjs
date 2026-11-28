@@ -3,12 +3,13 @@
 // флажок прогона: «Колокольчик рядом!», пока тебя ест коловратка.
 // Должно: 390×844, знак к дальнему очагу на краю прямоугольника (bok, verh, niz); у границы зон строка меняется не чаще раза за zaderzhka; держит коловратка — тревога о коловратке.
 // Самопроверка: window.kaplyaStarayaStrelka, kaplyaStaroeMiganie, kaplyaStarayaTrevogaKto — сторож краснеет.
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'); const { vstavit } = require('./scena.cjs');
 const KOREN = path.resolve(__dirname, '..'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
 async function scena(pw, port, staroe) { const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); if (staroe) await p.addInitScript(() => { window.kaplyaStarayaStrelka = true; window.kaplyaStaroeMiganie = true; window.kaplyaStarayaTrevogaKto = true; });
+  await vstavit(p, { bezChasov: true }); /* урок L164: мир каждый раз новый, и в нём к началу сцены не всегда были коловратка и колокольчик — «сцена не та». Мир по зерну */
   await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1.5 && window.kaplyaStrelkaXY, null, { timeout: 90000 });
   const R = await p.evaluate(async () => { const K = await (await fetch('kaplya/kaplya.json')).json(), Kk = K.glava.strelka_kraj, [x, y] = window.kaplyaStrelkaXY;
     const kraj = Math.min(Math.abs(x - Kk.bok), Math.abs(innerWidth - Kk.bok - x), Math.abs(y - Kk.verh), Math.abs(innerHeight - Kk.niz - y));
