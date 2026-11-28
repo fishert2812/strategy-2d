@@ -5,15 +5,15 @@
 // Самопроверка: window.kaplyaStaryePunktiry — сторож краснеет. Кадры пишет в KADR, если задан.
 const http = require('http'), fs = require('fs'), path = require('path');
 const KOREN = path.resolve(__dirname, '..'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
+const { vstavit } = require('./scena.cjs'); let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
 async function scena(pw, port, staroe) { const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); if (staroe) await p.addInitScript(() => { window.kaplyaStaryePunktiry = true; });
-  await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1, null, { timeout: 90000 });
-  await p.evaluate(() => { const w = zaplyvWorld(), a = w.me[0]; setInterval(() => { w.choice = []; const M = window.kaplyaMut && kaplyaMut(); if (M) M.vopros = null; for (const k of ['amoebas', 'bells', 'slippers', 'rotis', 'bdellos', 'phages', 'bodos']) if (w[k]) w[k].length = 0; }, 30); w.prey.length = 0; w.prey.push({ x: a.x + 36, y: a.y - 8, vx: 0, vy: 0, m: 2.8 * a.m, a: 0, id: ++w.ids }); });
+  await vstavit(p); await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1, null, { timeout: 90000 });
+  await p.evaluate(() => { const w = zaplyvWorld(), a = w.me[0]; kaplyaScena(); /* L164 */ w.prey.length = 0; w.prey.push({ x: a.x + 36, y: a.y - 8, vx: 0, vy: 0, m: 2.8 * a.m, a: 0, id: ++w.ids }); });
   const g = await p.evaluate(() => { const s = document.querySelector('#kyad .kyad-slovo').getBoundingClientRect(); return [s.x + s.width / 2, s.y + s.height / 2]; });
   const c = await ctx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: g[0], y: g[1], id: 1 }] });
-  const t0 = await p.evaluate(() => zaplyvWorld().stats.time); await p.waitForFunction(t0 => zaplyvWorld().stats.time - t0 > 1.2, t0, { timeout: 90000 }); await p.evaluate(() => { window.kaplyaLukShag = 0; }); await p.waitForTimeout(400);
+  const t0 = await p.evaluate(() => zaplyvWorld().stats.time); await p.waitForFunction(t0 => zaplyvWorld().stats.time - t0 > 1.2, t0, { timeout: 90000 }); await p.evaluate(() => { window.kaplyaLukShag = 0; window.__K0 = zaplyvProbe.frames; }); await p.waitForFunction(() => zaplyvProbe.frames - __K0 >= 12, null, { timeout: 90000 }); /* L164: ждём 12 кадров игры, а не 400 мс стены — на занятом раннере за 400 мс кадра могло не быть */
   if (process.env.KADR) await p.screenshot({ path: process.env.KADR + (staroe ? 's' : 'n') + '.png' });
   const R = await p.evaluate(() => { const e = document.getElementById('kshit'); return { shag: +(window.kaplyaLukShag || 0).toFixed(2), shit: !!e && getComputedStyle(e).display !== 'none', zdorove: (zaplyvWorld().prey[0] && zaplyvWorld().prey[0].gn) ? +zaplyvWorld().prey[0].gn.f.toFixed(2) : 1 }; });
   await b.close(); return { ...R, errs }; }

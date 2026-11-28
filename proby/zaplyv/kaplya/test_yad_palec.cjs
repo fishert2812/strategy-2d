@@ -5,13 +5,13 @@
 // джойстик не заводится, кокк вдвое крупнее (как «двойной кокк» переигровки 06d0e96) лопается раньше, чем успевает съесть тебя (L113). Самопроверка: старая кнопка (body.staraKnopka) — сторож краснеет.
 const http = require('http'), fs = require('fs'), path = require('path');
 const KOREN = path.resolve(__dirname, '..'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
+const { vstavit } = require('./scena.cjs'); let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
 async function scena(pw, port, staroe) { const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); if (staroe === 'chisla') await p.addInitScript(() => { window.kaplyaStaryjYad = true; }); else if (staroe) await p.addInitScript(() => { addEventListener('DOMContentLoaded', () => document.body.classList.add('staraKnopka')); });
-  await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1, null, { timeout: 90000 });
+  await vstavit(p); await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1, null, { timeout: 90000 });
   await p.evaluate(() => { const w = zaplyvWorld(), a0 = w.me[0]; w.genes.toxin = 1; const q = w.prey.filter(q => !q.gone).sort((x, y) => Math.hypot(x.x - a0.x, x.y - a0.y) - Math.hypot(y.x - a0.x, y.y - a0.y))[0]; window.YP = { q, pad: [] }; if (q) q.m = 2 * a0.m; /* L113: кокк вдвое крупнее тебя — как «двойной кокк» переигровки 06d0e96 */
-    setInterval(() => { w.choice = []; const M = window.kaplyaMut && kaplyaMut(); if (M) M.vopros = null; const a = w.me[0]; if (!a || !q || q.gone) return; a.vx = a.vy = 0; q.x = a.x + 26; q.y = a.y; q.vx = q.vy = 0; YP.pad.push(zaplyvProbe.finger); }, 16); }); /* кокк прижат в кольце */
+    kaplyaScena(() => { const a = w.me[0]; if (!a || !q || q.gone) return; a.vx = a.vy = 0; q.x = a.x + 26; q.y = a.y; q.vx = q.vy = 0; YP.pad.push(zaplyvProbe.finger); }); /* L164: перед каждым шагом мира, охотники убраны — в CI клетку сцены съедал настоящий житель на 1,3 с */ }); /* кокк прижат в кольце */
   await p.waitForTimeout(300);
   const g = await p.evaluate(() => { const s = document.querySelector('#kyad .kyad-slovo').getBoundingClientRect(); return [s.x + s.width / 2, s.y + s.height / 2]; });
   const c = await ctx.newCDPSession(p), T = (type, touchPoints) => c.send('Input.dispatchTouchEvent', { type, touchPoints });
