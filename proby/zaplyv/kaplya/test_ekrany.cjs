@@ -8,7 +8,7 @@
 // Самопроверка: судьи на заведомо плохих данных (латиница, пунктир, своя клетка, перенос) краснеют.
 const http = require('http'), fs = require('fs'), path = require('path');
 const KOREN = path.resolve(__dirname, '..'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
+const { vstavit } = require("./scena.cjs"); let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
 const sudGenom = G => G.latin.length ? 'латиница под витками: ' + G.latin.join(', ') : G.vysota < 55 ? 'спираль генов занимает ' + G.vysota + '% высоты экрана, нужно 55' : G.strok < 2 ? 'имена генов в одну строку — режутся' : !G.podpisi ? 'подписей нет' : G.punktir ? 'карточка в пунктире' : '';
 const sudAlmanah = A => !A.shapkaPlotnaya ? 'шапка прозрачная: ' + A.shapkaFon : A.schetStrok > 1 ? 'счёт в ' + A.schetStrok + ' строки: «' + A.schet + '»' : A.punktir ? 'пунктир у закрытых карточек' : A.poryadok ? 'закрытая карточка стоит перед известной' : A.zaglushki && A.zaglushki.length < 2 ? 'закрытые гены подписаны одинаково: ' + A.zaglushki.join(', ') : '';
 const sudItog = I => I.tvoy ? 'на портрете своя клетка, а съела ' + I.kto : !I.ubiycaVAlmanahe ? 'убийца не записан в Альманах' : /Поколений: 0\b/.test(I.put) ? '«Поколений: 0» в итоге' : /Мутации:/.test(I.put) ? '«Мутации:» вместо «Гены:»' : I.flagNaKartochke ? 'флажок лежит на карточке убийцы' : I.cabH > 70 || I.cabVisit ? 'кнопка «Альманах» переносит счёт: «' + I.cab + '»' : '';
@@ -18,7 +18,7 @@ const sudPauza = P => !P.pereklyuchatel ? 'звук — просто надпи�
     if (!ff.startsWith(KOREN) || !fs.existsSync(ff)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TIP[path.extname(ff)] || 'application/octet-stream' }); fs.createReadStream(ff).pipe(s); }).listen(0);
   const pw = await import(process.env.PW || 'playwright').then(m => m.default || m), b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const p = await b.newPage({ viewport: { width: 393, height: 659 }, isMobile: true, hasTouch: true }), errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(`http://127.0.0.1:${srv.address().port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().stats.time > 2, null, { timeout: 90000 });
+  await vstavit(p, { bezChasov: true }); /* экраны: часы кадра не ставим — «Геном» сверяет время кадра с настоящим */ await p.goto(`http://127.0.0.1:${srv.address().port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().stats.time > 2, null, { timeout: 90000 });
   const tap = s => p.evaluate(s => { const e = document.querySelector(s); if (e) e.click(); }, s);
   await p.evaluate(() => { zaplyvWorld().genes.magnet = true; }); await tap('#pause'); await p.waitForTimeout(400);
   const P = await p.evaluate(() => { const z = document.getElementById('psound'); return { pereklyuchatel: !!z.querySelector('.sw'), zvuk: z.textContent }; });
@@ -33,8 +33,8 @@ const sudPauza = P => !P.pereklyuchatel ? 'звук — просто надпи�
   A.zaglushki = await p.evaluate(() => [...new Set([...document.querySelectorAll('#shelf .kc.no.gen b')].map(b => b.textContent))]); /* закрытые гены: разные подписи */
   await p.evaluate(() => { const t = [...document.querySelectorAll('#kpills button')].find(b => b.dataset.g === 'life'); if (t) t.click(); });
   await tap('#gon'); await p.waitForTimeout(300);
-  for (let i = 0; i < 40 && !(await p.evaluate(() => document.getElementById('end').classList.contains('on'))); i++) {
-    await p.evaluate(() => { const w = zaplyvWorld(); w.genes.spore = false; for (const [n, v] of Object.entries(w)) if (Array.isArray(v) && n !== 'me' && n !== 'staya' && v[0] && typeof v[0].x === 'number' && typeof v[0].m === 'number') v.length = 0; for (const a of [...w.me]) w.lose(a, a.x, a.y, 'slipper'); }); await p.waitForTimeout(400); }
+  await p.evaluate(() => kaplyaScena((dt, w) => { w.genes.spore = false; for (const a of [...w.me]) w.lose(a, a.x, a.y, 'slipper'); })); /* L164: перед каждым шагом мира, охотники убраны — раз в 400 мс стены между чистками успевал убить настоящий трубач (CI 615), и в Альманахе искали не того */
+  await p.waitForFunction(() => document.getElementById('end').classList.contains('on'), null, { timeout: 90000 });
   await p.waitForTimeout(900);
   const I = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), f = r('flag'), c = r('card'), cab = document.getElementById('cab'), sm = cab.querySelector('small');
     const lh = sm ? parseFloat(getComputedStyle(sm).lineHeight) || 16 : 20;

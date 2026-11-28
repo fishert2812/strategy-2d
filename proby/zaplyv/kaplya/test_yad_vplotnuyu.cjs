@@ -6,13 +6,12 @@
 // кокк умирает за 8 с игры, ты жив. Самопроверка: window.kaplyaStaryjZapas (прежние кольцо, запас, кокк и клетку уносит) — сторож краснеет.
 const http = require('http'), fs = require('fs'), path = require('path');
 const KOREN = path.resolve(__dirname, '..'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
+const { vstavit } = require('./scena.cjs'); let bad = 0; const check = (n, e) => { console.log((e ? '  ПРОВАЛ ' : '  ок ') + n + (e ? ': ' + e : '')); if (e) bad++; };
 async function scena(pw, port, staroe) { const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const ctx = await b.newContext({ viewport: { width: 393, height: 659 }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); if (staroe) await p.addInitScript(() => { window.kaplyaStaryjZapas = true; globalThis.kaplyaStaryjZapas = true; });
-  await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1, null, { timeout: 90000 });
-  await p.evaluate(() => { const w = zaplyvWorld(), a = w.me[0]; setInterval(() => { w.choice = []; const M = window.kaplyaMut && kaplyaMut(); if (M) M.vopros = null; for (const k of ['amoebas', 'bells', 'slippers', 'rotis', 'bdellos', 'phages', 'bodos']) if (w[k]) w[k].length = 0; }, 30);
-    setInterval(() => { const b = w.me[0]; if (b && window.YQ && !YQ.gone) b.x -= 0.5; }, 30); /* течение несёт клетку прочь от кокка ровно (как в переигровке, но без случая): новое держит цель ворсом, старое уносит */ w.prey.length = 0; const q = { x: a.x + 33, y: a.y, vx: 0, vy: 0, m: 2.8 * a.m, a: 0, id: ++w.ids }; w.prey.push(q); window.YQ = q; }); /* кокк в 2,8 раза тяжелее, центр в 33 — как в переигровке */
+  await vstavit(p); await p.goto(`http://127.0.0.1:${port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().me.length && zaplyvWorld().stats.time > 1, null, { timeout: 90000 });
+  await p.evaluate(() => { const w = zaplyvWorld(), a = w.me[0]; kaplyaScena(dt => { const b = w.me[0]; if (b && window.YQ && !YQ.gone) b.x -= 16.7 * dt; }); /* L164: 16,7 в секунду игры (прежние 0,5 каждые 30 мс стены), на занятом раннере уносило втрое быстрее. Течение несёт клетку прочь от кокка ровно (как в переигровке, но без случая): новое держит цель ворсом, старое уносит */ w.prey.length = 0; const q = { x: a.x + 33, y: a.y, vx: 0, vy: 0, m: 2.8 * a.m, a: 0, id: ++w.ids }; w.prey.push(q); window.YQ = q; }); /* кокк в 2,8 раза тяжелее, центр в 33 — как в переигровке */
   const g = await p.evaluate(() => { const s = document.querySelector('#kyad .kyad-slovo').getBoundingClientRect(); return [s.x + s.width / 2, s.y + s.height / 2]; });
   const c = await ctx.newCDPSession(p), T = (type, tp) => c.send('Input.dispatchTouchEvent', { type, touchPoints: tp });
   await T('touchStart', [{ x: g[0], y: g[1], id: 1 }]); const t0 = await p.evaluate(() => zaplyvWorld().stats.time);
