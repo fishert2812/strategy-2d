@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# shardy: пачки CI (tools/check_shard.sh, check.yml) вместе дают все шаги tools/checks/ и каждый ровно один раз; число пачек в check.yml то же, что в CHECK_SHARD.
+# Самопроверка: без одной пачки и с пачкой, взятой дважды, судья обязан дать красное.
+set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast kniga || exit 0
+y=.github/workflows/check.yml
+N=$(grep -oE 'CHECK_SHARD: \$\{\{ matrix\.shard \}\}/[0-9]+' $y | grep -oE '[0-9]+$')
+M=$(grep -oE '^\s*shard: \[[0-9, ]+\]' $y | grep -oE '[0-9]+' | wc -l)
+[ -n "$N" ] || { echo "  в $y нет CHECK_SHARD: \${{ matrix.shard }}/N"; exit 1; }
+[ "$N" -eq "$M" ] || { echo "  в $y пачек в matrix $M, а CHECK_SHARD делит на $N"; exit 1; }
+vse=$(ls tools/checks/*.sh | sort)
+sud() { # $@ — номера пачек; пусто, если вместе они дают все шаги по одному разу
+  local got; got=$(for i in "$@"; do CHECK_SHARD=$i/$N bash tools/check_shard.sh || echo "ошибка пачки $i"; done | sort)
+  [ "$got" = "$vse" ] && return 0
+  echo "пачки не равны списку шагов: $(diff <(echo "$vse") <(echo "$got") | grep -c '^[<>]') расхождений"; }
+r=$(sud $(seq 1 "$N")); [ -z "$r" ] || { echo "  ПРОВАЛ test_shardy: $r"; exit 1; }
+n=$(echo "$vse" | wc -l); echo "  ок test_shardy: $n шагов, $N пачек, каждый шаг ровно в одной (паспорт: в пачках $(for i in $(seq 1 "$N"); do CHECK_SHARD=$i/$N bash tools/check_shard.sh | wc -l; done | tr '\n' ' '))"
+[ -n "$(sud $(seq 2 "$N"))" ] && [ -n "$(sud 1 $(seq 1 "$N"))" ] || { echo "  ПРОВАЛ test_shardy_samoproverka: потерянную или двойную пачку судья не заметил"; exit 1; }
+echo "  ок test_shardy_samoproverka: без одной пачки и с двойной — красное"

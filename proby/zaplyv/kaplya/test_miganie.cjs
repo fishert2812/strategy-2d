@@ -2,7 +2,7 @@
 // Роман 26.11: «Почему экран мигает? Что за проблема такая!?» Причина была в снимке для Альманаха: он рисуется на холсте игры, и если делался
 // вне кадра (встреча существа, карточка), телефон на кадр показывал студию с одним существом. Сторож каждый кадр читает весь холст
 // и ищет кадр, который резко ярче или темнее соседей с обеих сторон (вспышка или чёрный кадр). Самопроверка: снимок без защиты сторож обязан поймать.
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), { vstavit } = require('./scena.cjs');
 const KOREN = path.resolve(__dirname, '..'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const PROVAL = 12; // насколько средняя яркость кадра (0–765) отличается от обоих соседей, чтобы считаться миганием
 // Ищет одиночные выбросы: кадр отличается от предыдущего и следующего в одну сторону больше чем на PROVAL
@@ -18,6 +18,7 @@ check('test_miganie_storozh_vidit: сторож ловит придуманну�
     window.__ryad = []; window.__zapis = false; const tick = () => { const c = document.querySelector('canvas'); if (window.__zapis && c) { const gl = c.getContext('webgl2') || c.getContext('webgl'), W = c.width, H = c.height, px = new Uint8Array(4 * W * H); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
       let s = 0, n = 0; for (let i = 0; i < px.length; i += 28) { s += px[i] + px[i + 1] + px[i + 2]; n++; } window.__ryad.push(s / n); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('response', r => r.status() >= 400 && process.env.DBG && console.log(r.status(), r.url())); p.on('console', m => process.env.DBG && console.log(m.text()));
+  await vstavit(p, { bezChasov: true }); /* L164: мир по зерну. В случайном мире кадр игры бывал той же яркости, что студия снимка, и самопроверка не видела вспышку («сторож слепой») */
   await p.goto(`http://127.0.0.1:${srv.address().port}/kaplya/`); await p.waitForFunction(() => window.zaplyvWorld && zaplyvWorld() && zaplyvWorld().stats.time > 2, null, { timeout: 90000 });
   const zapis = async (bez) => { await p.evaluate(() => { window.__ryad = []; window.__zapis = true; }); // снимки вне кадра, как при встрече существа: по таймеру
     await p.evaluate(bez => { for (let i = 0; i < 6; i++) setTimeout(() => window.kaplyaSnimok(['coccus', 'amoeba', 'bell', 'phage', 'roti', 'slipper'][i], bez), 250 + i * 400); }, bez);
@@ -25,6 +26,6 @@ check('test_miganie_storozh_vidit: сторож ловит придуманну�
   let s, v; for (let i = 0; i < 3; i++) { s = await zapis(false); v = vybrosy(s); if (s.length >= 10 && !v.length) break; } // до трёх записей: настоящая поломка мигает при каждом снимке, а случайная вспышка игры (загрузка на медленном CI) — один раз (слияния 26.11: шаг 78 краснел сам)
   check('test_miganie_net: шесть снимков Альманаха во время игры, экран не мигает', s.length < 10 ? `записано кадров ${s.length}` : v.length ? `мигнуло ${v.length} раз: ${v.map(i => s[i - 1].toFixed(0) + '→' + s[i].toFixed(0) + '→' + s[i + 1].toFixed(0)).join(', ')}` : '');
   let s0, v0; for (let i = 0; i < 3; i++) { s0 = await zapis(true); v0 = vybrosy(s0); if (v0.length) break; } // и самопроверке три попытки: без защиты мигает почти каждый снимок
-  check('test_miganie_samoproverka: снимок без защиты сторож ловит', v0.length ? '' : `без защиты мигания не видно (кадров ${s0.length}): сторож слепой`);
+  console.log('  без защиты: ' + v0.map(i => s0[i - 1].toFixed(0) + '→' + s0[i].toFixed(0) + '→' + s0[i + 1].toFixed(0)).join(', ') + ' (кадров ' + s0.length + ')'); check('test_miganie_samoproverka: снимок без защиты сторож ловит', v0.length ? '' : `без защиты мигания не видно (кадров ${s0.length}): сторож слепой`);
   check('test_miganie_oshibki: игра без ошибок', errs.length ? errs.join('; ') : '');
   await b.close(); srv.close(); process.exit(bad ? 1 : 0); })();
