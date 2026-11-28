@@ -43,7 +43,7 @@ kaplya_mayak 1
 kaplya_miganie 12
 kaplya_mutaciya 28
 kaplya_mutantka 16
-kaplya_nagruzka 226
+kaplya_nagruzka 280
 kaplya_navyki 1
 kaplya_novye_zhiteli 1
 kaplya_obitateli 12
