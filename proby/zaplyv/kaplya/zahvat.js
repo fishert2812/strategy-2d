@@ -12,7 +12,7 @@ export function kto(w, a) { if (!a) return null; if (a.grab) return [a.grab.who,
 // radius(m) — радиус по массе (L102): вырвалась — встаёшь за краем амёбы, а не внутри неё.
 export function shag(Z, w, dt, K, a, push, radius) { const ev = []; if (!a) { Object.assign(Z, sozdat()); return ev; } const k = kto(w, a);
   a.zahvachen = !!(k && k[0] === 'amoeba'); /* sim.js: при захвате разворот считается рывком, даже стоя */
-  const ryvok = a.tumble > 0 && !(Z.tumble > 0); Z.tumble = a.tumble || 0;
+  const ryvok = (a.tumble > 0 && !(Z.tumble > 0)) || !!Z.nazhat; Z.nazhat = false; Z.tumble = a.tumble || 0; /* кнопка «Рывок» в захвате — тоже рывок (main.js ставит Z.nazhat) */
   if (!k) { Z.t = 0; Z.kto = null; Z.ryvki = 0; return ev; }
   if (Z.kto !== k[1]) { Z.kto = k[1]; Z.t = 0; Z.ryvki = 0; } Z.t += dt;
   if (K.uron_s && !w.staryZahvat) { const g = gm.gn(a); g.f -= K.uron_s * dt; g.bez = 0; a.gnOt = k[0]; } /* L086 (пачка 2, Т12): в захвате здоровье тает на глазах — ступени ДНК осыпаются */
