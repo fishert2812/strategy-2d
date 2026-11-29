@@ -29,4 +29,9 @@ const ugol = () => { const S = zn.sozdat(), a = { x: 0, y: 0, a: 0, m: 1 }, w = 
   return zl ? '' : `на ${d0} от старта (где очаги) злой воды нет`; };
 check('test_L164 test_zony_start_ugol: у точки старта вода тихая во все стороны на start_r, дальше злая есть', ugol());
 { globalThis.kaplyaStartNaUglu = true; check('test_zony_start_ugol_samoproverka: тихая только клетка старта — судья краснеет', ugol() ? '' : 'не заметил'); delete globalThis.kaplyaStartNaUglu; }
+// L165: охотник, оказавшийся вплотную в тихой воде (нематода у старта), отодвинут на r_tiho за один шаг; плавно отходит только сытая амёба (отдых)
+const vplot = q0 => { const S = zn.sozdat(); S.i0 = 0; S.j0 = 0; const a = { x: K.kletka / 2, y: K.kletka / 2, a: 0, m: 4 }, q = { x: a.x + 20, y: a.y, vx: 0, vy: 0, ...q0 }, w = { me: [a], food: [], bdellos: [], nematody: [q], ids: 1 };
+  zn.shag(S, w, DT, K, zn.do_hoda(w, K), m => Math.sqrt(m) * 6); const d = Math.hypot(q.x - a.x, q.y - a.y); return d < K.r_tiho ? `охотник вплотную в тихой воде остался в ${d.toFixed(0)} от клетки после шага (нужно не ближе ${K.r_tiho})` : ''; };
+check('test_zony_vplotnuyu: охотник вплотную в тихой воде отодвинут за один шаг', vplot({}));
+check('test_zony_vplotnuyu_samoproverka: охотник, отходящий плавно, — судья краснеет', vplot({ ohv: { faza: 'otdyh' } }) ? '' : 'не заметил');
 process.exit(bad ? 1 : 0);
