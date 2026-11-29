@@ -3,14 +3,14 @@
 // 27.11: «провал дизайнера! Ни разу не эффектно как на референсах!… Обе спирали и в игре заменить. Качественно!»;
 // 28.11: «тебе нужно добиться студийного качества хотя бы в визуале и взаимодействии». Образец — его стеклянная спираль с тёплыми перекладинами.
 // Урок 28.11 (откат #556): живая 3D-сцена рядом с игрой отнимала главный поток, игра стартовала в 10 раз медленнее. Поэтому здесь
-// нет WebGL: фон и 8 кадров вращения — готовые картинки, спираль проявляется снизу вверх по настоящей загрузке, кадры плавно сменяются.
+// нет WebGL: фон и 16 кадров вращения — готовые картинки, спираль проявляется снизу вверх по настоящей загрузке, кадры плавно сменяются.
 // Блок вида 29.11 (проверка f5d8013: «ДНК на загрузке 15 к/с, полоса сверху, счётчик стоит на 90 %»): холста больше нет. Кадры спирали — слои
 // картинок, их сменяет анимация прозрачности; спираль открывает «штора» с фоном, которую двигает transform. Это работа композитора: она идёт
 // 60 раз в секунду, даже когда главный поток занят разбором игры. Край шторы — маска с плавным переходом, а не 8 полос. Счётчик после
 // последнего файла не стоит: ползёт к 99 %, пока игра собирает мир. Надписи гаснут первыми, потом тает картинка: «Капля» не ложится на верх игры.
 (function () {
   'use strict';
-  var W = window, D = document, KADROV = 8, PUT = 'kaplya/dnk/', SMENA = 0.65, KRAJ = 10;
+  var W = window, D = document, KADROV = 16, PUT = 'kaplya/dnk/', SMENA = 0.325, KRAJ = 10;
   var box = D.createElement('div');
   box.id = 'zagruzka'; box.setAttribute('aria-label', 'Загрузка');
   box.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;transition:opacity .7s ease;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2a2560 0%,#141a44 45%,#060818 100%);font-family:-apple-system,system-ui,sans-serif;color:#e8f4fa';
@@ -19,7 +19,7 @@
   for (var k = 1; k <= KADROV; k++) { var a = (k - 1) / KADROV * 100, b = k / KADROV * 100; css += '@keyframes zg' + k + '{0%,' + a + '%{opacity:0}' + b + '%,100%{opacity:1}}#zagruzka .zv' + k + '{animation:zg' + k + ' ' + SMENA * KADROV + 's ease-in-out infinite}'; }
   css += '#zagruzka .zsh,#zagruzka .zsh img{transition:transform .5s linear;will-change:transform}#zagruzka .zt{transition:opacity .25s ease}#zagrBar{transition:transform .5s linear;transform-origin:0 50%;transform:scaleX(0)}';
   var html = '<style>' + css + '</style><img class="zf" alt="" style="' + KART + '" src="' + PUT + 'fon.jpg">';
-  for (k = 0; k <= KADROV; k++) html += '<img class="zv zv' + k + '" alt="" decoding="async" src="' + PUT + 'v' + (k % KADROV) + '.jpg">';
+  for (k = 0; k <= KADROV; k++) html += '<img class="zv zv' + k + '" alt="" decoding="async" src="' + PUT + 'v' + (k % KADROV) + '.webp">';
   // штора: тот же фон поверх спирали; уезжает вверх, а фон в ней едет вниз на столько же и стоит на месте. Нижний край шторы тает маской
   var MASKA = 'linear-gradient(#000 ' + (100 - KRAJ) + '%,transparent)';
   html += '<div class="zsh" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:' + MASKA + ';mask-image:' + MASKA + ';background:radial-gradient(ellipse at 50% 45%,#2a2560 0%,#141a44 45%,#060818 100%)"><img class="zf" alt="" style="' + KART + '" src="' + PUT + 'fon.jpg"></div>' +
@@ -32,8 +32,8 @@
   D.body.appendChild(box); D.body.classList.add('zagr');
   var txt = box.querySelector('#zagrText'), bar = box.querySelector('#zagrBar'), sht = box.querySelector('.zsh'), shtFon = sht.firstChild, nadpisi = box.querySelectorAll('.zt');
 
-  var KLUCH = 'kaplyaZagruzkaFaylov', ozhid = 70;
-  try { ozhid = +W.localStorage.getItem(KLUCH) || 70; } catch (e) {}
+  var KLUCH = 'kaplyaZagruzkaFaylov', ozhid = 78;
+  try { ozhid = +W.localStorage.getItem(KLUCH) || 78; } catch (e) {}
   function faylov() { try { return performance.getEntriesByType('resource').length; } catch (e) { return 0; } }
   function gotova() { var z = W.zaplyvProbe; return !!(z && z.frames > 2); }
 
