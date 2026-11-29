@@ -128,11 +128,17 @@ function vitok(u, t, est, dolya) {
   g.globalAlpha = ten * 0.5; g.fillStyle = '#cfe8f5'; g.beginPath(); g.arc(u.x + 1, u.yc, 1.4, 0, 7); g.fill();
   g.globalAlpha = ten * (est ? 1 : 0.62) * (1 - S.u); g.fillStyle = est ? u.cvet : '#b9cad6';
   g.font = `${est ? 700 : 500} 10px -apple-system, system-ui, sans-serif`; g.textAlign = 'center';
-  imyaStroki(u).forEach((l, i) => g.fillText(l, u.x + u.w / 2, u.yc + u.A + 12 + i * 11.5)); /* экраны 28.11: имя гена по-русски, не код flhDC; при наезде подписи гаснут */
+  { const im = imyaStroki(u); g.font = g.font.replace(/[\d.]+px/, im.px + 'px'); im.forEach((l, i) => g.fillText(l, u.x + u.w / 2, u.yc + u.A + 12 + i * im.px * 1.15, u.w - 2)); } /* экраны 28.11: имя гена по-русски, не код flhDC; при наезде подписи гаснут */
 }
 
 // Русское имя гена из книги в две строки по ширине витка; неизвестный — «Неизвестный ген»
-function imyaStroki(u) { const im0 = u.gene === '?' ? 'Неизвестный ген' : slova(book, u).imya || 'Ген', im = im0; (S.podpisi ||= new Set()).add(im); const sl = im.split(' '), out = ['']; g.save(); for (const w of sl) { const t = out[out.length - 1] ? out[out.length - 1] + ' ' + w : w; if (g.measureText(t).width <= u.w - 3 || !out[out.length - 1]) out[out.length - 1] = t; else if (out.length < (S.strok || 2)) out.push(w); else { out[out.length - 1] += '…'; break; } } for (let i = 0; i < out.length; i++) while (out[i].length > 2 && g.measureText(out[i]).width > u.w - 3) out[i] = out[i].slice(0, -2) + '…'; g.restore(); return out; } /* длинное слово не заходит на соседа */
+function imyaStroki(u) { const im = u.gene === '?' ? 'Неизвестный ген' : slova(book, u).imya || 'Ген'; (S.podpisi ||= new Set()).add(im); const kl = im + '|' + u.w + '|' + S.strok + '|' + g.font; if (u._im && u._im.kl === kl) return u._im;
+  const ves = g.font.replace(/[\d.]+px/, '{}px'), sl = im.split(' '), strok0 = S.strok || 2; g.save(); let luch = null;
+  // блок вида 29.11 (проверка f5d8013: «обрезанные имена»): имя не режется многоточием — сперва 10 пт в положенные строки, не влезло — мельче и на строку больше
+  for (const [px, strok] of globalThis.kaplyaStaryeImena ? [[10, strok0]] : [[10, strok0], [9, strok0 + 1], [8, strok0 + 1], [7.5, strok0 + 2]]) { g.font = ves.replace('{}', px); const out = ['']; let ok = true;
+    for (const w of sl) { const t = out[out.length - 1] ? out[out.length - 1] + ' ' + w : w; if (g.measureText(t).width <= u.w - 3) out[out.length - 1] = t; else if (!out[out.length - 1]) { out[out.length - 1] = t; ok = false; } else if (out.length < strok) { out.push(w); if (g.measureText(w).width > u.w - 3) ok = false; } else { ok = false; if (globalThis.kaplyaStaryeImena) { out[out.length - 1] += '…'; break; } out[out.length - 1] += ' ' + w; } }
+    luch = Object.assign(out, { px, kl }); if (ok) break; }
+  g.restore(); return u._im = luch; } /* длинное слово не заходит на соседа: строку шире витка fillText сжимает (maxWidth) */
 // Над расплетённым участком — имя гена крупно (в точках экрана, не камеры)
 function podpis(u, est) {
   const b = slova(book, u);

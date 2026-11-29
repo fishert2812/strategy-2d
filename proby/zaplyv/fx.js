@@ -118,10 +118,10 @@ export class Fx {
     }
     const P = V.lysis;
     for (const g of this.ghosts) { // призрак: пустая обвисшая оболочка с дырой на месте прорыва, мнётся и тает
-      const f = g.t / P.ghost, ca = Math.cos(g.ang), sa = Math.sin(g.ang), n = 40, st = (4 * g.L + 2 * Math.PI * g.w) * z / n;
+      const GK = this.ghostK || {}, f = g.t / (GK.zhizn || P.ghost), ca = Math.cos(g.ang), sa = Math.sin(g.ang), n = 40, st = (4 * g.L + 2 * Math.PI * g.w) * z / n;
       for (let k = 0; k < n; k++) { const p = k / n, gap = Math.abs(((p - g.p0 + 1.5) % 1) - 0.5); if (gap < 0.05) continue;
         const crumple = 1 - P.sag * Math.min(1, g.t / 3) * (0.5 + 0.5 * Math.sin(p * 19 + g.seed + g.t * 0.3)), [u, o] = rim(p, g.L, g.w * crumple);
-        const [sx, sy] = scr(g.x + ca * u - sa * o, g.y + sa * u + ca * o); glow.put(sx, sy, st * 1.6, 0.72, 0.86, 0.95, P.ghost_a * (1 - f) * Math.min(1, g.t * 4)); }
+        const [sx, sy] = scr(g.x + ca * u - sa * o, g.y + sa * u + ca * o); glow.put(sx, sy, st * 1.6, ...(GK.cvet || [0.72, 0.86, 0.95]), (GK.a || P.ghost_a) * (1 - f) * Math.min(1, g.t * (GK.proyav || 4))); }
       const [cx, cy] = scr(g.x, g.y); glow.put(cx, cy, (g.L + g.w) * z, 0.6, 0.7, 0.8, 0.05 * (1 - f)); // внутри пусто: лишь бледная муть
     }
   }
@@ -227,7 +227,9 @@ export class Fx {
       { const N = Math.max(36, Math.ceil(6.283 * R / 1.2)); /* кольцо сна и пробуждения сплошной мягкой линией: 36 точек на большом радиусе читались пунктиром */ for (let i = 0; i < N; i++) { const t = i / N * 6.283; glow.put(x + Math.cos(t) * R * z, y + Math.sin(t) * R * z, 2.4 * z, ...c, (q.a || 0.35) * Math.sin(f * Math.PI) * Math.min(1, 54 / N)); } } }
     for (const r of this.rings) { // вспышка-кольцо
       const k = r.t / 0.6, [x, y] = scr(r.x, r.y), R = r.r * z * (0.3 + k), c = CELL[r.side];
-      for (let i = 0; i < 28; i++) { const t = i * 0.2244; glow.put(x + Math.cos(t) * R, y + Math.sin(t) * R, 4 * (1 - k) + 1.2, c.r, c.g, c.b, 0.6 * (1 - k)); }
+      if (globalThis.fxStaryeKolca) { for (let i = 0; i < 28; i++) { const t = i * 0.2244; glow.put(x + Math.cos(t) * R, y + Math.sin(t) * R, 4 * (1 - k) + 1.2, c.r, c.g, c.b, 0.6 * (1 - k)); } continue; }
+      const w = 4 * (1 - k) + 1.2, N = Math.max(28, Math.ceil(6.2832 * R / (w * 0.55))), a = 0.6 * (1 - k) * (1 - k) * Math.min(1, 40 / N + 0.25); /* кольцо сплошной мягкой линией: 28 точек на большом радиусе читались пунктиром (проверка 28.11: «белое рваное кольцо») */
+      for (let i = 0; i < N; i++) { const t = i / N * 6.2832; glow.put(x + Math.cos(t) * R, y + Math.sin(t) * R, w, c.r, c.g, c.b, a); }
     }
   }
   step(dt) { stepVid(dt); for (const q of this.dashes) q.t += dt; this.dashes = this.dashes.filter(q => q.t < V.dash.life); this.dt = dt;
@@ -238,7 +240,7 @@ export class Fx {
     for (const m of this.melts) m.t += dt; this.melts = this.melts.filter(m => m.t < V.eat.melt);
     const j = Math.sqrt(2 * P.ghost_D * dt) * 3.46, ja = Math.sqrt(2 * P.ghost_Dr * dt) * 3.46; // Ф3: дрожь двигает положение, не скорость (равномерный разброс с той же силой, √12)
     for (const g of this.ghosts) { g.x += (Math.random() - 0.5) * j; g.y += (Math.random() - 0.5) * j; g.ang += (Math.random() - 0.5) * ja; g.t += dt; } // пустую оболочку трясёт вода, она топчется на месте
-    this.ghosts = this.ghosts.filter(g => g.t < P.ghost);
+    this.ghosts = this.ghosts.filter(g => g.t < ((this.ghostK || {}).zhizn || P.ghost));
     this.tt = (this.tt || 0) + dt; for (const q of this.genes) q.t += dt; this.genes = this.genes.filter(q => q.t < V.gene.life); for (const q of this.naps) q.t += dt; this.naps = this.naps.filter(q => q.t < V.nap.life);
     for (const q of this.cuts) q.t += dt; this.cuts = this.cuts.filter(q => q.t < V.cut.life);
     for (const q of this.flicks) q.t += dt; this.flicks = this.flicks.filter(q => q.t < V.flick.life);

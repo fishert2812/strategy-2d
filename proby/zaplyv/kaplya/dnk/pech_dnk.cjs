@@ -1,8 +1,8 @@
 // Печёт спираль ДНК в картинки: node proby/zaplyv/kaplya/dnk/pech_dnk.cjs (нужен Playwright; запускать из proby/: сервер поднимается сам).
 // Зачем: живая 3D-сцена рядом с игрой отнимала главный поток, и на слабом железе игра не стартовала (28.11, откат #556).
-// Выход: fon.jpg (вода, задние спирали, огни), v0..v{K-1}.jpg (то же со спиралью, кадры вращения), polosa.webp (лента полоски генома).
+// Выход: fon.jpg (вода, задние спирали, огни), v0..v{K-1}.webp (то же со спиралью, кадры вращения), polosa.webp (лента полоски генома).
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const KOREN = path.resolve(__dirname, '../..'), VYHOD = __dirname, KADROV = 4, POLOSA = { w: 500, h: 68, k: 8 };
+const KOREN = path.resolve(__dirname, '../..'), VYHOD = __dirname, KADROV = 16, POLOSA = { w: 500, h: 68, k: 8 };
 const TIP = { '.html': 'text/html', '.js': 'text/javascript' };
 (async () => {
   const srv = http.createServer((q, s) => { const f = path.join(KOREN, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(KOREN) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0);
@@ -24,8 +24,9 @@ const TIP = { '.html': 'text/html', '.js': 'text/javascript' };
 import sys,os
 from PIL import Image
 d=sys.argv[1]
-for n in ['fon']+['v%d'%k for k in range(${KADROV})]:
-  Image.open(os.path.join(d,n+'.png')).convert('RGB').save(os.path.join(d,n+'.jpg'),quality=80,optimize=True,progressive=True); os.remove(os.path.join(d,n+'.png'))
+Image.open(os.path.join(d,'fon.png')).convert('RGB').save(os.path.join(d,'fon.jpg'),quality=80,optimize=True,progressive=True); os.remove(os.path.join(d,'fon.png'))
+for k in range(${KADROV}):
+  n='v%d'%k; Image.open(os.path.join(d,n+'.png')).convert('RGB').save(os.path.join(d,n+'.webp'),quality=68,method=6); os.remove(os.path.join(d,n+'.png'))
 Image.open(os.path.join(d,'polosa.png')).save(os.path.join(d,'polosa.webp'),quality=75,method=6); os.remove(os.path.join(d,'polosa.png'))
 `, VYHOD]);
   for (const f of fs.readdirSync(VYHOD).filter(f => /\.(jpg|webp)$/.test(f))) console.log(f, Math.round(fs.statSync(path.join(VYHOD, f)).size / 1024) + ' КБ');
