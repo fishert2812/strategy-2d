@@ -41,7 +41,7 @@ def draft_causes(drafts, lessons, now):
     for d in drafts:
         if d.get("state", "open") != "open" or now - when(d["created_at"]) <= 3 * DAY:
             continue
-        hit = [l for l in re.findall(r"повтор\w*\s+(L\d{3})\b", d.get("title", "") + "\n" + (d.get("body") or ""), re.I) if l in closed]
+        hit = [l for l in re.findall(r"(?<!не )повтор\w*(?:\s+урока)?[\s:(«]+(L\d{3})\b", d.get("title", "") + "\n" + (d.get("body") or ""), re.I) if l in closed]
         if hit:
             out.append("черновик урока #%d о повторе %s открыт больше трёх дней" % (d["number"], hit[0]))
     return out
@@ -65,6 +65,8 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
     old = {"number": 9, "state": "open", "created_at": "2026-11-23T00:00:00Z", "title": "Черновик урока: повтор L037", "body": ""}
     dcases = [("повтор закрытого урока старше трёх дней", old, 1),
               ("повтор назван в теле", dict(old, title="Черновик урока: меню", body="Это повтор L037: меню снова."), 1),
+              ("повтор урока через двоеточие", dict(old, title="Черновик урока: меню", body="повтор урока: L037"), 1),
+              ("«не повтор L037» не останавливает", dict(old, title="Черновик урока: меню", body="Это не повтор L037."), 0),
               ("обычный автоматический черновик не останавливает", dict(old, title="Черновик урока: Слит без зелёной проверки: PR #5", body="…"), 0),
               ("красный main не останавливает", dict(old, title="Черновик урока: Красный main на abc1234"), 0),
               ("повтор урока, которого нет в lessons.md", dict(old, title="Черновик урока: повтор L999"), 0),

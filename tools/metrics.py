@@ -69,9 +69,9 @@ for b in issues("roman-bug", "open"):
     if not any("#%d" % b["number"] in (d.get("body") or "") for d in drafts):
         found.append(("roman-%d" % b["number"], "Ошибка Романа без урока: #%d %s" % (b["number"], b["title"][:60]), "Ошибку нашёл Роман: #%d." % b["number"]))
 found = list({k: (k, t, b) for k, t, b in found}.values())
-new = sum(ensure("lesson-draft", k, "Черновик урока: " + t, b + "\nЕсли это повтор ошибки с закрытым уроком — допиши «повтор Lxxx»: тогда через три дня встанет остановка. Одноразовый случай новые задачи не останавливает.") for k, t, b in found)
+new = sum(ensure("lesson-draft", k, "Черновик урока: " + t, b + "\nЧто случилось, причина, защита test_Lxxx и строка в lessons.md закрывают черновик.\nЕсли это повтор ошибки с закрытым уроком — допиши «повтор Lxxx»: тогда через три дня встанет остановка. Одноразовый случай новые задачи не останавливает.") for k, t, b in found)
 
-# М9: черновик старше трёх дней. М7: самая старая правка main, которой нет в выкладке web.
+# М9: черновик о повторе закрытого урока старше трёх дней. М7: самая старая правка main, которой нет в выкладке web.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import glob, povtory  # урок L048: повтор просьбы Романа без хозяина, урока и защиты больше суток — остановка
 lessons = open("lessons.md", encoding="utf-8").read()
