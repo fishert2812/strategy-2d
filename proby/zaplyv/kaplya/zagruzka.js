@@ -51,8 +51,8 @@
     W.kaplyaZagruzka.dolya = pokaz;
     // второй заход 29.11 («счётчик 1–2 с стоит на 90 %»): файлы скачаны, игра собирает мир и занимает страницу — цифры в это время обновить нечем.
     // Поэтому цифр больше нет: надпись «Капля оживает», а полоску дальше ведёт композитор одним долгим переходом, он идёт и при занятой странице.
-    if (!ozhiv && !gt && !dolgo && !W.kaplyaStaryjSchet && osnova > 0.6 && t - tOsn > 0.7) { ozhiv = true; txt.textContent = 'Капля оживает'; bar.style.transition = 'transform 9s cubic-bezier(.15,.6,.3,1)'; bar.style.transform = 'scaleX(0.97)'; }
-    if (ozhiv && gt && bar.style.transition.indexOf('9s') >= 0) { bar.style.transition = 'transform .25s linear'; bar.style.transform = 'scaleX(1)'; }
+    if (!ozhiv && !gt && !dolgo && !W.kaplyaStaryjSchet && osnova > 0.6 && t - tOsn > 0.7) { ozhiv = true; txt.textContent = 'Капля оживает'; bar.style.transition = 'transform 14s cubic-bezier(.3,.55,.6,1)'; bar.style.transform = 'scaleX(0.97)'; }
+    if (ozhiv && gt && bar.style.transition.indexOf('14s') >= 0) { bar.style.transition = 'transform .25s linear'; bar.style.transform = 'scaleX(1)'; }
     if (pokaz === 1 && konec < 0) { konec = t; for (var i = 0; i < nadpisi.length; i++) nadpisi[i].style.opacity = '0'; D.body.classList.remove('zagr'); } // надписи гаснут первыми
     if (konec >= 0 && t - konec > 0.25) box.style.opacity = '0';
     if (konec >= 0 && t - konec > 1.05) { box.remove(); W.kaplyaZagruzka.ushla = true; return; }

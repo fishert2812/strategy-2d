@@ -135,10 +135,10 @@ function vitok(u, t, est, dolya) {
 
 // Русское имя гена из книги в две строки по ширине витка; неизвестный — «Неизвестный ген»
 function imyaStroki(u) { const im = u.gene === '?' ? 'Неизвестный ген' : slova(book, u).imya || 'Ген'; (S.podpisi ||= new Set()).add(im); const kl = im + '|' + u.w + '|' + S.strok + '|' + g.font; if (u._im && u._im.kl === kl) return u._im;
-  const ves = g.font.replace(/[\d.]+px/, '{}px'), sl = im.split(' '), strok0 = S.strok || 2; g.save(); let luch = null;
+  const ves = g.font.replace(/[\d.]+px/, '{}px'), sl = im.split(' '), strok0 = S.strok || 2, szh = globalThis.kaplyaMelkieImena ? 1 : 1.15 /* одно длинное слово fillText сжимает до 15 %: из-за него имя не мельчим */; g.save(); let luch = null;
   // блок вида 29.11 (проверка f5d8013: «обрезанные имена»): имя не режется многоточием — сперва 10 пт в положенные строки, не влезло — мельче и на строку больше
   for (const [px, strok] of globalThis.kaplyaStaryeImena ? [[10, strok0]] : globalThis.kaplyaMelkieImena ? [[10, strok0], [9, strok0 + 1], [8, strok0 + 1], [7.5, strok0 + 2]] : [[10, strok0], [9, strok0 + 1], [9, strok0 + 2], [8, strok0 + 2]]) { g.font = ves.replace('{}', px); const out = ['']; let ok = true;
-    for (const w of sl) { const t = out[out.length - 1] ? out[out.length - 1] + ' ' + w : w; if (g.measureText(t).width <= u.w - 3) out[out.length - 1] = t; else if (!out[out.length - 1]) { out[out.length - 1] = t; ok = false; } else if (out.length < strok) { out.push(w); if (g.measureText(w).width > u.w - 3) ok = false; } else { ok = false; if (globalThis.kaplyaStaryeImena) { out[out.length - 1] += '…'; break; } out[out.length - 1] += ' ' + w; } }
+    for (const w of sl) { const t = out[out.length - 1] ? out[out.length - 1] + ' ' + w : w; if (g.measureText(t).width <= u.w - 3) out[out.length - 1] = t; else if (!out[out.length - 1]) { out[out.length - 1] = t; if (g.measureText(t).width > (u.w - 3) * szh) ok = false; } else if (out.length < strok) { out.push(w); if (g.measureText(w).width > (u.w - 3) * szh) ok = false; } else { ok = false; if (globalThis.kaplyaStaryeImena) { out[out.length - 1] += '…'; break; } out[out.length - 1] += ' ' + w; } }
     luch = Object.assign(out, { px, kl }); if (ok) break; }
   g.restore(); return u._im = luch; } /* длинное слово не заходит на соседа: строку шире витка fillText сжимает (maxWidth) */
 // Над расплетённым участком — имя гена крупно (в точках экрана, не камеры)
