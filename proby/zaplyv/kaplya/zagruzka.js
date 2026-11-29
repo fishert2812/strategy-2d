@@ -37,7 +37,7 @@
   function faylov() { try { return performance.getEntriesByType('resource').length; } catch (e) { return 0; } }
   function gotova() { var z = W.zaplyvProbe; return !!(z && z.frames > 2); }
 
-  var proc = -1, t0 = performance.now(), pred = t0, pokaz = 0, konec = -1, dolgo = false, osnova = 0, tOsn = 0, sdvig = -1;
+  var proc = -1, t0 = performance.now(), pred = t0, pokaz = 0, konec = -1, dolgo = false, ozhiv = false, osnova = 0, tOsn = 0, sdvig = -1;
   W.kaplyaZagruzka = { dolya: 0, ushla: false, risunkov: 0 };
   function kadr(seyc) {
     var t = (seyc - t0) / 1000, dt0 = (seyc - pred) / 1000, dt = Math.min(0.05, dt0); pred = seyc;
@@ -49,6 +49,10 @@
     pokaz = Math.max(pokaz, pokaz + (cel - pokaz) * Math.min(1, gt ? Math.min(0.25, dt0) * 10 : dt * 2.5)); // игра готова — досборка по часам, а не по кадрам
     if (gt && pokaz > 0.98) pokaz = 1;
     W.kaplyaZagruzka.dolya = pokaz;
+    // второй заход 29.11 («счётчик 1–2 с стоит на 90 %»): файлы скачаны, игра собирает мир и занимает страницу — цифры в это время обновить нечем.
+    // Поэтому цифр больше нет: надпись «Капля оживает», а полоску дальше ведёт композитор одним долгим переходом, он идёт и при занятой странице.
+    if (!ozhiv && !gt && !dolgo && !W.kaplyaStaryjSchet && osnova > 0.6 && t - tOsn > 0.7) { ozhiv = true; txt.textContent = 'Капля оживает'; bar.style.transition = 'transform 14s cubic-bezier(.3,.55,.6,1)'; bar.style.transform = 'scaleX(0.97)'; }
+    if (ozhiv && gt && bar.style.transition.indexOf('14s') >= 0) { bar.style.transition = 'transform .25s linear'; bar.style.transform = 'scaleX(1)'; }
     if (pokaz === 1 && konec < 0) { konec = t; for (var i = 0; i < nadpisi.length; i++) nadpisi[i].style.opacity = '0'; D.body.classList.remove('zagr'); } // надписи гаснут первыми
     if (konec >= 0 && t - konec > 0.25) box.style.opacity = '0';
     if (konec >= 0 && t - konec > 1.05) { box.remove(); W.kaplyaZagruzka.ushla = true; return; }
@@ -57,7 +61,7 @@
       box.addEventListener('click', function () { W.location.reload(); });
     }
     var pr = Math.round(pokaz * 100); // надпись и полоску трогаем, только когда сменился процент: меньше работы странице
-    if (pr !== proc) { proc = pr; if (!dolgo) txt.textContent = 'Собирается геном · ' + pr + '%'; bar.style.transform = 'scaleX(' + pr / 100 + ')'; }
+    if (pr !== proc && !ozhiv) { proc = pr; if (!dolgo) txt.textContent = 'Собирается геном · ' + pr + '%'; bar.style.transform = 'scaleX(' + pr / 100 + ')'; }
     var sd = Math.round(pokaz * 200) / 2; // штора: сдвиг в процентах высоты, шагом в полпроцента; между шагами её ведёт transition
     if (sd !== sdvig) { sdvig = sd; var y = sd * (100 + KRAJ) / 100; sht.style.transform = 'translateY(' + -y + '%)'; shtFon.style.transform = 'translateY(' + y + '%)'; W.kaplyaZagruzka.risunkov++; }
     W.requestAnimationFrame(kadr);
