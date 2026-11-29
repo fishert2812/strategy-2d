@@ -20,3 +20,6 @@ export function shag(w, dt, K, a, lvl, grow) { const T = w.trupy || [], ev = [],
 // Вид пузырька (main.js рисует его поверх твоего тела, по нарисованной палочке, а не по кругу массы: в партии 28.11 серое тело уходило под оболочку и пузырька не было видно).
 // Вернёт { f — доля смыкания 0…1, u — место на оси тела в долях полудлины (минус — к корме), k — во сколько раз добыча усохла }. K.mesto: один пузырёк, первый из двух, второй.
 export const vid = (K, P, m) => { const f = Math.min(1, P.t / K.smykanie), g = f * f * (3 - 2 * f); return { f, g, u: K.mesto[P.i == null ? 0 : P.i + 1], k: Math.sqrt(Math.max(K.ne_melche, m / P.m0)) }; };
+// Вид убитого: temn — доля потемнения 0…1 (сереет плавно за K.potemnenie секунд), rastv — доля растворения в пузырьке 0…1 (по массе).
+export const temn = (K, t) => { const f = Math.min(1, t.t / Math.max(1e-6, K.potemnenie)); return f * f * (3 - 2 * f); };
+export const rastv = t => t.puz ? Math.max(0, Math.min(1, 1 - t.q.m / t.puz.m0)) : 0;

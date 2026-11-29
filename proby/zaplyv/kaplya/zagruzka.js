@@ -4,78 +4,60 @@
 // 28.11: «тебе нужно добиться студийного качества хотя бы в визуале и взаимодействии». Образец — его стеклянная спираль с тёплыми перекладинами.
 // Урок 28.11 (откат #556): живая 3D-сцена рядом с игрой отнимала главный поток, игра стартовала в 10 раз медленнее. Поэтому здесь
 // нет WebGL: фон и 4 кадра вращения — готовые картинки, спираль проявляется снизу вверх по настоящей загрузке, кадры плавно сменяются.
-// Рисуем не чаще 20 раз в секунду, а как только игра нарисовала первый кадр — больше не рисуем, только тает.
+// Блок вида 29.11 (проверка f5d8013: «ДНК на загрузке 15 к/с, полоса сверху, счётчик стоит на 90 %»): холста больше нет. Кадры спирали — слои
+// картинок, их сменяет анимация прозрачности; спираль открывает «штора» с фоном, которую двигает transform. Это работа композитора: она идёт
+// 60 раз в секунду, даже когда главный поток занят разбором игры. Край шторы — маска с плавным переходом, а не 8 полос. Счётчик после
+// последнего файла не стоит: ползёт к 99 %, пока игра собирает мир. Надписи гаснут первыми, потом тает картинка: «Капля» не ложится на верх игры.
 (function () {
   'use strict';
-  var W = window, D = document, KADROV = 4, PUT = 'kaplya/dnk/';
+  var W = window, D = document, KADROV = 4, PUT = 'kaplya/dnk/', SMENA = 1.3, KRAJ = 10;
   var box = D.createElement('div');
   box.id = 'zagruzka'; box.setAttribute('aria-label', 'Загрузка');
-  box.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;transition:opacity .7s ease;background:radial-gradient(ellipse at 50% 45%,#2a2560 0%,#141a44 45%,#060818 100%);font-family:-apple-system,system-ui,sans-serif;color:#e8f4fa';
-  box.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>' +
-    '<div style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;font-size:32px;font-weight:600;letter-spacing:1px;text-shadow:0 2px 18px rgba(0,0,0,.8)">Капля</div>' +
-    '<div style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 54px);text-align:center;font-size:16px;opacity:.85;text-shadow:0 1px 8px #000"><span id="zagrText">Собирается геном</span>' +
-    '<div style="margin:12px auto 0;width:min(220px,55%);height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden"><i id="zagrBar" style="display:block;height:100%;width:0;background:#ffe2c4;border-radius:2px"></i></div></div>';
-  D.body.appendChild(box);
-  var cv = box.querySelector('canvas'), g = cv.getContext('2d'), txt = box.querySelector('#zagrText'), bar = box.querySelector('#zagrBar');
-
-  // картинки: фон первым, потом кадры спирали; не пришла картинка — остаётся вода с подписью
-  function kartinka(imya) { var im = new Image(); im.decoding = 'async'; im.src = PUT + imya; return im; }
-  var fon = kartinka('fon.jpg'), vit = [];
-  for (var k = 0; k < KADROV; k++) vit.push(kartinka('v' + k + '.jpg'));
-  function gotova_k(im) { return im.complete && im.naturalWidth > 0; }
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;transition:opacity .7s ease;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2a2560 0%,#141a44 45%,#060818 100%);font-family:-apple-system,system-ui,sans-serif;color:#e8f4fa';
+  var KART = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;', css = '#zagruzka .zv{' + KART + 'opacity:0;will-change:opacity}#zagruzka .zv0{opacity:1}';
+  // слой k проявляется поверх прежнего за свою четверть круга и стоит до конца круга; пятый слой — снова кадр 0, под ним круг начинается заново без шва
+  for (var k = 1; k <= KADROV; k++) { var a = (k - 1) / KADROV * 100, b = k / KADROV * 100; css += '@keyframes zg' + k + '{0%,' + a + '%{opacity:0}' + b + '%,100%{opacity:1}}#zagruzka .zv' + k + '{animation:zg' + k + ' ' + SMENA * KADROV + 's ease-in-out infinite}'; }
+  css += '#zagruzka .zsh,#zagruzka .zsh img{transition:transform .5s linear;will-change:transform}#zagruzka .zt{transition:opacity .25s ease}#zagrBar{transition:transform .5s linear;transform-origin:0 50%;transform:scaleX(0)}';
+  var html = '<style>' + css + '</style><img class="zf" alt="" style="' + KART + '" src="' + PUT + 'fon.jpg">';
+  for (k = 0; k <= KADROV; k++) html += '<img class="zv zv' + k + '" alt="" decoding="async" src="' + PUT + 'v' + (k % KADROV) + '.jpg">';
+  // штора: тот же фон поверх спирали; уезжает вверх, а фон в ней едет вниз на столько же и стоит на месте. Нижний край шторы тает маской
+  var MASKA = 'linear-gradient(#000 ' + (100 - KRAJ) + '%,transparent)';
+  html += '<div class="zsh" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:' + MASKA + ';mask-image:' + MASKA + ';background:radial-gradient(ellipse at 50% 45%,#2a2560 0%,#141a44 45%,#060818 100%)"><img alt="" style="' + KART + '" src="' + PUT + 'fon.jpg"></div>' +
+    '<div class="zt" style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;font-size:32px;font-weight:600;letter-spacing:1px;text-shadow:0 2px 18px rgba(0,0,0,.8)">Капля</div>' +
+    '<div class="zt" style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 54px);text-align:center;font-size:16px;opacity:.85;text-shadow:0 1px 8px #000"><span id="zagrText">Собирается геном</span>' +
+    '<div style="margin:12px auto 0;width:min(220px,55%);height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden"><i id="zagrBar" style="display:block;height:100%;width:100%;background:#ffe2c4;border-radius:2px"></i></div></div>';
+  box.innerHTML = html;
+  D.body.appendChild(box); D.body.classList.add('zagr');
+  var txt = box.querySelector('#zagrText'), bar = box.querySelector('#zagrBar'), sht = box.querySelector('.zsh'), shtFon = sht.firstChild, nadpisi = box.querySelectorAll('.zt');
 
   var KLUCH = 'kaplyaZagruzkaFaylov', ozhid = 66;
   try { ozhid = +W.localStorage.getItem(KLUCH) || 66; } catch (e) {}
   function faylov() { try { return performance.getEntriesByType('resource').length; } catch (e) { return 0; } }
   function gotova() { var z = W.zaplyvProbe; return !!(z && z.frames > 2); }
-  function igraRisuet() { var z = W.zaplyvProbe; return !!(z && z.frames > 0); }
 
-  var proc = -1, t0 = performance.now(), pred = t0, pokaz = 0, konec = -1, dolgo = false, risovano = -1, sw = 0, sh = 0;
+  var proc = -1, t0 = performance.now(), pred = t0, pokaz = 0, konec = -1, dolgo = false, osnova = 0, tOsn = 0, sdvig = -1;
   W.kaplyaZagruzka = { dolya: 0, ushla: false, risunkov: 0 };
-
-  // картинка во весь экран с обрезкой по краям (как object-fit: cover)
-  function vpisat(im, alfa, y0, y1) {
-    var iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(sw / iw, sh / ih), dw = iw * s, dh = ih * s, dx = (sw - dw) / 2, dy = (sh - dh) / 2;
-    y0 = Math.max(0, y0); y1 = Math.min(sh, y1); if (y1 <= y0) return;
-    g.globalAlpha = alfa; g.drawImage(im, 0, (y0 - dy) / s, iw, (y1 - y0) / s, dx, y0, dw, y1 - y0);
-  }
-  function risovat(t, dolya) {
-    var dpr = Math.min(2, W.devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    sw = w; sh = h; g.globalAlpha = 1;
-    if (!gotova_k(fon)) return false;
-    vpisat(fon, 1, 0, sh);
-    // спираль проявляется снизу вверх: граница — доля загрузки, над ней мягкий переход в фон
-    var f = Math.max(0, t) / 1.3, a = Math.floor(f) % KADROV, b = (a + 1) % KADROV, s = f - Math.floor(f); s = s * s * (3 - 2 * s);
-    if (!gotova_k(vit[a]) || !gotova_k(vit[b])) return true;
-    var gran = sh * (1 - (0.08 + 0.92 * dolya)), MYAG = sh * 0.08, POLOS = 8;
-    vpisat(vit[a], 1, gran, sh); vpisat(vit[b], s, gran, sh);
-    for (var i = 0; i < POLOS; i++) { // мягкий край: полосы с убывающей прозрачностью
-      var y0 = gran - MYAG * (i + 1) / POLOS, y1 = gran - MYAG * i / POLOS, al = 1 - (i + 0.5) / POLOS;
-      vpisat(vit[a], al, y0, y1); vpisat(vit[b], al * s, y0, y1);
-    }
-    g.globalAlpha = 1; return true;
-  }
-
   function kadr(seyc) {
     var t = (seyc - t0) / 1000, dt0 = (seyc - pred) / 1000, dt = Math.min(0.05, dt0); pred = seyc;
     var gt = gotova();
     if (gt && W.kaplyaZagruzka.gotovaS == null) { W.kaplyaZagruzka.gotovaS = t; try { W.localStorage.setItem(KLUCH, String(faylov())); } catch (e) {} }
-    var cel = gt ? 1 : Math.min(0.9, faylov() / ozhid + t * 0.004);
-    pokaz += (cel - pokaz) * Math.min(1, gt ? Math.min(0.25, dt0) * 10 : dt * 2.5); // игра готова — досборка по часам, а не по кадрам
+    // доля: файлы дают до 0,85; дальше счётчик не стоит — ползёт к 0,99, пока игра собирает мир (раньше стоял на 90 % по 4 с)
+    var f = Math.min(0.85, faylov() / ozhid * 0.85); if (f > osnova + 1e-6) { osnova = f; tOsn = t; }
+    var cel = gt ? 1 : osnova + (0.99 - osnova) * (1 - Math.exp(-(t - tOsn) / 9));
+    pokaz = Math.max(pokaz, pokaz + (cel - pokaz) * Math.min(1, gt ? Math.min(0.25, dt0) * 10 : dt * 2.5)); // игра готова — досборка по часам, а не по кадрам
     if (gt && pokaz > 0.98) pokaz = 1;
     W.kaplyaZagruzka.dolya = pokaz;
-    if (pokaz === 1 && konec < 0) { konec = t; box.style.opacity = '0'; }
-    if (konec >= 0 && t - konec > 0.8) { box.remove(); W.kaplyaZagruzka.ushla = true; return; }
+    if (pokaz === 1 && konec < 0) { konec = t; for (var i = 0; i < nadpisi.length; i++) nadpisi[i].style.opacity = '0'; D.body.classList.remove('zagr'); } // надписи гаснут первыми
+    if (konec >= 0 && t - konec > 0.25) box.style.opacity = '0';
+    if (konec >= 0 && t - konec > 1.05) { box.remove(); W.kaplyaZagruzka.ushla = true; return; }
     if (!gt && t > 30 && !dolgo) {
       dolgo = true; box.style.pointerEvents = 'auto'; txt.textContent = 'Долго грузится. Коснись, чтобы начать заново';
       box.addEventListener('click', function () { W.location.reload(); });
     }
     var pr = Math.round(pokaz * 100); // надпись и полоску трогаем, только когда сменился процент: меньше работы странице
-    if (pr !== proc) { proc = pr; if (!dolgo) txt.textContent = 'Собирается геном · ' + pr + '%'; bar.style.width = pr + '%'; }
-    // игра уже рисует — кадры отдаём ей; до этого не чаще 20 раз в секунду
-    if (!igraRisuet() && t - risovano >= 0.05) { if (risovat(t, pokaz)) { risovano = t; W.kaplyaZagruzka.risunkov++; } }
-    else if (igraRisuet() && !W.kaplyaZagruzka.posledniy) { W.kaplyaZagruzka.posledniy = true; risovat(t, 1); } // один последний кадр: спираль целиком, и дальше тает
+    if (pr !== proc) { proc = pr; if (!dolgo) txt.textContent = 'Собирается геном · ' + pr + '%'; bar.style.transform = 'scaleX(' + pr / 100 + ')'; }
+    var sd = Math.round(pokaz * 200) / 2; // штора: сдвиг в процентах высоты, шагом в полпроцента; между шагами её ведёт transition
+    if (sd !== sdvig) { sdvig = sd; var y = sd * (100 + KRAJ) / 100; sht.style.transform = 'translateY(' + -y + '%)'; shtFon.style.transform = 'translateY(' + y + '%)'; W.kaplyaZagruzka.risunkov++; }
     W.requestAnimationFrame(kadr);
   }
   W.requestAnimationFrame(kadr);
