@@ -29,19 +29,20 @@ export function novayaPartiya(D, seed, uroven = 0) {
     const n = Math.round(D.nichyi.garnizon[0] + r() * (D.nichyi.garnizon[1] - D.nichyi.garnizon[0]));
     dom(x, y, t, 0, n); dom(-x, -y, t, 0, n); est++;
   }
-  return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0 };
+  return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [] };
 }
 
 // Послать долю гарнизона из дома в дом. Воины выходят по одному, гарнизон тает на глазах.
-export function poslat(S, D, izId, vId) {
+export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл точно в долю — сверху идут дарёные воины, гарнизон за них не платит
   const iz = S.doma[izId], v = S.doma[vId];
   if (!iz || !v || iz === v || iz.vlad === 0 || S.itog) return 0;
   const zanyato = iz.ochered.reduce((s, o) => s + o.ost, 0);
   const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
   if (k < 1) return 0;
-  iz.ochered.push({ v: vId, ost: k, t: 0 });
+  const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
+  iz.ochered.push({ v: vId, ost: k, t: 0, dar });
   if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; }
-  return k;
+  return k + dar;
 }
 
 export function shag(S, D, dt) {
@@ -56,13 +57,13 @@ export function shag(S, D, dt) {
     const o = d.ochered[0];
     if (o) {
       o.t -= dt;
-      while (o.t <= 0 && o.ost > 0 && d.n >= 1) {
-        o.t += V.vyhod_s; o.ost--; d.n -= 1;
+      while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
+        o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
         const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
         S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, sk: V.skorost * (T.skorost || 1) * (0.92 + S.r() * 0.16) });
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
-      if (o.ost <= 0 || d.n < 1) d.ochered.shift();
+      if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
     }
     // катушка стреляет по чужим рядом
     if (d.tip === 'katushka' && d.vlad) {
@@ -82,6 +83,7 @@ export function shag(S, D, dt) {
   }
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
   // бот соперника
+  if (S.volny.length) { const gotovy = S.volny.filter(v => v.t <= S.t); if (gotovy.length) { S.volny = S.volny.filter(v => v.t > S.t); for (const v of gotovy) volna(S, D, v); } }
   // режиссёр радости: меряет игрока и подстраивает соперника на лету (числа — bashni.json, rezh)
   const Z = D.rezh; let k = 1, mir = false; S.bezRad += dt;
   if (Z && Z.vkl) {
@@ -105,19 +107,36 @@ function podarok(S, Z) {
   kand.n = kand.vlad ? Math.max(Z.podarok_n, kand.n * 0.5) : Z.podarok_n; S.podarokT = S.t; S.sob.push({ tip: 'podarok', dom: kand.id });
 }
 
+// Смена владельца: общая для штурма и для волны цепной реакции. glub — звено цепи (0 — обычный штурм).
+function zahvatit(S, D, c, vlad, glub) {
+  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.strel = 0.4;
+  S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub });
+  if (vlad === 1) {
+    S.bezRad = 0; S.zahvatov = (S.zahvatov || 0) + 1; const K = D.kombo, J = D.dzhekpot;
+    if (K) { S.kombo = S.t - S.komboT <= K.okno_s ? S.kombo + 1 : 1; S.komboT = S.t; S.komboMax = Math.max(S.komboMax || 0, S.kombo); // серия: захваты подряд дают бонусных воинов
+      if (S.kombo >= 2) { const bonus = Math.min(K.bonus_max, (S.kombo - 1) * K.bonus); c.n += bonus; S.sob.push({ tip: 'kombo', dom: c.id, n: S.kombo, bonus }); } }
+    if (J && c.tip !== 'hq' && S.r() < J.shans) { const b = J.bonus[0] + Math.floor(S.r() * (J.bonus[1] - J.bonus[0] + 1)); c.n += b; S.sob.push({ tip: 'dzhekpot', dom: c.id, bonus: b }); } // случайная награда: иногда в башне клад
+  }
+  if (c.tip === 'hq') { S.itog = vlad; S.sob.push({ tip: 'konec', kto: vlad }); return; }
+  const C = D.cep; if (C && glub < C.glubina) S.volny.push({ t: S.t + C.zaderzhka_s, dom: c.id, vlad, glub: glub + 1 });
+}
+
+// Цепная реакция: взятая башня через миг бьёт волной по чужим соседям; слабые переходят и бьют дальше.
+function volna(S, D, v) {
+  const C = D.cep, o = S.doma[v.dom]; if (o.vlad !== v.vlad || S.itog) return;
+  const uron = Math.max(1, C.uron - (v.glub - 1) * C.zatuhanie); S.sob.push({ tip: 'volna', dom: o.id, vlad: v.vlad, glub: v.glub });
+  for (const c of S.doma) {
+    if (c.vlad === v.vlad || mezhdu(c, o) > C.radius) continue;
+    c.udar = 0.6;
+    if (c.tip === 'hq') { c.n = Math.max(1, c.n - uron / (D.doma.hq.bronya || 1)); continue; }
+    if (c.n <= uron) zahvatit(S, D, c, v.vlad, v.glub); else c.n -= uron;
+  }
+}
+
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
-  c.n -= 1 / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // кружку пробить труднее: один её защитник стоит нескольких нападающих
-  if (c.n < 0) {
-    const byl = c.vlad; c.vlad = w.vlad; c.n = 1; c.ochered = []; c.strel = 0.4;
-    S.sob.push({ tip: 'zahvat', dom: c.id, vlad: w.vlad, byl });
-    if (w.vlad === 1) { // серия: захваты подряд дают бонусных воинов
-      S.bezRad = 0; const K = D.kombo;
-      if (K) { S.kombo = S.t - S.komboT <= K.okno_s ? S.kombo + 1 : 1; S.komboT = S.t;
-        if (S.kombo >= 2) { const bonus = Math.min(K.bonus_max, (S.kombo - 1) * K.bonus); c.n += bonus; S.sob.push({ tip: 'kombo', dom: c.id, n: S.kombo, bonus }); } }
-    }
-    if (c.tip === 'hq') { S.itog = w.vlad; S.sob.push({ tip: 'konec', kto: w.vlad }); }
-  } else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad });
+  c.n -= 1 / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
+  if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
 }
 
 // Ход бота: самая выгодная цель, на которую хватает половин гарнизонов из ближних домов.

@@ -36,11 +36,24 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #konec.pobeda h1 { color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff, 0 0 70px #0090ff; animation: siyanie 1.2s ease-in-out infinite alternate; }
 #konec.porazh h1 { font-size: 40px; color: #ffd9e4; text-shadow: 0 0 14px #ff3d7f, 0 0 40px #ff3d7f; }
 @keyframes siyanie { to { transform: scale(1.06); text-shadow: 0 0 20px #19e3ff, 0 0 60px #19e3ff, 0 0 100px #0090ff; } }
+.rekord { color: #fff0a8; text-shadow: 0 0 12px #ffb800; display: inline-block; animation: dyh 0.5s ease-in-out infinite alternate; }
 #konec p { margin: 0; font-size: 19px; opacity: 0.95; line-height: 1.35; }
 #esche { margin-top: 10px; min-width: 240px; min-height: 62px; border: 0; border-radius: 31px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 23px; font-weight: 900;
   box-shadow: 0 0 24px rgba(25, 227, 255, 0.8); animation: dyh 1s ease-in-out infinite alternate; }
 @keyframes dyh { to { transform: scale(1.05); } }
 #esche:active { transform: scale(0.96); }
+#ostat { position: fixed; top: calc(env(safe-area-inset-top) + 46px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); font-size: 20px; padding: 0; }
+#ostat2 { min-width: 200px; min-height: 46px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 23px; background: transparent; color: #fff; font: inherit; font-size: 17px; }
+#konec small { opacity: 0.7; font-size: 14px; }
+#opyty { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; gap: 10px; background: rgba(5, 4, 20, 0.94); padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+#opyty.on { display: flex; }
+#opyty h2 { margin: 0; font-size: 24px; text-shadow: 0 0 12px #19e3ff; }
+#otabl { width: 100%; max-width: 420px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+#otabl th { font-weight: 700; opacity: 0.7; text-align: right; padding: 2px 8px; } #otabl td { padding: 3px 8px; text-align: right; } #otabl td:first-child { text-align: left; opacity: 0.8; }
+#otabl tr.imya td { padding-top: 10px; text-align: left; opacity: 1; }
+#otabl button { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: rgba(25, 227, 255, 0.16); color: #dffaff; font: inherit; font-size: 17px; font-weight: 800; text-align: left; padding: 0 12px; }
+#oitog { margin: 4px 0; font-size: 14px; opacity: 0.8; max-width: 420px; line-height: 1.35; }
+#ozakr { min-width: 220px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 20px; font-weight: 900; flex: none; }
 #oshibka { position: fixed; left: 8px; right: 8px; top: 60px; font-size: 13px; color: #ffd0c0; white-space: pre-wrap; pointer-events: none; }
 </style>
 </head>
@@ -51,7 +64,9 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <button id="zanovo" aria-label="Новая партия">↻</button>
 <div id="seriya"></div>
 <div id="podskazka"></div>
-<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button></div>
+<button id="ostat" aria-label="Опыты">📊</button>
+<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button><button id="ostat2">Что работает</button></div>
+<div id="opyty"><h2>Что работает</h2><table id="otabl"></table><p id="oitog"></p><button id="ozakr">Закрыть</button></div>
 <div id="ver"></div>
 <div id="oshibka"></div>
 <script>
