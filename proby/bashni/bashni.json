@@ -10,6 +10,9 @@
   "nichyi": { "garnizon": [4, 12], "seredina": [14, 20] },
   "voin": { "skorost": 2.4, "vyhod_s": 0.1, "razbros": 0.45, "doshel": 0.55 },
   "posyl": { "dolya": 0.5 },
+  "rezh": { "_": "Режиссёр радости: без захвата дольше pauza_s или доля сил игрока ниже tonet — соперник зевает (думает в zevok_k раз дольше и не нападает на игрока); доля выше davit — злится. Без захвата дольше podarok_s — у ближней чужой постройки защитники разбегаются.",
+    "vkl": true, "razgon_s": 3, "pauza_s": 7, "tonet": 0.38, "davit": 0.66, "aktiv_s": 6, "zevok_s": 5, "zevok_pauza_s": 9, "zevok_k": 1.8, "zlost_k": 0.5, "zlost_rost": 1.4, "podarok_s": 9, "podarok_pauza_s": 10, "podarok_n": 2 },
+  "kombo": { "okno_s": 6, "bonus": 1, "bonus_max": 5 },
   "bot": {
     "pervyj_hod_s": 5,
     "dumaet_s": [5.0, 4.2, 3.5, 2.9, 2.4, 2.0],

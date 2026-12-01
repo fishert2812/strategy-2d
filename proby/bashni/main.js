@@ -98,6 +98,10 @@ function sobytiya() {
     else if (e.tip === 'zahvat') {
       v.tolchok = 0.45; kolco(d.x, d.y, KRASKA[e.vlad]); tryaska = Math.max(tryaska, d.tip === 'hq' ? 0.5 : 0.2);
       if (e.vlad === 1) { melodiya([523, 659, 784], 0.07); vsplyv(d.x, d.y, 'Наша!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) vsplyv(d.x, d.y, 'Отбили!', 2); }
+    } else if (e.tip === 'kombo') { // серия захватов: звук выше с каждым шагом, бонусные воины
+      const n = Math.min(e.n, 7); setTimeout(() => melodiya([523, 659, 784, 988, 1175, 1319, 1568].slice(n - 2, n + 1), 0.06), 200);
+      setTimeout(() => vsplyv(d.x, d.y + 0.7, `Серия ×${e.n}! +${e.bonus}`, 3), 250); tryaska = Math.max(tryaska, 0.12 + n * 0.04); kolco(d.x, d.y, 0xffd76a, 2.6 + n * 0.3);
+    } else if (e.tip === 'podarok') { v.tolchok = 0.3; kolco(d.x, d.y, 0xfff3d6, 2.2); vsplyv(d.x, d.y, 'Разбежались!', 3); zvuk('podarok', 900, 300, 0.25, 0.1, 'triangle');
     } else if (e.tip === 'konec') {
       konecT = 1.1; if (e.kto === 1) { seriya++; melodiya([523, 659, 784, 1047, 784, 1047], 0.12); } else { seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
       localStorage.setItem('bashni_seriya', seriya);
