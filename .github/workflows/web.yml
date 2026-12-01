@@ -23,6 +23,7 @@ jobs:
       - run: bash tools/web/build.sh out/site
       - run: bash tools/web/build.sh out/site/ruchi res://proby/streams.tscn  # проба «Ручьи» (Godot) подадресом /ruchi/
       - run: cp -r proby/zaplyv out/site/zaplyv  # проба «Заплыв» (Three.js) подадресом /zaplyv/
+      - run: cp -r proby/bashni out/site/bashni  # «Башни на столе» (Three.js) подадресом /bashni/, three берёт из ../zaplyv/
       - name: Выложить в ветку Pages
         run: |
           cd out/site
