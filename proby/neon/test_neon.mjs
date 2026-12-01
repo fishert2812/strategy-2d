@@ -27,4 +27,9 @@ dl.sort((a, b) => a - b);
 let pob5 = 0; for (let s = 1; s <= 30; s++) if (partiya(s, 5, 1.5).itog === 1) pob5++;
 console.log(`ПАСПОРТ: неон, раскладов разных ${vidy.size}/40; стоя проигрыш ${stoya}/30; активный игрок побеждает новичка ${pob}/${n}, сильного ${pob5}/30; партия ${dl[0].toFixed(0)}–${dl[dl.length - 1].toFixed(0)} с, середина ${dl[15].toFixed(0)} с`);
 ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(pob >= 24, 'активный игрок редко побеждает новичка: ' + pob); ok(dl[15] > 30 && dl[15] < 300, 'партия у быстрого бота не от 30 с до 5 минут: ' + dl[15]);
+// 4. опыты: выключатель убирает свой раздел чисел, сводка считает «с ним» и «без»
+{ const { vybrat, primenit, svodka } = await import('./opyty.js'); const v = vybrat(D.opyty, { cep: 'vykl', takt: 'vkl' }, () => 0.9), P = primenit(D, v);
+  ok(!P.cep && !!P.takt && !P.kombo && P.rezh.vkl === false && !!D.cep && D.rezh.vkl === true, 'выключатели опытов не убирают разделы чисел');
+  const sv = svodka([{ kogda: 0, vkl: { cep: true }, esche: 2, temp: 50 }, { kogda: 10, vkl: { cep: false }, esche: null, temp: 30 }, { kogda: 20, vkl: { cep: true }, esche: 4, temp: 40 }], [{ k: 'cep', imya: 'Цепь' }], 30).opyty[0];
+  ok(sv.s.n === 2 && sv.s.esche === 3 && sv.bez.n === 1 && sv.bez.ushel === 1, 'сводка опытов считает не так: ' + JSON.stringify(sv)); }
 process.exit(ploho ? 1 : 0);

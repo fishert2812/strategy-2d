@@ -2,7 +2,7 @@
   "_": "Числа игры «Башни». Расстояния в клетках поля (поле 9 на 15.5), время в секундах.",
   "pole": { "shir": 9, "vys": 15.5, "hq_y": 5.6, "kraj_x": 3.3, "niz_y": [1.2, 3.9], "mezhdu": 2.35, "par": [2, 3], "seredina": [0, 1, 2] },
   "doma": {
-    "hq":      { "imya": "Кружка",  "rost": 1.0, "potolok": 60, "start": 15, "bronya": 2.5 },
+    "hq":      { "imya": "Кружка",  "rost": 1.0, "potolok": 30, "start": 15, "bronya": 2.5 },
     "korzina": { "imya": "Корзина", "rost": 1.3, "potolok": 50 },
     "korobok": { "imya": "Коробок", "rost": 0.8, "potolok": 50, "skorost": 1.7 },
     "katushka":{ "imya": "Катушка", "rost": 0.5, "potolok": 40, "radius": 2.3, "pauza": 0.55 }

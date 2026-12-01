@@ -202,7 +202,7 @@ function kadr(now) {
     if (!pauza) shag(S, P, dt); sobytiya();
   }
   if (konecT > 0) { konecT -= dtR; if (konecT <= 0) pokazatKonec(); }
-  if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.takt ? 'Отпускай палец, когда золотое кольцо сжалось: удар в такт сильнее' : 'Захвати розовую башню со звездой'; podskazkaT = chas + 9; }
+  if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.takt ? 'Отпускай, когда золотое кольцо сжалось' : 'Захвати розовую башню со звездой'; podskazkaT = chas + 9; }
   if (podskazkaT && chas > podskazkaT) $('podskazka').style.opacity = 0;
 
   tryaska = Math.max(0, tryaska - dt * 1.6); tx = (Math.random() - 0.5) * tryaska * 0.5; ty = (Math.random() - 0.5) * tryaska * 0.5;
