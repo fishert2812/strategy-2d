@@ -1,8 +1,8 @@
-// Текстовый прогон «Башен»: node proby/bashni/progon.mjs [партий]. Игроки разной скорости против бота каждого уровня.
+// Текстовый прогон «Башен»: node proby/neon/progon.mjs [партий]. Игроки разной скорости против бота каждого уровня.
 // Меряем «радости»: захваты игрока в минуту, самую долгую паузу без захвата, сколько раз теряли постройку.
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, botHod } from './sim.js';
-const D = JSON.parse(readFileSync(new URL('./bashni.json', import.meta.url)));
+const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const N = +(process.argv[2] || 200); if (process.argv[3] === 'bez') { D.rezh.vkl = false; delete D.kombo; console.log('БЕЗ режиссёра и серий'); }
 const igroki = [['быстрый (ход раз в 1,5 с)', 1.5], ['средний (раз в 3 с)', 3], ['медленный (раз в 5 с)', 5]];
 const sr = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);

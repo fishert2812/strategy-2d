@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Неон">
+<title>Башни · неон</title>
+<style>
+html, body { margin: 0; height: 100%; background: #070818; overflow: hidden; touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  font-family: ui-rounded, -apple-system, system-ui, sans-serif; color: #fff; }
+canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+#metki { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.metka { position: absolute; left: 0; top: 0; font-size: 21px; font-weight: 900; line-height: 1; text-align: center; will-change: transform; font-variant-numeric: tabular-nums; }
+.metka.hq { font-size: 25px; }
+.metka.v0 { color: #d9d6f2; text-shadow: 0 0 6px rgba(160, 150, 220, 0.9); }
+.metka.v1 { text-shadow: 0 0 8px #19e3ff, 0 0 2px #003c50; } .metka.v2 { text-shadow: 0 0 8px #ff3d7f, 0 0 2px #50001c; }
+.vsplyv { position: absolute; transform: translate(-50%, -50%); font-size: 24px; font-weight: 900; white-space: nowrap; animation: vsplyv 1s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.vsplyv.v1 { color: #aef4ff; text-shadow: 0 0 12px #19e3ff; } .vsplyv.v2 { color: #ffb3cb; text-shadow: 0 0 12px #ff3d7f; }
+.vsplyv.v3 { color: #fff0a8; font-size: 30px; text-shadow: 0 0 14px #ffb800, 0 0 30px #ff7a00; }
+@keyframes vsplyv { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 18% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); } 35% { transform: translate(-50%, -80%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -170%) scale(1); } }
+#verh { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 64px; right: 64px; height: 10px; border-radius: 5px; overflow: hidden; background: #ff3d7f;
+  box-shadow: 0 0 12px rgba(255, 61, 127, 0.7); pointer-events: none; }
+#verh i { display: block; height: 100%; width: 50%; background: #19e3ff; transition: width 0.3s; box-shadow: 0 0 12px #19e3ff, 3px 0 0 #fff; }
+#zanovo { position: fixed; top: calc(env(safe-area-inset-top) + 0px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: #cfd4ff; font-size: 24px; padding: 0; }
+#seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 8px; width: 52px; height: 40px; line-height: 40px; text-align: center; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
+#podskazka { position: fixed; left: 40px; right: 40px; top: calc(env(safe-area-inset-top) + 28px); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2;
+  text-shadow: 0 0 8px rgba(25, 227, 255, 0.9); pointer-events: none; transition: opacity 0.5s; }
+#ver { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 4px); font-size: 11px; opacity: 0.35; pointer-events: none; }
+#konec { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(5, 4, 20, 0.62); text-align: center; padding: 24px; }
+#konec.on { display: flex; animation: poyav 0.45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes poyav { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+#konec h1 { margin: 0; font-size: 54px; font-weight: 900; letter-spacing: 1px; }
+#konec.pobeda h1 { color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff, 0 0 70px #0090ff; animation: siyanie 1.2s ease-in-out infinite alternate; }
+#konec.porazh h1 { font-size: 40px; color: #ffd9e4; text-shadow: 0 0 14px #ff3d7f, 0 0 40px #ff3d7f; }
+@keyframes siyanie { to { transform: scale(1.06); text-shadow: 0 0 20px #19e3ff, 0 0 60px #19e3ff, 0 0 100px #0090ff; } }
+#konec p { margin: 0; font-size: 19px; opacity: 0.95; line-height: 1.35; }
+#esche { margin-top: 10px; min-width: 240px; min-height: 62px; border: 0; border-radius: 31px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 23px; font-weight: 900;
+  box-shadow: 0 0 24px rgba(25, 227, 255, 0.8); animation: dyh 1s ease-in-out infinite alternate; }
+@keyframes dyh { to { transform: scale(1.05); } }
+#esche:active { transform: scale(0.96); }
+#oshibka { position: fixed; left: 8px; right: 8px; top: 60px; font-size: 13px; color: #ffd0c0; white-space: pre-wrap; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="pole"></canvas>
+<div id="metki"></div>
+<div id="verh"><i id="dolya"></i></div>
+<button id="zanovo" aria-label="Новая партия">↻</button>
+<div id="seriya"></div>
+<div id="podskazka"></div>
+<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button></div>
+<div id="ver"></div>
+<div id="oshibka"></div>
+<script>
+window.addEventListener('error', e => { document.getElementById('oshibka').textContent += (e.message || e) + '\n'; });
+window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
+document.addEventListener('gesturestart', e => e.preventDefault());
+</script>
+<script type="module">
+const v = new URLSearchParams(location.search).get('v') || Date.now();
+import('./main.js?v=' + v);
+</script>
+</body>
+</html>
