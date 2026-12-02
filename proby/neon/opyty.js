@@ -7,7 +7,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   const P = JSON.parse(JSON.stringify(D));
   if (!vkl.cep) delete P.cep; if (!vkl.kombo) delete P.kombo; if (!vkl.takt) delete P.takt; if (!vkl.rezh && P.rezh) P.rezh.vkl = false;
   if (vkl.delom && P.delom) for (const t in P.delom.doma) Object.assign(P.doma[t], P.delom.doma[t]); else delete P.delom;
-  if (!vkl.slava) delete P.slava;
+  if (!vkl.slava) delete P.slava; if (!vkl.lestnica) delete P.lestnica;
   return P;
 }
 // Секунда славы: один раз в жизни на вид башни. videl — что уже показано (хранится в телефоне); вернёт true и запомнит.

@@ -29,6 +29,8 @@ export function novayaPartiya(D, seed, uroven = 0) {
     const n = Math.round(D.nichyi.garnizon[0] + r() * (D.nichyi.garnizon[1] - D.nichyi.garnizon[0]));
     dom(x, y, t, 0, n); dom(-x, -y, t, 0, n); est++;
   }
+  if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала
+    doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
   return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [] };
 }
 
@@ -51,7 +53,7 @@ export function shag(S, D, dt) {
   const V = D.voin;
   for (const d of S.doma) {
     const T = D.doma[d.tip];
-    if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1));
+    if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1));
     if (d.udar > 0) d.udar -= dt;
     // выход отряда
     const o = d.ochered[0];
@@ -60,7 +62,7 @@ export function shag(S, D, dt) {
       while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
         const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
-        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
