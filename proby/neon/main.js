@@ -130,6 +130,11 @@ function sobytiya() {
       setTimeout(() => { vsplyv(d.x, d.y + 0.8, `Серия ×${e.n}  +${e.bonus}`, 3); vzryv(d.x, d.y, ZOLOTO, 10 + n * 5, 1.2); kolco(d.x, d.y, ZOLOTO, 3 + n * 0.5); blesk(ZOLOTO, 0.12 + n * 0.03); }, 220); tryaska = Math.max(tryaska, 0.14 + n * 0.05);
     } else if (e.tip === 'volna') { kolco(d.x, d.y, CV[e.vlad], P.cep.radius * 2.34 - 1); tryaska = Math.max(tryaska, 0.1 + e.glub * 0.05); zvuk('volna', 140, 60, 0.22, 0.14, 'sine', 0.05);
       for (const c of S.doma) if (c.vlad !== e.vlad && Math.hypot(c.x - d.x, c.y - d.y) <= P.cep.radius) { luchi.push({ x0: d.x, y0: d.y, x1: c.x, y1: c.y, t: 0.22, c: CV[e.vlad] }); vzryv(c.x, c.y, CV[e.vlad], 6, 0.7); vid[c.id].tolchok = Math.max(vid[c.id].tolchok, 0.2); }
+    } else if (e.tip === 'uzel') { zvuk('uzel', 300, 140, 0.07, 0.1, 'square', 0.08);
+    } else if (e.tip === 'sshibka') { // узел лопнул: толпа смяла малых
+      const n = e.a + e.b, c = e.vlad ? CV[e.vlad] : BELYJ; vzryv(e.x, e.y, c, Math.min(40, 6 + n), 0.7 + Math.min(0.8, n / 30)); kolco(e.x, e.y, c, 1.2 + Math.min(3, n / 8)); tryaska = Math.max(tryaska, Math.min(0.4, n * 0.015)); zvuk('sshibka', 190, 45, 0.2, Math.min(0.22, 0.08 + n * 0.006), 'sawtooth', 0.05);
+      if (n >= 6) vsplyv(e.x, e.y, e.vlad === 1 ? `Смяли! Прошло ${e.proshlo}` : e.vlad === 2 ? 'Нас смяли!' : 'Вничью!', e.vlad === 1 ? 1 : e.vlad === 2 ? 2 : 3);
+      if (e.bolshaya) { medlenno = Math.max(medlenno, P.sshibka.zamedlenie_s); blesk(c, 0.2); }
     } else if (e.tip === 'podarok') { v.tolchok = 0.3; kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[d.vlad], 12, 0.8); vsplyv(d.x, d.y, 'Разбежались!', 3); zvuk('podarok', 900, 300, 0.25, 0.1, 'triangle');
     } else if (e.tip === 'konec') {
       medlenno = 1.1; konecT = 1.3; if (e.kto === 1) { seriya++; for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
@@ -177,7 +182,7 @@ function pokazatKonec() {
 }
 
 // ---------- палец
-let drag = null; const vybran = new Set();
+let drag = null; const vybran = new Set(), uzlyVid = [];
 const domPod = (x, y) => { let luch = null, best = 1.25; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best) { best = L; luch = d; } } return luch; };
 function otpravit(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
@@ -277,6 +282,10 @@ function kadr(now) {
     const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok'; m.scale.set((turbo ? 1.25 : 0.62) * mer, (turbo ? 0.24 : 0.3) * mer, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
   }
   for (const [id, m] of voinVid) if (!zhivye.has(id)) { m.visible = false; zapas.push(m); voinVid.delete(id); }
+
+  // узлы сшибок: два света крутятся друг вокруг друга, размер по числу воинов
+  let ui = 0; for (const u of S.uzly || []) for (const k of [1, 2]) { const m = uzlyVid[ui] || (uzlyVid[ui] = list(Tsvet, 11)); ui++; const n = u.kto[k].length, f = chas * 14 + k * Math.PI + u.id, r = 0.12 + 0.03 * Math.sqrt(n); m.visible = true; m.position.set(u.x + Math.cos(f) * r, u.y + Math.sin(f) * r, 0); m.scale.setScalar(0.7 + 0.28 * Math.sqrt(n)); m.material.color.setHex(CV[k]).lerp(tmp.setHex(BELYJ), 0.35); m.material.opacity = 0.95; if (Math.random() < 0.25) vzryv(u.x, u.y, CV[k], 1, 0.5); }
+  for (; ui < uzlyVid.length; ui++) uzlyVid[ui].visible = false;
 
   // луч от пальца, выстрелы, кольца, искры
   let ni = 0;

@@ -51,4 +51,11 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   ok(!primenit(D, vybrat(D.opyty, { lestnica: 'vykl' })).lestnica, 'галочка не выключает лестницу');
   let pob = [0, 0, 0]; for (const [k, st] of [[0, 1], [1, 15], [2, 30]]) for (let sd = 1; sd <= 20; sd++) { const P = primenit(D, vybrat(D.opyty, {})), ur = nastroit(P, sopernik(L, SP, st)), S = novayaPartiya(P, sd, ur); let t = 2; while (!S.itog && S.t < 600) { shag(S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 2.5; botHod(S, P, 1, 0.1); } } if (S.itog === 1) pob[k]++; }
   console.log(`ПАСПОРТ: лестница, ступеней ${SP.length}; игрок с ходом раз в 2,5 с побеждает на ступени 1: ${pob[0]}/20, на 15: ${pob[1]}/20, на 30: ${pob[2]}/20`); ok(pob[0] >= 15 && pob[2] <= pob[0] && pob[2] >= 1, 'лестница не растёт по сложности или вершина непроходима: ' + pob); }
+// 6. сшибка на дороге: 20 на 12 — прошли 16 ± 1; 10 на 10 — никто; без галочки воины проходят насквозь
+{ const { primenit, vybrat } = await import('./opyty.js'); const boj = (a, b, opyty = {}) => { const P = primenit(D, vybrat(D.opyty, { rezh: 'vykl', cep: 'vykl', kombo: 'vykl', ...opyty })), S = novayaPartiya(P, 7, 0); S.botT = 1e9; S.doma = S.doma.slice(0, 2); S.doma[0].n = a * 2; S.doma[1].n = b * 2; P.doma.hq.potolok = 999; P.doma.hq.rost = 0;
+    poslat(S, P, 0, 1); poslat(S, P, 1, 0); let ev = null; for (let i = 0; i < 12 * 30; i++) { shag(S, P, 1 / 30); for (const e of S.sob) if (e.tip === 'sshibka') ev = e; S.sob.length = 0; } return { ev, S }; };
+  const r1 = boj(20, 12), r2 = boj(10, 10), r3 = boj(10, 10, { sshibka: 'vykl' });
+  ok(r1.ev && r1.ev.vlad === 1 && Math.abs(r1.ev.proshlo - 16) <= 1 && r1.ev.a === 20 && r1.ev.b === 12, 'сшибка 20 на 12: ' + JSON.stringify(r1.ev)); ok(Math.abs(r1.S.doma[0].n - 20) < 0.01, 'до Трона игрока дошли чужие, хотя их смяли: ' + r1.S.doma[0].n);
+  ok(r2.ev && r2.ev.vlad === 0 && r2.ev.proshlo === 0 && r2.S.doma[1].n === 10 && r2.S.doma[0].n === 10, 'сшибка 10 на 10 не ничья'); ok(!r3.ev && r3.S.doma[0].n < 10, 'без галочки сшибка осталась');
+  console.log(`ПАСПОРТ: сшибка, 20 на 12 прошло ${r1.ev && r1.ev.proshlo}, 10 на 10 прошло ${r2.ev && r2.ev.proshlo}`); }
 process.exit(ploho ? 1 : 0);

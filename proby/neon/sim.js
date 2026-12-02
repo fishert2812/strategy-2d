@@ -31,7 +31,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   }
   if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
-  return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [] };
+  return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
 }
 
 // Послать долю гарнизона из дома в дом. Воины выходят по одному, гарнизон тает на глазах.
@@ -83,6 +83,7 @@ export function shag(S, D, dt) {
     if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
     w.x += dx / L * w.sk * dt; w.y += dy / L * w.sk * dt; w.dx = dx;
   }
+  if (D.sshibka) sshibki(S, D, dt);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
   // бот соперника
   if (S.volny.length) { const gotovy = S.volny.filter(v => v.t <= S.t); if (gotovy.length) { S.volny = S.volny.filter(v => v.t > S.t); for (const v of gotovy) volna(S, D, v); } }
@@ -133,6 +134,21 @@ function volna(S, D, v) {
     if (c.tip === 'hq') { c.n = Math.max(1, c.n - uron / (D.doma.hq.bronya || 1)); continue; }
     if (c.n <= uron) zahvatit(S, D, c, v.vlad, v.glub); else c.n -= uron;
   }
+}
+
+// Сшибка на дороге: чужие воины, сойдясь, вяжутся в узел; все, кто подбежал, влетают в него. Стихло — узел лопается,
+// и решает закон толпы: у большей стороны выживает корень из (a² − b²). 20 на 12 — прошли 16; поровну — никто.
+function sshibki(S, D, dt) {
+  const Z = D.sshibka, zh = S.voiny.filter(w => !w.ubit);
+  for (const w of zh) for (const u of S.uzly) if (Math.hypot(w.x - u.x, w.y - u.y) <= Z.vlet) { w.ubit = true; u.kto[w.vlad].push(w); u.tish = 0; break; }
+  const A = zh.filter(w => !w.ubit && w.vlad === 1), B = zh.filter(w => !w.ubit && w.vlad === 2);
+  for (const a of A) for (const b of B) { if (a.ubit) break; if (b.ubit || Math.hypot(a.x - b.x, a.y - b.y) > Z.radius) continue;
+    a.ubit = b.ubit = true; const u = { id: S.sled++, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, kto: [null, [a], [b]], tish: 0 }; S.uzly.push(u); S.sob.push({ tip: 'uzel', x: u.x, y: u.y }); }
+  for (const u of S.uzly) { u.tish += dt; if (u.tish < Z.tishina) continue; u.vse = true;
+    const a = u.kto[1].length, b = u.kto[2].length, pob = a > b ? 1 : b > a ? 2 : 0, k = pob ? Math.round(Math.sqrt(Math.abs(a * a - b * b))) : 0;
+    if (pob) u.kto[pob].slice(0, k).forEach((w, i) => { const f = i * 2.4, r = Math.min(0.45, 0.08 * Math.sqrt(i)); w.ubit = false; w.x = u.x + Math.cos(f) * r; w.y = u.y + Math.sin(f) * r; S.voiny.push(w); });
+    S.sshibok = (S.sshibok || 0) + 1; S.sob.push({ tip: 'sshibka', x: u.x, y: u.y, a, b, vlad: pob, proshlo: k, bolshaya: a + b > Z.bolshoj }); }
+  if (S.uzly.some(u => u.vse)) S.uzly = S.uzly.filter(u => !u.vse);
 }
 
 function prishel(S, D, w, c) {
