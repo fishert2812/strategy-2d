@@ -1,12 +1,21 @@
 // Опыты «Неона»: каждая новинка — выключатель. Игра сама включает их в случайных партиях и записывает,
 // как быстро игрок жмёт «Ещё партия», темп касаний и бросил ли партию. Сводка показывает, что работает.
-export function vybrat(spisok, ruchnye, r) { // ruchnye[k]: 'vkl' | 'vykl' | иначе авто (монетка)
-  const vkl = {}; for (const o of spisok) vkl[o.k] = ruchnye[o.k] === 'vkl' ? true : ruchnye[o.k] === 'vykl' ? false : r() < 0.5; return vkl;
+export function vybrat(spisok, ruchnye) { // галочка в настройках: ruchnye[k] 'vkl' | 'vykl'; без выбора новинка включена (кроме помеченных vykl в числах)
+  const vkl = {}; for (const o of spisok) vkl[o.k] = ruchnye[o.k] ? ruchnye[o.k] === 'vkl' : !o.vykl; return vkl;
 }
 export function primenit(D, vkl) { // числа партии: выключенный опыт убирает свой раздел
   const P = JSON.parse(JSON.stringify(D));
   if (!vkl.cep) delete P.cep; if (!vkl.kombo) delete P.kombo; if (!vkl.takt) delete P.takt; if (!vkl.rezh && P.rezh) P.rezh.vkl = false;
+  if (vkl.delom && P.delom) for (const t in P.delom.doma) Object.assign(P.doma[t], P.delom.doma[t]); else delete P.delom;
+  if (!vkl.slava) delete P.slava;
   return P;
+}
+// Секунда славы: один раз в жизни на вид башни. videl — что уже показано (хранится в телефоне); вернёт true и запомнит.
+export function slava(videl, tip) { if (videl[tip]) return false; videl[tip] = 1; return true; }
+// Голоса и цифры одной строкой: Роман жмёт «Отправить голоса», текст ложится в буфер, он вставляет его в чат.
+export function pismo(sv, spisok, vkl, golosa, ver) {
+  const f = x => x == null ? '—' : Math.round(x * 10) / 10, st = q => `${q.n} п., до «Ещё» ${f(q.esche)} с, ушёл ${q.ushel == null ? '—' : Math.round(q.ushel * 100) + '%'}`;
+  return `Голоса «Неон» ${ver || ''}, партий ${sv.vsego.n}\n` + sv.opyty.map(o => `${golosa[o.k] > 0 ? '👍' : golosa[o.k] < 0 ? '👎' : '·'} ${o.imya}: ${vkl[o.k] ? 'вкл' : 'выкл'} (с ней ${st(o.s)}; без ${st(o.bez)})`).join('\n');
 }
 const mediana = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y); return b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2; };
 // Партия «ушёл»: «Ещё партия» не нажата, а после неё уже была другая запись или прошло больше predel_s.

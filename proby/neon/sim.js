@@ -60,7 +60,7 @@ export function shag(S, D, dt) {
       while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
         const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
-        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, sk: V.skorost * (T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (T.skorost || 1) * (0.92 + S.r() * 0.16) });
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();

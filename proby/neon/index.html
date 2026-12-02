@@ -48,10 +48,24 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #opyty { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; gap: 10px; background: #07061a; z-index: 5; padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 #opyty.on { display: flex; }
 #opyty h2 { margin: 0; font-size: 24px; text-shadow: 0 0 12px #19e3ff; }
-#otabl { width: 100%; max-width: 420px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
-#otabl th { font-weight: 700; opacity: 0.7; text-align: right; padding: 2px 8px; } #otabl td { padding: 3px 8px; text-align: right; } #otabl td:first-child { text-align: left; opacity: 0.8; }
-#otabl tr.imya td { padding-top: 10px; text-align: left; opacity: 1; }
-#otabl button { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: rgba(25, 227, 255, 0.16); color: #dffaff; font: inherit; font-size: 17px; font-weight: 800; text-align: left; padding: 0 12px; }
+#onov { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px; }
+.nov { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 8px; }
+.nov .nt { flex: 1; min-width: 0; text-align: left; } .nov b { display: block; font-size: 17px; } .nov small { display: block; font-size: 12px; opacity: 0.65; line-height: 1.25; }
+.nov button { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.25); background: transparent; color: #04122a; font-size: 24px; font-weight: 900; padding: 0; }
+.nov .gal.on { background: #19e3ff; border-color: #19e3ff; box-shadow: 0 0 12px rgba(25, 227, 255, 0.7); }
+.nov .pal { opacity: 0.45; filter: grayscale(1); } .nov .pal.on { opacity: 1; filter: none; background: rgba(255, 210, 74, 0.25); border-color: #ffd24a; }
+#oslat { min-width: 240px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #ffd24a, #ff8a3d); color: #2a1404; font: inherit; font-size: 19px; font-weight: 900; flex: none; }
+#ostatus { margin: 0; font-size: 16px; font-weight: 800; color: #fff0a8; min-height: 20px; }
+#opismo { margin: 0; font-size: 11px; opacity: 0.6; white-space: pre-wrap; max-width: 440px; -webkit-user-select: text; user-select: text; text-align: left; }
+#slovo { position: fixed; display: none; transform: translate(-50%, -100%); font-size: 15px; font-weight: 900; white-space: nowrap; padding: 5px 10px; border-radius: 12px; background: rgba(5, 4, 20, 0.82); pointer-events: none; }
+#slovo.v0 { color: #e6e3ff; box-shadow: 0 0 10px rgba(160, 150, 220, 0.8); } #slovo.v1 { color: #aef4ff; box-shadow: 0 0 10px #19e3ff; } #slovo.v2 { color: #ffc2d6; box-shadow: 0 0 10px #ff3d7f; }
+.plus { position: absolute; transform: translate(-50%, -50%); font-size: 14px; font-weight: 900; animation: plus 0.7s ease-out forwards; }
+.plus.v1 { color: #aef4ff; text-shadow: 0 0 6px #19e3ff; } .plus.v2 { color: #ffb3cb; text-shadow: 0 0 6px #ff3d7f; }
+@keyframes plus { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
+#slava { position: fixed; left: 16px; right: 16px; top: 30%; text-align: center; font-size: 19px; font-weight: 800; line-height: 1.3; pointer-events: none; opacity: 0; text-shadow: 0 0 12px #19e3ff, 0 0 3px #000; }
+#slava b { font-size: 38px; font-weight: 900; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff; }
+#slava.on { animation: slava 2.2s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes slava { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; transform: scale(1.12); } 22% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
 #oitog { margin: 4px 0; font-size: 14px; opacity: 0.8; max-width: 420px; line-height: 1.35; }
 #ozakr { min-width: 220px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 20px; font-weight: 900; flex: none; }
 #oshibka { position: fixed; left: 8px; right: 8px; top: 60px; font-size: 13px; color: #ffd0c0; white-space: pre-wrap; pointer-events: none; }
@@ -64,9 +78,10 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <button id="zanovo" aria-label="Новая партия">↻</button>
 <div id="seriya"></div>
 <div id="podskazka"></div>
-<button id="ostat" aria-label="Опыты">📊</button>
-<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button><button id="ostat2">Что работает</button></div>
-<div id="opyty"><button id="ozakr">Закрыть</button><h2>Что работает</h2><p id="oitog"></p><table id="otabl"></table></div>
+<button id="ostat" aria-label="Настройки">⚙️</button>
+<div id="slovo"></div><div id="slava"></div>
+<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button><button id="ostat2">Настройки и голоса</button></div>
+<div id="opyty"><button id="ozakr">Закрыть</button><h2>Настройки</h2><p id="oitog"></p><div id="onov"></div><button id="oslat">Отправить голоса</button><p id="ostatus"></p><p id="opismo"></p></div>
 <div id="ver"></div>
 <div id="oshibka"></div>
 <script>
