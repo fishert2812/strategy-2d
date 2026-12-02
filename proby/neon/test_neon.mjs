@@ -27,4 +27,14 @@ dl.sort((a, b) => a - b);
 let pob5 = 0; for (let s = 1; s <= 30; s++) if (partiya(s, 5, 1.5).itog === 1) pob5++;
 console.log(`ПАСПОРТ: неон, раскладов разных ${vidy.size}/40; стоя проигрыш ${stoya}/30; активный игрок побеждает новичка ${pob}/${n}, сильного ${pob5}/30; партия ${dl[0].toFixed(0)}–${dl[dl.length - 1].toFixed(0)} с, середина ${dl[15].toFixed(0)} с`);
 ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(pob >= 24, 'активный игрок редко побеждает новичка: ' + pob); ok(dl[15] > 30 && dl[15] < 300, 'партия у быстрого бота не от 30 с до 5 минут: ' + dl[15]);
+// 4. опыты: выключатель убирает свой раздел чисел, сводка считает «с ним» и «без»
+{ const { vybrat, primenit, svodka, slava, pismo } = await import('./opyty.js'); const v = vybrat(D.opyty, { cep: 'vykl', takt: 'vkl', kombo: 'vykl', rezh: 'vykl', delom: 'vykl' }), P = primenit(D, v), vse = vybrat(D.opyty, {}), P1 = primenit(D, vse);
+  ok(!P.cep && !!P.takt && !P.kombo && P.rezh.vkl === false && !!D.cep && D.rezh.vkl === true, 'выключатели опытов не убирают разделы чисел');
+  ok(D.opyty.every(o => vse[o.k] === !o.vykl), 'без выбора новинка не включена');
+  // «Понятные башни»: Ферма за 10 с растит не меньше чем в 1,8 раза больше обычной башни; без галочки числа прежние
+  { const S = novayaPartiya(P1, 3, 0); S.botT = 1e9; const f = S.doma.find(d => d.tip === 'korzina'); f.vlad = 1; f.n = 0; S.doma[0].n = 0; for (let i = 0; i < 300; i++) shag(S, P1, 1 / 30); ok(f.n >= S.doma[0].n * 1.8 && S.doma[0].n > 9, `Ферма растит не вдвое: ${f.n.toFixed(1)} против ${S.doma[0].n.toFixed(1)}`); ok(P.doma.korzina.rost === D.doma.korzina.rost && !P.delom, 'без галочки Ферма изменилась'); }
+  { const vd = {}; ok(slava(vd, 'korzina') && !slava(vd, 'korzina') && slava(vd, 'katushka'), 'секунда славы не один раз на вид'); }
+  { const t = pismo(svodka([], D.opyty, 0), D.opyty, vse, { delom: 1, cep: -1 }, 'abc'); ok(t.includes('👍 Понятные башни: вкл') && t.includes('👎 Цепная реакция') && t.split('\n').length === D.opyty.length + 1, 'письмо с голосами не то: ' + t); }
+  const sv = svodka([{ kogda: 0, vkl: { cep: true }, esche: 2, temp: 50 }, { kogda: 10, vkl: { cep: false }, esche: null, temp: 30 }, { kogda: 20, vkl: { cep: true }, esche: 4, temp: 40 }], [{ k: 'cep', imya: 'Цепь' }], 30).opyty[0];
+  ok(sv.s.n === 2 && sv.s.esche === 3 && sv.bez.n === 1 && sv.bez.ushel === 1, 'сводка опытов считает не так: ' + JSON.stringify(sv)); }
 process.exit(ploho ? 1 : 0);
