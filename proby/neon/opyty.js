@@ -1,13 +1,18 @@
 // Опыты «Неона»: каждая новинка — выключатель. Игра сама включает их в случайных партиях и записывает,
 // как быстро игрок жмёт «Ещё партия», темп касаний и бросил ли партию. Сводка показывает, что работает.
-export function vybrat(spisok, ruchnye) { // галочка в настройках: ruchnye[k] 'vkl' | 'vykl'; без выбора новинка включена (кроме помеченных vykl в числах)
+export function galki(spisok, ruchnye) { // галочки в настройках: ruchnye[k] 'vkl' | 'vykl'; без выбора новинка включена (кроме помеченных vykl в числах)
   const vkl = {}; for (const o of spisok) vkl[o.k] = ruchnye[o.k] ? ruchnye[o.k] === 'vkl' : !o.vykl; return vkl;
+}
+export function vybrat(spisok, ruchnye, zakon = null) { // что включено в партии: галочки, а из законов стола только вынутый из шляпы
+  const vkl = galki(spisok, ruchnye); for (const o of spisok) if (o.zakon) vkl[o.k] = o.k === zakon; return vkl;
 }
 export function primenit(D, vkl) { // числа партии: выключенный опыт убирает свой раздел
   const P = JSON.parse(JSON.stringify(D));
   if (!vkl.cep) delete P.cep; if (!vkl.kombo) delete P.kombo; if (!vkl.takt) delete P.takt; if (!vkl.rezh && P.rezh) P.rezh.vkl = false;
   if (vkl.delom && P.delom) for (const t in P.delom.doma) Object.assign(P.doma[t], P.delom.doma[t]); else delete P.delom;
-  if (!vkl.slava) delete P.slava; if (!vkl.lestnica) delete P.lestnica; if (!vkl.sshibka) delete P.sshibka;
+  if (!vkl.slava) delete P.slava; if (!vkl.lestnica) delete P.lestnica; if (!vkl.sshibka) delete P.sshibka; if (!vkl.golos) delete P.golos;
+  for (const o of D.opyty) if (o.zakon && !vkl[o.k]) delete P[o.k]; // закон стола: в партии только тот, что вынут из шляпы
+  if (P.popkorn) { Object.assign(P.pole, P.popkorn.pole); P.nichyi.garnizon = P.popkorn.garnizon; delete P.cep; for (const t in P.doma) if (t !== 'hq') { P.doma[t].potolok = P.popkorn.potolok; P.doma[t].rost *= P.popkorn.rost_k; } Object.assign(P.doma.hq, P.popkorn.hq); P.doma.katushka.radius = P.popkorn.radius_pushki; } // цепная реакция на крошечных башнях кончает партию сама за 10 с
   return P;
 }
 // Секунда славы: один раз в жизни на вид башни. videl — что уже показано (хранится в телефоне); вернёт true и запомнит.
