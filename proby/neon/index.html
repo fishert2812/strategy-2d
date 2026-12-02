@@ -25,7 +25,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
   box-shadow: 0 0 12px rgba(255, 61, 127, 0.7); pointer-events: none; }
 #verh i { display: block; height: 100%; width: 50%; background: #19e3ff; transition: width 0.3s; box-shadow: 0 0 12px #19e3ff, 3px 0 0 #fff; }
 #zanovo { position: fixed; top: calc(env(safe-area-inset-top) + 0px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: #cfd4ff; font-size: 24px; padding: 0; }
-#seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 8px; width: 52px; height: 40px; line-height: 40px; text-align: center; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
+#seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 6px; width: 58px; height: 40px; line-height: 40px; text-align: right; white-space: nowrap; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
 #podskazka { position: fixed; left: 40px; right: 40px; top: calc(env(safe-area-inset-top) + 28px); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2;
   text-shadow: 0 0 8px rgba(25, 227, 255, 0.9); pointer-events: none; transition: opacity 0.5s; }
 #ver { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 4px); font-size: 11px; opacity: 0.35; pointer-events: none; }
@@ -57,6 +57,14 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #oslat { min-width: 240px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #ffd24a, #ff8a3d); color: #2a1404; font: inherit; font-size: 19px; font-weight: 900; flex: none; }
 #ostatus { margin: 0; font-size: 16px; font-weight: 800; color: #fff0a8; min-height: 20px; }
 #opismo { margin: 0; font-size: 11px; opacity: 0.6; white-space: pre-wrap; max-width: 440px; -webkit-user-select: text; user-select: text; text-align: left; }
+#sop { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(5, 4, 20, 0.8); z-index: 4; text-align: center; padding: 24px; }
+#sop.on { display: flex; animation: poyav 0.35s cubic-bezier(.2, 1.5, .4, 1); }
+#sop i { font-style: normal; font-size: 96px; line-height: 1.1; animation: dyh 0.6s ease-in-out infinite alternate; }
+#sop b { font-size: 34px; font-weight: 900; color: #ffd9e4; text-shadow: 0 0 14px #ff3d7f, 0 0 40px #ff3d7f; line-height: 1.1; }
+#sop span { font-size: 15px; opacity: 0.75; } #sop p { margin: 6px 0 0; font-size: 20px; font-weight: 700; } #sop small { font-size: 17px; opacity: 0.8; font-style: italic; }
+.repl { position: absolute; transform: translate(-50%, -50%); font-size: 16px; font-weight: 800; white-space: nowrap; padding: 5px 11px; border-radius: 14px; background: rgba(40, 6, 22, 0.9); color: #ffd9e4; box-shadow: 0 0 10px #ff3d7f; animation: repl 1.9s ease-out forwards; }
+@keyframes repl { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 18% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+#esche.boj { font-size: 18px; padding: 0 20px; max-width: 92vw; }
 #slovo { position: fixed; display: none; transform: translate(-50%, -100%); font-size: 15px; font-weight: 900; white-space: nowrap; padding: 5px 10px; border-radius: 12px; background: rgba(5, 4, 20, 0.82); pointer-events: none; }
 #slovo.v0 { color: #e6e3ff; box-shadow: 0 0 10px rgba(160, 150, 220, 0.8); } #slovo.v1 { color: #aef4ff; box-shadow: 0 0 10px #19e3ff; } #slovo.v2 { color: #ffc2d6; box-shadow: 0 0 10px #ff3d7f; }
 .plus { position: absolute; transform: translate(-50%, -50%); font-size: 14px; font-weight: 900; animation: plus 0.7s ease-out forwards; }
@@ -79,7 +87,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <div id="seriya"></div>
 <div id="podskazka"></div>
 <button id="ostat" aria-label="Настройки">⚙️</button>
-<div id="slovo"></div><div id="slava"></div>
+<div id="sop"></div><div id="slovo"></div><div id="slava"></div>
 <div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button><button id="ostat2">Настройки и голоса</button></div>
 <div id="opyty"><button id="ozakr">Закрыть</button><h2>Настройки</h2><p id="oitog"></p><div id="onov"></div><button id="oslat">Отправить голоса</button><p id="ostatus"></p><p id="opismo"></p></div>
 <div id="ver"></div>

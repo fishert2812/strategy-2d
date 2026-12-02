@@ -8,8 +8,11 @@ const D = await (await fetch('neon.json?v=' + VER)).json();
 const $ = id => document.getElementById(id);
 const muz = sozdatMuzyku(D.muz);
 const { vybrat, primenit, svodka, slava, pismo } = await import('./opyty.js?v=' + VER);
+const { sopernik, zvanie, posle, nastroit } = await import('./lestnica.js?v=' + VER);
+let lest = null, sop = null, lestChto = '', lestRek = 1, predst = 0, replT = -99; // лестница соперников
 let P = D, vkl = {}, zapis = null, konecKogda = 0, pauza = false; // P — числа этой партии (с выключенными опытами)
 const hran = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
+lest = hran('neon_lestnica') || { stupen: 1, podryad: 0, shchit: false, rekord: 1 };
 const ruchnye = hran('neon_opyty') || {}, golosa = hran('neon_golosa') || {}, videl = hran('neon_slava') || {}; if (Q.get('opyty')) for (const o of D.opyty) ruchnye[o.k] = Q.get('opyty') === 'vse' ? 'vkl' : 'vykl';
 const CV = [0x8f8ab8, 0x19e3ff, 0xff3d7f], ZOLOTO = 0xffd24a, BELYJ = 0xffffff; // ничьи, игрок, соперник
 
@@ -72,17 +75,27 @@ function novaya() {
   for (const v of vid) { scene.remove(v.oreol, v.disk, v.obod, v.znak, v.kolco, v.zona, v.takt, v.luch); v.metka.remove(); }
   for (const m of voinVid.values()) { m.visible = false; zapas.push(m); } voinVid.clear();
   vkl = vybrat(D.opyty, ruchnye, Math.random); P = primenit(D, vkl); muz.sost.tiho = !vkl.pesnya; zapis = null;
-  vid = []; S = novayaPartiya(P, semya++, seriya); S.kasaniy = 0; konecT = -1; drag = null; vybran.clear();
+  sop = null; let ur = seriya; if (P.lestnica) { sop = sopernik(P.lestnica, D.soperniki.spisok, lest.stupen); ur = nastroit(P, sop); }
+  vid = []; S = novayaPartiya(P, semya++, ur); S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
   for (const d of S.doma) {
     const v = { oreol: list(Tsvet, 3), zona: list(Tkolco, 2), disk: list(Tdisk, 4, false), obod: list(Tkolco, 5), znak: list(Tznak[d.tip], 6), kolco: list(Tkolco, 7), metka: document.createElement('div'), takt: list(Tkolco, 5), luch: list(Tnit, 2), tolchok: 0.5, chislo: -1, vlad: -1, nota0: 0, zvonT: 0 };
     v.kolco.material.opacity = 0; metki.appendChild(v.metka); vid.push(v);
   }
   S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
-  $('konec').classList.remove('on'); $('seriya').textContent = seriya ? '🏆' + seriya : '';
+  $('konec').classList.remove('on'); $('seriya').textContent = znachok();
   $('podskazka').textContent = S.poslano || seriya ? '' : 'Тяни от своей голубой башни к серой'; $('podskazka').style.opacity = 1;
-  window.__neon = { S, D, P, vkl, vPx, novaya, golosa };
+  window.__neon = { S, D, P, vkl, vPx, novaya, golosa, sop, lest };
 }
 
+const znachok = () => sop ? '🪜' + lest.stupen + (lest.shchit ? '🛡' : '') : seriya ? '🏆' + seriya : '';
+function pokazatSop() { // представление соперника: пока висит, партия ждёт; касание пропускает
+  const e = $('sop'); if (!sop || Q.get('bot')) { e.classList.remove('on'); predst = 0; return; }
+  e.innerHTML = `<i>${sop.e}</i><b>${sop.imya}</b><span>Ступень ${sop.st}${sop.st <= D.soperniki.spisok.length ? ' из ' + D.soperniki.spisok.length : ''} · ${zvanie(P.lestnica, sop.st)}${lest.shchit ? ' · 🛡 щит' : ''}</span><p>${sop.nrav}</p><small>«${sop.fraza}»</small>`; e.classList.add('on'); predst = P.lestnica.predst_s; replT = -99;
+}
+function replika(vid_, vazhno) { // соперник говорит у своего Трона, не чаще раза в replika_pauza_s
+  if (!sop || (!vazhno && chas - replT < P.lestnica.replika_pauza_s)) return; replT = chas; const R = P.lestnica.repliki[vid_], t = vid_ === 'vzyal' || (vid_ === 'pobedil' && Math.random() < 0.5) ? sop.fraza : R[Math.floor(Math.random() * R.length)];
+  const e = document.createElement('div'), d = S.doma[1], [px, py] = vPx(d.x, d.y - 1.5); e.className = 'repl'; e.textContent = sop.e + ' ' + t; e.style.left = Math.max(100, Math.min(W - 100, px)) + 'px'; e.style.top = py + 'px'; metki.appendChild(e); setTimeout(() => e.remove(), 1900);
+}
 function vsplyv(x, y, tekst, klass) { const e = document.createElement('div'); e.className = 'vsplyv v' + klass; e.textContent = tekst; const [px, py] = vPx(x, y); e.style.left = Math.max(95, Math.min(W - 95, px)) + 'px'; e.style.top = (py - 40) + 'px'; metki.appendChild(e); setTimeout(() => e.remove(), 1000); }
 function plus(d) { const e = document.createElement('div'); e.className = 'plus v' + d.vlad; e.textContent = '+1'; const [px, py] = vPx(d.x + (Math.random() - 0.5) * 0.7, d.y + radius(d) + 0.1); e.style.left = px + 'px'; e.style.top = py + 'px'; metki.appendChild(e); setTimeout(() => e.remove(), 700); }
 function kolco(x, y, cvet, razmer = 2.8, tolsh = 1) { const k = kolca.find(k => k.t <= 0) || (kolca.push({ m: list(Tkolco, 9), t: 0 }), kolca[kolca.length - 1]); k.t = 1; k.r = razmer; k.m.position.set(x, y, 0); k.m.material.color.setHex(cvet); }
@@ -110,24 +123,31 @@ function sobytiya() {
     else if (e.tip === 'zahvat') {
       if (e.glub) { for (let q = 0; q < 3; q++) muz.zvon(8 + e.glub * 2 + q, 0.25, 0.16, 'sawtooth', q * 0.05); if (e.vlad === 1) setTimeout(() => vsplyv(d.x, d.y - 0.9, 'Цепь ×' + (e.glub + 1), 3), 60); }
       v.tolchok = 0.5; kolco(d.x, d.y, CV[e.vlad], 3.6); kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[e.vlad], d.tip === 'hq' ? 40 : 18); tryaska = Math.max(tryaska, d.tip === 'hq' ? 0.6 : 0.22); blesk(CV[e.vlad], d.tip === 'hq' ? 0.5 : 0.16);
-      if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>${P.doma[d.tip].imya.toUpperCase()} твоя!</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else vsplyv(d.x, d.y, 'Наша!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) vsplyv(d.x, d.y, 'Отбили!', 2); }
+      if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>${P.doma[d.tip].imya.toUpperCase()} твоя!</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else vsplyv(d.x, d.y, 'Наша!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { vsplyv(d.x, d.y, 'Отбили!', 2); if (d.tip !== 'hq') replika('vzyal'); } }
+      if (e.vlad === 1 && e.byl === 2 && d.tip !== 'hq') replika('poteryal');
     } else if (e.tip === 'kombo') { // серия захватов: звук выше с каждым шагом, бонусные воины
       const n = Math.min(e.n, 7); for (let q = 0; q < 4; q++) muz.zvon(9 + n + q, 0.2, 0.14, 'square', 0.2 + q * 0.06);
       setTimeout(() => { vsplyv(d.x, d.y + 0.8, `Серия ×${e.n}  +${e.bonus}`, 3); vzryv(d.x, d.y, ZOLOTO, 10 + n * 5, 1.2); kolco(d.x, d.y, ZOLOTO, 3 + n * 0.5); blesk(ZOLOTO, 0.12 + n * 0.03); }, 220); tryaska = Math.max(tryaska, 0.14 + n * 0.05);
     } else if (e.tip === 'volna') { kolco(d.x, d.y, CV[e.vlad], P.cep.radius * 2.34 - 1); tryaska = Math.max(tryaska, 0.1 + e.glub * 0.05); zvuk('volna', 140, 60, 0.22, 0.14, 'sine', 0.05);
       for (const c of S.doma) if (c.vlad !== e.vlad && Math.hypot(c.x - d.x, c.y - d.y) <= P.cep.radius) { luchi.push({ x0: d.x, y0: d.y, x1: c.x, y1: c.y, t: 0.22, c: CV[e.vlad] }); vzryv(c.x, c.y, CV[e.vlad], 6, 0.7); vid[c.id].tolchok = Math.max(vid[c.id].tolchok, 0.2); }
+    } else if (e.tip === 'uzel') { zvuk('uzel', 300, 140, 0.07, 0.1, 'square', 0.08);
+    } else if (e.tip === 'sshibka') { // узел лопнул: толпа смяла малых
+      const n = e.a + e.b, c = e.vlad ? CV[e.vlad] : BELYJ; vzryv(e.x, e.y, c, Math.min(40, 6 + n), 0.7 + Math.min(0.8, n / 30)); kolco(e.x, e.y, c, 1.2 + Math.min(3, n / 8)); tryaska = Math.max(tryaska, Math.min(0.4, n * 0.015)); zvuk('sshibka', 190, 45, 0.2, Math.min(0.22, 0.08 + n * 0.006), 'sawtooth', 0.05);
+      if (n >= 6) vsplyv(e.x, e.y, e.vlad === 1 ? `Смяли! Прошло ${e.proshlo}` : e.vlad === 2 ? 'Нас смяли!' : 'Вничью!', e.vlad === 1 ? 1 : e.vlad === 2 ? 2 : 3);
+      if (e.bolshaya) { medlenno = Math.max(medlenno, P.sshibka.zamedlenie_s); blesk(c, 0.2); }
     } else if (e.tip === 'podarok') { v.tolchok = 0.3; kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[d.vlad], 12, 0.8); vsplyv(d.x, d.y, 'Разбежались!', 3); zvuk('podarok', 900, 300, 0.25, 0.1, 'triangle');
     } else if (e.tip === 'konec') {
       medlenno = 1.1; konecT = 1.3; if (e.kto === 1) { seriya++; for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
-      localStorage.setItem('neon_seriya', seriya);
+      localStorage.setItem('neon_seriya', seriya); itogLestnicy(e.kto === 1); replika(e.kto === 1 ? 'proigral' : 'pobedil', true);
       S.doma.forEach((x, i) => { if (x.vlad && x.vlad !== e.kto) setTimeout(() => { vzryv(x.x, x.y, CV[e.kto], 26, 1.2); kolco(x.x, x.y, CV[e.kto], 4); tryaska = Math.max(tryaska, 0.3); zvuk('bah' + i, 180, 50, 0.3, 0.2, 'sawtooth'); x.vlad = e.kto; }, 150 + i * 110); });
     }
   }
   S.sob.length = 0;
 }
 
+function itogLestnicy(pobeda) { if (!sop) return; lestRek = lest.rekord || 1; const r = posle(P.lestnica, lest, pobeda); lest = r.sost; lestChto = r.chto; hran('neon_lestnica', lest); }
 function zapisat(brosil) { // строка журнала опытов: что было включено и как сыграно
-  const zh = hran('neon_zhurnal') || []; zapis = { kogda: Date.now() / 1000, vkl, itog: S.itog, dlit: Math.round(S.t), zahvatov: S.zahvatov || 0, kasaniy: S.kasaniy, temp: S.t > 5 ? +(S.kasaniy / (S.t / 60)).toFixed(1) : 0, esche: null, brosil: !!brosil };
+  const zh = hran('neon_zhurnal') || []; zapis = { kogda: Date.now() / 1000, vkl, itog: S.itog, dlit: Math.round(S.t), zahvatov: S.zahvatov || 0, kasaniy: S.kasaniy, temp: S.t > 5 ? +(S.kasaniy / (S.t / 60)).toFixed(1) : 0, esche: null, brosil: !!brosil, stupen: sop ? sop.st : 0 };
   zh.push(zapis); while (zh.length > 300) zh.shift(); hran('neon_zhurnal', zh); konecKogda = performance.now();
 }
 function dopisatEsche() { if (!zapis || zapis.brosil) return; const zh = hran('neon_zhurnal') || []; if (zh.length) { zh[zh.length - 1].esche = +((performance.now() - konecKogda) / 1000).toFixed(1); hran('neon_zhurnal', zh); } }
@@ -151,14 +171,18 @@ function pokazatKonec() {
   if (pobeda && (!rek.vremya || S.t < rek.vremya)) { rek.vremya = S.t; novye.push('самая быстрая победа'); }
   if ((S.komboMax || 0) > (rek.seriya || 1)) { rek.seriya = S.komboMax; novye.push('серия ×' + S.komboMax); }
   if (seriya > (rek.podryad || 0)) { rek.podryad = seriya; if (seriya > 1) novye.push(seriya + ' побед подряд'); }
+  let pro = pobeda ? `<br>Побед подряд: ${seriya}. Соперник станет злее.` : '<br>Новое поле, новый расклад.'; $('esche').textContent = 'Ещё партия'; $('esche').classList.toggle('boj', !!sop);
+  if (sop) { const sl = sopernik(P.lestnica, D.soperniki.spisok, lest.stupen), kto = `${sl.e} ${sl.imya}`, N = D.soperniki.spisok.length, st = `Ступень ${lest.stupen}${lest.stupen <= N ? ' из ' + N : ''} · ${zvanie(P.lestnica, lest.stupen)}`;
+    if (lest.rekord > lestRek) novye.push('ступень ' + lest.rekord);
+    pro = '<br>' + ({ vverh: `${sop.imya} повержен! ${st}.`, vverh_shchit: `${sop.imya} повержен! ${st}.<br>Три победы подряд: у тебя щит 🛡`, shchit_spas: `Щит 🛡 лопнул, но ступень ${lest.stupen} твоя.`, vniz: `На ступень вниз. ${st}.`, dno: 'Ниже некуда. Реванш!' })[lestChto] + `<br>Следующий: <b>${kto}</b>`; $('esche').textContent = 'В бой: ' + kto; }
   localStorage.setItem('neon_rekordy', JSON.stringify(rek));
-  $('ktext').innerHTML = `За ${m ? m + ' мин ' : ''}${s} с. Захватов: ${S.zahvatov || 0}, лучшая серия ×${S.komboMax || 1}.` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + (pobeda ? `<br>Побед подряд: ${seriya}. Соперник станет злее.` : '<br>Новое поле, новый расклад.') + `<br><small>В этой партии: ${D.opyty.filter(o => vkl[o.k]).map(o => o.imya.toLowerCase()).join(', ') || 'ничего нового'}</small>`;
+  $('ktext').innerHTML = `За ${m ? m + ' мин ' : ''}${s} с. Захватов: ${S.zahvatov || 0}, лучшая серия ×${S.komboMax || 1}.` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + pro + `<br><small>В этой партии: ${D.opyty.filter(o => vkl[o.k]).map(o => o.imya.toLowerCase()).join(', ') || 'ничего нового'}</small>`;
   if (novye.length) setTimeout(() => { melodiya([1047, 1319, 1568, 2093], 0.09); blesk(ZOLOTO, 0.3); }, 500);
-  $('seriya').textContent = seriya ? '🏆' + seriya : '';
+  $('seriya').textContent = znachok();
 }
 
 // ---------- палец
-let drag = null; const vybran = new Set();
+let drag = null; const vybran = new Set(), uzlyVid = [];
 const domPod = (x, y) => { let luch = null, best = 1.25; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best) { best = L; luch = d; } } return luch; };
 function otpravit(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
@@ -189,7 +213,7 @@ const otpustil = e => {
   else { const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y); if (d && g.ist.has(d.id)) for (const id of g.ist) vybran.add(id); } // коснулся и отпустил: башня выбрана, следующее касание — цель
 };
 cv.addEventListener('pointerup', otpustil); cv.addEventListener('pointercancel', otpustil);
-$('zanovo').addEventListener('click', () => { if (!S.itog && S.t > 5) { seriya = 0; localStorage.setItem('neon_seriya', 0); zapisat(true); } else if (S.itog) dopisatEsche(); novaya(); });
+$('zanovo').addEventListener('click', () => { if (!S.itog && S.t > 5) { seriya = 0; localStorage.setItem('neon_seriya', 0); itogLestnicy(false); zapisat(true); } else if (S.itog) dopisatEsche(); novaya(); });
 $('esche').addEventListener('click', () => { dopisatEsche(); novaya(); });
 $('ostat').addEventListener('click', pokazatOpyty); $('ostat2').addEventListener('click', pokazatOpyty);
 $('ozakr').addEventListener('click', () => { $('opyty').classList.remove('on'); pauza = false; });
@@ -197,6 +221,7 @@ $('onov').addEventListener('click', e => { const b = e.target.closest('button'),
   if (b.dataset.g) { golosa[k] = golosa[k] === +b.dataset.g ? 0 : +b.dataset.g; hran('neon_golosa', golosa); } else { ruchnye[k] = vybrat(D.opyty, ruchnye)[k] ? 'vykl' : 'vkl'; hran('neon_opyty', ruchnye); }
   $('ostatus').textContent = ''; $('opismo').textContent = ''; pokazatOpyty(); });
 $('oslat').addEventListener('click', otpravitGolosa);
+$('sop').addEventListener('pointerdown', () => { if (predst > 0) predst = 0.001; });
 
 // ---------- кадр
 let proshl = performance.now(), botIgrok = 1, chas = 0, medlenno = 0;
@@ -208,8 +233,9 @@ function kadr(now) {
   const shagov = +(Q.get('skorost') || 1);
   for (let i = 0; i < shagov; i++) {
     if (Q.get('bot') && !S.itog) { botIgrok -= dt; if (botIgrok <= 0) { botIgrok = 1.5; botHod(S, P, 1, 0); } }
-    if (!pauza) shag(S, P, dt); sobytiya();
+    if (!pauza && predst <= 0) shag(S, P, dt); sobytiya();
   }
+  if (predst > 0) { predst -= dtR; if (predst <= 0) { $('sop').classList.remove('on'); replika('vzyal', true); } }
   if (konecT > 0) { konecT -= dtR; if (konecT <= 0) pokazatKonec(); }
   if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.takt ? 'Отпускай, когда золотое кольцо сжалось' : 'Захвати розовую башню со звездой'; podskazkaT = chas + 9; }
   if (podskazkaT && chas > podskazkaT) $('podskazka').style.opacity = 0;
@@ -256,6 +282,10 @@ function kadr(now) {
     const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok'; m.scale.set((turbo ? 1.25 : 0.62) * mer, (turbo ? 0.24 : 0.3) * mer, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
   }
   for (const [id, m] of voinVid) if (!zhivye.has(id)) { m.visible = false; zapas.push(m); voinVid.delete(id); }
+
+  // узлы сшибок: два света крутятся друг вокруг друга, размер по числу воинов
+  let ui = 0; for (const u of S.uzly || []) for (const k of [1, 2]) { const m = uzlyVid[ui] || (uzlyVid[ui] = list(Tsvet, 11)); ui++; const n = u.kto[k].length, f = chas * 14 + k * Math.PI + u.id, r = 0.12 + 0.03 * Math.sqrt(n); m.visible = true; m.position.set(u.x + Math.cos(f) * r, u.y + Math.sin(f) * r, 0); m.scale.setScalar(0.7 + 0.28 * Math.sqrt(n)); m.material.color.setHex(CV[k]).lerp(tmp.setHex(BELYJ), 0.35); m.material.opacity = 0.95; if (Math.random() < 0.25) vzryv(u.x, u.y, CV[k], 1, 0.5); }
+  for (; ui < uzlyVid.length; ui++) uzlyVid[ui].visible = false;
 
   // луч от пальца, выстрелы, кольца, искры
   let ni = 0;
