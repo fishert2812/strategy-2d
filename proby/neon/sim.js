@@ -18,7 +18,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const tipy = ['korzina', 'korobok', 'katushka'];
   const par = P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1));
   const ser = P.seredina[Math.floor(r() * P.seredina.length)];
-  const svobodno = (x, y) => doma.every(d => Math.hypot(d.x - x, d.y - y) >= P.mezhdu) && Math.hypot(x + x, y + y) >= P.mezhdu;
+  const otTrona = D.popkorn ? D.popkorn.ot_trona : 0, svobodno = (x, y) => doma.every(d => Math.hypot(d.x - x, d.y - y) >= (d.tip === 'hq' ? Math.max(P.mezhdu, otTrona) : P.mezhdu)) && Math.hypot(x + x, y + y) >= P.mezhdu;
   if (ser === 1) dom(0, 0, tipy[Math.floor(r() * 3)], 0, Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])));
   if (ser === 2) { const x = 1.9 + r() * 1.3, t = tipy[Math.floor(r() * 3)], n = Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])); dom(-x, 0, t, 0, n); dom(x, 0, t, 0, n); }
   let est = 0, popytki = 0;
@@ -29,6 +29,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
     const n = Math.round(D.nichyi.garnizon[0] + r() * (D.nichyi.garnizon[1] - D.nichyi.garnizon[0]));
     dom(x, y, t, 0, n); dom(-x, -y, t, 0, n); est++;
   }
+  if (D.syurpriz && doma.length >= 4) { doma[doma.length - 1].dar = doma[doma.length - 2].dar = true; } // подарок над последней парой ничьих
   if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
   return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
@@ -55,6 +56,8 @@ export function shag(S, D, dt) {
     const T = D.doma[d.tip];
     if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1));
     if (d.udar > 0) d.udar -= dt;
+    if (D.kipyatok && d.vlad && d.n >= Math.min(T.potolok, D.kipyatok.potolok) - 0.01) { d.n = Math.min(d.n, Math.max(Math.min(T.potolok, D.kipyatok.potolok), d.n - dt * 3)); // кипяток: полная башня сама шлёт половину в ближайшую чужую
+      if (!d.ochered.length && S.t - (d.kipT == null ? -99 : d.kipT) >= D.kipyatok.pauza_s) { const c = S.doma.filter(x => x.vlad !== d.vlad).sort((p, q) => mezhdu(p, d) - mezhdu(q, d))[0]; if (c) { d.kipT = S.t; const bylo = S.poslano; poslat(S, D, d.id, c.id); S.poslano = bylo; S.sob.push({ tip: 'kipit', dom: d.id, vlad: d.vlad }); } } }
     // выход отряда
     const o = d.ochered[0];
     if (o) {
@@ -77,11 +80,13 @@ export function shag(S, D, dt) {
       }
     }
   }
+  if (D.veter) S.veter = Math.floor(S.t / D.veter.smena_s) % 2 ? -1 : 1;
+  if (D.obmen) obmen(S, D, dt);
   for (const w of S.voiny) {
     if (w.ubit) continue;
     const c = S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
     if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
-    w.x += dx / L * w.sk * dt; w.y += dy / L * w.sk * dt; w.dx = dx;
+    w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
   if (D.sshibka) sshibki(S, D, dt);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
@@ -111,9 +116,24 @@ function podarok(S, Z) {
 }
 
 // Смена владельца: общая для штурма и для волны цепной реакции. glub — звено цепи (0 — обычный штурм).
+export const vesVoina = (D, w) => D.kom ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1; // снежный ком: дальний путь — тяжёлый удар
+// Великий обмен: кто долго давит, тот меняется числами с соперником — зеркальные башни обмениваются гарнизонами. Воины в пути остаются.
+function obmen(S, D, dt) {
+  const O = D.obmen; if (S.obmenByl) return;
+  if (S.obOtschet != null) { S.obOtschet -= dt; if (S.obOtschet > 0) return; S.obmenByl = true; S.obOtschet = null;
+    for (const a of S.doma) { const b = S.doma.find(x => x.id > a.id && Math.abs(x.x + a.x) < 1e-6 && Math.abs(x.y + a.y) < 1e-6); if (!b) continue; const n = a.n; a.n = b.n; b.n = n; a.ochered = []; b.ochered = []; }
+    S.sob.push({ tip: 'obmen' }); return; }
+  const a = sila(S, 1), b = sila(S, 2), dol = a + b ? a / (a + b) : 0.5;
+  S.obDerzh = S.t >= O.ne_ranshe_s && (dol > O.dolya || dol < 1 - O.dolya) ? (S.obDerzh || 0) + dt : 0;
+  if (S.obDerzh >= O.derzhat_s) { S.obOtschet = O.otschet_s; S.sob.push({ tip: 'obmen_skoro' }); }
+}
 function zahvatit(S, D, c, vlad, glub) {
   const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.strel = 0.4;
   S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub });
+  if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
+    if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
+    else for (const o of S.doma) if (o.vlad !== vlad && o !== c && mezhdu(o, c) <= Y.radius) o.n = Math.max(o.vlad ? 1 : 0, o.n - Y.vzryv / (D.doma[o.tip].bronya || 1));
+    S.sob.push({ tip: 'dar', dom: c.id, vlad, chto }); }
   if (vlad === 1) {
     S.bezRad = 0; S.zahvatov = (S.zahvatov || 0) + 1; const K = D.kombo, J = D.dzhekpot;
     if (K) { S.kombo = S.t - S.komboT <= K.okno_s ? S.kombo + 1 : 1; S.komboT = S.t; S.komboMax = Math.max(S.komboMax || 0, S.kombo); // серия: захваты подряд дают бонусных воинов
@@ -153,7 +173,7 @@ function sshibki(S, D, dt) {
 
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
-  c.n -= 1 / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
+  c.n -= vesVoina(D, w) / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
   if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
 }
 

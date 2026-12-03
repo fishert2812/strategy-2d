@@ -25,6 +25,7 @@ jobs:
       - run: cp -r proby/zaplyv out/site/zaplyv  # проба «Заплыв» (Three.js) подадресом /zaplyv/
       - run: cp -r proby/bashni out/site/bashni  # «Башни на столе» (Three.js) подадресом /bashni/, three берёт из ../zaplyv/
       - run: cp -r proby/neon out/site/neon  # «Башни · неон» (Three.js), форк «Башен» подадресом /neon/, three берёт из ../zaplyv/
+      - run: cp -r proby/neon1 out/site/neon1  # первая версия неона (main 97fdda2), для сравнения, подадресом /neon1/
       - name: Выложить в ветку Pages
         run: |
           cd out/site

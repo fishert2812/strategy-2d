@@ -1,7 +1,7 @@
 // Проверка правил «Башен» без экрана: node proby/neon/test_bashni.mjs
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, botHod } from './sim.js';
-const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
+const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), D = JSON.parse(JSON.stringify(RAW)); for (const o of D.opyty) if (o.zakon) delete D[o.k]; // законы стола — только в своём разделе тестов
 let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВАЛ: ' + t); } };
 const partiya = (seed, ur, igrok) => { // igrok: период хода нашего бота в секундах, 0 — стоим
   const S = novayaPartiya(D, seed, ur); let tI = 2;
@@ -30,7 +30,7 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
 // 4. опыты: выключатель убирает свой раздел чисел, сводка считает «с ним» и «без»
 { const { vybrat, primenit, svodka, slava, pismo } = await import('./opyty.js'); const v = vybrat(D.opyty, { cep: 'vykl', takt: 'vkl', kombo: 'vykl', rezh: 'vykl', delom: 'vykl' }), P = primenit(D, v), vse = vybrat(D.opyty, {}), P1 = primenit(D, vse);
   ok(!P.cep && !!P.takt && !P.kombo && P.rezh.vkl === false && !!D.cep && D.rezh.vkl === true, 'выключатели опытов не убирают разделы чисел');
-  ok(D.opyty.every(o => vse[o.k] === !o.vykl), 'без выбора новинка не включена');
+  ok(D.opyty.every(o => vse[o.k] === (!o.vykl && !o.zakon)), 'без выбора новинка не включена или закон включился сам');
   // «Понятные башни»: Ферма за 10 с растит не меньше чем в 1,8 раза больше обычной башни; без галочки числа прежние
   { const S = novayaPartiya(P1, 3, 0); S.botT = 1e9; const f = S.doma.find(d => d.tip === 'korzina'); f.vlad = 1; f.n = 0; S.doma[0].n = 0; for (let i = 0; i < 300; i++) shag(S, P1, 1 / 30); ok(f.n >= S.doma[0].n * 1.8 && S.doma[0].n > 9, `Ферма растит не вдвое: ${f.n.toFixed(1)} против ${S.doma[0].n.toFixed(1)}`); ok(P.doma.korzina.rost === D.doma.korzina.rost && !P.delom, 'без галочки Ферма изменилась'); }
   { const vd = {}; ok(slava(vd, 'korzina') && !slava(vd, 'korzina') && slava(vd, 'katushka'), 'секунда славы не один раз на вид'); }
@@ -58,4 +58,20 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   ok(r1.ev && r1.ev.vlad === 1 && Math.abs(r1.ev.proshlo - 16) <= 1 && r1.ev.a === 20 && r1.ev.b === 12, 'сшибка 20 на 12: ' + JSON.stringify(r1.ev)); ok(Math.abs(r1.S.doma[0].n - 20) < 0.01, 'до Трона игрока дошли чужие, хотя их смяли: ' + r1.S.doma[0].n);
   ok(r2.ev && r2.ev.vlad === 0 && r2.ev.proshlo === 0 && r2.S.doma[1].n === 10 && r2.S.doma[0].n === 10, 'сшибка 10 на 10 не ничья'); ok(!r3.ev && r3.S.doma[0].n < 10, 'без галочки сшибка осталась');
   console.log(`ПАСПОРТ: сшибка, 20 на 12 прошло ${r1.ev && r1.ev.proshlo}, 10 на 10 прошло ${r2.ev && r2.ev.proshlo}`); }
+// 7. шляпа законов: каждая третья партия обычная, 👎 и снятая галочка не выпадают, 👍 выпадает чаще; каждый закон играется до конца
+{ const { primenit, vybrat, galki } = await import('./opyty.js'); const { shlyapa, razgon } = await import('./zakony.js'); const { vesVoina } = await import('./sim.js'); const SP = RAW.opyty, Z = RAW.zakony, zak = SP.filter(o => o.zakon).map(o => o.k);
+  let x = 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647, g = galki(SP, Object.fromEntries(zak.map(k => [k, k === 'veter' ? 'vykl' : 'vkl']))), sch = {}; let pusto = 0;
+  for (let n = 0; n < 900; n++) { const k = shlyapa(SP, g, { kom: 1, razgon: -1 }, n, Z, r); if (n % 3 === 0) { if (k) pusto++; } else sch[k] = (sch[k] || 0) + 1; }
+  ok(zak.length >= 7 && pusto === 0 && !sch.veter && !sch.razgon && !sch.null && sch.kom > sch.popkorn * 2 && zak.filter(k => sch[k]).length === zak.length - 2, 'шляпа тянет не так: ' + JSON.stringify(sch));
+  ok(razgon(RAW.razgon, 0) === 1 && Math.abs(razgon(RAW.razgon, 31) - 1.44) < 1e-9 && razgon(RAW.razgon, 999) === RAW.razgon.max, 'разгон считает не так');
+  const stroki = [];
+  for (const k of zak) { const P = primenit(RAW, vybrat(SP, {}, k)); ok(!!P[k] && zak.every(q => q === k || !P[q]), 'в партии не один закон: ' + k); let pob = 0; const dl = [];
+    for (let sd = 1; sd <= 20; sd++) { const S = novayaPartiya(P, sd, 2); let t = 2; while (!S.itog && S.t < 400) { shag(S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 2; botHod(S, P, 1, 0.1); } } if (S.itog === 1) pob++; dl.push(S.t); ok(S.itog !== 0, `закон ${k}, расклад ${sd}: партия не кончилась за 400 с`); }
+    dl.sort((a, b) => a - b); stroki.push(`${k} ${pob}/20, ${dl[10].toFixed(0)} с`); ok(pob >= 8 && pob <= 20 && dl[10] > 12, `закон ${k}: побед ${pob}/20, середина ${dl[10]}`); }
+  { const P = primenit(RAW, vybrat(SP, {}, 'popkorn')); for (let sd = 1; sd <= 10; sd++) { const S = novayaPartiya(P, sd, 0); ok(S.doma.length >= 20, `попкорн ${sd}: башен ${S.doma.length}`); for (const a of S.doma) for (const b of S.doma) if (a.id < b.id) ok(Math.hypot(a.x - b.x, a.y - b.y) >= P.pole.mezhdu - 1e-6, 'попкорн: башни слиплись'); } }
+  { const P = primenit(RAW, vybrat(SP, {}, 'kom')); ok(Math.abs(vesVoina(P, { put: 10 }) - 1.8) < 1e-9 && vesVoina(P, { put: 99 }) === P.kom.max && vesVoina(D, { put: 10 }) === 1, 'снежный ком весит не так'); }
+  { const P = primenit(RAW, vybrat(SP, { rezh: 'vykl' }, 'obmen')), S = novayaPartiya(P, 4, 0); S.botT = 1e9; S.t = 30; S.doma[0].n = 28; S.doma[1].n = 3; poslat(S, P, 0, 1); let skoro = 0, byl = 0, vPuti = 0; for (let i = 0; i < 30 * 14 && !byl; i++) { shag(S, P, 1 / 30); for (const e of S.sob) { if (e.tip === 'obmen_skoro') skoro++; if (e.tip === 'obmen') { byl++; vPuti = S.voiny.filter(w => w.vlad === 1).length; } } S.sob.length = 0; if (S.itog) break; }
+    ok(skoro === 1 && byl === 1 && S.doma[1].n > S.doma[0].n, `обмен не случился или не поменял: скоро ${skoro}, был ${byl}, троны ${S.doma[0].n.toFixed(0)}/${S.doma[1].n.toFixed(0)}`); }
+  { const P = primenit(RAW, vybrat(SP, {}, 'syurpriz')), S = novayaPartiya(P, 3, 0); const dar = S.doma.filter(d => d.dar); ok(dar.length === 2 && dar.every(d => d.vlad === 0) && Math.abs(dar[0].x + dar[1].x) < 1e-6, 'подарок не над парой ничьих'); }
+  console.log('ПАСПОРТ: законы стола, игрок с ходом раз в 2 с против соперника 2 (побед, середина партии): ' + stroki.join('; ')); }
 process.exit(ploho ? 1 : 0);

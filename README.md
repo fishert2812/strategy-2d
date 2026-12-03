@@ -10,6 +10,7 @@
 |---|---|---|---|
 | «Башни на столе», вязаный вид (Three.js) | `proby/bashni/` | https://fishert2812.github.io/strategy-2d/bashni/ | версия 1 зафиксирована 01.12.2026, не трогаем без слова Романа |
 | «Башни · неон» (Three.js), форк «Башен» | `proby/neon/` | https://fishert2812.github.io/strategy-2d/neon/ | идёт работа с 01.12.2026, версии в `proby/neon/VERSIONS.md` |
+| «Неон, первая версия» (копия main `97fdda2`, для сравнения) | `proby/neon1/` | https://fishert2812.github.io/strategy-2d/neon1/ | не менять |
 | «Капля по книге» (Three.js) | `proby/zaplyv/kaplya/` | https://fishert2812.github.io/strategy-2d/zaplyv/kaplya/ | на паузе с 01.12.2026 |
 | «Заплыв» и книга (Three.js) | `proby/zaplyv/`, `proby/zaplyv/kniga/` | https://fishert2812.github.io/strategy-2d/zaplyv/ и …/zaplyv/kniga/ | на паузе |
 | «Война троп» (Godot) | `scenes/`, `scripts/`, `data/` | https://fishert2812.github.io/strategy-2d/ | на паузе |
