@@ -69,6 +69,12 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .dr.moj { opacity: 0.9; border-color: rgba(25, 227, 255, 0.6); background: rgba(25, 227, 255, 0.1); } .dr.moj i { filter: none; }
 .dr.boss { border-color: rgba(255, 210, 74, 0.7); } .dr.boss small { color: #ffd24a; }
 .dr.tut { opacity: 1; border: 2px solid #ff3d7f; background: rgba(255, 61, 127, 0.16); box-shadow: 0 0 14px rgba(255, 61, 127, 0.6); } .dr.tut i { filter: none; font-size: 30px; } .dr.tut b { font-size: 18px; }
+#karta { display: block; margin: 0 auto; max-width: 100%; height: auto; overflow: visible; } #karta path { fill: none; stroke-linecap: round; }
+#karta .kf { stroke-width: 1; opacity: 0.16; } #karta .kn { stroke-width: 1.3; } #karta .kn.o { stroke: #19e3ff; stroke-width: 6; opacity: 0.28; } #karta .kn.s { stroke: #c9f7ff; stroke-width: 1.6; }
+#karta .kn.rost { stroke-dasharray: 1; stroke-dashoffset: 1; animation: krost 1.1s 0.35s ease-out forwards; } @keyframes krost { to { stroke-dashoffset: 0; } }
+#karta .ku { stroke: #19e3ff; stroke-width: 1.2; opacity: 0.6; } #karta .or { opacity: 0.16; } #karta .ya { opacity: 0.55; } #karta .moj .or { opacity: 0.38; } #karta .moj .ya { opacity: 1; fill: #dffbff; stroke: #19e3ff; stroke-width: 1.6; }
+#karta .boss .ya { stroke: #ffd24a; stroke-width: 1.4; } #karta .tut .ya { opacity: 0.35; } #karta .tut .or { opacity: 0.5; transform-box: fill-box; transform-origin: center; animation: ktut 1.5s ease-in-out infinite; } @keyframes ktut { 50% { transform: scale(1.5); opacity: 0.2; } }
+#karta .nov .ya { transform-box: fill-box; transform-origin: center; animation: knov 0.7s 1.3s ease-out backwards; } @keyframes knov { from { transform: scale(0); } 60% { transform: scale(1.8); } }
 .dr3 { font-size: 14px; line-height: 10px; opacity: 0.5; }
 #sop u { text-decoration: none; margin-top: 10px; font-size: 16px; font-weight: 800; color: #fff0a8; text-shadow: 0 0 10px #ffb800; }
 .zvan { display: inline-block; font-size: 26px; color: #fff0a8; text-shadow: 0 0 14px #ffb800, 0 0 34px #ff8a3d; animation: dyh 0.5s ease-in-out infinite alternate; }
