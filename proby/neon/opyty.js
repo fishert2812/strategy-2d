@@ -8,13 +8,13 @@ export function vybrat(spisok, ruchnye, zakon = null) { // что включен
 }
 const slit = (kuda, chto, verh = true) => { for (const k in chto) { const v = chto[k]; if (verh && kuda[k] == null) continue; if (v && typeof v === 'object' && !Array.isArray(v) && kuda[k] && typeof kuda[k] === 'object') slit(kuda[k], v, false); else kuda[k] = v; } }; // раздела нет в партии (новинка снята) — правке нечего менять
 // Набор чисел: какой сейчас стоит ('original', 'legkij' или 'svoi', если галочки группы расставлены вручную иначе) и как поставить набор разом.
-export function nabor(D, ruchnye) { const g = galki(D.opyty, ruchnye), ch = D.opyty.filter(o => o.gruppa === 'chisla'); const n = D.nabory.spisok.find(n => ch.every(o => g[o.k] === n.vkl.includes(o.k))); return n ? n.k : 'svoi'; }
-export function postavitNabor(D, ruchnye, k) { const n = D.nabory.spisok.find(n => n.k === k); for (const o of D.opyty) if (o.gruppa === 'chisla') ruchnye[o.k] = n.vkl.includes(o.k) ? 'vkl' : 'vykl'; return ruchnye; }
+export function nabor(D, ruchnye) { const g = galki(D.opyty, ruchnye), ch = D.opyty.filter(o => o.gruppa === 'chisla' && !o.vne); const n = D.nabory.spisok.find(n => ch.every(o => g[o.k] === n.vkl.includes(o.k))); return n ? n.k : 'svoi'; }
+export function postavitNabor(D, ruchnye, k) { const n = D.nabory.spisok.find(n => n.k === k); for (const o of D.opyty) if (o.gruppa === 'chisla' && !o.vne) ruchnye[o.k] = n.vkl.includes(o.k) ? 'vkl' : 'vykl'; return ruchnye; }
 export function primenit(D, vkl) { // числа партии: выключенный опыт убирает свой раздел
   const P = JSON.parse(JSON.stringify(D));
   if (!vkl.cep) delete P.cep; if (!vkl.kombo) delete P.kombo; if (!vkl.takt) delete P.takt; if (!vkl.rezh && P.rezh) P.rezh.vkl = false;
   if (vkl.delom && P.delom) for (const t in P.delom.doma) Object.assign(P.doma[t], P.delom.doma[t]); else delete P.delom;
-  if (!vkl.slava) delete P.slava; if (!vkl.put) delete P.put; if (!vkl.shag) delete P.shag; if (!vkl.svita) delete P.svita; if (!vkl.stol) delete P.stol; if (!vkl.vyzov) delete P.vyzov; if (!vkl.lestnica) delete P.lestnica; if (!vkl.sshibka) delete P.sshibka; if (!vkl.golos) delete P.golos;
+  if (!vkl.slava) delete P.slava; if (!vkl.put) delete P.put; if (!vkl.shag) delete P.shag; if (!vkl.svita) delete P.svita; if (!vkl.stol) delete P.stol; if (!vkl.set) delete P.set; if (!vkl.rozhd || !vkl.sshibka) delete P.rozhd; if (!vkl.vyzov) delete P.vyzov; if (!vkl.lestnica) delete P.lestnica; if (!vkl.sshibka) delete P.sshibka; if (!vkl.golos) delete P.golos;
   for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka); // правка чисел: меняет только те разделы, что остались в партии
   for (const o of D.opyty) if (o.zakon && !vkl[o.k]) delete P[o.k]; // закон стола: в партии только тот, что вынут из шляпы
   if (P.popkorn) { Object.assign(P.pole, P.popkorn.pole); P.nichyi.garnizon = P.popkorn.garnizon; delete P.cep; for (const t in P.doma) if (t !== 'hq') { P.doma[t].potolok = P.popkorn.potolok; P.doma[t].rost *= P.popkorn.rost_k; } Object.assign(P.doma.hq, P.popkorn.hq); P.doma.katushka.radius = P.popkorn.radius_pushki; } // цепная реакция на крошечных башнях кончает партию сама за 10 с
