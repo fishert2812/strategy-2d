@@ -56,7 +56,7 @@ export function shag(S, D, dt) {
     const T = D.doma[d.tip];
     if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1));
     if (d.udar > 0) d.udar -= dt;
-    if (D.kipyatok && d.vlad && d.n >= Math.min(T.potolok, D.kipyatok.potolok) - 0.01) { d.n = Math.min(d.n, Math.max(Math.min(T.potolok, D.kipyatok.potolok), d.n - dt * 3)); // кипяток: полная башня сама шлёт половину в ближайшую чужую
+    if (D.kipyatok && d.vlad && (!D.kipyatok.tolko || d.vlad === D.kipyatok.tolko) && d.n >= Math.min(T.potolok, D.kipyatok.potolok) - 0.01) { d.n = Math.min(d.n, Math.max(Math.min(T.potolok, D.kipyatok.potolok), d.n - dt * 3)); // кипяток: полная башня сама шлёт половину в ближайшую чужую
       if (!d.ochered.length && S.t - (d.kipT == null ? -99 : d.kipT) >= D.kipyatok.pauza_s) { const c = S.doma.filter(x => x.vlad !== d.vlad).sort((p, q) => mezhdu(p, d) - mezhdu(q, d))[0]; if (c) { d.kipT = S.t; const bylo = S.poslano; poslat(S, D, d.id, c.id); S.poslano = bylo; S.sob.push({ tip: 'kipit', dom: d.id, vlad: d.vlad }); } } }
     // выход отряда
     const o = d.ochered[0];
@@ -116,7 +116,7 @@ function podarok(S, Z) {
 }
 
 // Смена владельца: общая для штурма и для волны цепной реакции. glub — звено цепи (0 — обычный штурм).
-export const vesVoina = (D, w) => D.kom ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1; // снежный ком: дальний путь — тяжёлый удар
+export const vesVoina = (D, w) => D.kom && (!D.kom.tolko || w.vlad === D.kom.tolko) ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1; // снежный ком: дальний путь — тяжёлый удар
 // Великий обмен: кто долго давит, тот меняется числами с соперником — зеркальные башни обмениваются гарнизонами. Воины в пути остаются.
 function obmen(S, D, dt) {
   const O = D.obmen; if (S.obmenByl) return;
