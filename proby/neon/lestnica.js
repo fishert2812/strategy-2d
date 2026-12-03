@@ -23,7 +23,9 @@ export function nastroit(P, s) { // причуда — это числа бот�
   return ur;
 }
 // Своя аномалия: закон, который соперник приносит на партию (или null). g — галочки, golosa — пальцы: закон с 👎 не приносит.
-export const stol = (D, g, golosa, s) => g.stol && g.put && g.lestnica && s && s.zakon && s.st >= D.stol.s && !(golosa[s.zakon] < 0) && D.opyty.some(o => o.zakon && o.k === s.zakon) ? s.zakon : null;
+// Сектор: po узлов подряд с одной погодой (законом) и своим способом роста поля. Узел на месте osobyj.mesto — особый, со своим законом. Вернёт { n, mesto, imya, zakon, rost, e } или null за последним сектором.
+export function sektor(Sk, st) { const i = Math.floor((st - 1) / Sk.po), s = Sk.spisok[i]; if (!s || st < 1) return null; const mesto = (st - 1) % Sk.po + 1, os = Sk.osobyj && s.zakon && mesto === Sk.osobyj.mesto; return { n: i + 1, mesto, imya: s.imya, e: s.e, zakon: os ? Sk.osobyj.zakon : s.zakon || null, rost: !!s.rost }; }
+export const stol = (D, g, golosa, s) => { if (!(g.stol && g.put && g.lestnica && s)) return null; const sk = g.sektora && D.sektora && sektor(D.sektora, s.st), zk = sk ? sk.zakon : s.st >= D.stol.s ? s.zakon : null; return zk && !(golosa[zk] < 0) && D.opyty.some(o => o.zakon && o.k === zk) ? zk : null; };
 export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk]; if (h && P[zk]) Object.assign(P[zk], P.stol.chisla && P.stol.chisla[zk], { tolko: vlad }); return h || ''; } // перекос в пользу хозяина: закон работает только на его стороне
 // Вызов дня: по номеру дня одна и та же система и расклад у всех. Вернёт { den, stupen, semya }.
 export function vyzov(V, den) { const r = rnd(den * 7 + 13); return { den, stupen: V.ot + Math.floor(r() * (V.do - V.ot + 1)), semya: V.semya + den }; }
