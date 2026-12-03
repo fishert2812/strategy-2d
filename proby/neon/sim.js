@@ -55,6 +55,7 @@ export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл т
 export function shag(S, D, dt) {
   if (S.itog) return;
   S.t += dt;
+  if (D.cel && S.t >= D.cel.t_s) { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); return; } // «Успей»: прорыв закрылся
   const V = D.voin;
   for (const d of S.doma) {
     const T = D.doma[d.tip];
@@ -145,6 +146,7 @@ function zahvatit(S, D, c, vlad, glub) {
   if (K && !(K.tolko_igrok && vlad !== 1)) { const q = (S.serii = S.serii || { 1: { n: 0, t: -99 }, 2: { n: 0, t: -99 } })[vlad]; q.n = S.t - q.t <= K.okno_s ? q.n + 1 : 1; q.t = S.t; if (vlad === 1) { S.kombo = q.n; S.komboMax = Math.max(S.komboMax || 0, q.n); }
     if (q.n >= 2) { const bonus = Math.min(K.bonus_max, (q.n - 1) * K.bonus); c.n += bonus; S.sob.push({ tip: 'kombo', dom: c.id, n: q.n, bonus, vlad }); } }
   if (c.tip === 'hq') { S.itog = vlad; S.sob.push({ tip: 'konec', kto: vlad }); return; }
+  if (vlad === 1 && D.cel && S.zahvatov >= D.cel.n) { S.itog = 1; S.sob.push({ tip: 'konec', kto: 1, uspel: true }); return; } // цель «Успей»: зажёг сколько надо
   const C = D.cep; if (C && glub < C.glubina) S.volny.push({ t: S.t + C.zaderzhka_s, dom: c.id, vlad, glub: glub + 1 });
 }
 
