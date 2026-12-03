@@ -111,6 +111,10 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #oitog { margin: 4px 0; font-size: 14px; opacity: 0.8; max-width: 420px; line-height: 1.35; }
 #ozakr { position: sticky; top: 0; z-index: 1; box-shadow: 0 6px 18px #07061a; min-width: 220px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 20px; font-weight: 900; flex: none; }
 #oshibka { position: fixed; left: 8px; right: 8px; top: 60px; font-size: 13px; color: #ffd0c0; white-space: pre-wrap; pointer-events: none; }
+#onl { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 56px); transform: translateX(-50%); display: none; padding: 8px 16px; border-radius: 18px; background: rgba(255, 61, 127, 0.25); border: 1px solid rgba(255, 255, 255, 0.35); font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 3; } #onl.on { display: block; }
+body.onl #ostat, body.onl #povtor, body.onl #seriya { display: none; }
+#menu .kod { font-size: 54px; font-weight: 900; letter-spacing: 8px; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff; }
+#menu.drug .tih { max-width: 340px; overflow-wrap: anywhere; } #dkod { width: 170px; min-height: 50px; border-radius: 25px; border: 1px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff; font: inherit; font-size: 26px; text-align: center; letter-spacing: 6px; }
 </style>
 </head>
 <body>
@@ -126,6 +130,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <div id="menu"></div>
 <div id="opyty"><button id="ozakr">Закрыть</button><h2>Настройки</h2><p id="oitog"></p><div id="onov"></div><button id="oslat">Отправить голоса</button><p id="ostatus"></p><p id="opismo"></p><button id="osbros" class="vtor"></button></div>
 <div id="ver"></div>
+<div id="onl"></div>
 <div id="oshibka"></div>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android
