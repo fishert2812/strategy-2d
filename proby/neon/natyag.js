@@ -1,0 +1,104 @@
+// «Натяжение»: подстройка соперника под игрока, чтобы партии шли на волоске, но без поддавков.
+// Три слоя (числа — natyag.json, разбор и источники — design/bashni_podstroika_sopernika.md):
+// 1. Между партиями: сила соперника s идёт вверх после победы и вниз после поражения шагами Роббинса — Монро,
+//    доля побед сама сходится к цели (cel). Так подстраивают сложность по стохастической аппроксимации.
+// 2. В партии: выбор хода по вызову игрока (challenge-sensitive action selection, Andrade и др., 2005;
+//    outcome-sensitive action selection, Demediuk и др., 2017). Соперник всегда ходит, но когда сильно ведёт,
+//    берёт ход похуже из списка разумных, а когда игрок давит — собирается и ходит лучшим.
+// 3. Жадность (разбор по ТРИЗ, задача 3): когда игрок почти раздавлен, соперник бросает всё на его Трон.
+//    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
+// Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
+// каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
+import { poslat, sila } from './sim.js';
+
+const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
+
+// Числа бота при силе s: s = 0..1 — ступени 0–5 первой версии, выше — продолжение.
+export function bot(N, s) {
+  const k = (Math.max(N.sila.s_min, Math.min(N.sila.s_max, s)) - N.sila.s_min) * 5;
+  return { dumaet_s: posredi(N.sila.dumaet_s, k), oshibka: posredi(N.sila.oshibka, k) };
+}
+
+export const novoe = N => ({ s: N.sila.s_start, partiy: 0, pobed: 0 });
+
+// После партии: pobeda — true/false, minDol — самая низкая доля сил игрока за партию.
+export function posle(N, sost, pobeda, minDol = 0) {
+  const M = N.mezhdu, n = { ...sost, partiy: sost.partiy + 1, pobed: sost.pobed + (pobeda ? 1 : 0) };
+  const h = M.shag * (sost.partiy < M.bystro_partiy ? M.bystro_k : 1); // первые партии — крупный шаг, чтобы быстро найти игрока
+  n.s += pobeda ? h * (1 - M.cel) : -h * M.cel;
+  if (pobeda && minDol >= M.razgrom) n.s += M.razgrom_shag; // ни разу не было страшно — следующий злее
+  n.s = Math.max(N.sila.s_min, Math.min(N.sila.s_max, n.s));
+  return n;
+}
+
+// Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже.
+export function nachalo(N, S, D, s) {
+  S.botT = Infinity;
+  return { s, b: bot(N, s), hodT: D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
+}
+
+// Все разумные ходы соперника, лучший первым (та же оценка, что у botHod в sim.js).
+export function hody(S, D, kto) {
+  const B = D.bot, moi = S.doma.filter(d => d.vlad === kto), out = [];
+  if (!moi.length) return out;
+  const vPuti = {}; for (const w of S.voiny) if (w.vlad === kto) vPuti[w.v] = (vPuti[w.v] || 0) + 1;
+  for (const d of moi) for (const o of d.ochered) vPuti[o.v] = (vPuti[o.v] || 0) + o.ost;
+  for (const c of S.doma) {
+    if (c.vlad === kto) continue;
+    const blizh = moi.slice().sort((a, b) => mezhdu(a, c) - mezhdu(b, c)).slice(0, B.istochnikov);
+    const put = mezhdu(blizh[0], c) / D.voin.skorost;
+    const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) + B.zapas - (vPuti[c.id] || 0);
+    if (nado <= 0) continue;
+    let si = 0; const ist = [];
+    for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); si += k; if (si >= nado) break; }
+    if (si < nado) continue;
+    out.push({ c, ist, ves: B.cena[c.tip] / (nado + put * 2) });
+  }
+  return out.sort((a, b) => b.ves - a.ves);
+}
+
+// Жадность: из всех своих башен (где больше zhad_ostavit) — в Трон игрока.
+function zhadnichat(S, D, V) {
+  const tron = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (!tron) return false;
+  let poslal = 0; for (const d of S.doma) if (d.vlad === 2 && d.n > V.zhad_ostavit + 1) poslal += poslat(S, D, d.id, tron.id);
+  if (poslal) S.sob.push({ tip: 'zhadnost', n: poslal });
+  return poslal > 0;
+}
+
+// Зовётся после каждого shag(S, D, dt). Сама решает, когда и как ходить сопернику.
+export function shag(N, T, S, D, dt) {
+  if (S.itog) return;
+  const V = N.v_partii, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1);
+  T.minDol = Math.min(T.minDol, d); T.maxDol = Math.max(T.maxDol, d);
+  T.rezhim = d > V.vyshe ? 'sobran' : d < V.zhadnost ? 'zhadnyj' : d < V.nizhe ? 'myagkij' : '';
+  T.hodT -= dt / (T.rezhim === 'sobran' ? V.sobran_k : 1);
+  if (T.hodT > 0) return;
+  T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
+  if (T.rezhim === 'zhadnyj' && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
+  const h = hody(S, D, 2);
+  if (!h.length) return stjanut(S, D);
+  if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
+  const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
+  for (const x of h[i].ist) poslat(S, D, x.id, h[i].c.id);
+}
+
+// Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
+// Атака настоящая и видна, но силы не хватает: игрок «выстоял», а у соперника опустели башни.
+function vLob(S, D, V) {
+  const moi = S.doma.filter(d => d.vlad === 2 && d.n >= V.lob_min); if (!moi.length) return false;
+  const cel = S.doma.filter(d => d.vlad === 1 && d.tip !== 'hq').sort((a, b) => b.n * (D.doma[b.tip].bronya || 1) - a.n * (D.doma[a.tip].bronya || 1))[0]; if (!cel) return false;
+  const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
+  const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
+  if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
+  let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += poslat(S, D, x.id, cel.id); }
+  if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });
+  return n > 0;
+}
+
+function stjanut(S, D) { // ни на что не хватает: стягиваем силы к дому, ближнему к Трону игрока (как в botHod)
+  const moi = S.doma.filter(d => d.vlad === 2), vrag = S.doma.find(d => d.tip === 'hq' && d.vlad === 1);
+  if (!vrag || moi.length < 2) return;
+  const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
+  if (tyl.n >= 6) poslat(S, D, tyl.id, po[0].id);
+}
