@@ -15,7 +15,7 @@ let NT = null, NJ = null, nt = null, ntSost = null, ntByl = null; const ntSila =
  try { NT = await import('./natyag.js?v=' + VER); NJ = await (await fetch('natyag.json?v=' + VER)).json(); } catch (_) { NT = null; D.opyty = D.opyty.filter(o => o.k !== 'natyag'); } // модуля нет — галочки тоже нет
 let stolTxt = null, zakon = null, partT = 0, uskor = 1, golosT = -99; // закон стола этой партии, её настоящее время, разгон
 const { vybrat, galki, primenit, svodka, slava, pismo, nabor, postavitNabor } = await import('./opyty.js?v=' + VER);
-const { sektor, sopernik, zvanie, posle, nastroit, boss, stol, hozyain, vyzov } = await import('./lestnica.js?v=' + VER);
+const { sektor, rostSektora, sopernik, zvanie, posle, nastroit, boss, stol, hozyain, vyzov } = await import('./lestnica.js?v=' + VER);
 let lest = null, sop = null, lestChto = '', lestRek = 1, predst = 0, replT = -99; // лестница соперников
 let P = D, vkl = {}, zapis = null, konecKogda = 0, pauza = false; // P — числа этой партии (с выключенными опытами)
 const hran = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
@@ -90,7 +90,7 @@ function novaya(pov = null) {
   for (const m of voinVid.values()) { m.visible = false; zapas.push(m); } voinVid.clear();
   const nomer = +(hran('neon_partij') || 0); hran('neon_partij', nomer + 1); tren = !!pov; const svoj = pov ? pov.stol : !Q.get('zakon') && stol(D, galki(D.opyty, ruchnye), golosa, sopernik(D.lestnica, D.soperniki.spisok, lest.stupen)), zk = pov ? pov.zakon : svoj || Q.get('zakon') || shlyapa(D.opyty, galki(D.opyty, ruchnye), golosa, nomer, D.zakony, Math.random); zakon = D.opyty.find(o => o.zakon && o.k === zk) || null; partT = 0; uskor = 1;
   vkl = vybrat(D.opyty, ruchnye, zakon && zakon.k); P = primenit(D, vkl); muz.sost.tiho = !vkl.pesnya; zapis = null;
-  sop = null; let ur = pov ? pov.ur : seriya; if (P.lestnica) { sop = sopernik(P.lestnica, D.soperniki.spisok, pov && pov.stupen || lest.stupen); sop.boss = boss(P, sop.st, NS); ur = nastroit(P, sop); sop.sek = P.sektora && sektor(P.sektora, sop.st) || null; if (sop.sek && !sop.sek.rost) delete P.rozhd; } stolTxt = null; if (svoj && sop && zakon) stolTxt = hozyain(P, zakon.k);
+  sop = null; let ur = pov ? pov.ur : seriya; if (P.lestnica) { sop = sopernik(P.lestnica, D.soperniki.spisok, pov && pov.stupen || lest.stupen); sop.boss = boss(P, sop.st, NS); ur = nastroit(P, sop); sop.sek = P.sektora && sektor(P.sektora, sop.st) || null; rostSektora(P, sop.sek); } stolTxt = null; if (svoj && sop && zakon) stolTxt = hozyain(P, zakon.k);
   partiya = { semya: pov ? pov.semya : semya++, stupen: sop ? sop.st : 0, zakon: zakon ? zakon.k : '', stol: stolTxt != null ? zakon.k : '', ur: sop ? 0 : ur, vyzov: pov && pov.vyzov || 0 };
   vid = []; S = novayaPartiya(P, partiya.semya, ur);
   nt = null; if (vkl.natyag && NT) { ntSost = ntSost || hran('neon_natyag') || NT.novoe(NJ); if (P.rezh) P.rezh.vkl = false; nt = NT.nachalo(NJ, S, P, ntSost.s); const p = sop && sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka; } // причуды соперника остаются, скорость мысли и ошибки задаёт подстройка
