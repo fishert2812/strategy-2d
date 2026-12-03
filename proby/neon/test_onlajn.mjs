@@ -1,7 +1,7 @@
 // test_onlajn_dvoe_odno_pole: игра с другом. Два окна одного браузера (хозяин 390×844 как iPhone, друг 412×915 как Android)
 // связаны вкладочной связью (?svyaz=vkladki — та же логика, что и через почтовый ящик, только без сети). Проверяем:
 // друг входит по ссылке с кодом; оба тянут пальцем и посыл каждого доходит до общей партии; у друга его рой внизу;
-// по тактам поле у обоих одно и то же; партия доходит до конца, у одного «ПОБЕДА!», у другого «Гнездо пало!»; реванш.
+// по тактам поле у обоих одно и то же; партия доходит до конца, у одного «ПОБЕДА!», у другого «Ядро погасло!»; реванш.
 // Самопроверка: портим поле у друга — сверка обязана увидеть расхождение, а снимок хозяина — его исправить.
 // Запуск: node proby/neon/test_onlajn.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
@@ -24,7 +24,7 @@ await B.goto(URL0 + '&drug=' + kod);
 await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 15, null, { timeout: 20000 })));
 nado(await sost(B, () => !location.search.includes('drug=')), 'у друга код убран из адреса: обновление страницы не войдёт в ту же игру второй раз');
 const vniz = await sost(B, () => { const V = window.__onlajn.sost().V, K = window.__onlajn.sost().K; return V.doma.find(d => d.tip === 'hq' && d.vlad === 1).y < 0 && K.doma.find(d => d.tip === 'hq' && d.vlad === 2).y > 0; });
-nado(vniz, 'у друга его Гнездо внизу и голубое (поле повёрнуто), хотя в общей партии он сверху');
+nado(vniz, 'у друга его Ядро внизу и голубое (поле повёрнуто), хотя в общей партии он сверху');
 
 // настоящий палец: от своего Гнезда к ближней ничьей планете
 const palec = async p => { const r = await sost(p, () => { const s = window.__onlajn.sost(), S = s.rol === 'g' ? s.V : s.K, my = S.doma.find(d => d.vlad === 1 && d.tip === 'hq'), c = S.doma.filter(d => d.vlad === 0).sort((a, q) => Math.hypot(a.x - my.x, a.y - my.y) - Math.hypot(q.x - my.x, q.y - my.y))[0]; return { a: window.__neon.vPx(my.x, my.y), b: window.__neon.vPx(c.x, c.y), cel: c.id }; });

@@ -5,6 +5,7 @@ const Q = new URLSearchParams(location.search), VER = new URL(import.meta.url).s
 const { novayaPartiya, shag, poslat, botHod, sila, vesVoina } = await import('./sim.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
+const { kartaSvg } = await import('./karta.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
 const $ = id => document.getElementById(id);
 const muz = sozdatMuzyku(D.muz);
@@ -278,6 +279,7 @@ const zs = s => { const k = stol(D, galki(D.opyty, ruchnye), golosa, s), o = k &
 function doroga() { // путь на главном экране: корона наверху, окно ступеней вокруг твоей, пройденные горят твоим цветом
   const U = P.put, st = lest.stupen, verh = Math.min(NS, Math.max(st + 2, U.okno)), niz = Math.max(1, verh - U.okno + 1), ryad = n => { const s = D.soperniki.spisok[n - 1], moj = trofei.includes(n), b = n % U.liga === 0;
     return `<div class="dr${n === st ? ' tut' : ''}${moj ? ' moj' : ''}${b ? ' boss' : ''}"><i>${s.e}</i><span><b>${s.imya}</b><small>система ${n}${b ? ' · БОСС' : ''}${zs({ ...s, st: n })}${n === st ? ' · твой бой' : moj ? ' · твоя' : ''}</small></span></div>`; };
+  if (P.karta) { const t = (st > NS ? `<p>Галактика твоя. Дальний космос: система ${st}.</p>` : '') + kartaSvg(P.karta, D.soperniki.spisok, trofei, st, novTrofej ? novTrofej.st : 0, U.liga) + (st <= NS ? ryad(st) : ''); return (trofei.length ? '' : `<p class="tih lor">${U.lor}</p>`) + `<div id="doroga">${t}</div><p class="tih">Захвачено систем: ${trofei.length} из ${NS} · ${zvanie(P.lestnica, st)}${lest.shchit ? ' · 🛡 щит' : ''}</p>`; }
   let t = st > NS ? `<p>Галактика твоя. Дальний космос: система ${st}.</p>` : ''; if (verh < NS) t += ryad(NS) + '<div class="dr3">⋮</div>'; for (let n = verh; n >= niz; n--) t += ryad(n); if (niz > 1) t += '<div class="dr3">⋮</div>';
   return (trofei.length ? '' : `<p class="tih lor">${U.lor}</p>`) + `<div id="doroga">${t}</div><p class="tih">Захвачено систем: ${trofei.length} из ${NS} · ${zvanie(P.lestnica, st)}${lest.shchit ? ' · 🛡 щит' : ''}</p>`; }
 let menuOtkuda = 'dom';

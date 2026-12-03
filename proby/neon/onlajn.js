@@ -1,6 +1,6 @@
 // Партия с другом по сети. Хозяин (позвал) считает партию по правилам sim.js тактами onlajn.takt_s и шлёт другу
 // номера тактов и посылы; друг повторяет те же такты у себя и раз в snimok_tikov сверяется со снимком хозяина.
-// Друг видит поле повёрнутым: его рой внизу и голубой, как в одиночной игре. Бота, лестницы и аномалий нет.
+// Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
 import { svyaz, vkladki } from './svyaz.js';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() — что даёт main.js
@@ -110,7 +110,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
     poslat(S, P_, iz, v) { const k = dolya(S, iz); if (!k || S.doma[iz].vlad !== 1 || !igra) return 0;
       if (rol === 'h') vhod.push({ k: tik + 1 + zad, iz, v, kto: 1 }); else { sv.poslat({ t: 'g', ot: moj, c: [[iz, v]] }); V.poslano++; V.poslT = V.t; } return k; },
     konec(S) { const pob = S.itog === 1; igra = false; schet[pob ? 0 : 1]++; ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
-      $('ktitul').textContent = pob ? 'ПОБЕДА!' : 'Гнездо пало!'; $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = 'Реванш!';
+      $('ktitul').textContent = pob ? 'ПОБЕДА!' : 'Ядро погасло!'; $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = 'Реванш!';
       $('ktext').innerHTML = `<small>Партия с другом · ${m ? m + ' мин ' : ''}${s} с · захватов ${S.zahvatov || 0}</small><br>Счёт: ты ${schet[0]} — друг ${schet[1]}<br><span class="drzh"></span>`; },
     menu: () => ekran(''), voiti,
   };
