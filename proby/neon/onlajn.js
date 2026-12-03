@@ -7,7 +7,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
   const D = c.D, O = D.onlajn, $ = c.$, DT = O.takt_s, sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
   let rol = '', kod = '', sv = null, igra = false, K = null, P = null, tik = 0, nakop = 0, slyshal = 0, gost = '', moj = 'g' + Math.random().toString(36).slice(2, 9);
   let znaet = false, zad = 0, vhod = [], ishod = [], poslK = 0, rtt = 0, pingT = 0, pingE = 0, itogK = 0, itog = 0, konecT = 0, ya = false, on = false, schet = [0, 0], stat = '';
-  let kh = 0, prik = {}, snimki = {}, V = null, sled = {}; // sled — отпечатки поля по тактам для сверки в проверке // друг: до какого такта знает хозяина, посылы и снимки по тактам, повёрнутое поле
+  let zhivT = 0, kh = 0, prik = {}, snimki = {}, V = null, sled = {}; // sled — отпечатки поля по тактам для сверки в проверке // друг: до какого такта знает хозяина, посылы и снимки по тактам, повёрнутое поле
   const rng = S => { S.r = () => { let a = S.rs = (S.rs + 0x6D2B79F5) >>> 0, t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const otpechatok = () => { sled[tik] = K.doma.map(d => d.vlad + ':' + Math.floor(d.n)).join(' '); delete sled[tik - 600]; };
   const snimok = () => JSON.parse(JSON.stringify(K, (k, v) => k === 'sob' ? [] : v));
@@ -20,7 +20,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
     sv = (new URLSearchParams(location.search).get('svyaz') === 'vkladki' ? vkladki : svyaz)(br, `s2d-neon/${kod}/${rol === 'h' ? 'g' : 'h'}`, `s2d-neon/${kod}/${rol}`, pismo, s => { if (s === 'svyaz') clearTimeout(t); if (rol === my && !K) ekran(); });
   }
   function start(semya) { // новая партия у обоих: одни и те же числа, расклад по semya
-    igra = true; znaet = rol === 'g'; itog = itogK = 0; konecT = 0; ya = on = false; tik = 0; nakop = 0; vhod = []; ishod = []; poslK = 0; prik = {}; snimki = {}; kh = 0; slyshal = performance.now();
+    igra = true; zhivT = 0; znaet = rol === 'g'; itog = itogK = 0; konecT = 0; ya = on = false; tik = 0; nakop = 0; vhod = []; ishod = []; poslK = 0; prik = {}; snimki = {}; kh = 0; slyshal = performance.now();
     c.novaya({ semya, ur: 0, zakon: '', stol: '', onlajn: Object.fromEntries(O.vkl.map(k => [k, true])) }); K = c.S(); K.botT = 1e12; K.rs = K.rs0 = semya >>> 0; rng(K); P = c.P();
     if (rol === 'g') { V = { ...K, doma: K.doma.map(() => ({})), voiny: [], uzly: [], sob: [], poslano: 0, kasaniy: 0, zahvatov: 0 }; vid([]); }
     document.body.classList.add('onl'); c.menu(''); tekst(''); $('podskazka').textContent = 'Ты голубой, друг розовый. Вперёд!';
@@ -106,7 +106,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
 
   const ON = {
     idet: () => !!rol && !!K && (c.S() === K || c.S() === V), // после конца партии экран ещё наш: «Реванш» и счёт
-    shag: dtR => rol === 'h' ? shagHoz(dtR) : shagGost(dtR),
+    shag() { const t = performance.now(), dt = Math.min(0.5, (t - (zhivT || t)) / 1000); zhivT = t; return rol === 'h' ? shagHoz(dt) : shagGost(dt); }, // своё время, а не кадр: на медленном телефоне партия идёт с той же скоростью, что у друга
     poslat(S, P_, iz, v) { const k = dolya(S, iz); if (!k || S.doma[iz].vlad !== 1 || !igra) return 0;
       if (rol === 'h') vhod.push({ k: tik + 1 + zad, iz, v, kto: 1 }); else { sv.poslat({ t: 'g', ot: moj, c: [[iz, v]] }); V.poslano++; V.poslT = V.t; } return k; },
     konec(S) { const pob = S.itog === 1; igra = false; schet[pob ? 0 : 1]++; ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);

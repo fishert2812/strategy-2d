@@ -12,6 +12,7 @@ const ctx = await b.newContext({ ignoreHTTPSErrors: !!process.env.PROXY }), oshi
 const A = await ctx.newPage(), B = await ctx.newPage();
 await A.setViewportSize({ width: 390, height: 844 }); await B.setViewportSize({ width: 412, height: 915 });
 for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => oshibki.push(n + ': ' + e.message));
+if (process.env.TORMOZ) for (const p of [A, B]) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.TORMOZ }); // медленный телефон: TORMOZ=6
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const sost = (p, f) => p.evaluate(f);
 
