@@ -24,8 +24,12 @@ export function nastroit(P, s) { // причуда — это числа бот�
 }
 // Своя аномалия: закон, который соперник приносит на партию (или null). g — галочки, golosa — пальцы: закон с 👎 не приносит.
 // Сектор: po узлов подряд с одной погодой (законом) и своим способом роста поля. Узел на месте osobyj.mesto — особый, со своим законом. Вернёт { n, mesto, imya, zakon, rost, e } или null за последним сектором.
-export function sektor(Sk, st) { const i = Math.floor((st - 1) / Sk.po), s = Sk.spisok[i]; if (!s || st < 1) return null; const mesto = (st - 1) % Sk.po + 1, os = Sk.osobyj && s.zakon && mesto === Sk.osobyj.mesto; return { n: i + 1, mesto, imya: s.imya, e: s.e, zakon: os ? Sk.osobyj.zakon : s.zakon || null, rost: !!s.rost }; }
+export function sektor(Sk, st) { const i = Math.floor((st - 1) / Sk.po), s = Sk.spisok[i]; if (!s || st < 1) return null; const mesto = (st - 1) % Sk.po + 1, os = Sk.osobyj && s.zakon && mesto === Sk.osobyj.mesto; return { n: i + 1, mesto, imya: s.imya, e: s.e, zakon: os ? Sk.osobyj.zakon : s.zakon || null, rost: s.rost || null }; }
+// Способ роста поля в партии: P.rost = 'sshibka' | 'zhar' | 'pochka' | 'posev'; сектор без роста — рождения нет; способ со снятой галочкой заменяется звездой из сшибки.
+export function rostSektora(P, sek) { if (!sek) return P.rost = 'sshibka'; if (!sek.rost) { delete P.rozhd; return P.rost = null; } return P.rost = sek.rost !== 'sshibka' && !P[sek.rost] ? 'sshibka' : sek.rost; }
 export const stol = (D, g, golosa, s) => { if (!(g.stol && g.put && g.lestnica && s)) return null; const sk = g.sektora && D.sektora && sektor(D.sektora, s.st), zk = sk ? sk.zakon : s.st >= D.stol.s ? s.zakon : null; return zk && !(golosa[zk] < 0) && D.opyty.some(o => o.zakon && o.k === zk) ? zk : null; };
 export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk]; if (h && P[zk]) Object.assign(P[zk], P.stol.chisla && P.stol.chisla[zk], { tolko: vlad }); return h || ''; } // перекос в пользу хозяина: закон работает только на его стороне
 // Вызов дня: по номеру дня одна и та же система и расклад у всех. Вернёт { den, stupen, semya }.
 export function vyzov(V, den) { const r = rnd(den * 7 + 13); return { den, stupen: V.ot + Math.floor(r() * (V.do - V.ot + 1)), semya: V.semya + den }; }
+// Червоточина появляется не с первого узла: сначала игрок учится простому полю (числа — neon.json, chervo).
+export function chervoUzla(P, st) { if (P.chervo && st < P.chervo.s_uzla) delete P.chervo; return !!P.chervo; }

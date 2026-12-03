@@ -21,14 +21,18 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const otTrona = D.popkorn ? D.popkorn.ot_trona : 0, svobodno = (x, y) => doma.every(d => Math.hypot(d.x - x, d.y - y) >= (d.tip === 'hq' ? Math.max(P.mezhdu, otTrona) : P.mezhdu)) && Math.hypot(x + x, y + y) >= P.mezhdu;
   if (ser === 1) dom(0, 0, tipy[Math.floor(r() * 3)], 0, Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])));
   if (ser === 2) { const x = 1.9 + r() * 1.3, t = tipy[Math.floor(r() * 3)], n = Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])); dom(-x, 0, t, 0, n); dom(x, 0, t, 0, n); }
+  const chv = !!D.chervo && r() < D.chervo.shans; // червоточина встаёт вместо одной обычной пары: планет на поле столько же
   let est = 0, popytki = 0;
-  while (est < par && popytki++ < 400) {
+  while (est < par - (chv ? 1 : 0) && popytki++ < 400) {
     const x = (r() * 2 - 1) * P.kraj_x, y = -(P.niz_y[0] + r() * (P.niz_y[1] - P.niz_y[0]));
     if (!svobodno(x, y)) continue;
     const t = est === 0 ? 'korzina' : tipy[Math.floor(r() * 3)]; // одна корзина рядом есть всегда: первая цель понятна
     const n = Math.round(D.nichyi.garnizon[0] + r() * (D.nichyi.garnizon[1] - D.nichyi.garnizon[0]));
     dom(x, y, t, 0, n); dom(-x, -y, t, 0, n); est++;
   }
+  if (chv) { const C = D.chervo; // червоточина: зеркальная пара, по одной на каждой половине; искры из одной в другую прыгают мигом
+    for (let i = 0; i < 80; i++) { const x = (r() * 2 - 1) * P.kraj_x, y = -(C.y[0] + r() * (C.y[1] - C.y[0])); if (!svobodno(x, y)) continue;
+      const n = Math.round(C.garnizon[0] + r() * (C.garnizon[1] - C.garnizon[0])), a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; break; } }
   if (D.syurpriz && doma.length >= 4) { doma[doma.length - 1].dar = doma[doma.length - 2].dar = true; } // подарок над последней парой ничьих
   if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
@@ -43,7 +47,7 @@ export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл т
   const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
   if (k < 1) return 0;
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
-  iz.ochered.push({ v: vId, ost: k, t: 0, dar });
+  iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k);
   if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; }
   return k + dar;
 }
@@ -65,7 +69,8 @@ export function shag(S, D, dt) {
       while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
         const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
-        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        const skok = d.tip === 'chervo' && d.para === o.v && D.chervo ? 1 - D.chervo.vyhod / L : 0; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad });
+        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b + (c.x - d.x) * skok, y: d.y + py * b + (c.y - d.y) * skok, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
@@ -89,6 +94,7 @@ export function shag(S, D, dt) {
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
   if (D.sshibka) sshibki(S, D, dt);
+  if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
   // бот соперника
   if (S.volny.length) { const gotovy = S.volny.filter(v => v.t <= S.t); if (gotovy.length) { S.volny = S.volny.filter(v => v.t > S.t); for (const v of gotovy) volna(S, D, v); } }
@@ -157,14 +163,27 @@ function volna(S, D, v) {
 // Сшибка на дороге: чужие воины, сойдясь, вяжутся в узел; все, кто подбежал, влетают в него. Стихло — узел лопается,
 // и решает закон толпы: у большей стороны выживает корень из (a² − b²). 20 на 12 — прошли 16; поровну — никто.
 // Вселенная растёт: сшибки греют её, и когда в них сошлось iskr воинов, очередная сшибка рождает на своём месте новую ничью планету. Числа — neon.json (rozhd). Честно для обоих: планета ничья.
-export function rodit(S, D, x, y, iskr) { const R = D.rozhd, P = D.pole;
-  S.zhar = (S.zhar || 0) + iskr; // каждая сшибка греет вселенную; нагрелась до iskr — следующая сшибка рождает звезду
-  if (S.zhar < R.iskr || (S.rozhdeno || 0) >= R.max || S.doma.length >= R.planet_max || S.t - (S.rozhdT == null ? -99 : S.rozhdT) < R.pauza_s) return null;
+// Вселенная растит узлы. posadit — общая посадка новой ничьей планеты у точки (x, y): не в тесноте, не за краем, не больше max за партию и planet_max на поле, не чаще pauza_s.
+function posadit(S, D, x, y, garn) { const R = D.rozhd, P = D.pole;
+  if ((S.rozhdeno || 0) >= R.max || S.doma.length >= R.planet_max || S.t - (S.rozhdT == null ? -99 : S.rozhdT) < R.pauza_s) return null;
   const mozhno = (x, y) => Math.abs(x) <= P.shir / 2 - R.kraj && Math.abs(y) <= P.vys / 2 - R.kraj && S.doma.every(d => Math.hypot(d.x - x, d.y - y) >= R.mezhdu), ot = { x, y }, f0 = S.r() * 6.283; let est = mozhno(x, y);
-  for (let r = R.shag; !est && r <= R.daleko; r += R.shag) for (let k = 0; k < 12 && !est; k++) { const qx = ot.x + Math.cos(f0 + k * 0.5236) * r, qy = ot.y + Math.sin(f0 + k * 0.5236) * r; if (mozhno(qx, qy)) { x = qx; y = qy; est = true; } } // у сшибки тесно — звезда вылетает на ближайшее свободное место
-  if (!est) return null;
-  const d = { id: S.doma.length, x, y, tip: R.tipy[Math.floor(S.r() * R.tipy.length)], vlad: 0, n: Math.round(R.garnizon[0] + S.r() * (R.garnizon[1] - R.garnizon[0])), ochered: [], strel: 0, udar: 0, rozhden: S.t };
-  S.doma.push(d); S.rozhdeno = (S.rozhdeno || 0) + 1; S.rozhdT = S.t; S.zhar = 0; S.sob.push({ tip: 'rozhd', dom: d.id, x, y, ot }); return d; }
+  for (let r = R.shag; !est && r <= R.daleko; r += R.shag) for (let k = 0; k < 12 && !est; k++) { const qx = ot.x + Math.cos(f0 + k * 0.5236) * r, qy = ot.y + Math.sin(f0 + k * 0.5236) * r; if (mozhno(qx, qy)) { x = qx; y = qy; est = true; } } // тесно — узел вылетает на ближайшее свободное место
+  if (!est) return null; garn = garn || R.garnizon;
+  const d = { id: S.doma.length, x, y, tip: R.tipy[Math.floor(S.r() * R.tipy.length)], vlad: 0, n: Math.round(garn[0] + S.r() * (garn[1] - garn[0])), ochered: [], strel: 0, udar: 0, rozhden: S.t };
+  S.doma.push(d); S.rozhdeno = (S.rozhdeno || 0) + 1; S.rozhdT = S.t; S.sob.push({ tip: 'rozhd', dom: d.id, x, y, ot }); return d; }
+export function rodit(S, D, x, y, iskr) { const R = D.rozhd; // звезда из сшибки: каждая сшибка греет вселенную; нагрелась до iskr — следующая сшибка рождает звезду
+  S.zhar = (S.zhar || 0) + iskr; if (S.zhar < R.iskr) return null; const d = posadit(S, D, x, y); if (d) S.zhar = 0; return d; }
+export function zharko(S, D, dt) { const Z = D.zhar, K = S.teplo || (S.teplo = new Map()); // узел там, где жарко: клетка, через которую пролетело больше всего искр, раз в kazhdye_s рождает планету
+  for (const w of S.voiny) if (!w.ubit) { const k = Math.round(w.x / Z.kletka) + '_' + Math.round(w.y / Z.kletka); K.set(k, (K.get(k) || 0) + dt); }
+  S.zharT = (S.zharT == null ? Z.pervyj_s : S.zharT) - dt; if (S.zharT > 0) return null; S.zharT = Z.kazhdye_s;
+  let luch = null, mx = Z.porog; for (const [k, v] of K) if (v > mx && S.doma.every(d => Math.hypot(d.x - k.split('_')[0] * Z.kletka, d.y - k.split('_')[1] * Z.kletka) >= Z.ot_planet)) { mx = v; luch = k; }
+  const d = luch ? posadit(S, D, luch.split('_')[0] * Z.kletka, luch.split('_')[1] * Z.kletka) : null; for (const [k, v] of K) K.set(k, v * Z.ostyvaet); return d; } // каждый срок поле остывает: жарко только там, где летают сейчас
+// Сигнал сеет узел: большой отряд (от iskr искр) на дальнем пути (от dal) оставляет посередине пути новый ничей узел — он проклюнется, когда там пролетит середина отряда
+function poseyat(S, D, iz, v, k) { const C = D.posev, L = mezhdu(iz, v); if (k < C.iskr || L < C.dal || iz.tip === 'chervo' && iz.para === v.id) return; (S.posevy || (S.posevy = [])).push({ t: S.t + L / 2 / D.voin.skorost + k * D.voin.vyhod_s / 2, x: (iz.x + v.x) / 2, y: (iz.y + v.y) / 2, ot: { x: iz.x, y: iz.y } }); }
+export function posevy(S, D) { if (!S.posevy || !S.posevy.length) return null; const g = S.posevy.findIndex(p => p.t <= S.t); if (g < 0) return null; const p = S.posevy.splice(g, 1)[0], d = posadit(S, D, p.x, p.y, D.posev.garnizon); if (d) S.sob[S.sob.length - 1].ot = p.ot; return d; }
+export function pochki(S, D, dt) { const C = D.pochka; let rod = null; // почкование: планета, что держит ot искр дольше derzhit_s, выпускает рядом маленький ничей узел и платит за него долей cena
+  for (const d of S.doma) { if (!d.vlad || d.n < C.ot) { d.polnT = 0; continue; } d.polnT = (d.polnT || 0) + dt; if (d.polnT < C.derzhit_s || rod) continue; d.polnT = 0; const f = Math.atan2(-d.y, -d.x) + (S.r() - 0.5) * C.razbros, q = posadit(S, D, d.x + Math.cos(f) * C.ryadom, d.y + Math.sin(f) * C.ryadom, C.garnizon); if (q) { d.n -= Math.round(d.n * C.cena); S.sob[S.sob.length - 1].ot = { x: d.x, y: d.y }; rod = q; } }
+  return rod; }
 function sshibki(S, D, dt) {
   const Z = D.sshibka, zh = S.voiny.filter(w => !w.ubit);
   for (const w of zh) for (const u of S.uzly) if (Math.hypot(w.x - u.x, w.y - u.y) <= Z.vlet) { w.ubit = true; u.kto[w.vlad].push(w); u.tish = 0; break; }
@@ -174,7 +193,7 @@ function sshibki(S, D, dt) {
   for (const u of S.uzly) { u.tish += dt; if (u.tish < Z.tishina) continue; u.vse = true;
     const a = u.kto[1].length, b = u.kto[2].length, pob = a > b ? 1 : b > a ? 2 : 0, k = pob ? Math.round(Math.sqrt(Math.abs(a * a - b * b))) : 0;
     if (pob) u.kto[pob].slice(0, k).forEach((w, i) => { const f = i * 2.4, r = Math.min(0.45, 0.08 * Math.sqrt(i)); w.ubit = false; w.x = u.x + Math.cos(f) * r; w.y = u.y + Math.sin(f) * r; S.voiny.push(w); });
-    S.sshibok = (S.sshibok || 0) + 1; S.sob.push({ tip: 'sshibka', x: u.x, y: u.y, a, b, vlad: pob, proshlo: k, bolshaya: a + b > Z.bolshoj }); if (D.rozhd) rodit(S, D, u.x, u.y, a + b); }
+    S.sshibok = (S.sshibok || 0) + 1; S.sob.push({ tip: 'sshibka', x: u.x, y: u.y, a, b, vlad: pob, proshlo: k, bolshaya: a + b > Z.bolshoj }); if (D.rozhd && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, u.x, u.y, a + b); }
   if (S.uzly.some(u => u.vse)) S.uzly = S.uzly.filter(u => !u.vse);
 }
 
@@ -200,7 +219,7 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
     let sila = 0; const ist = [];
     for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); sila += k; if (sila >= nado) break; }
     if (sila < nado) continue;
-    hody.push({ c, ist, ves: B.cena[c.tip] / (nado + put * 2) });
+    hody.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) / (nado + put * 2) });
   }
   if (!hody.length && mir) return false;
   if (!hody.length) { // ни на что не хватает: стягиваем силы в дом, ближний к чужой кружке
