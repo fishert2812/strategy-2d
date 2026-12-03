@@ -60,7 +60,7 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   console.log(`ПАСПОРТ: сшибка, 20 на 12 прошло ${r1.ev && r1.ev.proshlo}, 10 на 10 прошло ${r2.ev && r2.ev.proshlo}`); }
 // 7. шляпа законов: каждая третья партия обычная, 👎 и снятая галочка не выпадают, 👍 выпадает чаще; каждый закон играется до конца
 { const { primenit, vybrat, galki } = await import('./opyty.js'); const { shlyapa, razgon } = await import('./zakony.js'); const { vesVoina } = await import('./sim.js'); const SP = RAW.opyty, Z = RAW.zakony, zak = SP.filter(o => o.zakon).map(o => o.k);
-  let x = 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647, g = galki(SP, { veter: 'vykl' }), sch = {}; let pusto = 0;
+  let x = 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647, g = galki(SP, Object.fromEntries(zak.map(k => [k, k === 'veter' ? 'vykl' : 'vkl']))), sch = {}; let pusto = 0;
   for (let n = 0; n < 900; n++) { const k = shlyapa(SP, g, { kom: 1, razgon: -1 }, n, Z, r); if (n % 3 === 0) { if (k) pusto++; } else sch[k] = (sch[k] || 0) + 1; }
   ok(zak.length >= 7 && pusto === 0 && !sch.veter && !sch.razgon && !sch.null && sch.kom > sch.popkorn * 2 && zak.filter(k => sch[k]).length === zak.length - 2, 'шляпа тянет не так: ' + JSON.stringify(sch));
   ok(razgon(RAW.razgon, 0) === 1 && Math.abs(razgon(RAW.razgon, 31) - 1.44) < 1e-9 && razgon(RAW.razgon, 999) === RAW.razgon.max, 'разгон считает не так');
