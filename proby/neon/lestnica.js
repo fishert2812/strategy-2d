@@ -38,3 +38,7 @@ export function chervoUzla(P, st) { if (P.chervo && st < P.chervo.s_uzla) delete
 export function zvezdy(Z, sek, t, poteryano) { const norma = Z.norma_s[Math.max(0, (sek || 1) - 1)] ?? Z.norma_s[0], bez_poter = !poteryano, bystro = t <= norma;
   return { n: 1 + (bez_poter ? 1 : 0) + (bystro ? 1 : 0), bez_poter, bystro, norma }; }
 export const zvStroka = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+// Цель узла «Успей» (числа uspej, места — sektora.spisok[].uspej): прорыв открыт t_s секунд, зажги n планет — победа, не успел — поражение.
+// Ядро соперника по-прежнему даёт победу. На других узлах цели нет.
+export function celUzla(P, Sk, st) { const s = Sk && Sk.spisok[Math.floor((st - 1) / Sk.po)], mesto = (st - 1) % (Sk ? Sk.po : 1) + 1;
+  delete P.cel; if (!P.uspej || !s || !s.uspej || !s.uspej.mesta.includes(mesto)) return null; const { mesta, ...u } = s.uspej, { _, ...o } = P.uspej; return P.cel = { tip: 'uspej', ...o, ...u }; } // P.cel — цель этой партии, её и читает sim.js
