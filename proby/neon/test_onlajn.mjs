@@ -1,0 +1,73 @@
+// test_onlajn_dvoe_odno_pole: игра с другом. Два окна одного браузера (хозяин 390×844 как iPhone, друг 412×915 как Android)
+// связаны вкладочной связью (?svyaz=vkladki — та же логика, что и через почтовый ящик, только без сети). Проверяем:
+// друг входит по ссылке с кодом; оба тянут пальцем и посыл каждого доходит до общей партии; у друга его рой внизу;
+// по тактам поле у обоих одно и то же; партия доходит до конца, у одного «ПОБЕДА!», у другого «Ядро погасло!»; реванш.
+// Самопроверка: портим поле у друга — сверка обязана увидеть расхождение, а снимок хозяина — его исправить.
+// Запуск: node proby/neon/test_onlajn.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
+const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
+const SET = process.env.SVYAZ === 'set'; // SVYAZ=set — через настоящий почтовый ящик в интернете (PROXY — адрес прокси, если сеть только через него)
+const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + (SET ? '?v=set' : '?svyaz=vkladki');
+const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', ...(process.env.PROXY ? ['--ignore-certificate-errors'] : [])], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY, bypass: '127.0.0.1,localhost' } } : {}) });
+const ctx = await b.newContext({ ignoreHTTPSErrors: !!process.env.PROXY }), oshibki = [];
+const A = await ctx.newPage(), B = await ctx.newPage();
+await A.setViewportSize({ width: 390, height: 844 }); await B.setViewportSize({ width: 412, height: 915 });
+for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => oshibki.push(n + ': ' + e.message));
+if (process.env.TORMOZ) for (const p of [A, B]) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.TORMOZ }); // медленный телефон: TORMOZ=6
+const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const sost = (p, f) => p.evaluate(f);
+
+await A.goto(URL0); await A.waitForFunction(() => window.__onlajn, null, { timeout: 20000 });
+await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
+await A.waitForFunction(() => /Ждём друга/.test(document.querySelector('#menu').textContent), null, { timeout: 10000 });
+const kod = await sost(A, () => window.__onlajn.sost().kod);
+nado(/^\d{5}$/.test(kod) && await sost(A, () => document.querySelector('#menu').textContent.includes('?drug=')), `хозяин показал код ${kod} и ссылку`);
+await B.goto(URL0 + '&drug=' + kod);
+await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 15, null, { timeout: 20000 })));
+nado(await sost(B, () => !location.search.includes('drug=')), 'у друга код убран из адреса: обновление страницы не войдёт в ту же игру второй раз');
+const vniz = await sost(B, () => { const V = window.__onlajn.sost().V, K = window.__onlajn.sost().K; return V.doma.find(d => d.tip === 'hq' && d.vlad === 1).y < 0 && K.doma.find(d => d.tip === 'hq' && d.vlad === 2).y > 0; });
+nado(vniz, 'у друга его Ядро внизу и голубое (поле повёрнуто), хотя в общей партии он сверху');
+
+// настоящий палец: от своего Гнезда к ближней ничьей планете
+const palec = async p => { const r = await sost(p, () => { const s = window.__onlajn.sost(), S = s.rol === 'g' ? s.V : s.K, my = S.doma.find(d => d.vlad === 1 && d.tip === 'hq'), c = S.doma.filter(d => d.vlad === 0).sort((a, q) => Math.hypot(a.x - my.x, a.y - my.y) - Math.hypot(q.x - my.x, q.y - my.y))[0]; return { a: window.__neon.vPx(my.x, my.y), b: window.__neon.vPx(c.x, c.y), cel: c.id }; });
+  await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 8 }); await p.mouse.up(); return r.cel; };
+const celA = await palec(A), celB = await palec(B);
+await A.waitForFunction(([a, g]) => { const K = window.__onlajn.sost().K; const idut = (v, c) => K.voiny.some(w => w.vlad === v && w.v === c) || K.doma[c].vlad === v; return idut(1, a) && idut(2, g); }, [celA, celB], { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), () => nado(false, 'посыл пальцем не дошёл'));
+
+// дальше играют простые боты тем же путём, что и палец
+const bot = (p, sil, kazhdye) => p.evaluate(([sil, kazhdye]) => setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1); if (!moi.length) return;
+  const cely = S.doma.filter(d => d.vlad !== 1).map(c => ({ c, L: Math.min(...moi.map(m => Math.hypot(m.x - c.x, m.y - c.y))) })).sort((p, q) => p.c.n + p.L * 2 - (q.c.n + q.L * 2));
+  for (const { c } of cely.slice(0, 2)) { let k = 0; for (const d of moi.slice().sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y)).slice(0, sil)) if (d.n >= 4) k += window.__onlajn.ON.poslat(S, null, d.id, c.id); if (k) break; } }, kazhdye), [sil, kazhdye]); // бот живёт в странице: темп ходов не зависит от того, как быстро отвечает браузер
+const sverka = async () => { const [a, g] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().sled))); let vse = 0, raz = 0; for (const k in a) if (g[k]) { vse++; if (a[k] !== g[k]) raz++; } return { vse, raz, kh: Math.max(...Object.keys(g).map(Number)) }; };
+
+// самопроверка: портим поле у друга, сверка должна это увидеть, снимок хозяина — исправить
+await A.waitForTimeout(1500); const s0 = await sverka();
+const tPorchi = await sost(B, () => { const s = window.__onlajn.sost(); for (const d of s.K.doma) if (d.vlad === 0) d.n += 9; return s.tik; });
+await B.waitForFunction(t => window.__onlajn.sost().tik >= t + 10, tPorchi, { timeout: 20000 }); const s1 = await sverka();
+nado(s0.raz === 0 && s1.raz > 0, `самопроверка: до порчи расхождений ${s0.raz} из ${s0.vse}, после порчи у друга ${s1.raz} — сверка видит поломку`);
+const posleT = (Math.floor(tPorchi / 60) + 1) * 60; // ближайший снимок хозяина после порчи
+await B.waitForFunction(t => window.__onlajn.sost().tik > t, posleT, { timeout: 30000 });
+
+const t0 = Date.now(); let konec = null;
+await bot(A, 4, 500); await bot(B, 2, 1500); // хозяин ходит чаще и сильнее — партия кончается, а не встаёт в ничью
+while (Date.now() - t0 < 300000) { await A.waitForTimeout(1000);
+  const [a, g] = await Promise.all([A, B].map(p => sost(p, () => ({ on: document.querySelector('#konec').classList.contains('on'), t: document.querySelector('#ktitul').textContent, tik: window.__onlajn.sost().tik }))));
+  if (a.on && g.on) { konec = [a, g]; break; } }
+const s2 = await sverka(), [sledA, sledB] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().sled)));
+let posle = 0, raz2 = 0; for (const k in sledA) if (+k > posleT && sledB[k]) { posle++; if (sledA[k] !== sledB[k]) raz2++; } // на самом такте снимка отпечаток друга снят до снимка
+nado(posle > 60 && raz2 === 0, `после снимка хозяина поле у обоих снова одно и то же: ${posle - raz2} из ${posle} тактов совпали`);
+nado(!!konec, konec ? `партия дошла до конца за ${Math.round((Date.now() - t0) / 1000)} с: хозяин «${konec[0].t}», друг «${konec[1].t}», такт ${konec[0].tik} / ${konec[1].tik}` : 'партия не кончилась за 300 с');
+if (konec) {
+  nado(new Set([konec[0].t, konec[1].t]).size === 2 && [konec[0].t, konec[1].t].includes('ПОБЕДА!'), 'у одного победа, у другого поражение');
+  const [ka, kg] = await Promise.all([A, B].map(p => sost(p, () => { const s = window.__onlajn.sost(); return s.sled[s.tik]; }))); // поле в такт конца: потом победитель перекрашивает планеты у себя на экране
+  nado(ka && ka === kg, `поле в такт конца одинаковое: ${ka}`);
+  await A.screenshot({ path: 'out/onlajn_hozyain_konec.png' }).catch(() => {}); await B.screenshot({ path: 'out/onlajn_drug_konec.png' }).catch(() => {});
+  await sost(B, () => document.getElementById('esche').click()); await A.waitForFunction(() => /реванш/.test(document.getElementById('ktext').textContent), null, { timeout: 5000 }).then(() => nado(true, 'хозяин видит «Друг хочет реванш!»'), () => nado(false, 'хозяин не узнал про реванш'));
+  await sost(A, () => document.getElementById('esche').click());
+  await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().igra && window.__onlajn.sost().tik > 5 && !document.querySelector('#konec').classList.contains('on'), null, { timeout: 8000 }))).then(() => nado(true, 'реванш: новая партия у обоих'), () => nado(false, 'реванш не начался'));
+  const sch = await sost(A, () => document.getElementById('ktext').textContent); nado(/Счёт: ты \d — друг \d/.test(sch), 'на экране конца счёт с другом');
+}
+nado(!oshibki.length, 'ошибок скрипта нет' + (oshibki.length ? ': ' + oshibki.join('; ') : ''));
+console.log(`паспорт: заказано — партия двух окон по ссылке до конца; на деле — код ${kod}, тактов ${s2.kh}, сверено тактов ${s2.vse}, конец ${konec ? 'есть' : 'нет'}`);
+await b.close();
+if (plokho.length) { console.log('test_onlajn_dvoe_odno_pole: ПРОВАЛ — ' + plokho.join('; ')); process.exit(1); }
+console.log('test_onlajn_dvoe_odno_pole: ok');
