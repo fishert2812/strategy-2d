@@ -73,13 +73,15 @@ let seriya = +(localStorage.getItem('neon_seriya') || 0), semya = +(Q.get('seed'
 const metki = $('metki'), palec = list(Tkolco, 12); palec.visible = false;
 const radius = d => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045) * (P.popkorn && d.tip !== 'hq' ? P.popkorn.razmer : 1);
 
-function novaya() {
+let partiya = null, tren = false; // partiya — расклад, соперник и закон этой партии, чтобы её повторить; tren — повтор: лестница и серия не меняются
+function novaya(pov = null) {
   for (const v of vid) { scene.remove(v.oreol, v.disk, v.obod, v.znak, v.kolco, v.zona, v.takt, v.luch); v.metka.remove(); }
   for (const m of voinVid.values()) { m.visible = false; zapas.push(m); } voinVid.clear();
-  const nomer = +(hran('neon_partij') || 0); hran('neon_partij', nomer + 1); const zk = Q.get('zakon') || shlyapa(D.opyty, galki(D.opyty, ruchnye), golosa, nomer, D.zakony, Math.random); zakon = D.opyty.find(o => o.zakon && o.k === zk) || null; partT = 0; uskor = 1;
+  const nomer = +(hran('neon_partij') || 0); hran('neon_partij', nomer + 1); tren = !!pov; const zk = pov ? pov.zakon : Q.get('zakon') || shlyapa(D.opyty, galki(D.opyty, ruchnye), golosa, nomer, D.zakony, Math.random); zakon = D.opyty.find(o => o.zakon && o.k === zk) || null; partT = 0; uskor = 1;
   vkl = vybrat(D.opyty, ruchnye, zakon && zakon.k); P = primenit(D, vkl); muz.sost.tiho = !vkl.pesnya; zapis = null;
-  sop = null; let ur = seriya; if (P.lestnica) { sop = sopernik(P.lestnica, D.soperniki.spisok, lest.stupen); ur = nastroit(P, sop); }
-  vid = []; S = novayaPartiya(P, semya++, ur); S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
+  sop = null; let ur = pov ? pov.ur : seriya; if (P.lestnica) { sop = sopernik(P.lestnica, D.soperniki.spisok, pov && pov.stupen || lest.stupen); ur = nastroit(P, sop); }
+  partiya = { semya: pov ? pov.semya : semya++, stupen: sop ? sop.st : 0, zakon: zakon ? zakon.k : '', ur: sop ? 0 : ur };
+  vid = []; S = novayaPartiya(P, partiya.semya, ur); S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
   for (const d of S.doma) {
     const v = { oreol: list(Tsvet, 3), zona: list(Tkolco, 2), disk: list(Tdisk, 4, false), obod: list(Tkolco, 5), znak: list(Tznak[d.tip], 6), kolco: list(Tkolco, 7), metka: document.createElement('div'), takt: list(Tkolco, 5), luch: list(Tnit, 2), tolchok: 0.5, chislo: -1, vlad: -1, nota0: 0, zvonT: 0 };
     v.kolco.material.opacity = 0; metki.appendChild(v.metka); vid.push(v);
@@ -131,28 +133,28 @@ function sobytiya() {
     else if (e.tip === 'zahvat') {
       if (e.glub) { for (let q = 0; q < 3; q++) muz.zvon(8 + e.glub * 2 + q, 0.25, 0.16, 'sawtooth', q * 0.05); if (e.vlad === 1) setTimeout(() => vsplyv(d.x, d.y - 0.9, 'Цепь ×' + (e.glub + 1), 3), 60); }
       v.tolchok = 0.5; kolco(d.x, d.y, CV[e.vlad], 3.6); kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[e.vlad], d.tip === 'hq' ? 40 : 18); tryaska = Math.max(tryaska, d.tip === 'hq' ? 0.6 : 0.22); blesk(CV[e.vlad], d.tip === 'hq' ? 0.5 : 0.16);
-      if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; skazat('', P.doma[d.tip].imya + ' твоя!'); kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>${P.doma[d.tip].imya.toUpperCase()} твоя!</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else vsplyv(d.x, d.y, 'Наша!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { vsplyv(d.x, d.y, 'Отбили!', 2); if (d.tip !== 'hq') replika('vzyal'); } }
+      if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; skazat('', 'Есть ' + P.doma[d.tip].imya + '!'); kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>Есть ${P.doma[d.tip].imya.toUpperCase()}!</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else vsplyv(d.x, d.y, 'Твоя!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { vsplyv(d.x, d.y, 'Отняли!', 2); if (d.tip !== 'hq') replika('vzyal'); } }
       if (e.vlad === 1 && e.byl === 2 && d.tip !== 'hq') replika('poteryal');
     } else if (e.tip === 'kombo') { // серия захватов: звук выше с каждым шагом, бонусные воины
-      if (e.vlad === 2) { setTimeout(() => vsplyv(d.x, d.y + 0.8, `Его серия ×${e.n}  +${e.bonus}`, 2), 220); zvuk('kombo2', 260, 180, 0.15, 0.1, 'sawtooth'); continue; }
+      if (e.vlad === 2) { setTimeout(() => vsplyv(d.x, d.y + 0.8, `Его комбо ×${e.n}  +${e.bonus}`, 2), 220); zvuk('kombo2', 260, 180, 0.15, 0.1, 'sawtooth'); continue; }
       const n = Math.min(e.n, 7); skazat('', P.golos && P.golos.frazy.seriya[Math.min(e.n - 2, P.golos.frazy.seriya.length - 1)]); for (let q = 0; q < 4; q++) muz.zvon(9 + n + q, 0.2, 0.14, 'square', 0.2 + q * 0.06);
-      setTimeout(() => { vsplyv(d.x, d.y + 0.8, `Серия ×${e.n}  +${e.bonus}`, 3); vzryv(d.x, d.y, ZOLOTO, 10 + n * 5, 1.2); kolco(d.x, d.y, ZOLOTO, 3 + n * 0.5); blesk(ZOLOTO, 0.12 + n * 0.03); }, 220); tryaska = Math.max(tryaska, 0.14 + n * 0.05);
+      setTimeout(() => { vsplyv(d.x, d.y + 0.8, `Комбо ×${e.n}  +${e.bonus}`, 3); vzryv(d.x, d.y, ZOLOTO, 10 + n * 5, 1.2); kolco(d.x, d.y, ZOLOTO, 3 + n * 0.5); blesk(ZOLOTO, 0.12 + n * 0.03); }, 220); tryaska = Math.max(tryaska, 0.14 + n * 0.05);
     } else if (e.tip === 'volna') { kolco(d.x, d.y, CV[e.vlad], P.cep.radius * 2.34 - 1); tryaska = Math.max(tryaska, 0.1 + e.glub * 0.05); zvuk('volna', 140, 60, 0.22, 0.14, 'sine', 0.05);
       for (const c of S.doma) if (c.vlad !== e.vlad && Math.hypot(c.x - d.x, c.y - d.y) <= P.cep.radius) { luchi.push({ x0: d.x, y0: d.y, x1: c.x, y1: c.y, t: 0.22, c: CV[e.vlad] }); vzryv(c.x, c.y, CV[e.vlad], 6, 0.7); vid[c.id].tolchok = Math.max(vid[c.id].tolchok, 0.2); }
     } else if (e.tip === 'kipit') { vzryv(d.x, d.y, CV[e.vlad], 8, 0.7); kolco(d.x, d.y, BELYJ, 1.6); v.tolchok = 0.3; zvuk('kipit', 500, 1400, 0.18, 0.08, 'sawtooth', 0.2);
     } else if (e.tip === 'dar') { const T3 = { plus: `🎁 +${P.syurpriz.plus}!`, vzryv: '🎁 БАБАХ!', kloun: '🤡 Клоун!' }[e.chto]; setTimeout(() => vsplyv(d.x, d.y + 0.9, T3, 3), 250); if (e.vlad === 1) skazat('dar_' + e.chto);
       if (e.chto === 'vzryv') { kolco(d.x, d.y, ZOLOTO, P.syurpriz.radius * 2.34 - 1); vzryv(d.x, d.y, ZOLOTO, 40, 1.6); tryaska = Math.max(tryaska, 0.5); blesk(ZOLOTO, 0.3); zvuk('bah', 160, 40, 0.4, 0.22, 'sawtooth'); } else if (e.chto === 'plus') { vzryv(d.x, d.y, ZOLOTO, 24, 1); melodiya([784, 988, 1175, 1568], 0.07); } else melodiya([500, 400, 300, 200, 420], 0.09, 'square');
     } else if (e.tip === 'obmen_skoro') { zvuk('obs', 300, 600, 0.3, 0.14, 'square');
-    } else if (e.tip === 'obmen') { blesk(BELYJ, 0.7); tryaska = Math.max(tryaska, 0.6); medlenno = Math.max(medlenno, 0.5); for (const x of S.doma) { kolco(x.x, x.y, BELYJ, 2); vid[x.id].tolchok = 0.6; } melodiya([1568, 1175, 784, 1175, 1568], 0.07, 'square'); skazat('obmen'); const e3 = $('slava'); e3.innerHTML = '<b>🔄 ОБМЕН!</b><br>башни поменялись числами'; e3.classList.remove('on'); void e3.offsetWidth; e3.classList.add('on');
+    } else if (e.tip === 'obmen') { blesk(BELYJ, 0.7); tryaska = Math.max(tryaska, 0.6); medlenno = Math.max(medlenno, 0.5); for (const x of S.doma) { kolco(x.x, x.y, BELYJ, 2); vid[x.id].tolchok = 0.6; } melodiya([1568, 1175, 784, 1175, 1568], 0.07, 'square'); skazat('obmen'); const e3 = $('slava'); e3.innerHTML = '<b>🔄 ОБМЕН!</b><br>башни поменялись воинами'; e3.classList.remove('on'); void e3.offsetWidth; e3.classList.add('on');
     } else if (e.tip === 'uzel') { zvuk('uzel', 300, 140, 0.07, 0.1, 'square', 0.08);
     } else if (e.tip === 'sshibka') { // узел лопнул: толпа смяла малых
       const n = e.a + e.b, c = e.vlad ? CV[e.vlad] : BELYJ; vzryv(e.x, e.y, c, Math.min(40, 6 + n), 0.7 + Math.min(0.8, n / 30)); kolco(e.x, e.y, c, 1.2 + Math.min(3, n / 8)); tryaska = Math.max(tryaska, Math.min(0.4, n * 0.015)); zvuk('sshibka', 190, 45, 0.2, Math.min(0.22, 0.08 + n * 0.006), 'sawtooth', 0.05);
-      if (n >= 6) vsplyv(e.x, e.y, e.vlad === 1 ? `Смяли! Прошло ${e.proshlo}` : e.vlad === 2 ? 'Нас смяли!' : 'Вничью!', e.vlad === 1 ? 1 : e.vlad === 2 ? 2 : 3);
+      if (n >= 6) vsplyv(e.x, e.y, e.vlad === 1 ? `Смяли! Уцелело ${e.proshlo}` : e.vlad === 2 ? 'Тебя смяли!' : 'Вничью!', e.vlad === 1 ? 1 : e.vlad === 2 ? 2 : 3);
       if (e.bolshaya && e.vlad === 1) skazat('sshibka'); if (e.bolshaya) { medlenno = Math.max(medlenno, P.sshibka.zamedlenie_s); blesk(c, 0.2); }
     } else if (e.tip === 'podarok') { v.tolchok = 0.3; kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[d.vlad], 12, 0.8); vsplyv(d.x, d.y, 'Разбежались!', 3); zvuk('podarok', 900, 300, 0.25, 0.1, 'triangle');
     } else if (e.tip === 'konec') {
-      medlenno = 1.1; konecT = 1.3; golosT = -99; skazat(e.kto === 1 ? 'pobeda' : 'porazhenie'); if (e.kto === 1) { seriya++; for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
-      localStorage.setItem('neon_seriya', seriya); itogLestnicy(e.kto === 1); replika(e.kto === 1 ? 'proigral' : 'pobedil', true);
+      medlenno = 1.1; konecT = 1.3; golosT = -99; skazat(e.kto === 1 ? 'pobeda' : 'porazhenie'); if (e.kto === 1) { if (!tren) seriya++; for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { if (!tren) seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
+      localStorage.setItem('neon_seriya', seriya); if (!tren) itogLestnicy(e.kto === 1); replika(e.kto === 1 ? 'proigral' : 'pobedil', true);
       S.doma.forEach((x, i) => { if (x.vlad && x.vlad !== e.kto) setTimeout(() => { vzryv(x.x, x.y, CV[e.kto], 26, 1.2); kolco(x.x, x.y, CV[e.kto], 4); tryaska = Math.max(tryaska, 0.3); zvuk('bah' + i, 180, 50, 0.3, 0.2, 'sawtooth'); x.vlad = e.kto; }, 150 + i * 110); });
     }
   }
@@ -167,30 +169,30 @@ function zapisat(brosil) { // строка журнала опытов: что �
 function dopisatEsche() { if (!zapis || zapis.brosil) return; const zh = hran('neon_zhurnal') || []; if (zh.length) { zh[zh.length - 1].esche = +((performance.now() - konecKogda) / 1000).toFixed(1); hran('neon_zhurnal', zh); } }
 const fmt = (x, ed = '') => x == null ? '—' : (Math.round(x * 10) / 10) + ed;
 function pokazatOpyty() { // настройки: галочка включает новинку, пальцы — голос Романа
-  pauza = true; const sv = svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), st = q => q.n ? `${q.n} п., до «Ещё» ${fmt(q.esche, ' с')}` : 'не играл';
-  $('onov').innerHTML = sv.opyty.map((o, i) => { const on = galki(D.opyty, ruchnye)[o.k], g = golosa[o.k] || 0, gr = q => q ? q.gruppa || (q.zakon ? 'zakon' : 'nov') : '', G = gr(D.opyty[i]), tek = nabor(D, ruchnye); return (G === gr(D.opyty[i - 1]) ? '' : G === 'chisla' ? `<h3>🎚 Числа сложности</h3><div class="nab">${D.nabory.spisok.map(n => `<button class="nb${tek === n.k ? ' on' : ''}" data-n="${n.k}"><b>${n.imya}</b><small>${n.chto}</small></button>`).join('')}</div><p class="zp">${tek === 'svoi' ? 'Сейчас свой набор: галочки ниже расставлены вручную.' : 'Кнопка ставит все шесть галочек разом. Можно и по одной.'}</p>` : G === 'zakon' ? '<h3>🎩 Шляпа законов</h3><p class="zp">Перед партией игра достаёт из шляпы один закон стола. 👍 — будет выпадать чаще, 👎 — больше не выпадет.</p>' : '<h3>✨ Новинки</h3>') + `<div class="nov"><button class="gal${on ? ' on' : ''}" data-k="${o.k}" aria-label="${o.imya}">${on ? '✓' : ''}</button><div class="nt"><b>${D.opyty[i].e || ''} ${o.imya}</b><small>${D.opyty[i].chto || ''}</small><small>с ней: ${st(o.s)} · без: ${st(o.bez)}</small></div><button class="pal${g > 0 ? ' on' : ''}" data-k="${o.k}" data-g="1">👍</button><button class="pal${g < 0 ? ' on' : ''}" data-k="${o.k}" data-g="-1">👎</button></div>`; }).join('');
-  $('oitog').textContent = 'Галочка включает или убирает новинку либо правку чисел. Закроешь настройки — сразу начнётся новая партия по-новому, ступень и серия не пропадут. Палец вверх или вниз — твой голос. Потом нажми «Отправить голоса» и вставь в чат.';
+  pauza = true; sbrosTekst(); const sv = svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), st = q => q.n ? `партий ${q.n}` : 'ни разу';
+  $('onov').innerHTML = sv.opyty.map((o, i) => { const on = galki(D.opyty, ruchnye)[o.k], g = golosa[o.k] || 0, gr = q => q ? q.gruppa || (q.zakon ? 'zakon' : 'nov') : '', G = gr(D.opyty[i]), tek = nabor(D, ruchnye); return (G === gr(D.opyty[i - 1]) ? '' : G === 'chisla' ? `<h3>🎚 Сложность</h3><div class="nab">${D.nabory.spisok.map(n => `<button class="nb${tek === n.k ? ' on' : ''}" data-n="${n.k}"><b>${n.imya}</b><small>${n.chto}</small></button>`).join('')}</div><p class="zp">${tek === 'svoi' ? 'Сейчас твой набор: галочки расставлены вручную.' : 'Набор меняет все галочки сложности разом. Можно и по одной.'}</p>` : G === 'zakon' ? '<h3>🎩 Шляпа законов</h3><p class="zp">Перед партией из шляпы выпадает одно особое правило. 👍 — будет выпадать чаще, 👎 — больше не выпадет.</p>' : '<h3>✨ Новинки</h3>') + `<div class="nov"><button class="gal${on ? ' on' : ''}" data-k="${o.k}" aria-label="${o.imya}">${on ? '✓' : ''}</button><div class="nt"><b>${D.opyty[i].e || ''} ${o.imya}</b><small>${D.opyty[i].chto || ''}</small><small>вкл: ${st(o.s)} · выкл: ${st(o.bez)}</small></div><button class="pal${g > 0 ? ' on' : ''}" data-k="${o.k}" data-g="1">👍</button><button class="pal${g < 0 ? ' on' : ''}" data-k="${o.k}" data-g="-1">👎</button></div>`; }).join('');
+  $('oitog').textContent = 'Галочка включает или выключает правило. Поменял галочку — после «Закрыть» начнётся новая партия, ступень сохранится. 👍 и 👎 — твои голоса: расставь, нажми «Отправить голоса» и вставь текст в чат.';
   $('opyty').classList.add('on');
 }
 async function otpravitGolosa() {
   const t = pismo(svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), D.opyty, galki(D.opyty, ruchnye), golosa, $('ver').textContent); let ok = false;
   try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (_) {} }
-  $('ostatus').textContent = ok ? 'Скопировано! Открой чат и вставь.' : 'Не вышло скопировать. Выдели текст ниже и скопируй.'; $('opismo').textContent = t; window.__neon.pismo = t;
+  $('ostatus').textContent = ok ? 'Скопировано! Вставь в чат.' : 'Не скопировалось. Выдели текст ниже и скопируй сам.'; $('opismo').textContent = t; window.__neon.pismo = t;
 }
 function pokazatKonec() {
   zapisat(false);
   const pobeda = S.itog === 1, m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
-  $('ktitul').textContent = pobeda ? 'ПОБЕДА!' : 'Башню взяли'; $('konec').className = 'on ' + (pobeda ? 'pobeda' : 'porazh');
+  $('ktitul').textContent = pobeda ? 'ПОБЕДА!' : 'Трон пал!'; $('konec').className = 'on ' + (pobeda ? 'pobeda' : 'porazh');
   const rek = JSON.parse(localStorage.getItem('neon_rekordy') || '{}'), novye = [];
-  if (pobeda && (!rek.vremya || S.t < rek.vremya)) { rek.vremya = S.t; novye.push('самая быстрая победа'); }
-  if ((S.komboMax || 0) > (rek.seriya || 1)) { rek.seriya = S.komboMax; novye.push('серия ×' + S.komboMax); }
-  if (seriya > (rek.podryad || 0)) { rek.podryad = seriya; if (seriya > 1) novye.push(seriya + ' побед подряд'); }
-  let pro = pobeda ? `<br>Побед подряд: ${seriya}. Соперник станет злее.` : '<br>Новое поле, новый расклад.'; $('esche').textContent = 'Ещё партия'; $('esche').classList.toggle('boj', !!sop);
+  if (tren) {} else if (pobeda && (!rek.vremya || S.t < rek.vremya)) { rek.vremya = S.t; novye.push('самая быстрая победа'); }
+  if (!tren && (S.komboMax || 0) > (rek.seriya || 1)) { rek.seriya = S.komboMax; novye.push('комбо ×' + S.komboMax); }
+  if (!tren && seriya > (rek.podryad || 0)) { rek.podryad = seriya; if (seriya > 1) novye.push('побед подряд: ' + seriya); }
+  let pro = pobeda ? `<br>Побед подряд: ${seriya}. Дальше соперник сильнее.` : '<br>Реванш на новом поле?'; $('esche').textContent = 'Ещё раз!'; $('esche').classList.toggle('boj', !!sop);
   if (sop) { const sl = sopernik(P.lestnica, D.soperniki.spisok, lest.stupen), kto = `${sl.e} ${sl.imya}`, N = D.soperniki.spisok.length, st = `Ступень ${lest.stupen}${lest.stupen <= N ? ' из ' + N : ''} · ${zvanie(P.lestnica, lest.stupen)}`;
-    if (lest.rekord > lestRek) novye.push('ступень ' + lest.rekord);
-    pro = '<br>' + ({ vverh: `${sop.imya} повержен! ${st}.`, vverh_shchit: `${sop.imya} повержен! ${st}.<br>Три победы подряд: у тебя щит 🛡`, shchit_spas: `Щит 🛡 лопнул, но ступень ${lest.stupen} твоя.`, vniz: `На ступень вниз. ${st}.`, dno: 'Ниже некуда. Реванш!' })[lestChto] + `<br>Следующий: <b>${kto}</b>`; $('esche').textContent = 'В бой: ' + kto; }
+    if (!tren && lest.rekord > lestRek) novye.push('ступень ' + lest.rekord);
+    pro = '<br>' + (tren ? 'Это был повтор: ступень и победы подряд не изменились.' : { vverh: `${sop.imya} повержен! ${st}.`, vverh_shchit: `${sop.imya} повержен! ${st}.<br>Победы подряд дали щит 🛡: одно поражение простится.`, shchit_spas: `Щит 🛡 лопнул, зато ступень ${lest.stupen} осталась твоей.`, vniz: `На ступень вниз. ${st}.`, dno: 'Ниже некуда. Реванш!' }[lestChto]) + `<br>Следующий: <b>${kto}</b>`; $('esche').textContent = 'В бой!'; }
   localStorage.setItem('neon_rekordy', JSON.stringify(rek));
-  $('ktext').innerHTML = `За ${m ? m + ' мин ' : ''}${s} с. Захватов: ${S.zahvatov || 0}, лучшая серия ×${S.komboMax || 1}.` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + pro + (zakon ? `<br><small>Закон стола: ${zakon.e} ${zakon.imya}. Понравился? Палец в настройках.</small>` : '');
+  $('ktext').innerHTML = `За ${m ? m + ' мин ' : ''}${s} с. Захватов: ${S.zahvatov || 0}, лучшее комбо ×${S.komboMax || 1}.` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + pro + (zakon ? `<br><small>Закон стола: ${zakon.e} ${zakon.imya}. Понравился? Поставь 👍 в настройках.</small>` : '');
   if (novye.length) setTimeout(() => { melodiya([1047, 1319, 1568, 2093], 0.09); blesk(ZOLOTO, 0.3); }, 500);
   $('seriya').textContent = znachok();
 }
@@ -206,8 +208,9 @@ function otpravit(ist, cel) {
 }
 let vTaktPodryad = 0;
 const cv = $('pole');
+const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } if (AC && AC.state === 'suspended') AC.resume(); };
 cv.addEventListener('pointerdown', e => {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } if (AC && AC.state === 'suspended') AC.resume();
+  zvukiVkl();
   if (S.itog || pauza) return; S.kasaniy++; const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
   if (vybran.size && d && !vybran.has(d.id)) { otpravit(vybran, d); vybran.clear(); return; }
   vybran.clear();
@@ -227,10 +230,30 @@ const otpustil = e => {
   else { const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y); if (d && g.ist.has(d.id)) for (const id of g.ist) vybran.add(id); } // коснулся и отпустил: башня выбрана, следующее касание — цель
 };
 cv.addEventListener('pointerup', otpustil); cv.addEventListener('pointercancel', otpustil);
-$('zanovo').addEventListener('click', () => { if (!S.itog && S.t > 5) { seriya = 0; localStorage.setItem('neon_seriya', 0); itogLestnicy(false); zapisat(true); } else if (S.itog) dopisatEsche(); novaya(); });
+// ---------- меню: дом (при запуске и «В меню»), пауза, как играть. Пока меню открыто, партия стоит.
+let menuVid = '';
+const idet = () => !S.itog && S.t > 0.5, shtraf = () => idet() && S.t > 5 && !tren;
+function menu(v) { const e = $('menu'); menuVid = v; e.className = v ? 'on ' + v : ''; pauza = !!v; if (!v) return;
+  const N = D.soperniki.spisok.length, kto = sop ? `<p>${idet() ? 'Соперник' : 'Тебя ждёт'}: ${sop.e} <b>${sop.imya}</b></p><p class="tih">Ступень ${sop.st}${sop.st <= N ? ' из ' + N : ''} · ${zvanie(P.lestnica, sop.st)}${lest.shchit ? ' · 🛡 щит' : ''}${tren ? ' · повтор' : ''}</p>` : seriya ? `<p>Побед подряд: ${seriya}</p>` : '';
+  const kn = (k, t, gl) => `<button class="${gl ? 'gl' : 'vtor'}" data-m="${k}">${t}</button>`, rek = hran('neon_rekordy') || {}, r = [lest.rekord > 1 && sop ? 'ступень ' + lest.rekord : '', rek.podryad > 1 ? 'побед подряд: ' + rek.podryad : '', rek.vremya ? 'победа за ' + Math.round(rek.vremya) + ' с' : ''].filter(Boolean);
+  e.innerHTML = v === 'kak' ? `<h1>Как играть</h1><ol>${D.kak_igrat.map(t => `<li>${t}</li>`).join('')}</ol>` + kn('nazad', 'Понятно', true)
+    : v === 'pauza' ? '<h1>Пауза</h1>' + kto + kn('dalshe', 'Продолжить', true) + kn('novaya', 'Начать заново') + (shtraf() ? '<p class="tih">Начнёшь заново — эта партия пойдёт в поражения.</p>' : '') + kn('nastr', 'Настройки') + kn('kak', 'Как играть') + kn('dom', 'В меню')
+    : '<h1>НЕОН</h1>' + kto + (r.length ? `<p class="tih">Рекорды: ${r.join(' · ')}</p>` : '') + kn('dalshe', idet() ? 'Продолжить' : 'Играть', true) + kn('kak', 'Как играть') + kn('nastr', 'Настройки'); }
+let menuOtkuda = 'dom';
+$('menu').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k) return; zvukiVkl();
+  if (k === 'dalshe') { if (S.itog) { dopisatEsche(); novaya(); } menu(''); } else if (k === 'novaya') { sdatsya(); novaya(); menu(''); } else if (k === 'nastr') pokazatOpyty();
+  else if (k === 'kak') { menuOtkuda = menuVid; menu('kak'); } else if (k === 'nazad') menu(menuOtkuda); else if (k === 'dom') menu('dom'); });
+function sdatsya() { if (shtraf()) { seriya = 0; localStorage.setItem('neon_seriya', 0); itogLestnicy(false); zapisat(true); } else if (S.itog) dopisatEsche(); } // бросил партию после пятой секунды — поражение на лестнице
+$('pz').addEventListener('click', () => { if (!S.itog) menu('pauza'); });
+$('povtor').addEventListener('click', () => { dopisatEsche(); novaya(partiya); }); $('vmenu').addEventListener('click', () => menu('dom'));
+document.addEventListener('visibilitychange', () => { if (document.hidden && !pauza && idet()) menu('pauza'); }); // свернул игру — партия ждёт на паузе
+let sbrosT = 0; const sbrosTekst = () => { $('osbros').textContent = chas < sbrosT ? 'Точно? Нажми ещё раз' : 'Сбросить прогресс'; };
+$('osbros').addEventListener('click', () => { if (chas >= sbrosT) { sbrosT = chas + 4; sbrosTekst(); setTimeout(sbrosTekst, 4100); return; } sbrosT = 0;
+  for (const k of ['neon_lestnica', 'neon_seriya', 'neon_rekordy', 'neon_slava']) localStorage.removeItem(k); lest = { stupen: 1, podryad: 0, shchit: false, rekord: 1 }; seriya = 0; for (const k in videl) delete videl[k];
+  galkiPomenyal = true; sbrosTekst(); $('ostatus').textContent = 'Прогресс сброшен: снова ступень 1, рекорды с нуля. Галочки и голоса на месте.'; });
 $('esche').addEventListener('click', () => { dopisatEsche(); novaya(); });
 $('ostat').addEventListener('click', pokazatOpyty); $('ostat2').addEventListener('click', pokazatOpyty);
-$('ozakr').addEventListener('click', () => { $('opyty').classList.remove('on'); pauza = false; if (galkiPomenyal) { galkiPomenyal = false; if (!S.itog && S.t > 5) zapisat(true); novaya(); } }); // сменил галочку — сразу новая партия с новыми правилами, ступень и серия не страдают
+$('ozakr').addEventListener('click', () => { $('opyty').classList.remove('on'); pauza = !!menuVid; if (galkiPomenyal) { galkiPomenyal = false; if (!S.itog && S.t > 5) zapisat(true); novaya(); menu(''); } else if (menuVid) menu(menuVid); }); // сменил галочку — сразу новая партия с новыми правилами, ступень и серия не страдают
 let galkiPomenyal = false;
 $('onov').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.k; if (b && b.dataset.n) { postavitNabor(D, ruchnye, b.dataset.n); hran('neon_opyty', ruchnye); galkiPomenyal = true; pokazatOpyty(); return; } if (!k) return;
   if (b.dataset.g) { golosa[k] = golosa[k] === +b.dataset.g ? 0 : +b.dataset.g; hran('neon_golosa', golosa); } else { ruchnye[k] = galki(D.opyty, ruchnye)[k] ? 'vykl' : 'vkl'; hran('neon_opyty', ruchnye); galkiPomenyal = true; }
@@ -251,9 +274,9 @@ function kadr(now) {
     if (Q.get('bot') && !S.itog) { botIgrok -= dt; if (botIgrok <= 0) { botIgrok = 1.5; botHod(S, P, 1, 0); } }
     if (!pauza && predst <= 0) shag(S, P, dt); sobytiya();
   }
-  if (predst > 0) { predst -= dtR; if (predst <= 0) { $('sop').classList.remove('on'); replika('vzyal', true); skazat('', (zakon ? 'Сегодня ' + zakon.imya + '! ' : '') + (sop ? sop.imya + '!' : '')); } }
+  if (predst > 0 && !pauza) { predst -= dtR; if (predst <= 0) { $('sop').classList.remove('on'); replika('vzyal', true); skazat('', (zakon ? 'Сегодня ' + zakon.imya + '! ' : '') + (sop ? sop.imya + '!' : '')); } }
   if (konecT > 0) { konecT -= dtR; if (konecT <= 0) pokazatKonec(); }
-  if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.takt ? 'Отпускай, когда золотое кольцо сжалось' : 'Захвати розовую башню со звездой'; podskazkaT = chas + 9; }
+  if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.takt ? 'Отпускай палец, когда золотое кольцо сожмётся' : 'Возьми розовый Трон со звездой'; podskazkaT = chas + 9; }
   if (podskazkaT && chas > podskazkaT && S.obOtschet == null && $('podskazka').dataset.ob !== '1') $('podskazka').style.opacity = 0;
   if (S.obOtschet != null) { const pd = $('podskazka'); pd.dataset.ob = '1'; pd.textContent = `🔄 ОБМЕН через ${Math.ceil(S.obOtschet)}… Шли всё в бой!`; pd.style.opacity = 1; } else if ($('podskazka').dataset.ob === '1') { $('podskazka').dataset.ob = ''; $('podskazka').textContent = ''; podskazkaT = podskazkaT || 1; }
 
@@ -319,6 +342,6 @@ function kadr(now) {
   $('dolya').style.width = (dol * 100).toFixed(1) + '%';
   renderer.render(scene, cam);
 }
-novaya();
-fetch('../version.txt').then(r => r.ok ? r.text() : '').then(t => { $('ver').textContent = 'Неон · ' + (t.trim().slice(0, 7) || 'проба'); }).catch(() => { $('ver').textContent = 'Башни · проба'; });
+novaya(); if (!Q.get('bot')) menu('dom');
+fetch('../version.txt').then(r => r.ok ? r.text() : '').then(t => { $('ver').textContent = 'Неон · ' + (t.trim().slice(0, 7) || 'проба'); }).catch(() => { $('ver').textContent = 'Неон'; });
 requestAnimationFrame(kadr);
