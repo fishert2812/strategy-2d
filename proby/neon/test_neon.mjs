@@ -1,5 +1,5 @@
 // Проверка правил «Башен» без экрана: node proby/neon/test_bashni.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, botHod } from './sim.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), D = JSON.parse(JSON.stringify(RAW)); for (const o of D.opyty) if (o.zakon) delete D[o.k]; // законы стола — только в своём разделе тестов
 let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВАЛ: ' + t); } };
@@ -83,7 +83,7 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   console.log(`ПАСПОРТ: неон без галочек против первой версии: одинаковых партий ${ravno}/12`); ok(ravno === 12, 'неон без галочек играет не как первая версия'); }
 // 9. наборы чисел: кнопка ставит группу галочек разом, каждая правка меняет своё число и ничего больше, а «Лёгкий неон» и вправду легче
 { const { primenit, vybrat, galki, nabor, postavitNabor } = await import('./opyty.js'), { nastroit, sopernik } = await import('./lestnica.js'), ch = RAW.opyty.filter(o => o.gruppa === 'chisla').map(o => o.k), bez = k => { const P = primenit(D, vybrat(D.opyty, k ? { [k]: 'vkl' } : {})); return P; };
-  ok(ch.length === 6 && nabor(RAW, {}) === 'original', 'без выбора стоит не оригинал: ' + nabor(RAW, {})); const r = postavitNabor(RAW, {}, 'legkij'); ok(nabor(RAW, r) === 'legkij' && ch.every(k => galki(RAW.opyty, r)[k]), 'кнопка «Лёгкий неон» не поставила все галочки');
+  ok(ch.length === 7 && nabor(RAW, {}) === 'original', 'без выбора стоит не оригинал: ' + nabor(RAW, {})); const r = postavitNabor(RAW, {}, 'legkij'); ok(nabor(RAW, r) === 'legkij' && ch.every(k => galki(RAW.opyty, r)[k] === RAW.nabory.spisok[1].vkl.includes(k)), 'кнопка «Лёгкий неон» не поставила все галочки');
   ok(nabor(RAW, { ...r, cep: 'vykl' }) === 'svoi' && nabor(RAW, postavitNabor(RAW, r, 'original')) === 'original', 'свой набор или возврат к оригиналу не распознан');
   const P0 = bez(), raz = k => { const P = bez(k), o = []; for (const q of new Set([...Object.keys(P0), ...Object.keys(P)])) if (JSON.stringify(P0[q]) !== JSON.stringify(P[q])) o.push(q); return o.join(); };
   ok(raz('myag_sop') === 'bot' && bez('myag_sop').bot.dumaet_s[0] === 6, 'правка соперника: ' + raz('myag_sop')); ok(raz('myag_tron') === 'doma' && bez('myag_tron').doma.hq.potolok === 30 && bez('myag_tron').doma.hq.bronya === 2.5, 'правка Трона: ' + raz('myag_tron'));
@@ -102,4 +102,11 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   ok(pad(P.lestnica, 6).chto === 'pol' && pad(P.lestnica, 6).sost.stupen === 6 && pad(P.lestnica, 7).sost.stupen === 6 && pad(P.lestnica, 1).chto === 'dno', 'мягкое падение: с 6-й упал или с 7-й не упал');
   ok(pad(B.lestnica, 6).sost.stupen === 5 && pad(B.lestnica, 6).chto === 'vniz', 'без галочки падение не как раньше');
   console.log(`ПАСПОРТ: дорога, боссов ${SP.filter((_, i) => boss(P, i + 1, SP.length)).length} из ${SP.length} ступеней; с 6-й ступени при поражении остаёшься на ${pad(P.lestnica, 6).sost.stupen}, без галочки на ${pad(B.lestnica, 6).sost.stupen}`); }
+// 11. «Натяжение» галочкой: числа партии не трогает, встроенный бот молчит, соперник всё равно ходит, сила после победы растёт
+if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСПОРТ: подстройка — модуля natyag.js в этой сборке нет, игра идёт без галочки'); else { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js');
+  ok(JSON.stringify(primenit(D, vybrat(D.opyty, { natyag: 'vkl' }))) === JSON.stringify(primenit(D, vybrat(D.opyty, {}))) && vybrat(D.opyty, {}).natyag === false, 'галочка подстройки меняет числа партии или включена сама');
+  const P = primenit(D, vybrat(D.opyty, { natyag: 'vkl' })), S = novayaPartiya(P, 3, 0), T = NT.nachalo(NJ, S, P, NT.novoe(NJ).s); let hodov = 0;
+  for (let i = 0; i < 40 * 30 && !S.itog; i++) { shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); if (S.voiny.some(w => w.vlad === 2)) hodov++; S.sob.length = 0; }
+  const s0 = NT.novoe(NJ), s1 = NT.posle(NJ, s0, true, 0.2), s2 = NT.posle(NJ, s0, false, 0.2);
+  console.log(`ПАСПОРТ: подстройка, за 40 с без игрока кадров с воинами соперника ${hodov}; сила ${s0.s.toFixed(2)} → после победы ${s1.s.toFixed(2)}, после поражения ${s2.s.toFixed(2)}`); ok(S.botT === Infinity && hodov > 0 && s1.s > s0.s && s2.s < s0.s, 'подстройка не ходит или сила не движется'); }
 process.exit(ploho ? 1 : 0);
