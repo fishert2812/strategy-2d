@@ -135,7 +135,7 @@ function obmen(S, D, dt) {
 }
 function zahvatit(S, D, c, vlad, glub) {
   const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.strel = 0.4;
-  S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub });
+  S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
   if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
     if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
     else for (const o of S.doma) if (o.vlad !== vlad && o !== c && mezhdu(o, c) <= Y.radius) o.n = Math.max(o.vlad ? 1 : 0, o.n - Y.vzryv / (D.doma[o.tip].bronya || 1));

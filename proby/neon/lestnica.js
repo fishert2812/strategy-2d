@@ -33,3 +33,8 @@ export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk
 export function vyzov(V, den) { const r = rnd(den * 7 + 13); return { den, stupen: V.ot + Math.floor(r() * (V.do - V.ot + 1)), semya: V.semya + den }; }
 // Червоточина появляется не с первого узла: сначала игрок учится простому полю (числа — neon.json, chervo).
 export function chervoUzla(P, st) { if (P.chervo && st < P.chervo.s_uzla) delete P.chervo; return !!P.chervo; }
+// Звёзды за узел (числа zvezdy): 1 — зажёг узел; +1 — не отдал сопернику ни одной своей планеты; +1 — успел быстрее нормы сектора.
+// Силы не дают: только повод переиграть узел лучше. Вернёт { n, bez_poter, bystro, norma }.
+export function zvezdy(Z, sek, t, poteryano) { const norma = Z.norma_s[Math.max(0, (sek || 1) - 1)] ?? Z.norma_s[0], bez_poter = !poteryano, bystro = t <= norma;
+  return { n: 1 + (bez_poter ? 1 : 0) + (bystro ? 1 : 0), bez_poter, bystro, norma }; }
+export const zvStroka = n => '★'.repeat(n) + '☆'.repeat(3 - n);
