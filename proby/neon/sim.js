@@ -47,7 +47,7 @@ export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл т
   const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
   if (k < 1) return 0;
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
-  iz.ochered.push({ v: vId, ost: k, t: 0, dar });
+  iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k);
   if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; }
   return k + dar;
 }
@@ -94,7 +94,7 @@ export function shag(S, D, dt) {
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
   if (D.sshibka) sshibki(S, D, dt);
-  if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt);
+  if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
   // бот соперника
   if (S.volny.length) { const gotovy = S.volny.filter(v => v.t <= S.t); if (gotovy.length) { S.volny = S.volny.filter(v => v.t > S.t); for (const v of gotovy) volna(S, D, v); } }
@@ -178,6 +178,9 @@ export function zharko(S, D, dt) { const Z = D.zhar, K = S.teplo || (S.teplo = n
   S.zharT = (S.zharT == null ? Z.pervyj_s : S.zharT) - dt; if (S.zharT > 0) return null; S.zharT = Z.kazhdye_s;
   let luch = null, mx = Z.porog; for (const [k, v] of K) if (v > mx && S.doma.every(d => Math.hypot(d.x - k.split('_')[0] * Z.kletka, d.y - k.split('_')[1] * Z.kletka) >= Z.ot_planet)) { mx = v; luch = k; }
   const d = luch ? posadit(S, D, luch.split('_')[0] * Z.kletka, luch.split('_')[1] * Z.kletka) : null; for (const [k, v] of K) K.set(k, v * Z.ostyvaet); return d; } // каждый срок поле остывает: жарко только там, где летают сейчас
+// Сигнал сеет узел: большой отряд (от iskr искр) на дальнем пути (от dal) оставляет посередине пути новый ничей узел — он проклюнется, когда там пролетит середина отряда
+function poseyat(S, D, iz, v, k) { const C = D.posev, L = mezhdu(iz, v); if (k < C.iskr || L < C.dal || iz.tip === 'chervo' && iz.para === v.id) return; (S.posevy || (S.posevy = [])).push({ t: S.t + L / 2 / D.voin.skorost + k * D.voin.vyhod_s / 2, x: (iz.x + v.x) / 2, y: (iz.y + v.y) / 2, ot: { x: iz.x, y: iz.y } }); }
+export function posevy(S, D) { if (!S.posevy || !S.posevy.length) return null; const g = S.posevy.findIndex(p => p.t <= S.t); if (g < 0) return null; const p = S.posevy.splice(g, 1)[0], d = posadit(S, D, p.x, p.y, D.posev.garnizon); if (d) S.sob[S.sob.length - 1].ot = p.ot; return d; }
 export function pochki(S, D, dt) { const C = D.pochka; let rod = null; // почкование: планета, что держит ot искр дольше derzhit_s, выпускает рядом маленький ничей узел и платит за него долей cena
   for (const d of S.doma) { if (!d.vlad || d.n < C.ot) { d.polnT = 0; continue; } d.polnT = (d.polnT || 0) + dt; if (d.polnT < C.derzhit_s || rod) continue; d.polnT = 0; const f = Math.atan2(-d.y, -d.x) + (S.r() - 0.5) * C.razbros, q = posadit(S, D, d.x + Math.cos(f) * C.ryadom, d.y + Math.sin(f) * C.ryadom, C.garnizon); if (q) { d.n -= Math.round(d.n * C.cena); S.sob[S.sob.length - 1].ot = { x: d.x, y: d.y }; rod = q; } }
   return rod; }
