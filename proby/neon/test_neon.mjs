@@ -225,8 +225,8 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
 /* 27. цель «Успей»: на своих узлах прорыв открыт t_s секунд, n зажжённых планет — победа, не успел — поражение.
    «Пояс» с целью идёт вдвое короче, а узлы с целью остаются проходимыми, но не подарком. */
 { const { primenit, vybrat, galki } = await import('./opyty.js'), { nastroit, sopernik, stol, hozyain, sektor, boss, rostSektora, chervoUzla, celUzla } = await import('./lestnica.js'), Sk = RAW.sektora, SP = RAW.soperniki.spisok, g = galki(RAW.opyty, {});
-  const est = (st, r) => !!celUzla(primenit(RAW, vybrat(RAW.opyty, r || {})), Sk, st);
-  ok([8, 11, 15, 21, 27].every(n => est(n)) && ![1, 3, 9, 10, 12, 16, 30].some(n => est(n)) && !est(8, { uspej: 'vykl' }) && !est(8, { put: 'vykl' }), 'цель «Успей» стоит не на тех узлах или галочка не работает');
+  const est = (st, r) => (celUzla(primenit(RAW, vybrat(RAW.opyty, r || {})), Sk, st) || {}).tip === 'uspej';
+  ok([8, 11, 12, 15, 21, 27].every(n => est(n)) && ![1, 3, 9, 10, 16, 30].some(n => est(n)) && !est(8, { uspej: 'vykl' }) && !est(8, { put: 'vykl' }), 'цель «Успей» стоит не на тех узлах или галочка не работает');
   { const Q = primenit(RAW, vybrat(RAW.opyty, {})); celUzla(Q, Sk, 15); Q.cel.n = 1; const S = novayaPartiya(Q, 5, 0), c = S.doma.find(d => d.vlad === 0), moj = S.doma.find(d => d.vlad === 1); S.botT = 1e9; moj.n = 40; poslat(S, Q, moj.id, c.id); let k = null; for (let i = 0; i < 30 * 20 && !S.itog; i++) { shag(S, Q, 1 / 30); k = k || S.sob.find(e => e.tip === 'konec'); S.sob.length = 0; } ok(S.itog === 1 && k && k.uspel && S.t < 20, 'зажёг сколько надо — а победы нет'); }
   { const Q = primenit(RAW, vybrat(RAW.opyty, {})); celUzla(Q, Sk, 15); const S = novayaPartiya(Q, 5, 0); S.botT = 1e9; for (let i = 0; i < 30 * (Q.cel.t_s + 2) && !S.itog; i++) shag(S, Q, 1 / 30); ok(S.itog === 2 && S.neUspel && Math.abs(S.t - Q.cel.t_s) < 0.1, 'время вышло — а поражения нет'); }
   const igra = (st, r) => { let p = 0, T = 0; const N = 10; for (let sd = 1; sd <= N; sd++) { const s = sopernik(RAW.lestnica, SP, st), zk = stol(RAW, g, {}, s), Q = primenit(RAW, vybrat(RAW.opyty, r || {}, zk)), sk = sektor(Sk, st); s.boss = boss(Q, st, 30); const ur = nastroit(Q, s); if (zk) hozyain(Q, zk); rostSektora(Q, sk); chervoUzla(Q, st); celUzla(Q, Sk, st);
@@ -235,4 +235,16 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   console.log('ПАСПОРТ: цель «Успей», средний робот, побед из 10 и секунд с целью / без: ' + R.map(([st, a, b]) => `${st}: ${a[0]}/${a[1]}с — ${b[0]}/${b[1]}с`).join('; '));
   ok(R.filter(([st]) => sektor(Sk, st).n === 2).every(([, a, b]) => a[1] <= b[1] * 0.5 && a[0] >= 5), '«Пояс» с целью не стал вдвое короче или стал стеной');
   ok(R.every(([, a]) => a[0] >= 2 && a[0] <= 10), 'узел с целью — стена'); }
+/* 28. цель «Продержись»: в Ядре соперника в k раз больше; твоё Ядро цело t_s секунд — победа. Узел 9 «Пояса» с ней вдвое короче, узлы с ней проходимы. */
+{ const { primenit, vybrat, galki } = await import('./opyty.js'), { nastroit, sopernik, stol, hozyain, sektor, boss, rostSektora, chervoUzla, celUzla } = await import('./lestnica.js'), Sk = RAW.sektora, SP = RAW.soperniki.spisok, g = galki(RAW.opyty, {});
+  const tip = (st, r) => (celUzla(primenit(RAW, vybrat(RAW.opyty, r || {})), Sk, st) || {}).tip;
+  ok([9, 17, 23, 29].every(n => tip(n) === 'derzhis') && ![1, 8, 10, 12, 16, 30].some(n => tip(n) === 'derzhis') && tip(9, { derzhis: 'vykl' }) !== 'derzhis', 'цель «Продержись» стоит не на тех узлах или галочка не работает');
+  { const Q = primenit(RAW, vybrat(RAW.opyty, {})), B = primenit(RAW, vybrat(RAW.opyty, { derzhis: 'vykl' })); celUzla(Q, Sk, 9); celUzla(B, Sk, 9); const S = novayaPartiya(Q, 5, 0), S0 = novayaPartiya(B, 5, 0); ok(S.doma[1].n === Math.round(S0.doma[1].n * Q.cel.k) && S.doma[0].n === S0.doma[0].n, 'в Ядре соперника не в k раз больше');
+    S.botT = 1e9; let k = null; for (let i = 0; i < 30 * (Q.cel.t_s + 2) && !S.itog; i++) { shag(S, Q, 1 / 30); k = k || S.sob.find(e => e.tip === 'konec'); S.sob.length = 0; } ok(S.itog === 1 && S.uderzhal && k && k.uderzhal && Math.abs(S.t - Q.cel.t_s) < 0.1, 'продержался — а победы нет'); }
+  const igra = (st, r) => { let p = 0, T = 0; const N = 10; for (let sd = 1; sd <= N; sd++) { const s = sopernik(RAW.lestnica, SP, st), zk = stol(RAW, g, {}, s), Q = primenit(RAW, vybrat(RAW.opyty, r || {}, zk)), sk = sektor(Sk, st); s.boss = boss(Q, st, 30); const ur = nastroit(Q, s); if (zk) hozyain(Q, zk); rostSektora(Q, sk); chervoUzla(Q, st); celUzla(Q, Sk, st);
+    const S = novayaPartiya(Q, sd, ur); let t = 2; while (!S.itog && S.t < 600) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 1.5; botHod(S, Q, 1, 0.1); } } if (S.itog === 1) p++; T += S.t; } return [p, Math.round(T / N)]; };
+  const R = [9, 12, 17, 23, 29].map(st => [st, igra(st), igra(st, { derzhis: 'vykl', uspej: 'vykl' })]);
+  console.log('ПАСПОРТ: «Продержись» (и «Успей» у босса «Пояса»), средний робот, побед из 10 и секунд с целью / без целей: ' + R.map(([st, a, b]) => `${st}: ${a[0]}/${a[1]}с — ${b[0]}/${b[1]}с`).join('; '));
+  ok(R.filter(([st]) => st < 13).every(([, a, b]) => a[1] <= b[1] * 0.6 && a[0] >= 5), 'узлы 9 и 12 «Пояса» с целью не стали короче или стали стеной');
+  ok(R.every(([, a]) => a[0] >= 2), 'узел с «Продержись» — стена'); }
 process.exit(ploho ? 1 : 0);
