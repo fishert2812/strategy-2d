@@ -53,7 +53,7 @@ export function hody(S, D, kto) {
     let si = 0; const ist = [];
     for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); si += k; if (si >= nado) break; }
     if (si < nado) continue;
-    out.push({ c, ist, ves: B.cena[c.tip] / (nado + put * 2) });
+    out.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) / (nado + put * 2) });
   }
   return out.sort((a, b) => b.ves - a.ves);
 }

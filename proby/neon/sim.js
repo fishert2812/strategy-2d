@@ -21,14 +21,18 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const otTrona = D.popkorn ? D.popkorn.ot_trona : 0, svobodno = (x, y) => doma.every(d => Math.hypot(d.x - x, d.y - y) >= (d.tip === 'hq' ? Math.max(P.mezhdu, otTrona) : P.mezhdu)) && Math.hypot(x + x, y + y) >= P.mezhdu;
   if (ser === 1) dom(0, 0, tipy[Math.floor(r() * 3)], 0, Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])));
   if (ser === 2) { const x = 1.9 + r() * 1.3, t = tipy[Math.floor(r() * 3)], n = Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])); dom(-x, 0, t, 0, n); dom(x, 0, t, 0, n); }
+  const chv = !!D.chervo && r() < D.chervo.shans; // червоточина встаёт вместо одной обычной пары: планет на поле столько же
   let est = 0, popytki = 0;
-  while (est < par && popytki++ < 400) {
+  while (est < par - (chv ? 1 : 0) && popytki++ < 400) {
     const x = (r() * 2 - 1) * P.kraj_x, y = -(P.niz_y[0] + r() * (P.niz_y[1] - P.niz_y[0]));
     if (!svobodno(x, y)) continue;
     const t = est === 0 ? 'korzina' : tipy[Math.floor(r() * 3)]; // одна корзина рядом есть всегда: первая цель понятна
     const n = Math.round(D.nichyi.garnizon[0] + r() * (D.nichyi.garnizon[1] - D.nichyi.garnizon[0]));
     dom(x, y, t, 0, n); dom(-x, -y, t, 0, n); est++;
   }
+  if (chv) { const C = D.chervo; // червоточина: зеркальная пара, по одной на каждой половине; искры из одной в другую прыгают мигом
+    for (let i = 0; i < 80; i++) { const x = (r() * 2 - 1) * P.kraj_x, y = -(C.y[0] + r() * (C.y[1] - C.y[0])); if (!svobodno(x, y)) continue;
+      const n = Math.round(C.garnizon[0] + r() * (C.garnizon[1] - C.garnizon[0])), a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; break; } }
   if (D.syurpriz && doma.length >= 4) { doma[doma.length - 1].dar = doma[doma.length - 2].dar = true; } // подарок над последней парой ничьих
   if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
@@ -65,7 +69,8 @@ export function shag(S, D, dt) {
       while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
         const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
-        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b, y: d.y + py * b, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        const skok = d.tip === 'chervo' && d.para === o.v && D.chervo ? 1 - D.chervo.vyhod / L : 0; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad });
+        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b + (c.x - d.x) * skok, y: d.y + py * b + (c.y - d.y) * skok, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
@@ -211,7 +216,7 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
     let sila = 0; const ist = [];
     for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); sila += k; if (sila >= nado) break; }
     if (sila < nado) continue;
-    hody.push({ c, ist, ves: B.cena[c.tip] / (nado + put * 2) });
+    hody.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) / (nado + put * 2) });
   }
   if (!hody.length && mir) return false;
   if (!hody.length) { // ни на что не хватает: стягиваем силы в дом, ближний к чужой кружке

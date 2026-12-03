@@ -31,3 +31,5 @@ export const stol = (D, g, golosa, s) => { if (!(g.stol && g.put && g.lestnica &
 export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk]; if (h && P[zk]) Object.assign(P[zk], P.stol.chisla && P.stol.chisla[zk], { tolko: vlad }); return h || ''; } // перекос в пользу хозяина: закон работает только на его стороне
 // Вызов дня: по номеру дня одна и та же система и расклад у всех. Вернёт { den, stupen, semya }.
 export function vyzov(V, den) { const r = rnd(den * 7 + 13); return { den, stupen: V.ot + Math.floor(r() * (V.do - V.ot + 1)), semya: V.semya + den }; }
+// Червоточина появляется не с первого узла: сначала игрок учится простому полю (числа — neon.json, chervo).
+export function chervoUzla(P, st) { if (P.chervo && st < P.chervo.s_uzla) delete P.chervo; return !!P.chervo; }
