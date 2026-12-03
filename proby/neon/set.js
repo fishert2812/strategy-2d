@@ -16,27 +16,31 @@ export function sozdatSet(THREE, scene, Tnit, V) {
   const BEL = [1, 1, 1], fon = []; // дальние нити космической паутины: тёплые и холодные, еле видны
   for (let i = 0; i < V.fon.n; i++) { const x = (Math.random() * 2 - 1) * 5.2, y = (Math.random() * 2 - 1) * 9, f = Math.random() * 6.283, L = V.fon.dlina[0] + Math.random() * (V.fon.dlina[1] - V.fon.dlina[0]);
     fon.push({ x0: x - Math.cos(f) * L / 2, y0: y - Math.sin(f) * L / 2, x1: x + Math.cos(f) * L / 2, y1: y + Math.sin(f) * L / 2, k: (Math.random() * 2 - 1) * 0.35, f: Math.random() * 7, c: rgb(V.fon.cveta[i % V.fon.cveta.length]) }); }
-  let rebra = [], bylS = null, bylN = 0;
+  let rebra = [], bylS = null, bylN = 0; const vozr = new WeakMap();
   const tochka = (ax, ay, bx, by, k, s) => { const mx = (ax + bx) / 2 - (by - ay) * k, my = (ay + by) / 2 + (bx - ax) * k, u = 1 - s; return [u * u * ax + 2 * u * s * mx + s * s * bx, u * u * ay + 2 * u * s * my + s * s * by]; };
   function sobrat(S) { // у каждого узла нити к ближайшим соседям; старые нити остаются, новые проявляются
     const byli = new Map(rebra.map(e => [e.a + '_' + e.b, e])), nov = [], est = new Set();
     for (const d of S.doma) { const sos = S.doma.filter(q => q !== d).map(q => [Math.hypot(q.x - d.x, q.y - d.y), q]).sort((p, q) => p[0] - q[0]).slice(0, S.doma.length > V.mnogo ? V.sosedej_mnogo : V.sosedej);
       for (const [L, q] of sos) { if (L > V.daleko) continue; const a = Math.min(d.id, q.id), b = Math.max(d.id, q.id), kl = a + '_' + b; if (est.has(kl)) continue; est.add(kl);
-        nov.push(byli.get(kl) || { a, b, k: ((a * 7 + b * 13) % 4 - 1.5) / 1.5 * V.izgib, f: (a * 3 + b * 5) % 7, al: 0, pulsT: Math.random() * 3, puls: null }); } }
+        nov.push(byli.get(kl) || { a, b, k: ((a * 7 + b * 13) % 4 - 1.5) / 1.5 * V.izgib, f: (a * 3 + b * 5) % 7, al: 0, rost: bylN > 0 && b >= bylN ? 0 : 1, pulsT: Math.random() * 3, puls: null }); } }
     rebra = nov; bylN = S.doma.length; }
-  return { obnovit(S, P, chas, dt, CV) {
+  return { obnovit(S, P, chas, dt, CV, rad = () => 0.8) {
     nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true;
     if (S !== bylS) { rebra = []; bylS = S; bylN = -1; } if (S.doma.length !== bylN) sobrat(S);
-    const C = CV.map(rgb), n = V.segmentov;
+    const C = CV.map(rgb), n = V.segmentov, U = P.set.usiki;
     for (const q of fon) { const k = q.k + Math.sin(chas * 0.23 + q.f) * 0.05; let p = [q.x0, q.y0]; for (let i = 1, m = V.fon.segmentov; i <= m; i++) { const z = tochka(q.x0, q.y0, q.x1, q.y1, k, i / m), ya = V.fon.yarko * Math.sin(Math.PI * (i - 1) / m), yb = V.fon.yarko * Math.sin(Math.PI * i / m); quad(p[0], p[1], z[0], z[1], V.fon.tolsh, q.c, ya, q.c, yb); p = z; } }
-    for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s);
+    for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s); if (!U) e.rost = 1; else if (e.rost < 1) { e.rost = Math.min(1, e.rost + dt / U.rost_s); e.al = 1; }
       const svoya = A.vlad && A.vlad === B.vlad, ka = (svoya ? V.yarko : A.vlad ? V.svoj_konec : V.tusklo) * e.al, kb = (svoya ? V.yarko : B.vlad ? V.svoj_konec : V.tusklo) * e.al, ca = C[A.vlad], cb = C[B.vlad];
       const k = e.k + Math.sin(chas * 0.6 + e.f) * V.kachanie, T = s => tochka(A.x, A.y, B.x, B.y, k, s); let p = T(0);
-      for (let i = 1; i <= n; i++) { const s0 = (i - 1) / n, s1 = i / n, z = T(s1), c0 = sm(ca, cb, s0), c1 = sm(ca, cb, s1), y0 = ka + (kb - ka) * s0, y1 = ka + (kb - ka) * s1;
+      for (let i = 1; i <= n; i++) { const s0 = (i - 1) / n; if (s0 >= e.rost) break; const s1 = Math.min(i / n, e.rost), z = T(s1), c0 = sm(ca, cb, s0), c1 = sm(ca, cb, s1), y0 = ka + (kb - ka) * s0, y1 = ka + (kb - ka) * s1;
         quad(p[0], p[1], z[0], z[1], V.oreol, c0, y0 * V.oreol_yarko, c1, y1 * V.oreol_yarko); quad(p[0], p[1], z[0], z[1], V.tolsh, sm(c0, BEL, 0.35), y0, sm(c1, BEL, 0.35), y1); p = z; }
+      if (e.rost < 1) { const q = T(Math.max(0, e.rost - 0.12)); quad(q[0], q[1], p[0], p[1], U.iskra, BEL, 0, BEL, 1); continue; } // растущий кончик нити светится
       if (e.puls) { const u = e.puls; u.s += dt * V.puls.skorost / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)); if (u.s >= 1 + V.puls.dlina) e.puls = null; else { const s1 = Math.min(1, u.s), s0 = Math.max(0, u.s - V.puls.dlina), q0 = T(u.obr ? 1 - s0 : s0), q1 = T(u.obr ? 1 - s1 : s1), c = svoya ? sm(ca, BEL, 0.5) : BEL, y = (svoya ? V.puls.yarko : V.puls.yarko_nichej) * e.al;
           quad(q0[0], q0[1], q1[0], q1[1], V.puls.oreol, c, 0, c, y * 0.5); quad(q0[0], q0[1], q1[0], q1[1], V.puls.tolsh, BEL, 0, BEL, y); } }
       else if ((e.pulsT -= dt) <= 0) { const R = svoya ? V.puls.pauza_svoya : V.puls.pauza_nichya; e.pulsT = R[0] + Math.random() * (R[1] - R[0]); e.puls = { s: 0, obr: svoya ? B.n > A.n : Math.random() < 0.5 }; } } // по своей нити сигнал идёт от полного узла к пустому
+    if (U) { const m = S.doma.length > V.mnogo ? U.n_mnogo : U.n; for (const d of S.doma) { const c = C[d.vlad], r = rad(d), ya = d.vlad ? U.yarko : U.yarko_nichej, vz = vozr.get(d) ?? (vozr.set(d, bylS === S && S.t > 1 ? 0 : 1), vozr.get(d)), k = Math.min(1, vz + dt / U.rost_s); vozr.set(d, k); // усики: узел — сгусток, из которого растут отростки
+      for (let j = 0; j < m; j++) { const h = (d.id * 7 + j * 13) % 17 / 17, f = j / m * 6.283 + h * 1.3 + Math.sin(chas * 0.5 + d.id + j) * U.kachanie, L = U.dlina[0] + (U.dlina[1] - U.dlina[0]) * h, zg = (h - 0.5) * U.izgib; let px = d.x + Math.cos(f) * r * 0.82, py = d.y + Math.sin(f) * r * 0.82;
+        for (let i = 1; i <= U.segmentov; i++) { const t = i / U.segmentov * k, ff = f + zg * t, zx = d.x + Math.cos(ff) * (r * 0.82 + L * t), zy = d.y + Math.sin(ff) * (r * 0.82 + L * t), y0 = ya * (1 - (i - 1) / U.segmentov), y1 = ya * (1 - i / U.segmentov); quad(px, py, zx, zy, U.tolsh * (1 - 0.6 * i / U.segmentov), c, y0, c, y1); px = zx; py = zy; } } } }
     g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; g.setDrawRange(0, nq * 6);
   }, rebra: () => rebra };
 }
