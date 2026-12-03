@@ -109,4 +109,9 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   for (let i = 0; i < 40 * 30 && !S.itog; i++) { shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); if (S.voiny.some(w => w.vlad === 2)) hodov++; S.sob.length = 0; }
   const s0 = NT.novoe(NJ), s1 = NT.posle(NJ, s0, true, 0.2), s2 = NT.posle(NJ, s0, false, 0.2);
   console.log(`ПАСПОРТ: подстройка, за 40 с без игрока кадров с воинами соперника ${hodov}; сила ${s0.s.toFixed(2)} → после победы ${s1.s.toFixed(2)}, после поражения ${s2.s.toFixed(2)}`); ok(S.botT === Infinity && hodov > 0 && s1.s > s0.s && s2.s < s0.s, 'подстройка не ходит или сила не движется'); }
+// 12. свита и шаг по дороге — только вид: числа партии и сама партия с ними и без них одинаковы; у каждого соперника есть фраза свиты
+{ const { primenit, vybrat } = await import('./opyty.js'), cl = P => { const Q = JSON.parse(JSON.stringify(P)); delete Q.svita; delete Q.shag; return JSON.stringify(Q); }, A = primenit(D, vybrat(D.opyty, {})), B = primenit(D, vybrat(D.opyty, { svita: 'vykl', shag: 'vykl' }));
+  ok(A.svita && A.shag && !B.svita && !B.shag && cl(A) === cl(B), 'свита или шаг меняют числа партии'); ok(D.soperniki.spisok.every(s => s.fraza_svity && s.fraza_svity.length <= 26), 'у соперника нет фразы свиты или она длинная');
+  const igra = P => { const S = novayaPartiya(P, 9, 2); let t = 2; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 2.5; botHod(S, P, 1, 0.1); } } return S.itog + ' ' + S.t.toFixed(2) + ' ' + S.poslano; };
+  const x = igra(A), y = igra(B); console.log(`ПАСПОРТ: свита, фраз ${D.soperniki.spisok.filter(s => s.fraza_svity).length}; партия со свитой «${x}», без неё «${y}»`); ok(x === y, 'партия со свитой идёт иначе'); }
 process.exit(ploho ? 1 : 0);
