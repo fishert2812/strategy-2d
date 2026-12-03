@@ -1,7 +1,7 @@
 // Проверка правил «Башен» без экрана: node proby/neon/test_bashni.mjs
 import { readFileSync, existsSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, botHod } from './sim.js';
-const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), D = JSON.parse(JSON.stringify(RAW)); for (const o of D.opyty) if (o.zakon) delete D[o.k]; // законы стола — только в своём разделе тестов
+const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), D = JSON.parse(JSON.stringify(RAW)); for (const o of D.opyty) if (o.zakon) delete D[o.k]; delete D.rozhd; // законы стола и рождение звёзд — только в своих разделах тестов
 let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВАЛ: ' + t); } };
 const partiya = (seed, ur, igrok) => { // igrok: период хода нашего бота в секундах, 0 — стоим
   const S = novayaPartiya(D, seed, ur); let tI = 2;
@@ -82,8 +82,8 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   let ravno = 0; for (let sd = 1; sd <= 12; sd++) { const x = igra(b, DB, sd % 6, sd * 17), y = igra({ novayaPartiya, shag, botHod }, P, sd % 6, sd * 17); if (x === y) ravno++; else console.log(`  расклад ${sd}: первая версия ${x}, неон ${y}`); }
   console.log(`ПАСПОРТ: неон без галочек против первой версии: одинаковых партий ${ravno}/12`); ok(ravno === 12, 'неон без галочек играет не как первая версия'); }
 // 9. наборы чисел: кнопка ставит группу галочек разом, каждая правка меняет своё число и ничего больше, а «Лёгкий неон» и вправду легче
-{ const { primenit, vybrat, galki, nabor, postavitNabor } = await import('./opyty.js'), { nastroit, sopernik } = await import('./lestnica.js'), ch = RAW.opyty.filter(o => o.gruppa === 'chisla').map(o => o.k), bez = k => { const P = primenit(D, vybrat(D.opyty, { kombo: 'vkl', ...(k ? { [k]: 'vkl' } : {}) })); return P; };
-  ok(ch.length === 7 && nabor(RAW, {}) === 'original', 'без выбора стоит не оригинал: ' + nabor(RAW, {})); const r = postavitNabor(RAW, {}, 'legkij'); ok(nabor(RAW, r) === 'legkij' && ch.every(k => galki(RAW.opyty, r)[k] === RAW.nabory.spisok[1].vkl.includes(k)), 'кнопка «Лёгкий неон» не поставила все галочки');
+{ const { primenit, vybrat, galki, nabor, postavitNabor } = await import('./opyty.js'), { nastroit, sopernik } = await import('./lestnica.js'), ch = RAW.opyty.filter(o => o.gruppa === 'chisla' && !o.vne).map(o => o.k), bez = k => { const P = primenit(D, vybrat(D.opyty, { kombo: 'vkl', ...(k ? { [k]: 'vkl' } : {}) })); return P; };
+  ok(ch.length === 6 && nabor(RAW, {}) === 'original', 'без выбора стоит не оригинал: ' + nabor(RAW, {})); const r = postavitNabor(RAW, {}, 'legkij'); ok(nabor(RAW, r) === 'legkij' && ch.every(k => galki(RAW.opyty, r)[k] === RAW.nabory.spisok[1].vkl.includes(k)), 'кнопка «Лёгкий неон» не поставила все галочки');
   ok(nabor(RAW, { ...r, cep: 'vykl' }) === 'svoi' && nabor(RAW, postavitNabor(RAW, r, 'original')) === 'original', 'свой набор или возврат к оригиналу не распознан');
   const P0 = bez(), raz = k => { const P = bez(k), o = []; for (const q of new Set([...Object.keys(P0), ...Object.keys(P)])) if (JSON.stringify(P0[q]) !== JSON.stringify(P[q])) o.push(q); return o.join(); };
   ok(raz('myag_sop') === 'bot' && bez('myag_sop').bot.dumaet_s[0] === 6, 'правка соперника: ' + raz('myag_sop')); ok(raz('myag_tron') === 'doma' && bez('myag_tron').doma.hq.potolok === 30 && bez('myag_tron').doma.hq.bronya === 2.5, 'правка Трона: ' + raz('myag_tron'));
@@ -104,7 +104,7 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   console.log(`ПАСПОРТ: дорога, боссов ${SP.filter((_, i) => boss(P, i + 1, SP.length)).length} из ${SP.length} ступеней; с 6-й ступени при поражении остаёшься на ${pad(P.lestnica, 6).sost.stupen}, без галочки на ${pad(B.lestnica, 6).sost.stupen}`); }
 // 11. «Натяжение» галочкой: числа партии не трогает, встроенный бот молчит, соперник всё равно ходит, сила после победы растёт
 if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСПОРТ: подстройка — модуля natyag.js в этой сборке нет, игра идёт без галочки'); else { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js');
-  ok(JSON.stringify(primenit(D, vybrat(D.opyty, { natyag: 'vkl' }))) === JSON.stringify(primenit(D, vybrat(D.opyty, {}))) && vybrat(D.opyty, {}).natyag === false, 'галочка подстройки меняет числа партии или включена сама');
+  ok(JSON.stringify(primenit(D, vybrat(D.opyty, { natyag: 'vkl' }))) === JSON.stringify(primenit(D, vybrat(D.opyty, {}))) && vybrat(D.opyty, {}).natyag === true && (await import('./opyty.js')).nabor(RAW, { natyag: 'vykl' }) === 'original', 'галочка подстройки меняет числа партии, выключена или сбивает набор сложности');
   const P = primenit(D, vybrat(D.opyty, { natyag: 'vkl' })), S = novayaPartiya(P, 3, 0), T = NT.nachalo(NJ, S, P, NT.novoe(NJ).s); let hodov = 0;
   for (let i = 0; i < 40 * 30 && !S.itog; i++) { shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); if (S.voiny.some(w => w.vlad === 2)) hodov++; S.sob.length = 0; }
   const s0 = NT.novoe(NJ), s1 = NT.posle(NJ, s0, true, 0.2), s2 = NT.posle(NJ, s0, false, 0.2);
@@ -130,4 +130,14 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(primenit(RAW, vybrat(RAW.opyty, {})).vyzov && !primenit(RAW, vybrat(RAW.opyty, { vyzov: 'vykl' })).vyzov, 'галочка вызова дня не работает'); console.log(`ПАСПОРТ: вызов дня, за 60 дней разных систем ${new Set(dni.map(v => v.stupen)).size}, от ${Math.min(...dni.map(v => v.stupen))} до ${Math.max(...dni.map(v => v.stupen))}`); }
 // 16. чистка по голосам Романа 03.12: всё с 👎 выключено по умолчанию
 { const { galki } = await import('./opyty.js'), g = galki(RAW.opyty, {}); ok(['myag_sop', 'myag_tron', 'myag_lest', 'seriya_moya', 'cep', 'svita', 'slava', 'takt', 'kombo', 'golos'].every(k => g[k] === false) && g.sshibka && g.stol && RAW.chistka >= 11, 'новинка с пальцем вниз включена сама'); }
+// 17. вселенная растёт: сшибки греют её, набралось iskr — рядом рождается ничья планета; не в тесноте, не чаще pauza_s, не больше max; без сшибки и без галочки не рождает
+{ const { primenit, vybrat } = await import('./opyty.js'), { nastroit, sopernik } = await import('./lestnica.js'), { rodit } = await import('./sim.js'), Q = () => primenit(RAW, vybrat(RAW.opyty, {})), P = Q(), R = P.rozhd;
+  ok(R && !primenit(RAW, vybrat(RAW.opyty, { rozhd: 'vykl' })).rozhd && !primenit(RAW, vybrat(RAW.opyty, { sshibka: 'vykl' })).rozhd, 'галочка рождения или связь со сшибкой не работает');
+  { const S = novayaPartiya(P, 3, 0), n0 = S.doma.length; ok(rodit(S, P, 0.3, 0.2, R.iskr - 1) === null && S.doma.length === n0, 'звезда родилась раньше срока'); const d = rodit(S, P, 0.3, 0.2, 1);
+    ok(d && d.vlad === 0 && S.doma.length === n0 + 1 && d.id === n0 && S.doma.every(q => q === d || Math.hypot(q.x - d.x, q.y - d.y) >= R.mezhdu - 1e-9) && Math.abs(d.x) <= P.pole.shir / 2 - R.kraj && S.sob.some(e => e.tip === 'rozhd' && e.dom === d.id && e.ot), 'звезда не родилась, не ничья или в тесноте: ' + JSON.stringify(d));
+    ok(rodit(S, P, 0.3, 0.2, 99) === null, 'вторая звезда родилась без паузы'); S.t += R.pauza_s; const d2 = rodit(S, P, S.doma[0].x, S.doma[0].y, 99); ok(d2 && Math.hypot(d2.x - S.doma[0].x, d2.y - S.doma[0].y) >= R.mezhdu - 1e-9, 'звезда у Гнезда не отлетела на свободное место');
+    for (let i = 0; i < 9; i++) { S.t += R.pauza_s; rodit(S, P, 0, 0, 99); } ok(S.rozhdeno === R.max, 'звёзд за партию больше max: ' + S.rozhdeno); }
+  let rod = 0, bez = 0, mx = 0, T = []; const N = 40; for (let sd = 1; sd <= N; sd++) { const B = Q(), ur = nastroit(B, sopernik(B.lestnica, RAW.soperniki.spisok, 1 + sd % 12)), S = novayaPartiya(B, sd, ur); let t = 2; while (!S.itog && S.t < 600) { shag(S, B, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 2.5; botHod(S, B, 1, 0.15); } } rod += S.rozhdeno || 0; if (!S.rozhdeno) bez++; mx = Math.max(mx, S.doma.length); T.push(S.t); }
+  T.sort((a, b) => a - b); console.log(`ПАСПОРТ: звезда из сшибки, 40 партий робота: рождений на партию ${(rod / N).toFixed(2)}, партий без рождения ${bez}, планет на поле не больше ${mx}, партия ${Math.round(T[0])}–${Math.round(T[N - 1])} с, середина ${Math.round(T[N / 2])} с`);
+  ok(rod / N >= 0.8 && bez <= N / 3 && mx <= R.planet_max && T[N - 1] < 600 && T[N / 2] > 20 && T[N / 2] < 120, 'звёзды рождаются слишком редко, поле переполнено или партии не той длины'); }
 process.exit(ploho ? 1 : 0);
