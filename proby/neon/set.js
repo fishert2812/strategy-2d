@@ -1,0 +1,42 @@
+// Живая сеть поля «Неона»: только вид, правил не трогает. Планеты — узлы, между соседями тянутся светящиеся нити,
+// по нитям бегут сигналы. Нить между двумя твоими узлами горит твоим цветом: видно, как растёт твоя сеть.
+// Летать можно куда угодно: нити не дороги, а свет. Числа — neon.json (set). Всё рисуется одной сеткой треугольников.
+export function sozdatSet(THREE, scene, Tnit, V) {
+  const MAXQ = V.kvadratov, pos = new Float32Array(MAXQ * 12), uv = new Float32Array(MAXQ * 8), col = new Float32Array(MAXQ * 12), idx = new Uint16Array(MAXQ * 6);
+  for (let q = 0; q < MAXQ; q++) { uv.set([0, 1, 0, 0, 1, 1, 1, 0], q * 8); idx.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4 + 2, q * 4 + 1, q * 4 + 3], q * 6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: Tnit, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  mesh.renderOrder = 2; mesh.frustumCulled = false; scene.add(mesh);
+  let nq = 0;
+  const quad = (ax, ay, bx, by, t, ca, ka, cb, kb) => { // отрезок нити толщиной t: цвет ca яркости ka у начала, cb яркости kb у конца
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); if (nq >= MAXQ || L < 1e-5) return; const nx = -dy / L * t / 2, ny = dx / L * t / 2, p = nq * 12;
+    pos[p] = ax + nx; pos[p + 1] = ay + ny; pos[p + 3] = ax - nx; pos[p + 4] = ay - ny; pos[p + 6] = bx + nx; pos[p + 7] = by + ny; pos[p + 9] = bx - nx; pos[p + 10] = by - ny;
+    for (let i = 0; i < 2; i++) for (let k = 0; k < 3; k++) { col[p + i * 3 + k] = ca[k] * ka; col[p + 6 + i * 3 + k] = cb[k] * kb; } nq++; };
+  const rgb = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255], sm = (a, b, s) => [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s];
+  const BEL = [1, 1, 1], fon = []; // дальние нити космической паутины: тёплые и холодные, еле видны
+  for (let i = 0; i < V.fon.n; i++) { const x = (Math.random() * 2 - 1) * 5.2, y = (Math.random() * 2 - 1) * 9, f = Math.random() * 6.283, L = V.fon.dlina[0] + Math.random() * (V.fon.dlina[1] - V.fon.dlina[0]);
+    fon.push({ x0: x - Math.cos(f) * L / 2, y0: y - Math.sin(f) * L / 2, x1: x + Math.cos(f) * L / 2, y1: y + Math.sin(f) * L / 2, k: (Math.random() * 2 - 1) * 0.35, f: Math.random() * 7, c: rgb(V.fon.cveta[i % V.fon.cveta.length]) }); }
+  let rebra = [], bylS = null, bylN = 0;
+  const tochka = (ax, ay, bx, by, k, s) => { const mx = (ax + bx) / 2 - (by - ay) * k, my = (ay + by) / 2 + (bx - ax) * k, u = 1 - s; return [u * u * ax + 2 * u * s * mx + s * s * bx, u * u * ay + 2 * u * s * my + s * s * by]; };
+  function sobrat(S) { // у каждого узла нити к ближайшим соседям; старые нити остаются, новые проявляются
+    const byli = new Map(rebra.map(e => [e.a + '_' + e.b, e])), nov = [], est = new Set();
+    for (const d of S.doma) { const sos = S.doma.filter(q => q !== d).map(q => [Math.hypot(q.x - d.x, q.y - d.y), q]).sort((p, q) => p[0] - q[0]).slice(0, S.doma.length > V.mnogo ? V.sosedej_mnogo : V.sosedej);
+      for (const [L, q] of sos) { if (L > V.daleko) continue; const a = Math.min(d.id, q.id), b = Math.max(d.id, q.id), kl = a + '_' + b; if (est.has(kl)) continue; est.add(kl);
+        nov.push(byli.get(kl) || { a, b, k: ((a * 7 + b * 13) % 4 - 1.5) / 1.5 * V.izgib, f: (a * 3 + b * 5) % 7, al: 0, pulsT: Math.random() * 3, puls: null }); } }
+    rebra = nov; bylN = S.doma.length; }
+  return { obnovit(S, P, chas, dt, CV) {
+    nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true;
+    if (S !== bylS) { rebra = []; bylS = S; bylN = -1; } if (S.doma.length !== bylN) sobrat(S);
+    const C = CV.map(rgb), n = V.segmentov;
+    for (const q of fon) { const k = q.k + Math.sin(chas * 0.23 + q.f) * 0.05; let p = [q.x0, q.y0]; for (let i = 1, m = V.fon.segmentov; i <= m; i++) { const z = tochka(q.x0, q.y0, q.x1, q.y1, k, i / m), ya = V.fon.yarko * Math.sin(Math.PI * (i - 1) / m), yb = V.fon.yarko * Math.sin(Math.PI * i / m); quad(p[0], p[1], z[0], z[1], V.fon.tolsh, q.c, ya, q.c, yb); p = z; } }
+    for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s);
+      const svoya = A.vlad && A.vlad === B.vlad, ka = (svoya ? V.yarko : A.vlad ? V.svoj_konec : V.tusklo) * e.al, kb = (svoya ? V.yarko : B.vlad ? V.svoj_konec : V.tusklo) * e.al, ca = C[A.vlad], cb = C[B.vlad];
+      const k = e.k + Math.sin(chas * 0.6 + e.f) * V.kachanie, T = s => tochka(A.x, A.y, B.x, B.y, k, s); let p = T(0);
+      for (let i = 1; i <= n; i++) { const s0 = (i - 1) / n, s1 = i / n, z = T(s1), c0 = sm(ca, cb, s0), c1 = sm(ca, cb, s1), y0 = ka + (kb - ka) * s0, y1 = ka + (kb - ka) * s1;
+        quad(p[0], p[1], z[0], z[1], V.oreol, c0, y0 * V.oreol_yarko, c1, y1 * V.oreol_yarko); quad(p[0], p[1], z[0], z[1], V.tolsh, sm(c0, BEL, 0.35), y0, sm(c1, BEL, 0.35), y1); p = z; }
+      if (e.puls) { const u = e.puls; u.s += dt * V.puls.skorost / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)); if (u.s >= 1 + V.puls.dlina) e.puls = null; else { const s1 = Math.min(1, u.s), s0 = Math.max(0, u.s - V.puls.dlina), q0 = T(u.obr ? 1 - s0 : s0), q1 = T(u.obr ? 1 - s1 : s1), c = svoya ? sm(ca, BEL, 0.5) : BEL, y = (svoya ? V.puls.yarko : V.puls.yarko_nichej) * e.al;
+          quad(q0[0], q0[1], q1[0], q1[1], V.puls.oreol, c, 0, c, y * 0.5); quad(q0[0], q0[1], q1[0], q1[1], V.puls.tolsh, BEL, 0, BEL, y); } }
+      else if ((e.pulsT -= dt) <= 0) { const R = svoya ? V.puls.pauza_svoya : V.puls.pauza_nichya; e.pulsT = R[0] + Math.random() * (R[1] - R[0]); e.puls = { s: 0, obr: svoya ? B.n > A.n : Math.random() < 0.5 }; } } // по своей нити сигнал идёт от полного узла к пустому
+    g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; g.setDrawRange(0, nq * 6);
+  }, rebra: () => rebra };
+}
