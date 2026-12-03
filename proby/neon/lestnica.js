@@ -4,7 +4,7 @@ const rnd = n => { let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2
 export function sopernik(L, spisok, st) { // выше последней ступени — «Бесконечная башня»: уровень высший, две случайные причуды
   if (st <= spisok.length) return { ...spisok[Math.max(1, st) - 1], st };
   const r = rnd(st), s = spisok.filter(x => Object.keys(x.p || {}).length), a = s[Math.floor(r() * s.length)], b = s[Math.floor(r() * s.length)];
-  return { e: a.e, imya: (L.dalshe || 'Ступень') + ' ' + st, nrav: a.nrav + ' ' + b.nrav, ur: 99, p: { ...a.p, ...b.p }, st };
+  return { e: a.e, imya: (L.dalshe || 'Ступень') + ' ' + st, nrav: a.nrav + ' ' + b.nrav, zakon: a.zakon, ur: 99, p: { ...a.p, ...b.p }, st };
 }
 export const boss = (P, st, N) => !!P.put && st <= N && st % P.put.liga === 0; // последняя ступень лиги
 export const zvanie = (L, st) => L.zvaniya[Math.min(L.zvaniya.length - 1, Math.floor((st - 1) / L.zvanie_kazhdye))];
@@ -22,3 +22,6 @@ export function nastroit(P, s) { // причуда — это числа бот�
   P.sop = { skorost: p.skorost || 1, hq_rost: p.hq_rost || 1, start: (p.start || 0) + (s.boss && P.put ? P.put.boss.start : 0), pushka: p.pushka || 0 };
   return ur;
 }
+// Своя аномалия: закон, который соперник приносит на партию (или null). g — галочки, golosa — пальцы: закон с 👎 не приносит.
+export const stol = (D, g, golosa, s) => g.stol && g.put && g.lestnica && s && s.zakon && s.st >= D.stol.s && !(golosa[s.zakon] < 0) && D.opyty.some(o => o.zakon && o.k === s.zakon) ? s.zakon : null;
+export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk]; if (h && P[zk]) Object.assign(P[zk], P.stol.chisla && P.stol.chisla[zk], { tolko: vlad }); return h || ''; } // перекос в пользу хозяина: закон работает только на его стороне
