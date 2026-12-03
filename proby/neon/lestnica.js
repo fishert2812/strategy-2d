@@ -6,11 +6,12 @@ export function sopernik(L, spisok, st) { // выше последней сту�
   const r = rnd(st), s = spisok.filter(x => Object.keys(x.p || {}).length), a = s[Math.floor(r() * s.length)], b = s[Math.floor(r() * s.length)];
   return { e: a.e, imya: a.imya.split(' ')[0] + ' ' + b.imya.split(' ').slice(1).join(' '), nrav: a.nrav + ' ' + b.nrav, fraza: b.fraza, ur: 99, p: { ...a.p, ...b.p }, st };
 }
+export const boss = (P, st, N) => !!P.put && st <= N && st % P.put.liga === 0; // последняя ступень лиги
 export const zvanie = (L, st) => L.zvaniya[Math.min(L.zvaniya.length - 1, Math.floor((st - 1) / L.zvanie_kazhdye))];
 export function posle(L, s, pobeda) { // s: { stupen, podryad, shchit, rekord } → новое состояние и что случилось
   const n = { ...s }; let chto;
   if (pobeda) { n.stupen++; n.podryad++; chto = 'vverh'; if (!n.shchit && n.podryad >= L.shchit_pobed) { n.shchit = true; n.podryad = 0; chto = 'vverh_shchit'; } }
-  else { n.podryad = 0; if (n.shchit) { n.shchit = false; chto = 'shchit_spas'; } else if (n.stupen > 1) { n.stupen--; chto = 'vniz'; } else chto = 'dno'; }
+  else { n.podryad = 0; if (n.shchit) { n.shchit = false; chto = 'shchit_spas'; } else if (n.stupen > 1 && L.pol && (n.stupen - 1) % L.zvanie_kazhdye === 0) chto = 'pol'; else if (n.stupen > 1) { n.stupen--; chto = 'vniz'; } else chto = 'dno'; } // pol: ниже начала своей лиги не падаешь
   n.rekord = Math.max(n.rekord || 1, n.stupen); return { sost: n, chto };
 }
 export function nastroit(P, s) { // причуда — это числа бота и стороны соперника; вернёт уровень бота
@@ -18,6 +19,6 @@ export function nastroit(P, s) { // причуда — это числа бот�
   if (p.dumaet_k) B.dumaet_s = B.dumaet_s.map(x => x * p.dumaet_k);
   if (p.oshibka != null) B.oshibka = B.oshibka.map(() => p.oshibka);
   if (p.pervyj_s) B.pervyj_hod_s = p.pervyj_s; if (p.zapas) B.zapas = p.zapas;
-  P.sop = { skorost: p.skorost || 1, hq_rost: p.hq_rost || 1, start: p.start || 0, pushka: p.pushka || 0 };
+  P.sop = { skorost: p.skorost || 1, hq_rost: p.hq_rost || 1, start: (p.start || 0) + (s.boss && P.put ? P.put.boss.start : 0), pushka: p.pushka || 0 };
   return ur;
 }

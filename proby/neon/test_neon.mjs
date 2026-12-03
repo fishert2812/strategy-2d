@@ -94,4 +94,12 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
     const a = seriya(), b = seriya('seriya_moya'); ok(a >= 1 && b === 0, `серия соперника: в оригинале ${a}, при «только у тебя» ${b}`); }
   const dolya = ruch => { let p = 0; for (let sd = 1; sd <= 30; sd++) { const P = primenit(D, vybrat(D.opyty, ruch)), ur = nastroit(P, sopernik(P.lestnica, D.soperniki.spisok, 5)), S = novayaPartiya(P, sd, ur); let t = 2; while (!S.itog && S.t < 600) { shag(S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3.5; botHod(S, P, 1, 0.15); } } if (S.itog === 1) p++; } return p; };
   const or = dolya({}), le = dolya(postavitNabor(RAW, {}, 'legkij')); console.log(`ПАСПОРТ: наборы чисел, правок ${ch.length}; робот с ходом раз в 3,5 с на ступени 5 побеждает в оригинале ${or}/30, в лёгком неоне ${le}/30`); ok(le > or, 'лёгкий неон не легче оригинала'); }
+// 10. дорога к Императору: босс на каждой пятой ступени крепче, ниже начала лиги не падаешь, без галочек всё по-старому
+{ const { primenit, vybrat } = await import('./opyty.js'), { nastroit, sopernik, posle, boss } = await import('./lestnica.js'), SP = D.soperniki.spisok, P = primenit(D, vybrat(D.opyty, {})), B = primenit(D, vybrat(D.opyty, { put: 'vykl', myagkoe: 'vykl' }));
+  ok(P.put && P.lestnica.pol && !B.put && !B.lestnica.pol, 'галочки дороги не включают или не выключают её'); ok([5, 10, 30].every(n => boss(P, n, SP.length)) && ![1, 4, 6, 31, 35].some(n => boss(P, n, SP.length)) && !boss(B, 5, SP.length), 'боссы не на пятых ступенях');
+  { const s = sopernik(P.lestnica, SP, 5); s.boss = true; const Q = primenit(D, vybrat(D.opyty, {})); nastroit(Q, s); ok(Q.sop.start === P.put.boss.start, 'у босса нет прибавки на Троне: ' + Q.sop.start); }
+  const pad = (L, st) => posle(L, { stupen: st, podryad: 0, shchit: false, rekord: st }, false);
+  ok(pad(P.lestnica, 6).chto === 'pol' && pad(P.lestnica, 6).sost.stupen === 6 && pad(P.lestnica, 7).sost.stupen === 6 && pad(P.lestnica, 1).chto === 'dno', 'мягкое падение: с 6-й упал или с 7-й не упал');
+  ok(pad(B.lestnica, 6).sost.stupen === 5 && pad(B.lestnica, 6).chto === 'vniz', 'без галочки падение не как раньше');
+  console.log(`ПАСПОРТ: дорога, боссов ${SP.filter((_, i) => boss(P, i + 1, SP.length)).length} из ${SP.length} ступеней; с 6-й ступени при поражении остаёшься на ${pad(P.lestnica, 6).sost.stupen}, без галочки на ${pad(B.lestnica, 6).sost.stupen}`); }
 process.exit(ploho ? 1 : 0);
