@@ -227,7 +227,7 @@ function pokazatKonec() {
   if (pobeda && novZv && !tren) pro = `<br><b class="zv">${zvStroka(novZv.n)}</b>${novZv.n > novZv.bylo && novZv.bylo ? ' <b class="rekord">лучше прежнего!</b>' : ''}` + (novZv.n < 3 ? `<br><span class="zvp">${[novZv.bez_poter ? '' : '☆ не отдай ни одной своей планеты', novZv.bystro ? '' : `☆ успей за ${novZv.norma} с`].filter(Boolean).join(' · ')}</span>` : '') + pro; // звёзды за узел: что даст следующую
   if (sop && P.shag && P.put && !tren && sop.st <= NS) pro += polosa(pobeda);
   localStorage.setItem('neon_rekordy', JSON.stringify(rek));
-  $('ktext').innerHTML = `<small>За ${m ? m + ' мин ' : ''}${s} с · захватов ${S.zahvatov || 0}${S.komboMax > 1 ? ' · лучшее комбо ×' + S.komboMax : ''}</small>` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + pro + (zakon ? `<br><small>${stolTxt != null ? `Аномалия узла: ${zakon.e} ${zakon.imya}. Надоела? Поставь ей 👎 в настройках.` : `Аномалия: ${zakon.e} ${zakon.imya}. Понравилась? Поставь 👍 в настройках.`}</small>` : '');
+  $('ktext').innerHTML = `<small>${P.cel ? `Зажжено ${S.zahvatov || 0} из ${P.cel.n} за ${Math.round(S.t)} с` : `За ${m ? m + ' мин ' : ''}${s} с · захватов ${S.zahvatov || 0}`}${S.komboMax > 1 ? ' · лучшее комбо ×' + S.komboMax : ''}</small>` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + pro + (zakon ? `<br><small>${stolTxt != null ? `Аномалия узла: ${zakon.e} ${zakon.imya}. Надоела? Поставь ей 👎 в настройках.` : `Аномалия: ${zakon.e} ${zakon.imya}. Понравилась? Поставь 👍 в настройках.`}</small>` : '');
   if (novye.length) setTimeout(() => { melodiya([1047, 1319, 1568, 2093], 0.09); blesk(ZOLOTO, 0.3); }, 500);
   $('seriya').textContent = znachok();
 }
@@ -328,7 +328,7 @@ function kadr(now) {
   if (!S.poslano && !S.itog && S.t > 12 && $('podskazka').textContent && !podskazkaT && !$('podskazka').dataset.zov) { $('podskazka').dataset.zov = 1; $('podskazka').textContent = 'Тяни от голубой планеты к любой другой, пока твоё Ядро цело!'; }
   if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.takt ? 'Отпускай палец, когда золотое кольцо сожмётся' : 'Возьми розовое Ядро со звездой'; podskazkaT = chas + 9; }
   if (podskazkaT && chas > podskazkaT && S.obOtschet == null && $('podskazka').dataset.ob !== '1') $('podskazka').style.opacity = 0;
-  if (P.cel && !S.itog) { const pd = $('podskazka'), ost = Math.max(0, Math.ceil(P.cel.t_s - S.t)); pd.textContent = `⏱ Зажги ${P.cel.n}: ${S.zahvatov || 0}/${P.cel.n} · ${ost} с`; pd.style.opacity = 1; pd.classList.toggle('srochno', ost <= 10); } // «Успей»: счёт и время всегда на виду
+  if (P.cel && !S.itog) { const pd = $('podskazka'), ost = Math.max(0, Math.ceil(P.cel.t_s - S.t)); pd.textContent = `⏱ Зажги планеты: ${S.zahvatov || 0}/${P.cel.n} · ${ost} с`; pd.style.opacity = 1; pd.classList.toggle('srochno', ost <= 10); } // «Успей»: счёт и время всегда на виду
   if (S.obOtschet != null) { const pd = $('podskazka'); pd.dataset.ob = '1'; pd.textContent = `🔄 ОБМЕН через ${Math.ceil(S.obOtschet)}… Шли всё в бой!`; pd.style.opacity = 1; } else if ($('podskazka').dataset.ob === '1') { $('podskazka').dataset.ob = ''; $('podskazka').textContent = ''; podskazkaT = podskazkaT || 1; }
 
   tryaska = Math.max(0, tryaska - dt * 1.6); tx = (Math.random() - 0.5) * tryaska * 0.5; ty = (Math.random() - 0.5) * tryaska * 0.5;
