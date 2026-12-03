@@ -25,3 +25,5 @@ export function nastroit(P, s) { // причуда — это числа бот�
 // Своя аномалия: закон, который соперник приносит на партию (или null). g — галочки, golosa — пальцы: закон с 👎 не приносит.
 export const stol = (D, g, golosa, s) => g.stol && g.put && g.lestnica && s && s.zakon && s.st >= D.stol.s && !(golosa[s.zakon] < 0) && D.opyty.some(o => o.zakon && o.k === s.zakon) ? s.zakon : null;
 export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk]; if (h && P[zk]) Object.assign(P[zk], P.stol.chisla && P.stol.chisla[zk], { tolko: vlad }); return h || ''; } // перекос в пользу хозяина: закон работает только на его стороне
+// Вызов дня: по номеру дня одна и та же система и расклад у всех. Вернёт { den, stupen, semya }.
+export function vyzov(V, den) { const r = rnd(den * 7 + 13); return { den, stupen: V.ot + Math.floor(r() * (V.do - V.ot + 1)), semya: V.semya + den }; }
