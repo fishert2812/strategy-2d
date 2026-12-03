@@ -4,6 +4,7 @@ import * as THREE from '../zaplyv/three.module.min.js';
 const Q = new URLSearchParams(location.search), VER = new URL(import.meta.url).searchParams.get('v') || '';
 const { novayaPartiya, shag, poslat, botHod, sila, vesVoina } = await import('./sim.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
+const { sozdatSet } = await import('./set.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
 const $ = id => document.getElementById(id);
 const muz = sozdatMuzyku(D.muz);
@@ -78,6 +79,7 @@ let seriya = +(localStorage.getItem('neon_seriya') || 0), semya = +(Q.get('seed'
 const metki = $('metki'), palec = list(Tkolco, 12); palec.visible = false;
 const radius = d => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045) * (P.popkorn && d.tip !== 'hq' ? P.popkorn.razmer : 1);
 
+const pautina = sozdatSet(THREE, scene, Tnit, D.set); // живая сеть поля: нити между узлами
 const rostki = []; // отростки: светящаяся нить от сшибки к только что рождённой планете
 function vidDoma(d) { const v = { oreol: list(Tsvet, 3), zona: list(Tkolco, 2), disk: list(Tdisk, 4, false), obod: list(Tkolco, 5), znak: list(Tznak[d.tip], 6), kolco: list(Tkolco, 7), metka: document.createElement('div'), takt: list(Tkolco, 5), luch: list(Tnit, 2), tolchok: 0.5, chislo: -1, vlad: -1, nota0: vid.length, zvonT: 0 };
   v.kolco.material.opacity = 0; metki.appendChild(v.metka); vid.push(v); return v; }
@@ -374,6 +376,7 @@ function kadr(now) {
     if (!B) palec.visible = false; else { const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e; nit(ni++, A.x, A.y, x, y, BELYJ, 0.3, 0.8); palec.visible = true; palec.position.set(x, y, 0); palec.scale.setScalar(0.9); }
   } else palec.visible = false;
   if (drag) for (const id of drag.ist) { const d = S.doma[id]; if (d === cel) continue; const kx = cel ? cel.x : drag.x, ky = cel ? cel.y : drag.y; nit(ni++, d.x, d.y, kx, ky, cel ? ZOLOTO : CV[1], 0.34 + Math.sin(chas * 12) * 0.05, 0.95); }
+  pautina.obnovit(S, P, chas, pauza ? 0 : dt, CV);
   for (let i = rostki.length - 1; i >= 0; i--) { const f = rostki[i]; f.t += dt; if (f.t > 2.4) { rostki.splice(i, 1); continue; } const k = Math.min(1, f.t / 0.45), g = 1 - Math.pow(1 - k, 3), a = Math.min(1, (2.4 - f.t) / 1.2); nit(ni++, f.x0, f.y0, f.x0 + (f.x1 - f.x0) * g, f.y0 + (f.y1 - f.y0) * g, ZOLOTO, 0.3, 0.9 * a); nit(ni++, f.x0, f.y0, f.x0 + (f.x1 - f.x0) * g, f.y0 + (f.y1 - f.y0) * g, BELYJ, 0.1, a); }
   luchi = luchi.filter(f => (f.t -= dt) > 0); for (const f of luchi) nit(ni++, f.x0, f.y0, f.x1, f.y1, f.c, 0.22, f.t / 0.16);
   for (; ni < nitki.length; ni++) nitki[ni].visible = false;
