@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Башни · неон</title>
+<title>Неон</title>
 <style>
 html, body { margin: 0; height: 100%; background: #070818; overflow: hidden; touch-action: none; overscroll-behavior: none;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
@@ -29,12 +29,12 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #verh { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 64px; right: 64px; height: 10px; border-radius: 5px; overflow: hidden; background: #ff3d7f;
   box-shadow: 0 0 12px rgba(255, 61, 127, 0.7); pointer-events: none; }
 #verh i { display: block; height: 100%; width: 50%; background: #19e3ff; transition: width 0.3s; box-shadow: 0 0 12px #19e3ff, 3px 0 0 #fff; }
-#zanovo { position: fixed; top: calc(env(safe-area-inset-top) + 0px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: #cfd4ff; font-size: 24px; padding: 0; }
+#pz { position: fixed; top: calc(env(safe-area-inset-top) + 0px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: #cfd4ff; font-size: 24px; padding: 0; }
 #seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 6px; width: 58px; height: 40px; line-height: 40px; text-align: right; white-space: nowrap; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
 #podskazka { position: fixed; left: 40px; right: 40px; top: calc(env(safe-area-inset-top) + 28px); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2;
   text-shadow: 0 0 8px rgba(25, 227, 255, 0.9); pointer-events: none; transition: opacity 0.5s; }
 #ver { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 4px); font-size: 11px; opacity: 0.35; pointer-events: none; }
-#konec { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(5, 4, 20, 0.62); text-align: center; padding: 24px; }
+#konec { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(5, 4, 20, 0.86); text-align: center; padding: 24px; }
 #konec.on { display: flex; animation: poyav 0.45s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes poyav { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
 #konec h1 { margin: 0; font-size: 54px; font-weight: 900; letter-spacing: 1px; }
@@ -48,7 +48,24 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 @keyframes dyh { to { transform: scale(1.05); } }
 #esche:active { transform: scale(0.96); }
 #ostat { position: fixed; top: calc(env(safe-area-inset-top) + 46px); right: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); font-size: 20px; padding: 0; }
-#ostat2 { min-width: 200px; min-height: 46px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 23px; background: transparent; color: #fff; font: inherit; font-size: 17px; }
+.vtor { min-width: 200px; min-height: 46px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 23px; background: transparent; color: #fff; font: inherit; font-size: 17px; padding: 0 14px; flex: none; } .vtor:active, #menu button:active { transform: scale(0.96); }
+.ryad { display: flex; gap: 10px; } .ryad .vtor { min-width: 0; }
+#menu { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(5, 4, 20, 0.9); z-index: 4; text-align: center; padding: calc(env(safe-area-inset-top) + 12px) 24px calc(env(safe-area-inset-bottom) + 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; justify-content: flex-start; }
+#menu::before, #menu::after { content: ''; margin: auto; } #menu > * { flex: none; }
+#menu.on { display: flex; } #menu.dom, #menu.kak { background: #07061a; } #menu h1 { margin: 0; font-size: 44px; font-weight: 900; letter-spacing: 3px; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff, 0 0 70px #0090ff; } #menu.pauza h1, #menu.kak h1 { font-size: 36px; letter-spacing: 1px; }
+#menu p { margin: 0; font-size: 18px; line-height: 1.35; } #menu .tih { font-size: 14px; opacity: 0.7; } #menu ol { margin: 0; padding: 0 4px 0 24px; text-align: left; font-size: 17px; line-height: 1.35; max-width: 400px; } #menu li { margin-bottom: 10px; }
+#menu .lor { max-width: 340px; }
+#doroga { width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 5px; }
+.dr { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
+.dr i { font-style: normal; font-size: 24px; width: 32px; text-align: center; filter: grayscale(1); } .dr b { display: block; font-size: 15px; } .dr small { display: block; font-size: 12px; opacity: 0.75; }
+.dr.moj { opacity: 0.9; border-color: rgba(25, 227, 255, 0.6); background: rgba(25, 227, 255, 0.1); } .dr.moj i { filter: none; }
+.dr.boss { border-color: rgba(255, 210, 74, 0.7); } .dr.boss small { color: #ffd24a; }
+.dr.tut { opacity: 1; border: 2px solid #ff3d7f; background: rgba(255, 61, 127, 0.16); box-shadow: 0 0 14px rgba(255, 61, 127, 0.6); } .dr.tut i { filter: none; font-size: 30px; } .dr.tut b { font-size: 18px; }
+.dr3 { font-size: 14px; line-height: 10px; opacity: 0.5; }
+#sop u { text-decoration: none; margin-top: 10px; font-size: 16px; font-weight: 800; color: #fff0a8; text-shadow: 0 0 10px #ffb800; }
+.zvan { display: inline-block; font-size: 26px; color: #fff0a8; text-shadow: 0 0 14px #ffb800, 0 0 34px #ff8a3d; animation: dyh 0.5s ease-in-out infinite alternate; }
+#menu .gl { margin-top: 8px; min-width: 250px; min-height: 62px; border: 0; border-radius: 31px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 23px; font-weight: 900; box-shadow: 0 0 24px rgba(25, 227, 255, 0.8); }
+#menu .vtor { min-width: 250px; min-height: 50px; border-radius: 25px; }
 #konec small { opacity: 0.7; font-size: 14px; }
 #opyty { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; gap: 10px; background: #07061a; z-index: 5; padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 #opyty.on { display: flex; }
@@ -59,6 +76,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .nov button { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.25); background: transparent; color: #04122a; font-size: 24px; font-weight: 900; padding: 0; }
 .nov .gal.on { background: #19e3ff; border-color: #19e3ff; box-shadow: 0 0 12px rgba(25, 227, 255, 0.7); }
 .nov .pal { opacity: 0.45; filter: grayscale(1); } .nov .pal.on { opacity: 1; filter: none; background: rgba(255, 210, 74, 0.25); border-color: #ffd24a; }
+.nab { display: flex; gap: 8px; } .nab .nb { flex: 1; min-height: 64px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.25); background: transparent; color: #fff; font: inherit; padding: 6px; } .nab .nb b { display: block; font-size: 17px; } .nab .nb small { display: block; font-size: 12px; opacity: 0.7; line-height: 1.2; } .nab .nb.on { background: rgba(25, 227, 255, 0.18); border-color: #19e3ff; box-shadow: 0 0 12px rgba(25, 227, 255, 0.6); }
 #oslat { min-width: 240px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #ffd24a, #ff8a3d); color: #2a1404; font: inherit; font-size: 19px; font-weight: 900; flex: none; }
 #ostatus { margin: 0; font-size: 16px; font-weight: 800; color: #fff0a8; min-height: 20px; }
 #opismo { margin: 0; font-size: 11px; opacity: 0.6; white-space: pre-wrap; max-width: 440px; -webkit-user-select: text; user-select: text; text-align: left; }
@@ -83,7 +101,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #slava.on { animation: slava 2.2s cubic-bezier(.2, 1.4, .4, 1) forwards; }
 @keyframes slava { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; transform: scale(1.12); } 22% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
 #oitog { margin: 4px 0; font-size: 14px; opacity: 0.8; max-width: 420px; line-height: 1.35; }
-#ozakr { min-width: 220px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 20px; font-weight: 900; flex: none; }
+#ozakr { position: sticky; top: 0; z-index: 1; box-shadow: 0 6px 18px #07061a; min-width: 220px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 20px; font-weight: 900; flex: none; }
 #oshibka { position: fixed; left: 8px; right: 8px; top: 60px; font-size: 13px; color: #ffd0c0; white-space: pre-wrap; pointer-events: none; }
 </style>
 </head>
@@ -91,13 +109,14 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <canvas id="pole"></canvas>
 <div id="metki"></div>
 <div id="verh"><i id="dolya"></i></div>
-<button id="zanovo" aria-label="Новая партия">↻</button>
+<button id="pz" aria-label="Пауза">⏸</button>
 <div id="seriya"></div>
 <div id="podskazka"></div>
 <button id="ostat" aria-label="Настройки">⚙️</button>
 <div id="sop"></div><div id="slovo"></div><div id="slava"></div>
-<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё партия</button><button id="ostat2">Настройки и голоса</button></div>
-<div id="opyty"><button id="ozakr">Закрыть</button><h2>Настройки</h2><p id="oitog"></p><div id="onov"></div><button id="oslat">Отправить голоса</button><p id="ostatus"></p><p id="opismo"></p></div>
+<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё раз!</button><div class="ryad"><button id="povtor" class="vtor">Повторить партию</button><button id="vmenu" class="vtor">В меню</button></div><button id="ostat2" class="vtor">Настройки</button></div>
+<div id="menu"></div>
+<div id="opyty"><button id="ozakr">Закрыть</button><h2>Настройки</h2><p id="oitog"></p><div id="onov"></div><button id="oslat">Отправить голоса</button><p id="ostatus"></p><p id="opismo"></p><button id="osbros" class="vtor"></button></div>
 <div id="ver"></div>
 <div id="oshibka"></div>
 <script>
