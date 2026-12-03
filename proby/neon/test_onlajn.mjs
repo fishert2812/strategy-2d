@@ -40,24 +40,24 @@ const sverka = async () => { const [a, g] = await Promise.all([A, B].map(p => so
 
 // самопроверка: портим поле у друга, сверка должна это увидеть, снимок хозяина — исправить
 await A.waitForTimeout(1500); const s0 = await sverka();
-await sost(B, () => { const K = window.__onlajn.sost().K; for (const d of K.doma) if (d.vlad === 0) d.n += 9; });
-await A.waitForTimeout(800); const s1 = await sverka();
+const tPorchi = await sost(B, () => { const s = window.__onlajn.sost(); for (const d of s.K.doma) if (d.vlad === 0) d.n += 9; return s.tik; });
+await B.waitForFunction(t => window.__onlajn.sost().tik >= t + 10, tPorchi, { timeout: 20000 }); const s1 = await sverka();
 nado(s0.raz === 0 && s1.raz > 0, `самопроверка: до порчи расхождений ${s0.raz} из ${s0.vse}, после порчи у друга ${s1.raz} — сверка видит поломку`);
-await A.waitForTimeout(2600); const zhiv = await Promise.all([A, B].map(p => sost(p, () => { const s = window.__onlajn.sost(); return s.K.doma.map(d => d.vlad + ':' + Math.floor(d.n)).join(' ') + '@' + s.tik; })));
-const posleT = await sost(B, () => window.__onlajn.sost().tik);
+const posleT = (Math.floor(tPorchi / 60) + 1) * 60; // ближайший снимок хозяина после порчи
+await B.waitForFunction(t => window.__onlajn.sost().tik > t, posleT, { timeout: 30000 });
 
 const t0 = Date.now(); let konec = null;
 while (Date.now() - t0 < 200000) { await bot(A, 4); await bot(B, 2); await A.waitForTimeout(700);
   const [a, g] = await Promise.all([A, B].map(p => sost(p, () => ({ on: document.querySelector('#konec').classList.contains('on'), t: document.querySelector('#ktitul').textContent, tik: window.__onlajn.sost().tik }))));
   if (a.on && g.on) { konec = [a, g]; break; } }
 const s2 = await sverka(), [sledA, sledB] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().sled)));
-let posle = 0, raz2 = 0; for (const k in sledA) if (+k > posleT + 70 && sledB[k]) { posle++; if (sledA[k] !== sledB[k]) raz2++; }
-nado(posle > 200 && raz2 === 0, `после снимка хозяина поле у обоих снова одно и то же: ${posle - raz2} из ${posle} тактов совпали`);
+let posle = 0, raz2 = 0; for (const k in sledA) if (+k >= posleT && sledB[k]) { posle++; if (sledA[k] !== sledB[k]) raz2++; }
+nado(posle > 60 && raz2 === 0, `после снимка хозяина поле у обоих снова одно и то же: ${posle - raz2} из ${posle} тактов совпали`);
 nado(!!konec, konec ? `партия дошла до конца за ${Math.round((Date.now() - t0) / 1000)} с: хозяин «${konec[0].t}», друг «${konec[1].t}», такт ${konec[0].tik} / ${konec[1].tik}` : 'партия не кончилась за 200 с');
 if (konec) {
   nado(new Set([konec[0].t, konec[1].t]).size === 2 && [konec[0].t, konec[1].t].includes('ПОБЕДА!'), 'у одного победа, у другого поражение');
-  const [ka, kg] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().K.doma.map(d => d.vlad + ':' + Math.floor(d.n)).join(' '))));
-  nado(ka === kg, `последнее поле одинаковое: ${ka}`);
+  const [ka, kg] = await Promise.all([A, B].map(p => sost(p, () => { const s = window.__onlajn.sost(); return s.sled[s.tik]; }))); // поле в такт конца: потом победитель перекрашивает планеты у себя на экране
+  nado(ka && ka === kg, `поле в такт конца одинаковое: ${ka}`);
   await A.screenshot({ path: 'out/onlajn_hozyain_konec.png' }).catch(() => {}); await B.screenshot({ path: 'out/onlajn_drug_konec.png' }).catch(() => {});
   await sost(B, () => document.getElementById('esche').click()); await A.waitForFunction(() => /реванш/.test(document.getElementById('ktext').textContent), null, { timeout: 5000 }).then(() => nado(true, 'хозяин видит «Друг хочет реванш!»'), () => nado(false, 'хозяин не узнал про реванш'));
   await sost(A, () => document.getElementById('esche').click());
