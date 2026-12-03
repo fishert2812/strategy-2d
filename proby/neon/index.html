@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Неон">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#070818">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Неон</title>
 <style>
 html, body { margin: 0; height: 100%; background: #070818; overflow: hidden; touch-action: none; overscroll-behavior: none;
@@ -49,7 +54,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #menu::before, #menu::after { content: ''; margin: auto; } #menu > * { flex: none; }
 #menu.on { display: flex; } #menu.dom, #menu.kak { background: #07061a; } #menu h1 { margin: 0; font-size: 44px; font-weight: 900; letter-spacing: 3px; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff, 0 0 70px #0090ff; } #menu.pauza h1, #menu.kak h1 { font-size: 36px; letter-spacing: 1px; }
 #menu p { margin: 0; font-size: 18px; line-height: 1.35; } #menu .tih { font-size: 14px; opacity: 0.7; } #menu ol { margin: 0; padding: 0 4px 0 24px; text-align: left; font-size: 17px; line-height: 1.35; max-width: 400px; } #menu li { margin-bottom: 10px; }
-#menu .lor { max-width: 340px; }
+#menu .lor { max-width: 340px; } #menu .nver { margin-top: -10px; font-size: 12px; letter-spacing: 1px; }
 #doroga { width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 5px; }
 .dr { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
 .dr i { font-style: normal; font-size: 24px; width: 32px; text-align: center; filter: grayscale(1); } .dr b { display: block; font-size: 15px; } .dr small { display: block; font-size: 12px; opacity: 0.75; }
@@ -115,6 +120,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <div id="ver"></div>
 <div id="oshibka"></div>
 <script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android
 window.addEventListener('error', e => { document.getElementById('oshibka').textContent += (e.message || e) + '\n'; });
 window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
 document.addEventListener('gesturestart', e => e.preventDefault());
