@@ -4,7 +4,7 @@ const rnd = n => { let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2
 export function sopernik(L, spisok, st) { // выше последней ступени — «Бесконечная башня»: уровень высший, две случайные причуды
   if (st <= spisok.length) return { ...spisok[Math.max(1, st) - 1], st };
   const r = rnd(st), s = spisok.filter(x => Object.keys(x.p || {}).length), a = s[Math.floor(r() * s.length)], b = s[Math.floor(r() * s.length)];
-  return { e: a.e, imya: a.imya.split(' ')[0] + ' ' + b.imya.split(' ').slice(1).join(' '), nrav: a.nrav + ' ' + b.nrav, fraza: b.fraza, ur: 99, p: { ...a.p, ...b.p }, st };
+  return { e: a.e, imya: (L.dalshe || 'Ступень') + ' ' + st, nrav: a.nrav + ' ' + b.nrav, ur: 99, p: { ...a.p, ...b.p }, st };
 }
 export const boss = (P, st, N) => !!P.put && st <= N && st % P.put.liga === 0; // последняя ступень лиги
 export const zvanie = (L, st) => L.zvaniya[Math.min(L.zvaniya.length - 1, Math.floor((st - 1) / L.zvanie_kazhdye))];
