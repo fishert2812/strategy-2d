@@ -15,27 +15,53 @@ const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
 
 // Числа бота при силе s: s = 0..1 — ступени 0–5 первой версии, выше — продолжение.
-export function bot(N, s) {
-  const k = (Math.max(N.sila.s_min, Math.min(N.sila.s_max, s)) - N.sila.s_min) * 5;
-  return { dumaet_s: posredi(N.sila.dumaet_s, k), oshibka: posredi(N.sila.oshibka, k) };
+// Умная подстройка берёт шкалу шире (umno.sila): ниже для новичков, выше для быстрых.
+const shkala = (N, umno) => umno && N.umno ? N.umno.sila : N.sila;
+export function bot(N, s, umno = false) {
+  const L = shkala(N, umno), k = (Math.max(L.s_min, Math.min(L.s_max, s)) - L.s_min) * 5;
+  return { dumaet_s: posredi(L.dumaet_s, k), oshibka: posredi(L.oshibka, k) };
 }
 
 export const novoe = N => ({ s: N.sila.s_start, partiy: 0, pobed: 0 });
 
 // После партии: pobeda — true/false, minDol — самая низкая доля сил игрока за партию.
-export function posle(N, sost, pobeda, minDol = 0) {
+// p — что ещё знаем о партии: maxDol (самая высокая доля), t (длина, с), umno (галочка «умная подстройка»).
+// Умно (числа N.umno): шаг сам ищет игрока. Подряд победы или подряд поражения — соперник далеко, шаг растёт;
+// результаты чередуются — соперник рядом, шаг мельчает (правило Кестена для стохастической аппроксимации).
+// Напряжение партии 0..1 (napryazhenie) идёт в скрытые метрики.
+export function napryazhenie(N, pobeda, minDol, maxDol, t) {
+  const U = N.umno, mezh = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  let n = pobeda ? 1 - mezh(minDol, U.vytashchil, U.legko) : mezh(maxDol, U.bez_shansa, U.upustil);
+  if (t != null && t < U.bystro_s) n *= U.bystro_k; // быстро кончилась — значит, однобоко
+  return n;
+}
+export function posle(N, sost, pobeda, minDol = 0, p = {}) {
   const M = N.mezhdu, n = { ...sost, partiy: sost.partiy + 1, pobed: sost.pobed + (pobeda ? 1 : 0) };
   const h = M.shag * (sost.partiy < M.bystro_partiy ? M.bystro_k : 1); // первые партии — крупный шаг, чтобы быстро найти игрока
-  n.s += pobeda ? h * (1 - M.cel) : -h * M.cel;
-  if (pobeda && minDol >= M.razgrom) n.s += M.razgrom_shag; // ни разу не было страшно — следующий злее
-  n.s = Math.max(N.sila.s_min, Math.min(N.sila.s_max, n.s));
+  if (p.umno && N.umno) { // правило Кестена: подряд одно и то же — шаг растёт (соперник далеко от игрока), чередуется — шаг мельчает
+    const U = N.umno, nap = napryazhenie(N, pobeda, minDol, p.maxDol ?? minDol, p.t), m0 = sost.m || 1;
+    const m = sost.posl == null ? m0 : sost.posl === pobeda ? Math.min(U.kesten_max, m0 * U.kesten_vverh) : Math.max(U.kesten_min, m0 * U.kesten_vniz);
+    n.m = m; n.posl = pobeda;
+    n.s += (pobeda ? 1 - M.cel : -M.cel) * h * m;
+    n.ist = [...(sost.ist || []), [pobeda ? 1 : 0, Math.round(nap * 100) / 100]].slice(-U.pomnit);
+  } else {
+    n.s += pobeda ? h * (1 - M.cel) : -h * M.cel;
+    if (pobeda && minDol >= M.razgrom) n.s += M.razgrom_shag; // ни разу не было страшно — следующий злее
+  }
+  const L = shkala(N, p.umno); n.s = Math.max(L.s_min, Math.min(L.s_max, n.s));
   return n;
 }
 
+// Скрытые метрики для ⚙: доля побед и доля напряжённых партий за последние umno.pomnit партий.
+export function metriki(N, sost) {
+  const a = sost.ist || []; if (!a.length) return null;
+  return { n: a.length, pobed: a.filter(x => x[0]).length, napr: a.filter(x => x[1] >= N.umno.napr_ot).length };
+}
+
 // Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже.
-export function nachalo(N, S, D, s) {
+export function nachalo(N, S, D, s, umno = false) {
   S.botT = Infinity;
-  return { s, b: bot(N, s), hodT: D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
+  return { umno, s, b: bot(N, s, umno), hodT: D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
 // Все разумные ходы соперника, лучший первым (та же оценка, что у botHod в sim.js).
