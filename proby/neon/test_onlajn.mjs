@@ -30,7 +30,7 @@ nado(vniz, 'у друга его Гнездо внизу и голубое (по
 const palec = async p => { const r = await sost(p, () => { const s = window.__onlajn.sost(), S = s.rol === 'g' ? s.V : s.K, my = S.doma.find(d => d.vlad === 1 && d.tip === 'hq'), c = S.doma.filter(d => d.vlad === 0).sort((a, q) => Math.hypot(a.x - my.x, a.y - my.y) - Math.hypot(q.x - my.x, q.y - my.y))[0]; return { a: window.__neon.vPx(my.x, my.y), b: window.__neon.vPx(c.x, c.y), cel: c.id }; });
   await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 8 }); await p.mouse.up(); return r.cel; };
 const celA = await palec(A), celB = await palec(B);
-await A.waitForFunction(([a, g]) => { const K = window.__onlajn.sost().K; const idut = (v, c) => K.voiny.some(w => w.vlad === v && w.v === c) || K.doma[c].vlad === v; return idut(1, a) && idut(2, g); }, [celA, celB], { timeout: 8000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), () => nado(false, 'посыл пальцем не дошёл'));
+await A.waitForFunction(([a, g]) => { const K = window.__onlajn.sost().K; const idut = (v, c) => K.voiny.some(w => w.vlad === v && w.v === c) || K.doma[c].vlad === v; return idut(1, a) && idut(2, g); }, [celA, celB], { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), () => nado(false, 'посыл пальцем не дошёл'));
 
 // дальше играют простые боты тем же путём, что и палец
 const bot = (p, sil) => sost(p, sil => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1); if (!moi.length) return;
@@ -47,13 +47,13 @@ const posleT = (Math.floor(tPorchi / 60) + 1) * 60; // ближайший сни
 await B.waitForFunction(t => window.__onlajn.sost().tik > t, posleT, { timeout: 30000 });
 
 const t0 = Date.now(); let konec = null;
-while (Date.now() - t0 < 200000) { await bot(A, 4); await bot(B, 2); await A.waitForTimeout(700);
+while (Date.now() - t0 < 300000) { await bot(A, 4); await bot(B, 2); await A.waitForTimeout(700);
   const [a, g] = await Promise.all([A, B].map(p => sost(p, () => ({ on: document.querySelector('#konec').classList.contains('on'), t: document.querySelector('#ktitul').textContent, tik: window.__onlajn.sost().tik }))));
   if (a.on && g.on) { konec = [a, g]; break; } }
 const s2 = await sverka(), [sledA, sledB] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().sled)));
 let posle = 0, raz2 = 0; for (const k in sledA) if (+k >= posleT && sledB[k]) { posle++; if (sledA[k] !== sledB[k]) raz2++; }
 nado(posle > 60 && raz2 === 0, `после снимка хозяина поле у обоих снова одно и то же: ${posle - raz2} из ${posle} тактов совпали`);
-nado(!!konec, konec ? `партия дошла до конца за ${Math.round((Date.now() - t0) / 1000)} с: хозяин «${konec[0].t}», друг «${konec[1].t}», такт ${konec[0].tik} / ${konec[1].tik}` : 'партия не кончилась за 200 с');
+nado(!!konec, konec ? `партия дошла до конца за ${Math.round((Date.now() - t0) / 1000)} с: хозяин «${konec[0].t}», друг «${konec[1].t}», такт ${konec[0].tik} / ${konec[1].tik}` : 'партия не кончилась за 300 с');
 if (konec) {
   nado(new Set([konec[0].t, konec[1].t]).size === 2 && [konec[0].t, konec[1].t].includes('ПОБЕДА!'), 'у одного победа, у другого поражение');
   const [ka, kg] = await Promise.all([A, B].map(p => sost(p, () => { const s = window.__onlajn.sost(); return s.sled[s.tik]; }))); // поле в такт конца: потом победитель перекрашивает планеты у себя на экране

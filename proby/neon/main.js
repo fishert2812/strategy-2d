@@ -380,6 +380,6 @@ function kadr(now) {
   $('dolya').style.width = (dol * 100).toFixed(1) + '%';
   renderer.render(scene, cam);
 }
-novaya(); if (!Q.get('bot')) menu('dom'); if (/^\d{5}$/.test(Q.get('drug') || '')) ON.voiti(Q.get('drug'));
+novaya(); if (!Q.get('bot')) menu('dom'); if (/^\d{5}$/.test(Q.get('drug') || '')) ON.voiti(Q.get('drug'), Q.get('b') ? +Q.get('b') : null);
 fetch('../version.txt').then(r => r.ok ? r.text() : '').then(t => { $('ver').textContent = `Неон ${D.versiya} · ${t.trim().slice(0, 7) || 'проба'}`; }).catch(() => { $('ver').textContent = 'Неон ' + D.versiya; });
 requestAnimationFrame(kadr);
