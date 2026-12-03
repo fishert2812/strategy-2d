@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Неон">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#070818">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Неон</title>
 <style>
 html, body { margin: 0; height: 100%; background: #070818; overflow: hidden; touch-action: none; overscroll-behavior: none;
@@ -115,6 +120,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 <div id="ver"></div>
 <div id="oshibka"></div>
 <script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android
 window.addEventListener('error', e => { document.getElementById('oshibka').textContent += (e.message || e) + '\n'; });
 window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
 document.addEventListener('gesturestart', e => e.preventDefault());
