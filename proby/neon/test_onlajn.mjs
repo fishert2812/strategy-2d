@@ -34,9 +34,9 @@ const celA = await palec(A), celB = await palec(B);
 await A.waitForFunction(([a, g]) => { const K = window.__onlajn.sost().K; const idut = (v, c) => K.voiny.some(w => w.vlad === v && w.v === c) || K.doma[c].vlad === v; return idut(1, a) && idut(2, g); }, [celA, celB], { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), () => nado(false, 'посыл пальцем не дошёл'));
 
 // дальше играют простые боты тем же путём, что и палец
-const bot = (p, sil) => sost(p, sil => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1); if (!moi.length) return;
+const bot = (p, sil, kazhdye) => p.evaluate(([sil, kazhdye]) => setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1); if (!moi.length) return;
   const cely = S.doma.filter(d => d.vlad !== 1).map(c => ({ c, L: Math.min(...moi.map(m => Math.hypot(m.x - c.x, m.y - c.y))) })).sort((p, q) => p.c.n + p.L * 2 - (q.c.n + q.L * 2));
-  for (const { c } of cely.slice(0, 2)) { let k = 0; for (const d of moi.slice().sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y)).slice(0, sil)) if (d.n >= 4) k += window.__onlajn.ON.poslat(S, null, d.id, c.id); if (k) break; } }, sil);
+  for (const { c } of cely.slice(0, 2)) { let k = 0; for (const d of moi.slice().sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y)).slice(0, sil)) if (d.n >= 4) k += window.__onlajn.ON.poslat(S, null, d.id, c.id); if (k) break; } }, kazhdye), [sil, kazhdye]); // бот живёт в странице: темп ходов не зависит от того, как быстро отвечает браузер
 const sverka = async () => { const [a, g] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().sled))); let vse = 0, raz = 0; for (const k in a) if (g[k]) { vse++; if (a[k] !== g[k]) raz++; } return { vse, raz, kh: Math.max(...Object.keys(g).map(Number)) }; };
 
 // самопроверка: портим поле у друга, сверка должна это увидеть, снимок хозяина — исправить
@@ -48,7 +48,8 @@ const posleT = (Math.floor(tPorchi / 60) + 1) * 60; // ближайший сни
 await B.waitForFunction(t => window.__onlajn.sost().tik > t, posleT, { timeout: 30000 });
 
 const t0 = Date.now(); let konec = null;
-while (Date.now() - t0 < 300000) { await bot(A, 4); await bot(B, 2); await A.waitForTimeout(700);
+await bot(A, 4, 500); await bot(B, 2, 1500); // хозяин ходит чаще и сильнее — партия кончается, а не встаёт в ничью
+while (Date.now() - t0 < 300000) { await A.waitForTimeout(1000);
   const [a, g] = await Promise.all([A, B].map(p => sost(p, () => ({ on: document.querySelector('#konec').classList.contains('on'), t: document.querySelector('#ktitul').textContent, tik: window.__onlajn.sost().tik }))));
   if (a.on && g.on) { konec = [a, g]; break; } }
 const s2 = await sverka(), [sledA, sledB] = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().sled)));
