@@ -37,6 +37,19 @@ ok(s1.vyt > s0.vyt, `«вытащил» с подстройкой ${(s1.vyt * 10
 ok(s1.pob > 0.4 && s1.pob < 0.75, `побед ${(s1.pob * 100).toFixed(0)} % далеко от цели ${N.mezhdu.cel * 100} %`);
 ok(s1.udary >= orig.udary * 0.9, `соперник бьёт реже первой версии: ${s1.udary.toFixed(0)} против ${orig.udary.toFixed(0)} в минуту`);
 
+// 5. Умная подстройка (галочка natyag_umno): правило Кестена и шкала шире. Игрок-монетка любой силы — доля побед у цели;
+// роботы от новичка до быстрого после разгона получают долю побед ближе друг к другу, чем со старой подстройкой, и все в 45–75 %.
+const doliU = [];
+for (const umenie of [-0.5, 0.5, 1.6]) { let st = NT.novoe(N), a = 777, pob = 0, n = 0;
+  const r = () => { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; };
+  for (let p = 0; p < 400; p++) { const w = r() < 1 / (1 + Math.exp(-(umenie - st.s) * 4)); if (p >= 50) { pob += w; n++; } st = NT.posle(N, st, w, 0.3, { maxDol: 0.5, t: 60, umno: true }); }
+  doliU.push((pob / n * 100).toFixed(0)); ok(Math.abs(pob / n - N.mezhdu.cel) < 0.06, `умно, умение ${umenie}: побед ${(pob / n * 100).toFixed(0)} %, а цель ${N.mezhdu.cel * 100} %`); }
+const razbros = rz => { const d = igroki.map(ig => { const v = []; for (let s = 1; s <= 8; s++) v.push(...seriya(rz, ig, s)); return svod(v).pob; }); return { d, r: Math.max(...d) - Math.min(...d) }; };
+const st0 = razbros(rezhimy[3]), st1 = razbros(rezhimy[4]), pc = a => a.map(x => (x * 100).toFixed(0)).join('/');
+ok(st1.r < st0.r, `умно разброс побед у роботов ${(st1.r * 100).toFixed(0)} п. не меньше старого ${(st0.r * 100).toFixed(0)} п.`);
+ok(st1.d.every(x => x >= 0.45 && x <= 0.75), `умно у роботов побед ${pc(st1.d)} % — не все в 45–75 %`);
+console.log(`ПАСПОРТ умной подстройки: монетка трёх умений ${doliU.join('/')} %; роботы новичок/медленный/средний/быстрый, по ${8 * 30} партий после разгона: старая ${pc(st0.d)} % (разброс ${(st0.r * 100).toFixed(0)} п.), умная ${pc(st1.d)} % (разброс ${(st1.r * 100).toFixed(0)} п.)`);
+
 console.log(`ПАСПОРТ натяжения: игрок-монетка трёх умений, побед ${doliM.join('/')} % при цели ${N.mezhdu.cel * 100} %; робот «медленный», ${s1.n} партий: побед ${(s1.pob * 100).toFixed(0)} %, вытащил ${(s1.vyt * 100).toFixed(0)} % (без подстройки в партии ${(s0.vyt * 100).toFixed(0)} %), ударов соперника в минуту ${s1.udary.toFixed(0)} (первая версия ${orig.udary.toFixed(0)}), партия ${s1.t.toFixed(0)} с`);
 console.log(ploho ? `ИТОГ натяжения: провалов ${ploho}` : 'ИТОГ натяжения: всё зелёное');
 process.exit(ploho ? 1 : 0);

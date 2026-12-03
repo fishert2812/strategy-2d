@@ -15,8 +15,8 @@ const SERIJ = +(process.argv[2] || 30), PARTIJ = +(process.argv[3] || 40), RAZGO
 
 export const igroki = [['новичок (ход раз в 8 с, часто ошибается)', 8, 0.4], ['медленный (раз в 5 с)', 5, 0.15], ['средний (раз в 3 с)', 3, 0.15], ['быстрый (раз в 1,5 с)', 1.5, 0.15]];
 
-function partiya(D, seed, ur, igrok, nat, N) { // nat: { s } — играть с «натяжением» при силе s
-  const S = novayaPartiya(D, seed, ur), T = nat ? NT.nachalo(N, S, D, nat.s) : null;
+function partiya(D, seed, ur, igrok, nat, N, umno = false) { // nat: { s } — играть с «натяжением» при силе s
+  const S = novayaPartiya(D, seed, ur), T = nat ? NT.nachalo(N, S, D, nat.s, umno) : null;
   let tI = 2, minD = 1, maxD = 0, udary = 0;
   while (!S.itog && S.t < 600) {
     shag(S, D, DT); if (T) NT.shag(N, T, S, D, DT);
@@ -31,9 +31,9 @@ export function seriya(rezhim, igrok, sid) {
   const D = rezhim.D, NN = rezhim.N || N; let podryad = 0, sost = NT.novoe(NN); const out = [];
   for (let p = 0; p < PARTIJ; p++) {
     const seed = sid * 100003 + p * 7919;
-    const r = rezhim.nat ? partiya(D, seed, 0, igrok, sost, NN) : partiya(D, seed, Math.min(5, podryad), igrok, null);
+    const r = rezhim.nat ? partiya(D, seed, 0, igrok, sost, NN, rezhim.umno) : partiya(D, seed, Math.min(5, podryad), igrok, null);
     if (rezhim.nat) r.s = sost.s; out.push(r);
-    if (rezhim.nat) sost = NT.posle(NN, sost, r.pob, r.minD); else podryad = r.pob ? podryad + 1 : 0;
+    if (rezhim.nat) sost = NT.posle(NN, sost, r.pob, r.minD, { maxDol: r.maxD, t: r.t, umno: rezhim.umno }); else podryad = r.pob ? podryad + 1 : 0;
   }
   return out;
 }
@@ -43,6 +43,7 @@ export const rezhimy = [
   { imya: 'Неон сейчас: режиссёр радости, соперник = побед подряд', D: NEON },
   { imya: 'Натяжение на числах оригинала', D: ORIG, nat: true },
   { imya: 'Натяжение на числах неона (режиссёр выключен)', D: NEON_BEZ, nat: true },
+  { imya: 'Умное натяжение на числах неона: шаг сам ищет игрока (правило Кестена), шкала шире', D: NEON_BEZ, nat: true, umno: true },
 ];
 const BEZ_PARTII = { v_partii: { vyshe: 2, nizhe: -1, zhadnost: -1 } }, BEZ_ZHAD = { v_partii: { zhadnost: -1 } };
 export const razbor = [ // что даёт каждый слой (на числах оригинала)
@@ -54,8 +55,8 @@ export function svod(vse) {
   const z = vse.filter((_, i) => i % PARTIJ >= RAZGON), n = z.length, pc = x => (x / n * 100).toFixed(0).padStart(3) + ' %';
   const vyt = N.merila.vytashchil, pob = z.filter(r => r.pob);
   return { n, pob: pob.length / n, vyt: pob.filter(r => r.minD <= vyt).length / n, razgrom: pob.filter(r => r.minD >= N.mezhdu.razgrom).length / n,
-    upustil: z.filter(r => !r.pob && r.maxD >= 0.6).length / n, t: z.reduce((s, r) => s + r.t, 0) / n, udary: z.reduce((s, r) => s + r.udary, 0) / n, s: z.reduce((s, r) => s + r.s, 0) / n,
-    stroka() { return `побед ${pc(this.pob * n)}, вытащил ${pc(this.vyt * n)}, разгромов ${pc(this.razgrom * n)}, упустил ${pc(this.upustil * n)}, партия ${this.t.toFixed(0).padStart(3)} с, его ударов по тебе в минуту ${this.udary.toFixed(0).padStart(3)}` + (vse[0].s != null && this.s ? `, сила соперника ${this.s.toFixed(2)}` : ''); } };
+    upustil: z.filter(r => !r.pob && r.maxD >= 0.6).length / n, napr: z.filter(r => NT.napryazhenie(N, r.pob, r.minD, r.maxD, r.t) >= N.umno.napr_ot).length / n, dolgo: z.filter(r => r.t > 120).length / n, t: z.reduce((s, r) => s + r.t, 0) / n, udary: z.reduce((s, r) => s + r.udary, 0) / n, s: z.reduce((s, r) => s + r.s, 0) / n,
+    stroka() { return `побед ${pc(this.pob * n)}, вытащил ${pc(this.vyt * n)}, разгромов ${pc(this.razgrom * n)}, упустил ${pc(this.upustil * n)}, напряжённых ${pc(this.napr * n)}, дольше 2 мин ${pc(this.dolgo * n)}, партия ${this.t.toFixed(0).padStart(3)} с, его ударов по тебе в минуту ${this.udary.toFixed(0).padStart(3)}` + (vse[0].s != null && this.s ? `, сила соперника ${this.s.toFixed(2)}` : ''); } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
