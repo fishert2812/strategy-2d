@@ -136,7 +136,7 @@ function zahvatit(S, D, c, vlad, glub) {
     S.sob.push({ tip: 'dar', dom: c.id, vlad, chto }); }
   if (vlad === 1) { S.bezRad = 0; S.zahvatov = (S.zahvatov || 0) + 1; }
   const K = D.kombo; // серия: захваты подряд дают бонусных воинов — честно, обеим сторонам
-  if (K) { const q = (S.serii = S.serii || { 1: { n: 0, t: -99 }, 2: { n: 0, t: -99 } })[vlad]; q.n = S.t - q.t <= K.okno_s ? q.n + 1 : 1; q.t = S.t; if (vlad === 1) { S.kombo = q.n; S.komboMax = Math.max(S.komboMax || 0, q.n); }
+  if (K && !(K.tolko_igrok && vlad !== 1)) { const q = (S.serii = S.serii || { 1: { n: 0, t: -99 }, 2: { n: 0, t: -99 } })[vlad]; q.n = S.t - q.t <= K.okno_s ? q.n + 1 : 1; q.t = S.t; if (vlad === 1) { S.kombo = q.n; S.komboMax = Math.max(S.komboMax || 0, q.n); }
     if (q.n >= 2) { const bonus = Math.min(K.bonus_max, (q.n - 1) * K.bonus); c.n += bonus; S.sob.push({ tip: 'kombo', dom: c.id, n: q.n, bonus, vlad }); } }
   if (c.tip === 'hq') { S.itog = vlad; S.sob.push({ tip: 'konec', kto: vlad }); return; }
   const C = D.cep; if (C && glub < C.glubina) S.volny.push({ t: S.t + C.zaderzhka_s, dom: c.id, vlad, glub: glub + 1 });

@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const muz = sozdatMuzyku(D.muz);
 const { shlyapa, razgon } = await import('./zakony.js?v=' + VER);
 let zakon = null, partT = 0, uskor = 1, golosT = -99; // закон стола этой партии, её настоящее время, разгон
-const { vybrat, galki, primenit, svodka, slava, pismo } = await import('./opyty.js?v=' + VER);
+const { vybrat, galki, primenit, svodka, slava, pismo, nabor, postavitNabor } = await import('./opyty.js?v=' + VER);
 const { sopernik, zvanie, posle, nastroit } = await import('./lestnica.js?v=' + VER);
 let lest = null, sop = null, lestChto = '', lestRek = 1, predst = 0, replT = -99; // лестница соперников
 let P = D, vkl = {}, zapis = null, konecKogda = 0, pauza = false; // P — числа этой партии (с выключенными опытами)
@@ -168,8 +168,8 @@ function dopisatEsche() { if (!zapis || zapis.brosil) return; const zh = hran('n
 const fmt = (x, ed = '') => x == null ? '—' : (Math.round(x * 10) / 10) + ed;
 function pokazatOpyty() { // настройки: галочка включает новинку, пальцы — голос Романа
   pauza = true; const sv = svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), st = q => q.n ? `${q.n} п., до «Ещё» ${fmt(q.esche, ' с')}` : 'не играл';
-  $('onov').innerHTML = sv.opyty.map((o, i) => { const on = galki(D.opyty, ruchnye)[o.k], g = golosa[o.k] || 0, Z0 = D.opyty[i].zakon && !(i && D.opyty[i - 1].zakon); return (Z0 ? '<h3>🎩 Шляпа законов</h3><p class="zp">Перед партией игра достаёт из шляпы один закон стола. 👍 — будет выпадать чаще, 👎 — больше не выпадет.</p>' : '') + `<div class="nov"><button class="gal${on ? ' on' : ''}" data-k="${o.k}" aria-label="${o.imya}">${on ? '✓' : ''}</button><div class="nt"><b>${D.opyty[i].e || ''} ${o.imya}</b><small>${D.opyty[i].chto || ''}</small><small>с ней: ${st(o.s)} · без: ${st(o.bez)}</small></div><button class="pal${g > 0 ? ' on' : ''}" data-k="${o.k}" data-g="1">👍</button><button class="pal${g < 0 ? ' on' : ''}" data-k="${o.k}" data-g="-1">👎</button></div>`; }).join('');
-  $('oitog').textContent = 'Галочка включает или убирает новинку. Закроешь настройки — начнётся новая партия уже по-новому. Палец вверх или вниз — твой голос. Потом нажми «Отправить голоса» и вставь в чат.';
+  $('onov').innerHTML = sv.opyty.map((o, i) => { const on = galki(D.opyty, ruchnye)[o.k], g = golosa[o.k] || 0, gr = q => q ? q.gruppa || (q.zakon ? 'zakon' : 'nov') : '', G = gr(D.opyty[i]), tek = nabor(D, ruchnye); return (G === gr(D.opyty[i - 1]) ? '' : G === 'chisla' ? `<h3>🎚 Числа сложности</h3><div class="nab">${D.nabory.spisok.map(n => `<button class="nb${tek === n.k ? ' on' : ''}" data-n="${n.k}"><b>${n.imya}</b><small>${n.chto}</small></button>`).join('')}</div><p class="zp">${tek === 'svoi' ? 'Сейчас свой набор: галочки ниже расставлены вручную.' : 'Кнопка ставит все шесть галочек разом. Можно и по одной.'}</p>` : G === 'zakon' ? '<h3>🎩 Шляпа законов</h3><p class="zp">Перед партией игра достаёт из шляпы один закон стола. 👍 — будет выпадать чаще, 👎 — больше не выпадет.</p>' : '<h3>✨ Новинки</h3>') + `<div class="nov"><button class="gal${on ? ' on' : ''}" data-k="${o.k}" aria-label="${o.imya}">${on ? '✓' : ''}</button><div class="nt"><b>${D.opyty[i].e || ''} ${o.imya}</b><small>${D.opyty[i].chto || ''}</small><small>с ней: ${st(o.s)} · без: ${st(o.bez)}</small></div><button class="pal${g > 0 ? ' on' : ''}" data-k="${o.k}" data-g="1">👍</button><button class="pal${g < 0 ? ' on' : ''}" data-k="${o.k}" data-g="-1">👎</button></div>`; }).join('');
+  $('oitog').textContent = 'Галочка включает или убирает новинку либо правку чисел. Закроешь настройки — сразу начнётся новая партия по-новому, ступень и серия не пропадут. Палец вверх или вниз — твой голос. Потом нажми «Отправить голоса» и вставь в чат.';
   $('opyty').classList.add('on');
 }
 async function otpravitGolosa() {
@@ -232,7 +232,7 @@ $('esche').addEventListener('click', () => { dopisatEsche(); novaya(); });
 $('ostat').addEventListener('click', pokazatOpyty); $('ostat2').addEventListener('click', pokazatOpyty);
 $('ozakr').addEventListener('click', () => { $('opyty').classList.remove('on'); pauza = false; if (galkiPomenyal) { galkiPomenyal = false; if (!S.itog && S.t > 5) zapisat(true); novaya(); } }); // сменил галочку — сразу новая партия с новыми правилами, ступень и серия не страдают
 let galkiPomenyal = false;
-$('onov').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.k; if (!k) return;
+$('onov').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.k; if (b && b.dataset.n) { postavitNabor(D, ruchnye, b.dataset.n); hran('neon_opyty', ruchnye); galkiPomenyal = true; pokazatOpyty(); return; } if (!k) return;
   if (b.dataset.g) { golosa[k] = golosa[k] === +b.dataset.g ? 0 : +b.dataset.g; hran('neon_golosa', golosa); } else { ruchnye[k] = galki(D.opyty, ruchnye)[k] ? 'vykl' : 'vkl'; hran('neon_opyty', ruchnye); galkiPomenyal = true; }
   $('ostatus').textContent = ''; $('opismo').textContent = ''; pokazatOpyty(); });
 $('oslat').addEventListener('click', otpravitGolosa);

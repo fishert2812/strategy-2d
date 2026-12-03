@@ -14,7 +14,7 @@ export function posle(L, s, pobeda) { // s: { stupen, podryad, shchit, rekord } 
   n.rekord = Math.max(n.rekord || 1, n.stupen); return { sost: n, chto };
 }
 export function nastroit(P, s) { // причуда — это числа бота и стороны соперника; вернёт уровень бота
-  const p = s.p || {}, B = P.bot, ur = Math.max(0, Math.min(B.dumaet_s.length - 1, s.ur));
+  const p = s.p || {}, B = P.bot, M = P.lestnica && P.lestnica.myagko, ur = Math.max(0, Math.min(B.dumaet_s.length - 1, s.ur + (M && s.st <= M.do ? M.sdvig : 0)));
   if (p.dumaet_k) B.dumaet_s = B.dumaet_s.map(x => x * p.dumaet_k);
   if (p.oshibka != null) B.oshibka = B.oshibka.map(() => p.oshibka);
   if (p.pervyj_s) B.pervyj_hod_s = p.pervyj_s; if (p.zapas) B.zapas = p.zapas;
