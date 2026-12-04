@@ -456,4 +456,22 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(/nitki\[i\] = list\(TnitK, 8\)/.test(src) && /palec = list\(D\.vid_nit \? Tsvet : Tkolco, 12\)/.test(src), 'отрезки или показ жеста не на новых текстурах');
   ok(/const Tnit = holst\(8, 32,[^\n]*\}\);$/m.test(src), 'нить сети поля изменилась: тающие концы на повторе дали бы пунктир');
   console.log(`ПАСПОРТ: нити-отрезки, тает ${V.konec * 100}% длины с каждого конца, капля жеста ×${V.palec}`); }
+/* 46. Уроки секторов (Ш5б): Червоточина (5), первый узел каждого сектора (7, 13, 19, 25), первые «Успей» (8) и «Продержись» (9).
+   Поле постоянно при любом зерне, над полем одно слово, закон сектора, цель и Червоточина на месте, соперник прежней силы (не спит).
+   Робот-новичок с подстройкой, как в игре, берёт каждый такой узел не дольше чем со 2-й попытки в 90 % серий. */
+if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js'), NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url)));
+  const UZ = Object.keys(RAW.uroki.uzly).map(Number).filter(n => n > 3);
+  const pole = (st, sd, urok = true) => { const sk = L.sektor(RAW.sektora, st), Q = primenit(RAW, vybrat(RAW.opyty, {}, sk && sk.zakon || '')), s = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, st); s.boss = L.boss(Q, st, RAW.soperniki.spisok.length);
+    const ur = L.nastroit(Q, s); L.rostSektora(Q, sk); L.chervoUzla(Q, st); if (urok) L.urokUzla(Q, st); else delete Q.urok; L.celUzla(Q, Q.sektora, st); return [Q, novayaPartiya(Q, sd, ur), sk]; };
+  const vid = S => S.doma.map(d => d.tip + d.vlad + d.x + ',' + d.y + ':' + d.n).join(' ');
+  ok(UZ.join() === '5,7,8,9,13,19,25', 'уроки секторов не на тех узлах: ' + UZ.join());
+  ok(UZ.every(st => vid(pole(st, 1)[1]) === vid(pole(st, 77)[1])), 'поле урока сектора меняется от зерна');
+  ok(UZ.every(st => { const [Q, S, sk] = pole(st, 3); return Q.urok.slovo.split(' ').length === 1 && Q.urok.son_s == null && S.botT === Q.bot.pervyj_hod_s && (!sk.zakon || !!Q[sk.zakon]); }), 'на уроке сектора больше одного слова, соперник спит или закона сектора нет');
+  ok(pole(5, 3)[1].doma.filter(d => d.tip === 'chervo' && d.para != null).length === 2 && pole(8, 3)[0].cel.tip === 'uspej' && pole(9, 3)[0].cel.tip === 'derzhis', 'на уроке нет Червоточины или цели «Успей»/«Продержись»');
+  ok(pole(9, 3)[1].doma.some(d => d.vlad === 1 && d.tip === 'katushka') && pole(25, 3)[1].doma.some(d => d.vlad === 1 && d.n >= RAW.kipyatok.potolok), 'на уроках «Держись» и «Кипит» нет своей Пушки или полной планеты');
+  const igra = (st, sd, nts) => { const [Q, S] = pole(st, sd), nt = NT.nachalo(NJ, S, Q, nts.s, true); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); NT.shag(NJ, nt, S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } }
+    const win = S.itog === 1; return [win, NT.posle(NJ, nts, win, nt.minDol, { maxDol: nt.maxDol, t: S.t, umno: true })]; };
+  const N = 10, horosho = {}; for (const st of UZ) { horosho[st] = 0; for (let k = 0; k < N; k++) { let nts = NT.novoe(NJ, true), w; [w, nts] = igra(st, k * 2 + 1, nts); if (!w) [w] = igra(st, k * 2 + 2, nts); horosho[st] += w; } }
+  console.log('ПАСПОРТ: уроки секторов, робот раз в 3 с с подстройкой — серий из ' + N + ' со взятием не дольше 2-й попытки: ' + UZ.map(st => `${st} «${RAW.uroki.uzly[st].slovo}» ${horosho[st]}`).join(', '));
+  ok(UZ.every(st => horosho[st] >= 9), 'робот-новичок застревает на уроке сектора'); }
 process.exit(ploho ? 1 : 0);

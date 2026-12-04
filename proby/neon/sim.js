@@ -15,7 +15,8 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const dom = (x, y, tip, vlad, n) => { doma.push({ id: doma.length, x, y, tip, vlad, n, ochered: [], strel: 0, udar: 0 }); };
   dom(0, -P.hq_y, 'hq', 1, D.doma.hq.start);
   dom(0, P.hq_y, 'hq', 2, D.doma.hq.start);
-  if (D.urok) for (const [x, y, tip, n, zerk] of D.urok.doma) { dom(x, y, tip, 0, n); if (zerk) dom(-x, -y, tip, 0, n); } // узел-урок: поле нарочно, без случая
+  if (D.urok) for (const [x, y, tip, n, zerk, vlad = 0] of D.urok.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
+  if (D.urok && D.urok.chervo && D.chervo) { const [x, y, n] = D.urok.chervo, a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
   const tipy = ['korzina', 'korobok', 'katushka'];
   const par = D.urok ? 0 : P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1));
   const ser = P.seredina[Math.floor(r() * P.seredina.length)];
