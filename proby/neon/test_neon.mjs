@@ -402,4 +402,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(/function menu\(v\)[^\n]*v === 'dom' && !!P\.pautina[^\n]*backgroundSize = dfon \? 'cover'[^\n]*pautFon\.kartinka\(/.test(src), 'главный экран не берёт картинку паутины или не растягивает её');
   ok(/kartinka\(W, H\)[^\n]*toDataURL/.test(f), 'fon.js не отдаёт картинку для главного экрана');
   console.log(`ПАСПОРТ: главный экран на паутине, дуг карты с паутиной ${s.karta.fon}, без неё ${b.karta.fon}`); }
+// 36. Паутина живая и не спорит с игрой: скопления вокруг крупных узлов, мосты между ними, на поле тише, у планет и связей ядер нет
+{ const V = RAW.pautina, f = readFileSync(new URL('./fon.js', import.meta.url), 'utf8');
+  ok(V.uzly.skoplenie > 0.3 && V.uzly.mosty >= 1, 'нет скоплений или мостов: ' + JSON.stringify([V.uzly.skoplenie, V.uzly.mosty]));
+  ok(V.pole_yarko > 0.3 && V.pole_yarko < 1 && V.dom.yarko > 1, 'на поле паутина должна быть тише, на главном экране ярче: ' + JSON.stringify([V.pole_yarko, V.dom.yarko]));
+  ok(V.zapret.planeta >= 40 && V.zapret.svyaz >= 20, 'пустая зона у планет и связей мала: ' + JSON.stringify(V.zapret));
+  ok(/narisovat\(w, h, zapretIz\(kluch/.test(f) && /est = [^\n]*zapret\.pl\.some[^\n]*zapret\.pary\.some/.test(f), 'фон не обходит планеты и связи');
+  console.log(`ПАСПОРТ: паутина, скопление ${V.uzly.skoplenie}, мостов от крупного узла ${V.uzly.mosty}, на поле ×${V.pole_yarko}, на главном ×${V.dom.yarko}, пусто у планеты ${V.zapret.planeta} px и у связи ${V.zapret.svyaz} px`); }
 process.exit(ploho ? 1 : 0);
