@@ -1,9 +1,13 @@
 // Итог партии в одну кнопку (галочка itog1): одно слово на состояние и не больше двух строк текста.
 // Главное — что случилось (звёзды, узел), мелко — как (время, что даст следующую звезду). Роман жмёт сразу и не читает.
-export function itogKnopki({ pobeda, tren, vyzov }) { // главная кнопка: что начнётся по слову; второстепенное — только «Карта»
+export function itogKnopki({ pobeda, tren, vyzov, zvezd, pere }) { // главная кнопка: что начнётся по слову; второстепенное — «↻ Ещё раз» ради звёзд и «Карта»
   const gl = vyzov || tren ? { k: 'povtor', t: 'Ещё раз' } : pobeda ? { k: 'dalshe', t: 'Дальше ›' } : { k: 'revansh', t: 'Реванш' };
-  return { gl, vtor: [{ k: 'karta', t: 'Карта' }] };
+  return { gl, vtor: [...(pere && pobeda && !tren && !vyzov && zvezd != null && zvezd < 3 ? [{ k: 'pere', t: '↻ Ещё раз' }] : []), { k: 'karta', t: 'Карта' }] };
 }
+// Что засчитывает партия (галочка pere): обычная и реванш на том же поле двигают узел и серию; переигровка зажжённого узла даёт
+// только звёзды; вызов дня и старый «Повторить партию» не засчитывают ничего.
+export const schet = p => !p ? { put: true, zvezdy: true } : p.vyzov || p.povtor ? { put: false, zvezdy: false } : p.pere ? { put: false, zvezdy: true } : { put: true, zvezdy: true };
+export const luchshe = (zv, st, n) => n > (zv[st] || 0) ? { ...zv, [st]: n } : zv; // звёзды узла: в телефоне лучшее
 // o: pobeda, tren, vyzov (строка вызова дня), zv (звёзды строкой), zvPodsk (что даст следующую ☆), sobytie (что с узлом),
 // zvanie (новое звание), final, rekord (первый новый рекорд), stat (время и захваты). Вернёт [главная строка, мелкая строка].
 export function itogStroki(o) {
