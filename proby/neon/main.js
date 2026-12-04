@@ -4,6 +4,7 @@ import * as THREE from '../zaplyv/three.module.min.js';
 const Q = new URLSearchParams(location.search), VER = new URL(import.meta.url).searchParams.get('v') || '';
 const { novayaPartiya, shag, poslat, botHod, sila, vesVoina, rng } = await import('./sim.js?v=' + VER);
 const { snimok, vernut } = await import('./sohran.js?v=' + VER);
+const { oknoIgroka } = await import('./igrok.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
@@ -102,7 +103,7 @@ function novaya(pov = null) {
   S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
   rostki.length = 0; for (const d of S.doma) vidDoma(d);
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
-  $('konec').classList.remove('on'); $('seriya').textContent = znachok();
+  $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').textContent = S.poslano || seriya ? '' : 'Тяни от своей голубой планеты к серой'; $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
   window.__neon = { S, D, P, vkl, vPx, novaya, golosa, sop, lest, zakon };
 }
@@ -256,7 +257,8 @@ function otpravit(ist, cel) {
 }
 let vTaktPodryad = 0;
 const cv = $('pole');
-const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } if (AC && AC.state === 'suspended') AC.resume(); };
+let tiho = !!hran('neon_tiho'); // звук выключен в окне игрока
+const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } if (AC && AC.state === 'suspended' && !tiho) AC.resume(); if (AC && tiho && AC.state === 'running') AC.suspend(); };
 cv.addEventListener('pointerdown', e => {
   zvukiVkl();
   if (S.itog || pauza) return; S.kasaniy++; const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
@@ -284,8 +286,8 @@ const idet = () => !S.itog && S.t > 0.5, shtraf = () => idet() && S.t > 5 && !tr
 function menu(v) { const e = $('menu'); menuVid = v; e.className = v ? 'on ' + v : ''; pauza = !!v; if (!v) return;
   const N = D.soperniki.spisok.length, kto = sop ? `<p>${idet() ? 'Соперник' : 'Тебя ждёт'}: ${sop.e} <b>${sop.imya}</b></p><p class="tih">Узел ${sop.st}${sop.st <= N ? ' из ' + N : ''} · ${zvanie(P.lestnica, sop.st)}${lest.shchit ? ' · 🛡 щит' : ''}${tren ? ' · повтор' : ''}</p>` : seriya ? `<p>Побед подряд: ${seriya}</p>` : '';
   const kn = (k, t, gl) => `<button class="${gl ? 'gl' : 'vtor'}" data-m="${k}">${t}</button>`, rek = hran('neon_rekordy') || {}, r = [lest.rekord > 1 && sop ? 'узел ' + lest.rekord : '', rek.podryad > 1 ? 'побед подряд: ' + rek.podryad : '', rek.vremya ? 'победа за ' + Math.round(rek.vremya) + ' с' : ''].filter(Boolean);
-  e.innerHTML = v === 'uzel' ? kartochka(uzelN, kn) : v === 'kak' ? `<h1>Как играть</h1><ol>${D.kak_igrat.map(t => `<li>${t}</li>`).join('')}</ol>` + kn('nazad', 'Понятно', true)
-    : v === 'pauza' ? '<h1>Пауза</h1>' + kto + kn('dalshe', 'Продолжить', true) + kn('novaya', 'Начать заново') + (shtraf() ? '<p class="tih">Начнёшь заново — эта партия пойдёт в поражения.</p>' : '') + kn('nastr', 'Настройки') + kn('kak', 'Как играть') + kn('dom', 'В меню')
+  e.innerHTML = v === 'igrok' ? '<h1>Настройки</h1>' + oknoIgroka(tiho).map(b => kn(b.k, b.t, b.gl)).join('') : v === 'uzel' ? kartochka(uzelN, kn) : v === 'kak' ? `<h1>Как играть</h1><ol>${D.kak_igrat.map(t => `<li>${t}</li>`).join('')}</ol>` + kn('nazad', 'Понятно', true)
+    : v === 'pauza' ? '<h1>Пауза</h1>' + kto + kn('dalshe', 'Продолжить', true) + kn('novaya', 'Начать заново') + (shtraf() ? '<p class="tih">Начнёшь заново — эта партия пойдёт в поражения.</p>' : '') + kn('nastr', 'Настройки') + kn('kak', 'Как играть') + kn('dom', P.itog1 ? 'Карта' : 'В меню')
     : `<h1>НЕОН</h1><p class="tih nver">версия ${D.versiya}</p>` + (P.put && sop ? doroga() : kto) + (r.length ? `<p class="tih">Рекорды: ${r.join(' · ')}</p>` : '') + kn('dalshe', idet() ? 'Продолжить' : 'Играть', true) + (P.vyzov && P.lestnica && sop && (lest.rekord || 1) >= P.vyzov.ot ? (() => { const s = sopernik(D.lestnica, D.soperniki.spisok, vyzov(P.vyzov, den()).stupen), v = vz(); return kn('vyzov', `☀️ Вызов дня: ${s.e}${v.vremya ? ` · ✓ ${Math.round(v.vremya)} с` : ''}`); })() : '') + kn('drug', '👥 Играть с другом') + kn('kak', 'Как играть') + kn('nastr', 'Настройки'); }
 function polosa(pobeda) { // шаг по дороге: полоса ступеней, огонёк игрока прыгает на новую ступень; кнопки при этом работают
   const byl = sop.st, stal = lest.stupen, niz = Math.min(byl, stal), k = P.shag.okno, uz = n => { const s = D.soperniki.spisok[n - 1]; return s ? `<span class="pn${trofei.includes(n) ? ' moj' : ''}${n % P.put.liga === 0 ? ' boss' : ''}${n === stal ? ' sled' : ''}${!pobeda && n === byl ? ' zloj' : ''}${pobeda && n === byl ? ' pal' : ''}"><i>${s.e}</i><small>${n}</small></span>` : ''; };
@@ -299,14 +301,17 @@ function doroga() { // путь на главном экране: корона �
   if (P.karta) { const t = (st > NS ? `<p>Галактика твоя. Сеть растёт: узел ${st}.</p>` : '') + kartaSvg(P.karta, D.soperniki.spisok, trofei, st, novTrofej ? novTrofej.st : 0, U.liga, P.zvezdy ? hran('neon_zvezdy') || {} : null) + (st <= NS ? ryad(st) : ''); return (trofei.length ? '' : `<p class="tih lor">${U.lor}</p>`) + `<div id="doroga">${t}</div><p class="tih">Зажжено узлов: ${trofei.length} из ${NS}${P.zvezdy ? ` · <span class="zvz">★ ${Object.values(hran('neon_zvezdy') || {}).reduce((a, b) => a + b, 0)}</span> из ${NS * 3}` : ''} · ${zvanie(P.lestnica, st)}${lest.shchit ? ' · 🛡 щит' : ''}</p>`; }
   let t = st > NS ? `<p>Галактика твоя. Сеть растёт: узел ${st}.</p>` : ''; if (verh < NS) t += ryad(NS) + '<div class="dr3">⋮</div>'; for (let n = verh; n >= niz; n--) t += ryad(n); if (niz > 1) t += '<div class="dr3">⋮</div>';
   return (trofei.length ? '' : `<p class="tih lor">${U.lor}</p>`) + `<div id="doroga">${t}</div><p class="tih">Зажжено узлов: ${trofei.length} из ${NS}${P.zvezdy ? ` · <span class="zvz">★ ${Object.values(hran('neon_zvezdy') || {}).reduce((a, b) => a + b, 0)}</span> из ${NS * 3}` : ''} · ${zvanie(P.lestnica, st)}${lest.shchit ? ' · 🛡 щит' : ''}</p>`; }
-let menuOtkuda = 'dom', uzelN = 0;
+let menuOtkuda = 'dom', uzelN = 0, igrokOtkuda = 'dom', labT = 0;
+$('menu').addEventListener('pointerdown', e => { if (P.lab && e.target.closest('.nver')) labT = setTimeout(pokazatOpyty, P.lab.derzhat_ms); }); // лаборатория: долгое нажатие на номер версии
+for (const t of ['pointerup', 'pointerleave', 'pointercancel']) $('menu').addEventListener(t, () => clearTimeout(labT));
 function kartochka(n, kn) { // карточка узла по касанию на карте: зажжённый — «Переиграть ★», текущий — «Играть», будущий — без кнопки
   const s = D.soperniki.spisok[n - 1], sk = P.sektora && sektor(P.sektora, n), zv = (hran('neon_zvezdy') || {})[n] || 0, moj = trofei.includes(n);
   return `<h1>${s.e} ${s.imya}</h1><p class="tih">${sk ? sk.e + ' ' + sk.imya + ' · ' : ''}узел ${n}</p>` + (P.zvezdy && moj ? `<p class="zv">${zvStroka(zv)}</p>` + (zv < 3 ? `<p class="tih">Звёзды: зажги · без потерь · за ${zvezdyZa(P.zvezdy, sk ? sk.n : 1, 0, 0).norma} с</p>` : '') : '')
     + (moj ? kn('pere', 'Переиграть ★', true) : n === lest.stupen ? kn('dalshe', 'Играть', true) : '<p class="tih">Узел ещё не открыт: зажги прежние</p>') + kn('dom', 'Карта'); }
 const uzelPod = e => { let best = 0, bd = P.pere.kasanie_px; for (const g of $('menu').querySelectorAll('#karta g[data-n]')) { const r = g.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < bd) { bd = d; best = +g.dataset.n; } } return best; }; // ближайший узел к пальцу
 $('menu').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k) { const n = !b && menuVid === 'dom' && P.pere && P.karta && uzelPod(e); if (n) { zvukiVkl(); uzelN = n; menu('uzel'); } return; } zvukiVkl();
-  if (k === 'dalshe') { if (S.itog) { dopisatEsche(); novaya(); } menu(''); } else if (k === 'novaya') { if (shtraf() && b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = 'Точно? Засчитаю поражение'; return; } sdatsya(); novaya(); menu(''); } else if (k === 'nastr') pokazatOpyty(); else if (k === 'pere') { if (shtraf() && b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = 'Точно? Партии засчитаю поражение'; return; } sdatsya(); nachatPere(uzelN); menu(''); } else if (k === 'vyzov') { if (shtraf() && b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = 'Точно? Партии засчитаю поражение'; return; } sdatsya(); nachatVyzov(); menu(''); }
+  if (k === 'dalshe') { if (S.itog) { dopisatEsche(); novaya(); } menu(''); } else if (k === 'novaya') { if (shtraf() && b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = 'Точно? Засчитаю поражение'; return; } sdatsya(); novaya(); menu(''); } else if (k === 'nastr') { if (P.lab) { igrokOtkuda = menuVid; menu('igrok'); } else pokazatOpyty(); } else if (k === 'zvuk') { tiho = !tiho; hran('neon_tiho', tiho); zvukiVkl(); menu('igrok'); } else if (k === 'zakr') menu(igrokOtkuda);
+  else if (k === 'sbros') { if (b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = oknoIgroka(tiho, true)[2].t; return; } sbrosit(); novaya(); menu('dom'); } else if (k === 'pere') { if (shtraf() && b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = 'Точно? Партии засчитаю поражение'; return; } sdatsya(); nachatPere(uzelN); menu(''); } else if (k === 'vyzov') { if (shtraf() && b.dataset.da !== '1') { b.dataset.da = '1'; b.textContent = 'Точно? Партии засчитаю поражение'; return; } sdatsya(); nachatVyzov(); menu(''); }
   else if (k === 'kak') { menuOtkuda = menuVid; menu('kak'); } else if (k === 'nazad') menu(menuOtkuda); else if (k === 'drug') ON.menu(); else if (k === 'dom') menu('dom'); });
 function sdatsya() { if (shtraf()) { if (nt && !tren && nt.umno) { ntSost = NT.posle(NJ, ntSost, false, nt.minDol, { maxDol: nt.maxDol, t: S.t, umno: true }); hran('neon_natyag', ntSost); } seriya = 0; localStorage.setItem('neon_seriya', 0); itogLestnicy(false); zapisat(true); } else if (S.itog) dopisatEsche(); } // бросил партию после пятой секунды — поражение на лестнице
 $('pz').addEventListener('click', () => { if (!S.itog) menu('pauza'); });
@@ -317,8 +322,8 @@ const sohranit = () => { if (P.sohr && idet() && !ON.idet() && !Q.get('bot')) hr
 setInterval(sohranit, 2000); window.addEventListener('pagehide', sohranit);
 document.addEventListener('visibilitychange', () => { if (document.hidden) sohranit(); if (document.hidden && !pauza && idet()) menu('pauza'); }); // свернул игру — партия ждёт на паузе
 let sbrosT = 0; const sbrosTekst = () => { $('osbros').textContent = chas < sbrosT ? 'Точно? Нажми ещё раз' : 'Сбросить прогресс'; };
-$('osbros').addEventListener('click', () => { if (chas >= sbrosT) { sbrosT = chas + 4; sbrosTekst(); setTimeout(sbrosTekst, 4100); return; } sbrosT = 0;
-  ntSost = null; for (const k of ['neon_lestnica', 'neon_seriya', 'neon_rekordy', 'neon_slava', 'neon_natyag', 'neon_natyag_ist', 'neon_zvezdy']) localStorage.removeItem(k); trofei.length = 0; hran('neon_trofei', trofei); lest = { stupen: 1, podryad: 0, shchit: false, rekord: 1 }; seriya = 0; for (const k in videl) delete videl[k];
+function sbrosit() { ntSost = null; for (const k of ['neon_lestnica', 'neon_seriya', 'neon_rekordy', 'neon_slava', 'neon_natyag', 'neon_natyag_ist', 'neon_zvezdy']) localStorage.removeItem(k); trofei.length = 0; hran('neon_trofei', trofei); lest = { stupen: 1, podryad: 0, shchit: false, rekord: 1 }; seriya = 0; for (const k in videl) delete videl[k]; localStorage.removeItem('neon_sohr'); }
+$('osbros').addEventListener('click', () => { if (chas >= sbrosT) { sbrosT = chas + 4; sbrosTekst(); setTimeout(sbrosTekst, 4100); return; } sbrosT = 0; sbrosit();
   galkiPomenyal = true; sbrosTekst(); $('ostatus').textContent = 'Прогресс сброшен: снова узел 1, рекорды с нуля. Галочки и голоса на месте.'; });
 $('esche').addEventListener('click', e => { dopisatEsche(); const k = e.currentTarget.dataset.k; // «Реванш» на том же поле и том же узле засчитывается как обычная партия
   if (k === 'povtor') partiya.pere ? nachatPere(partiya.stupen) : novaya(partiya); else if (k === 'revansh' && P.pere && sop && !partiya.vyzov) { lest.stupen = partiya.stupen; hran('neon_lestnica', lest); novaya({ ...partiya }); } else novaya(); }); // реванш возвращает на проигранный узел
