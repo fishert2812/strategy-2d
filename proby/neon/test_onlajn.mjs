@@ -7,7 +7,7 @@
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const SET = process.env.SVYAZ === 'set'; // SVYAZ=set — через настоящий почтовый ящик в интернете (PROXY — адрес прокси, если сеть только через него)
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + (SET ? '?v=set' : '?svyaz=vkladki');
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', ...(process.env.PROXY ? ['--ignore-certificate-errors'] : [])], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY, bypass: '127.0.0.1,localhost' } } : {}) });
+const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', ...(process.env.PROXY ? ['--ignore-certificate-errors'] : [])], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY, bypass: '127.0.0.1,localhost' } } : {}) });
 const ctx = await b.newContext({ ignoreHTTPSErrors: !!process.env.PROXY }), oshibki = [];
 let A = await ctx.newPage(), B = await ctx.newPage();
 await A.setViewportSize({ width: 390, height: 844 }); await B.setViewportSize({ width: 412, height: 915 });
@@ -32,7 +32,16 @@ nado(vniz, 'у друга его Ядро внизу и голубое (поле
 const palec = async p => { const r = await sost(p, () => { const s = window.__onlajn.sost(), S = s.rol === 'g' ? s.V : s.K, my = S.doma.find(d => d.vlad === 1 && d.tip === 'hq'), c = S.doma.filter(d => d.vlad === 0).sort((a, q) => Math.hypot(a.x - my.x, a.y - my.y) - Math.hypot(q.x - my.x, q.y - my.y))[0]; return { a: window.__neon.vPx(my.x, my.y), b: window.__neon.vPx(c.x, c.y), cel: c.id }; });
   await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 8 }); await p.mouse.up(); return r.cel; };
 const celA = await palec(A), celB = await palec(B);
-await A.waitForFunction(([a, g]) => { const K = window.__onlajn.sost().K; const idut = (v, c) => K.voiny.some(w => w.vlad === v && w.v === c) || K.doma[c].vlad === v; return idut(1, a) && idut(2, g); }, [celA, celB], { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), () => nado(false, 'посыл пальцем не дошёл'));
+await A.waitForFunction(() => { const p = window.__onlajn.sost().prinyato; return p[1] > 0 && p[2] > 0; }, null, { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), async () => nado(false, 'посыл пальцем не дошёл: принято в общей партии ' + JSON.stringify(await sost(A, () => window.__onlajn.sost().prinyato)))); // ход принят точно известным полем хозяина — даже если искры потом сгорели в бою
+
+// прямая связь (Неон 39): после знакомства через ящик письма партии идут напрямую; оборвалась — партия идёт через ящик, потом хозяин зовёт снова
+const puti = () => Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().put)));
+await A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: 20000 }).catch(() => {}); await B.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: 5000 }).catch(() => {});
+const n0 = await sost(A, () => ({ ...window.__onlajn.sost().putN })); await A.waitForTimeout(3000); const n1 = await sost(A, () => ({ ...window.__onlajn.sost().putN }));
+nado((await puti()).every(x => x === 'pryamo') && n1.pryamo - n0.pryamo > 0 && n1.yashik === n0.yashik, `связь напрямую у обоих: за 3 с напрямую ${n1.pryamo - n0.pryamo} писем, через ящик ${n1.yashik - n0.yashik}`);
+const { tc: tcO, ya: ya0 } = await sost(B, () => { const s = window.__onlajn.sost(); s.pr.zakryt(); return { tc: s.tc, ya: s.putN.yashik }; }); await A.waitForFunction(() => window.__onlajn.sost().put === 'yashik', null, { timeout: 5000 }).catch(() => {});
+await B.waitForFunction(t => window.__onlajn.sost().tc > t + 45, tcO, { timeout: 15000 }).then(async () => { const ya1 = await sost(B, () => window.__onlajn.sost().putN.yashik); nado(ya1 - ya0 > 0, `прямая оборвалась — партия идёт дальше через ящик (${ya1 - ya0} писем)`); }, () => nado(false, 'прямая оборвалась — партия встала'));
+await A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: 25000 }).then(() => nado(true, 'хозяин снова позвал напрямую — связь опять прямая'), () => nado(false, 'прямая связь не вернулась'));
 
 // дальше играют простые боты тем же путём, что и палец
 const bot = (p, sil, kazhdye) => p.evaluate(([sil, kazhdye]) => setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1); if (!moi.length) return;
@@ -54,7 +63,7 @@ const vozvrat = async (kto, nazv) => { const ost = kto === 'B' ? A : B, ush = kt
   await ush.close({ runBeforeUnload: true }); await ost.waitForFunction(() => /вылетел/.test(document.getElementById('onl').textContent), null, { timeout: 8000 }).then(() => nado(true, `${nazv} вылетел — у оставшегося сразу «пауза»`), () => nado(false, `${nazv} вылетел, а паузы нет`));
   const t1 = await sost(ost, () => window.__onlajn.sost().tik); await ost.waitForTimeout(1500); const t2 = await sost(ost, () => window.__onlajn.sost().tik);
   nado(t2 - t1 <= 3, `в паузе партия стоит: такт ${t1} → ${t2}`);
-  const nov = await ctx.newPage(); await nov.setViewportSize(kto === 'B' ? { width: 412, height: 915 } : { width: 390, height: 844 }); nov.on('pageerror', e => oshibki.push(nazv + ' после возврата: ' + e.message)); await nov.addInitScript(z => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('neon_drug', JSON.stringify(z)); } }, { rol: rol0, kod: kod0, b: 0, moj: m0, t: Date.now() }); // память своего телефона: оба окна здесь делят одно хранилище
+  const nov = await ctx.newPage(); await nov.setViewportSize(kto === 'B' ? { width: 412, height: 915 } : { width: 390, height: 844 }); nov.on('pageerror', e => oshibki.push(nazv + ' после возврата: ' + e.message)); await nov.addInitScript(z => { const g = Storage.prototype.getItem; let svoe = true; Storage.prototype.getItem = function (k) { if (k === 'neon_drug' && svoe && this === localStorage) return JSON.stringify(z); return g.call(this, k); }; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'neon_drug') svoe = false; return s.call(this, k, v); }; }, { rol: rol0, kod: kod0, b: 0, moj: m0, t: Date.now() }); // память своего телефона: оба окна здесь делят одно хранилище
   await nov.goto(URL0);
   await nov.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && !window.__onlajn.sost().vozvrat, null, { timeout: 20000 }).catch(() => {});
   const s2 = await sost(nov, () => { const s = window.__onlajn.sost(); return { rol: s.rol, moj: s.moj, igra: s.igra, tik: s.tik }; });
