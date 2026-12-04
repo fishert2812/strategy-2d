@@ -147,11 +147,13 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   }
 
   function ekran(v = rol) { // экраны в окне меню: позвать, войти по коду, ждать
-    const e = $('menu'); e.className = 'on dom drug'; const ssyl = ssylka();
+    const e = $('menu'), ssyl = ssylka();
     if (vozvrat) v = 'v'; const sost = sv && sv.gotov() ? TX(v === 'h' ? 'zhdem' : 'svyaz_est') : TX('podklyuchayus');
-    e.innerHTML = v === 'h' ? `<h1>${TX('zagolovok')}</h1><p>${TX('kod_igry')}</p><p class="kod">${kod}</p><button class="gl" data-m="d_slat">${TX('otpravit')}</button><p class="tih" id="dsost">${sost}</p><p class="tih">${ssyl}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
+    const html = v === 'h' ? `<h1>${TX('zagolovok')}</h1><p>${TX('kod_igry')}</p><p class="kod">${kod}</p><button class="gl" data-m="d_slat">${TX('otpravit')}</button><p class="tih" id="dsost">${sost}</p><p class="tih">${ssyl}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
       : v === 'g' || v === 'v' ? `<h1>${TX('zagolovok')}</h1><p>${TX(v === 'v' ? 'vozvrashchayus' : 'vhozhu')} ${kod}</p><p class="tih">${nenajden ? TX('ne_otvechaet') : sost}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
-      : `<h1>${TX('zagolovok')}</h1><p>${TX('drug_otkroet')}</p><button class="gl" data-m="d_pozvat">${TX('pozvat')}</button><h1 style="font-size:22px;margin:6px 0 0">${TX('druzya')}</h1>${DR.html()}<p class="tih">${TX('prislal_kod')}</p><input id="dkod" inputmode="numeric" maxlength="5" placeholder="${TX('kod')}"><button class="vtor" data-m="d_kod">${TX('vojti')}</button><p class="tih" id="dsoob"></p><button class="vtor" data-m="d_otmena">${TX('nazad')}</button>`;
+      : `<h1>${TX('zagolovok')}</h1><p>${TX('drug_otkroet')}</p><button class="gl" data-m="d_pozvat">${TX('pozvat')}</button><h1 style="font-size:22px;margin:6px 0 0">${TX('druzya')}</h1>${DR.html()}<button class="vtor vvod" data-m="d_vvod">${TX('vvesti_kod')}</button><div class="kodblok"><p class="tih">${TX('prislal_kod')}</p><input id="dkod" inputmode="numeric" maxlength="5" placeholder="${TX('kod')}"><button class="vtor" data-m="d_kod">${TX('vojti')}</button></div><p class="tih" id="dsoob"></p><button class="vtor nazad" data-m="d_otmena">${TX('nazad')}</button>`;
+    if (c.vShtorke && c.vShtorke(html)) return; // большая карта: «Вдвоём» шторкой снизу поверх карты (эскиз 8)
+    e.className = 'on dom drug'; e.innerHTML = html;
   }
   const ssylka = () => `${location.origin}${location.pathname}?drug=${kod}${brI ? '&b=' + brI : ''}`;
   function vyjti(skazat = true) { zabyt(); vozvrat = false; if (sv) { if (skazat && K) shliVezde({ t: 'ushel', ot: moj }); sv.zakryt(); } if (pr) pr.zakryt(); pr = null; put = 'yashik'; const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = Kc = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
@@ -167,7 +169,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     else if (k === 'd_kod') { const v = ($('dkod').value || '').replace(/\D/g, ''); if (v.length === 5) voiti(v); else $('dsoob').textContent = TX('kod_5'); }
     else if (k === 'd_slat') { const url = ssylka(), t = TX('priglashenie', { url }); window.__onlajn.ssylka = url;
       try { await navigator.share({ title: TX('neon'), text: t, url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(t); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = TX('skopiruj'); } } }
-    else if (k === 'd_otmena') { vyjti(); c.menu('dom'); }
+    else if (k === 'd_otmena') { vyjti(); c.menu('dom'); } else if (k === 'd_vvod') { const kb = $('menu').querySelector('.kodblok'); if (kb) { kb.classList.add('otkr'); b.remove(); const i = $('dkod'); if (i) i.focus(); } }
     else if (k === 'd_dalshe') c.menu('');
     else if (k === 'd_bag') c.otchet(b);
     else if (k === 'd_pobeda') { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); }
