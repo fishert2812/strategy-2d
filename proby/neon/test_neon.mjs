@@ -360,7 +360,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
@@ -409,4 +409,22 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(V.zapret.planeta >= 40 && V.zapret.svyaz >= 20, 'пустая зона у планет и связей мала: ' + JSON.stringify(V.zapret));
   ok(/narisovat\(w, h, zapretIz\(kluch/.test(f) && /est = [^\n]*zapret\.pl\.some[^\n]*zapret\.pary\.some/.test(f), 'фон не обходит планеты и связи');
   console.log(`ПАСПОРТ: паутина, скопление ${V.uzly.skoplenie}, мостов от крупного узла ${V.uzly.mosty}, на поле ×${V.pole_yarko}, на главном ×${V.dom.yarko}, пусто у планеты ${V.zapret.planeta} px и у связи ${V.zapret.svyaz} px`); }
+// 37. Прогресс не пропадает (kopiya): код читается, копия переносит все ключи прогресса и только их, на экран зовём после узла 3 и один раз
+{ const KM = await import('./kopiya.js'), { vybrat, primenit } = await import('./opyty.js'), { oknoIgroka } = await import('./igrok.js'), K = RAW.kopiya, o = RAW.opyty.find(q => q.k === 'kopiya');
+  ok(o && !o.vykl && !!primenit(D, vybrat(D.opyty, {})).kopiya && !primenit(D, vybrat(D.opyty, { kopiya: 'vykl' })).kopiya, 'галочка kopiya не включена или не убирает свой раздел');
+  const kod = KM.novyjKod(); ok(/^[a-z2-9]{12}$/.test(kod) && !/[ilo01]/.test(kod), 'код не из 12 понятных знаков: ' + kod);
+  ok(KM.chistyj(KM.krasivo(kod)) === kod && KM.krasivo(kod).length === 14 && KM.chistyj(' ' + KM.krasivo(kod).toLowerCase() + ' ') === kod, 'код с дефисами и пробелами не читается обратно');
+  const mem = m => ({ m, getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); } });
+  const st = mem({ neon_lestnica: '{"stupen":7,"rekord":7}', neon_zvezdy: '{"3":2}', neon_sohr: '{"igra":1}', neon_zhurnal: '[1,2]', neon_kopiya: 'abc' }), nov = mem({});
+  for (const k of ['neon_lestnica', 'neon_zvezdy', 'neon_natyag', 'neon_natyag_ist', 'neon_ya', 'neon_druzya']) ok(K.klyuchi.includes(k), 'копия не берёт ' + k);
+  ok(!K.klyuchi.includes('neon_sohr') && !K.klyuchi.includes('neon_kopiya'), 'копия не должна нести начатую партию и сам код');
+  ok(KM.pusto(mem({ neon_ya: '{}', neon_trofei: '[]', neon_opyty: '{}' }), K.pusto_po) && !KM.pusto(st, K.pusto_po), 'пустой телефон не узнаётся: при запуске игра сама пишет номер и трофеи');
+  const n = KM.vernut(nov, K.klyuchi, JSON.parse(JSON.stringify(KM.snimok(st, K.klyuchi))));
+  ok(n === 2 && nov.m.neon_lestnica === st.m.neon_lestnica && nov.m.neon_zvezdy === st.m.neon_zvezdy && !('neon_sohr' in nov.m), 'перенос через ящик потерял или лишнее унёс: ' + JSON.stringify(nov.m));
+  ok(!KM.zvatNaEkran(K, { rekord: 3 }, false, false) && KM.zvatNaEkran(K, { rekord: 4 }, false, false) && !KM.zvatNaEkran(K, { rekord: 9 }, true, false) && !KM.zvatNaEkran(K, { rekord: 9 }, false, true), 'на экран зовём не после узла 3 или зовём повторно');
+  ok(oknoIgroka(false, false, true).some(b => b.k === 'kopiya') && !oknoIgroka(false).some(b => b.k === 'kopiya') && oknoIgroka(false, true, true)[2].k === 'sbros', 'кнопки «Перенос прогресса» нет в настройках или сброс сдвинулся');
+  const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+  ok(src.indexOf("Q.get('kopiya') && KP.pusto()") > 0 && src.indexOf("Q.get('kopiya') && KP.pusto()") < src.indexOf("lest = hran('neon_lestnica')"), 'ссылка-перенос читается после того, как прогресс уже прочитан');
+  ok(/hran\('neon_lestnica', lest\); if \(P\.kopiya\) setTimeout\(KP\.sohranit/.test(src), 'копия не уходит после партии');
+  console.log(`ПАСПОРТ: прогресс не пропадает, ключей в копии ${K.klyuchi.length}, код ${KM.krasivo(kod)}, на экран после узла ${K.na_ekran_posle}, ждём ящик ${K.zhdat_s} с`); }
 process.exit(ploho ? 1 : 0);
