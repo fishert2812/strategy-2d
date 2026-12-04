@@ -474,4 +474,16 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const N = 10, horosho = {}; for (const st of UZ) { horosho[st] = 0; for (let k = 0; k < N; k++) { let nts = NT.novoe(NJ, true), w; [w, nts] = igra(st, k * 2 + 1, nts); if (!w) [w] = igra(st, k * 2 + 2, nts); horosho[st] += w; } }
   console.log('ПАСПОРТ: уроки секторов, робот раз в 3 с с подстройкой — серий из ' + N + ' со взятием не дольше 2-й попытки: ' + UZ.map(st => `${st} «${RAW.uroki.uzly[st].slovo}» ${horosho[st]}`).join(', '));
   ok(UZ.every(st => horosho[st] >= 9), 'робот-новичок застревает на уроке сектора'); }
+/* 47. Сеть учится на тебе (Ш8, вторая часть; план: «после узла 30 соперник берёт законы, на которых ты чаще проигрывал»).
+   До узла 30 ничего не меняется; после — закон одного из пяти секторов, при пустом счёте вровень, а закон, под которым игрок гас, приходит заметно чаще. */
+{ const L = await import('./lestnica.js'), Sk = RAW.sektora, NS = Sk.po * Sk.spisok.length, zk = Sk.spisok.filter(x => x.zakon).map(x => x.zakon), dol = (uch, k) => { let n = 0; for (let st = NS + 1; st <= NS + 400; st++) n += L.sektorDalshe(Sk, st, uch).zakon === k; return n / 400; };
+  ok(L.sektorDalshe(Sk, NS, {}) === null && L.sektorDalshe(Sk, 7, {}) === null, 'сеть учится раньше узла 31');
+  ok(zk.every(k => Math.abs(dol({}, k) - 1 / zk.length) < 0.08), 'при пустом счёте законы после 30 идут не вровень: ' + zk.map(k => k + ' ' + dol({}, k)).join(', '));
+  let uch = {}; for (const k of zk) for (let i = 0; i < 10; i++) uch = L.uchest(uch, k, k !== zk[2] || i < 2); // под третьим законом 8 поражений из 10, под остальными — ни одного
+  const d = dol(uch, zk[2]); ok(d > 0.5 && zk.every(k => k === zk[2] || dol(uch, k) < d / 3), 'закон, под которым игрок гаснет, не приходит чаще: ' + d);
+  const s = L.sektorDalshe(Sk, NS + 1, uch); ok(s.uchitsya && s.rost !== undefined && Sk.spisok[s.n - 1].zakon === s.zakon, 'узел после 30 без сектора и роста');
+  ok(zk.some(k => { for (let st = NS + 1; st < NS + 60; st++) { const q = L.sektorDalshe(Sk, st, uch); if (q.zakon === zk[2]) return q.chasche; } }) && !L.sektorDalshe(Sk, NS + 1, {}).chasche, 'подпись «гаснешь чаще» не там');
+  const g = { stol: 1, put: 1, lestnica: 1, sektora: 1, uchitsya: 1 }, so = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, NS + 5); ok(L.stol(RAW, g, {}, so, uch) === L.sektorDalshe(Sk, NS + 5, uch).zakon, 'закон стола после 30 не от сети');
+  ok(RAW.kopiya.klyuchi.includes('neon_uchitsya'), 'счёт сети не переезжает с прогрессом');
+  console.log('ПАСПОРТ: сеть учится — после 30 при пустом счёте ' + zk.map(k => k + ' ' + dol({}, k).toFixed(2)).join(', ') + '; гас под ' + zk[2] + ' — он приходит в ' + d.toFixed(2) + ' узлов'); }
 process.exit(ploho ? 1 : 0);
