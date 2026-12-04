@@ -502,4 +502,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   ok(/vzryv\(a\.x/.test(sk) && /vzryv\(b\.x/.test(sk) && /kolco\(b\.x/.test(sk), 'у прыжка нет вспышки на входе или на выходе');
   ok(/спирал/.test(RAW.uroki.uzly[5].slovo) && RAW.uroki.uzly[5].slovo.split(' ').length > 3, 'подсказка урока Червоточины не объясняет, что делать: ' + RAW.uroki.uzly[5].slovo);
   console.log('ПАСПОРТ: прыжок Червоточины — вход ' + V.vhod_iskr + ' искр, выход ' + V.vyhod_iskr + ' и кольцо ' + V.kolco + '; урок 5: «' + RAW.uroki.uzly[5].slovo + '»'); }
+/* 50. Парная спираль зовёт (обещано Роману 04.12 после «не понимаю как работает червоточина»): пока тянешь из своей спирали, вторая ярче,
+   крутится быстрее и вокруг пульсирует кольцо твоего цвета; у ничьей пары и без пальца — ничего. */
+{ const V = RAW.chervo.vid, src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), f = src.match(/const zovPara = (d => [^;]*);/);
+  ok(V.zov_yarko > 0.5 && V.zov_vrash > 1.6 && V.zov_puls > 0.08, 'парная спираль зовёт не ярче обычного: ' + JSON.stringify(V));
+  const zp = f && new Function('D', 'S', 'drag', 'vybran', 'return ' + f[1]), S = { doma: [{ id: 0, tip: 'chervo', para: 1, vlad: 1 }, { id: 1, tip: 'chervo', para: 0, vlad: 2 }, { id: 2, tip: 'korzina', vlad: 1 }] }, nic = new Set();
+  ok(zp && zp(RAW, S, { ist: new Set([0]) }, nic)(S.doma[1]) && !zp(RAW, S, null, nic)(S.doma[1]) && !zp(RAW, S, { ist: new Set([2]) }, nic)(S.doma[1]) && zp(RAW, S, null, new Set([0]))(S.doma[1]) && !zp(RAW, { doma: [{ ...S.doma[0], vlad: 0 }, S.doma[1]] }, { ist: new Set([0]) }, nic)(S.doma[1]), 'парная спираль зовёт не тогда, когда тянешь из своей');
+  ok(/zov \? CV\[1\]/.test(src) && /zovPara\(d\)\) \{ v\.znak/.test(src), 'зов парной спирали не рисуется'); }
 process.exit(ploho ? 1 : 0);
