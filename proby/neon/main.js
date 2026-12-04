@@ -123,7 +123,7 @@ function novaya(pov = null) {
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
   $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('verhpodp', !!(P.novichku && sop && sop.st <= P.novichku.podpisi_do)); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').textContent = S.poslano || seriya && !P.urok ? '' : P.urok ? P.urok.slovo : TX('pole.podsk_start'); $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
-  window.__neon = { S, D, P, vkl, vPx, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
+  window.__neon = { S, D, P, vkl, vPx, zvezdy, veterVid: () => veterVid, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
   OT.z('партия', pov && pov.onlajn ? 'вдвоём' : 'одна', sop ? 'узел ' + sop.st : '', zakon ? 'закон ' + zakon.k : '', 'расклад ' + partiya.semya, pov && pov.sohrS ? 'продолжена после выхода' : '');
 }
 
@@ -422,7 +422,7 @@ $('ozhur').addEventListener('click', () => vKlipbord(zhurnalTekst(hran('neon_zhu
 $('sop').addEventListener('pointerdown', () => { if (predst > 0) predst = 0.001; });
 
 // ---------- кадр
-let proshl = performance.now(), botIgrok = 1, chas = 0, medlenno = 0;
+let proshl = performance.now(), botIgrok = 1, chas = 0, medlenno = 0, veterVid = 0;
 const cvet = new THREE.Color(), tmp = new THREE.Color();
 function kadr(now) {
   requestAnimationFrame(kadr); OT.kadr();
@@ -449,7 +449,9 @@ function kadr(now) {
   zarevo[1].position.set(0, CY - hh, 0); zarevo[2].position.set(0, CY + hh, 0);
   for (const [k, f] of [[1, dol], [2, 1 - dol]]) { const s = hh * (0.9 + f * 1.5); zarevo[k].scale.set(s * 1.6, s, 1); zarevo[k].material.opacity = 0.16 + f * 0.2 + Math.sin(chas * 1.3 + k) * 0.02; }
   pautFon.obnovit(renderer, P.pautina, chas, dt, W / 2 / U, hh, CY, dol, W * renderer.getPixelRatio(), H * renderer.getPixelRatio(), S); fon.visible = !P.pautina;
-  for (const z of zvezdy) { const u = z.userData; u.y -= u.v * dt; if (u.y < -10) u.y = 10; if (P.veter && S.veter) { u.x += S.veter * (1.5 + u.v * 12) * dt; if (u.x > 6) u.x = -6; if (u.x < -6) u.x = 6; } z.position.set(u.x, u.y + CY, 0); z.scale.setScalar(u.s); z.material.opacity = 0.25 + 0.25 * Math.sin(chas * 1.5 + u.f); }
+  const VV = P.veter && P.veter.vid; veterVid += ((P.veter && S.veter || 0) - veterVid) * Math.min(1, dt * (VV ? VV.povorot : 99)); // ветер виден: звёздная пыль тянется полосами разной длины и яркости по ветру и плавно разворачивается, когда он меняется
+  for (const z of zvezdy) { const u = z.userData, sv = Math.abs(veterVid); u.y -= u.v * dt; if (u.y < -10) u.y = 10; if (P.veter) { u.x += veterVid * (1.5 + u.v * 12) * dt; if (u.x > 6) u.x = -6; if (u.x < -6) u.x = 6; } z.position.set(u.x, u.y + CY, 0);
+    if (VV && sv > 0.05) { z.rotation.z = veterVid > 0 ? 0 : Math.PI; const dl = 0.45 + (u.f % 1) * 1.1; z.scale.set(u.s * (1 + (VV.dlina - 1) * sv * dl), u.s * VV.tolshchina, 1); z.material.opacity = (VV.yarko * (0.5 + ((u.f * 7) % 1) * 0.6) + 0.15 * Math.sin(chas * 1.5 + u.f)) * Math.min(1, sv * 1.5); } else { z.rotation.z = 0; z.scale.setScalar(u.s); z.material.opacity = 0.25 + 0.25 * Math.sin(chas * 1.5 + u.f); } }
 
   // песня: что звучит, решает поле
   muz.sost.bashni = S.doma.filter(d => d.vlad === 1).map(d => ({ id: d.id, nota: vid[d.id].nota0 })).sort((p, q) => p.nota - q.nota); muz.sost.dolya = dol; muz.sost.itog = S.itog;
