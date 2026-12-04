@@ -346,6 +346,9 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(o && !o.vykl && !o.zakon, 'нет галочки «Живые узлы» или она выключена'); ok(!!primenit(D, vybrat(D.opyty, {})).neyron && !primenit(D, vybrat(D.opyty, { neyron: 'vykl' })).neyron, 'галочка neyron не убирает свой раздел');
   ok(N.yarko <= 1 && N.yarko_nichej <= N.yarko && N.znak_nichej >= 0.6 && N.obod > 0 && N.obod < 1, 'нейрон: ничья планета ярче своей, значок ничьей бледный или обод не приглушён: ' + JSON.stringify(N));
   const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/rgba\((\d{2}),\1,\1,0\.9\d\)/.test(m.slice(m.indexOf('const Tsoma'), m.indexOf('const Tkolco'))), 'у тела нейрона середина не тёмная — цифра не прочтётся');
+  { const { vdolSvyazi } = await import('./set.js'), src = readFileSync(new URL('./set.js', import.meta.url), 'utf8'), m = N.usiki.mimo; // отросток в сторону соседа короткий: связь не тонет в отростках
+    ok(m > 0 && vdolSvyazi(0.1, [0], m) < 0.5 && vdolSvyazi(Math.PI, [0], m) === 1 && vdolSvyazi(-0.1, [6.2], m) < 0.5 && vdolSvyazi(1, [], m) === 1 && vdolSvyazi(0, [0], 0) === 1, 'правило «отросток вдоль связи короткий» считает не так');
+    ok(/L = \(.*\) \* vdolSvyazi\(f, svyazi, U\.mimo\)/.test(src), 'отростки в set.js не укорачиваются вдоль связи'); }
   console.log(`ПАСПОРТ: планеты-нейроны, яркость тела ${N.yarko} (ничьей ${N.yarko_nichej}), обод ×${N.obod}`); }
 // 34. Звуковой язык (галочка zvuk8): шум молчит, своё громче чужого, потеря громче всех мелочей
 { const { gromkost, imyaZvuka } = await import('./zvuki.js'), { vybrat, primenit } = await import('./opyty.js'), Z = RAW.zvuk8, o = RAW.opyty.find(q => q.k === 'zvuk8');
