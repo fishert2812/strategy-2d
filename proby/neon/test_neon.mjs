@@ -486,4 +486,17 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const g = { stol: 1, put: 1, lestnica: 1, sektora: 1, uchitsya: 1 }, so = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, NS + 5); ok(L.stol(RAW, g, {}, so, uch) === L.sektorDalshe(Sk, NS + 5, uch).zakon, 'закон стола после 30 не от сети');
   ok(RAW.kopiya.klyuchi.includes('neon_uchitsya'), 'счёт сети не переезжает с прогрессом');
   console.log('ПАСПОРТ: сеть учится — после 30 при пустом счёте ' + zk.map(k => k + ' ' + dol({}, k).toFixed(2)).join(', ') + '; гас под ' + zk[2] + ' — он приходит в ' + d.toFixed(2) + ' узлов'); }
+/* 48. Значки вместо эмодзи (Ш9 плана выпуска; координатор 04.12: «значки узлов вместо эмодзи»). У каждого узла, закона и сектора свой
+   значок-файл в ik/ и цвет свечения; файлы есть и записаны в лицензии; узлы различимы; после узла 30 значок переходит; экраны берут ik(), не эмодзи. */
+{ const L = await import('./lestnica.js'), Z = RAW.znachki, sp = RAW.soperniki.spisok, zak = RAW.opyty.filter(o => o.zakon), sek = RAW.sektora.spisok;
+  const vse = [...sp, ...zak, ...sek], lic = readFileSync(new URL('./ik/LICENSE.txt', import.meta.url), 'utf8'), art = readFileSync(new URL('../../art/LICENSES.md', import.meta.url), 'utf8');
+  ok(Z && vse.every(x => Array.isArray(x.z) && /^#[0-9a-f]{6}$/.test(x.z[1])), 'у узла, закона или сектора нет значка с цветом');
+  ok(vse.every(x => existsSync(new URL('./' + Z.papka + x.z[0] + '.svg', import.meta.url)) && lic.includes(x.z[0] + '.svg') && art.includes('proby/neon/ik/' + x.z[0] + '.svg')), 'файла значка нет или он не записан в лицензии');
+  ok(new Set(sp.map(x => x.z[0])).size === sp.length, 'у двух узлов один значок');
+  ok(L.sopernik(RAW.lestnica, sp, sp.length + 3).z && L.sektor(RAW.sektora, 7).z && L.sektorDalshe(RAW.sektora, sp.length + 1, {}).z, 'после узла 30 или у сектора значок теряется');
+  const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), kr = readFileSync(new URL('./karta.js', import.meta.url), 'utf8');
+  const html = src.split('\n').filter(l => /innerHTML|return `|kn\(/.test(l) && !/hvast|navigator\.share|Неон, вызов дня/.test(l)).join('\n');
+  const em = html.match(/\$\{(sop|s|sl|zakon|novTrofej|govorit)\.e\}/g) || [];
+  ok(!em.length && /const ik = x =>/.test(src) && /znak\(spisok\[i\], p, r\)/.test(kr), 'экран показывает эмодзи вместо значка: ' + em.join(' '));
+  console.log(`ПАСПОРТ: значки — узлов ${sp.length} (разных ${new Set(sp.map(x => x.z[0])).size}), законов ${zak.length}, секторов ${sek.length}, файлов в ik/ ${new Set(vse.map(x => x.z[0])).size}`); }
 process.exit(ploho ? 1 : 0);

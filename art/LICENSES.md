@@ -115,3 +115,45 @@
 | art/zapas/hq_nabok_blue.png | кружка набок с трещиной; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
 | art/zapas/porter_meshok_poza_blue.png | носильщик с полным мешком, одна поза; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
 | art/zapas/porter_upal_blue.png | носильщик упал с мешком; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
+| proby/neon/ik/asteroid.svg | game-icons.net, «asteroid» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/atom-core.svg | game-icons.net, «atom-core» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/atom.svg | game-icons.net, «atom» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/black-hole-bolas.svg | game-icons.net, «black-hole-bolas» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/boiling-bubbles.svg | game-icons.net, «boiling-bubbles» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/burning-meteor.svg | game-icons.net, «burning-meteor» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/comet-spark.svg | game-icons.net, «comet-spark» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/cosmic-egg.svg | game-icons.net, «cosmic-egg» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/cycle.svg | game-icons.net, «cycle» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/double-ringed-orb.svg | game-icons.net, «double-ringed-orb» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/eclipse-flare.svg | game-icons.net, «eclipse-flare» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/eclipse.svg | game-icons.net, «eclipse» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/evil-comet.svg | game-icons.net, «evil-comet» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/evil-moon.svg | game-icons.net, «evil-moon» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/exploding-planet.svg | game-icons.net, «exploding-planet» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/falling-star.svg | game-icons.net, «falling-star» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/fragmented-meteor.svg | game-icons.net, «fragmented-meteor» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/galaxy.svg | game-icons.net, «galaxy» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/meteor-impact.svg | game-icons.net, «meteor-impact» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/moon-orbit.svg | game-icons.net, «moon-orbit» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/moon.svg | game-icons.net, «moon» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/nested-eclipses.svg | game-icons.net, «nested-eclipses» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/orbital.svg | game-icons.net, «orbital» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/planet-core.svg | game-icons.net, «planet-core» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/polar-star.svg | game-icons.net, «polar-star» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/popcorn.svg | game-icons.net, «popcorn» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/present.svg | game-icons.net, «present» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/ringed-planet.svg | game-icons.net, «ringed-planet» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/round-star.svg | game-icons.net, «round-star» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/snowman.svg | game-icons.net, «snowman» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/sparkles.svg | game-icons.net, «sparkles» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/speedometer.svg | game-icons.net, «speedometer» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/spiky-eclipse.svg | game-icons.net, «spiky-eclipse» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/star-formation.svg | game-icons.net, «star-formation» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/star-prominences.svg | game-icons.net, «star-prominences» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/star-satellites.svg | game-icons.net, «star-satellites» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/star-swirl.svg | game-icons.net, «star-swirl» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/sun-radiations.svg | game-icons.net, «sun-radiations» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/sun.svg | game-icons.net, «sun» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/vortex.svg | game-icons.net, «vortex» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/wind-hole.svg | game-icons.net, «wind-hole» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |
+| proby/neon/ik/wind-slap.svg | game-icons.net, «wind-slap» (копия набора — npm @iconify-json/game-icons 1.2.4) | CC BY 3.0 (текст в proby/neon/ik/LICENSE.txt) |

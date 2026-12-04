@@ -4,7 +4,7 @@ const rnd = n => { let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2
 export function sopernik(L, spisok, st) { // выше последней ступени — «Бесконечная башня»: уровень высший, две случайные причуды
   if (st <= spisok.length) return { ...spisok[Math.max(1, st) - 1], st };
   const r = rnd(st), s = spisok.filter(x => Object.keys(x.p || {}).length), a = s[Math.floor(r() * s.length)], b = s[Math.floor(r() * s.length)];
-  return { e: a.e, imya: (L.dalshe || 'Ступень') + ' ' + st, nrav: a.nrav + ' ' + b.nrav, zakon: a.zakon, ur: 99, p: { ...a.p, ...b.p }, st };
+  return { e: a.e, z: a.z, imya: (L.dalshe || 'Ступень') + ' ' + st, nrav: a.nrav + ' ' + b.nrav, zakon: a.zakon, ur: 99, p: { ...a.p, ...b.p }, st };
 }
 export const boss = (P, st, N) => !!P.put && st <= N && st % P.put.liga === 0; // последняя ступень лиги
 export const zvanie = (L, st) => L.zvaniya[Math.min(L.zvaniya.length - 1, Math.floor((st - 1) / L.zvanie_kazhdye))];
@@ -24,12 +24,12 @@ export function nastroit(P, s) { // причуда — это числа бот�
 }
 // Своя аномалия: закон, который соперник приносит на партию (или null). g — галочки, golosa — пальцы: закон с 👎 не приносит.
 // Сектор: po узлов подряд с одной погодой (законом) и своим способом роста поля. Узел на месте osobyj.mesto — особый, со своим законом. Вернёт { n, mesto, imya, zakon, rost, e } или null за последним сектором.
-export function sektor(Sk, st) { const i = Math.floor((st - 1) / Sk.po), s = Sk.spisok[i]; if (!s || st < 1) return null; const mesto = (st - 1) % Sk.po + 1, os = Sk.osobyj && s.zakon && mesto === Sk.osobyj.mesto; return { n: i + 1, mesto, imya: s.imya, e: s.e, zakon: os ? Sk.osobyj.zakon : s.zakon || null, rost: s.rost || null }; }
+export function sektor(Sk, st) { const i = Math.floor((st - 1) / Sk.po), s = Sk.spisok[i]; if (!s || st < 1) return null; const mesto = (st - 1) % Sk.po + 1, os = Sk.osobyj && s.zakon && mesto === Sk.osobyj.mesto; return { n: i + 1, mesto, imya: s.imya, e: s.e, z: s.z, zakon: os ? Sk.osobyj.zakon : s.zakon || null, rost: s.rost || null }; }
 // Способ роста поля в партии: P.rost = 'sshibka' | 'zhar' | 'pochka' | 'posev'; сектор без роста — рождения нет; способ со снятой галочкой заменяется звездой из сшибки.
 // После узла 30 сеть учится на игроке (Ш8, вторая часть; галочка uchitsya): узел берёт закон пройденного сектора, и чаще тот, где игрок чаще гас.
 // uch: { закон: [партий, поражений] }; вес закона — доля поражений с запасом (p + 1) / (i + 2), выбор постоянен для узла при тех же весах. Вернёт сектор с uchitsya: true.
 export function sektorDalshe(Sk, st, uch) { if (st <= Sk.po * Sk.spisok.length) return null; const s = Sk.spisok.filter(x => x.zakon), v = s.map(x => { const [i, p] = uch[x.zakon] || [0, 0]; return (p + 1) / (i + 2); });
-  let a = rnd(st * 31 + 7)() * v.reduce((x, y) => x + y, 0), j = 0; while (j < s.length - 1 && (a -= v[j]) > 0) j++; return { n: Sk.spisok.indexOf(s[j]) + 1, mesto: 0, imya: s[j].imya, e: s[j].e, zakon: s[j].zakon, rost: s[j].rost || null, uchitsya: true, chasche: (uch[s[j].zakon] || [0, 0])[1] > 0 && v[j] === Math.max(...v) }; } // chasche: под этим законом игрок гас чаще всего
+  let a = rnd(st * 31 + 7)() * v.reduce((x, y) => x + y, 0), j = 0; while (j < s.length - 1 && (a -= v[j]) > 0) j++; return { n: Sk.spisok.indexOf(s[j]) + 1, mesto: 0, imya: s[j].imya, e: s[j].e, z: s[j].z, zakon: s[j].zakon, rost: s[j].rost || null, uchitsya: true, chasche: (uch[s[j].zakon] || [0, 0])[1] > 0 && v[j] === Math.max(...v) }; } // chasche: под этим законом игрок гас чаще всего
 export const uchest = (uch, zk, pobeda) => { const [i, p] = uch[zk] || [0, 0]; return { ...uch, [zk]: [i + 1, p + (pobeda ? 0 : 1)] }; }; // партия с законом zk: +1 партия, поражение +1
 export function rostSektora(P, sek) { if (!sek) return P.rost = 'sshibka'; if (!sek.rost) { delete P.rozhd; return P.rost = null; } return P.rost = sek.rost !== 'sshibka' && !P[sek.rost] ? 'sshibka' : sek.rost; }
 export const stol = (D, g, golosa, s, uch) => { if (!(g.stol && g.put && g.lestnica && s)) return null; const sk = g.sektora && D.sektora && (sektor(D.sektora, s.st) || g.uchitsya && D.uchitsya && sektorDalshe(D.sektora, s.st, uch || {})), zk = sk ? sk.zakon : s.st >= D.stol.s ? s.zakon : null; return zk && !(golosa[zk] < 0) && D.opyty.some(o => o.zakon && o.k === zk) ? zk : null; };
