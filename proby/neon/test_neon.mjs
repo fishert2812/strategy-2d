@@ -254,6 +254,6 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok([{ pobeda: true }, { pobeda: false }, { tren: true }].every(o => !itogKnopki(o).vtor.some(b => /Настрой|меню/.test(b.t))), 'на итоге остались «Настройки» или «В меню»');
   const vse = { pobeda: true, zv: '★★☆', zvPodsk: '☆ за 45 с', zvanie: 'Искра', sobytie: 'Узел 10 зажжён', rekord: 'самая быстрая победа', stat: 'За 38 с' }, L = itogStroki(vse);
   ok(L.length <= lim && L.every(x => !/<br>/.test(x)) && L[0].includes('★★☆') && L[1].includes('☆ за 45 с'), 'на итоге победы больше двух строк или нет звёзд и подсказки: ' + JSON.stringify(L));
-  const Lp = itogStroki({ pobeda: false, zv: '★', sobytie: 'Узел назад: 9', stat: 'За 20 с' }); ok(Lp.length <= lim && Lp[0] === 'Узел назад: 9', 'итог поражения: ' + JSON.stringify(Lp));
+  const Lp = itogStroki({ pobeda: false, zv: '★', sobytie: 'Откат на узел 9', stat: 'За 20 с' }); ok(Lp.length <= lim && Lp[0] === 'Откат на узел 9', 'итог поражения: ' + JSON.stringify(Lp));
   ok(!('itog1' in (await import('./opyty.js')).primenit(RAW, { itog1: false })), 'галочка «Итог в одну кнопку» не выключается'); }
 process.exit(ploho ? 1 : 0);
