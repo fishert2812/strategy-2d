@@ -16,17 +16,23 @@ if (process.env.TORMOZ) for (const p of [A, B]) await (await ctx.newCDPSession(p
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const sost = (p, f) => p.evaluate(f);
 
-await A.goto(URL0); await A.waitForFunction(() => window.__onlajn, null, { timeout: 20000 });
+await A.goto(URL0 + '&profil=a'); await A.waitForFunction(() => window.__onlajn, null, { timeout: 20000 });
 await A.waitForSelector('button[data-m="drug"]', { timeout: 10000 }); { const cM = await b.newContext(), M = await cM.newPage(); await M.setViewportSize({ width: 390, height: 664 }); await M.goto(URL0); await M.waitForSelector('#menu button[data-m="drug"]', { timeout: 10000 }); await M.waitForTimeout(300); const r = await M.evaluate(() => ['drug', 'nastr', 'dalshe'].map(k => { const b = document.querySelector(`#menu button[data-m="${k}"]`); if (!b) return { k, net: 1 }; const q = b.getBoundingClientRect(); return { k, top: Math.round(q.top), bottom: Math.round(q.bottom), h: Math.round(q.height), vh: innerHeight }; })); await cM.close(); nado(r.every(q => !q.net && q.top >= 0 && q.bottom <= q.vh && q.h >= 44), 'дом в один экран на iPhone 390×664: «Играть», «👥 Вдвоём» и ⚙ видны без прокрутки и не меньше 44 точек: ' + r.map(q => q.net ? q.k + ' нет' : `${q.k} ${q.top}–${q.bottom}`).join(', ')); }
 await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
 await A.waitForFunction(() => /Ждём друга/.test(document.querySelector('#menu').textContent), null, { timeout: 10000 });
 const kod = await sost(A, () => window.__onlajn.sost().kod);
 nado(/^\d{5}$/.test(kod) && await sost(A, () => document.querySelector('#menu').textContent.includes('?drug=')), `хозяин показал код ${kod} и ссылку`);
-await B.goto(URL0 + '&drug=' + kod);
+await B.goto(URL0 + '&profil=b&drug=' + kod);
 await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 15, null, { timeout: 20000 })));
 nado(await sost(B, () => !location.search.includes('drug=')), 'у друга код убран из адреса: обновление страницы не войдёт в ту же игру второй раз');
 const vniz = await sost(B, () => { const V = window.__onlajn.sost().V, K = window.__onlajn.sost().K; return V.doma.find(d => d.tip === 'hq' && d.vlad === 1).y < 0 && K.doma.find(d => d.tip === 'hq' && d.vlad === 2).y > 0; });
 nado(vniz, 'у друга его Ядро внизу и голубое (поле повёрнуто), хотя в общей партии он сверху');
+
+// друзья (Неон 40): сыграли вдвоём — оба в списках друг у друга и видят друг друга «в сети»
+const ids = await Promise.all([A, B].map(p => sost(p, () => window.__onlajn.DR.ya().id)));
+await Promise.all([[A, ids[1]], [B, ids[0]]].map(([p, id]) => p.waitForFunction(id => window.__onlajn.DR.spisok().some(d => d.id === id && d.v), id, { timeout: 15000 }).catch(() => {})));
+const vz = await Promise.all([[A, ids[1]], [B, ids[0]]].map(([p, id]) => p.evaluate(id => window.__onlajn.DR.spisok().find(d => d.id === id) || null, id)));
+nado(ids[0] !== ids[1] && vz.every(d => d && d.v), `сыграли вдвоём — друг у друга в друзьях и «в сети»: ${JSON.stringify(vz.map(d => d && d.imya + (d.v ? ' в сети' : ' не в сети')))}`);
 
 // настоящий палец: от своего Гнезда к ближней ничьей планете
 const palec = async p => { const r = await sost(p, () => { const s = window.__onlajn.sost(), S = s.rol === 'g' ? s.V : s.K, my = S.doma.find(d => d.vlad === 1 && d.tip === 'hq'), c = S.doma.filter(d => d.vlad === 0).sort((a, q) => Math.hypot(a.x - my.x, a.y - my.y) - Math.hypot(q.x - my.x, q.y - my.y))[0]; return { a: window.__neon.vPx(my.x, my.y), b: window.__neon.vPx(c.x, c.y), cel: c.id }; });
@@ -64,7 +70,7 @@ const vozvrat = async (kto, nazv) => { const ost = kto === 'B' ? A : B, ush = kt
   const t1 = await sost(ost, () => window.__onlajn.sost().tik); await ost.waitForTimeout(1500); const t2 = await sost(ost, () => window.__onlajn.sost().tik);
   nado(t2 - t1 <= 3, `в паузе партия стоит: такт ${t1} → ${t2}`);
   const nov = await ctx.newPage(); await nov.setViewportSize(kto === 'B' ? { width: 412, height: 915 } : { width: 390, height: 844 }); nov.on('pageerror', e => oshibki.push(nazv + ' после возврата: ' + e.message)); await nov.addInitScript(z => { const g = Storage.prototype.getItem; let svoe = true; Storage.prototype.getItem = function (k) { if (k === 'neon_drug' && svoe && this === localStorage) return JSON.stringify(z); return g.call(this, k); }; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'neon_drug') svoe = false; return s.call(this, k, v); }; }, { rol: rol0, kod: kod0, b: 0, moj: m0, t: Date.now() }); // память своего телефона: оба окна здесь делят одно хранилище
-  await nov.goto(URL0);
+  await nov.goto(URL0 + (kto === 'B' ? '&profil=b' : '&profil=a'));
   await nov.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && !window.__onlajn.sost().vozvrat, null, { timeout: 20000 }).catch(() => {});
   const s2 = await sost(nov, () => { const s = window.__onlajn.sost(); return { rol: s.rol, moj: s.moj, igra: s.igra, tik: s.tik }; });
   nado(s2.igra && s2.rol === rol0 && s2.moj === m0 && s2.tik >= t2, `${nazv} открыл игру снова и вернулся в ту же партию (роль ${s2.rol}, такт ${s2.tik}, у оставшегося ${t2})`);
@@ -92,6 +98,18 @@ if (konec) {
   await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().igra && window.__onlajn.sost().tik > 5 && !document.querySelector('#konec').classList.contains('on'), null, { timeout: 8000 }))).then(() => nado(true, 'реванш: новая партия у обоих'), () => nado(false, 'реванш не начался'));
   const sch = await sost(A, () => document.getElementById('ktext').textContent); nado(/Счёт: ты \d — друг \d/.test(sch), 'на экране конца счёт с другом');
 }
+// «Позвать» из списка друзей: оба вышли в меню; хозяин открывает «Вдвоём», видит друга в сети и зовёт — у друга приглашение, «Играть» — партия
+for (const p of [A, B]) await sost(p, () => { const m = window.__onlajn.ON; document.getElementById('pz').click(); const b = document.querySelector('[data-m="d_sdatsya"]'); if (b) b.click(); });
+await A.waitForTimeout(800); await sost(A, () => window.__onlajn.ON.menu());
+const idB = await sost(B, () => window.__onlajn.DR.ya().id);
+await A.waitForFunction(id => !!document.querySelector(`#drsp [data-m="dr_zov"][data-id="${id}"]`), idB, { timeout: 10000 }).then(async () => { nado(true, 'в «Вдвоём» друг с зелёной точкой и кнопкой «Позвать»'); await A.screenshot({ path: 'out/onlajn_druzya.png' }).catch(() => {}); }, () => nado(false, 'в «Вдвоём» нет друга в сети'));
+await A.click(`#drsp [data-m="dr_zov"][data-id="${idB}"]`).catch(() => {});
+await B.waitForFunction(() => /зовёт играть/.test((document.getElementById('zov') || {}).textContent || ''), null, { timeout: 10000 }).then(() => nado(true, 'у друга всплыло «… зовёт играть!»'), () => nado(false, 'приглашение не дошло'));
+await B.click('#zov [data-z="da"]').catch(() => {});
+await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().igra && window.__onlajn.sost().tik > 5, null, { timeout: 20000 }))).then(() => nado(true, '«Играть» — партия у обоих без ссылки'), () => nado(false, 'по приглашению партия не началась'));
+const idA = await sost(A, () => window.__onlajn.DR.ya().id); await B.close({ runBeforeUnload: true });
+await A.waitForFunction(id => !window.__onlajn.DR.vSeti(id), idB, { timeout: 10000 }).then(() => nado(true, 'друг закрыл игру — у хозяина он «не в сети»'), () => nado(false, 'закрыл игру, а всё ещё «в сети»'));
+
 nado(!oshibki.length, 'ошибок скрипта нет' + (oshibki.length ? ': ' + oshibki.join('; ') : ''));
 console.log(`паспорт: заказано — партия двух окон по ссылке до конца; на деле — код ${kod}, тактов ${s2.kh}, сверено тактов ${s2.vse}, конец ${konec ? 'есть' : 'нет'}`);
 await b.close();

@@ -379,6 +379,9 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(o && !o.vykl && !o.zakon, 'нет галочки «Живые узлы» или она выключена'); ok(!!primenit(D, vybrat(D.opyty, {})).neyron && !primenit(D, vybrat(D.opyty, { neyron: 'vykl' })).neyron, 'галочка neyron не убирает свой раздел');
   ok(N.yarko <= 1 && N.yarko_nichej <= N.yarko && N.znak_nichej >= 0.6 && N.obod > 0 && N.obod < 1, 'нейрон: ничья планета ярче своей, значок ничьей бледный или обод не приглушён: ' + JSON.stringify(N));
   const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/rgba\((\d{2}),\1,\1,0\.9\d\)/.test(m.slice(m.indexOf('const Tsoma'), m.indexOf('const Tkolco'))), 'у тела нейрона середина не тёмная — цифра не прочтётся');
+  { const { vdolSvyazi } = await import('./set.js'), src = readFileSync(new URL('./set.js', import.meta.url), 'utf8'), m = N.usiki.mimo; // отросток в сторону соседа короткий: связь не тонет в отростках
+    ok(m > 0 && vdolSvyazi(0.1, [0], m) < 0.5 && vdolSvyazi(Math.PI, [0], m) === 1 && vdolSvyazi(-0.1, [6.2], m) < 0.5 && vdolSvyazi(1, [], m) === 1 && vdolSvyazi(0, [0], 0) === 1, 'правило «отросток вдоль связи короткий» считает не так');
+    ok(/L = \(.*\) \* vdolSvyazi\(f, svyazi, U\.mimo\)/.test(src), 'отростки в set.js не укорачиваются вдоль связи'); }
   console.log(`ПАСПОРТ: планеты-нейроны, яркость тела ${N.yarko} (ничьей ${N.yarko_nichej}), обод ×${N.obod}`); }
 // 34. Звуковой язык (галочка zvuk8): шум молчит, своё громче чужого, потеря громче всех мелочей
 { const { gromkost, imyaZvuka } = await import('./zvuki.js'), { vybrat, primenit } = await import('./opyty.js'), Z = RAW.zvuk8, o = RAW.opyty.find(q => q.k === 'zvuk8');
@@ -392,4 +395,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(gromkost(null, 'vyhod') === 1, 'без галочки громкость звуков изменилась');
   const molchit = Object.entries(Z.gromkost).filter(([, v]) => !v).map(([k]) => k);
   console.log(`ПАСПОРТ: звуки по важности, в таблице ${Object.keys(Z.gromkost).length}, молчат: ${molchit.join(', ')}; потеря ×${Z.gromkost.poteryal}, чужая мелочь ×${Z.gromkost.chuzhoj}`); }
+// 35. Главный экран на паутине (pautina): дуги карты убраны, за картой та же паутина, что на поле, и растянута на весь экран
+{ const { vybrat, primenit } = await import('./opyty.js'), src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), f = readFileSync(new URL('./fon.js', import.meta.url), 'utf8');
+  const s = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, {})), b = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, { pautina: 'vykl' }));
+  ok(s.karta.fon === 0 && b.karta.fon > 0, 'дуги фона карты: с паутиной ' + s.karta.fon + ', без неё ' + b.karta.fon);
+  ok(/function menu\(v\)[^\n]*v === 'dom' && !!P\.pautina[^\n]*backgroundSize = dfon \? 'cover'[^\n]*pautFon\.kartinka\(/.test(src), 'главный экран не берёт картинку паутины или не растягивает её');
+  ok(/kartinka\(W, H\)[^\n]*toDataURL/.test(f), 'fon.js не отдаёт картинку для главного экрана');
+  console.log(`ПАСПОРТ: главный экран на паутине, дуг карты с паутиной ${s.karta.fon}, без неё ${b.karta.fon}`); }
 process.exit(ploho ? 1 : 0);
