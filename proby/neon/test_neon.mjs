@@ -155,7 +155,8 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(A.set.usiki && B.set && !B.set.usiki && !primenit(RAW, vybrat(RAW.opyty, { set: 'vykl' })).set, 'галочка отростков не работает или гасит всю сеть');
   class At { constructor(a) { this.array = a; } } const geo = { n: 0 }, T3 = { BufferGeometry: class { constructor() { this.attributes = {}; } setAttribute(k, a) { this.attributes[k] = a; } setIndex() {} setDrawRange(a, n) { geo.n = n / 6; } }, BufferAttribute: At, Mesh: class {}, MeshBasicMaterial: class {}, AdditiveBlending: 1 }, CV = [0x8888aa, 0x22ddff, 0xff3377];
   const kv = P => { const set = sozdatSet(T3, { add() {} }, null, RAW.set), S = novayaPartiya(P, 3, 1); for (let i = 0; i < 90; i++) set.obnovit(S, P, i / 30, 1 / 30, CV); return [geo.n, set, S]; }, [qa, set, S] = kv(A), [qb] = kv(B);
-  ok(Math.abs(qa - qb - S.doma.length * U.n * U.segmentov) <= 2 * set.rebra().length, `отростков не столько: разница ${qa - qb}, планет ${S.doma.length}`); // сигналы на нитях случайны: по 2 квадрата на нить
+  const Ue = A.neyron && A.neyron.usiki ? { ...U, ...A.neyron.usiki } : U, naUsik = Ue.segmentov + (Ue.vetka ? 2 * (Ue.vetki || [0.5]).length : 0) + (Ue.konchik ? 1 : 0); // живой узел: свои отростки с веткой
+  ok(Math.abs(qa - qb - S.doma.length * Ue.n * naUsik) <= 2 * set.rebra().length, `отростков не столько: разница ${qa - qb}, планет ${S.doma.length}`); // сигналы на нитях случайны: по 2 квадрата на нить
   S.t += 99; const d = rodit(S, A, 0, 0, 99); set.obnovit(S, A, 4, 1 / 30, CV); const nov = set.rebra().filter(e => e.b === d.id), star = set.rebra().filter(e => e.b !== d.id);
   ok(nov.length > 0 && nov.every(e => e.rost < 0.1) && star.every(e => e.rost === 1), 'нить к рождённой звезде не растёт или старые нити сбросились'); for (let i = 0; i < Math.ceil(U.rost_s * 30) + 2; i++) set.obnovit(S, A, 4, 1 / 30, CV); ok(nov.every(e => e.rost === 1), 'нить к звезде не доросла за rost_s');
   console.log(`ПАСПОРТ: узлы врастают в сеть, отростков на планету ${U.n} (на тесном поле ${U.n_mnogo}), квадратов с ними ${qa}, без них ${qb}; нитей к новой звезде ${nov.length}, растут ${U.rost_s} с`); }
@@ -326,7 +327,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
@@ -340,4 +341,22 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   set.obnovit(S, Pb, 1, 0.016, CV); const bez = geom.n; set.obnovit(S, Ps, 1, 0.016, CV); const s = geom.n, luchej = RAW.set.fon.n * RAW.set.fon.segmentov * 6;
   console.log(`ПАСПОРТ: фон-паутина, отрезков сети без неё ${bez / 6}, с ней ${s / 6} (дальних лучей убрано ${luchej / 6}); узлов ${V.uzly.n}, волокон в пучке до ${V.volokna.n}, яркость волокна ${V.volokna.yarko}`);
   ok(bez - s === luchej, `с паутиной дальние лучи остались: ${bez / 6} → ${s / 6}`); }
+// 33. Планеты-нейроны (галочка neyron): по умолчанию включены, без галочки раздела нет; тело не ярче своего цвета, обод приглушён, а не убран у чужих совсем
+{ const { vybrat, primenit } = await import('./opyty.js'), o = RAW.opyty.find(q => q.k === 'neyron'), N = RAW.neyron;
+  ok(o && !o.vykl && !o.zakon, 'нет галочки «Живые узлы» или она выключена'); ok(!!primenit(D, vybrat(D.opyty, {})).neyron && !primenit(D, vybrat(D.opyty, { neyron: 'vykl' })).neyron, 'галочка neyron не убирает свой раздел');
+  ok(N.yarko <= 1 && N.yarko_nichej <= N.yarko && N.znak_nichej >= 0.6 && N.obod > 0 && N.obod < 1, 'нейрон: ничья планета ярче своей, значок ничьей бледный или обод не приглушён: ' + JSON.stringify(N));
+  const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/rgba\((\d{2}),\1,\1,0\.9\d\)/.test(m.slice(m.indexOf('const Tsoma'), m.indexOf('const Tkolco'))), 'у тела нейрона середина не тёмная — цифра не прочтётся');
+  console.log(`ПАСПОРТ: планеты-нейроны, яркость тела ${N.yarko} (ничьей ${N.yarko_nichej}), обод ×${N.obod}`); }
+// 34. Звуковой язык (галочка zvuk8): шум молчит, своё громче чужого, потеря громче всех мелочей
+{ const { gromkost, imyaZvuka } = await import('./zvuki.js'), { vybrat, primenit } = await import('./opyty.js'), Z = RAW.zvuk8, o = RAW.opyty.find(q => q.k === 'zvuk8');
+  ok(o && !o.vykl && !!primenit(D, vybrat(D.opyty, {})).zvuk8 && !primenit(D, vybrat(D.opyty, { zvuk8: 'vykl' })).zvuk8, 'галочка «Звуки по важности» не работает');
+  ok(imyaZvuka('bah3') === 'bah' && imyaZvuka('m0523') === 'm' && imyaZvuka('udar2') === 'udar', 'имя звука с номером не сводится к общему');
+  const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), imena = new Set([...m.matchAll(/zvuk\('([a-z]+)/g)].map(x => x[1]));
+  for (const k of Object.keys(Z.gromkost)) ok(imena.has(k) || k === 'm', `в таблице громкости звук «${k}», которого нет в игре`);
+  for (const k of ['vyhod', 'podmoga', 'udar']) ok(gromkost(Z, k + '2') === 0, `шум «${k}» звучит`);
+  for (const k of ['vzyal', 'posyl', 'sshibka', 'poteryal', 'm']) ok(gromkost(Z, k) >= 0.8, `важный звук «${k}» тихий`);
+  ok(gromkost(Z, 'poteryal') > gromkost(Z, 'chuzhoj') && gromkost(Z, 'poteryal') >= Math.max(...Object.values(Z.gromkost)), 'потеря своей планеты не громче остального');
+  ok(gromkost(null, 'vyhod') === 1, 'без галочки громкость звуков изменилась');
+  const molchit = Object.entries(Z.gromkost).filter(([, v]) => !v).map(([k]) => k);
+  console.log(`ПАСПОРТ: звуки по важности, в таблице ${Object.keys(Z.gromkost).length}, молчат: ${molchit.join(', ')}; потеря ×${Z.gromkost.poteryal}, чужая мелочь ×${Z.gromkost.chuzhoj}`); }
 process.exit(ploho ? 1 : 0);
