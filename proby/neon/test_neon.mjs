@@ -295,6 +295,15 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) mn = Math.min(mn, Math.hypot(M[i].x - M[j].x, M[i].y - M[j].y));
   ok(K.razvesti >= 44 && mn >= K.razvesti - 0.5, `узлы карты ближе ${K.razvesti}: ${mn.toFixed(1)}`);
   ok(M.every((p, i) => i + 3 >= M.length || M[i + 3].y < p.y) && M.every(p => p.x >= K.pole - 0.01 && p.x <= K.shir - K.pole + 0.01 && p.y >= K.pole - 0.01 && p.y <= K.vys - K.pole + 0.01), 'после разведения путь не идёт вверх или узел вылез за карту'); }
+/* 36. первая партия новичка — победа: с умной подстройкой новый игрок начинает с мягкого соперника (natyag umno.s_start). Робот-новичок
+   (ход раз в 8 с, часто ошибается) на узле 1 выигрывает первую партию почти всегда; со старым началом проигрывал 3 из 4. */
+if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js'), { sopernik, nastroit } = await import('./lestnica.js');
+  const pervaya = (s, seed) => { const P = primenit(RAW, vybrat(RAW.opyty, {})); for (const o of RAW.opyty) if (o.zakon) delete P[o.k]; if (P.rezh) P.rezh.vkl = false; delete P.cel;
+    const sop = sopernik(P.lestnica, RAW.soperniki.spisok, 1), S = novayaPartiya(P, seed, nastroit(P, sop)), T = NT.nachalo(NJ, S, P, s, true); if (sop.p.dumaet_k) T.b.dumaet_s *= sop.p.dumaet_k;
+    let t = 2; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 8; botHod(S, P, 1, 0.4); } } return S.itog === 1; };
+  const nov = NT.novoe(NJ, true).s, star = NT.novoe(NJ, false).s, R = s => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(sd => pervaya(s, sd * 131)).length, a = R(nov), b = R(star);
+  console.log(`ПАСПОРТ: первая партия робота-новичка на узле 1, побед из 10: с мягким началом ${a}, со старым ${b}`);
+  ok(nov < star && a >= 7 && a > b, `первая партия новичка не стала победой: ${a} из 10 (было ${b})`); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));

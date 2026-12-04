@@ -99,7 +99,7 @@ function novaya(pov = null) {
   delete P.cel; if (sop) celUzla(P, P.sektora, sop.st); // цель «Успей» только на своих узлах похода
   partiya = { semya: pov ? pov.semya : semya++, stupen: sop ? sop.st : 0, zakon: zakon ? zakon.k : '', stol: stolTxt != null ? zakon.k : '', ur: sop ? 0 : ur, vyzov: pov && pov.vyzov || 0, pere: pov && pov.pere || 0, povtor: pov && pov.povtor || 0 }; tren = !schet(partiya).put; // tren — партия не двигает узел и серию
   vid = []; S = pov && pov.sohrS || novayaPartiya(P, partiya.semya, ur); if (!(pov && pov.sohrS)) localStorage.removeItem('neon_sohr'); // новая партия стирает сохранённую
-  nt = null; if (vkl.natyag && NT) { ntSost = ntSost || hran('neon_natyag') || NT.novoe(NJ); if (P.rezh) P.rezh.vkl = false; nt = NT.nachalo(NJ, S, P, ntSost.s, !!vkl.natyag_umno); const p = sop && sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka; } // причуды соперника остаются, скорость мысли и ошибки задаёт подстройка
+  nt = null; if (vkl.natyag && NT) { ntSost = ntSost || hran('neon_natyag') || NT.novoe(NJ, !!vkl.natyag_umno); if (P.rezh) P.rezh.vkl = false; nt = NT.nachalo(NJ, S, P, ntSost.s, !!vkl.natyag_umno); const p = sop && sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka; } // причуды соперника остаются, скорость мысли и ошибки задаёт подстройка
   S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
   rostki.length = 0; for (const d of S.doma) vidDoma(d);
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук

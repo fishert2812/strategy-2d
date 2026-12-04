@@ -22,7 +22,7 @@ export function bot(N, s, umno = false) {
   return { dumaet_s: posredi(L.dumaet_s, k), oshibka: posredi(L.oshibka, k) };
 }
 
-export const novoe = N => ({ s: N.sila.s_start, partiy: 0, pobed: 0 });
+export const novoe = (N, umno = false) => ({ s: umno && N.umno && N.umno.s_start != null ? N.umno.s_start : N.sila.s_start, partiy: 0, pobed: 0 }); // умная подстройка начинает с мягкого соперника: первая партия новичка — победа
 
 // После партии: pobeda — true/false, minDol — самая низкая доля сил игрока за партию.
 // p — что ещё знаем о партии: maxDol (самая высокая доля), t (длина, с), umno (галочка «умная подстройка»).
