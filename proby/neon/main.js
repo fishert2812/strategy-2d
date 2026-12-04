@@ -6,6 +6,7 @@ const { novayaPartiya, shag, poslat, botHod, sila, vesVoina } = await import('./
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
+const { itogKnopki, itogStroki } = await import('./itog.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
 const $ = id => document.getElementById(id);
 const muz = sozdatMuzyku(D.muz);
@@ -225,9 +226,19 @@ function pokazatKonec() {
     pro = '<br>' + (vzT ? vzT : tren ? 'Это был повтор: узел и победы подряд не изменились.' : { vverh: `${sop.imya} разбит!${novZvanie ? '' : ' ' + st + '.'}`, vverh_shchit: `${sop.imya} разбит!${novZvanie ? '' : ' ' + st + '.'}<br>Победы подряд дали щит 🛡: одно поражение простится.`, shchit_spas: `Щит 🛡 лопнул, зато узел ${lest.stupen} остался за тобой.`, vniz: `На узел назад. ${st}.`, dno: 'Отступать некуда. Реванш!', pol: `${sop.imya} устоял.<br>Ниже своего сектора не отбросят.` }[lestChto]) + (P.shag && P.put && !tren && sop.st <= NS ? '' : `<br>Дальше: <b>${kto}</b>`); $('esche').textContent = !tren && !pobeda && sl.st === sop.st ? 'Реванш!' : 'В бой!';
     if (novTrofej) pro = `<br><b class="rekord trof">Узел твой: ${novTrofej.e} · зажжено ${trofei.length} из ${NS}</b>` + pro; if (novZvanie) pro = `<br><b class="zvan">НОВОЕ ЗВАНИЕ: ${novZvanie}</b>` + pro; if (novTrofej && novTrofej.st === NS) pro += '<br>' + P.put.final; }
   if (pobeda && novZv && !tren) pro = `<br><b class="zv">${zvStroka(novZv.n)}</b>${novZv.n > novZv.bylo && novZv.bylo ? ' <b class="rekord">лучше прежнего!</b>' : ''}` + (novZv.n < 3 ? `<br><span class="zvp">${[novZv.bez_poter ? '' : '☆ не отдай ни одной своей планеты', novZv.bystro ? '' : `☆ успей за ${novZv.norma} с`].filter(Boolean).join(' · ')}</span>` : '') + pro; // звёзды за узел: что даст следующую
-  if (sop && P.shag && P.put && !tren && sop.st <= NS) pro += polosa(pobeda);
+  if (sop && P.shag && P.put && !tren && sop.st <= NS && !P.itog1) pro += polosa(pobeda);
   localStorage.setItem('neon_rekordy', JSON.stringify(rek));
   $('ktext').innerHTML = `<small>${S.uderzhal ? `🛡 Ядро выстояло ${Math.round(S.t)} с` : P.cel && P.cel.tip === 'uspej' ? `Зажжено ${S.zahvatov || 0} из ${P.cel.n} за ${Math.round(S.t)} с` : `За ${m ? m + ' мин ' : ''}${s} с · захватов ${S.zahvatov || 0}`}${S.komboMax > 1 ? ' · лучшее комбо ×' + S.komboMax : ''}</small>` + (novye.length ? `<br><b class="rekord">Рекорд: ${novye.join(', ')}!</b>` : '') + pro + (zakon ? `<br><small>${stolTxt != null ? `Аномалия узла: ${zakon.e} ${zakon.imya}. Надоела? Поставь ей 👎 в настройках.` : `Аномалия: ${zakon.e} ${zakon.imya}. Понравилась? Поставь 👍 в настройках.`}</small>` : '');
+  if (P.itog1) { // итог в одну кнопку: слово по состоянию, две строки, без «Настройки»
+    const kn = itogKnopki({ pobeda, tren, vyzov: partiya.vyzov }), v = partiya.vyzov && vz(), t = Math.round(S.t), shch = { shchit_spas: 'Щит 🛡 спас узел', vniz: 'Узел назад: ' + lest.stupen, dno: 'Узел остался, бей ещё', pol: 'Ниже сектора не отбросят' };
+    const [l1, l2] = itogStroki({ pobeda, tren, vyzov: partiya.vyzov ? (pobeda ? `☀️ Вызов дня взят за ${t} с` : '☀️ Вызов дня не взят') : '', final: novTrofej && novTrofej.st === NS && P.put ? P.put.final : '',
+      zv: novZv && P.zvezdy ? zvStroka(novZv.n) : '', zvPodsk: pobeda && novZv && !tren && novZv.n < 3 ? [novZv.bez_poter ? '' : '☆ без потерь', novZv.bystro ? '' : `☆ за ${novZv.norma} с`].filter(Boolean).join(' ') : '', zvanie: novZvanie,
+      sobytie: !sop ? (pobeda ? 'Побед подряд: ' + seriya : '') : pobeda ? (novTrofej ? `Узел ${novTrofej.st} зажжён` : `${sop.imya} разбит`) + (lestChto === 'vverh_shchit' ? ' · 🛡' : '') : shch[lestChto] || `${sop.imya} устоял`,
+      rekord: novye[0], stat: S.uderzhal ? `Ядро выстояло ${t} с` : P.cel && P.cel.tip === 'uspej' ? `Зажжено ${S.zahvatov || 0} из ${P.cel.n} за ${t} с` : partiya.vyzov && pobeda && v.vremya < S.t ? `лучшее сегодня ${Math.round(v.vremya)} с` : `За ${t} с` });
+    $('ktext').innerHTML = (l1 ? `<b class="${pobeda ? 'zv' : 'itg'}">${l1}</b>` : '') + (l2 ? `<br><small>${l2}</small>` : '') + (sop && P.shag && P.put && !tren && sop.st <= NS ? polosa(pobeda) : '') + (partiya.vyzov && pobeda ? '<br><button class="vtor" id="hvast">Похвастаться</button>' : '');
+    $('esche').textContent = kn.gl.t; $('esche').dataset.k = kn.gl.k; $('esche').classList.remove('boj'); $('vmenu').textContent = kn.vtor[0].t; }
+  else { delete $('esche').dataset.k; $('vmenu').textContent = 'В меню'; }
+  for (const id of ['povtor', 'ostat2']) $(id).style.display = P.itog1 ? 'none' : '';
   if (novye.length) setTimeout(() => { melodiya([1047, 1319, 1568, 2093], 0.09); blesk(ZOLOTO, 0.3); }, 500);
   $('seriya').textContent = znachok();
 }
@@ -278,7 +289,7 @@ function polosa(pobeda) { // шаг по дороге: полоса ступен
   const byl = sop.st, stal = lest.stupen, niz = Math.min(byl, stal), k = P.shag.okno, uz = n => { const s = D.soperniki.spisok[n - 1]; return s ? `<span class="pn${trofei.includes(n) ? ' moj' : ''}${n % P.put.liga === 0 ? ' boss' : ''}${n === stal ? ' sled' : ''}${!pobeda && n === byl ? ' zloj' : ''}${pobeda && n === byl ? ' pal' : ''}"><i>${s.e}</i><small>${n}</small></span>` : ''; };
   let t = ''; for (let n = niz; n < niz + k && n <= NS; n++) t += uz(n); const sl = sopernik(P.lestnica, D.soperniki.spisok, stal), govorit = pobeda ? sl : sop;
   if (pobeda) setTimeout(() => melodiya([784, 1175], 0.08), P.shag.pryzhok_s * 1000);
-  return `<div class="polosa" style="--ot:${byl - niz};--do:${stal - niz};--dl:${P.shag.pryzhok_s}s">${t}<em>🔵</em></div><span class="pfr">${pobeda ? 'Дальше' : 'Реванш'}: ${govorit.e} ${govorit.imya}</span>`; }
+  return `<div class="polosa" style="--ot:${byl - niz};--do:${stal - niz};--dl:${P.shag.pryzhok_s}s">${t}<em>🔵</em></div>` + (P.itog1 ? '' : `<span class="pfr">${pobeda ? 'Дальше' : 'Реванш'}: ${govorit.e} ${govorit.imya}</span>`); }
 const zs = s => { const k = stol(D, galki(D.opyty, ruchnye), golosa, s), o = k && D.opyty.find(q => q.k === k); return o ? ' · ' + o.e : ''; };
 function doroga() { // путь на главном экране: корона наверху, окно ступеней вокруг твоей, пройденные горят твоим цветом
   const U = P.put, st = lest.stupen, verh = Math.min(NS, Math.max(st + 2, U.okno)), niz = Math.max(1, verh - U.okno + 1), ryad = n => { const s = D.soperniki.spisok[n - 1], moj = trofei.includes(n), b = n % U.liga === 0;
@@ -300,7 +311,7 @@ let sbrosT = 0; const sbrosTekst = () => { $('osbros').textContent = chas < sbro
 $('osbros').addEventListener('click', () => { if (chas >= sbrosT) { sbrosT = chas + 4; sbrosTekst(); setTimeout(sbrosTekst, 4100); return; } sbrosT = 0;
   ntSost = null; for (const k of ['neon_lestnica', 'neon_seriya', 'neon_rekordy', 'neon_slava', 'neon_natyag', 'neon_natyag_ist', 'neon_zvezdy']) localStorage.removeItem(k); trofei.length = 0; hran('neon_trofei', trofei); lest = { stupen: 1, podryad: 0, shchit: false, rekord: 1 }; seriya = 0; for (const k in videl) delete videl[k];
   galkiPomenyal = true; sbrosTekst(); $('ostatus').textContent = 'Прогресс сброшен: снова узел 1, рекорды с нуля. Галочки и голоса на месте.'; });
-$('esche').addEventListener('click', () => { dopisatEsche(); novaya(); });
+$('esche').addEventListener('click', e => { dopisatEsche(); novaya(e.currentTarget.dataset.k === 'povtor' ? partiya : null); });
 $('ostat').addEventListener('click', pokazatOpyty); $('ostat2').addEventListener('click', pokazatOpyty);
 $('ozakr').addEventListener('click', () => { $('opyty').classList.remove('on'); pauza = !!menuVid; if (galkiPomenyal) { galkiPomenyal = false; if (!S.itog && S.t > 5) zapisat(true); const dom = menuVid === 'dom'; novaya(); menu(dom ? 'dom' : ''); } else if (menuVid) menu(menuVid); }); // сменил галочку — сразу новая партия с новыми правилами, ступень и серия не страдают
 let galkiPomenyal = false;
