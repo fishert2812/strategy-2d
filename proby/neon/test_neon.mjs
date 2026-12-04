@@ -360,7 +360,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js', 'teksty.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js', 'teksty.js', 'otlov.js', 'druzya.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
@@ -512,11 +512,13 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
 /* 51. Строки поля и итога — в neon.json → tekst (Ш10, вторая часть: «в коде нет русских строк вне файла текстов»).
    Каждый ключ TX('…') из main.js есть в tekst; русских строк в main.js не больше прежнего (храповик: следующие части только уменьшают число); подстановка работает. */
 { const { tx } = await import('./teksty.js'), src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), kl = [...src.matchAll(/TX\((?:'([\w.]+)'|[^)]*?\? '([\w.]+)' : '([\w.]+)')/g)].flatMap(m => m.slice(1).filter(Boolean));
-  const net = [...new Set([...src.matchAll(/'((?:pole|itog)\.\w+)'/g)].map(m => m[1]))].filter(k => tx(RAW.tekst, k) === k);
-  ok(kl.length >= 30 && !net.length, 'в tekst нет строк для ключей: ' + net.join(', '));
-  const ru = src.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, PREDEL = 151;
+  const fl = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8'), onl = fl('onlajn.js'), kluchi = [...new Set([...(src + fl('otlov.js') + fl('druzya.js')).matchAll(/'((?:pole|itog|vdvoem|otchet|lab)\.\w+)'/g)].map(m => m[1]).concat([...onl.matchAll(/TX\(([^)]*)\)/g)].flatMap(m => [...('(' + m[1]).matchAll(/(?:\(|\? |: )'([a-z_0-9]+)'/g)].map(q => 'vdvoem.' + q[1]))))];
+  const net = kluchi.filter(k => tx(RAW.tekst, k) === k);
+  ok(kl.length >= 30 && kluchi.length >= 100 && !net.length, 'в tekst нет строк для ключей: ' + net.join(', '));
+  const ruF = t => t.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, ru = src.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, PREDEL = 137;
+  const HR = { 'onlajn.js': 52, 'otlov.js': 20, 'druzya.js': 0 }; for (const f in HR) ok(ruF(fl(f)) <= HR[f], `в ${f} русских строк ${ruF(fl(f))}, больше храповика ${HR[f]} (остались только служебные метки журнала): слова игрока клади в neon.json → tekst`);
   ok(ru <= PREDEL, `в main.js русских строк ${ru}, больше храповика ${PREDEL}: новые строки клади в neon.json → tekst`);
   ok(tx(RAW.tekst, 'pole.smyali', { n: 7 }) === 'Смяли! Уцелело 7' && tx(RAW.tekst, 'itog.za_min', { m: 1, s: 5, n: 3 }) === 'За 1 мин 5 с · захватов 3' && tx(RAW.tekst, 'net.takogo') === 'net.takogo', 'подстановка строк tekst не та');
-  ok(!/'(?:ПОБЕДА!|Ядро погасло!|Твоя!|Отняли!|Родилась звезда!)'/.test(src), 'строки поля и итога снова в коде');
-  console.log('ПАСПОРТ: тексты — строк поля ' + Object.keys(RAW.tekst.pole).length + ', итога ' + Object.keys(RAW.tekst.itog).length + '; русских строк в main.js ' + ru + ' (храповик ' + PREDEL + ')'); }
+  ok(!/'(?:ПОБЕДА!|Ядро погасло!|Твоя!|Отняли!|Родилась звезда!)'/.test(src + onl) && !/ВДВОЁМ|Позвать друга|Выдели всё/.test(onl + fl('otlov.js') + fl('druzya.js')), 'строки поля, итога, «Вдвоём» или отчёта снова в коде');
+  console.log('ПАСПОРТ: тексты — строк поля ' + Object.keys(RAW.tekst.pole).length + ', итога ' + Object.keys(RAW.tekst.itog).length + ', «Вдвоём» ' + Object.keys(RAW.tekst.vdvoem).length + ', отчёта ' + Object.keys(RAW.tekst.otchet).length + ', лаборатории ' + Object.keys(RAW.tekst.lab).length + '; русских строк в main.js ' + ru + ' (храповик ' + PREDEL + ')'); }
 process.exit(ploho ? 1 : 0);

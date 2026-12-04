@@ -7,7 +7,8 @@
 const KL = 'neon_otlov';
 const vr = ms => { const d = new Date(ms), n = (v, k = 2) => String(v).padStart(k, '0'); return `${n(d.getHours())}:${n(d.getMinutes())}:${n(d.getSeconds())}.${n(d.getMilliseconds(), 3)}`; };
 
-export function sozdatOtlov(O, versiya) {
+import { tx } from './teksty.js';
+export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: слова окна отчёта
   let L = [], oshibok = 0, sohrT = 0;
   let proshlyj = null; // события прошлого запуска: если он оборвался недавно — скорее всего это и есть вылет
   try { const p = JSON.parse(localStorage.getItem(KL) || 'null'); if (p && Date.now() - p.t < O.proshlyj_min * 60000 && p.L && p.L.length) proshlyj = p; } catch (_) {}
@@ -40,12 +41,12 @@ export function sozdatOtlov(O, versiya) {
   async function otdat(t, snimok) {
     const f = [new File([t], 'neon_otchet.txt', { type: 'text/plain' })];
     if (snimok) try { f.push(new File([await (await fetch(snimok)).blob()], 'neon_ekran.png', { type: 'image/png' })); } catch (_) {}
-    try { if (navigator.canShare && navigator.canShare({ files: f })) { await navigator.share({ files: f, title: 'Неон: отчёт об ошибке' }); return 'podelilsya'; } } catch (e) { if (e && e.name === 'AbortError') return 'otmena'; }
+    try { if (navigator.canShare && navigator.canShare({ files: f })) { await navigator.share({ files: f, title: tx(T, 'otchet.zagolovok') }); return 'podelilsya'; } } catch (e) { if (e && e.name === 'AbortError') return 'otmena'; }
     try { await Promise.race([navigator.clipboard.writeText(t), new Promise((_, n) => setTimeout(n, 2500))]); return 'skopirovano'; } catch (_) { pokazat(t); return 'net'; }
   }
   function pokazat(t) { // буфер обмена не дался: текст отчёта на весь экран — выделить и скопировать пальцем
     const e = document.createElement('div'); e.id = 'otlovtekst'; e.style.cssText = 'position:fixed;inset:0;z-index:20;background:rgba(5,4,20,0.97);display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 14px 14px;color:#fff';
-    e.innerHTML = '<b>Выдели всё и скопируй в чат</b><textarea readonly style="flex:1;font:11px monospace;background:#0b0a24;color:#cfe;border:1px solid #19e3ff;border-radius:10px;padding:8px"></textarea><button class="vtor">Закрыть</button>';
+    e.innerHTML = `<b>${tx(T, 'otchet.vydeli')}</b><textarea readonly style="flex:1;font:11px monospace;background:#0b0a24;color:#cfe;border:1px solid #19e3ff;border-radius:10px;padding:8px"></textarea><button class="vtor">${tx(T, 'otchet.zakryt')}</button>`;
     e.querySelector('textarea').value = t; e.querySelector('button').onclick = () => e.remove(); document.body.appendChild(e); }
   return { z, kadr, tekst, otdat, spisok: () => L, oshibok: () => oshibok };
 }
