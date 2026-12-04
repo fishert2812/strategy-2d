@@ -343,7 +343,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const pole = (st, sd) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')); const s = sopernik(RAW.lestnica, RAW.soperniki.spisok, st); nastroit(Q, s); chervoUzla(Q, st); urokUzla(Q, st); return [Q, novayaPartiya(Q, sd, 0)]; };
   const vid = S => S.doma.map(d => d.tip + d.x + ',' + d.y + ':' + d.n).join(' ');
   ok([1, 2, 3].every(st => vid(pole(st, 1)[1]) === vid(pole(st, 99)[1])) && vid(pole(4, 1)[1]) !== vid(pole(4, 99)[1]), 'поле узла-урока меняется от зерна или урок попал на узел 4');
-  ok([1, 2, 3].every(st => { const [Q, S] = pole(st, 5); return Q.urok.slovo.split(' ').length === 1 && S.botT === Q.urok.son_s; }) && pole(1, 5)[1].botT > pole(2, 5)[1].botT, 'на уроке больше одного слова или соперник просыпается не вовремя');
+  ok([1, 2, 3].every(st => { const [Q, S] = pole(st, 5); return Q.urok.slovo.length <= RAW.uroki.dlina && S.botT === Q.urok.son_s; }) && pole(1, 5)[1].botT > pole(2, 5)[1].botT, 'подсказка урока длиннее строки или соперник просыпается не вовремя');
   ok(!('uroki' in primenit(RAW, { uroki: false, put: true })) && !('uroki' in primenit(RAW, { uroki: true, put: false })), 'галочка «Узлы-уроки» не выключается');
   const igra = (st, sd) => { const [Q, S] = pole(st, sd); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } } return S.itog === 1; };
   let horosho = 0; const N = 10; for (let k = 0; k < N; k++) if ([1, 2, 3].every(st => igra(st, k * 2 + 1) || igra(st, k * 2 + 2))) horosho++;
@@ -466,7 +466,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const vid = S => S.doma.map(d => d.tip + d.vlad + d.x + ',' + d.y + ':' + d.n).join(' ');
   ok(UZ.join() === '5,7,8,9,13,19,25', 'уроки секторов не на тех узлах: ' + UZ.join());
   ok(UZ.every(st => vid(pole(st, 1)[1]) === vid(pole(st, 77)[1])), 'поле урока сектора меняется от зерна');
-  ok(UZ.every(st => { const [Q, S, sk] = pole(st, 3); return Q.urok.slovo.split(' ').length === 1 && Q.urok.son_s == null && S.botT === Q.bot.pervyj_hod_s && (!sk.zakon || !!Q[sk.zakon]); }), 'на уроке сектора больше одного слова, соперник спит или закона сектора нет');
+  ok(UZ.every(st => { const [Q, S, sk] = pole(st, 3); return Q.urok.slovo.length <= RAW.uroki.dlina && Q.urok.son_s == null && S.botT === Q.bot.pervyj_hod_s && (!sk.zakon || !!Q[sk.zakon]); }), 'подсказка урока сектора длиннее строкиго слова, соперник спит или закона сектора нет');
   ok(pole(5, 3)[1].doma.filter(d => d.tip === 'chervo' && d.para != null).length === 2 && pole(8, 3)[0].cel.tip === 'uspej' && pole(9, 3)[0].cel.tip === 'derzhis', 'на уроке нет Червоточины или цели «Успей»/«Продержись»');
   ok(pole(9, 3)[1].doma.some(d => d.vlad === 1 && d.tip === 'katushka') && pole(25, 3)[1].doma.some(d => d.vlad === 1 && d.n >= RAW.kipyatok.potolok), 'на уроках «Держись» и «Кипит» нет своей Пушки или полной планеты');
   const igra = (st, sd, nts) => { const [Q, S] = pole(st, sd), nt = NT.nachalo(NJ, S, Q, nts.s, true); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); NT.shag(NJ, nt, S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } }
@@ -495,4 +495,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const t = zhurnalTekst(zh, 200, 'версия 1', U).split('\n'); ok(t.length === zh.length + 3 && /^Удержание: сеансов 4, партий за сеанс 2, ещё сразу 43 %, назавтра 1 из 2 дн\.$/.test(t.at(-1)), 'нет строки удержания: ' + t.at(-1));
   ok(ruka(t.join('\n')).partij === zh.length && uderzhanie([], U) === null && zhurnalTekst([], 200, 'в', U).split('\n').length === 2, 'строка удержания ломает руку или пустой журнал');
   console.log('ПАСПОРТ: удержание — ' + t.at(-1)); }
+/* 49. Прыжок через Червоточину виден (Роман 04.12: «я до сих пор не понимаю как работает червоточина… и вообще ли работает ли она»):
+   у входа всплеск, у выхода всплеск сильнее и кольцо, обе спирали вздрагивают заметно; подсказка урока 5 говорит, что делать, а не одно слово. */
+{ const V = RAW.chervo.vid, src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), sk = src.slice(src.indexOf("e.tip === 'skachok'"), src.indexOf("e.tip === 'skachok'") + 700);
+  ok(V && V.vyhod_iskr > V.vhod_iskr && V.vhod_iskr >= 6 && V.kolco > 1 && V.tolchok >= 0.4, 'прыжок Червоточины почти не виден: ' + JSON.stringify(V));
+  ok(/vzryv\(a\.x/.test(sk) && /vzryv\(b\.x/.test(sk) && /kolco\(b\.x/.test(sk), 'у прыжка нет вспышки на входе или на выходе');
+  ok(/спирал/.test(RAW.uroki.uzly[5].slovo) && RAW.uroki.uzly[5].slovo.split(' ').length > 3, 'подсказка урока Червоточины не объясняет, что делать: ' + RAW.uroki.uzly[5].slovo);
+  console.log('ПАСПОРТ: прыжок Червоточины — вход ' + V.vhod_iskr + ' искр, выход ' + V.vyhod_iskr + ' и кольцо ' + V.kolco + '; урок 5: «' + RAW.uroki.uzly[5].slovo + '»'); }
 process.exit(ploho ? 1 : 0);
