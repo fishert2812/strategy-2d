@@ -9,6 +9,7 @@ const { oknoIgroka } = await import('./igrok.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const { sozdatFon } = await import('./fon.js?v=' + VER);
+const { gromkost } = await import('./zvuki.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
 const { itogKnopki, itogStroki, schet, luchshe, naKarte } = await import('./itog.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
@@ -43,6 +44,10 @@ const krug = (g, w, r0, r1, stops) => { const r = g.createRadialGradient(w / 2, 
 const Tsvet = holst(128, 128, (g, w) => krug(g, w, 0, w / 2, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.55)'], [0.6, 'rgba(255,255,255,0.12)'], [1, 'rgba(255,255,255,0)']]));
 const Tiskra = holst(64, 64, (g, w) => krug(g, w, 0, w / 2, [[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,255,255,0.9)'], [0.55, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']]));
 const Tdisk = holst(256, 256, (g, w) => krug(g, w, 0, w / 2 - 6, [[0, 'rgba(255,255,255,0.55)'], [0.8, 'rgba(255,255,255,0.9)'], [0.97, 'rgba(255,255,255,1)'], [1, 'rgba(255,255,255,0)']]));
+const Tsoma = [0, 1, 2].map(k => holst(256, 256, (g, w) => { // живой узел (галочка neyron): неровный сгусток, тёмная середина под цифрой, светящаяся оболочка без жёсткого края
+  const c = w / 2, R = w / 2 - 14, f = t => R * (1 + 0.05 * Math.sin(3 * t + k * 2.1) + 0.035 * Math.sin(5 * t + k * 1.3) + 0.02 * Math.sin(8 * t + k)); g.beginPath(); for (let i = 0; i <= 240; i++) { const t = i / 240 * 6.2832; g[i ? 'lineTo' : 'moveTo'](c + Math.cos(t) * f(t), c + Math.sin(t) * f(t)); }
+  const q = g.createRadialGradient(c, c, 0, c, c, R * 1.08); q.addColorStop(0, 'rgba(125,125,125,0.96)'); q.addColorStop(0.3, 'rgba(85,85,85,0.96)'); q.addColorStop(0.6, 'rgba(90,90,90,0.96)'); q.addColorStop(0.83, 'rgba(215,215,215,1)'); q.addColorStop(0.94, 'rgba(255,255,255,1)'); q.addColorStop(1, 'rgba(255,255,255,0.6)');
+  g.shadowColor = '#fff'; g.shadowBlur = 12; g.fillStyle = q; g.fill(); }));
 const Tkolco = holst(256, 256, (g, w) => { g.shadowColor = '#fff'; g.shadowBlur = 14; g.lineWidth = 9; g.strokeStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 22, 0, 7); g.stroke(); g.stroke(); });
 const Tnit = holst(8, 32, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.5, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
 const Tfon = holst(64, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#22092e'); r.addColorStop(0.45, '#0a0a20'); r.addColorStop(0.55, '#0a0a20'); r.addColorStop(1, '#04202e'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -75,9 +80,9 @@ const vMir = (px, py) => [(px - W / 2) / U, -(py - H / 2) / U + CY];
 // ---------- звук (синтез, без файлов)
 let AC = null, posl = {};
 function zvuk(imya, f0, f1, dl, gr = 0.15, vid = 'sine', pauza = 0) {
-  if (!AC) return; const t = AC.currentTime; if (posl[imya] && t - posl[imya] < pauza) return; posl[imya] = t;
+  if (!AC) return; const t = AC.currentTime; if (posl[imya] && t - posl[imya] < pauza) return; posl[imya] = t; gr *= gromkost(P.zvuk8, imya); if (gr <= 0) return; // звуковой язык: громкость по важности; со звуковым языком звук начинается мягко, без щелчка
   const o = AC.createOscillator(), g = AC.createGain(); o.type = vid; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dl);
-  g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.001, t + dl); o.connect(g).connect(muz.suho || AC.destination); o.start(t); o.stop(t + dl + 0.02);
+  if (P.zvuk8) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gr, t + P.zvuk8.ataka_s); } else g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.001, t + dl); o.connect(g).connect(muz.suho || AC.destination); o.start(t); o.stop(t + dl + 0.02);
 }
 const melodiya = (noty, shag = 0.11, vid = 'triangle') => noty.forEach((n, i) => setTimeout(() => zvuk('m' + i + n, n, n * 1.01, 0.22, 0.2, vid), i * shag * 1000));
 
@@ -166,6 +171,7 @@ function sobytiya() {
       v.tolchok = 0.5; kolco(d.x, d.y, CV[e.vlad], 3.6); kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[e.vlad], d.tip === 'hq' ? 40 : 18); tryaska = Math.max(tryaska, d.tip === 'hq' ? 0.6 : 0.22); blesk(CV[e.vlad], d.tip === 'hq' ? 0.5 : 0.16);
       if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; skazat('', 'Есть ' + P.doma[d.tip].imya + '!'); kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>Есть ${P.doma[d.tip].imya.toUpperCase()}!</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else vsplyv(d.x, d.y, 'Твоя!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { vsplyv(d.x, d.y, 'Отняли!', 2); if (d.tip !== 'hq') replika('vzyal'); } }
       if (e.vlad === 1 && e.byl === 2 && d.tip !== 'hq') replika('poteryal');
+      if (P.zvuk8 && e.byl === 1 && e.vlad === 2) zvuk('poteryal', 240, 70, 0.45, 0.2, 'sine'); else if (P.zvuk8 && e.vlad === 2) zvuk('chuzhoj', 330, 250, 0.08, 0.06, 'triangle', 0.15); // потерял своё — глухой удар; чужой взял ничью — тихий щелчок
     } else if (e.tip === 'kombo') { // серия захватов: звук выше с каждым шагом, бонусные искры
       if (e.vlad === 2) { setTimeout(() => vsplyv(d.x, d.y + 0.8, `Его комбо ×${e.n}  +${e.bonus}`, 2), 220); zvuk('kombo2', 260, 180, 0.15, 0.1, 'sawtooth'); continue; }
       const n = Math.min(e.n, 7); skazat('', P.golos && P.golos.frazy.seriya[Math.min(e.n - 2, P.golos.frazy.seriya.length - 1)]); for (let q = 0; q < 4; q++) muz.zvon(9 + n + q, 0.2, 0.14, 'square', 0.2 + q * 0.06);
@@ -396,6 +402,7 @@ function kadr(now) {
     v.takt.visible = d.vlad === 1 && !S.itog && !!P.takt; if (v.takt.visible) { v.takt.position.set(d.x, d.y, 0); v.takt.scale.setScalar(r * 2.34 * (1 + (1 - faza) * 0.75)); v.takt.material.color.setHex(ZOLOTO); v.takt.material.opacity = faza * faza * 0.5; } // кольцо сжимается к ободу: коснулось — доля
     v.disk.position.set(d.x, d.y, 0); v.disk.scale.setScalar(r * 2); v.disk.material.color.copy(cvet).multiplyScalar(d.vlad ? 0.3 : 0.22); v.disk.material.opacity = 0.96;
     v.obod.position.set(d.x, d.y, 0); v.obod.scale.setScalar(r * 2.34 * (1 + bit * 0.05 + v.zvonT * 0.25)); v.obod.material.color.copy(cvet); v.obod.material.opacity = d.vlad ? 1 : 0.6;
+    if (P.neyron) { const t = Tsoma[d.id % 3]; if (v.disk.material.map !== t) { v.disk.material.map = t; v.disk.material.needsUpdate = true; } v.disk.scale.setScalar(r * 2.3); v.disk.rotation.z = chas * 0.06 + d.id; v.disk.material.color.copy(cvet).multiplyScalar(d.vlad ? P.neyron.yarko : P.neyron.yarko_nichej); v.obod.material.opacity *= P.neyron.obod; if (!d.vlad) v.znak.material.opacity = P.neyron.znak_nichej; } // живой узел: тело вместо кружка с ободом
     v.znak.position.set(d.x, d.y + r * 0.36, 0); v.znak.scale.setScalar(r * (d.tip === 'hq' ? 0.8 : 0.62)); v.znak.material.color.copy(cvet).lerp(tmp.setHex(BELYJ), 0.55); v.znak.material.opacity = d.vlad ? 0.95 : 0.6; if (G && d.tip === 'korobok') { const f = (chas * 1.3 + i * 0.37) % 1; v.znak.position.x += (f - 0.5) * r * 0.7; v.znak.material.opacity *= 0.35 + 0.65 * Math.sin(f * Math.PI); } if (d.tip === 'hq') v.znak.rotation.z = Math.sin(chas * 1.1) * 0.12; if (d.tip === 'chervo') { v.znak.position.y = d.y; v.znak.scale.setScalar(r * 1.75); v.znak.material.opacity = d.vlad ? 0.4 : 0.24; v.znak.rotation.z = -chas * (d.vlad ? 1.6 : 0.6); } // воронка крутится под числом на весь диск
     v.zona.visible = d.tip === 'katushka' && (d.vlad !== 0 || !!G); if (v.zona.visible) { v.zona.position.set(d.x, d.y, 0); v.zona.scale.setScalar(T.radius * 2.34); v.zona.material.color.copy(cvet); v.zona.material.opacity = d.vlad ? 0.1 + (d.strel > 0 ? 0.14 : 0) : 0.1; }
     v.luch.visible = !!G && d.tip === 'katushka'; if (v.luch.visible) { const a = chas * 6.283 / G.luch_ob_s + i * 2; v.luch.position.set(d.x + Math.cos(a) * T.radius / 2, d.y + Math.sin(a) * T.radius / 2, 0); v.luch.rotation.z = a; v.luch.scale.set(T.radius, 0.5, 1); v.luch.material.color.copy(cvet); v.luch.material.opacity = d.vlad ? 0.55 : 0.3; } // луч маяка длиной в радиус: видно, куда Пушка достаёт

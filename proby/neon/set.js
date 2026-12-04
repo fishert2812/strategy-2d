@@ -27,7 +27,7 @@ export function sozdatSet(THREE, scene, Tnit, V) {
   return { obnovit(S, P, chas, dt, CV, rad = () => 0.8) {
     nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true;
     if (S !== bylS) { rebra = []; bylS = S; bylN = -1; } if (S.doma.length !== bylN) sobrat(S);
-    const C = CV.map(rgb), n = V.segmentov, U = P.set.usiki;
+    const C = CV.map(rgb), n = V.segmentov, U = P.set.usiki, U0 = U;
     if (!P.pautina) for (const q of fon) { const k = q.k + Math.sin(chas * 0.23 + q.f) * 0.05; let p = [q.x0, q.y0]; for (let i = 1, m = V.fon.segmentov; i <= m; i++) { const z = tochka(q.x0, q.y0, q.x1, q.y1, k, i / m), ya = V.fon.yarko * Math.sin(Math.PI * (i - 1) / m), yb = V.fon.yarko * Math.sin(Math.PI * i / m); quad(p[0], p[1], z[0], z[1], V.fon.tolsh, q.c, ya, q.c, yb); p = z; } }
     for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s); if (!U) e.rost = 1; else if (e.rost < 1) { e.rost = Math.min(1, e.rost + dt / U.rost_s); e.al = 1; }
       const svoya = A.vlad && A.vlad === B.vlad, ka = (svoya ? V.yarko : A.vlad ? V.svoj_konec : V.tusklo) * e.al, kb = (svoya ? V.yarko : B.vlad ? V.svoj_konec : V.tusklo) * e.al, ca = C[A.vlad], cb = C[B.vlad];
@@ -43,9 +43,13 @@ export function sozdatSet(THREE, scene, Tnit, V) {
       const zhivaya = A.vlad || B.vlad ? 1 : M.nichej; for (let zh = 0; zh < 2; zh++) { let p = null; for (let i = 0; i <= m; i++) { const s = i / m, z = tochka(A.x, A.y, B.x, B.y, A.mostK, s), okno = Math.sin(Math.PI * s), vit = Math.sin(s * M.vitkov * 6.283 + chas * 0.7 + zh * Math.PI) * M.razlet * okno, q = [z[0] + nx * vit, z[1] + ny * vit, s];
           if (p) { const beg = u => 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin((u * M.voln - chas * M.skorost + zh * 0.5) * 6.283), 3), y0 = M.yarko * beg(p[2]) * zhivaya, y1 = M.yarko * beg(s) * zhivaya, t = M.tolsh * (0.6 + 0.8 * Math.abs(Math.sin(s * 9 + zh * 2 + A.id))), c0 = sm(ca, cb, p[2]), c1 = sm(ca, cb, s);
             quad(p[0], p[1], q[0], q[1], M.oreol, c0, y0 * 0.3, c1, y1 * 0.3); quad(p[0], p[1], q[0], q[1], t, sm(c0, BEL, 0.5), y0, sm(c1, BEL, 0.5), y1); } p = q; } } }
-    if (U) { const m = S.doma.length > V.mnogo ? U.n_mnogo : U.n; for (const d of S.doma) { const c = C[d.vlad], r = rad(d), ya = d.vlad ? U.yarko : U.yarko_nichej, vz = vozr.get(d) ?? (vozr.set(d, bylS === S && S.t > 1 ? 0 : 1), vozr.get(d)), k = Math.min(1, vz + dt / U.rost_s); vozr.set(d, k); // усики: узел — сгусток, из которого растут отростки
+    // живой узел (P.neyron): отростки длиннее, толще у тела и ветвятся
+    if (U0) { const U = P.neyron && P.neyron.usiki ? { ...U0, ...P.neyron.usiki } : U0, m = S.doma.length > V.mnogo ? U.n_mnogo : U.n; for (const d of S.doma) { const c = C[d.vlad], r = rad(d), ya = d.vlad ? U.yarko : U.yarko_nichej, vz = vozr.get(d) ?? (vozr.set(d, bylS === S && S.t > 1 ? 0 : 1), vozr.get(d)), k = Math.min(1, vz + dt / U.rost_s); vozr.set(d, k); // усики: узел — сгусток, из которого растут отростки
       for (let j = 0; j < m; j++) { const h = (d.id * 7 + j * 13) % 17 / 17, f = j / m * 6.283 + h * 1.3 + Math.sin(chas * 0.5 + d.id + j) * U.kachanie, L = U.dlina[0] + (U.dlina[1] - U.dlina[0]) * h, zg = (h - 0.5) * U.izgib; let px = d.x + Math.cos(f) * r * 0.82, py = d.y + Math.sin(f) * r * 0.82;
-        for (let i = 1; i <= U.segmentov; i++) { const t = i / U.segmentov * k, ff = f + zg * t, zx = d.x + Math.cos(ff) * (r * 0.82 + L * t), zy = d.y + Math.sin(ff) * (r * 0.82 + L * t), y0 = ya * (1 - (i - 1) / U.segmentov), y1 = ya * (1 - i / U.segmentov); quad(px, py, zx, zy, U.tolsh * (1 - 0.6 * i / U.segmentov), c, y0, c, y1); px = zx; py = zy; } } } }
+        for (let i = 1; i <= U.segmentov; i++) { const t = i / U.segmentov * k, ff = f + zg * t, zx = d.x + Math.cos(ff) * (r * 0.82 + L * t), zy = d.y + Math.sin(ff) * (r * 0.82 + L * t), y0 = ya * (1 - (i - 1) / U.segmentov), y1 = ya * (1 - i / U.segmentov); quad(px, py, zx, zy, U.tolsh * (1 - (U.suzh || 0.6) * i / U.segmentov), c, y0, c, y1);
+          if (U.konchik && i === U.segmentov) quad(zx - Math.cos(ff) * 0.12, zy - Math.sin(ff) * 0.12, zx, zy, U.konchik, BEL, 0, c, y1 + U.yarko * 0.6); // светящийся кончик
+          if (U.vetka && (U.vetki || [0.5]).some(q => i === Math.round(U.segmentov * q))) { const fv = ff + (h > 0.5 ? 1 : -1) * U.vetka, Lv = L * 0.45 * k; quad(zx, zy, zx + Math.cos(fv) * Lv * 0.5, zy + Math.sin(fv) * Lv * 0.5, U.tolsh * 0.35, c, y1, c, y1 * 0.5); quad(zx + Math.cos(fv) * Lv * 0.5, zy + Math.sin(fv) * Lv * 0.5, zx + Math.cos(fv + zg * 0.3) * Lv, zy + Math.sin(fv + zg * 0.3) * Lv, U.tolsh * 0.2, c, y1 * 0.5, c, 0); }
+          px = zx; py = zy; } } } }
     g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; g.setDrawRange(0, nq * 6);
   }, rebra: () => rebra };
 }
