@@ -1,6 +1,8 @@
 // Живая сеть поля «Неона»: только вид, правил не трогает. Планеты — узлы, между соседями тянутся светящиеся нити,
 // по нитям бегут сигналы. Нить между двумя твоими узлами горит твоим цветом: видно, как растёт твоя сеть.
 // Летать можно куда угодно: нити не дороги, а свет. Числа — neon.json (set). Всё рисуется одной сеткой треугольников.
+// отросток в сторону связи (ближе угла mimo) остаётся коротким — связь не спутать с отростком
+export const vdolSvyazi = (f, svyazi, mimo) => mimo && svyazi.some(a => Math.abs(Math.atan2(Math.sin(f - a), Math.cos(f - a))) < mimo) ? 0.25 : 1;
 export function sozdatSet(THREE, scene, Tnit, V) {
   const MAXQ = V.kvadratov, pos = new Float32Array(MAXQ * 12), uv = new Float32Array(MAXQ * 8), col = new Float32Array(MAXQ * 12), idx = new Uint16Array(MAXQ * 6);
   for (let q = 0; q < MAXQ; q++) { uv.set([0, 1, 0, 0, 1, 1, 1, 0], q * 8); idx.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4 + 2, q * 4 + 1, q * 4 + 3], q * 6); }
@@ -45,7 +47,8 @@ export function sozdatSet(THREE, scene, Tnit, V) {
             quad(p[0], p[1], q[0], q[1], M.oreol, c0, y0 * 0.3, c1, y1 * 0.3); quad(p[0], p[1], q[0], q[1], t, sm(c0, BEL, 0.5), y0, sm(c1, BEL, 0.5), y1); } p = q; } } }
     // живой узел (P.neyron): отростки длиннее, толще у тела и ветвятся
     if (U0) { const U = P.neyron && P.neyron.usiki ? { ...U0, ...P.neyron.usiki } : U0, m = S.doma.length > V.mnogo ? U.n_mnogo : U.n; for (const d of S.doma) { const c = C[d.vlad], r = rad(d), ya = d.vlad ? U.yarko : U.yarko_nichej, vz = vozr.get(d) ?? (vozr.set(d, bylS === S && S.t > 1 ? 0 : 1), vozr.get(d)), k = Math.min(1, vz + dt / U.rost_s); vozr.set(d, k); // усики: узел — сгусток, из которого растут отростки
-      for (let j = 0; j < m; j++) { const h = (d.id * 7 + j * 13) % 17 / 17, f = j / m * 6.283 + h * 1.3 + Math.sin(chas * 0.5 + d.id + j) * U.kachanie, L = U.dlina[0] + (U.dlina[1] - U.dlina[0]) * h, zg = (h - 0.5) * U.izgib; let px = d.x + Math.cos(f) * r * 0.82, py = d.y + Math.sin(f) * r * 0.82;
+      const svyazi = U.mimo ? rebra.filter(e => e.a === d.id || e.b === d.id).map(e => { const q = S.doma[e.a === d.id ? e.b : e.a]; return q ? Math.atan2(q.y - d.y, q.x - d.x) : 99; }) : [];
+      for (let j = 0; j < m; j++) { const h = (d.id * 7 + j * 13) % 17 / 17, f = j / m * 6.283 + h * 1.3 + Math.sin(chas * 0.5 + d.id + j) * U.kachanie, L = (U.dlina[0] + (U.dlina[1] - U.dlina[0]) * h) * vdolSvyazi(f, svyazi, U.mimo), zg = (h - 0.5) * U.izgib; let px = d.x + Math.cos(f) * r * 0.82, py = d.y + Math.sin(f) * r * 0.82;
         for (let i = 1; i <= U.segmentov; i++) { const t = i / U.segmentov * k, ff = f + zg * t, zx = d.x + Math.cos(ff) * (r * 0.82 + L * t), zy = d.y + Math.sin(ff) * (r * 0.82 + L * t), y0 = ya * (1 - (i - 1) / U.segmentov), y1 = ya * (1 - i / U.segmentov); quad(px, py, zx, zy, U.tolsh * (1 - (U.suzh || 0.6) * i / U.segmentov), c, y0, c, y1);
           if (U.konchik && i === U.segmentov) quad(zx - Math.cos(ff) * 0.12, zy - Math.sin(ff) * 0.12, zx, zy, U.konchik, BEL, 0, c, y1 + U.yarko * 0.6); // светящийся кончик
           if (U.vetka && (U.vetki || [0.5]).some(q => i === Math.round(U.segmentov * q))) { const fv = ff + (h > 0.5 ? 1 : -1) * U.vetka, Lv = L * 0.45 * k; quad(zx, zy, zx + Math.cos(fv) * Lv * 0.5, zy + Math.sin(fv) * Lv * 0.5, U.tolsh * 0.35, c, y1, c, y1 * 0.5); quad(zx + Math.cos(fv) * Lv * 0.5, zy + Math.sin(fv) * Lv * 0.5, zx + Math.cos(fv + zg * 0.3) * Lv, zy + Math.sin(fv + zg * 0.3) * Lv, U.tolsh * 0.2, c, y1 * 0.5, c, 0); }
