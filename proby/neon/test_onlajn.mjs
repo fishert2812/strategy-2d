@@ -32,7 +32,7 @@ nado(vniz, 'у друга его Ядро внизу и голубое (поле
 const palec = async p => { const r = await sost(p, () => { const s = window.__onlajn.sost(), S = s.rol === 'g' ? s.V : s.K, my = S.doma.find(d => d.vlad === 1 && d.tip === 'hq'), c = S.doma.filter(d => d.vlad === 0).sort((a, q) => Math.hypot(a.x - my.x, a.y - my.y) - Math.hypot(q.x - my.x, q.y - my.y))[0]; return { a: window.__neon.vPx(my.x, my.y), b: window.__neon.vPx(c.x, c.y), cel: c.id }; });
   await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 8 }); await p.mouse.up(); return r.cel; };
 const celA = await palec(A), celB = await palec(B);
-await A.waitForFunction(([a, g]) => { const K = window.__onlajn.sost().K; const idut = (v, c) => K.voiny.some(w => w.vlad === v && w.v === c) || K.doma[c].vlad === v; return idut(1, a) && idut(2, g); }, [celA, celB], { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), () => nado(false, 'посыл пальцем не дошёл'));
+await A.waitForFunction(() => { const p = window.__onlajn.sost().prinyato; return p[1] > 0 && p[2] > 0; }, null, { timeout: 20000 }).then(() => nado(true, `посылы пальцем обоих дошли до общей партии (хозяин → ${celA}, друг → ${celB})`), async () => nado(false, 'посыл пальцем не дошёл: принято в общей партии ' + JSON.stringify(await sost(A, () => window.__onlajn.sost().prinyato)))); // ход принят точно известным полем хозяина — даже если искры потом сгорели в бою
 
 // прямая связь (Неон 39): после знакомства через ящик письма партии идут напрямую; оборвалась — партия идёт через ящик, потом хозяин зовёт снова
 const puti = () => Promise.all([A, B].map(p => sost(p, () => window.__onlajn.sost().put)));
