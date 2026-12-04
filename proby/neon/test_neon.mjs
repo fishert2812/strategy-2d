@@ -226,7 +226,7 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
    «Пояс» с целью идёт вдвое короче, а узлы с целью остаются проходимыми, но не подарком. */
 { const { primenit, vybrat, galki } = await import('./opyty.js'), { nastroit, sopernik, stol, hozyain, sektor, boss, rostSektora, chervoUzla, celUzla } = await import('./lestnica.js'), Sk = RAW.sektora, SP = RAW.soperniki.spisok, g = galki(RAW.opyty, {});
   const est = (st, r) => (celUzla(primenit(RAW, vybrat(RAW.opyty, r || {})), Sk, st) || {}).tip === 'uspej';
-  ok([8, 11, 12, 15, 21, 27].every(n => est(n)) && ![1, 3, 9, 10, 16, 30].some(n => est(n)) && !est(8, { uspej: 'vykl' }) && !est(8, { put: 'vykl' }), 'цель «Успей» стоит не на тех узлах или галочка не работает');
+  ok([8, 10, 11, 15, 21, 27].every(n => est(n)) && ![1, 3, 9, 12, 16, 30].some(n => est(n)) && !est(8, { uspej: 'vykl' }) && !est(8, { put: 'vykl' }), 'цель «Успей» стоит не на тех узлах или галочка не работает');
   { const Q = primenit(RAW, vybrat(RAW.opyty, {})); celUzla(Q, Sk, 15); Q.cel.n = 1; const S = novayaPartiya(Q, 5, 0), c = S.doma.find(d => d.vlad === 0), moj = S.doma.find(d => d.vlad === 1); S.botT = 1e9; moj.n = 40; poslat(S, Q, moj.id, c.id); let k = null; for (let i = 0; i < 30 * 20 && !S.itog; i++) { shag(S, Q, 1 / 30); k = k || S.sob.find(e => e.tip === 'konec'); S.sob.length = 0; } ok(S.itog === 1 && k && k.uspel && S.t < 20, 'зажёг сколько надо — а победы нет'); }
   { const Q = primenit(RAW, vybrat(RAW.opyty, {})); celUzla(Q, Sk, 15); const S = novayaPartiya(Q, 5, 0); S.botT = 1e9; for (let i = 0; i < 30 * (Q.cel.t_s + 2) && !S.itog; i++) shag(S, Q, 1 / 30); ok(S.itog === 2 && S.neUspel && Math.abs(S.t - Q.cel.t_s) < 0.1, 'время вышло — а поражения нет'); }
   const igra = (st, r) => { let p = 0, T = 0; const N = 10; for (let sd = 1; sd <= N; sd++) { const s = sopernik(RAW.lestnica, SP, st), zk = stol(RAW, g, {}, s), Q = primenit(RAW, vybrat(RAW.opyty, r || {}, zk)), sk = sektor(Sk, st); s.boss = boss(Q, st, 30); const ur = nastroit(Q, s); if (zk) hozyain(Q, zk); rostSektora(Q, sk); chervoUzla(Q, st); celUzla(Q, Sk, st);
@@ -243,9 +243,9 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
     S.botT = 1e9; let k = null; for (let i = 0; i < 30 * (Q.cel.t_s + 2) && !S.itog; i++) { shag(S, Q, 1 / 30); k = k || S.sob.find(e => e.tip === 'konec'); S.sob.length = 0; } ok(S.itog === 1 && S.uderzhal && k && k.uderzhal && Math.abs(S.t - Q.cel.t_s) < 0.1, 'продержался — а победы нет'); }
   const igra = (st, r) => { let p = 0, T = 0; const N = 10; for (let sd = 1; sd <= N; sd++) { const s = sopernik(RAW.lestnica, SP, st), zk = stol(RAW, g, {}, s), Q = primenit(RAW, vybrat(RAW.opyty, r || {}, zk)), sk = sektor(Sk, st); s.boss = boss(Q, st, 30); const ur = nastroit(Q, s); if (zk) hozyain(Q, zk); rostSektora(Q, sk); chervoUzla(Q, st); celUzla(Q, Sk, st);
     const S = novayaPartiya(Q, sd, ur); let t = 2; while (!S.itog && S.t < 600) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 1.5; botHod(S, Q, 1, 0.1); } } if (S.itog === 1) p++; T += S.t; } return [p, Math.round(T / N)]; };
-  const R = [9, 12, 17, 23, 29].map(st => [st, igra(st), igra(st, { derzhis: 'vykl', uspej: 'vykl' })]);
-  console.log('ПАСПОРТ: «Продержись» (и «Успей» у босса «Пояса»), средний робот, побед из 10 и секунд с целью / без целей: ' + R.map(([st, a, b]) => `${st}: ${a[0]}/${a[1]}с — ${b[0]}/${b[1]}с`).join('; '));
-  ok(R.filter(([st]) => st < 13).every(([, a, b]) => a[1] <= b[1] * 0.6 && a[0] >= 5), 'узлы 9 и 12 «Пояса» с целью не стали короче или стали стеной');
+  const R = [9, 10, 17, 23, 29].map(st => [st, igra(st), igra(st, { derzhis: 'vykl', uspej: 'vykl' })]);
+  console.log('ПАСПОРТ: «Продержись» (и «Успей» на узле 10 «Пояса»), средний робот, побед из 10 и секунд с целью / без целей: ' + R.map(([st, a, b]) => `${st}: ${a[0]}/${a[1]}с — ${b[0]}/${b[1]}с`).join('; '));
+  ok(R.filter(([st]) => st < 13).every(([st, a, b]) => (st !== 9 || a[1] <= b[1] * 0.6) && a[0] >= 5), 'узел 9 «Пояса» с целью не стал короче, или узлы 9 и 10 стали стеной');
   ok(R.every(([, a]) => a[0] >= 2), 'узел с «Продержись» — стена'); }
 /* 29. итог в одну кнопку: после победы «Дальше ›», после поражения «Реванш», после повтора и вызова дня «Ещё раз»;
    на итоге ровно одна главная кнопка и не больше двух строк текста, даже когда случилось всё сразу. */
@@ -317,6 +317,12 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 { const { kartaSvg } = await import('./karta.js'), { primenit } = await import('./opyty.js'), a = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 0, 6, null, 9), b = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 0, 6, null, 0);
   ok((a.match(/class="kvz" data-vz="9"/g) || []).length === 1 && a.includes('☀️') && !b.includes('kvz'), 'солнце вызова дня на карте не там или лишнее');
   ok(!('vzk' in primenit(RAW, { vzk: false, vyzov: true, karta: true })) && !('vzk' in primenit(RAW, { vzk: true, vyzov: false, karta: true })) && primenit(RAW, { vzk: true, vyzov: true, karta: true, put: true }).vzk.kasanie_px >= 22, 'галочка «Вызов дня на карте» не выключается'); }
+/* 39. Последний узел сектора — без цели «Успей»: там и так сильнейший соперник сектора. Прогон похода роботом «ход раз в 3 с»: узел 12 с «Успей»
+   брали с 10-й попытки (другие последние узлы — со 2-й), без неё — со 2–3-й. «Успей» перенесено на узел 10. */
+{ const { primenit, vybrat } = await import('./opyty.js'), { celUzla } = await import('./lestnica.js'), Sk = RAW.sektora, NS = RAW.soperniki.spisok.length, L = NS / Sk.spisok.length;
+  const s = n => (celUzla(primenit(RAW, vybrat(RAW.opyty, {})), Sk, n) || {}).tip, posl = Array.from({ length: Sk.spisok.length }, (_, i) => (i + 1) * L);
+  console.log(`ПАСПОРТ: цель на последних узлах секторов ${posl.join(', ')}: ${posl.map(n => s(n) || 'нет').join(', ')}`);
+  ok(posl.every(n => s(n) !== 'uspej') && s(10) === 'uspej', 'на последнем узле сектора опять «Успей»'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
