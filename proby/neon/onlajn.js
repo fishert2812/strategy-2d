@@ -1,18 +1,27 @@
-// Партия с другом по сети. Хозяин (позвал) считает партию по правилам sim.js тактами onlajn.takt_s и шлёт другу
-// номера тактов и посылы; друг повторяет те же такты у себя и раз в snimok_tikov сверяется со снимком хозяина.
+// Партия с другом по сети. Оба считают одну и ту же партию по правилам sim.js тактами onlajn.takt_s, каждый у себя
+// в настоящем времени. Свой ход срабатывает сразу: он записан на следующий такт и тут же уходит другу. Ход друга
+// приходит с опозданием дороги: тогда партия у себя откатывается к последнему точно известному такту и быстро
+// пересчитывается уже с этим ходом — искры друга появляются чуть дальше по пути. «Точно известный» такт — тот, до
+// которого оба уже сказали все свои ходы. Хозяин (позвал) главный: раз в snimok_tikov тактов шлёт снимок, и если у
+// друга поле разошлось, друг берёт снимок хозяина. Конец партии объявляет хозяин.
 // Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
 import { svyaz, vkladki } from './svyaz.js';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() — что даёт main.js
-  const D = c.D, O = D.onlajn, $ = c.$, DT = O.takt_s, sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
-  let rol = '', kod = '', sv = null, igra = false, K = null, P = null, tik = 0, nakop = 0, slyshal = 0, gost = '', moj = 'g' + Math.random().toString(36).slice(2, 9);
-  let znaet = false, zad = 0, vhod = [], ishod = [], poslK = 0, rtt = 0, pingT = 0, pingE = 0, itogK = 0, itog = 0, konecT = 0, ya = false, on = false, schet = [0, 0], stat = '';
-  let zhivT = 0, kh = 0, prik = {}, snimki = {}, V = null, sled = {}; // sled — отпечатки поля по тактам для сверки в проверке // друг: до какого такта знает хозяина, посылы и снимки по тактам, повёрнутое поле
-  const rng = S => { S.r = () => { let a = S.rs = (S.rs + 0x6D2B79F5) >>> 0, t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  const otpechatok = () => { sled[tik] = K.doma.map(d => d.vlad + ':' + Math.floor(d.n)).join(' '); delete sled[tik - 600]; };
-  const snimok = () => JSON.parse(JSON.stringify(K, (k, v) => k === 'sob' ? [] : v));
+  const D = c.D, O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
+  let rol = '', kod = '', sv = null, igra = false, P = null, gost = '', moj = 'g' + Math.random().toString(36).slice(2, 9), stat = '';
+  let Kc = null, tc = 0, K = null, tik = 0, V = null, vvod = {}, chuzhK = -1, gryaz = false, nakop = 0, zhivT = 0, slyshal = 0, znaet = false, z = 0;
+  let itog = 0, itogK = 0, fin = null, konecT = 0, poslK = 0, poslT = 0, rtt = 0, rtty = [], pingE = 0, pingT = 0, chasy = [], snimki = {}, sled = {}, otkatov = 0;
+  let ya = false, on = false, schet = [0, 0];
+  // Kc — точно известное поле на такте tc; K — поле «сейчас» на такте tik (со своими ходами и тем, что уже знаем о ходах друга);
+  // V — то, что видит игрок (у друга повёрнуто); vvod[такт] — ходы обоих [кто, откуда, куда]; chuzhK — до какого такта друг сказал все ходы
+  const rng = S => { S.r = () => { let a = S.rs = (S.rs + 0x6D2B79F5) >>> 0, t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return S; };
+  const klon = S => { const { r, sob, ...o } = S; const k = structuredClone(o); k.sob = []; return rng(k); };
+  const snimok = () => JSON.parse(JSON.stringify(Kc, (k, v) => k === 'sob' ? [] : v));
+  const otp = S => S.doma.map(d => d.vlad + ':' + Math.floor(d.n)).join(' '); // отпечаток поля для сверки
   const tekst = t => { const e = $('onl'); e.textContent = t; e.classList.toggle('on', !!t); };
   const dolya = (S, iz) => { const d = S.doma[iz]; return d ? Math.ceil((Math.floor(d.n) - d.ochered.reduce((s, o) => s + o.ost, 0)) * D.posyl.dolya) : 0; };
+  const svoj = () => rol === 'h' ? 1 : 2;
 
   let brI = 0, brFix = false, nenajden = false;
   function soedinit(b = 0) { // ящики по очереди: какой ответил за 5 с, тот и наш; друг по ссылке идёт ровно в ящик хозяина (&b=)
@@ -20,61 +29,83 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
     sv = (new URLSearchParams(location.search).get('svyaz') === 'vkladki' ? vkladki : svyaz)(br, `s2d-neon/${kod}/${rol === 'h' ? 'g' : 'h'}`, `s2d-neon/${kod}/${rol}`, pismo, s => { if (s === 'svyaz') clearTimeout(t); if (rol === my && !K) ekran(); });
   }
   function start(semya) { // новая партия у обоих: одни и те же числа, расклад по semya
-    igra = true; zhivT = 0; znaet = rol === 'g'; itog = itogK = 0; konecT = 0; ya = on = false; tik = 0; nakop = 0; vhod = []; ishod = []; poslK = 0; prik = {}; snimki = {}; kh = 0; slyshal = performance.now();
-    c.novaya({ semya, ur: 0, zakon: '', stol: '', onlajn: Object.fromEntries(O.vkl.map(k => [k, true])) }); K = c.S(); K.botT = 1e12; K.rs = K.rs0 = semya >>> 0; rng(K); P = c.P();
-    if (rol === 'g') { V = { ...K, doma: K.doma.map(() => ({})), voiny: [], uzly: [], sob: [], poslano: 0, kasaniy: 0, zahvatov: 0 }; vid([]); }
+    igra = true; z = semya; tc = tik = 0; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
+    chasy = []; snimki = {}; sled = {}; ya = on = false; slyshal = performance.now();
+    c.novaya({ semya, ur: 0, zakon: '', stol: '', onlajn: Object.fromEntries(O.vkl.map(k => [k, true])) }); P = c.P();
+    V = c.S(); V.botT = 1e12; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
     document.body.classList.add('onl'); c.menu(''); tekst(''); $('podskazka').textContent = 'Ты голубой, друг розовый. Вперёд!';
+    if (rol === 'g') otchet(true);
   }
-  function vid(sob) { // поле друга: тот же мир, повёрнутый на пол-оборота, свои и чужие поменялись цветами
-    const doma = K.doma.map((a, i) => Object.assign(V.doma[i] || {}, a, { x: -a.x, y: -a.y, vlad: sw(a.vlad) }));
-    Object.assign(V, { t: K.t, doma, itog: sw(itog), voiny: K.voiny.map(w => ({ ...w, vlad: sw(w.vlad), x: -w.x, y: -w.y })), uzly: K.uzly.map(u => ({ id: u.id, x: -u.x, y: -u.y, kto: [null, u.kto[2], u.kto[1]] })) });
-    for (const e of sob) { const q = { ...e }; for (const k of ['vlad', 'kto', 'byl']) if (k in q) q[k] = sw(q[k]); if (q.x != null) { q.x = -q.x; q.y = -q.y; } if (q.tip === 'sshibka') { q.a = e.b; q.b = e.a; } if (q.tip === 'zahvat' && q.vlad === 1) V.zahvatov++; V.sob.push(q); }
+  function vid(sob) { // что видит игрок: поле «сейчас»; у друга повёрнуто на пол-оборота, свои и чужие поменялись цветами
+    const g = rol === 'g', f = g ? sw : v => v, m = g ? -1 : 1;
+    for (const k in K) if (!['doma', 'voiny', 'uzly', 'sob', 'r', 'rs', 'itog', 'poslano', 'poslT', 'kasaniy', 'zahvatov'].includes(k)) V[k] = K[k];
+    V.itog = f(itog); V.doma = K.doma.map((a, i) => Object.assign(V.doma[i] || {}, a, { x: m * a.x, y: m * a.y, vlad: f(a.vlad) }));
+    V.voiny = K.voiny.map(w => ({ ...w, vlad: f(w.vlad), x: m * w.x, y: m * w.y })); V.uzly = K.uzly.map(u => ({ id: u.id, x: m * u.x, y: m * u.y, kto: g ? [null, u.kto[2], u.kto[1]] : u.kto }));
+    for (const e of sob) { const q = { ...e }; if (g) { for (const k of ['vlad', 'kto', 'byl']) if (k in q) q[k] = sw(q[k]); if (q.x != null) { q.x = -q.x; q.y = -q.y; } if (q.tip === 'sshibka') { q.a = e.b; q.b = e.a; } } if (q.tip === 'zahvat' && q.vlad === 1) V.zahvatov++; V.sob.push(q); }
+  }
+  function hody(S, T) { // ходы такта T: сперва хозяина, потом друга, каждый в своём порядке — у обоих одинаково
+    const h = vvod[T]; if (!h) return; for (const kto of [1, 2]) for (const [k, iz, v] of h) if (k === kto && S.doma[iz] && S.doma[iz].vlad === kto) c.poslat(S, P, iz, v);
+  }
+  function vpered(S, n, sob) { // поле «сейчас» на n тактов вперёд; конец здесь не объявляется — только по точно известному полю
+    for (let j = 0; j < n; j++) { const T = ++tik; hody(S, T); c.shag(S, P, DT); if (sob) for (const e of S.sob) if (e.tip !== 'konec') sob.push(e); S.sob.length = 0; if (S.itog) S.itog = 0; }
+  }
+  function podtverdit() { // двигаем точно известное поле до такта, о котором оба всё сказали
+    const do_ = Math.min(chuzhK, tik);
+    while (tc < do_ && !Kc.itog) { tc++; hody(Kc, tc); c.shag(Kc, P, DT); Kc.sob.length = 0; sled[tc] = otp(Kc); delete sled[tc - 600]; delete vvod[tc - 600];
+      if (rol === 'h' && (tc % O.snimok_tikov === 0 || Kc.itog)) sv.poslat({ t: 'h', ot: moj, z, k: tik, s: snimok(), sk: tc, ...(Kc.itog ? { i: Kc.itog } : {}) });
+      if (rol === 'h' && Kc.itog) { itog = Kc.itog; itogK = tc; } }
+  }
+  function sverit() { // друг: снимок хозяина на такте sk; разошлось — берём его и пересчитываем точно известное поле до tc
+    for (const sk of Object.keys(snimki).map(Number).sort((a, b) => a - b)) { if (sk > tc) break; const s = snimki[sk]; delete snimki[sk];
+      if (sled[sk] === otp(s) || sk < tc - 500) continue;
+      const do_ = tc; Kc = rng(s); Kc.sob = []; tc = sk; sled[tc] = otp(Kc); while (tc < do_ && !Kc.itog) { tc++; hody(Kc, tc); c.shag(Kc, P, DT); Kc.sob.length = 0; sled[tc] = otp(Kc); } gryaz = true; }
+  }
+  function otchet(sejchas = false) { // «я на такте tik, все мои ходы до него ты уже получил»; друг раз в секунду меряет дорогу
+    const t = performance.now(); if (!sejchas && tik - poslK < O.paket_tikov && t - poslT < 300) return;
+    const m = { t: rol, ot: moj, z, k: tik }; if (rol === 'g' && t - pingT > 1000) { pingT = t; m.p = t; } if (rol === 'h' && pingE) { m.e = pingE; pingE = 0; }
+    sv.poslat(m); poslK = tik; poslT = t;
   }
   function pismo(m) {
     if (m.ot === moj || (rol === 'h' && gost && m.ot !== gost) || (rol === 'g' && m.komu && m.komu !== moj)) return;
-    slyshal = performance.now();
-    if (rol === 'h') {
-      if (m.t === 'privet' && !igra && !gost) { gost = m.ot; start(nachat()); }
-      else if (m.t === 'privet' && igra && m.ot === gost && !znaet) sv.poslat({ t: 'start', ot: moj, komu: gost, semya: K.rs0, ver: D.versiya });
-      else if (m.t === 'g') { znaet = true; if (m.c) for (const [iz, v] of m.c) vhod.push({ k: tik + 1, iz, v, kto: 2 }); if (m.p) pingE = m.p; if (m.r) rtt = m.r; }
-    } else {
-      if (m.t === 'start' && m.komu === moj) { if (m.ver !== D.versiya) stat = 'У друга другая версия игры. Обновите страницу у обоих.'; start(m.semya); }
-      else if (m.t === 'h' && igra) { kh = Math.max(kh, m.k); for (const q of m.c) (prik[q[0]] = prik[q[0]] || []).push(q); if (m.s && m.sk > tik) snimki[m.sk] = m.s; if (m.i) { itog = m.i; itogK = m.k; } if (m.e) rtt = performance.now() - m.e; }
+    const t = performance.now(); slyshal = t;
+    if (rol === 'h' && m.t === 'privet' && !igra && !gost) { gost = m.ot; start(nachat(m.p)); }
+    else if (rol === 'h' && m.t === 'privet' && igra && m.ot === gost && !znaet) sv.poslat({ t: 'start', ot: moj, komu: gost, semya: z, ver: D.versiya, e: m.p });
+    else if (rol === 'g' && m.t === 'start' && m.komu === moj) { if (m.ver !== D.versiya) stat = 'У друга другая версия игры. Обновите страницу у обоих.'; if (m.e) rtt = t - m.e; start(m.semya); }
+    else if ((m.t === 'h' || m.t === 'g') && m.t !== rol && igra && m.z === z) {
+      znaet = true; if (m.k > chuzhK) chuzhK = m.k;
+      for (const [T0, iz, v] of m.c || []) { const T = Math.max(T0, tc + 1); (vvod[T] = vvod[T] || []).push([rol === 'h' ? 2 : 1, iz, v]); if (T <= tik) gryaz = true; }
+      if (rol === 'h' && m.p) pingE = m.p;
+      if (rol === 'g') { if (m.e) { rtt = t - m.e; rtty = [...rtty.slice(-9), rtt]; } chasy = [...chasy.filter(q => t - q[0] < 3000), [t, m.k * DT * 1000 - t]]; if (m.s) snimki[m.sk] = m.s; if (m.i) fin = { i: m.i, k: m.sk, s: m.s }; }
     }
-    if (m.t === 'esche') { on = true; const z = $('ktext').querySelector('.drzh'); if (z) z.textContent = 'Друг хочет реванш!'; if (ya && rol === 'h') novaya(); }
+    if (m.t === 'esche') { on = true; const e = $('ktext').querySelector('.drzh'); if (e) e.textContent = 'Друг хочет реванш!'; if (ya && rol === 'h') novaya(); }
     if (m.t === 'ushel' && K) bezDruga('Друг вышел из партии — победа твоя.');
   }
   function bezDruga(t) { // друг ушёл или пропал: партия встаёт, победа у оставшегося; после конца — только надпись
-    if (!igra) { on = false; const z = $('ktext').querySelector('.drzh'); if (z) z.textContent = 'Друг вышел.'; return; }
-    igra = false; itog = rol === 'h' ? 1 : 2; itogK = tik; K.itog = itog; const S = c.S(); S.itog = 1; ON.konec(S); $('ktext').insertAdjacentHTML('afterbegin', t + '<br>'); tekst(''); }
-  const nachat = () => { const s = (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) | 0; sv.poslat({ t: 'start', ot: moj, komu: gost, semya: s, ver: D.versiya }); return s; };
+    if (!igra) { on = false; const e = $('ktext').querySelector('.drzh'); if (e) e.textContent = 'Друг вышел.'; return; }
+    igra = false; itog = rol === 'h' ? 1 : 2; itogK = tik; const S = c.S(); S.itog = 1; ON.konec(S); $('ktext').insertAdjacentHTML('afterbegin', t + '<br>'); tekst(''); }
+  const nachat = e => { const s = (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) | 0; sv.poslat({ t: 'start', ot: moj, komu: gost, semya: s, ver: D.versiya, e }); return s; };
   function novaya() { const s = nachat(); start(s); }
-
-  function shagHoz(dtR) {
-    if (igra && znaet && performance.now() - slyshal > O.poterya_s * 1000) bezDruga('Связь с другом пропала — победа твоя.');
-    const zhdu = !znaet || performance.now() - slyshal > O.zhdat_s * 1000; tekst(!znaet ? 'Друг подключается…' : zhdu ? 'Друг не на связи — ждём…' : stat);
-    if (zhdu && !itog) return K; nakop = Math.min(nakop + dtR, 0.5);
-    zad = Math.min(O.zaderzhka_max, Math.round(rtt / 2000 / DT) + O.bufer_tikov); let snap = null, sk = 0; // свой посыл хозяин отдаёт так же поздно, как доходит посыл друга
-    while (nakop >= DT && !itog) { nakop -= DT; tik++;
-      for (const q of vhod.filter(q => q.k <= tik)) { if (K.doma[q.iz] && K.doma[q.iz].vlad === q.kto && c.poslat(K, P, q.iz, q.v)) ishod.push([tik, q.iz, q.v]); }
-      vhod = vhod.filter(q => q.k > tik); c.shag(K, P, DT); otpechatok(); if (K.itog) { itog = K.itog; itogK = tik; }
-      if (tik % O.snimok_tikov === 0 || itog) { snap = snimok(); sk = tik; } }
-    const t = performance.now();
-    if (tik - poslK >= O.paket_tikov || snap || (itog && t - konecT > 1000)) { if (itog) konecT = t; sv.poslat({ t: 'h', ot: moj, k: tik, c: ishod, s: snap || (itog ? snimok() : null), sk: snap ? sk : tik, i: itog, e: pingE }); ishod = []; poslK = tik; pingE = 0; }
-    return K;
+  function obyavit() { // конец партии: у обоих одно и то же точно известное поле на такте itogK
+    K = Kc; tik = tc = itogK; sled[tik] = otp(Kc); V.sob.length = 0; vid([{ tip: 'konec', kto: itog }]);
   }
-  function shagGost(dtR) {
-    const t = performance.now(); if (igra && t - slyshal > O.poterya_s * 1000) bezDruga('Связь с другом пропала — победа твоя.'); if (t - pingT > 1000) { pingT = t; sv.poslat({ t: 'g', ot: moj, p: t, r: rtt }); }
-    tekst(t - slyshal > O.zhdat_s * 1000 && !itog ? 'Нет связи с другом — ждём…' : stat);
-    const sob = [], cel = kh - O.bufer_tikov; nakop = Math.min(nakop + dtR, 0.5); let n = Math.floor(nakop / DT); nakop -= n * DT;
-    if (cel - tik > 30) n = cel - tik; else if (cel - tik > 3) n++; n = Math.min(n, kh - tik);
-    for (let j = 0; j < n; j++) { tik++;
-      for (const [, iz, v] of prik[tik] || []) c.poslat(K, P, iz, v); delete prik[tik];
-      c.shag(K, P, DT); if (K.itog && !(itog && tik >= itogK)) K.itog = 0; // конец партии объявляет только хозяин
-      otpechatok(); sob.push(...K.sob.filter(e => e.tip !== 'konec')); K.sob.length = 0; // события своего такта — до снимка, иначе пропадут
-      if (snimki[tik]) { K = snimki[tik]; rng(K); delete snimki[tik]; }
-      if (itog && tik >= itogK) { K.itog = itog; sob.push({ tip: 'konec', kto: itog }); n = 0; } }
-    V.sob.length = 0; if (!(itog && tik >= itogK && !sob.length)) vid(sob); return V; // после конца поле не трогаем: идёт смена цветов победителя
+
+  function shagPartii(dtR) {
+    const t = performance.now();
+    if (igra && znaet && t - slyshal > O.poterya_s * 1000) bezDruga('Связь с другом пропала — победа твоя.');
+    if (itog && rol === 'h' && Kc.itog && sv && t - konecT > 1000) { konecT = t; sv.poslat({ t: 'h', ot: moj, z, k: tik, s: snimok(), sk: itogK, i: itog }); } // конец повторяем: ящик может потерять письмо
+    if (!igra || itog) return V;
+    if (rol === 'g' && fin) { Kc = rng(fin.s); Kc.sob = []; itog = fin.i; itogK = fin.k; obyavit(); return V; }
+    podtverdit(); if (rol === 'g') sverit();
+    if (itog) { obyavit(); return V; }
+    if (gryaz) { gryaz = false; otkatov++; const do_ = tik; K = klon(Kc); tik = tc; vpered(K, do_ - tc, null); } // ход друга пришёл в прошлое: пересчёт от точно известного поля
+    nakop = Math.min(nakop + dtR, 0.5); let n = Math.floor(nakop / DT); nakop -= n * DT;
+    if (rol === 'g' && chasy.length) { // друг держит такт хозяина: его такт сейчас ≈ последнее письмо + полдороги
+      const cel = (Math.max(...chasy.map(q => q[1])) + t + (rtty.length ? Math.min(...rtty) : rtt) / 2) / (DT * 1000), r = cel - tik;
+      if (r > 30) n = Math.round(r); else if (r > 2) n++; else if (r < -2 && n) n--; }
+    const zhdu = !znaet || t - slyshal > O.zhdat_s * 1000 || tik - tc >= OKNO;
+    tekst(zhdu ? (rol === 'h' && !znaet ? 'Друг подключается…' : 'Друг не на связи — ждём…') : stat);
+    n = Math.max(0, Math.min(n, tc + OKNO - tik)); if (!znaet) n = 0;
+    const sob = []; vpered(K, n, sob); otchet(); V.sob.length = 0; vid(sob); return V;
   }
 
   function ekran(v = rol) { // экраны в окне меню: позвать, войти по коду, ждать
@@ -85,8 +116,8 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
       : `<h1>С ДРУГОМ</h1><p>Отправь другу ссылку. Он откроет её — и партия начнётся.</p><button class="gl" data-m="d_pozvat">Позвать друга</button><p class="tih">Друг уже прислал код?</p><input id="dkod" inputmode="numeric" maxlength="5" placeholder="код"><button class="vtor" data-m="d_kod">Войти по коду</button><p class="tih" id="dsoob"></p><button class="vtor" data-m="d_otmena">Назад</button>`;
   }
   const ssylka = () => `${location.origin}${location.pathname}?drug=${kod}${brI ? '&b=' + brI : ''}`;
-  function vyjti(skazat = true) { if (sv) { if (skazat && K) sv.poslat({ t: 'ushel', ot: moj }); sv.zakryt(); } const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
-  function voiti(k, b = null) { vyjti(false); rol = 'g'; kod = k; brFix = b != null; nenajden = false; soedinit(b || 0); const t0 = performance.now(); ekran(); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} const t = setInterval(() => { if (rol !== 'g' || K) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
+  function vyjti(skazat = true) { if (sv) { if (skazat && K) sv.poslat({ t: 'ushel', ot: moj }); sv.zakryt(); } const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = Kc = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
+  function voiti(k, b = null) { vyjti(false); rol = 'g'; kod = k; brFix = b != null; nenajden = false; soedinit(b || 0); const t0 = performance.now(); ekran(); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} const t = setInterval(() => { if (rol !== 'g' || K) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, p: performance.now() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
 
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !k.startsWith('d_')) return;
     if (k === 'd_pozvat') { vyjti(false); rol = 'h'; kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); soedinit(); ekran(); }
@@ -105,15 +136,16 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
   setInterval(() => { if (rol && sv && ya && !igra && K) sv.poslat({ t: 'esche', ot: moj }); }, 1000); // «реванш» повторяем, пока друг не ответит: ящик может потерять письмо // свернул — партию не ставим на паузу меню: хозяин ждёт друга сам
 
   const ON = {
-    idet: () => !!rol && !!K && (c.S() === K || c.S() === V), // после конца партии экран ещё наш: «Реванш» и счёт
-    shag() { const t = performance.now(), dt = Math.min(0.5, (t - (zhivT || t)) / 1000); zhivT = t; return rol === 'h' ? shagHoz(dt) : shagGost(dt); }, // своё время, а не кадр: на медленном телефоне партия идёт с той же скоростью, что у друга
+    idet: () => !!rol && !!V && c.S() === V, // после конца партии экран ещё наш: «Реванш» и счёт
+    shag() { const t = performance.now(), dt = Math.min(0.5, (t - (zhivT || t)) / 1000); zhivT = t; return shagPartii(dt); }, // своё время, а не кадр: на медленном телефоне партия идёт с той же скоростью, что у друга
     poslat(S, P_, iz, v) { const k = dolya(S, iz); if (!k || S.doma[iz].vlad !== 1 || !igra) return 0;
-      if (rol === 'h') vhod.push({ k: tik + 1 + zad, iz, v, kto: 1 }); else { sv.poslat({ t: 'g', ot: moj, c: [[iz, v]] }); V.poslano++; V.poslT = V.t; } return k; },
+      if (itog || !znaet) return 0; const T = tik + 1; (vvod[T] = vvod[T] || []).push([svoj(), iz, v]); // свой ход — на следующий такт, сразу у себя и сразу другу
+      sv.poslat({ t: rol, ot: moj, z, k: tik, c: [[T, iz, v]] }); poslK = tik; poslT = performance.now(); V.poslano++; V.poslT = V.t; return k; },
     konec(S) { const pob = S.itog === 1; igra = false; schet[pob ? 0 : 1]++; ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
       $('ktitul').textContent = pob ? 'ПОБЕДА!' : 'Ядро погасло!'; $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = 'Реванш!';
       $('ktext').innerHTML = `<small>Партия с другом · ${m ? m + ' мин ' : ''}${s} с · захватов ${S.zahvatov || 0}</small><br>Счёт: ты ${schet[0]} — друг ${schet[1]}<br><span class="drzh"></span>`; },
     menu: () => ekran(''), voiti,
   };
-  window.__onlajn = { ON, sost: () => ({ rol, kod, igra, tik, kh, rtt, itog, K, V, sled, vhod }) };
+  window.__onlajn = { ON, sost: () => ({ rol, kod, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
