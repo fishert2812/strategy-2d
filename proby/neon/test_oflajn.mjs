@@ -4,7 +4,7 @@
 // Запуск: node proby/neon/test_oflajn.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
-const b = await pw.chromium.launch({ args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const vstala = async p => { try { await p.waitForFunction(() => window.__neon && document.querySelector('#menu button[data-m="dalshe"]'), null, { timeout: 15000 }); return true; } catch (_) { return false; } };
 const ctx = await b.newContext({ viewport: { width: 390, height: 664 } }), p = await ctx.newPage();
 await p.goto(URL0); await vstala(p); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await vstala(p); // вторая загрузка уже через воркер: в кэше всё
