@@ -36,6 +36,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   if (D.syurpriz && doma.length >= 4) { doma[doma.length - 1].dar = doma[doma.length - 2].dar = true; } // подарок над последней парой ничьих
   if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
+  if (D.cel && D.cel.tip === 'derzhis') doma[1].n = Math.round(doma[1].n * D.cel.k); // «Продержись»: у соперника в Ядре в k раз больше
   return { t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
 }
 
@@ -55,7 +56,7 @@ export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл т
 export function shag(S, D, dt) {
   if (S.itog) return;
   S.t += dt;
-  if (D.cel && S.t >= D.cel.t_s) { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); return; } // «Успей»: прорыв закрылся
+  if (D.cel && S.t >= D.cel.t_s) { if (D.cel.tip === 'derzhis') { S.itog = 1; S.uderzhal = true; S.sob.push({ tip: 'konec', kto: 1, uderzhal: true }); } else { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); } return; } // время цели вышло: «Продержись» — выстоял, «Успей» — не успел
   const V = D.voin;
   for (const d of S.doma) {
     const T = D.doma[d.tip];
@@ -146,7 +147,7 @@ function zahvatit(S, D, c, vlad, glub) {
   if (K && !(K.tolko_igrok && vlad !== 1)) { const q = (S.serii = S.serii || { 1: { n: 0, t: -99 }, 2: { n: 0, t: -99 } })[vlad]; q.n = S.t - q.t <= K.okno_s ? q.n + 1 : 1; q.t = S.t; if (vlad === 1) { S.kombo = q.n; S.komboMax = Math.max(S.komboMax || 0, q.n); }
     if (q.n >= 2) { const bonus = Math.min(K.bonus_max, (q.n - 1) * K.bonus); c.n += bonus; S.sob.push({ tip: 'kombo', dom: c.id, n: q.n, bonus, vlad }); } }
   if (c.tip === 'hq') { S.itog = vlad; S.sob.push({ tip: 'konec', kto: vlad }); return; }
-  if (vlad === 1 && D.cel && S.zahvatov >= D.cel.n) { S.itog = 1; S.sob.push({ tip: 'konec', kto: 1, uspel: true }); return; } // цель «Успей»: зажёг сколько надо
+  if (vlad === 1 && D.cel && D.cel.tip === 'uspej' && S.zahvatov >= D.cel.n) { S.itog = 1; S.sob.push({ tip: 'konec', kto: 1, uspel: true }); return; } // цель «Успей»: зажёг сколько надо
   const C = D.cep; if (C && glub < C.glubina) S.volny.push({ t: S.t + C.zaderzhka_s, dom: c.id, vlad, glub: glub + 1 });
 }
 
