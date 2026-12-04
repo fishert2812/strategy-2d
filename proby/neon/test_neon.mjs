@@ -323,6 +323,9 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const s = n => (celUzla(primenit(RAW, vybrat(RAW.opyty, {})), Sk, n) || {}).tip, posl = Array.from({ length: Sk.spisok.length }, (_, i) => (i + 1) * L);
   console.log(`ПАСПОРТ: цель на последних узлах секторов ${posl.join(', ')}: ${posl.map(n => s(n) || 'нет').join(', ')}`);
   ok(posl.every(n => s(n) !== 'uspej') && s(10) === 'uspej', 'на последнем узле сектора опять «Успей»'); }
+/* 40. Дом в один экран: галочка domUgol живёт только вместе с «Лабораторией отдельно» (без неё «Как играть» некуда деть). */
+{ const { primenit } = await import('./opyty.js');
+  ok('domUgol' in primenit(RAW, { domUgol: true, lab: true }) && !('domUgol' in primenit(RAW, { domUgol: true, lab: false })) && !('domUgol' in primenit(RAW, { domUgol: false, lab: true })), 'галочка «Дом в один экран» не выключается или живёт без лаборатории'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));

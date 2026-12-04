@@ -17,7 +17,7 @@ const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВ�
 const sost = (p, f) => p.evaluate(f);
 
 await A.goto(URL0); await A.waitForFunction(() => window.__onlajn, null, { timeout: 20000 });
-await A.waitForSelector('button[data-m="drug"]', { timeout: 10000 }); nado(await sost(A, () => { const r = document.querySelector('button[data-m="drug"]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= Math.min(innerHeight, 664) && r.height >= 44; }), 'кнопка «👥 Вдвоём» видна на главном экране без прокрутки и не меньше 44 точек');
+await A.waitForSelector('button[data-m="drug"]', { timeout: 10000 }); await A.setViewportSize({ width: 390, height: 664 }); await A.waitForTimeout(300); nado(await sost(A, () => ['drug', 'nastr', 'dalshe'].every(k => { const b = document.querySelector(`#menu button[data-m="${k}"]`); if (!b) return false; const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; })), 'дом в один экран на iPhone 390×664: «Играть», «👥 Вдвоём» и ⚙ видны без прокрутки и не меньше 44 точек'); await A.setViewportSize({ width: 390, height: 844 });
 await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
 await A.waitForFunction(() => /Ждём друга/.test(document.querySelector('#menu').textContent), null, { timeout: 10000 });
 const kod = await sost(A, () => window.__onlajn.sost().kod);
