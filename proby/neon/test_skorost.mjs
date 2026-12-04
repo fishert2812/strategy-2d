@@ -1,0 +1,54 @@
+// test_skorost: ровно на старом телефоне (Ш15 плана выпуска). Три мерки на тяжёлом поле (20 планет, 200 искр),
+// процессор замедлен вчетверо, как у старого телефона:
+// 1) наш код на кадр (без работы видеокарты: в облаке она программная и о телефоне не говорит) — укладывается в кадр 60 Гц;
+// 2) вызовов рисования на кадр — не больше потолка (видеокарта телефона упирается в их число);
+// 3) 30 партий подряд — память и элементы страницы не растут (нет утечек).
+// Самопроверки: нарочно тяжёлый кадр и нарочная утечка обязаны дать красное.
+// Запуск: node proby/neon/test_skorost.mjs <адрес /neon/>; PW — путь к playwright.
+const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
+const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/', ZAMED = 4, POROG_MS = 16, VYZOVOV = 300, KUCHA_MB = 3, UZLOV_DOM = 20;
+const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const ctx = await b.newContext({ viewport: { width: 390, height: 664 } }), p = await ctx.newPage(), oshibki = []; p.on('pageerror', e => oshibki.push(String(e)));
+await p.goto(URL0 + '?bot=1'); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.info, null, { timeout: 20000 });
+const cdp = await ctx.newCDPSession(p);
+const tyazhko = () => p.evaluate(() => { // тяжёлое поле: копия партии, догруженная до 20 планет и 200 искр, ставится как сохранённая
+  const N = window.__neon, S = JSON.parse(JSON.stringify({ ...N.S, r: 0 })), sl = (a, c) => a + Math.random() * (c - a); S.r = N.S.r;
+  while (S.doma.length < 20) S.doma.push({ id: S.doma.length, x: sl(-3.5, 3.5), y: sl(-6, 6), tip: ['korzina', 'korobok', 'katushka'][S.doma.length % 3], vlad: S.doma.length % 3, n: 20, ochered: [], strel: 0, udar: 0 });
+  while (S.voiny.length < 200) { const v = Math.floor(Math.random() * 20), d = S.doma[(v + 7) % 20]; S.voiny.push({ id: S.sled++, vlad: 1 + S.voiny.length % 2, x: d.x, y: d.y, v, bok: 0, iz: d.tip, sk: 0.3 }); }
+  N.novaya({ semya: 1, stupen: 0, zakon: '', stol: '', ur: 0, sohrS: S }); return [window.__neon.S.doma.length, window.__neon.S.voiny.length]; });
+const kadrov = ms => p.evaluate(ms => new Promise(r => { let n = 0; const t0 = performance.now(), f = () => { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else r(n); }; requestAnimationFrame(f); }), ms);
+async function nashKod() { // мс нашего кода на кадр: выборка профилировщика без «(program)» и «(idle)» — это ожидание видеокарты и простой
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
+  const n = await kadrov(3000), { profile: pr } = await cdp.send('Profiler.stop'), sam = {}; pr.timeDeltas.forEach((d, i) => { sam[pr.samples[i]] = (sam[pr.samples[i]] || 0) + d; });
+  let us = 0; for (const u of pr.nodes) if (!/^\((program|idle)\)$/.test(u.callFrame.functionName)) us += sam[u.id] || 0; return us / 1000 / n; }
+await cdp.send('Performance.enable');
+
+// 1–2. скорость на тяжёлом поле
+const pole = await tyazhko(); await cdp.send('Emulation.setCPUThrottlingRate', { rate: ZAMED }); await kadrov(1000);
+const zamery = []; for (let i = 0; i < 5; i++) zamery.push(await nashKod()); zamery.sort((a, c) => a - c); // пять мерок: середина и разброс средних трёх (крайние — помехи соседей по машине)
+const med = zamery[2], shum = zamery[3] - zamery[1], info = await p.evaluate(() => ({ ...window.__neon.info.render }));
+console.log(`ПАСПОРТ: заказано поле 20 планет и 200 искр, процессор ×${ZAMED}; на деле планет ${pole[0]}, искр ${pole[1]}; наш код на кадр ${zamery.map(z => z.toFixed(2)).join(' / ')} мс (середина ${med.toFixed(2)}, шум ${shum.toFixed(2)}), вызовов рисования ${info.calls}, треугольников ${info.triangles}`);
+nado(pole[0] >= 20 && pole[1] >= 150, 'тяжёлое поле собралось');
+nado(POROG_MS > shum, `порог ${POROG_MS} мс больше шума мерки ${shum.toFixed(2)} мс`);
+nado(med <= POROG_MS, `наш код на кадр ${med.toFixed(2)} мс при замедлении ×${ZAMED} — укладывается в кадр 60 Гц (${POROG_MS} мс)`);
+nado(info.calls > 0 && info.calls <= VYZOVOV, `вызовов рисования ${info.calls} — не больше ${VYZOVOV}`);
+// самопроверка: кадр с лишней работой на полпорога работы мерка обязана увидеть
+await tyazhko(); await p.evaluate(ms => { const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; requestAnimationFrame(f); }, POROG_MS / 2);
+const lishnee = await nashKod(); console.log((lishnee > POROG_MS ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочно тяжёлый кадр — ${lishnee.toFixed(2)} мс, мерка краснеет`); if (lishnee <= POROG_MS) plokho.push('самопроверка скорости');
+await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+
+// 3. 30 партий подряд: память не растёт
+const p2 = await ctx.newPage(); await p2.goto(URL0 + '?bot=1'); await p2.waitForFunction(() => window.__neon && window.__neon.S, null, { timeout: 20000 }); await p.close();
+const cdp2 = await ctx.newCDPSession(p2); await cdp2.send('Performance.enable');
+const pam2 = async () => { await cdp2.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp2.send('Performance.getMetrics')).metrics.map(q => [q.name, q.value])); return { mb: m.JSHeapUsedSize / 1e6, uzly: m.Nodes }; };
+const igrat2 = async (n, utechka) => { for (let i = 0; i < n; i++) { await p2.evaluate(u => { window.__neon.novaya(); if (u) (window.__utechka = window.__utechka || []).push(new Array(2e5).fill(1)); }, utechka); await p2.waitForTimeout(150); } };
+await igrat2(5); const a = await pam2(), ga = await p2.evaluate(() => ({ ...window.__neon.info.memory })); await igrat2(30); const z = await pam2(), gz = await p2.evaluate(() => ({ ...window.__neon.info.memory }));
+console.log(`ПАСПОРТ: 30 партий подряд — память ${a.mb.toFixed(2)} → ${z.mb.toFixed(2)} МБ, элементов страницы ${a.uzly} → ${z.uzly}, видеопамять (форм/текстур) ${ga.geometries}/${ga.textures} → ${gz.geometries}/${gz.textures}`);
+nado(z.mb - a.mb <= KUCHA_MB, `память за 30 партий выросла на ${(z.mb - a.mb).toFixed(2)} МБ — не больше ${KUCHA_MB}`);
+nado(z.uzly - a.uzly <= UZLOV_DOM, `элементов страницы прибавилось ${z.uzly - a.uzly} — не больше ${UZLOV_DOM}`);
+nado(gz.geometries <= ga.geometries + 2 && gz.textures <= ga.textures + 2, 'формы и текстуры в видеопамяти не копятся');
+await igrat2(5, true); const u = await pam2(); const krasno = u.mb - z.mb > KUCHA_MB;
+console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочная утечка за 5 партий — +${(u.mb - z.mb).toFixed(2)} МБ, мерка краснеет`); if (!krasno) plokho.push('самопроверка утечки');
+nado(!oshibki.length, 'ошибок скрипта нет' + (oshibki.length ? ': ' + oshibki.slice(0, 3).join(' | ') : ''));
+await b.close();
+console.log(plokho.length ? `test_skorost: ПРОВАЛ — ${plokho.join('; ')}` : 'test_skorost: всё зелёное'); process.exit(plokho.length ? 1 : 0);

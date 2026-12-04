@@ -113,7 +113,7 @@ function novaya(pov = null) {
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
   $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').textContent = S.poslano || seriya && !P.urok ? '' : P.urok ? P.urok.slovo : 'Тяни от своей голубой планеты к серой'; $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
-  window.__neon = { S, D, P, vkl, vPx, novaya, golosa, sop, lest, zakon };
+  window.__neon = { S, D, P, vkl, vPx, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
 }
 
 const den = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000), vz = () => { const v = hran('neon_vyzov') || {}; return v.den === den() ? v : { den: den(), vremya: 0, dnej: v.dnej || 0 }; }; // вызов дня: лучшее время сегодня и сколько дней взято
