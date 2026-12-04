@@ -1,0 +1,205 @@
+{
+ "_": "Варианты записанных звуков для выбора ушами (ночной разбор, развилка 3). Все CC0, источник у каждого файла. Громкость выровнена: средняя -14 дБ, пик не выше -1 дБ, тишина по краям срезана.",
+ "sobytiya": [
+  {
+   "k": "zahvat",
+   "imya": "Взял планету",
+   "kogda": "твой отряд взял ничью или чужую планету",
+   "varianty": [
+    {
+     "fajl": "zahvat_1.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / confirmation_002.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "zahvat_2.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / confirmation_004.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "zahvat_3.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / powerUp7.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "poterya",
+   "imya": "Потерял планету",
+   "kogda": "соперник отнял твою планету",
+   "varianty": [
+    {
+     "fajl": "poterya_1.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / lowDown.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "poterya_2.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / phaserDown3.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "poterya_3.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / phaserDown1.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "otryad",
+   "imya": "Отряд ушёл",
+   "kogda": "отпустил палец, искры полетели",
+   "varianty": [
+    {
+     "fajl": "otryad_1.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / drop_004.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "otryad_2.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / pluck_002.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "otryad_3.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / drop_002.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "vystrel",
+   "imya": "Выстрел Пушки",
+   "kogda": "Пушка бьёт по летящим искрам",
+   "varianty": [
+    {
+     "fajl": "vystrel_1.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / laserSmall_004.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "vystrel_2.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / laserSmall_000.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "vystrel_3.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / laserRetro_000.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "sshibka",
+   "imya": "Сшибка",
+   "kogda": "два отряда встретились на дороге",
+   "varianty": [
+    {
+     "fajl": "sshibka_1.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / impactMetal_002.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "sshibka_2.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / explosionCrunch_000.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "sshibka_3.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / impactMetal_000.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "zvezda",
+   "imya": "Родилась звезда",
+   "kogda": "вселенная родила новую планету",
+   "varianty": [
+    {
+     "fajl": "zvezda_1.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / glass_004.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "zvezda_2.mp3",
+     "iz": "Kenney, Interface Sounds 1.0 / maximize_005.ogg",
+     "adres": "https://opengameart.org/content/interface-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "zvezda_3.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / forceField_000.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "pobeda",
+   "imya": "Победа",
+   "kogda": "Ядро соперника погасло",
+   "varianty": [
+    {
+     "fajl": "pobeda_1.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / powerUp3.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "pobeda_2.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / powerUp1.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "pobeda_3.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / zapThreeToneUp.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    }
+   ]
+  },
+  {
+   "k": "porazhenie",
+   "imya": "Поражение",
+   "kogda": "твоё Ядро погасло",
+   "varianty": [
+    {
+     "fajl": "porazhenie_1.mp3",
+     "iz": "Kenney, Sci-Fi Sounds 1.0 / lowFrequency_explosion_001.ogg",
+     "adres": "https://opengameart.org/content/sci-fi-sounds",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "porazhenie_2.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / lowThreeTone.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    },
+    {
+     "fajl": "porazhenie_3.mp3",
+     "iz": "Kenney, 63 Digital Sound Effects / tone1.mp3",
+     "adres": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+     "licenziya": "CC0"
+    }
+   ]
+  }
+ ]
+}
