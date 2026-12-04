@@ -22,6 +22,9 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
   const tekst = t => { const e = $('onl'); e.textContent = t; e.classList.toggle('on', !!t); };
   const dolya = (S, iz) => { const d = S.doma[iz]; return d ? Math.ceil((Math.floor(d.n) - d.ochered.reduce((s, o) => s + o.ost, 0)) * D.posyl.dolya) : 0; };
   const svoj = () => rol === 'h' ? 1 : 2;
+  const ZAP = 'neon_drug', zapomnit = () => { try { localStorage.setItem(ZAP, JSON.stringify({ rol, kod, b: brI, moj, t: Date.now() })); } catch (_) {} }, zabyt = () => { try { localStorage.removeItem(ZAP); } catch (_) {} };
+  const zapis = () => { try { const z = JSON.parse(localStorage.getItem(ZAP) || 'null'); return z && Date.now() - z.t < O.vernut_min * 60000 ? z : null; } catch (_) { return null; } }; // вылетел — партия ждёт его vernut_min минут
+  let vozvrat = false, nazadT = 0, zapT = 0; // vozvrat — вернулся после вылета и ждёт поле от друга
 
   let brI = 0, brFix = false, nenajden = false;
   function soedinit(b = 0) { // ящики по очереди: какой ответил за 5 с, тот и наш; друг по ссылке идёт ровно в ящик хозяина (&b=)
@@ -34,8 +37,16 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
     c.novaya({ semya, ur: 0, zakon: '', stol: '', onlajn: Object.fromEntries(O.vkl.map(k => [k, true])) }); P = c.P();
     V = c.S(); V.botT = 1e12; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
     document.body.classList.add('onl'); c.menu(''); tekst(''); $('podskazka').textContent = 'Ты голубой, друг розовый. Вперёд!';
-    if (rol === 'g') otchet(true);
+    if (rol === 'g') otchet(true); zapomnit(); zaderzhatNazad();
   }
+  function vosstanovit(m) { // вернулся после вылета: друг прислал точно известное поле, ходы после него и свой такт
+    vozvrat = false; if (rol === 'h') gost = m.ot; start(m.semya);
+    Kc = rng(m.s); Kc.sob = []; tc = m.tc; sled[tc] = otp(Kc); vvod = {}; for (const [T, kto, iz, v] of m.vv) (vvod[T] = vvod[T] || []).push([kto, iz, v]);
+    K = klon(Kc); tik = tc; vpered(K, Math.max(0, m.k - tc), null); chuzhK = m.k; znaet = true; schet = [m.schet[1], m.schet[0]]; V.poslano = 1; V.sob.length = 0; vid([]);
+    $('podskazka').textContent = 'Ты вернулся — играем дальше!';
+  }
+  function zaderzhatNazad() { // Андроид: жест «назад» с края экрана не закрывает партию, а открывает паузу (запись в истории ставится по касанию)
+    if (nazadT || !rol) return; try { history.pushState({ neon: 1 }, ''); nazadT = 1; } catch (_) {} }
   function vid(sob) { // что видит игрок: поле «сейчас»; у друга повёрнуто на пол-оборота, свои и чужие поменялись цветами
     const g = rol === 'g', f = g ? sw : v => v, m = g ? -1 : 1;
     for (const k in K) if (!['doma', 'voiny', 'uzly', 'sob', 'r', 'rs', 'itog', 'poslano', 'poslT', 'kasaniy', 'zahvatov'].includes(k)) V[k] = K[k];
@@ -68,6 +79,11 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
   function pismo(m) {
     if (m.ot === moj || (rol === 'h' && gost && m.ot !== gost) || (rol === 'g' && m.komu && m.komu !== moj)) return;
     const t = performance.now(); slyshal = t;
+    if (m.t === 'privet' && m.v && igra && !itog && K && (rol === 'g' || m.ot === gost)) { // друг вернулся после вылета: шлём ему поле
+      const vv = []; for (const T in vvod) if (+T > tc) for (const [kto, iz, v] of vvod[T]) vv.push([+T, kto, iz, v]);
+      sv.poslat({ t: 'sost', ot: moj, komu: m.ot, semya: z, s: snimok(), tc, k: tik, vv, schet, ver: D.versiya }); return; }
+    if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) stat = 'У друга другая версия игры. Обновите страницу у обоих.'; vosstanovit(m); return; }
+    if (m.t === 'propal') { slyshal = t - O.zhdat_s * 1000 - 1; return; } // друг свернул или закрыл игру: пауза сразу
     if (rol === 'h' && m.t === 'privet' && !igra && !gost) { gost = m.ot; start(nachat(m.p)); }
     else if (rol === 'h' && m.t === 'privet' && igra && m.ot === gost && !znaet) sv.poslat({ t: 'start', ot: moj, komu: gost, semya: z, ver: D.versiya, e: m.p });
     else if (rol === 'g' && m.t === 'start' && m.komu === moj) { if (m.ver !== D.versiya) stat = 'У друга другая версия игры. Обновите страницу у обоих.'; if (m.e) rtt = t - m.e; start(m.semya); }
@@ -91,7 +107,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
 
   function shagPartii(dtR) {
     const t = performance.now();
-    if (igra && znaet && t - slyshal > O.poterya_s * 1000) bezDruga('Связь с другом пропала — победа твоя.');
+    if (igra && t - zapT > 5000) { zapT = t; zapomnit(); }
     if (itog && rol === 'h' && Kc.itog && sv && t - konecT > 1000) { konecT = t; sv.poslat({ t: 'h', ot: moj, z, k: tik, s: snimok(), sk: itogK, i: itog }); } // конец повторяем: ящик может потерять письмо
     if (!igra || itog) return V;
     if (rol === 'g' && fin) { Kc = rng(fin.s); Kc.sob = []; itog = fin.i; itogK = fin.k; obyavit(); return V; }
@@ -103,21 +119,25 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
       const cel = (Math.max(...chasy.map(q => q[1])) + t + (rtty.length ? Math.min(...rtty) : rtt) / 2) / (DT * 1000), r = cel - tik;
       if (r > 30) n = Math.round(r); else if (r > 2) n++; else if (r < -2 && n) n--; }
     const zhdu = !znaet || t - slyshal > O.zhdat_s * 1000 || tik - tc >= OKNO;
-    tekst(zhdu ? (rol === 'h' && !znaet ? 'Друг подключается…' : 'Друг не на связи — ждём…') : stat);
-    n = Math.max(0, Math.min(n, tc + OKNO - tik)); if (!znaet) n = 0;
+    const net = znaet && t - slyshal > O.zhdat_s * 1000;
+    tekst(!znaet ? 'Друг подключается…' : net ? (t - slyshal > O.poterya_s * 1000 ? 'Друг не вернулся. Подожди ещё или ⏸ → «Забрать победу»' : '⏸ Друг вылетел — пауза. Он вернётся по той же ссылке') : zhdu ? 'Друг не на связи — ждём…' : stat);
+    n = Math.max(0, Math.min(n, tc + OKNO - tik)); if (zhdu) n = 0; // друг молчит или вылетел — пауза
     const sob = []; vpered(K, n, sob); otchet(); V.sob.length = 0; vid(sob); return V;
   }
 
   function ekran(v = rol) { // экраны в окне меню: позвать, войти по коду, ждать
     const e = $('menu'); e.className = 'on dom drug'; const ssyl = ssylka();
-    const sost = sv && sv.gotov() ? (v === 'h' ? 'Ждём друга… Партия начнётся сама, как только он откроет ссылку.' : 'Связь есть, жду начала…') : 'Подключаюсь…';
+    if (vozvrat) v = 'v'; const sost = sv && sv.gotov() ? (v === 'h' ? 'Ждём друга… Партия начнётся сама, как только он откроет ссылку.' : 'Связь есть, жду начала…') : 'Подключаюсь…';
     e.innerHTML = v === 'h' ? `<h1>С ДРУГОМ</h1><p>Код игры</p><p class="kod">${kod}</p><button class="gl" data-m="d_slat">Отправить ссылку</button><p class="tih" id="dsost">${sost}</p><p class="tih">${ssyl}</p><button class="vtor" data-m="d_otmena">Отмена</button>`
-      : v === 'g' ? `<h1>С ДРУГОМ</h1><p>Вхожу в игру ${kod}</p><p class="tih">${nenajden ? 'Игра не отвечает. Проверь код или попроси у друга новую ссылку.' : sost}</p><button class="vtor" data-m="d_otmena">Отмена</button>`
+      : v === 'g' || v === 'v' ? `<h1>С ДРУГОМ</h1><p>${v === 'v' ? 'Возвращаюсь в партию' : 'Вхожу в игру'} ${kod}</p><p class="tih">${nenajden ? 'Игра не отвечает. Проверь код или попроси у друга новую ссылку.' : sost}</p><button class="vtor" data-m="d_otmena">Отмена</button>`
       : `<h1>С ДРУГОМ</h1><p>Отправь другу ссылку. Он откроет её — и партия начнётся.</p><button class="gl" data-m="d_pozvat">Позвать друга</button><p class="tih">Друг уже прислал код?</p><input id="dkod" inputmode="numeric" maxlength="5" placeholder="код"><button class="vtor" data-m="d_kod">Войти по коду</button><p class="tih" id="dsoob"></p><button class="vtor" data-m="d_otmena">Назад</button>`;
   }
   const ssylka = () => `${location.origin}${location.pathname}?drug=${kod}${brI ? '&b=' + brI : ''}`;
-  function vyjti(skazat = true) { if (sv) { if (skazat && K) sv.poslat({ t: 'ushel', ot: moj }); sv.zakryt(); } const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = Kc = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
-  function voiti(k, b = null) { vyjti(false); rol = 'g'; kod = k; brFix = b != null; nenajden = false; soedinit(b || 0); const t0 = performance.now(); ekran(); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} const t = setInterval(() => { if (rol !== 'g' || K) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, p: performance.now() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
+  function vyjti(skazat = true) { zabyt(); vozvrat = false; if (sv) { if (skazat && K) sv.poslat({ t: 'ushel', ot: moj }); sv.zakryt(); } const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = Kc = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
+  function vernutsya(z0) { vyjti(false); rol = z0.rol; kod = z0.kod; moj = z0.moj; vozvrat = true; brFix = true; nenajden = false; soedinit(z0.b || 0); const t0 = performance.now(); ekran();
+    const t = setInterval(() => { if (!vozvrat || !rol) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, v: 1, p: performance.now() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
+  function voiti(k, b = null) { const z0 = zapis(); if (z0 && z0.kod === k && z0.rol === 'g') { vernutsya(z0); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} return; }
+    vyjti(false); rol = 'g'; kod = k; brFix = b != null; nenajden = false; soedinit(b || 0); const t0 = performance.now(); ekran(); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} const t = setInterval(() => { if (rol !== 'g' || K) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, p: performance.now() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
 
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !k.startsWith('d_')) return;
     if (k === 'd_pozvat') { vyjti(false); rol = 'h'; kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); soedinit(); ekran(); }
@@ -126,13 +146,18 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
       try { await navigator.share({ title: 'Неон', text: t, url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(t); b.textContent = 'Скопировано! Вставь другу'; } catch (_) { b.textContent = 'Скопируй ссылку ниже'; } } }
     else if (k === 'd_otmena') { vyjti(); c.menu('dom'); }
     else if (k === 'd_dalshe') c.menu('');
+    else if (k === 'd_pobeda') { c.menu(''); zabyt(); bezDruga('Друг не вернулся — победа твоя.'); }
     else if (k === 'd_sdatsya') { vyjti(); c.menu('dom'); } });
   const lovit = (id, f) => document.addEventListener('click', e => { if (rol && e.target.closest('#' + id)) f(e); }, true);
   lovit('esche', e => { e.stopImmediatePropagation(); ya = true; sv.poslat({ t: 'esche', ot: moj }); $('esche').textContent = on ? 'Начинаем!' : 'Ждём друга…'; if (rol === 'h' && on) novaya(); });
   lovit('vmenu', () => vyjti());
-  lovit('pz', e => { if (!igra) return; e.stopImmediatePropagation(); const m = $('menu'); m.className = 'on pauza'; m.innerHTML = '<h1>С другом</h1><p class="tih">Партия идёт, пока вы оба в игре.</p><button class="gl" data-m="d_dalshe">Продолжить</button><button class="vtor" data-m="d_sdatsya">Сдаться и выйти</button>'; });
+  lovit('pz', e => { if (!igra) return; e.stopImmediatePropagation(); const m = $('menu'); m.className = 'on pauza'; const net = znaet && performance.now() - slyshal > O.poterya_s * 1000;
+    m.innerHTML = `<h1>С другом</h1><p class="tih">${net ? 'Друг давно не возвращается.' : 'Партия идёт, пока вы оба в игре. Вылетел — вернётся по той же ссылке.'}</p><button class="gl" data-m="d_dalshe">Продолжить</button>${net ? '<button class="vtor" data-m="d_pobeda">Забрать победу</button>' : ''}<button class="vtor" data-m="d_sdatsya">Сдаться и выйти</button>`; });
   document.addEventListener('visibilitychange', e => { if (rol && K) e.stopImmediatePropagation(); });
-  window.addEventListener('pagehide', () => { if (sv && igra) sv.poslat({ t: 'ushel', ot: moj }); }); // закрыл вкладку — другу сразу победа, а не вечное ожидание
+  window.addEventListener('pagehide', () => { if (sv && igra) sv.poslat({ t: 'propal', ot: moj }); }); // закрыл или смахнул игру — у друга сразу пауза, партия ждёт возврата
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sv && igra) sv.poslat({ t: 'propal', ot: moj }); });
+  document.addEventListener('pointerdown', () => { if (rol && igra) zaderzhatNazad(); }, true);
+  window.addEventListener('popstate', () => { if (!nazadT) return; nazadT = 0; if (rol && igra) { zaderzhatNazad(); document.getElementById('pz').click(); } });
   setInterval(() => { if (rol && sv && ya && !igra && K) sv.poslat({ t: 'esche', ot: moj }); }, 1000); // «реванш» повторяем, пока друг не ответит: ящик может потерять письмо // свернул — партию не ставим на паузу меню: хозяин ждёт друга сам
 
   const ON = {
@@ -141,11 +166,11 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S() 
     poslat(S, P_, iz, v) { const k = dolya(S, iz); if (!k || S.doma[iz].vlad !== 1 || !igra) return 0;
       if (itog || !znaet) return 0; const T = tik + 1; (vvod[T] = vvod[T] || []).push([svoj(), iz, v]); // свой ход — на следующий такт, сразу у себя и сразу другу
       sv.poslat({ t: rol, ot: moj, z, k: tik, c: [[T, iz, v]] }); poslK = tik; poslT = performance.now(); V.poslano++; V.poslT = V.t; return k; },
-    konec(S) { const pob = S.itog === 1; igra = false; schet[pob ? 0 : 1]++; ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
+    konec(S) { const pob = S.itog === 1; igra = false; zabyt(); schet[pob ? 0 : 1]++; ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
       $('ktitul').textContent = pob ? 'ПОБЕДА!' : 'Ядро погасло!'; $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = 'Реванш!';
       $('ktext').innerHTML = `<small>Партия с другом · ${m ? m + ' мин ' : ''}${s} с · захватов ${S.zahvatov || 0}</small><br>Счёт: ты ${schet[0]} — друг ${schet[1]}<br><span class="drzh"></span>`; },
-    menu: () => ekran(''), voiti,
+    menu: () => ekran(''), voiti, vernutsya, zapis,
   };
-  window.__onlajn = { ON, sost: () => ({ rol, kod, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
+  window.__onlajn = { ON, sost: () => ({ rol, kod, moj, vozvrat, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
