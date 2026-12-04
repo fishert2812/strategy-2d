@@ -256,4 +256,19 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(L.length <= lim && L.every(x => !/<br>/.test(x)) && L[0].includes('★★☆') && L[1].includes('☆ за 45 с'), 'на итоге победы больше двух строк или нет звёзд и подсказки: ' + JSON.stringify(L));
   const Lp = itogStroki({ pobeda: false, zv: '★', sobytie: 'Откат на узел 9', stat: 'За 20 с' }); ok(Lp.length <= lim && Lp[0] === 'Откат на узел 9', 'итог поражения: ' + JSON.stringify(Lp));
   ok(!('itog1' in (await import('./opyty.js')).primenit(RAW, { itog1: false })), 'галочка «Итог в одну кнопку» не выключается'); }
+/* 30. переигровка и честный реванш: недобранную звезду узла 3 можно взять переигровкой, узел и серия при этом не двигаются;
+   реванш на том же поле засчитывается как обычная партия; после победы меньше чем на три звезды есть «↻ Ещё раз». */
+{ const { schet, luchshe, itogKnopki } = await import('./itog.js'), { zvezdy } = await import('./lestnica.js'), { primenit } = await import('./opyty.js');
+  const pere = schet({ stupen: 3, pere: 1 }), zv0 = { 3: 2 }, n = zvezdy(RAW.zvezdy, 1, 10, 0).n, zv1 = pere.zvezdy ? luchshe(zv0, 3, n) : zv0;
+  ok(!pere.put && pere.zvezdy && n === 3 && zv1[3] === 3 && zv0[3] === 2, 'переигровка узла 3 не дала недобранную звезду или сдвинула узел');
+  ok(luchshe(zv1, 3, 1)[3] === 3, 'переигровка хуже прежней отняла звёзды');
+  ok(schet({ stupen: 3, semya: 7 }).put && schet(null).put && !schet({ vyzov: 5 }).zvezdy && !schet({ povtor: 1 }).put, 'реванш не засчитывается или вызов дня и старый повтор двигают узел');
+  ok(itogKnopki({ pobeda: true, zvezd: 2, pere: true }).vtor[0].t === '↻ Ещё раз' && itogKnopki({ pobeda: true, zvezd: 3, pere: true }).vtor.length === 1 && itogKnopki({ pobeda: false, zvezd: 2, pere: true }).vtor.length === 1, '«↻ Ещё раз» после победы не там');
+  ok(itogKnopki({ pobeda: true, tren: true }).gl.t === 'Ещё раз', 'после переигровки главная кнопка не «Ещё раз»');
+  ok(!('pere' in primenit(RAW, { pere: false, put: true })) && !('pere' in primenit(RAW, { pere: true, put: false })) && primenit(RAW, { pere: true, put: true }).pere.kasanie_px >= 22, 'галочка «Переигровка» не выключается или палец ловится слишком узко'); }
+/* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
+   проходила все проверки и ломала игру целиком. */
+{ const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+    try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } } }
 process.exit(ploho ? 1 : 0);
