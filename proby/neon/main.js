@@ -97,6 +97,17 @@ function zvuk(imya, f0, f1, dl, gr = 0.15, vid = 'sine', pauza = 0) {
   const o = AC.createOscillator(), g = AC.createGain(); o.type = vid; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dl);
   if (P.zvuk8) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gr, t + P.zvuk8.ataka_s); } else g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.001, t + dl); o.connect(g).connect(muz.suho || AC.destination); o.start(t); o.stop(t + dl + 0.02);
 }
+// записанные звуки вместо синтеза: neon.json → zapis {событие: номер варианта со страницы zvuki/, 0 — тишина}; нет события — синтез как был
+const zapisBuf = {};
+function zvukZap(k, gr = 0.6) {
+  const n = P.zapis && P.zapis[k]; if (n == null || typeof n !== 'number') return false; if (!n || !AC) return true;
+  const f = `zvuki/${k}_${n}.mp3`, b = zapisBuf[f];
+  if (b && b !== 1) { const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = gr * Math.max(0, gromkost(P.zvuk8, k)); s.buffer = b; s.connect(g).connect(muz.suho || AC.destination); s.start(); zvukZap.igralo = (zvukZap.igralo || 0) + 1; }
+  else if (!b) zapisGruzi(f);
+  return true;
+}
+function zapisGruzi(f) { zapisBuf[f] = 1; fetch(f).then(r => r.arrayBuffer()).then(a => new Promise((ok, ne) => AC.decodeAudioData(a, ok, ne))).then(x => { zapisBuf[f] = x; }).catch(() => { delete zapisBuf[f]; }); }
+const zapisZaranee = () => { if (AC && P.zapis) for (const k in P.zapis) if (typeof P.zapis[k] === 'number' && P.zapis[k] && !zapisBuf[`zvuki/${k}_${P.zapis[k]}.mp3`]) zapisGruzi(`zvuki/${k}_${P.zapis[k]}.mp3`); };
 const melodiya = (noty, shag = 0.11, vid = 'triangle') => noty.forEach((n, i) => setTimeout(() => zvuk('m' + i + n, n, n * 1.01, 0.22, 0.2, vid), i * shag * 1000));
 
 // ---------- партия
@@ -126,7 +137,7 @@ function novaya(pov = null) {
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
   $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('verhpodp', !!(P.novichku && sop && sop.st <= P.novichku.podpisi_do)); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').textContent = S.poslano || seriya && !P.urok ? '' : P.urok ? P.urok.slovo : TX('pole.podsk_start'); $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
-  window.__neon = { S, D, P, vkl, vPx, zvezdy, vid, luchiM: () => luchiM, kipenie, puzyrej: () => puzyrej, veterVid: () => veterVid, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
+  window.__neon = { S, D, P, vkl, vPx, zvezdy, vid, luchiM: () => luchiM, kipenie, puzyrej: () => puzyrej, veterVid: () => veterVid, zapisIgralo: () => zvukZap.igralo || 0, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
   OT.z('партия', pov && pov.onlajn ? 'вдвоём' : 'одна', sop ? 'узел ' + sop.st : '', zakon ? 'закон ' + zakon.k : '', 'расклад ' + partiya.semya, pov && pov.sohrS ? 'продолжена после выхода' : '');
 }
 
@@ -193,14 +204,14 @@ function sobytiya() {
       if (e.vlad === 1) { v.nota = chas - (v.notaT || 0) < 0.5 ? Math.min(12, (v.nota || 0) + 1) : 0; v.notaT = chas; if (chas - (v.zvonT2 || 0) > 0.05) { v.zvonT2 = chas; muz.zvon(5 + v.nota, 0.14, 0.11); } } // штурм поднимается по нотам
       else zvuk('udar2', 210, 110, 0.06, 0.09, 'square', 0.045); }
     else if (e.tip === 'podmoga') { v.tolchok = Math.max(v.tolchok, 0.08); if (e.vlad === 1) zvuk('podmoga', 800, 1000, 0.04, 0.04, 'sine', 0.07); }
-    else if (e.tip === 'vystrel') { luchi.push({ x0: d.x, y0: d.y, x1: e.x, y1: e.y, t: 0.16, c: CV[e.vlad] }); vzryv(e.x, e.y, CV[e.vlad], 5, 0.5); v.tolchok = Math.max(v.tolchok, 0.12); zvuk('vystrel', 1800, 400, 0.08, 0.07, 'sawtooth', 0.05); }
+    else if (e.tip === 'vystrel') { luchi.push({ x0: d.x, y0: d.y, x1: e.x, y1: e.y, t: 0.16, c: CV[e.vlad] }); vzryv(e.x, e.y, CV[e.vlad], 5, 0.5); v.tolchok = Math.max(v.tolchok, 0.12); if (!zvukZap('vystrel', 0.25)) zvuk('vystrel', 1800, 400, 0.08, 0.07, 'sawtooth', 0.05); }
     else if (e.tip === 'zahvat') {
       if (e.vlad === 1 && d.tip !== 'hq' && !S.itog) krikSvity();
       if (e.glub) { for (let q = 0; q < 3; q++) muz.zvon(8 + e.glub * 2 + q, 0.25, 0.16, 'sawtooth', q * 0.05); if (e.vlad === 1) setTimeout(() => vsplyv(d.x, d.y - 0.9, TX('pole.cep', { n: e.glub + 1 }), 3), 60); }
       v.tolchok = 0.5; kolco(d.x, d.y, CV[e.vlad], 3.6); kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[e.vlad], d.tip === 'hq' ? 40 : 18); tryaska = Math.max(tryaska, d.tip === 'hq' ? 0.6 : 0.22); blesk(CV[e.vlad], d.tip === 'hq' ? 0.5 : 0.16);
-      if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; skazat('', TX('pole.est', { imya: P.doma[d.tip].imya })); kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>${TX('pole.est', { imya: P.doma[d.tip].imya.toUpperCase() })}</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else if (!vkl.bezslov) vsplyv(d.x, d.y, TX('pole.tvoya'), 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { if (!vkl.bezslov) vsplyv(d.x, d.y, TX('pole.otnyali'), 2); if (d.tip !== 'hq') replika('vzyal'); } }
+      if (e.vlad === 1) { const k = v.nota0; if (!zvukZap('zahvat')) { muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); } if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; skazat('', TX('pole.est', { imya: P.doma[d.tip].imya })); kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>${TX('pole.est', { imya: P.doma[d.tip].imya.toUpperCase() })}</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else if (!vkl.bezslov) vsplyv(d.x, d.y, TX('pole.tvoya'), 1); } else { if (!(e.byl === 1 && zvukZap('poterya'))) melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { if (!vkl.bezslov) vsplyv(d.x, d.y, TX('pole.otnyali'), 2); if (d.tip !== 'hq') replika('vzyal'); } }
       if (e.vlad === 1 && e.byl === 2 && d.tip !== 'hq') replika('poteryal');
-      if (P.zvuk8 && e.byl === 1 && e.vlad === 2) zvuk('poteryal', 240, 70, 0.45, 0.2, 'sine'); else if (P.zvuk8 && e.vlad === 2) zvuk('chuzhoj', 330, 250, 0.08, 0.06, 'triangle', 0.15); // потерял своё — глухой удар; чужой взял ничью — тихий щелчок
+      if (P.zvuk8 && e.byl === 1 && e.vlad === 2 && !(P.zapis && typeof P.zapis.poterya === 'number')) zvuk('poteryal', 240, 70, 0.45, 0.2, 'sine'); else if (P.zvuk8 && e.vlad === 2) zvuk('chuzhoj', 330, 250, 0.08, 0.06, 'triangle', 0.15); // потерял своё — глухой удар; чужой взял ничью — тихий щелчок
     } else if (e.tip === 'kombo') { // серия захватов: звук выше с каждым шагом, бонусные искры
       if (e.vlad === 2) { setTimeout(() => vsplyv(d.x, d.y + 0.8, TX('pole.ego_kombo', e), 2), 220); zvuk('kombo2', 260, 180, 0.15, 0.1, 'sawtooth'); continue; }
       const n = Math.min(e.n, 7); skazat('', P.golos && P.golos.frazy.seriya[Math.min(e.n - 2, P.golos.frazy.seriya.length - 1)]); for (let q = 0; q < 4; q++) muz.zvon(9 + n + q, 0.2, 0.14, 'square', 0.2 + q * 0.06);
@@ -217,15 +228,15 @@ function sobytiya() {
     } else if (e.tip === 'skachok') { const a = S.doma[e.iz], b = S.doma[e.v]; const V = D.chervo.vid; if (chas - (a.skT || -9) > V.pauza_s) { a.skT = chas; vzryv(a.x, a.y, CV[e.vlad], V.vhod_iskr, V.vhod_sila); vzryv(b.x, b.y, CV[e.vlad], V.vyhod_iskr, V.vyhod_sila); kolco(b.x, b.y, CV[e.vlad], V.kolco, 1.4); vid[a.id] && (vid[a.id].tolchok = Math.max(vid[a.id].tolchok, V.tolchok)); vid[b.id] && (vid[b.id].tolchok = Math.max(vid[b.id].tolchok, V.tolchok)); zvuk('skok', 1400, 420, 0.12, 0.09, 'sine'); }
     } else if (e.tip === 'uzel') { zvuk('uzel', 300, 140, 0.07, 0.1, 'square', 0.08);
     } else if (e.tip === 'rozhd') { // вселенная родила планету: отросток тянется от сшибки, на конце вспыхивает новый узел
-      const R = P.rozhd; rostki.push({ x0: e.ot.x, y0: e.ot.y, x1: e.x, y1: e.y, t: 0 }); (vid[e.dom] || vidDoma(S.doma[e.dom])).tolchok = 0.9; vzryv(e.x, e.y, ZOLOTO, 30, 1.1); vzryv(e.x, e.y, BELYJ, 14, 0.6); kolco(e.x, e.y, BELYJ, 3.4); kolco(e.x, e.y, ZOLOTO, 2.2); tryaska = Math.max(tryaska, 0.18); melodiya([523, 784, 1047, 1568], 0.07);
+      const R = P.rozhd; rostki.push({ x0: e.ot.x, y0: e.ot.y, x1: e.x, y1: e.y, t: 0 }); (vid[e.dom] || vidDoma(S.doma[e.dom])).tolchok = 0.9; vzryv(e.x, e.y, ZOLOTO, 30, 1.1); vzryv(e.x, e.y, BELYJ, 14, 0.6); kolco(e.x, e.y, BELYJ, 3.4); kolco(e.x, e.y, ZOLOTO, 2.2); tryaska = Math.max(tryaska, 0.18); if (!zvukZap('zvezda')) melodiya([523, 784, 1047, 1568], 0.07);
       vsplyv(e.x, e.y + 0.4, TX('pole.zvezda'), 3);
     } else if (e.tip === 'sshibka') { // узел лопнул: толпа смяла малых
-      const n = e.a + e.b, c = e.vlad ? CV[e.vlad] : BELYJ; vzryv(e.x, e.y, c, Math.min(40, 6 + n), 0.7 + Math.min(0.8, n / 30)); kolco(e.x, e.y, c, 1.2 + Math.min(3, n / 8)); tryaska = Math.max(tryaska, Math.min(0.4, n * 0.015)); zvuk('sshibka', 190, 45, 0.2, Math.min(0.22, 0.08 + n * 0.006), 'sawtooth', 0.05);
+      const n = e.a + e.b, c = e.vlad ? CV[e.vlad] : BELYJ; vzryv(e.x, e.y, c, Math.min(40, 6 + n), 0.7 + Math.min(0.8, n / 30)); kolco(e.x, e.y, c, 1.2 + Math.min(3, n / 8)); tryaska = Math.max(tryaska, Math.min(0.4, n * 0.015)); if (!zvukZap('sshibka', 0.3 + Math.min(0.4, n * 0.02))) zvuk('sshibka', 190, 45, 0.2, Math.min(0.22, 0.08 + n * 0.006), 'sawtooth', 0.05);
       if (n >= 6 && !vkl.bezslov) vsplyv(e.x, e.y, e.vlad === 1 ? TX('pole.smyali', { n: e.proshlo }) : e.vlad === 2 ? TX('pole.tebya_smyali') : TX('pole.vnichyu'), e.vlad === 1 ? 1 : e.vlad === 2 ? 2 : 3);
       if (e.bolshaya && e.vlad === 1) skazat('sshibka'); if (e.bolshaya) { medlenno = Math.max(medlenno, P.sshibka.zamedlenie_s); blesk(c, 0.2); }
     } else if (e.tip === 'podarok') { v.tolchok = 0.3; kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[d.vlad], 12, 0.8); if (!vkl.bezslov) vsplyv(d.x, d.y, TX('pole.razbezhalis'), 3); zvuk('podarok', 900, 300, 0.25, 0.1, 'triangle');
     } else if (e.tip === 'konec') { localStorage.removeItem('neon_sohr'); // доигранная партия не воскресает
-      medlenno = 1.1; konecT = 1.3; golosT = -99; skazat(e.kto === 1 ? 'pobeda' : 'porazhenie'); if (e.kto === 1) { if (!tren) seriya++; for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { if (!tren) seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
+      medlenno = 1.1; konecT = 1.3; golosT = -99; skazat(e.kto === 1 ? 'pobeda' : 'porazhenie'); if (e.kto === 1) { if (!tren) seriya++; if (!zvukZap('pobeda', 0.8)) for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { if (!tren) seriya = 0; if (!zvukZap('porazhenie', 0.8)) melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
       localStorage.setItem('neon_seriya', seriya); ntByl = null; if (nt && !tren) { ntByl = ntSost.s; ntSost = NT.posle(NJ, ntSost, e.kto === 1, nt.minDol, { maxDol: nt.maxDol, t: S.t, umno: nt.umno }); hran('neon_natyag', ntSost); hran('neon_natyag_ist', [...(hran('neon_natyag_ist') || [ntSila(ntByl)]), ntSila(ntSost.s)].slice(-12)); } novTrofej = null; novZvanie = ''; novZv = null; if (schet(partiya).zvezdy && P.zvezdy && P.put && sop && e.kto === 1 && sop.st <= NS) { const sk = P.sektora && sektor(P.sektora, sop.st), zv = hran('neon_zvezdy') || {}; novZv = { ...zvezdyZa(P.zvezdy, sk ? sk.n : 1, S.t, S.poteryano), bylo: zv[partiya.uzel || sop.st] || 0 }; hran('neon_zvezdy', luchshe(zv, partiya.uzel || sop.st, novZv.n)); } if ((!tren || partiya.pere && P.karta && P.karta.velk) && P.put && sop && e.kto === 1 && sop.st <= NS) { const uz = partiya.uzel || sop.st; if (!trofei.includes(uz)) { trofei.push(uz); hran('neon_trofei', trofei); novTrofej = { ...sop, st: uz, nomer: sop.st }; } if (sop.boss && (lest.rekord || 1) <= sop.st) novZvanie = sop.st === NS ? P.put.titul : zvanie(P.lestnica, sop.st + 1); } if (!tren) itogLestnicy(e.kto === 1); replika(e.kto === 1 ? 'proigral' : 'pobedil', true);
       S.doma.forEach((x, i) => { if (x.vlad && x.vlad !== e.kto) setTimeout(() => { vzryv(x.x, x.y, CV[e.kto], 26, 1.2); kolco(x.x, x.y, CV[e.kto], 4); tryaska = Math.max(tryaska, 0.3); zvuk('bah' + i, 180, 50, 0.3, 0.2, 'sawtooth'); x.vlad = e.kto; }, 150 + i * 110); });
     }
@@ -299,14 +310,14 @@ function otpravit(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
   for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
   if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + cel.id, k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
-  if (k) { kolco(cel.x, cel.y, BELYJ, 1.8); if (takt) { vsplyv(pervyj.x, pervyj.y + 0.6, TX('pole.v_takt'), 3); vzryv(pervyj.x, pervyj.y, ZOLOTO, 10, 0.9); muz.zvon(12, 0.3, 0.2, 'square'); muz.zvon(14, 0.3, 0.16, 'square', 0.07); vTaktPodryad++; } else { vTaktPodryad = 0; zvuk('posyl', 400, 900, 0.13, 0.1, 'triangle'); } }
+  if (k) { kolco(cel.x, cel.y, BELYJ, 1.8); if (takt) { vsplyv(pervyj.x, pervyj.y + 0.6, TX('pole.v_takt'), 3); vzryv(pervyj.x, pervyj.y, ZOLOTO, 10, 0.9); muz.zvon(12, 0.3, 0.2, 'square'); muz.zvon(14, 0.3, 0.16, 'square', 0.07); vTaktPodryad++; } else { vTaktPodryad = 0; if (!zvukZap('otryad', 0.4)) zvuk('posyl', 400, 900, 0.13, 0.1, 'triangle'); } }
   return k;
 }
 let vTaktPodryad = 0;
 const cv = $('pole');
 let bezDrozhi = !!hran('neon_bez_drozhi'); // «Дрожь экрана» выключена в настройках
 let tiho = !!hran('neon_tiho'); // звук выключен в окне игрока
-const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } if (AC && AC.state === 'suspended' && !tiho) AC.resume(); if (AC && tiho && AC.state === 'running') AC.suspend(); };
+const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } zapisZaranee(); if (AC && AC.state === 'suspended' && !tiho) AC.resume(); if (AC && tiho && AC.state === 'running') AC.suspend(); };
 cv.addEventListener('pointerdown', e => {
   zvukiVkl();
   if (S.itog || pauza) return; S.kasaniy++; kasanie(S, S.t); const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
