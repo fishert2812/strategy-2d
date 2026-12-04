@@ -362,4 +362,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(gromkost(null, 'vyhod') === 1, 'без галочки громкость звуков изменилась');
   const molchit = Object.entries(Z.gromkost).filter(([, v]) => !v).map(([k]) => k);
   console.log(`ПАСПОРТ: звуки по важности, в таблице ${Object.keys(Z.gromkost).length}, молчат: ${molchit.join(', ')}; потеря ×${Z.gromkost.poteryal}, чужая мелочь ×${Z.gromkost.chuzhoj}`); }
+// 35. Главный экран на паутине (pautina): дуги карты убраны, за картой та же паутина, что на поле, и растянута на весь экран
+{ const { vybrat, primenit } = await import('./opyty.js'), src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), f = readFileSync(new URL('./fon.js', import.meta.url), 'utf8');
+  const s = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, {})), b = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, { pautina: 'vykl' }));
+  ok(s.karta.fon === 0 && b.karta.fon > 0, 'дуги фона карты: с паутиной ' + s.karta.fon + ', без неё ' + b.karta.fon);
+  ok(/function menu\(v\)[^\n]*v === 'dom' && !!P\.pautina[^\n]*backgroundSize = dfon \? 'cover'[^\n]*pautFon\.kartinka\(/.test(src), 'главный экран не берёт картинку паутины или не растягивает её');
+  ok(/kartinka\(W, H\)[^\n]*toDataURL/.test(f), 'fon.js не отдаёт картинку для главного экрана');
+  console.log(`ПАСПОРТ: главный экран на паутине, дуг карты с паутиной ${s.karta.fon}, без неё ${b.karta.fon}`); }
 process.exit(ploho ? 1 : 0);
