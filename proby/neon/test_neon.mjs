@@ -326,8 +326,18 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
+// 32. Фон-паутина (галочка pautina): по умолчанию включена, без галочки раздела нет; с ней длинные лучи через весь экран не рисуются
+{ const { vybrat, primenit } = await import('./opyty.js'), { sozdatSet } = await import('./set.js'), o = RAW.opyty.find(q => q.k === 'pautina');
+  ok(o && !o.vykl && !o.zakon, 'нет галочки «Космическая паутина» или она выключена'); ok(!!primenit(D, vybrat(D.opyty, {})).pautina && !primenit(D, vybrat(D.opyty, { pautina: 'vykl' })).pautina, 'галочка pautina не убирает свой раздел');
+  const V = RAW.pautina; ok(V.volokna.yarko <= 0.25 && V.voloski.yarko <= 0.2 && V.gaz.yarko <= 0.25 && V.melko <= 1, 'фон слишком яркий: связи игры потеряются: ' + JSON.stringify([V.volokna.yarko, V.voloski.yarko, V.gaz.yarko, V.melko]));
+  class G { setAttribute() {} setIndex() {} setDrawRange(a, n) { this.n = n; } } const geo = [], T3 = { BufferGeometry: class extends G { constructor() { super(); geo.push(this); } }, BufferAttribute: class {}, MeshBasicMaterial: class {}, Mesh: class { constructor(g) { this.geometry = g; } }, AdditiveBlending: 1 };
+  const S = { doma: [{ id: 0, x: 0, y: -4, vlad: 1, n: 5 }, { id: 1, x: 0, y: 4, vlad: 2, n: 5 }], t: 5 }, set = sozdatSet(T3, { add() {} }, null, RAW.set), CV = [0x888888, 0x19e3ff, 0xff3d7f];
+  const geom = geo[0]; geom.attributes = { position: {}, color: {} }; const Pb = { set: RAW.set }, Ps = { set: RAW.set, pautina: V };
+  set.obnovit(S, Pb, 1, 0.016, CV); const bez = geom.n; set.obnovit(S, Ps, 1, 0.016, CV); const s = geom.n, luchej = RAW.set.fon.n * RAW.set.fon.segmentov * 6;
+  console.log(`ПАСПОРТ: фон-паутина, отрезков сети без неё ${bez / 6}, с ней ${s / 6} (дальних лучей убрано ${luchej / 6}); узлов ${V.uzly.n}, волокон в пучке до ${V.volokna.n}, яркость волокна ${V.volokna.yarko}`);
+  ok(bez - s === luchej, `с паутиной дальние лучи остались: ${bez / 6} → ${s / 6}`); }
 process.exit(ploho ? 1 : 0);
