@@ -26,7 +26,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .vsplyv.v1 { color: #aef4ff; text-shadow: 0 0 12px #19e3ff; } .vsplyv.v2 { color: #ffb3cb; text-shadow: 0 0 12px #ff3d7f; }
 .vsplyv.v3 { color: #fff0a8; font-size: 30px; text-shadow: 0 0 14px #ffb800, 0 0 30px #ff7a00; }
 @keyframes vsplyv { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 18% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); } 35% { transform: translate(-50%, -80%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -170%) scale(1); } }
-#verh { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 64px; right: 64px; height: 10px; border-radius: 5px; overflow: hidden; background: #ff3d7f;
+#verh { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 100px; right: 100px; /* «узел 25» справа не ложится на полосу */ height: 10px; border-radius: 5px; overflow: hidden; background: #ff3d7f;
   box-shadow: 0 0 12px rgba(255, 61, 127, 0.7); pointer-events: none; }
 #verh i { display: block; height: 100%; width: 50%; background: #19e3ff; transition: width 0.3s; box-shadow: 0 0 12px #19e3ff, 3px 0 0 #fff; }
 #verh .vp { display: none; position: absolute; top: 0; line-height: 16px; font-size: 11px; font-weight: 800; color: #07061a; } #verh .vp.ty { left: 8px; } #verh .vp.on { right: 8px; } body.verhpodp #verh { height: 16px; border-radius: 8px; } body.verhpodp #verh .vp { display: block; }
@@ -34,7 +34,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 12px; min-width: 52px; height: 40px; line-height: 40px; text-align: right; white-space: nowrap; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
 #podskazka { position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: min(310px, calc(100% - 32px)); box-sizing: border-box; top: calc(env(safe-area-inset-top) + 50px); /* под ⏸, полосой сил и «узел N», не на них */
   padding: 4px 14px; border-radius: 14px; background: rgba(7, 6, 26, 0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); text-wrap: balance;
-  text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; text-shadow: 0 0 8px rgba(25, 227, 255, 0.9); pointer-events: none; transition: opacity 0.5s; } #podskazka:empty { display: none; }
+  text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; text-shadow: 0 0 8px rgba(25, 227, 255, 0.9); pointer-events: none; transition: opacity 0.5s; } #podskazka:empty { display: none; } @media (max-height: 700px) { #podskazka { top: calc(env(safe-area-inset-top) + 46px); font-size: 14px; padding: 3px 12px; max-width: calc(100% - 24px); } } /* низкий iPhone: строка не закрывает Ядро соперника */
 #ver { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 4px); font-size: 11px; opacity: 0.35; pointer-events: none; }
 #konec { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(5, 4, 20, 0.86); text-align: center; padding: 24px; }
 #konec.odna { background: rgba(5, 4, 20, 0.95); } #konec.on { display: flex; animation: poyav 0.45s cubic-bezier(.2, 1.5, .4, 1); }
