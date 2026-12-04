@@ -278,10 +278,16 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(!vernut(sn, rng, 1, RAW.sohr.srok_ch, sn.kogda + (RAW.sohr.srok_ch + 1) * 3600000), 'старая партия воскресла');
   ok(!vernut(snimok({ ...S, itog: 2 }, {}), rng, 1, 24) && !vernut(null, rng, 1, 24), 'доигранная партия воскресла');
   ok(!('sohr' in primenit(RAW, { sohr: false })), 'галочка «Партия ждёт» не выключается'); }
+/* 33. лаборатория отдельно: в окне игрока только звук, как играть, сброс и выход — ни галочек, ни голосов, ни метрик подстройки. */
+{ const { oknoIgroka } = await import('./igrok.js'), { primenit } = await import('./opyty.js'), O = [oknoIgroka(false), oknoIgroka(true, true)], txt = O.flat().map(b => b.t).join(' ');
+  ok(O.every(o => o.length <= 4 && o.filter(b => b.gl).length === 1 && o.some(b => b.k === 'zakr')), 'в окне игрока не одна главная кнопка или нет выхода');
+  ok(!/подстрой|натяж|галоч|голос|побед|напряж|партий|сил/i.test(txt), 'в окне игрока видна кухня лаборатории: ' + txt);
+  ok(oknoIgroka(true)[0].t !== oknoIgroka(false)[0].t, 'кнопка звука не показывает, включён ли он');
+  ok(!('lab' in primenit(RAW, { lab: false })) && primenit(RAW, { lab: true }).lab.derzhat_ms >= 400, 'галочка «Лаборатория отдельно» не выключается или окно открывается от случайного касания'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
