@@ -8,6 +8,7 @@ const { oknoIgroka } = await import('./igrok.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const { sozdatFon } = await import('./fon.js?v=' + VER);
+const { gromkost } = await import('./zvuki.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
 const { itogKnopki, itogStroki, schet, luchshe, naKarte } = await import('./itog.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
@@ -78,9 +79,9 @@ const vMir = (px, py) => [(px - W / 2) / U, -(py - H / 2) / U + CY];
 // ---------- звук (синтез, без файлов)
 let AC = null, posl = {};
 function zvuk(imya, f0, f1, dl, gr = 0.15, vid = 'sine', pauza = 0) {
-  if (!AC) return; const t = AC.currentTime; if (posl[imya] && t - posl[imya] < pauza) return; posl[imya] = t;
+  if (!AC) return; const t = AC.currentTime; if (posl[imya] && t - posl[imya] < pauza) return; posl[imya] = t; gr *= gromkost(P.zvuk8, imya); if (gr <= 0) return; // звуковой язык: громкость по важности; со звуковым языком звук начинается мягко, без щелчка
   const o = AC.createOscillator(), g = AC.createGain(); o.type = vid; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dl);
-  g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.001, t + dl); o.connect(g).connect(muz.suho || AC.destination); o.start(t); o.stop(t + dl + 0.02);
+  if (P.zvuk8) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gr, t + P.zvuk8.ataka_s); } else g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.001, t + dl); o.connect(g).connect(muz.suho || AC.destination); o.start(t); o.stop(t + dl + 0.02);
 }
 const melodiya = (noty, shag = 0.11, vid = 'triangle') => noty.forEach((n, i) => setTimeout(() => zvuk('m' + i + n, n, n * 1.01, 0.22, 0.2, vid), i * shag * 1000));
 
@@ -169,6 +170,7 @@ function sobytiya() {
       v.tolchok = 0.5; kolco(d.x, d.y, CV[e.vlad], 3.6); kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[e.vlad], d.tip === 'hq' ? 40 : 18); tryaska = Math.max(tryaska, d.tip === 'hq' ? 0.6 : 0.22); blesk(CV[e.vlad], d.tip === 'hq' ? 0.5 : 0.16);
       if (e.vlad === 1) { const k = v.nota0; muz.zvon(k, 0.5, 0.2); muz.zvon(k + 2, 0.5, 0.16, 'triangle', 0.06); muz.zvon(k + 4, 0.6, 0.16, 'triangle', 0.12); if (P.slava && d.tip !== 'hq' && !S.itog && slava(videl, d.tip)) { hran('neon_slava', videl); medlenno = P.slava.dlit_s; v.tolchok = 0.9; skazat('', 'Есть ' + P.doma[d.tip].imya + '!'); kolco(d.x, d.y, ZOLOTO, 5); blesk(CV[1], 0.25); const e2 = $('slava'); e2.innerHTML = `<b>Есть ${P.doma[d.tip].imya.toUpperCase()}!</b><br>${P.doma[d.tip].delo}`; e2.classList.remove('on'); void e2.offsetWidth; e2.classList.add('on'); } else vsplyv(d.x, d.y, 'Твоя!', 1); } else { melodiya([330, 262], 0.1, 'sawtooth'); if (e.byl === 1) { vsplyv(d.x, d.y, 'Отняли!', 2); if (d.tip !== 'hq') replika('vzyal'); } }
       if (e.vlad === 1 && e.byl === 2 && d.tip !== 'hq') replika('poteryal');
+      if (P.zvuk8 && e.byl === 1 && e.vlad === 2) zvuk('poteryal', 240, 70, 0.45, 0.2, 'sine'); else if (P.zvuk8 && e.vlad === 2) zvuk('chuzhoj', 330, 250, 0.08, 0.06, 'triangle', 0.15); // потерял своё — глухой удар; чужой взял ничью — тихий щелчок
     } else if (e.tip === 'kombo') { // серия захватов: звук выше с каждым шагом, бонусные искры
       if (e.vlad === 2) { setTimeout(() => vsplyv(d.x, d.y + 0.8, `Его комбо ×${e.n}  +${e.bonus}`, 2), 220); zvuk('kombo2', 260, 180, 0.15, 0.1, 'sawtooth'); continue; }
       const n = Math.min(e.n, 7); skazat('', P.golos && P.golos.frazy.seriya[Math.min(e.n - 2, P.golos.frazy.seriya.length - 1)]); for (let q = 0; q < 4; q++) muz.zvon(9 + n + q, 0.2, 0.14, 'square', 0.2 + q * 0.06);

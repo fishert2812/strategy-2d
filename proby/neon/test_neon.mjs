@@ -327,7 +327,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
@@ -347,4 +347,16 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(N.yarko <= 1 && N.yarko_nichej <= N.yarko && N.znak_nichej >= 0.6 && N.obod > 0 && N.obod < 1, 'нейрон: ничья планета ярче своей, значок ничьей бледный или обод не приглушён: ' + JSON.stringify(N));
   const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/rgba\((\d{2}),\1,\1,0\.9\d\)/.test(m.slice(m.indexOf('const Tsoma'), m.indexOf('const Tkolco'))), 'у тела нейрона середина не тёмная — цифра не прочтётся');
   console.log(`ПАСПОРТ: планеты-нейроны, яркость тела ${N.yarko} (ничьей ${N.yarko_nichej}), обод ×${N.obod}`); }
+// 34. Звуковой язык (галочка zvuk8): шум молчит, своё громче чужого, потеря громче всех мелочей
+{ const { gromkost, imyaZvuka } = await import('./zvuki.js'), { vybrat, primenit } = await import('./opyty.js'), Z = RAW.zvuk8, o = RAW.opyty.find(q => q.k === 'zvuk8');
+  ok(o && !o.vykl && !!primenit(D, vybrat(D.opyty, {})).zvuk8 && !primenit(D, vybrat(D.opyty, { zvuk8: 'vykl' })).zvuk8, 'галочка «Звуки по важности» не работает');
+  ok(imyaZvuka('bah3') === 'bah' && imyaZvuka('m0523') === 'm' && imyaZvuka('udar2') === 'udar', 'имя звука с номером не сводится к общему');
+  const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), imena = new Set([...m.matchAll(/zvuk\('([a-z]+)/g)].map(x => x[1]));
+  for (const k of Object.keys(Z.gromkost)) ok(imena.has(k) || k === 'm', `в таблице громкости звук «${k}», которого нет в игре`);
+  for (const k of ['vyhod', 'podmoga', 'udar']) ok(gromkost(Z, k + '2') === 0, `шум «${k}» звучит`);
+  for (const k of ['vzyal', 'posyl', 'sshibka', 'poteryal', 'm']) ok(gromkost(Z, k) >= 0.8, `важный звук «${k}» тихий`);
+  ok(gromkost(Z, 'poteryal') > gromkost(Z, 'chuzhoj') && gromkost(Z, 'poteryal') >= Math.max(...Object.values(Z.gromkost)), 'потеря своей планеты не громче остального');
+  ok(gromkost(null, 'vyhod') === 1, 'без галочки громкость звуков изменилась');
+  const molchit = Object.entries(Z.gromkost).filter(([, v]) => !v).map(([k]) => k);
+  console.log(`ПАСПОРТ: звуки по важности, в таблице ${Object.keys(Z.gromkost).length}, молчат: ${molchit.join(', ')}; потеря ×${Z.gromkost.poteryal}, чужая мелочь ×${Z.gromkost.chuzhoj}`); }
 process.exit(ploho ? 1 : 0);
