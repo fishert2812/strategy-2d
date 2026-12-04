@@ -2,7 +2,8 @@
 // Правила — sim.js, числа — neon.json. Прежний вид «вязаный стол» — версии 1 и 2 (VERSIONS.md).
 import * as THREE from '../zaplyv/three.module.min.js';
 const Q = new URLSearchParams(location.search), VER = new URL(import.meta.url).searchParams.get('v') || '';
-const { novayaPartiya, shag, poslat, botHod, sila, vesVoina } = await import('./sim.js?v=' + VER);
+const { novayaPartiya, shag, poslat, botHod, sila, vesVoina, rng } = await import('./sim.js?v=' + VER);
+const { snimok, vernut } = await import('./sohran.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
@@ -96,7 +97,7 @@ function novaya(pov = null) {
   sop = null; let ur = pov ? pov.ur : seriya; if (P.lestnica) { sop = sopernik(P.lestnica, D.soperniki.spisok, pov && pov.stupen || lest.stupen); sop.boss = boss(P, sop.st, NS); ur = nastroit(P, sop); sop.sek = P.sektora && sektor(P.sektora, sop.st) || null; rostSektora(P, sop.sek); chervoUzla(P, sop.st); } stolTxt = null; if (svoj && sop && zakon) stolTxt = hozyain(P, zakon.k);
   delete P.cel; if (sop) celUzla(P, P.sektora, sop.st); // цель «Успей» только на своих узлах похода
   partiya = { semya: pov ? pov.semya : semya++, stupen: sop ? sop.st : 0, zakon: zakon ? zakon.k : '', stol: stolTxt != null ? zakon.k : '', ur: sop ? 0 : ur, vyzov: pov && pov.vyzov || 0, pere: pov && pov.pere || 0, povtor: pov && pov.povtor || 0 }; tren = !schet(partiya).put; // tren — партия не двигает узел и серию
-  vid = []; S = novayaPartiya(P, partiya.semya, ur);
+  vid = []; S = pov && pov.sohrS || novayaPartiya(P, partiya.semya, ur); if (!(pov && pov.sohrS)) localStorage.removeItem('neon_sohr'); // новая партия стирает сохранённую
   nt = null; if (vkl.natyag && NT) { ntSost = ntSost || hran('neon_natyag') || NT.novoe(NJ); if (P.rezh) P.rezh.vkl = false; nt = NT.nachalo(NJ, S, P, ntSost.s, !!vkl.natyag_umno); const p = sop && sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka; } // причуды соперника остаются, скорость мысли и ошибки задаёт подстройка
   S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
   rostki.length = 0; for (const d of S.doma) vidDoma(d);
@@ -184,7 +185,7 @@ function sobytiya() {
       if (n >= 6) vsplyv(e.x, e.y, e.vlad === 1 ? `Смяли! Уцелело ${e.proshlo}` : e.vlad === 2 ? 'Тебя смяли!' : 'Вничью!', e.vlad === 1 ? 1 : e.vlad === 2 ? 2 : 3);
       if (e.bolshaya && e.vlad === 1) skazat('sshibka'); if (e.bolshaya) { medlenno = Math.max(medlenno, P.sshibka.zamedlenie_s); blesk(c, 0.2); }
     } else if (e.tip === 'podarok') { v.tolchok = 0.3; kolco(d.x, d.y, BELYJ, 2.2); vzryv(d.x, d.y, CV[d.vlad], 12, 0.8); vsplyv(d.x, d.y, 'Разбежались!', 3); zvuk('podarok', 900, 300, 0.25, 0.1, 'triangle');
-    } else if (e.tip === 'konec') {
+    } else if (e.tip === 'konec') { localStorage.removeItem('neon_sohr'); // доигранная партия не воскресает
       medlenno = 1.1; konecT = 1.3; golosT = -99; skazat(e.kto === 1 ? 'pobeda' : 'porazhenie'); if (e.kto === 1) { if (!tren) seriya++; for (let q = 0; q < 8; q++) muz.zvon(10 + q, 0.4, 0.16, 'triangle', q * 0.07); } else { if (!tren) seriya = 0; melodiya([392, 330, 262, 196], 0.18, 'sawtooth'); }
       localStorage.setItem('neon_seriya', seriya); ntByl = null; if (nt && !tren) { ntByl = ntSost.s; ntSost = NT.posle(NJ, ntSost, e.kto === 1, nt.minDol, { maxDol: nt.maxDol, t: S.t, umno: nt.umno }); hran('neon_natyag', ntSost); hran('neon_natyag_ist', [...(hran('neon_natyag_ist') || [ntSila(ntByl)]), ntSila(ntSost.s)].slice(-12)); } novTrofej = null; novZvanie = ''; novZv = null; if (schet(partiya).zvezdy && P.zvezdy && P.put && sop && e.kto === 1 && sop.st <= NS) { const sk = P.sektora && sektor(P.sektora, sop.st), zv = hran('neon_zvezdy') || {}; novZv = { ...zvezdyZa(P.zvezdy, sk ? sk.n : 1, S.t, S.poteryano), bylo: zv[sop.st] || 0 }; hran('neon_zvezdy', luchshe(zv, sop.st, novZv.n)); } if (!tren && P.put && sop && e.kto === 1 && sop.st <= NS) { if (!trofei.includes(sop.st)) { trofei.push(sop.st); hran('neon_trofei', trofei); novTrofej = sop; } if (sop.boss && (lest.rekord || 1) <= sop.st) novZvanie = sop.st === NS ? P.put.titul : zvanie(P.lestnica, sop.st + 1); } if (!tren) itogLestnicy(e.kto === 1); replika(e.kto === 1 ? 'proigral' : 'pobedil', true);
       S.doma.forEach((x, i) => { if (x.vlad && x.vlad !== e.kto) setTimeout(() => { vzryv(x.x, x.y, CV[e.kto], 26, 1.2); kolco(x.x, x.y, CV[e.kto], 4); tryaska = Math.max(tryaska, 0.3); zvuk('bah' + i, 180, 50, 0.3, 0.2, 'sawtooth'); x.vlad = e.kto; }, 150 + i * 110); });
@@ -312,7 +313,9 @@ $('pz').addEventListener('click', () => { if (!S.itog) menu('pauza'); });
 $('povtor').addEventListener('click', e => { dopisatEsche(); if (e.currentTarget.dataset.k === 'pere') nachatPere(partiya.stupen); else novaya({ ...partiya, povtor: 1 }); });
 $('ktext').addEventListener('click', async e => { const b = e.target.closest('#hvast'); if (!b) return; const t = `Неон, вызов дня: ${sop.e} ${sop.imya} взят за ${Math.round(vz().vremya)} с. Побей: ${location.origin}${location.pathname}`; let ok = false;
   try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (_) {} } b.textContent = ok ? 'Скопировано! Вставь другу' : 'Не скопировалось'; window.__neon.hvast = t; }); $('vmenu').addEventListener('click', () => menu('dom'));
-document.addEventListener('visibilitychange', () => { if (document.hidden && !pauza && idet()) menu('pauza'); }); // свернул игру — партия ждёт на паузе
+const sohranit = () => { if (P.sohr && idet() && !ON.idet() && !Q.get('bot')) hran('neon_sohr', snimok(S, partiya)); }; // партия ждёт, даже если игру закрыли
+setInterval(sohranit, 2000); window.addEventListener('pagehide', sohranit);
+document.addEventListener('visibilitychange', () => { if (document.hidden) sohranit(); if (document.hidden && !pauza && idet()) menu('pauza'); }); // свернул игру — партия ждёт на паузе
 let sbrosT = 0; const sbrosTekst = () => { $('osbros').textContent = chas < sbrosT ? 'Точно? Нажми ещё раз' : 'Сбросить прогресс'; };
 $('osbros').addEventListener('click', () => { if (chas >= sbrosT) { sbrosT = chas + 4; sbrosTekst(); setTimeout(sbrosTekst, 4100); return; } sbrosT = 0;
   ntSost = null; for (const k of ['neon_lestnica', 'neon_seriya', 'neon_rekordy', 'neon_slava', 'neon_natyag', 'neon_natyag_ist', 'neon_zvezdy']) localStorage.removeItem(k); trofei.length = 0; hran('neon_trofei', trofei); lest = { stupen: 1, podryad: 0, shchit: false, rekord: 1 }; seriya = 0; for (const k in videl) delete videl[k];
@@ -413,6 +416,6 @@ function kadr(now) {
   $('dolya').style.width = (dol * 100).toFixed(1) + '%';
   renderer.render(scene, cam);
 }
-novaya(); if (!Q.get('bot')) menu('dom'); if (/^\d{5}$/.test(Q.get('drug') || '')) ON.voiti(Q.get('drug'), Q.get('b') ? +Q.get('b') : null);
+{ const sn = !Q.get('bot') && galki(D.opyty, ruchnye).sohr && hran('neon_sohr'), sS = sn && vernut(sn, rng, semya++, D.sohr.srok_ch); novaya(sS ? { ...sn.partiya, sohrS: sS } : null); } if (!Q.get('bot')) menu('dom'); // сохранённая партия: на карте «Продолжить» if (/^\d{5}$/.test(Q.get('drug') || '')) ON.voiti(Q.get('drug'), Q.get('b') ? +Q.get('b') : null);
 fetch('../version.txt').then(r => r.ok ? r.text() : '').then(t => { $('ver').textContent = `Неон ${D.versiya} · ${t.trim().slice(0, 7) || 'проба'}`; }).catch(() => { $('ver').textContent = 'Неон ' + D.versiya; });
 requestAnimationFrame(kadr);

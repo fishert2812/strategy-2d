@@ -266,9 +266,21 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(itogKnopki({ pobeda: true, zvezd: 2, pere: true }).vtor[0].t === '↻ Ещё раз' && itogKnopki({ pobeda: true, zvezd: 3, pere: true }).vtor.length === 1 && itogKnopki({ pobeda: false, zvezd: 2, pere: true }).vtor.length === 1, '«↻ Ещё раз» после победы не там');
   ok(itogKnopki({ pobeda: true, tren: true }).gl.t === 'Ещё раз', 'после переигровки главная кнопка не «Ещё раз»');
   ok(!('pere' in primenit(RAW, { pere: false, put: true })) && !('pere' in primenit(RAW, { pere: true, put: false })) && primenit(RAW, { pere: true, put: true }).pere.kasanie_px >= 22, 'галочка «Переигровка» не выключается или палец ловится слишком узко'); }
+/* 32. партия ждёт: снимок посреди партии возвращает то же поле — у кого сколько планет и искр, время, цель; проигрышная остаётся
+   проигрышной и доигрывается дальше; доигранная и старая партии не воскресают. */
+{ const { snimok, vernut } = await import('./sohran.js'), { rng } = await import('./sim.js'), { primenit, vybrat } = await import('./opyty.js'), Q = primenit(RAW, vybrat(RAW.opyty, {}));
+  const S = novayaPartiya(Q, 11, 2); let t = 2; while (S.t < 12 && !S.itog) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.4); } } // игрок слабее соперника
+  S.teplo = new Map([[3, 1.5]]); const vid = X => X.doma.map(d => d.vlad + ':' + Math.round(d.n)).join(' ') + ' | ' + X.voiny.length + ' | ' + X.t.toFixed(2);
+  const sn = JSON.parse(JSON.stringify(snimok(S, { semya: 11, stupen: 6 }))), V = vernut(sn, rng, 99, RAW.sohr.srok_ch);
+  ok(V && vid(V) === vid(S) && V.teplo.get(3) === 1.5 && sn.partiya.stupen === 6 && typeof V.r === 'function', 'снимок вернул не то поле: ' + (V && vid(V)) + ' вместо ' + vid(S));
+  const moi = X => X.doma.filter(d => d.vlad === 1).length; ok(moi(V) === moi(S), 'после возврата у игрока другое число планет');
+  try { for (let i = 0; i < 300 && !V.itog; i++) { shag(V, Q, 1 / 30); botHod(V, Q, 1, 0.4); } } catch (e) { ok(false, 'возвращённая партия не играется: ' + e.message); }
+  ok(!vernut(sn, rng, 1, RAW.sohr.srok_ch, sn.kogda + (RAW.sohr.srok_ch + 1) * 3600000), 'старая партия воскресла');
+  ok(!vernut(snimok({ ...S, itog: 2 }, {}), rng, 1, 24) && !vernut(null, rng, 1, 24), 'доигранная партия воскресла');
+  ok(!('sohr' in primenit(RAW, { sohr: false })), 'галочка «Партия ждёт» не выключается'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } } }
 process.exit(ploho ? 1 : 0);
