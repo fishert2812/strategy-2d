@@ -80,6 +80,20 @@ const vozvrat = async (kto, nazv) => { const ost = kto === 'B' ? A : B, ush = kt
   const sv = await sverka(); nado(sv.raz === 0 || sv.vse - sv.raz > 30, `после возврата поле у обоих одно: совпало ${sv.vse - sv.raz} из ${sv.vse} тактов`); };
 await vozvrat('B', 'друг'); await vozvrat('A', 'хозяин');
 
+// «🐞 Сообщить об ошибке» (Роман 04.12 16:11: «отладный механизм… для отлова багов когда мы с давидом играем»): у друга ошибка скрипта —
+// хозяин жмёт кнопку в паузе и получает один отчёт: свои события и события друга на общем времени, ошибку друга, связь и снимок экрана
+await palec(B); await palec(A); await A.waitForTimeout(1500);
+await sost(B, () => setTimeout(() => { throw new Error('проба отлова'); }));
+await sost(A, () => document.getElementById('pz').click()); await A.click('[data-m="d_bag"]');
+await A.waitForFunction(() => window.__neon.otchet, null, { timeout: 10000 }).catch(() => {});
+const ot = await sost(A, () => window.__neon.otchet || ''), str = ot.split('\n');
+nado(/^Отчёт об ошибке · Неон \d+/.test(ot) && /Вдвоём: я хозяин, код \d{5}, связь/.test(ot), 'отчёт: шапка с версией и связью');
+nado(/Журнал друга есть/.test(ot) && str.some(l => / Я мой ход \d+→\d+ т\d+/.test(l)) && str.some(l => / Д мой ход /.test(l)) && str.some(l => / Я ход друга /.test(l)), 'в отчёте ходы обоих телефонов на общем времени');
+nado(str.some(l => / Д ОШИБКА .*проба отлова/.test(l)), 'ошибка скрипта у друга попала в отчёт хозяина' + (ot ? '' : ': отчёта нет'));
+const vrema = str.filter(l => /^\d\d:\d\d:\d\d\.\d{3} [ЯД] /.test(l)).map(l => l.slice(0, 12)); nado(vrema.length > 20 && vrema.every((t, i) => !i || vrema[i - 1] <= t), `события идут по общему времени: ${vrema.length} строк`);
+await A.waitForTimeout(3000); await sost(A, () => { const o = document.getElementById('otlovtekst'); if (o) o.remove(); const b = document.querySelector('[data-m="d_dalshe"]'); if (b) b.click(); }); // без «Поделиться» отчёт открылся текстом на экране — закрываем console.log('---- отчёт (начало) ----\n' + str.filter(l => / Д /.test(l)).slice(-6).join('\n') + '\n----');
+oshibki.splice(0, oshibki.length, ...oshibki.filter(e => !/проба отлова/.test(e)));
+
 const t0 = Date.now(); let konec = null;
 await bot(A, 4, 500); await bot(B, 2, 1500); // хозяин ходит чаще и сильнее — партия кончается, а не встаёт в ничью
 while (Date.now() - t0 < 300000) { await A.waitForTimeout(1000);
