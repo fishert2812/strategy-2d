@@ -36,7 +36,7 @@ export function sozdatFon(THREE, scene, V) {
     g.globalCompositeOperation = 'source-over'; tex.needsUpdate = true;
   }
   return { // та же картинка — фоном под картой на главном экране
-    kartinka(W, H) { if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) url = cv.toDataURL('image/jpeg', 0.85); return url; }, // для главного экрана, один раз
+    kartinka(W, H) { if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
     obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch) {
       vid.visible = !!vkl; if (!vkl) return;
