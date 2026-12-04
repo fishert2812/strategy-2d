@@ -450,4 +450,10 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(sp.slice(0, -1).every((x, i) => x.imya === 'Узел ' + (i + 1)) && sp[sp.length - 1].imya === 'Сердце галактики', 'после замены имена не «Узел N» или Сердце потеряло имя');
   ok((src.match(/s\.bezImeni \? '' : 'узел ' \+ n/g) || []).length === 2 && /sop\.bezImeni && sop\.st <= N \? ' из ' \+ N/.test(src), 'на карточке и карте номер узла повторяется дважды');
   console.log(`ПАСПОРТ: узлы без имён, «${sp[0].imya}» … «${sp[sp.length - 2].imya}», последний «${sp[sp.length - 1].imya}»`); }
+// 40. Нити-отрезки без плоского среза и показ жеста каплей, не кольцом-указкой (сверка кадров 04.12: «столбик с плоским срезом», «кольцо-указка»); сеть поля на своей нити, без пунктира
+{ const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), V = RAW.vid_nit;
+  ok(V && V.konec >= 0.1 && V.konec <= 0.4 && V.palec >= 1, 'числа vid_nit вне разумного: ' + JSON.stringify(V));
+  ok(/nitki\[i\] = list\(TnitK, 8\)/.test(src) && /palec = list\(D\.vid_nit \? Tsvet : Tkolco, 12\)/.test(src), 'отрезки или показ жеста не на новых текстурах');
+  ok(/const Tnit = holst\(8, 32,[^\n]*\}\);$/m.test(src), 'нить сети поля изменилась: тающие концы на повторе дали бы пунктир');
+  console.log(`ПАСПОРТ: нити-отрезки, тает ${V.konec * 100}% длины с каждого конца, капля жеста ×${V.palec}`); }
 process.exit(ploho ? 1 : 0);
