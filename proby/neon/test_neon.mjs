@@ -155,7 +155,8 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(A.set.usiki && B.set && !B.set.usiki && !primenit(RAW, vybrat(RAW.opyty, { set: 'vykl' })).set, 'галочка отростков не работает или гасит всю сеть');
   class At { constructor(a) { this.array = a; } } const geo = { n: 0 }, T3 = { BufferGeometry: class { constructor() { this.attributes = {}; } setAttribute(k, a) { this.attributes[k] = a; } setIndex() {} setDrawRange(a, n) { geo.n = n / 6; } }, BufferAttribute: At, Mesh: class {}, MeshBasicMaterial: class {}, AdditiveBlending: 1 }, CV = [0x8888aa, 0x22ddff, 0xff3377];
   const kv = P => { const set = sozdatSet(T3, { add() {} }, null, RAW.set), S = novayaPartiya(P, 3, 1); for (let i = 0; i < 90; i++) set.obnovit(S, P, i / 30, 1 / 30, CV); return [geo.n, set, S]; }, [qa, set, S] = kv(A), [qb] = kv(B);
-  ok(Math.abs(qa - qb - S.doma.length * U.n * U.segmentov) <= 2 * set.rebra().length, `отростков не столько: разница ${qa - qb}, планет ${S.doma.length}`); // сигналы на нитях случайны: по 2 квадрата на нить
+  const Ue = A.neyron && A.neyron.usiki ? { ...U, ...A.neyron.usiki } : U, naUsik = Ue.segmentov + (Ue.vetka ? 2 * (Ue.vetki || [0.5]).length : 0) + (Ue.konchik ? 1 : 0); // живой узел: свои отростки с веткой
+  ok(Math.abs(qa - qb - S.doma.length * Ue.n * naUsik) <= 2 * set.rebra().length, `отростков не столько: разница ${qa - qb}, планет ${S.doma.length}`); // сигналы на нитях случайны: по 2 квадрата на нить
   S.t += 99; const d = rodit(S, A, 0, 0, 99); set.obnovit(S, A, 4, 1 / 30, CV); const nov = set.rebra().filter(e => e.b === d.id), star = set.rebra().filter(e => e.b !== d.id);
   ok(nov.length > 0 && nov.every(e => e.rost < 0.1) && star.every(e => e.rost === 1), 'нить к рождённой звезде не растёт или старые нити сбросились'); for (let i = 0; i < Math.ceil(U.rost_s * 30) + 2; i++) set.obnovit(S, A, 4, 1 / 30, CV); ok(nov.every(e => e.rost === 1), 'нить к звезде не доросла за rost_s');
   console.log(`ПАСПОРТ: узлы врастают в сеть, отростков на планету ${U.n} (на тесном поле ${U.n_mnogo}), квадратов с ними ${qa}, без них ${qb}; нитей к новой звезде ${nov.length}, растут ${U.rost_s} с`); }
@@ -340,4 +341,10 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   set.obnovit(S, Pb, 1, 0.016, CV); const bez = geom.n; set.obnovit(S, Ps, 1, 0.016, CV); const s = geom.n, luchej = RAW.set.fon.n * RAW.set.fon.segmentov * 6;
   console.log(`ПАСПОРТ: фон-паутина, отрезков сети без неё ${bez / 6}, с ней ${s / 6} (дальних лучей убрано ${luchej / 6}); узлов ${V.uzly.n}, волокон в пучке до ${V.volokna.n}, яркость волокна ${V.volokna.yarko}`);
   ok(bez - s === luchej, `с паутиной дальние лучи остались: ${bez / 6} → ${s / 6}`); }
+// 33. Планеты-нейроны (галочка neyron): по умолчанию включены, без галочки раздела нет; тело не ярче своего цвета, обод приглушён, а не убран у чужих совсем
+{ const { vybrat, primenit } = await import('./opyty.js'), o = RAW.opyty.find(q => q.k === 'neyron'), N = RAW.neyron;
+  ok(o && !o.vykl && !o.zakon, 'нет галочки «Живые узлы» или она выключена'); ok(!!primenit(D, vybrat(D.opyty, {})).neyron && !primenit(D, vybrat(D.opyty, { neyron: 'vykl' })).neyron, 'галочка neyron не убирает свой раздел');
+  ok(N.yarko <= 1 && N.yarko_nichej <= N.yarko && N.znak_nichej >= 0.6 && N.obod > 0 && N.obod < 1, 'нейрон: ничья планета ярче своей, значок ничьей бледный или обод не приглушён: ' + JSON.stringify(N));
+  const m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/rgba\((\d{2}),\1,\1,0\.9\d\)/.test(m.slice(m.indexOf('const Tsoma'), m.indexOf('const Tkolco'))), 'у тела нейрона середина не тёмная — цифра не прочтётся');
+  console.log(`ПАСПОРТ: планеты-нейроны, яркость тела ${N.yarko} (ничьей ${N.yarko_nichej}), обод ×${N.obod}`); }
 process.exit(ploho ? 1 : 0);
