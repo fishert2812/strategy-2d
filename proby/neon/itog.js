@@ -15,3 +15,5 @@ export function itogStroki(o) {
   const mel = [o.stat, o.zvPodsk || (o.rekord ? 'рекорд: ' + o.rekord : '')].filter(Boolean).join(' · ');
   return [gl, mel].filter(Boolean);
 }
+// Победа в походе показывается на карте (галочка itogk); поражение, переигровка и вызов дня — окном итога поверх поля.
+export const naKarte = o => !!(o.itogk && o.pobeda && o.sop && o.karta && !o.vyzov && !o.tren);

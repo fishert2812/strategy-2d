@@ -284,6 +284,11 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(!/подстрой|натяж|галоч|голос|побед|напряж|партий|сил/i.test(txt), 'в окне игрока видна кухня лаборатории: ' + txt);
   ok(oknoIgroka(true)[0].t !== oknoIgroka(false)[0].t, 'кнопка звука не показывает, включён ли он');
   ok(!('lab' in primenit(RAW, { lab: false })) && primenit(RAW, { lab: true }).lab.derzhat_ms >= 400, 'галочка «Лаборатория отдельно» не выключается или окно открывается от случайного касания'); }
+/* 34. победа на карте: победа в походе уходит на карту, где звёзды падают на только что зажжённый узел; поражение, переигровка и
+   вызов дня остаются окном итога. */
+{ const { naKarte } = await import('./itog.js'), { kartaSvg } = await import('./karta.js'), b = { itogk: {}, pobeda: true, sop: { st: 5 }, karta: {} };
+  ok(naKarte(b) && !naKarte({ ...b, pobeda: false }) && !naKarte({ ...b, tren: true }) && !naKarte({ ...b, vyzov: 3 }) && !naKarte({ ...b, itogk: undefined }) && !naKarte({ ...b, karta: undefined }), 'победа на карте показывается не тогда');
+  const svg = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 5, 6, { 5: 2, 4: 3 }); ok(/class="kz nov"[^>]*>★★☆/.test(svg) && (svg.match(/kz nov/g) || []).length === 1, 'звёзды нового узла на карте не падают'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
