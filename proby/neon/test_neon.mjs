@@ -348,6 +348,14 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   let horosho = 0; const N = 10; for (let k = 0; k < N; k++) if ([1, 2, 3].every(st => igra(st, k * 2 + 1) || igra(st, k * 2 + 2))) horosho++;
   console.log(`ПАСПОРТ: уроки 1–3, робот раз в 3 с без подстройки: все три узла не дольше 2 попыток в ${horosho} сериях из ${N}`);
   ok(horosho >= 9, 'робот-новичок застревает на узлах-уроках'); }
+/* 44. Финал: победа на последнем узле зажигает всю твою сеть волной от Сердца — чем дальше узел, тем позже; без победы на 30 волны нет;
+   после 30 поход идёт дальше (узел 31 — соперник из тех же причуд). Галочка выключается. */
+{ const { kartaSvg } = await import('./karta.js'), { primenit } = await import('./opyty.js'), { sopernik } = await import('./lestnica.js'), N = RAW.soperniki.spisok.length, vse = Array.from({ length: N }, (_, i) => i + 1);
+  const a = kartaSvg(RAW.karta, RAW.soperniki.spisok, vse, N + 1, N), z = [...a.matchAll(/data-n="(\d+)"/g)].length, d = [...a.matchAll(/fin" style="animation-delay:([\d.]+)s" data-n="(\d+)"/g)].map(m => [+m[2], +m[1]]);
+  const dN = d.find(([n]) => n === N), d1 = d.find(([n]) => n === 1);
+  ok(d.length === N && z === N && dN && d1 && dN[1] < d1[1], `финал: узлов с волной ${d.length} из ${N}, Сердце ${dN && dN[1]} с, узел 1 ${d1 && d1[1]} с`);
+  ok(!kartaSvg(RAW.karta, RAW.soperniki.spisok, vse.slice(0, -1), N, N - 1).includes(' fin"') && !kartaSvg(primenit(RAW, { fin: false, karta: true, put: true }).karta, RAW.soperniki.spisok, vse, N + 1, N).includes(' fin"'), 'волна финала без победы на последнем узле или галочка не выключается');
+  const s31 = sopernik(RAW.lestnica, RAW.soperniki.spisok, N + 1); ok(s31.st === N + 1 && s31.imya, 'после последнего узла поход не идёт дальше'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
