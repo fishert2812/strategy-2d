@@ -5,29 +5,33 @@ const sklejka = (...ch) => { const n = ch.reduce((s, c) => s + c.length, 0), b =
 const str = s => { const b = te.encode(s); return sklejka([b.length >> 8, b.length & 255], b); };
 const paket = (tip, ...telo) => { const t = sklejka(...telo), d = []; let n = t.length; do { let x = n % 128; n = Math.floor(n / 128); if (n) x |= 128; d.push(x); } while (n); return sklejka([tip], d, t); };
 
-// broker: {url, user, pass}; slushat, pisat — имена трубок; naPismo(obj); naSost('svyaz' | 'net').
-export function svyaz(broker, slushat, pisat, naPismo, naSost) {
+// broker: {url, user, pass}; slushat — имя трубки или список; pisat — трубка по умолчанию; naPismo(obj, trubka); naSost('svyaz' | 'net').
+// zav: { t, m } — «завещание»: ящик сам положит m в трубку t (с хранением), если связь пропала без слов.
+export function svyaz(broker, slushat, pisat, naPismo, naSost, zav = null) {
   let ws = null, zhiv = true, gotov = false, hvost = new Uint8Array(0), ping = 0;
   const otkryt = () => {
     ws = new WebSocket(broker.url, ['mqtt']); ws.binaryType = 'arraybuffer'; gotov = false;
-    ws.onopen = () => { const id = 'neon' + Math.random().toString(36).slice(2, 10), f = 0x02 | (broker.user ? 0xC0 : 0);
-      ws.send(paket(0x10, str('MQTT'), [4, f, 0, 30], str(id), ...(broker.user ? [str(broker.user), str(broker.pass || '')] : []))); };
+    ws.onopen = () => { const id = 'neon' + Math.random().toString(36).slice(2, 10), f = 0x02 | (broker.user ? 0xC0 : 0) | (zav ? 0x24 : 0);
+      ws.send(paket(0x10, str('MQTT'), [4, f, 0, 30], str(id), ...(zav ? [str(zav.t), str(JSON.stringify(zav.m))] : []), ...(broker.user ? [str(broker.user), str(broker.pass || '')] : []))); };
     ws.onmessage = e => { hvost = sklejka(hvost, new Uint8Array(e.data)); razobrat(); };
     ws.onclose = ws.onerror = () => { if (ws && ws.readyState < 2) try { ws.close(); } catch (_) {} if (gotov || zhiv) naSost('net'); gotov = false; clearInterval(ping); if (zhiv) setTimeout(() => zhiv && ws.readyState >= 2 && otkryt(), 1500); };
   };
   function razobrat() {
     for (;;) { let n = 0, m = 1, i = 1; for (; i < hvost.length && i < 5; i++) { n += (hvost[i] & 127) * m; m *= 128; if (!(hvost[i] & 128)) break; }
       if (i >= hvost.length || hvost.length < i + 1 + n) return; const tip = hvost[0] >> 4, telo = hvost.subarray(i + 1, i + 1 + n); hvost = hvost.slice(i + 1 + n);
-      if (tip === 2) { if (telo[1] === 0) ws.send(paket(0x82, [0, 1], str(slushat), [0])); }
+      if (tip === 2) { if (telo[1] === 0) ws.send(paket(0x82, [0, 1], ...[].concat(slushat).flatMap(t => [str(t), [0]]))); }
       else if (tip === 9) { gotov = true; naSost('svyaz'); ping = setInterval(() => ws.readyState === 1 && ws.send(new Uint8Array([0xC0, 0])), 20000); }
-      else if (tip === 3) { const L = (telo[0] << 8) | telo[1]; try { naPismo(JSON.parse(td.decode(telo.subarray(2 + L)))); } catch (_) {} } }
+      else if (tip === 3) { const L = (telo[0] << 8) | telo[1]; try { naPismo(JSON.parse(td.decode(telo.subarray(2 + L))), td.decode(telo.subarray(2, 2 + L))); } catch (_) {} } }
   }
-  otkryt();
-  return { poslat(o) { if (gotov && ws.readyState === 1) ws.send(paket(0x30, str(pisat), te.encode(JSON.stringify(o)))); return gotov; }, gotov: () => gotov, zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
+  otkryt(); // poslat: hranit — ящик держит последнее письмо трубки для новых слушателей
+  return { poslat(o, t = pisat, hranit = false) { if (gotov && ws.readyState === 1) ws.send(paket(hranit ? 0x31 : 0x30, str(t), te.encode(JSON.stringify(o)))); return gotov; }, gotov: () => gotov, zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
 }
 
 // Та же связь между вкладками одного браузера (BroadcastChannel) — для проверки без сети: ?svyaz=vkladki.
-export function vkladki(_, slushat, pisat, naPismo, naSost) {
-  const k = new BroadcastChannel('s2d-neon'); k.onmessage = e => { if (e.data.t === slushat) naPismo(e.data.m); }; setTimeout(() => naSost('svyaz'), 50);
-  return { poslat(o) { k.postMessage({ t: pisat, m: JSON.parse(JSON.stringify(o)) }); return true; }, gotov: () => true, zakryt() { k.close(); } };
+export function vkladki(_, slushat, pisat, naPismo, naSost, zav = null) {
+  const sl = [].concat(slushat), k = new BroadcastChannel('s2d-neon'), H = 's2d-hran:'; k.onmessage = e => { if (sl.includes(e.data.t)) naPismo(e.data.m, e.data.t); };
+  setTimeout(() => { naSost('svyaz'); for (const t of sl) { const m = localStorage.getItem(H + t); if (m) naPismo(JSON.parse(m), t); } }, 50); // хранимые письма — новому слушателю
+  const shli = (o, t, hranit) => { const m = JSON.parse(JSON.stringify(o)); if (hranit) localStorage.setItem(H + t, JSON.stringify(m)); k.postMessage({ t, m }); };
+  const umer = () => zav && shli(zav.m, zav.t, true); window.addEventListener('pagehide', umer); // завещание: окно закрыли
+  return { poslat(o, t = pisat, hranit = false) { shli(o, t, hranit); return true; }, gotov: () => true, zakryt() { window.removeEventListener('pagehide', umer); k.close(); } };
 }
