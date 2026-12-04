@@ -21,6 +21,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.domUgol || !vkl.lab) delete P.domUgol; // дом в один экран: ⚙ в углу
   if (!vkl.otlozh || !vkl.sohr) delete P.otlozh; // партия похода ждёт вызова дня и переигровки
   if (!vkl.zhurnal) delete P.zhurnal; // журнал партий для живой проверки
+  if (!vkl.uroki || !vkl.put) delete P.uroki; // узлы-уроки 1–3
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш

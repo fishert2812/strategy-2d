@@ -336,6 +336,18 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const N = RAW.zhurnal.strok, zh = Array.from({ length: N + 50 }, (_, i) => ({ kogda: 1.7e9 + i * 60, stupen: 3, itog: i % 2 ? 1 : 2, dlit: 40, kasaniy: 12, ...p })), t = zhurnalTekst(zh, N, 'версия 41').split('\n');
   ok(t.length === N + 2 && t[2].includes('узел 3') && t[2].includes('0.21–0.81') && t[2].includes('2.7/5') && N <= 200, `текст журнала: строк ${t.length}, первая «${t[2]}»`);
   ok(!('zhurnal' in primenit(RAW, { zhurnal: false })) && primenit(RAW, { zhurnal: true }).zhurnal.strok === N, 'галочка «Журнал партий» не выключается'); }
+/* 43. Узлы-уроки 1–3: поле постоянно (одно и то же при любом зерне), соперник на уроке 1 спит дольше, над полем одно слово;
+   робот-новичок (ход раз в 3 с) берёт каждый из узлов 1–3 не дольше чем со 2-й попытки в 90 % серий. На узле 4 урока нет. */
+{ const { primenit, vybrat } = await import('./opyty.js'), { urokUzla, nastroit, sopernik, chervoUzla } = await import('./lestnica.js');
+  const pole = (st, sd) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')); const s = sopernik(RAW.lestnica, RAW.soperniki.spisok, st); nastroit(Q, s); chervoUzla(Q, st); urokUzla(Q, st); return [Q, novayaPartiya(Q, sd, 0)]; };
+  const vid = S => S.doma.map(d => d.tip + d.x + ',' + d.y + ':' + d.n).join(' ');
+  ok([1, 2, 3].every(st => vid(pole(st, 1)[1]) === vid(pole(st, 99)[1])) && vid(pole(4, 1)[1]) !== vid(pole(4, 99)[1]), 'поле узла-урока меняется от зерна или урок попал на узел 4');
+  ok([1, 2, 3].every(st => { const [Q, S] = pole(st, 5); return Q.urok.slovo.split(' ').length === 1 && S.botT === Q.urok.son_s; }) && pole(1, 5)[1].botT > pole(2, 5)[1].botT, 'на уроке больше одного слова или соперник просыпается не вовремя');
+  ok(!('uroki' in primenit(RAW, { uroki: false, put: true })) && !('uroki' in primenit(RAW, { uroki: true, put: false })), 'галочка «Узлы-уроки» не выключается');
+  const igra = (st, sd) => { const [Q, S] = pole(st, sd); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } } return S.itog === 1; };
+  let horosho = 0; const N = 10; for (let k = 0; k < N; k++) if ([1, 2, 3].every(st => igra(st, k * 2 + 1) || igra(st, k * 2 + 2))) horosho++;
+  console.log(`ПАСПОРТ: уроки 1–3, робот раз в 3 с без подстройки: все три узла не дольше 2 попыток в ${horosho} сериях из ${N}`);
+  ok(horosho >= 9, 'робот-новичок застревает на узлах-уроках'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
