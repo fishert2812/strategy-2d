@@ -304,6 +304,15 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const nov = NT.novoe(NJ, true).s, star = NT.novoe(NJ, false).s, R = s => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(sd => pervaya(s, sd * 131)).length, a = R(nov), b = R(star);
   console.log(`ПАСПОРТ: первая партия робота-новичка на узле 1, побед из 10: с мягким началом ${a}, со старым ${b}`);
   ok(nov < star && a >= 7 && a > b, `первая партия новичка не стала победой: ${a} из 10 (было ${b})`); }
+/* 37. «Пояс» без стен: на узлах с «Успей» (зажги 15 планет) робот, что ходит раз в 3 с, выигрывает хоть иногда. При 30 с это была стена:
+   в прогоне похода с подстройкой узел 8 брали с 20-й попытки, узел 11 — с 30-й. */
+{ const { primenit, vybrat } = await import('./opyty.js'), { nastroit, sopernik, sektor, boss, rostSektora, chervoUzla, celUzla } = await import('./lestnica.js');
+  const igra = (st, t_s) => { let p = 0; for (let sd = 1; sd <= 8; sd++) { const s = sopernik(RAW.lestnica, RAW.soperniki.spisok, st), Q = primenit(RAW, vybrat(RAW.opyty, {}, '')); for (const o of RAW.opyty) if (o.zakon) delete Q[o.k]; if (t_s) Q.sektora.spisok[1].uspej.t_s = t_s;
+    s.boss = boss(Q, st, 30); const ur = nastroit(Q, s); rostSektora(Q, sektor(Q.sektora, st)); chervoUzla(Q, st); celUzla(Q, Q.sektora, st);
+    const S = novayaPartiya(Q, sd * 17, ur); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } } p += S.itog === 1; } return p; };
+  const seichas = [8, 11].map(st => igra(st)), bylo = [8, 11].map(st => igra(st, 30));
+  console.log(`ПАСПОРТ: «Пояс», «Успей», робот раз в 3 с, побед из 8 на узлах 8 и 11: сейчас ${seichas.join(' и ')}, при 30 с было ${bylo.join(' и ')}`);
+  ok(seichas.every(x => x >= 2) && seichas[0] + seichas[1] > bylo[0] + bylo[1], '«Успей» в «Поясе» — стена для неспешного игрока'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
