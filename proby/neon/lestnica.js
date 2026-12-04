@@ -32,6 +32,8 @@ export function hozyain(P, zk, vlad = 2) { const h = P.stol && P.stol.hozyain[zk
 // Вызов дня: по номеру дня одна и та же система и расклад у всех. Вернёт { den, stupen, semya }.
 export function vyzov(V, den) { const r = rnd(den * 7 + 13); return { den, stupen: V.ot + Math.floor(r() * (V.do - V.ot + 1)), semya: V.semya + den }; }
 // Червоточина появляется не с первого узла: сначала игрок учится простому полю (числа — neon.json, chervo).
+// Узлы-уроки (галочка uroki): на узлах 1–3 поле построено нарочно и учит без текста — жест, сшибка, Ядро. P.urok читает sim.js.
+export function urokUzla(P, st) { const u = P.uroki && P.uroki.uzly[st]; if (u) P.urok = u; else delete P.urok; return !!u; }
 export function chervoUzla(P, st) { if (P.chervo && st < P.chervo.s_uzla) delete P.chervo; return !!P.chervo; }
 // Звёзды за узел (числа zvezdy): 1 — зажёг узел; +1 — не отдал сопернику ни одной своей планеты; +1 — успел быстрее нормы сектора.
 // Силы не дают: только повод переиграть узел лучше. Вернёт { n, bez_poter, bystro, norma }.

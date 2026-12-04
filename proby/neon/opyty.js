@@ -22,6 +22,11 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.kopiya) delete P.kopiya; // прогресс не пропадает
   if (!vkl.neyron) delete P.neyron; // планета — живой узел
   if (!vkl.pautina) delete P.pautina; // фон — космическая паутина
+  if (!vkl.domUgol || !vkl.lab) delete P.domUgol; // дом в один экран: ⚙ в углу
+  if (!vkl.otlozh || !vkl.sohr) delete P.otlozh; // партия похода ждёт вызова дня и переигровки
+  if (!vkl.zhurnal) delete P.zhurnal; // журнал партий для живой проверки
+  if (!vkl.uroki || !vkl.put) delete P.uroki; // узлы-уроки 1–3
+  if ((!vkl.fin || !vkl.karta) && P.karta) delete P.karta.fin; // финал волной по карте
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш

@@ -324,10 +324,43 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const s = n => (celUzla(primenit(RAW, vybrat(RAW.opyty, {})), Sk, n) || {}).tip, posl = Array.from({ length: Sk.spisok.length }, (_, i) => (i + 1) * L);
   console.log(`ПАСПОРТ: цель на последних узлах секторов ${posl.join(', ')}: ${posl.map(n => s(n) || 'нет').join(', ')}`);
   ok(posl.every(n => s(n) !== 'uspej') && s(10) === 'uspej', 'на последнем узле сектора опять «Успей»'); }
+/* 40. Дом в один экран: галочка domUgol живёт только вместе с «Лабораторией отдельно» (без неё «Как играть» некуда деть). */
+{ const { primenit } = await import('./opyty.js');
+  ok('domUgol' in primenit(RAW, { domUgol: true, lab: true }) && !('domUgol' in primenit(RAW, { domUgol: true, lab: false })) && !('domUgol' in primenit(RAW, { domUgol: false, lab: true })), 'галочка «Дом в один экран» не выключается или живёт без лаборатории'); }
+/* 41. Партия похода ждёт: галочка otlozh живёт только вместе с «Сохранением партии». Само поведение — пальцем в test_otlozh (main.js). */
+{ const { primenit } = await import('./opyty.js');
+  ok('otlozh' in primenit(RAW, { otlozh: true, sohr: true }) && !('otlozh' in primenit(RAW, { otlozh: true, sohr: false })) && !('otlozh' in primenit(RAW, { otlozh: false, sohr: true })), 'галочка «Партия похода ждёт» не выключается или живёт без сохранения'); }
+/* 42. Журнал партий: паузы между касаниями копятся в партии, строка несёт узел, итог, время, долю сил и паузы; текст для чата — шапка и не больше strok строк. */
+{ const { kasanie, polya, zhurnalTekst } = await import('./zhurnal.js'), { primenit } = await import('./opyty.js');
+  const S = { kasaniy: 0 }; for (const t of [1, 3, 8, 9]) { S.kasaniy++; kasanie(S, t); } const p = polya(S, { minDol: 0.214, maxDol: 0.81 });
+  ok(p.pauzaSr === 2.7 && p.pauzaMax === 5 && p.dolMin === 0.21 && p.dolMax === 0.81 && polya({ kasaniy: 1 }, null).pauzaSr === null, `паузы или доля сил в журнале посчитаны не так: ${JSON.stringify(p)}`);
+  const N = RAW.zhurnal.strok, zh = Array.from({ length: N + 50 }, (_, i) => ({ kogda: 1.7e9 + i * 60, stupen: 3, itog: i % 2 ? 1 : 2, dlit: 40, kasaniy: 12, ...p })), t = zhurnalTekst(zh, N, 'версия 41').split('\n');
+  ok(t.length === N + 2 && t[2].includes('узел 3') && t[2].includes('0.21–0.81') && t[2].includes('2.7/5') && N <= 200, `текст журнала: строк ${t.length}, первая «${t[2]}»`);
+  ok(!('zhurnal' in primenit(RAW, { zhurnal: false })) && primenit(RAW, { zhurnal: true }).zhurnal.strok === N, 'галочка «Журнал партий» не выключается'); }
+/* 43. Узлы-уроки 1–3: поле постоянно (одно и то же при любом зерне), соперник на уроке 1 спит дольше, над полем одно слово;
+   робот-новичок (ход раз в 3 с) берёт каждый из узлов 1–3 не дольше чем со 2-й попытки в 90 % серий. На узле 4 урока нет. */
+{ const { primenit, vybrat } = await import('./opyty.js'), { urokUzla, nastroit, sopernik, chervoUzla } = await import('./lestnica.js');
+  const pole = (st, sd) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')); const s = sopernik(RAW.lestnica, RAW.soperniki.spisok, st); nastroit(Q, s); chervoUzla(Q, st); urokUzla(Q, st); return [Q, novayaPartiya(Q, sd, 0)]; };
+  const vid = S => S.doma.map(d => d.tip + d.x + ',' + d.y + ':' + d.n).join(' ');
+  ok([1, 2, 3].every(st => vid(pole(st, 1)[1]) === vid(pole(st, 99)[1])) && vid(pole(4, 1)[1]) !== vid(pole(4, 99)[1]), 'поле узла-урока меняется от зерна или урок попал на узел 4');
+  ok([1, 2, 3].every(st => { const [Q, S] = pole(st, 5); return Q.urok.slovo.split(' ').length === 1 && S.botT === Q.urok.son_s; }) && pole(1, 5)[1].botT > pole(2, 5)[1].botT, 'на уроке больше одного слова или соперник просыпается не вовремя');
+  ok(!('uroki' in primenit(RAW, { uroki: false, put: true })) && !('uroki' in primenit(RAW, { uroki: true, put: false })), 'галочка «Узлы-уроки» не выключается');
+  const igra = (st, sd) => { const [Q, S] = pole(st, sd); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } } return S.itog === 1; };
+  let horosho = 0; const N = 10; for (let k = 0; k < N; k++) if ([1, 2, 3].every(st => igra(st, k * 2 + 1) || igra(st, k * 2 + 2))) horosho++;
+  console.log(`ПАСПОРТ: уроки 1–3, робот раз в 3 с без подстройки: все три узла не дольше 2 попыток в ${horosho} сериях из ${N}`);
+  ok(horosho >= 9, 'робот-новичок застревает на узлах-уроках'); }
+/* 44. Финал: победа на последнем узле зажигает всю твою сеть волной от Сердца — чем дальше узел, тем позже; без победы на 30 волны нет;
+   после 30 поход идёт дальше (узел 31 — соперник из тех же причуд). Галочка выключается. */
+{ const { kartaSvg } = await import('./karta.js'), { primenit } = await import('./opyty.js'), { sopernik } = await import('./lestnica.js'), N = RAW.soperniki.spisok.length, vse = Array.from({ length: N }, (_, i) => i + 1);
+  const a = kartaSvg(RAW.karta, RAW.soperniki.spisok, vse, N + 1, N), z = [...a.matchAll(/data-n="(\d+)"/g)].length, d = [...a.matchAll(/fin" style="animation-delay:([\d.]+)s" data-n="(\d+)"/g)].map(m => [+m[2], +m[1]]);
+  const dN = d.find(([n]) => n === N), d1 = d.find(([n]) => n === 1);
+  ok(d.length === N && z === N && dN && d1 && dN[1] < d1[1], `финал: узлов с волной ${d.length} из ${N}, Сердце ${dN && dN[1]} с, узел 1 ${d1 && d1[1]} с`);
+  ok(!kartaSvg(RAW.karta, RAW.soperniki.spisok, vse.slice(0, -1), N, N - 1).includes(' fin"') && !kartaSvg(primenit(RAW, { fin: false, karta: true, put: true }).karta, RAW.soperniki.spisok, vse, N + 1, N).includes(' fin"'), 'волна финала без победы на последнем узле или галочка не выключается');
+  const s31 = sopernik(RAW.lestnica, RAW.soperniki.spisok, N + 1); ok(s31.st === N + 1 && s31.imya, 'после последнего узла поход не идёт дальше'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
