@@ -22,18 +22,22 @@ export function graf(K, Sk, N) { const V = K.velk, c = K.shir / 2, uz = [], E = 
   return { uz, E: E.filter(([a, b]) => po(a) && po(b)), po }; }
 const ch = v => v.toFixed(1);
 // SVG узлов: lit — зажжённые id, cur — твой бой (на развилке два), nov — только что зажжённый, zv — звёзды по id, vz — id вызова дня.
-export function kartaSvg2(K, G, imena, { lit, cur, nov = 0, zv = null, vz = 0 }) { const V = K.velk; let t = '';
+// Спит ли нить, которую не выбрал: в секторе выбор сделан (или ты уже прошёл развилку своей), босс ещё впереди — вторая нить гаснет до его победы.
+export function nevybrana(Sk, u, vetki, st, rekord) { if (u.serd || u.st < 2) return false; const po = Sk.po, m = (u.st - 1) % po + 1, n = u.n; if (m < 2 || m > po - 1 || !Sk.spisok[n - 1].dikaya || otkryt(Sk, u.id, rekord)) return false;
+  const v = vetki[n] || (st > (n - 1) * po + 2 ? 's' : ''); return v === 'd' ? !u.dik : v === 's' ? !!u.dik : false; }
+export function kartaSvg2(K, G, imena, { lit, cur, nov = 0, zv = null, vz = 0, vetki = {}, st = 1, rekord = 1, zakony = null }) { const V = K.velk, Sk0 = K.sk || null; let t = '';
   const Sk = K.sektora, ns = Sk.length; for (let q = 0; q < ns; q++) { const u = G.uz.filter(x => x.n === q + 1); if (!u.length || !imena || !imena[q]) continue; const y1 = Math.max(...u.map(p => p.y));
     t += `<text class="ksi${lit.includes(u[0].id) || cur.includes(u[0].id) ? ' otk' : ''}" x="${V.podpis_x}" y="${ch(y1 + V.podpis_y)}" font-size="${V.shrift}" fill="${Sk[q]}">${q + 1} · ${imena[q]}</text>`; }
-  for (const u of G.uz) { const moj = lit.includes(u.id), tut = cur.includes(u.id), r = K.r * (u.serd ? 1.7 : tut ? K.tut : u.boss ? 1.3 : 1), kl = (moj ? ' moj' : tut ? ' tut' : ' poch') + (u.boss ? ' boss' : '') + (u.dik ? ' dik' : '') + (u.serd ? ' serd' : '') + (u.id === nov ? ' nov' : '') + (tut && cur.length > 1 ? ' vyb' : '');
+  for (const u of G.uz) { const moj = lit.includes(u.id), tut = cur.includes(u.id), r = K.r * (u.serd ? 1.7 : tut ? K.tut : u.boss ? 1.3 : 1), kl = (moj ? ' moj' : tut ? ' tut' : ' poch') + (u.boss ? ' boss' : '') + (u.dik ? ' dik' : '') + (u.serd ? ' serd' : '') + (u.id === nov ? ' nov' : '') + (tut && cur.length > 1 ? ' vyb' : '') + (!moj && Sk0 && nevybrana(Sk0, u, vetki, st, rekord) ? ' spit' : '');
     t += `<g class="ku0${kl}" data-n="${u.id}"><circle class="or" cx="${ch(u.x)}" cy="${ch(u.y)}" r="${ch(r * 2.1)}" fill="${moj ? K.moj : tut ? K.vrag : Sk[u.n - 1]}"/><circle class="ya" cx="${ch(u.x)}" cy="${ch(u.y)}" r="${ch(r)}" fill="${moj ? K.moj : tut ? K.vrag : Sk[u.n - 1]}"/>`
       + (u.serd ? '' : `<text class="kno" x="${ch(u.x)}" y="${ch(u.y)}" font-size="${ch(r * V.nomer)}" text-anchor="middle" dominant-baseline="central">${u.st}</text>`) + '</g>';
+    if (zakony && zakony[u.id]) t += `<text class="kzk${u.dik ? ' dik' : ''}" x="${ch(u.x + (u.dik ? 1 : -1) * (r * 2.1 + 4))}" y="${ch(u.y + 4)}" font-size="${V.zakon_px}" text-anchor="${u.dik ? 'start' : 'end'}">${zakony[u.id]}</text>`; // у развилки — погода каждой нити
     if (zv && moj && zv[u.id]) t += `<text class="kz${u.id === nov ? ' nov' : ''}" x="${ch(u.x)}" y="${ch(u.y + r * V.zvezdy_y)}" font-size="${V.zvezdy_px}" text-anchor="middle">${'★'.repeat(zv[u.id])}${'☆'.repeat(3 - zv[u.id])}</text>`;
     if (u.id === vz) t += `<g class="kvz velk" data-vz="${u.id}"><circle cx="${ch(u.x)}" cy="${ch(u.y)}" r="${ch(K.r * 2.4)}"/></g>`; }
   return `<svg id="karta" class="velk" viewBox="0 0 ${K.shir} ${K.vys}" width="${K.shir}" height="${K.vys}">${t}</svg>`; }
 const hex = (c, a) => { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 // Волокна: облака секторов, тёплое ядро Сердца, пучки между узлами пути, мелкие узлы паутины вокруг. Рисуется раз на открытие карты.
-export function volokna(cv, K, G, { lit, cur }, dpr = 2) { const V = K.velk.volokna, w = K.shir, h = K.vys; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); if (!g) return;
+export function volokna(cv, K, G, { lit, cur, vetki = {}, st = 1, rekord = 1 }, dpr = 2) { const V = K.velk.volokna, w = K.shir, h = K.vys; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); if (!g) return;
   g.scale(dpr, dpr); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; let sd = 7; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, C = K.sektora, sv = u => lit.includes(u.id) || cur.includes(u.id);
   const pyatno = (x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, hex(c, a)); q.addColorStop(1, hex(c, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
   const puchok = (a, b, n, c, al, sh) => { const L = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L, izg = (R() - 0.5) * L * V.izgib;
@@ -42,5 +46,5 @@ export function volokna(cv, K, G, { lit, cur }, dpr = 2) { const V = K.velk.volo
   const S = G.uz.find(u => u.serd); if (S) { pyatno(S.x, S.y, Math.min(V.serdce, S.y + 30), '#ff9a3c', 0.3); pyatno(S.x, S.y, 50, '#ffe0a0', 0.35); }
   const mel = []; for (let i = 0; i < V.melkih; i++) { const u = G.uz[Math.floor(R() * G.uz.length)], r = 40 + R() * 110, f = R() * 6.283; mel.push({ x: u.x + Math.cos(f) * r, y: u.y + Math.sin(f) * r, u }); }
   for (const p of mel) { puchok(p, p.u, 18, C[p.u.n - 1], 0.07, 30); const q = mel[Math.floor(R() * mel.length)]; if (Math.hypot(q.x - p.x, q.y - p.y) < 160) puchok(p, q, 14, C[p.u.n - 1], 0.05, 26); g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.arc(p.x, p.y, 0.8 + R(), 0, 6.3); g.fill(); pyatno(p.x, p.y, 6, C[p.u.n - 1], 0.4); }
-  for (const [ia, ib] of G.E) { const a = G.po(ia), b = G.po(ib), l = lit.includes(ia) && (lit.includes(ib) || cur.includes(ib)), dk = a.dik || b.dik;
-    puchok(a, b, l ? V.svoih : V.puti, l ? K.moj : dk ? V.dik_cvet : C[b.n - 1], l ? 0.55 : dk ? 0.26 : 0.32, l ? 22 : 26); } }
+  for (const [ia, ib] of G.E) { const a = G.po(ia), b = G.po(ib), l = lit.includes(ia) && (lit.includes(ib) || cur.includes(ib)), dk = a.dik || b.dik, sp = K.sk && !l && (nevybrana(K.sk, a, vetki, st, rekord) || nevybrana(K.sk, b, vetki, st, rekord)) ? 0.3 : 1;
+    puchok(a, b, l ? V.svoih : V.puti, l ? K.moj : dk ? V.dik_cvet : C[b.n - 1], (l ? 0.55 : dk ? 0.26 : 0.32) * sp, l ? 22 : 26); } }
