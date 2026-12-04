@@ -399,7 +399,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 { const { vybrat, primenit } = await import('./opyty.js'), src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), f = readFileSync(new URL('./fon.js', import.meta.url), 'utf8');
   const s = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, {})), b = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, { pautina: 'vykl' }));
   ok(s.karta.fon === 0 && b.karta.fon > 0, 'дуги фона карты: с паутиной ' + s.karta.fon + ', без неё ' + b.karta.fon);
-  ok(/function menu\(v\)[^\n]*v === 'dom' && !!P\.pautina[^\n]*backgroundSize = dfon \? 'cover'[^\n]*pautFon\.kartinka\(/.test(src), 'главный экран не берёт картинку паутины или не растягивает её');
+  ok(/function menu\(v\)[^\n]*\(v === 'dom' \|\| v === 'itog'\) && !!P\.pautina[^\n]*backgroundSize = dfon \? 'cover'[^\n]*pautFon\.kartinka\(/.test(src), 'главный экран не берёт картинку паутины или не растягивает её');
   ok(/kartinka\(W, H\)[^\n]*toDataURL/.test(f), 'fon.js не отдаёт картинку для главного экрана');
   console.log(`ПАСПОРТ: главный экран на паутине, дуг карты с паутиной ${s.karta.fon}, без неё ${b.karta.fon}`); }
 // 36. Паутина живая и не спорит с игрой: скопления вокруг крупных узлов, мосты между ними, на поле тише, у планет и связей ядер нет
@@ -436,4 +436,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(r && r.uzly[3].pobed === 1 && r.uzly[3].popytok === 2 && r.uzly[4].pobed === 1 && !r.uzly[5], 'живые победы по узлам из журнала (недоигранная не в счёт): ' + JSON.stringify(r && r.uzly));
   ok(ruka(zhurnalTekst(zh.map(z => ({ ...z, pauzaSr: null })), 200, 'версия 1')) === null && ruka('') === null, 'самопроверка: журнал без пауз — руки нет');
   console.log(`ПАСПОРТ: рука из журнала — ход ${r && r.hod_s} с по ${r && r.partij} партиям, узлов с живыми попытками ${r ? Object.keys(r.uzly).length : 0}`); }
+// 38. Понятно новичку (вычитка копирайтера 04.12): узел словом, подписи полосы на первых узлах, круг Пушки виден в миг выстрела; победа на карте — на паутине
+{ const { vybrat, primenit } = await import('./opyty.js'), N = RAW.novichku, src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  ok(!!primenit(D, vybrat(D.opyty, {})).novichku && !primenit(D, vybrat(D.opyty, { novichku: 'vykl' })).novichku, 'галочка novichku не включена или не убирает раздел');
+  ok(/P\.novichku \? 'узел ' : '🪜'/.test(src), 'в углу боя нет «узел N»');
+  ok(N.podpisi_do >= 2 && N.podpisi_do <= 6 && /<b class="vp ty">ты<\/b><b class="vp on">соперник<\/b>/.test(html) && (src.match(/classList\.toggle\('verhpodp'/g) || []).length === 2, 'нет подписей «ты / соперник» на полосе или они не на первых узлах');
+  ok(N.zona_vystrel >= 3 * N.zona_pokoj && /P\.novichku \? \(d\.strel > 0 \? P\.novichku\.zona_vystrel : d\.vlad \? P\.novichku\.zona_pokoj : 0\)/.test(src), 'круг Пушки виден не по выстрелу или у ничьей Пушки');
+  console.log(`ПАСПОРТ: понятно новичку, подписи полосы до узла ${N.podpisi_do}, круг Пушки в покое ${N.zona_pokoj}, при выстреле ${N.zona_vystrel}`); }
 process.exit(ploho ? 1 : 0);
