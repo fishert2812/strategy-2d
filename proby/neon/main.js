@@ -354,9 +354,9 @@ function kartochkaV(n, kn) { // карточка узла большой кар�
     : `<p class="tih">${st > lest.stupen ? TX('karta.zakryt', { n: st - 1 }) : TX('karta.posle_bossa', { n: Math.ceil(st / Sk.po) * Sk.po })}</p>`) + kn('dom', TX('karta.karta')); }
 let itogK = null; // итог победы на карте: строки и кнопки
 const uzelVremya = () => { const t = Math.floor(S.t), mm = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, n = sop ? (partiya.uzel ? KV.dikSt(P.sektora, partiya.uzel) : sop.st) : 0; return n ? TX('pauza.uzel', { n, t: mm }) : mm; }; // «Узел 10 · 0:47»
-function pauza2(kn) { // пауза большой карты (эскиз 5): поле замерло и размыто, шторка снизу — Продолжить, Заново, Карта; мелко звук, правила, ошибка
+function pauza2(kn) { // пауза большой карты (эскиз 5): поле замерло и размыто, шторка снизу — Продолжить, Заново, Карта; мелко звук и ошибка
   return `<div class="shtorka"><h1>${TX('pauza.pauza')}</h1><p class="tih">${uzelVremya()}</p>` + kn('dalshe', TX('pauza.prodolzhit'), true) + kn('novaya', TX('pauza.zanovo')) + (shtraf() ? `<p class="tih">${TX('pauza.shtraf')}</p>` : '') + kn('dom', TX('karta.karta'))
-    + `<div class="mel">${[['zvukp', TX(tiho ? 'pauza.zvuk_vykl' : 'pauza.zvuk_vkl')], ['kak', TX('pauza.kak')], ['bag', TX('pauza.bag')]].map(([k, x]) => `<button class="ssyl" data-m="${k}">${x}</button>`).join('')}</div></div>`; }
+    + `<div class="mel">${[['zvukp', TX(tiho ? 'pauza.zvuk_vykl' : 'pauza.zvuk_vkl')], ['bag', TX('pauza.bag')]].map(([k, x]) => `<button class="ssyl" data-m="${k}">${x}</button>`).join('')}</div></div>`; }
 function itogNaKarte(kn) { const { l1, l2, zvs, kn: K } = itogK; // звёзды падают на узел, нить растёт к следующему, «Дальше ›» сразу в бой
   return `<h1 class="pob">${$('ktitul').textContent}</h1>` + (l1 ? `<p class="itg">${zvs ? l1.replace(zvs + ' · ', `<span class="zv">${zvs}</span> `) : l1}</p>` : '') + (l2 ? `<p class="tih">${l2}</p>` : '') + doroga(true) + kn('dalshe', K.gl.t, true) + K.vtor.filter(b => b.k === 'pere').map(b => kn('pere', b.t)).join('') + (P.karta.velk && P.kopiya && KP.zvat(lest) ? KP.priglashenie(kn) : ''); }
 let menuOtkuda = 'dom', uzelN = 0, igrokOtkuda = 'dom', labT = 0;
