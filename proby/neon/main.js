@@ -21,7 +21,7 @@ const $ = id => document.getElementById(id);
 const OT = (await import('./otlov.js?v=' + VER)).sozdatOtlov(D.otlov, D.versiya, D.tekst); window.__otlov = OT; // чёрный ящик: события и ошибки для «Сообщить об ошибке»
 const muz = sozdatMuzyku(D.muz);
 const { shlyapa, razgon } = await import('./zakony.js?v=' + VER);
-const ON = (await import('./onlajn.js?v=' + VER)).sozdat({ D, $, shag, poslat, novaya: p => novaya(p), menu: v => menu(v), S: () => S, P: () => P, OT, otchet: b => otchet(b) }); // игра с другом по сети
+const ON = (await import('./onlajn.js?v=' + VER)).sozdat({ D, $, shag, poslat, novaya: p => novaya(p), menu: v => menu(v), vShtorke: h => vShtorke(h), S: () => S, P: () => P, OT, otchet: b => otchet(b) }); // игра с другом по сети
 // «Натяжение»: подстройка соперника под игрока (natyag.js, числа natyag.json). Галочка natyag; сила хранится в телефоне.
 let NT = null, NJ = null, nt = null, ntSost = null, ntByl = null; const ntSila = x => Math.round(x * 100); // сила соперника для глаз: 0 — новичок, 100 — высший уровень первой версии
  try { NT = await import('./natyag.js?v=' + VER); NJ = await (await fetch('natyag.json?v=' + VER)).json(); } catch (_) { NT = null; D.opyty = D.opyty.filter(o => o.k !== 'natyag' && o.k !== 'natyag_umno'); } // модуля нет — галочки тоже нет
@@ -368,6 +368,8 @@ function itogNaKarte(kn) { const { l1, l2, zvs, kn: K } = itogK; // звёзды
       + `<p class="tih">${fin ? P.put.final : novZvanie ? TX('pobeda.zvanie', { z: novZvanie }) : TX('itog.vremya', { t: Math.round(S.t) }) + (z && z < 3 ? ' · ' + [novZv.bez_poter ? '' : '☆ ' + TX('itog.zv_bez_poter'), novZv.bystro ? '' : '☆ ' + TX('itog.zv_do', { t: novZv.norma })].filter(Boolean).join(' · ') : '')}</p>`
       + kn('dalshe', K.gl.t, true) + K.vtor.filter(b => b.k === 'pere').map(() => kn('pere', TX('pobeda.esche'))).join('') + (P.kopiya && KP.zvat(lest) ? naekKak ? KP.priglashenie(kn) : `<p class="tih naek1">${TX('pobeda.naekran')}<button class="ssyl" data-m="naekran_kak">${TX('pobeda.kak')}</button></p>` : '') + '</div>'; }
   return `<h1 class="pob">${$('ktitul').textContent}</h1>` + (l1 ? `<p class="itg">${zvs ? l1.replace(zvs + ' · ', `<span class="zv">${zvs}</span> `) : l1}</p>` : '') + (l2 ? `<p class="tih">${l2}</p>` : '') + doroga(true) + kn('dalshe', K.gl.t, true) + K.vtor.filter(b => b.k === 'pere').map(b => kn('pere', b.t)).join('') + (P.karta.velk && P.kopiya && KP.zvat(lest) ? KP.priglashenie(kn) : ''); }
+function vShtorke(h) { if (!(P.karta && P.karta.velk)) return false; const e = $('menu'), bylSk = (e.querySelector('#doroga') || {}).scrollTop; // окно «Вдвоём» шторкой поверх большой карты
+  menu('dom'); e.classList.add('list', 'drug'); e.insertAdjacentHTML('beforeend', `<button class="ten" data-m="d_otmena" aria-label="${TX('karta.karta')}"></button><div class="shtorka"><i class="ruchka"></i>${h}</div>`); const d = e.querySelector('#doroga'); if (d && bylSk != null) d.scrollTop = bylSk; return true; }
 let naekKak = false; // «Как?» у строки «Поставь на экран Домой» раскрывает подсказку
 let menuOtkuda = 'dom', uzelN = 0, igrokOtkuda = 'dom', labT = 0;
 $('menu').addEventListener('pointerdown', e => { if (P.lab && e.target.closest('.nver')) labT = setTimeout(pokazatOpyty, P.lab.derzhat_ms); }); // лаборатория: долгое нажатие на номер версии
