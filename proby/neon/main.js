@@ -301,7 +301,7 @@ function doroga() { // путь на главном экране: корона �
 let menuOtkuda = 'dom', uzelN = 0;
 function kartochka(n, kn) { // карточка узла по касанию на карте: зажжённый — «Переиграть ★», текущий — «Играть», будущий — без кнопки
   const s = D.soperniki.spisok[n - 1], sk = P.sektora && sektor(P.sektora, n), zv = (hran('neon_zvezdy') || {})[n] || 0, moj = trofei.includes(n);
-  return `<h1>${s.e} ${s.imya}</h1><p class="tih">${sk ? sk.e + ' ' + sk.imya + ' · ' : ''}узел ${n}</p>` + (P.zvezdy && moj ? `<p class="zv">${zvStroka(zv)}</p>` + (zv < 3 ? `<p class="tih">★ зажги · ★ не отдай ни одной своей · ★ успей за ${zvezdyZa(P.zvezdy, sk ? sk.n : 1, 0, 0).norma} с</p>` : '') : '')
+  return `<h1>${s.e} ${s.imya}</h1><p class="tih">${sk ? sk.e + ' ' + sk.imya + ' · ' : ''}узел ${n}</p>` + (P.zvezdy && moj ? `<p class="zv">${zvStroka(zv)}</p>` + (zv < 3 ? `<p class="tih">Звёзды: зажги · без потерь · за ${zvezdyZa(P.zvezdy, sk ? sk.n : 1, 0, 0).norma} с</p>` : '') : '')
     + (moj ? kn('pere', 'Переиграть ★', true) : n === lest.stupen ? kn('dalshe', 'Играть', true) : '<p class="tih">Узел ещё не открыт: зажги прежние</p>') + kn('dom', 'Карта'); }
 const uzelPod = e => { let best = 0, bd = P.pere.kasanie_px; for (const g of $('menu').querySelectorAll('#karta g[data-n]')) { const r = g.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < bd) { bd = d; best = +g.dataset.n; } } return best; }; // ближайший узел к пальцу
 $('menu').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k) { const n = !b && menuVid === 'dom' && P.pere && P.karta && uzelPod(e); if (n) { zvukiVkl(); uzelN = n; menu('uzel'); } return; } zvukiVkl();
