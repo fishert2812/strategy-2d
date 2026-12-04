@@ -534,4 +534,15 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const u = id => G.po(id); ok(KV.nevybrana(Sk, u(9), { 2: 'd' }, 9, 9) && !KV.nevybrana(Sk, u(123), { 2: 'd' }, 9, 9) && KV.nevybrana(Sk, u(123), {}, 9, 9) && !KV.nevybrana(Sk, u(123), {}, 8, 8) && !KV.nevybrana(Sk, u(9), { 2: 'd' }, 13, 13), 'невыбранная нить не гаснет или гаснет после босса');
   const mj = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/e\.innerHTML = shtorka \? dom\(\) \+ `<button class="ten" data-m="dom"[^`]*<div class="shtorka">/.test(mj) && /const shtorka = [^;]*v === 'uzel'[^;]*v === 'vzk'/.test(mj), 'карточка узла не шторкой поверх карты');
   console.log(`ПАСПОРТ: путь с развилками — узлов ${G.uz.length} (диких ${dik.length}), нитей ${G.E.length}, звёзд ${G.uz.length * 3}; дикие законы ${Sk.spisok.slice(1).map(s => s.dikaya.zakon).join(', ')}`); }
+/* 53. Неон 75: на узлах-уроках поле построено руками — планеты не налезают друг на друга телами (радиус как в main.js, с запасом 0,1 клетки).
+   Самопроверка: нарочно сдвинутая планета обязана дать налезание. */
+{ const { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js');
+  const pole = st => { const sk = L.sektor(RAW.sektora, st), Q = primenit(RAW, vybrat(RAW.opyty, {}, sk && sk.zakon || '')), s = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, st); s.boss = L.boss(Q, st, RAW.soperniki.spisok.length);
+    const ur = L.nastroit(Q, s); L.rostSektora(Q, sk); L.chervoUzla(Q, st); L.urokUzla(Q, st); L.celUzla(Q, Q.sektora, st); return [Q, novayaPartiya(Q, 3, ur)]; };
+  const rad = (Q, d) => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045) * (Q.popkorn && d.tip !== 'hq' ? Q.popkorn.razmer : 1);
+  const nalez = (Q, S) => { const v = []; for (const a of S.doma) for (const b of S.doma) if (a.id < b.id && Math.hypot(a.x - b.x, a.y - b.y) < rad(Q, a) + rad(Q, b) + 0.1) v.push(`${a.tip}${a.n}(${a.x},${a.y})~${b.tip}${b.n}(${b.x},${b.y})`); return v; };
+  const UZ = Object.keys(RAW.uroki.uzly).map(Number), plohie = UZ.map(st => { const [Q, S] = pole(st); const v = nalez(Q, S); return v.length ? `узел ${st}: ${v.join(', ')}` : ''; }).filter(Boolean);
+  ok(!plohie.length, 'на уроке планеты налезают друг на друга: ' + plohie.join('; '));
+  const [Q1, S1] = pole(13); S1.doma[3].x = S1.doma[2].x + 0.5; S1.doma[3].y = S1.doma[2].y; ok(nalez(Q1, S1).length > 0, 'самопроверка: нарочное налезание не поймано');
+  console.log('ПАСПОРТ: уроки без налезания планет — узлов ' + UZ.length + ', налезает ' + plohie.length); }
 process.exit(ploho ? 1 : 0);
