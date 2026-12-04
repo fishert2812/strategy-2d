@@ -9,7 +9,7 @@ const SET = process.env.SVYAZ === 'set'; // SVYAZ=set — через насто�
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + (SET ? '?v=set' : '?svyaz=vkladki');
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', ...(process.env.PROXY ? ['--ignore-certificate-errors'] : [])], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY, bypass: '127.0.0.1,localhost' } } : {}) });
 const ctx = await b.newContext({ ignoreHTTPSErrors: !!process.env.PROXY }), oshibki = [];
-const A = await ctx.newPage(), B = await ctx.newPage();
+let A = await ctx.newPage(), B = await ctx.newPage();
 await A.setViewportSize({ width: 390, height: 844 }); await B.setViewportSize({ width: 412, height: 915 });
 for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => oshibki.push(n + ': ' + e.message));
 if (process.env.TORMOZ) for (const p of [A, B]) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.TORMOZ }); // медленный телефон: TORMOZ=6
@@ -47,6 +47,22 @@ await Promise.all([A, B].map(p => p.waitForFunction(t => window.__onlajn.sost().
 nado(s0.raz === 0 && s1.raz > 0, `самопроверка: до порчи расхождений ${s0.raz} из ${s0.vse}, после порчи у друга ${s1.raz} — сверка видит поломку`);
 const posleT = (Math.floor(tPorchi / 60) + 1) * 60; // ближайший снимок хозяина после порчи
 await B.waitForFunction(t => window.__onlajn.sost().tc > t, posleT, { timeout: 30000 });
+
+// вылет и возврат (Роман 04.12 13:14: «когда вылетает друг ставит паузу и он может войти обратно»): игра закрылась посреди партии —
+// у оставшегося сразу пауза, такты стоят; вылетевший открывает игру снова (без кода в адресе) и оказывается в той же партии
+const vozvrat = async (kto, nazv) => { const ost = kto === 'B' ? A : B, ush = kto === 'B' ? B : A, { rol: rol0, moj: m0, kod: kod0 } = await sost(ush, () => window.__onlajn.sost());
+  await ush.close({ runBeforeUnload: true }); await ost.waitForFunction(() => /вылетел/.test(document.getElementById('onl').textContent), null, { timeout: 8000 }).then(() => nado(true, `${nazv} вылетел — у оставшегося сразу «пауза»`), () => nado(false, `${nazv} вылетел, а паузы нет`));
+  const t1 = await sost(ost, () => window.__onlajn.sost().tik); await ost.waitForTimeout(1500); const t2 = await sost(ost, () => window.__onlajn.sost().tik);
+  nado(t2 - t1 <= 3, `в паузе партия стоит: такт ${t1} → ${t2}`);
+  const nov = await ctx.newPage(); await nov.setViewportSize(kto === 'B' ? { width: 412, height: 915 } : { width: 390, height: 844 }); nov.on('pageerror', e => oshibki.push(nazv + ' после возврата: ' + e.message)); await nov.addInitScript(z => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('neon_drug', JSON.stringify(z)); } }, { rol: rol0, kod: kod0, b: 0, moj: m0, t: Date.now() }); // память своего телефона: оба окна здесь делят одно хранилище
+  await nov.goto(URL0);
+  await nov.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && !window.__onlajn.sost().vozvrat, null, { timeout: 20000 }).catch(() => {});
+  const s2 = await sost(nov, () => { const s = window.__onlajn.sost(); return { rol: s.rol, moj: s.moj, igra: s.igra, tik: s.tik }; });
+  nado(s2.igra && s2.rol === rol0 && s2.moj === m0 && s2.tik >= t2, `${nazv} открыл игру снова и вернулся в ту же партию (роль ${s2.rol}, такт ${s2.tik}, у оставшегося ${t2})`);
+  if (kto === 'B') B = nov; else A = nov;
+  await ost.waitForFunction(t => window.__onlajn.sost().tc > t + 60, t2, { timeout: 20000 }).then(() => nado(true, `после возврата партия идёт у обоих`), () => nado(false, 'после возврата партия не пошла'));
+  const sv = await sverka(); nado(sv.raz === 0 || sv.vse - sv.raz > 30, `после возврата поле у обоих одно: совпало ${sv.vse - sv.raz} из ${sv.vse} тактов`); };
+await vozvrat('B', 'друг'); await vozvrat('A', 'хозяин');
 
 const t0 = Date.now(); let konec = null;
 await bot(A, 4, 500); await bot(B, 2, 1500); // хозяин ходит чаще и сильнее — партия кончается, а не встаёт в ничью

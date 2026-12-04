@@ -428,6 +428,6 @@ function kadr(now) {
   renderer.render(scene, cam);
 }
 { const sn = !Q.get('bot') && galki(D.opyty, ruchnye).sohr && hran('neon_sohr'), sS = sn && vernut(sn, rng, semya++, D.sohr.srok_ch); novaya(sS ? { ...sn.partiya, sohrS: sS } : null); } // сохранённая партия: на карте «Продолжить»
-if (!Q.get('bot')) menu('dom'); if (/^\d{5}$/.test(Q.get('drug') || '')) ON.voiti(Q.get('drug'), Q.get('b') ? +Q.get('b') : null);
+if (!Q.get('bot')) menu('dom'); if (/^\d{5}$/.test(Q.get('drug') || '')) ON.voiti(Q.get('drug'), Q.get('b') ? +Q.get('b') : null); else if (!Q.get('bot') && ON.zapis()) ON.vernutsya(ON.zapis()); // игра вылетела посреди партии с другом — открыл снова и вернулся в неё
 fetch('../version.txt').then(r => r.ok ? r.text() : '').then(t => { $('ver').textContent = `Неон ${D.versiya} · ${t.trim().slice(0, 7) || 'проба'}`; }).catch(() => { $('ver').textContent = 'Неон ' + D.versiya; });
 requestAnimationFrame(kadr);
