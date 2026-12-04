@@ -18,6 +18,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.itog1) delete P.itog1; // итог в одну кнопку
   if (!vkl.itogk || !vkl.itog1) delete P.itogk; // итог победы на карте
   if (!vkl.vzk || !vkl.vyzov || !vkl.karta) delete P.vzk; // вызов дня вспышкой на карте
+  if (!vkl.zvuk8) delete P.zvuk8; // звуковой язык
   if (!vkl.neyron) delete P.neyron; // планета — живой узел
   if (!vkl.pautina) delete P.pautina; // фон — космическая паутина
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
