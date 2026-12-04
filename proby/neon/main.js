@@ -8,7 +8,7 @@ const { oknoIgroka } = await import('./igrok.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
-const { itogKnopki, itogStroki, schet, luchshe } = await import('./itog.js?v=' + VER);
+const { itogKnopki, itogStroki, schet, luchshe, naKarte } = await import('./itog.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
 const $ = id => document.getElementById(id);
 const muz = sozdatMuzyku(D.muz);
@@ -239,9 +239,10 @@ function pokazatKonec() {
       sobytie: partiya.pere && sop ? (pobeda ? `Узел ${sop.st}: ${novZv && novZv.n > novZv.bylo ? 'новая звезда!' : 'звёзд не прибавилось'}` : `Узел ${sop.st} остался твоим`) : !sop ? (pobeda ? 'Побед подряд: ' + seriya : '') : pobeda ? (novTrofej ? `Узел ${novTrofej.st} зажжён` : `${sop.imya} разбит`) + (lestChto === 'vverh_shchit' ? ' · 🛡' : '') : shch[lestChto] || `${sop.imya} устоял`,
       rekord: novye[0], stat: S.uderzhal ? `Ядро выстояло ${t} с` : P.cel && P.cel.tip === 'uspej' ? `Зажжено ${S.zahvatov || 0} из ${P.cel.n} за ${t} с` : partiya.vyzov && pobeda && v.vremya < S.t ? `лучшее сегодня ${Math.round(v.vremya)} с` : `За ${t} с` });
     $('ktext').innerHTML = (l1 ? `<b class="itg">${zvs && pobeda ? l1.replace(zvs + ' · ', `<span class="zv">${zvs}</span><br>`) : l1}</b>` : '') + (l2 ? `<br><small>${l2}</small>` : '') + (partiya.vyzov && pobeda ? '<br><button class="vtor" id="hvast">Похвастаться</button>' : '');
+    itogK = naKarte({ itogk: P.itogk, pobeda, sop, karta: P.karta, vyzov: partiya.vyzov, tren }) ? { l1, l2, zvs, kn } : null; // победа в походе показывается на карте
     $('esche').textContent = kn.gl.t; $('esche').dataset.k = kn.gl.k; $('esche').classList.remove('boj'); $('vmenu').textContent = 'Карта'; const pv = kn.vtor.find(b => b.k === 'pere'); $('povtor').style.display = pv ? '' : 'none'; if (pv) { $('povtor').textContent = pv.t; $('povtor').dataset.k = 'pere'; } }
   else { delete $('esche').dataset.k; $('vmenu').textContent = 'В меню'; $('povtor').style.display = ''; $('povtor').textContent = 'Повторить партию'; delete $('povtor').dataset.k; }
-  $('ostat2').style.display = P.itog1 ? 'none' : '';
+  $('ostat2').style.display = P.itog1 ? 'none' : ''; if (P.itog1 && itogK) { $('konec').className = ''; uzelN = sop.st; menu('itog'); }
   if (novye.length) setTimeout(() => { melodiya([1047, 1319, 1568, 2093], 0.09); blesk(ZOLOTO, 0.3); }, 500);
   $('seriya').textContent = znachok();
 }
@@ -286,7 +287,7 @@ const idet = () => !S.itog && S.t > 0.5, shtraf = () => idet() && S.t > 5 && !tr
 function menu(v) { const e = $('menu'); menuVid = v; e.className = v ? 'on ' + v : ''; pauza = !!v; if (!v) return;
   const N = D.soperniki.spisok.length, kto = sop ? `<p>${idet() ? 'Соперник' : 'Тебя ждёт'}: ${sop.e} <b>${sop.imya}</b></p><p class="tih">Узел ${sop.st}${sop.st <= N ? ' из ' + N : ''} · ${zvanie(P.lestnica, sop.st)}${lest.shchit ? ' · 🛡 щит' : ''}${tren ? ' · повтор' : ''}</p>` : seriya ? `<p>Побед подряд: ${seriya}</p>` : '';
   const kn = (k, t, gl) => `<button class="${gl ? 'gl' : 'vtor'}" data-m="${k}">${t}</button>`, rek = hran('neon_rekordy') || {}, r = [lest.rekord > 1 && sop ? 'узел ' + lest.rekord : '', rek.podryad > 1 ? 'побед подряд: ' + rek.podryad : '', rek.vremya ? 'победа за ' + Math.round(rek.vremya) + ' с' : ''].filter(Boolean);
-  e.innerHTML = v === 'igrok' ? '<h1>Настройки</h1>' + oknoIgroka(tiho).map(b => kn(b.k, b.t, b.gl)).join('') : v === 'uzel' ? kartochka(uzelN, kn) : v === 'kak' ? `<h1>Как играть</h1><ol>${D.kak_igrat.map(t => `<li>${t}</li>`).join('')}</ol>` + kn('nazad', 'Понятно', true)
+  e.innerHTML = v === 'itog' ? itogNaKarte(kn) : v === 'igrok' ? '<h1>Настройки</h1>' + oknoIgroka(tiho).map(b => kn(b.k, b.t, b.gl)).join('') : v === 'uzel' ? kartochka(uzelN, kn) : v === 'kak' ? `<h1>Как играть</h1><ol>${D.kak_igrat.map(t => `<li>${t}</li>`).join('')}</ol>` + kn('nazad', 'Понятно', true)
     : v === 'pauza' ? '<h1>Пауза</h1>' + kto + kn('dalshe', 'Продолжить', true) + kn('novaya', 'Начать заново') + (shtraf() ? '<p class="tih">Начнёшь заново — эта партия пойдёт в поражения.</p>' : '') + kn('nastr', 'Настройки') + kn('kak', 'Как играть') + kn('dom', P.itog1 ? 'Карта' : 'В меню')
     : `<h1>НЕОН</h1><p class="tih nver">версия ${D.versiya}</p>` + (P.put && sop ? doroga() : kto) + (r.length ? `<p class="tih">Рекорды: ${r.join(' · ')}</p>` : '') + kn('dalshe', idet() ? 'Продолжить' : 'Играть', true) + (P.vyzov && P.lestnica && sop && (lest.rekord || 1) >= P.vyzov.ot ? (() => { const s = sopernik(D.lestnica, D.soperniki.spisok, vyzov(P.vyzov, den()).stupen), v = vz(); return kn('vyzov', `☀️ Вызов дня: ${s.e}${v.vremya ? ` · ✓ ${Math.round(v.vremya)} с` : ''}`); })() : '') + kn('drug', '👥 Играть с другом') + kn('kak', 'Как играть') + kn('nastr', 'Настройки'); }
 function polosa(pobeda) { // шаг по дороге: полоса ступеней, огонёк игрока прыгает на новую ступень; кнопки при этом работают
@@ -301,6 +302,9 @@ function doroga() { // путь на главном экране: корона �
   if (P.karta) { const t = (st > NS ? `<p>Галактика твоя. Сеть растёт: узел ${st}.</p>` : '') + kartaSvg(P.karta, D.soperniki.spisok, trofei, st, novTrofej ? novTrofej.st : 0, U.liga, P.zvezdy ? hran('neon_zvezdy') || {} : null) + (st <= NS ? ryad(st) : ''); return (trofei.length ? '' : `<p class="tih lor">${U.lor}</p>`) + `<div id="doroga">${t}</div><p class="tih">Зажжено узлов: ${trofei.length} из ${NS}${P.zvezdy ? ` · <span class="zvz">★ ${Object.values(hran('neon_zvezdy') || {}).reduce((a, b) => a + b, 0)}</span> из ${NS * 3}` : ''} · ${zvanie(P.lestnica, st)}${lest.shchit ? ' · 🛡 щит' : ''}</p>`; }
   let t = st > NS ? `<p>Галактика твоя. Сеть растёт: узел ${st}.</p>` : ''; if (verh < NS) t += ryad(NS) + '<div class="dr3">⋮</div>'; for (let n = verh; n >= niz; n--) t += ryad(n); if (niz > 1) t += '<div class="dr3">⋮</div>';
   return (trofei.length ? '' : `<p class="tih lor">${U.lor}</p>`) + `<div id="doroga">${t}</div><p class="tih">Зажжено узлов: ${trofei.length} из ${NS}${P.zvezdy ? ` · <span class="zvz">★ ${Object.values(hran('neon_zvezdy') || {}).reduce((a, b) => a + b, 0)}</span> из ${NS * 3}` : ''} · ${zvanie(P.lestnica, st)}${lest.shchit ? ' · 🛡 щит' : ''}</p>`; }
+let itogK = null; // итог победы на карте: строки и кнопки
+function itogNaKarte(kn) { const { l1, l2, zvs, kn: K } = itogK; // звёзды падают на узел, нить растёт к следующему, «Дальше ›» сразу в бой
+  return `<h1 class="pob">${$('ktitul').textContent}</h1>` + (l1 ? `<p class="itg">${zvs ? l1.replace(zvs + ' · ', `<span class="zv">${zvs}</span> `) : l1}</p>` : '') + (l2 ? `<p class="tih">${l2}</p>` : '') + doroga() + kn('dalshe', K.gl.t, true) + K.vtor.filter(b => b.k === 'pere').map(b => kn('pere', b.t)).join(''); }
 let menuOtkuda = 'dom', uzelN = 0, igrokOtkuda = 'dom', labT = 0;
 $('menu').addEventListener('pointerdown', e => { if (P.lab && e.target.closest('.nver')) labT = setTimeout(pokazatOpyty, P.lab.derzhat_ms); }); // лаборатория: долгое нажатие на номер версии
 for (const t of ['pointerup', 'pointerleave', 'pointercancel']) $('menu').addEventListener(t, () => clearTimeout(labT));
