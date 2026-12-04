@@ -427,4 +427,12 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(src.indexOf("Q.get('kopiya') && KP.pusto()") > 0 && src.indexOf("Q.get('kopiya') && KP.pusto()") < src.indexOf("lest = hran('neon_lestnica')"), 'ссылка-перенос читается после того, как прогресс уже прочитан');
   ok(/hran\('neon_lestnica', lest\); if \(P\.kopiya\) setTimeout\(KP\.sohranit/.test(src), 'копия не уходит после партии');
   console.log(`ПАСПОРТ: прогресс не пропадает, ключей в копии ${K.klyuchi.length}, код ${KM.krasivo(kod)}, на экран после узла ${K.na_ekran_posle}, ждём ящик ${K.zhdat_s} с`); }
+// 45. Рука роботов из журнала (Ш7): текст «Отправить журнал» даёт ход робота — середину пауз, и живые победы по узлам; без пауз руки нет
+{ const { zhurnalTekst, ruka } = await import('./zhurnal.js');
+  const zh = [[3, 1, 2.0], [3, 2, 1.2], [4, 1, 0.8], [0, 2, null], [5, 0, 3.1]].map(([stupen, itog, p], i) => ({ kogda: 1.7e9 + i * 60, stupen, itog, dlit: 50, kasaniy: 9, dolMin: 0.3, dolMax: 0.7, pauzaSr: p, pauzaMax: p && p * 2 }));
+  const r = ruka(zhurnalTekst(zh, 200, 'версия 1') + '\n' + 'посторонний текст из чата');
+  ok(r && r.hod_s === 2 && r.partij === 4, 'рука из журнала: ход — середина пауз (ждали 2 с по 4 партиям): ' + JSON.stringify(r));
+  ok(r && r.uzly[3].pobed === 1 && r.uzly[3].popytok === 2 && r.uzly[4].pobed === 1 && !r.uzly[5], 'живые победы по узлам из журнала (недоигранная не в счёт): ' + JSON.stringify(r && r.uzly));
+  ok(ruka(zhurnalTekst(zh.map(z => ({ ...z, pauzaSr: null })), 200, 'версия 1')) === null && ruka('') === null, 'самопроверка: журнал без пауз — руки нет');
+  console.log(`ПАСПОРТ: рука из журнала — ход ${r && r.hod_s} с по ${r && r.partij} партиям, узлов с живыми попытками ${r ? Object.keys(r.uzly).length : 0}`); }
 process.exit(ploho ? 1 : 0);

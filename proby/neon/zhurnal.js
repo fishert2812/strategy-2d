@@ -13,3 +13,13 @@ export function zhurnalTekst(zh, n, versiya) {
     ...z.map(r => [d(r.kogda), r.stupen ? 'узел ' + r.stupen : 'без узла', r.brosil ? 'сдался' : ITOG[r.itog] || 'не доиграл', r.dlit, r.kasaniy ?? '—',
       r.dolMin == null ? '—' : `${r.dolMin}–${r.dolMax}`, r.pauzaSr == null ? '—' : `${r.pauzaSr}/${r.pauzaMax}`].join(' · '))].join('\n');
 }
+// «Рука» роботов из журнала живых партий (Ш7): ход робота — середина пауз между касаниями; живые победы и попытки по узлам.
+// tekst — то, что игрок прислал кнопкой «Отправить журнал» (можно несколько журналов подряд). Нет пауз — руки нет (null).
+export function ruka(tekst) {
+  const pauzy = [], uzly = {};
+  for (const s of String(tekst).split('\n')) { const c = s.split(' · '); if (c.length < 7 || !/^узел \d+$|^без узла$/.test(c[1])) continue;
+    const p = parseFloat(c[6]); if (isFinite(p) && p > 0) pauzy.push(p);
+    const n = +(c[1].match(/\d+/) || [0])[0]; if (n && c[2] !== 'не доиграл') { const u = uzly[n] = uzly[n] || { pobed: 0, popytok: 0 }; u.popytok++; u.pobed += c[2] === 'победа'; } }
+  if (!pauzy.length) return null; pauzy.sort((a, b) => a - b);
+  return { hod_s: okr(pauzy[Math.floor(pauzy.length / 2)]), partij: pauzy.length, uzly };
+}
