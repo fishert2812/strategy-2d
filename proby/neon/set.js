@@ -28,7 +28,7 @@ export function sozdatSet(THREE, scene, Tnit, V) {
     nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true;
     if (S !== bylS) { rebra = []; bylS = S; bylN = -1; } if (S.doma.length !== bylN) sobrat(S);
     const C = CV.map(rgb), n = V.segmentov, U = P.set.usiki;
-    for (const q of fon) { const k = q.k + Math.sin(chas * 0.23 + q.f) * 0.05; let p = [q.x0, q.y0]; for (let i = 1, m = V.fon.segmentov; i <= m; i++) { const z = tochka(q.x0, q.y0, q.x1, q.y1, k, i / m), ya = V.fon.yarko * Math.sin(Math.PI * (i - 1) / m), yb = V.fon.yarko * Math.sin(Math.PI * i / m); quad(p[0], p[1], z[0], z[1], V.fon.tolsh, q.c, ya, q.c, yb); p = z; } }
+    if (!P.pautina) for (const q of fon) { const k = q.k + Math.sin(chas * 0.23 + q.f) * 0.05; let p = [q.x0, q.y0]; for (let i = 1, m = V.fon.segmentov; i <= m; i++) { const z = tochka(q.x0, q.y0, q.x1, q.y1, k, i / m), ya = V.fon.yarko * Math.sin(Math.PI * (i - 1) / m), yb = V.fon.yarko * Math.sin(Math.PI * i / m); quad(p[0], p[1], z[0], z[1], V.fon.tolsh, q.c, ya, q.c, yb); p = z; } }
     for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s); if (!U) e.rost = 1; else if (e.rost < 1) { e.rost = Math.min(1, e.rost + dt / U.rost_s); e.al = 1; }
       const svoya = A.vlad && A.vlad === B.vlad, ka = (svoya ? V.yarko : A.vlad ? V.svoj_konec : V.tusklo) * e.al, kb = (svoya ? V.yarko : B.vlad ? V.svoj_konec : V.tusklo) * e.al, ca = C[A.vlad], cb = C[B.vlad];
       const k = e.k + Math.sin(chas * 0.6 + e.f) * V.kachanie, T = s => tochka(A.x, A.y, B.x, B.y, k, s); let p = T(0);

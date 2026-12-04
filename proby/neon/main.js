@@ -8,6 +8,7 @@ const { kasanie, polya, zhurnalTekst } = await import('./zhurnal.js?v=' + VER);
 const { oknoIgroka } = await import('./igrok.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
+const { sozdatFon } = await import('./fon.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
 const { itogKnopki, itogStroki, schet, luchshe, naKarte } = await import('./itog.js?v=' + VER);
 const D = await (await fetch('neon.json?v=' + VER)).json();
@@ -87,6 +88,7 @@ const metki = $('metki'), palec = list(Tkolco, 12); palec.visible = false;
 const radius = d => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045) * (P.popkorn && d.tip !== 'hq' ? P.popkorn.razmer : 1);
 
 const pautina = sozdatSet(THREE, scene, Tnit, D.set); // живая сеть поля: нити между узлами
+const pautFon = sozdatFon(THREE, scene, D.pautina); // фон — космическая паутина (галочка pautina)
 const rostki = []; // отростки: светящаяся нить от сшибки к только что рождённой планете
 function vidDoma(d) { const v = { oreol: list(Tsvet, 3), zona: list(Tkolco, 2), disk: list(Tdisk, 4, false), obod: list(Tkolco, 5), znak: list(Tznak[d.tip], 6), kolco: list(Tkolco, 7), metka: document.createElement('div'), takt: list(Tkolco, 5), luch: list(Tnit, 2), tolchok: 0.5, chislo: -1, vlad: -1, nota0: vid.length, zvonT: 0 };
   v.kolco.material.opacity = 0; metki.appendChild(v.metka); vid.push(v); return v; }
@@ -376,6 +378,7 @@ function kadr(now) {
   const a = sila(S, 1), b = sila(S, 2), dol = a + b ? a / (a + b) : 0.5, hh = H / 2 / U;
   zarevo[1].position.set(0, CY - hh, 0); zarevo[2].position.set(0, CY + hh, 0);
   for (const [k, f] of [[1, dol], [2, 1 - dol]]) { const s = hh * (0.9 + f * 1.5); zarevo[k].scale.set(s * 1.6, s, 1); zarevo[k].material.opacity = 0.16 + f * 0.2 + Math.sin(chas * 1.3 + k) * 0.02; }
+  pautFon.obnovit(renderer, P.pautina, chas, dt, W / 2 / U, hh, CY, dol, W * renderer.getPixelRatio(), H * renderer.getPixelRatio(), S); fon.visible = !P.pautina;
   for (const z of zvezdy) { const u = z.userData; u.y -= u.v * dt; if (u.y < -10) u.y = 10; if (P.veter && S.veter) { u.x += S.veter * (1.5 + u.v * 12) * dt; if (u.x > 6) u.x = -6; if (u.x < -6) u.x = 6; } z.position.set(u.x, u.y + CY, 0); z.scale.setScalar(u.s); z.material.opacity = 0.25 + 0.25 * Math.sin(chas * 1.5 + u.f); }
 
   // песня: что звучит, решает поле
