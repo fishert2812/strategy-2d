@@ -7,7 +7,7 @@ export function sozdatFon(THREE, scene, V) {
   const cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const vid = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
   vid.renderOrder = 0; vid.visible = false; scene.add(vid);
-  let byl = null, bylW = 0;
+  let byl = null, bylW = 0, url = '';
   function narisovat(w, h) {
     cv.width = w; cv.height = h; const g = cv.getContext('2d'), m = Math.min(w, h) / 390, R = Math.random, C = V.cveta;
     g.fillStyle = C.baza; g.fillRect(0, 0, w, h);
@@ -35,7 +35,9 @@ export function sozdatFon(THREE, scene, V) {
       pyatno(u.x, u.y, r * 2.4, C.uzel, V.uzly.yarko * 0.45); pyatno(u.x, u.y, r * 0.7, C.yadro, V.uzly.yarko * (0.4 + 0.6 * u.s)); }
     g.globalCompositeOperation = 'source-over'; tex.needsUpdate = true;
   }
-  return { // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
+  return { // та же картинка — фоном под картой на главном экране
+    kartinka(W, H) { if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
+    // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
     obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch) {
       vid.visible = !!vkl; if (!vkl) return;
       const w = Math.max(64, Math.round(W * V.melko)), h = Math.max(64, Math.round(H * V.melko));
