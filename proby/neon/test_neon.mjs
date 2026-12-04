@@ -313,6 +313,10 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const seichas = [8, 11].map(st => igra(st)), bylo = [8, 11].map(st => igra(st, 30));
   console.log(`ПАСПОРТ: «Пояс», «Успей», робот раз в 3 с, побед из 8 на узлах 8 и 11: сейчас ${seichas.join(' и ')}, при 30 с было ${bylo.join(' и ')}`);
   ok(seichas.every(x => x >= 2) && seichas[0] + seichas[1] > bylo[0] + bylo[1], '«Успей» в «Поясе» — стена для неспешного игрока'); }
+/* 38. вызов дня на карте: на узле дня вспыхивает солнце, его можно коснуться (ловится как узел); без вызова солнца нет; галочка выключается. */
+{ const { kartaSvg } = await import('./karta.js'), { primenit } = await import('./opyty.js'), a = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 0, 6, null, 9), b = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 0, 6, null, 0);
+  ok((a.match(/class="kvz" data-vz="9"/g) || []).length === 1 && a.includes('☀️') && !b.includes('kvz'), 'солнце вызова дня на карте не там или лишнее');
+  ok(!('vzk' in primenit(RAW, { vzk: false, vyzov: true, karta: true })) && !('vzk' in primenit(RAW, { vzk: true, vyzov: false, karta: true })) && primenit(RAW, { vzk: true, vyzov: true, karta: true, put: true }).vzk.kasanie_px >= 22, 'галочка «Вызов дня на карте» не выключается'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));

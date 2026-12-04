@@ -17,6 +17,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.slava) delete P.slava; if (!vkl.put) delete P.put; if (!vkl.shag) delete P.shag; if (!vkl.svita) delete P.svita; if (!vkl.stol) delete P.stol; if (!vkl.karta || !vkl.put) delete P.karta; if (!vkl.zhar) delete P.zhar; if (!vkl.chervo) delete P.chervo; if (!vkl.zvezdy || !vkl.put) delete P.zvezdy; if (!vkl.uspej || !vkl.put) delete P.uspej; if (!vkl.derzhis || !vkl.put) delete P.derzhis; if (!vkl.posev) delete P.posev; if (!vkl.pochka) delete P.pochka; if (!vkl.sektora || !vkl.put || !vkl.lestnica) delete P.sektora; else { P.put.liga = P.sektora.po; P.lestnica.zvanie_kazhdye = P.sektora.po; } if (!vkl.set) delete P.set; else if (!vkl.usiki) delete P.set.usiki; if (!vkl.rozhd || !vkl.sshibka) delete P.rozhd; if (!vkl.vyzov) delete P.vyzov; if (!vkl.lestnica) delete P.lestnica; if (!vkl.sshibka) delete P.sshibka; if (!vkl.golos) delete P.golos;
   if (!vkl.itog1) delete P.itog1; // итог в одну кнопку
   if (!vkl.itogk || !vkl.itog1) delete P.itogk; // итог победы на карте
+  if (!vkl.vzk || !vkl.vyzov || !vkl.karta) delete P.vzk; // вызов дня вспышкой на карте
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш
