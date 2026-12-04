@@ -247,4 +247,13 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   console.log('ПАСПОРТ: «Продержись» (и «Успей» у босса «Пояса»), средний робот, побед из 10 и секунд с целью / без целей: ' + R.map(([st, a, b]) => `${st}: ${a[0]}/${a[1]}с — ${b[0]}/${b[1]}с`).join('; '));
   ok(R.filter(([st]) => st < 13).every(([, a, b]) => a[1] <= b[1] * 0.6 && a[0] >= 5), 'узлы 9 и 12 «Пояса» с целью не стали короче или стали стеной');
   ok(R.every(([, a]) => a[0] >= 2), 'узел с «Продержись» — стена'); }
+/* 29. итог в одну кнопку: после победы «Дальше ›», после поражения «Реванш», после повтора и вызова дня «Ещё раз»;
+   на итоге ровно одна главная кнопка и не больше двух строк текста, даже когда случилось всё сразу. */
+{ const { itogKnopki, itogStroki } = await import('./itog.js'), lim = RAW.itog1.strok;
+  const k = o => itogKnopki(o).gl.t; ok(k({ pobeda: true }) === 'Дальше ›' && k({ pobeda: false }) === 'Реванш' && k({ pobeda: true, tren: true }) === 'Ещё раз' && k({ pobeda: false, vyzov: 5 }) === 'Ещё раз', 'главная кнопка итога не то слово');
+  ok([{ pobeda: true }, { pobeda: false }, { tren: true }].every(o => !itogKnopki(o).vtor.some(b => /Настрой|меню/.test(b.t))), 'на итоге остались «Настройки» или «В меню»');
+  const vse = { pobeda: true, zv: '★★☆', zvPodsk: '☆ за 45 с', zvanie: 'Искра', sobytie: 'Узел 10 зажжён', rekord: 'самая быстрая победа', stat: 'За 38 с' }, L = itogStroki(vse);
+  ok(L.length <= lim && L.every(x => !/<br>/.test(x)) && L[0].includes('★★☆') && L[1].includes('☆ за 45 с'), 'на итоге победы больше двух строк или нет звёзд и подсказки: ' + JSON.stringify(L));
+  const Lp = itogStroki({ pobeda: false, zv: '★', sobytie: 'Откат на узел 9', stat: 'За 20 с' }); ok(Lp.length <= lim && Lp[0] === 'Откат на узел 9', 'итог поражения: ' + JSON.stringify(Lp));
+  ok(!('itog1' in (await import('./opyty.js')).primenit(RAW, { itog1: false })), 'галочка «Итог в одну кнопку» не выключается'); }
 process.exit(ploho ? 1 : 0);
