@@ -115,7 +115,7 @@ function novaya(pov = null) {
   S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
   rostki.length = 0; for (const d of S.doma) vidDoma(d);
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
-  $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
+  $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('verhpodp', !!(P.novichku && sop && sop.st <= P.novichku.podpisi_do)); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').textContent = S.poslano || seriya && !P.urok ? '' : P.urok ? P.urok.slovo : 'Тяни от своей голубой планеты к серой'; $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
   window.__neon = { S, D, P, vkl, vPx, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
   OT.z('партия', pov && pov.onlajn ? 'вдвоём' : 'одна', sop ? 'узел ' + sop.st : '', zakon ? 'закон ' + zakon.k : '', 'расклад ' + partiya.semya, pov && pov.sohrS ? 'продолжена после выхода' : '');
@@ -124,7 +124,7 @@ function novaya(pov = null) {
 const den = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000), vz = () => { const v = hran('neon_vyzov') || {}; return v.den === den() ? v : { den: den(), vremya: 0, dnej: v.dnej || 0 }; }; // вызов дня: лучшее время сегодня и сколько дней взято
 function nachatPere(n) { const s = sopernik(D.lestnica, D.soperniki.spisok, n), z = stol(D, galki(D.opyty, ruchnye), golosa, s) || ''; novaya({ semya: semya++, stupen: n, zakon: z, stol: z, ur: 0, pere: 1 }); } // переигровка зажжённого узла: новое поле, только звёзды
 function nachatVyzov() { const v = vyzov(P.vyzov || D.vyzov, den()), s = sopernik(D.lestnica, D.soperniki.spisok, v.stupen), z = stol(D, galki(D.opyty, ruchnye), golosa, s) || ''; novaya({ semya: v.semya, stupen: v.stupen, zakon: z, stol: z, ur: 0, vyzov: v.den }); }
-const znachok = () => partiya && partiya.vyzov ? '☀️' : tren ? '🔁' : sop ? '🪜' + lest.stupen + (lest.shchit ? '🛡' : '') : seriya ? '🏆' + seriya : '';
+const znachok = () => partiya && partiya.vyzov ? '☀️' : tren ? '🔁' : sop ? (P.novichku ? 'узел ' : '🪜') + lest.stupen + (lest.shchit ? '🛡' : '') : seriya ? '🏆' + seriya : '';
 // Дорога к Императору: трофеи — номера побеждённых ступеней, остаются навсегда. Кто уже стоял выше, получает трофеи пройденных ступеней.
 const NS = D.soperniki.spisok.length; let trofei = hran('neon_trofei'), novTrofej = null, novZvanie = '', novZv = null;
 if (!trofei) { trofei = []; for (let i = 1; i < Math.min(NS + 1, lest.rekord || 1); i++) trofei.push(i); hran('neon_trofei', trofei); }
@@ -263,7 +263,7 @@ function pokazatKonec() {
   else { delete $('esche').dataset.k; $('vmenu').textContent = 'В меню'; $('povtor').style.display = ''; $('povtor').textContent = 'Повторить партию'; delete $('povtor').dataset.k; }
   $('ostat2').style.display = P.itog1 ? 'none' : ''; if (P.itog1 && itogK) { $('konec').className = ''; uzelN = sop.st; menu('itog'); }
   if (novye.length) setTimeout(() => { melodiya([1047, 1319, 1568, 2093], 0.09); blesk(ZOLOTO, 0.3); }, 500);
-  $('seriya').textContent = znachok();
+  $('seriya').textContent = znachok(); document.body.classList.toggle('verhpodp', !!(P.novichku && sop && sop.st <= P.novichku.podpisi_do));
 }
 
 // ---------- палец
@@ -304,7 +304,7 @@ cv.addEventListener('pointerup', otpustil); cv.addEventListener('pointercancel',
 // ---------- меню: дом (при запуске и «В меню»), пауза, как играть. Пока меню открыто, партия стоит.
 let menuVid = '';
 const idet = () => !S.itog && S.t > 0.5, shtraf = () => idet() && S.t > 5 && !tren;
-function menu(v) { const e = $('menu'); menuVid = v; e.className = v ? 'on ' + v : ''; pauza = !!v; const dfon = v === 'dom' && !!P.pautina; e.style.backgroundSize = dfon ? 'cover' : ''; e.style.backgroundImage = dfon ? `linear-gradient(rgba(5,4,20,0.25), rgba(5,4,20,0.15) 30%, rgba(5,4,20,0.62) 44%, rgba(5,4,20,0.66) 70%, rgba(5,4,20,0.72) 100%), url(${pautFon.kartinka(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio())})` : ''; if (!v) return; // карта на той же паутине, что и поле
+function menu(v) { const e = $('menu'); menuVid = v; e.className = v ? 'on ' + v : ''; pauza = !!v; const dfon = (v === 'dom' || v === 'itog') && !!P.pautina; e.style.backgroundSize = dfon ? 'cover' : ''; e.style.backgroundImage = dfon ? `linear-gradient(rgba(5,4,20,0.25), rgba(5,4,20,0.15) 30%, rgba(5,4,20,0.62) 44%, rgba(5,4,20,0.66) 70%, rgba(5,4,20,0.72) 100%), url(${pautFon.kartinka(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio())})` : ''; if (!v) return; // карта на той же паутине, что и поле
   const N = D.soperniki.spisok.length, kto = sop ? `<p>${idet() ? 'Соперник' : 'Тебя ждёт'}: ${sop.e} <b>${sop.imya}</b></p><p class="tih">Узел ${sop.st}${sop.st <= N ? ' из ' + N : ''} · ${zvanie(P.lestnica, sop.st)}${lest.shchit ? ' · 🛡 щит' : ''}${tren ? ' · повтор' : ''}</p>` : seriya ? `<p>Побед подряд: ${seriya}</p>` : '';
   const kn = (k, t, gl) => `<button class="${gl ? 'gl' : 'vtor'}" data-m="${k}">${t}</button>`, rek = hran('neon_rekordy') || {}, r = [lest.rekord > 1 && sop ? 'узел ' + lest.rekord : '', rek.podryad > 1 ? 'побед подряд: ' + rek.podryad : '', rek.vremya ? 'победа за ' + Math.round(rek.vremya) + ' с' : ''].filter(Boolean);
   e.innerHTML = v === 'vzk' ? kartochkaVz(kn) : v === 'itog' ? itogNaKarte(kn) : v === 'igrok' ? '<h1>Настройки</h1>' + oknoIgroka(tiho, false, !!P.kopiya).map(b => kn(b.k, b.t, b.gl)).join('') : v === 'kopiya' ? KP.okno(kn) : v === 'uzel' ? kartochka(uzelN, kn) : v === 'kak' ? `<h1>Как играть</h1><ol>${D.kak_igrat.map(t => `<li>${t}</li>`).join('')}</ol>` + kn('nazad', 'Понятно', true)
@@ -423,7 +423,7 @@ function kadr(now) {
     v.obod.position.set(d.x, d.y, 0); v.obod.scale.setScalar(r * 2.34 * (1 + bit * 0.05 + v.zvonT * 0.25)); v.obod.material.color.copy(cvet); v.obod.material.opacity = d.vlad ? 1 : 0.6;
     if (P.neyron) { const t = Tsoma[d.id % 3]; if (v.disk.material.map !== t) { v.disk.material.map = t; v.disk.material.needsUpdate = true; } v.disk.scale.setScalar(r * 2.3); v.disk.rotation.z = chas * 0.06 + d.id; v.disk.material.color.copy(cvet).multiplyScalar(d.vlad ? P.neyron.yarko : P.neyron.yarko_nichej); v.obod.material.opacity *= P.neyron.obod; if (!d.vlad) v.znak.material.opacity = P.neyron.znak_nichej; } // живой узел: тело вместо кружка с ободом
     v.znak.position.set(d.x, d.y + r * 0.36, 0); v.znak.scale.setScalar(r * (d.tip === 'hq' ? 0.8 : 0.62)); v.znak.material.color.copy(cvet).lerp(tmp.setHex(BELYJ), 0.55); v.znak.material.opacity = d.vlad ? 0.95 : 0.6; if (G && d.tip === 'korobok') { const f = (chas * 1.3 + i * 0.37) % 1; v.znak.position.x += (f - 0.5) * r * 0.7; v.znak.material.opacity *= 0.35 + 0.65 * Math.sin(f * Math.PI); } if (d.tip === 'hq') v.znak.rotation.z = Math.sin(chas * 1.1) * 0.12; if (d.tip === 'chervo') { v.znak.position.y = d.y; v.znak.scale.setScalar(r * 1.75); v.znak.material.opacity = d.vlad ? 0.4 : 0.24; v.znak.rotation.z = -chas * (d.vlad ? 1.6 : 0.6); } // воронка крутится под числом на весь диск
-    v.zona.visible = d.tip === 'katushka' && (d.vlad !== 0 || !!G); if (v.zona.visible) { v.zona.position.set(d.x, d.y, 0); v.zona.scale.setScalar(T.radius * 2.34); v.zona.material.color.copy(cvet); v.zona.material.opacity = d.vlad ? 0.1 + (d.strel > 0 ? 0.14 : 0) : 0.1; }
+    v.zona.visible = d.tip === 'katushka' && (d.vlad !== 0 || !!G); if (v.zona.visible) { v.zona.position.set(d.x, d.y, 0); v.zona.scale.setScalar(T.radius * 2.34); v.zona.material.color.copy(cvet); v.zona.material.opacity = P.novichku ? (d.strel > 0 ? P.novichku.zona_vystrel : d.vlad ? P.novichku.zona_pokoj : 0) : d.vlad ? 0.1 + (d.strel > 0 ? 0.14 : 0) : 0.1; }
     v.luch.visible = !!G && d.tip === 'katushka'; if (v.luch.visible) { const a = chas * 6.283 / G.luch_ob_s + i * 2; v.luch.position.set(d.x + Math.cos(a) * T.radius / 2, d.y + Math.sin(a) * T.radius / 2, 0); v.luch.rotation.z = a; v.luch.scale.set(T.radius, 0.5, 1); v.luch.material.color.copy(cvet); v.luch.material.opacity = d.vlad ? 0.55 : 0.3; } // луч маяка длиной в радиус: видно, куда Пушка достаёт
     const vzyat = drag ? drag.ist.has(d.id) && d !== cel : vybran.has(d.id), naCel = cel === d;
     v.kolco.material.opacity = vzyat || naCel ? 1 : 0; v.kolco.material.color.setHex(naCel ? ZOLOTO : BELYJ); v.kolco.scale.setScalar(r * (naCel ? 3.1 : 2.8) + Math.sin(chas * 8) * 0.08); v.kolco.position.set(d.x, d.y, 0);

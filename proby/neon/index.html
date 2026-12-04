@@ -29,8 +29,9 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #verh { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 64px; right: 64px; height: 10px; border-radius: 5px; overflow: hidden; background: #ff3d7f;
   box-shadow: 0 0 12px rgba(255, 61, 127, 0.7); pointer-events: none; }
 #verh i { display: block; height: 100%; width: 50%; background: #19e3ff; transition: width 0.3s; box-shadow: 0 0 12px #19e3ff, 3px 0 0 #fff; }
+#verh .vp { display: none; position: absolute; top: 0; line-height: 16px; font-size: 11px; font-weight: 800; color: #07061a; } #verh .vp.ty { left: 8px; } #verh .vp.on { right: 8px; } body.verhpodp #verh { height: 16px; border-radius: 8px; } body.verhpodp #verh .vp { display: block; }
 #pz { position: fixed; top: calc(env(safe-area-inset-top) + 0px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: #cfd4ff; font-size: 24px; padding: 0; }
-#seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 6px; width: 58px; height: 40px; line-height: 40px; text-align: right; white-space: nowrap; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
+#seriya { position: fixed; top: calc(env(safe-area-inset-top) + 2px); right: 12px; min-width: 52px; height: 40px; line-height: 40px; text-align: right; white-space: nowrap; font-size: 17px; font-weight: 800; pointer-events: none; text-shadow: 0 0 8px #ffb800; }
 #podskazka { position: fixed; left: 40px; right: 40px; top: calc(env(safe-area-inset-top) + 28px); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2;
   text-shadow: 0 0 8px rgba(25, 227, 255, 0.9); pointer-events: none; transition: opacity 0.5s; }
 #ver { position: fixed; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 4px); font-size: 11px; opacity: 0.35; pointer-events: none; }
@@ -129,7 +130,7 @@ body.onl #ostat, body.onl #ostat2, body.onl #povtor, body.onl #seriya { display:
 <body>
 <canvas id="pole"></canvas>
 <div id="metki"></div>
-<div id="verh"><i id="dolya"></i></div>
+<div id="verh"><i id="dolya"></i><b class="vp ty">ты</b><b class="vp on">соперник</b></div>
 <button id="pz" aria-label="Пауза">⏸</button>
 <div id="seriya"></div>
 <div id="podskazka"></div>
