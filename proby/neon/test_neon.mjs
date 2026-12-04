@@ -443,4 +443,11 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(N.podpisi_do >= 2 && N.podpisi_do <= 6 && /<b class="vp ty">ты<\/b><b class="vp on">соперник<\/b>/.test(html) && (src.match(/classList\.toggle\('verhpodp'/g) || []).length === 2, 'нет подписей «ты / соперник» на полосе или они не на первых узлах');
   ok(N.zona_vystrel >= 3 * N.zona_pokoj && /P\.novichku \? \(d\.strel > 0 \? P\.novichku\.zona_vystrel : d\.vlad \? P\.novichku\.zona_pokoj : 0\)/.test(src), 'круг Пушки виден не по выстрелу или у ничьей Пушки');
   console.log(`ПАСПОРТ: понятно новичку, подписи полосы до узла ${N.podpisi_do}, круг Пушки в покое ${N.zona_pokoj}, при выстреле ${N.zona_vystrel}`); }
+// 39. Узлы без имён-характеров (Роман 03.12: «очень мне не нравиться тема с этими именами»; вычитка копирайтера 04.12): игрок видит «Узел N», имя только у Сердца
+{ const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), sp = JSON.parse(JSON.stringify(RAW.soperniki.spisok));
+  ok(RAW.soperniki.bez_imen === true && /if \(D\.soperniki\.bez_imen\) D\.soperniki\.spisok\.forEach/.test(src), 'имена узлов не заменены на «Узел N»');
+  sp.forEach((x, i) => { if (i < sp.length - 1) { x.imya = 'Узел ' + (i + 1); x.bezImeni = true; } });
+  ok(sp.slice(0, -1).every((x, i) => x.imya === 'Узел ' + (i + 1)) && sp[sp.length - 1].imya === 'Сердце галактики', 'после замены имена не «Узел N» или Сердце потеряло имя');
+  ok((src.match(/s\.bezImeni \? '' : 'узел ' \+ n/g) || []).length === 2 && /sop\.bezImeni && sop\.st <= N \? ' из ' \+ N/.test(src), 'на карточке и карте номер узла повторяется дважды');
+  console.log(`ПАСПОРТ: узлы без имён, «${sp[0].imya}» … «${sp[sp.length - 2].imya}», последний «${sp[sp.length - 1].imya}»`); }
 process.exit(ploho ? 1 : 0);
