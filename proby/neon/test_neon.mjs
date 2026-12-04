@@ -486,4 +486,13 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const g = { stol: 1, put: 1, lestnica: 1, sektora: 1, uchitsya: 1 }, so = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, NS + 5); ok(L.stol(RAW, g, {}, so, uch) === L.sektorDalshe(Sk, NS + 5, uch).zakon, 'закон стола после 30 не от сети');
   ok(RAW.kopiya.klyuchi.includes('neon_uchitsya'), 'счёт сети не переезжает с прогрессом');
   console.log('ПАСПОРТ: сеть учится — после 30 при пустом счёте ' + zk.map(k => k + ' ' + dol({}, k).toFixed(2)).join(', ') + '; гас под ' + zk[2] + ' — он приходит в ' + d.toFixed(2) + ' узлов'); }
+/* 48. Удержание в журнале (Ш16а: «вторая партия сразу, партий за сеанс, вернулся ли завтра»): строка в конце «Отправить журнал».
+   1 декабря два сеанса (3 и 2 партии), 2-го одна партия, 4-го одна: сеансов 4, «ещё сразу» у 3 из 7, назавтра 1 из 2 дней; рука роботов строку не читает. */
+{ const { uderzhanie, zhurnalTekst, ruka } = await import('./zhurnal.js'), U = RAW.zhurnal.uderzh, ch = (d, h, m) => new Date(2026, 11, d, h, m).getTime() / 1000;
+  const r = (kogda, esche = null, brosil = false) => ({ kogda, esche, brosil, itog: brosil ? 0 : 1, stupen: 4, dlit: 50, kasaniy: 10, pauzaSr: 2, pauzaMax: 4, dolMin: 0.3, dolMax: 0.6 });
+  const zh = [r(ch(1, 10, 1), 4), r(ch(1, 10, 3), 7), r(ch(1, 10, 5)), r(ch(1, 13, 0), 200), r(ch(1, 13, 2), 3), r(ch(2, 9, 0)), r(ch(4, 9, 0), null, true), r(ch(4, 9, 5))];
+  const u = uderzhanie(zh, U); ok(u.seansov === 4 && u.zaSeans === 2 && u.srazu === 43 && u.nazavtra === 1 && u.dnej === 2, 'удержание посчитано не так: ' + JSON.stringify(u));
+  const t = zhurnalTekst(zh, 200, 'версия 1', U).split('\n'); ok(t.length === zh.length + 3 && /^Удержание: сеансов 4, партий за сеанс 2, ещё сразу 43 %, назавтра 1 из 2 дн\.$/.test(t.at(-1)), 'нет строки удержания: ' + t.at(-1));
+  ok(ruka(t.join('\n')).partij === zh.length && uderzhanie([], U) === null && zhurnalTekst([], 200, 'в', U).split('\n').length === 2, 'строка удержания ломает руку или пустой журнал');
+  console.log('ПАСПОРТ: удержание — ' + t.at(-1)); }
 process.exit(ploho ? 1 : 0);
