@@ -1,7 +1,7 @@
 // test_zvuki: страница выбора звуков ушами (proby/neon/zvuki/, ночной разбор, развилка 3). На iPhone 390×844: 8 событий по 3 варианта
 // и «Тишина»; каждый звук грузится и звучит (раскодирован, длина 0,1–1,6 с, не тишина); кнопки не меньше 44 точек; страница не шире
 // экрана; «Скопировать выбор» включается, только когда выбрано всё, и строка называет все 8 событий; каждый файл записан
-// в art/LICENSES.md. Самопроверка: нарочно битый файл звука обязан дать красное.
+// в zvuki/LICENSES.md. Самопроверка: нарочно битый файл звука обязан дать красное.
 // Запуск: node proby/neon/test_zvuki.mjs <адрес /neon/>; PW — путь к playwright.
 import { readFileSync } from 'node:fs';
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
@@ -22,8 +22,8 @@ nado(await p.locator('#kopir').isDisabled(), '«Скопировать выбо�
 for (const [i, s] of S.entries()) await p.click(`.sob[data-k="${s.k}"] button[data-n="${i % 4}"]`);
 const t = await p.evaluate(() => window.__zvuki.tekst());
 nado(!await p.locator('#kopir').isDisabled() && S.every(s => t.includes(s.imya.toLowerCase())) && t.includes('тишина'), `выбрано всё — кнопка включена, строка: «${t}»`);
-const lic = readFileSync(new URL('../../art/LICENSES.md', import.meta.url), 'utf8'), bezLic = fajly.filter(f => !lic.includes('| proby/neon/zvuki/' + f + ' |'));
-nado(!bezLic.length, 'каждый звук записан в art/LICENSES.md' + (bezLic.length ? ': нет ' + bezLic.join(', ') : ''));
+const lic = readFileSync(new URL('./zvuki/LICENSES.md', import.meta.url), 'utf8'), bezLic = fajly.filter(f => !lic.includes('| ' + f + ' |'));
+nado(!bezLic.length, 'каждый звук записан в zvuki/LICENSES.md' + (bezLic.length ? ': нет ' + bezLic.join(', ') : ''));
 nado(!osh.length, 'ошибок скрипта нет ' + osh.join(' | '));
 const sam = await proverit(['zvuki.json']); nado(!!sam['zvuki.json'].osh, 'самопроверка: битый файл звука даёт красное');
 console.log(`паспорт: заказано 8 событий × 3 звука на iPhone 390×844; на деле событий ${S.length}, звуков ${fajly.length}, раскодировано ${fajly.length - plohie.length}, длины ${Math.min(...fajly.map(f => R[f].dl || 0)).toFixed(2)}–${Math.max(...fajly.map(f => R[f].dl || 0)).toFixed(2)} с; провалов ${plokho.length}`);

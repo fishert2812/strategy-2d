@@ -115,27 +115,3 @@
 | art/zapas/hq_nabok_blue.png | кружка набок с трещиной; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
 | art/zapas/porter_meshok_poza_blue.png | носильщик с полным мешком, одна поза; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
 | art/zapas/porter_upal_blue.png | носильщик упал с мешком; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
-| proby/neon/zvuki/zahvat_1.mp3 | Kenney, Interface Sounds 1.0 / confirmation_002.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/zahvat_2.mp3 | Kenney, Interface Sounds 1.0 / confirmation_004.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/zahvat_3.mp3 | Kenney, 63 Digital Sound Effects / powerUp7.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/poterya_1.mp3 | Kenney, 63 Digital Sound Effects / lowDown.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/poterya_2.mp3 | Kenney, 63 Digital Sound Effects / phaserDown3.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/poterya_3.mp3 | Kenney, 63 Digital Sound Effects / phaserDown1.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/otryad_1.mp3 | Kenney, Interface Sounds 1.0 / drop_004.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/otryad_2.mp3 | Kenney, Interface Sounds 1.0 / pluck_002.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/otryad_3.mp3 | Kenney, Interface Sounds 1.0 / drop_002.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/vystrel_1.mp3 | Kenney, Sci-Fi Sounds 1.0 / laserSmall_004.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/vystrel_2.mp3 | Kenney, Sci-Fi Sounds 1.0 / laserSmall_000.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/vystrel_3.mp3 | Kenney, Sci-Fi Sounds 1.0 / laserRetro_000.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/sshibka_1.mp3 | Kenney, Sci-Fi Sounds 1.0 / impactMetal_002.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/sshibka_2.mp3 | Kenney, Sci-Fi Sounds 1.0 / explosionCrunch_000.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/sshibka_3.mp3 | Kenney, Sci-Fi Sounds 1.0 / impactMetal_000.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/zvezda_1.mp3 | Kenney, Interface Sounds 1.0 / glass_004.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/zvezda_2.mp3 | Kenney, Interface Sounds 1.0 / maximize_005.ogg (https://opengameart.org/content/interface-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/zvezda_3.mp3 | Kenney, Sci-Fi Sounds 1.0 / forceField_000.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/pobeda_1.mp3 | Kenney, 63 Digital Sound Effects / powerUp3.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/pobeda_2.mp3 | Kenney, 63 Digital Sound Effects / powerUp1.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/pobeda_3.mp3 | Kenney, 63 Digital Sound Effects / zapThreeToneUp.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/porazhenie_1.mp3 | Kenney, Sci-Fi Sounds 1.0 / lowFrequency_explosion_001.ogg (https://opengameart.org/content/sci-fi-sounds), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/porazhenie_2.mp3 | Kenney, 63 Digital Sound Effects / lowThreeTone.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |
-| proby/neon/zvuki/porazhenie_3.mp3 | Kenney, 63 Digital Sound Effects / tone1.mp3 (https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc), громкость выровнена, края срезаны | CC0 |

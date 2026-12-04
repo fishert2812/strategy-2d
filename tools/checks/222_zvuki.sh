@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # zvuki: страница выбора звуков ушами — 8 событий по 3 записанных звука CC0, каждый грузится и звучит, кнопки от 44 точек,
-# выбор копируется строкой, каждый файл в art/LICENSES.md. Окно iPhone 390×844.
+# выбор копируется строкой, каждый файл в zvuki/LICENSES.md. Окно iPhone 390×844.
 # Самопроверка: битый файл звука даёт красное. Тест — proby/neon/test_zvuki.mjs.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
