@@ -39,13 +39,14 @@ export function sozdatKopiyu(c) { // c: D, Q
     pozzhe() { try { ls.setItem('neon_naekran', '1'); } catch (_) {} },
     async postavit() { if (!android) return false; android.prompt(); try { await android.userChoice; } catch (_) {} android = null; this.pozzhe(); return true; },
     mozhnoPostavit: () => !!android,
-    priglashenie: kn => `<div class="naekran"><p>📲 Поставь Неон на экран «Домой», чтобы прогресс не пропал${android ? '' : ': «Поделиться» ⬆ → «На экран Домой»'}</p>`
-      + (android ? kn('naekran_da', 'Поставить', true) : kn('naekran_net', 'Ок')) + '</div>',
+    priglashenie: kn => `<div class="naekran"><p>📲 Поставь игру на экран «Домой», чтобы прогресс не пропал</p>`
+      + (android ? '' : '<p class="tih">⬆ Поделиться → На экран «Домой»</p>') + '<div class="ryad">' + (android ? kn('naekran_da', 'Поставить', true) + kn('naekran_net', 'Позже') : kn('naekran_net', 'Понятно')) + '</div></div>',
     // игра с экрана «Домой» на iPhone живёт отдельно от Safari: на пустой зовём забрать прогресс по коду
     zvatVernut: lest => !!K && naEkrane() && (lest.rekord || 1) === 1 && ls.getItem('neon_vernut') !== '1',
     neVernut() { try { ls.setItem('neon_vernut', '1'); } catch (_) {} },
-    vernutPlashka: kn => `<div class="naekran"><p>📲 Уже играл в Safari? Введи код оттуда: Настройки → Перенос</p>` + kn('kopiya', 'Ввести', true) + kn('vernut_net', 'Нет') + '</div>',
-    okno: kn => `<h1>Перенос прогресса</h1><p>Твой код: <b class="kodp">${krasivo(kod)}</b></p><p class="tih">Копия узлов и звёзд лежит в сети после каждой партии. На другом телефоне или в игре с экрана «Домой» введи этот код.</p>`
-      + kn('kop_ssylka', 'Отправить ссылку себе') + `<input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="Код с другого телефона">` + kn('kop_vvod', 'Забрать прогресс') + '<p class="tih" id="kopsost"></p>' + kn('kop_nazad', 'Назад', true),
+    vernutPlashka: kn => `<div class="naekran"><p>📲 Играл в Safari?</p><p class="tih">Возьми там код: Настройки → Перенос прогресса</p><div class="ryad">` + kn('kopiya', 'Ввести код', true) + kn('vernut_net', 'Нет') + '</div></div>',
+    okno: kn => '<h1>Перенос прогресса</h1>'
+      + `<div class="kblok"><p>Твой код</p><b class="kodp">${krasivo(kod)}</b>` + kn('kop_kopir', 'Скопировать') + kn('kop_ssylka', 'Отправить ссылку себе') + '</div>'
+      + '<div class="kblok"><p>Есть код с другого телефона или из Safari?</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="Введи код">' + kn('kop_vvod', 'Забрать прогресс') + '<p id="kopsost"></p></div>' + kn('kop_nazad', 'Назад', true),
   };
 }
