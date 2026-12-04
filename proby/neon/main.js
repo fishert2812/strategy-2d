@@ -55,6 +55,9 @@ const Tsoma = [0, 1, 2].map(k => holst(256, 256, (g, w) => { // живой уз�
   g.shadowColor = '#fff'; g.shadowBlur = 12; g.fillStyle = q; g.fill(); }));
 const Tkolco = holst(256, 256, (g, w) => { g.shadowColor = '#fff'; g.shadowBlur = 14; g.lineWidth = 9; g.strokeStyle = '#fff'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 22, 0, 7); g.stroke(); g.stroke(); });
 const Tnit = holst(8, 32, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.5, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+// нить-отрезок (отряды в пути, показ жеста): концы тают, без плоского среза; у сети поля своя нить Tnit
+const TnitK = !D.vid_nit ? Tnit : holst(64, 32, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.5, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+  const k = D.vid_nit.konec, q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(k, 'rgba(0,0,0,1)'); q.addColorStop(1 - k, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = q; g.fillRect(0, 0, w, h); });
 const Tfon = holst(64, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#22092e'); r.addColorStop(0.45, '#0a0a20'); r.addColorStop(0.55, '#0a0a20'); r.addColorStop(1, '#04202e'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
 // значки построек: белым, красит материал
 const znak = ris => holst(128, 128, (g, w) => { g.translate(w / 2, w / 2); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 11; g.lineCap = g.lineJoin = 'round'; ris(g); });
@@ -94,7 +97,7 @@ const melodiya = (noty, shag = 0.11, vid = 'triangle') => noty.forEach((n, i) =>
 // ---------- партия
 let S, vid = [], voinVid = new Map(), zapas = [], nitki = [], kolca = [], luchi = [], iskry = [], iskryZapas = [];
 let seriya = +(localStorage.getItem('neon_seriya') || 0), semya = +(Q.get('seed') || 0) || (Date.now() % 1e9), konecT = -1, podskazkaT = 0;
-const metki = $('metki'), palec = list(Tkolco, 12); palec.visible = false;
+const metki = $('metki'), palec = list(D.vid_nit ? Tsvet : Tkolco, 12); palec.visible = false; // показ жеста: светящаяся капля, а не кольцо-указка
 const radius = d => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045) * (P.popkorn && d.tip !== 'hq' ? P.popkorn.razmer : 1);
 
 const pautina = sozdatSet(THREE, scene, Tnit, D.set); // живая сеть поля: нити между узлами
@@ -157,7 +160,7 @@ function vzryv(x, y, cvet, n = 14, sila_ = 1) {
   }
 }
 function nit(i, x0, y0, x1, y1, cvet, tolsh, prozr) {
-  const n = nitki[i] || (nitki[i] = list(Tnit, 8)); const dx = x1 - x0, dy = y1 - y0;
+  const n = nitki[i] || (nitki[i] = list(TnitK, 8)); const dx = x1 - x0, dy = y1 - y0;
   n.visible = true; n.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); n.rotation.z = Math.atan2(dy, dx); n.scale.set(Math.hypot(dx, dy), tolsh, 1); n.material.color.setHex(cvet); n.material.opacity = prozr;
 }
 const blesk = (cvet, s) => { vspyshka.material.color.setHex(cvet); vspyshka.material.opacity = Math.max(vspyshka.material.opacity, s); };
@@ -451,7 +454,7 @@ function kadr(now) {
   let ni = 0;
   if (!S.poslano && !seriya && !drag && !Q.get('bot')) { // показ жеста до первого посыла
     const A = S.doma[0], B = (S.doma.some(d => d.vlad === 0) ? S.doma.filter(d => d.vlad === 0) : S.doma.filter(d => d.vlad !== 1)).sort((p, q) => Math.hypot(p.x - A.x, p.y - A.y) - Math.hypot(q.x - A.x, q.y - A.y))[0], f = Math.min(1, (chas % 1.8) / 1.1), e = f * f * (3 - 2 * f);
-    if (!B) palec.visible = false; else { const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e; nit(ni++, A.x, A.y, x, y, BELYJ, 0.3, 0.8); palec.visible = true; palec.position.set(x, y, 0); palec.scale.setScalar(0.9); }
+    if (!B) palec.visible = false; else { const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e; nit(ni++, A.x, A.y, x, y, BELYJ, 0.3, 0.8); palec.visible = true; palec.position.set(x, y, 0); palec.scale.setScalar(D.vid_nit ? D.vid_nit.palec : 0.9); if (D.vid_nit) palec.material.opacity = Math.min(1, (1 - e) * 4); } // капля гаснет до цифры цели
   } else palec.visible = false;
   if (drag) for (const id of drag.ist) { const d = S.doma[id]; if (d === cel) continue; const kx = cel ? cel.x : drag.x, ky = cel ? cel.y : drag.y; nit(ni++, d.x, d.y, kx, ky, cel ? ZOLOTO : CV[1], 0.34 + Math.sin(chas * 12) * 0.05, 0.95); }
   pautina.obnovit(S, P, chas, pauza ? 0 : dt, CV, radius);
