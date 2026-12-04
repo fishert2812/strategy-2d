@@ -9,9 +9,9 @@ const pw = await import(process.env.PW || 'playwright').then(m => m.default || m
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=2';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
-const okno = async (w, h, zapis) => { const ctx = await b.newContext(), p = await ctx.newPage(); await p.setViewportSize({ width: w, height: h }); p.oshibki = [];
+const okno = async (w, h, zapis, sem = '') => { const ctx = await b.newContext(), p = await ctx.newPage(); await p.setViewportSize({ width: w, height: h }); p.oshibki = [];
   p.on('pageerror', e => p.oshibki.push(e.message)); if (zapis) await p.addInitScript(z => { if (!sessionStorage.getItem('proba')) { sessionStorage.setItem('proba', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); } }, zapis);
-  await p.goto(URL0); await p.waitForFunction(() => window.__neon && window.__otlov && document.querySelector('#menu.on'), null, { timeout: 20000 }); return p; };
+  await p.goto(URL0 + sem); await p.waitForFunction(() => window.__neon && window.__otlov && document.querySelector('#menu.on'), null, { timeout: 20000 }); return p; };
 const zhurnal = p => p.evaluate(() => window.__otlov.spisok().map(e => e[1] + ' ' + e[2]));
 const est = async (p, re) => (await zhurnal(p)).some(l => re.test(l));
 // ход робота: от самой сильной своей планеты к цели (window.__cel — нарочная цель) или к самой лёгкой ближней чужой
@@ -25,12 +25,13 @@ const itog = p => p.evaluate(() => !!window.__neon.S.itog && !!document.querySel
 const dalshe = async p => { await p.waitForTimeout(2500); for (const s of ['#konec.on #esche', '#menu.on [data-m="dalshe"]', '#menu.on [data-k="dalshe"]', '#menu.on button.gl']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 5000 }).catch(() => e.click({ force: true }).catch(() => {})); await p.waitForTimeout(600); if (!await p.evaluate(() => window.__neon.S.itog)) return s; } } return ''; };
 const chisto = async (p, kto) => { const n = await p.evaluate(() => window.__otlov.oshibok()); nado(!n && !p.oshibki.length, `${kto}: ошибок скрипта нет` + (n || p.oshibki.length ? ':\n' + await p.evaluate(() => window.__otlov.tekst()) : '')); };
 
-const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 } })]);
+const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }, '&seed=' + (process.env.SEM || 5)), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 } })]);
 await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 
 const iphone = (async () => {
   nado(await igrat(A, () => est(A, /^захват .* цвет 1/), 60), 'iPhone: робот захватил планету — «захват» в журнале');
-  nado(await igrat(A, () => est(A, /^сшибка/), 90), 'iPhone: сшибка на дороге');
+  await igrat(A, async () => await est(A, /^сшибка/) || await itog(A), 240); // сшибка ловится всю партию: раньше окно в 90 с кончалось раньше встречи отрядов
+  nado(await est(A, /^сшибка/), 'iPhone: сшибка на дороге');
   nado(await igrat(A, () => itog(A), 240), 'iPhone: партия дошла до конца, экран итога');
   nado(await est(A, /^конец (победа|поражение)/), 'iPhone: конец партии в журнале');
   const kn = await dalshe(A); if (await A.evaluate(() => !!document.querySelector('#menu.on [data-m="dalshe"]'))) await A.click('#menu [data-m="dalshe"]');
