@@ -482,7 +482,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   let uch = {}; for (const k of zk) for (let i = 0; i < 10; i++) uch = L.uchest(uch, k, k !== zk[2] || i < 2); // под третьим законом 8 поражений из 10, под остальными — ни одного
   const d = dol(uch, zk[2]); ok(d > 0.5 && zk.every(k => k === zk[2] || dol(uch, k) < d / 3), 'закон, под которым игрок гаснет, не приходит чаще: ' + d);
   const s = L.sektorDalshe(Sk, NS + 1, uch); ok(s.uchitsya && s.rost !== undefined && Sk.spisok[s.n - 1].zakon === s.zakon, 'узел после 30 без сектора и роста');
-  ok(zk.some(k => { for (let st = NS + 1; st < NS + 60; st++) { const q = L.sektorDalshe(Sk, st, uch); if (q.zakon === zk[2]) return q.chasche; } }) && !L.sektorDalshe(Sk, NS + 1, {}).chasche, 'подпись «гаснешь чаще» не там');
+  ok(!/pochemu|slovo/.test(JSON.stringify(RAW.uchitsya)), 'у тихой подстройки после 30 снова надписи');
   const g = { stol: 1, put: 1, lestnica: 1, sektora: 1, uchitsya: 1 }, so = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, NS + 5); ok(L.stol(RAW, g, {}, so, uch) === L.sektorDalshe(Sk, NS + 5, uch).zakon, 'закон стола после 30 не от сети');
   ok(RAW.kopiya.klyuchi.includes('neon_uchitsya'), 'счёт сети не переезжает с прогрессом');
   console.log('ПАСПОРТ: сеть учится — после 30 при пустом счёте ' + zk.map(k => k + ' ' + dol({}, k).toFixed(2)).join(', ') + '; гас под ' + zk[2] + ' — он приходит в ' + d.toFixed(2) + ' узлов'); }
