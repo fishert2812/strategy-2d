@@ -47,6 +47,6 @@ export function sozdatKopiyu(c) { // c: D, Q
     vernutPlashka: kn => `<div class="naekran"><p>📲 Играл в Safari?</p><p class="tih">Возьми там код: Настройки → Перенос прогресса</p><div class="ryad">` + kn('kopiya', 'Ввести код', true) + kn('vernut_net', 'Нет') + '</div></div>',
     okno: kn => '<h1>Перенос прогресса</h1>'
       + `<div class="kblok"><p>Твой код</p><b class="kodp">${krasivo(kod)}</b>` + kn('kop_kopir', 'Скопировать') + kn('kop_ssylka', 'Отправить ссылку себе') + '</div>'
-      + '<div class="kblok"><p>Есть код с другого телефона или из Safari?</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="Введи код">' + kn('kop_vvod', 'Забрать прогресс') + '<p id="kopsost"></p></div>' + kn('kop_nazad', 'Назад', true),
+      + '<div class="kblok"><p>Есть код с другого устройства?</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="Введи код">' + kn('kop_vvod', 'Забрать прогресс') + '<p id="kopsost"></p></div>' + kn('kop_nazad', 'Назад', true),
   };
 }
