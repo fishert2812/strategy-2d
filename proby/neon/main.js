@@ -378,7 +378,7 @@ $('onov').addEventListener('click', e => { const b = e.target.closest('button'),
   if (b.dataset.g) { golosa[k] = golosa[k] === +b.dataset.g ? 0 : +b.dataset.g; hran('neon_golosa', golosa); } else { ruchnye[k] = galki(D.opyty, ruchnye)[k] ? 'vykl' : 'vkl'; hran('neon_opyty', ruchnye); galkiPomenyal = true; }
   $('ostatus').textContent = ''; $('opismo').textContent = ''; pokazatOpyty(); });
 $('oslat').addEventListener('click', otpravitGolosa);
-$('ozhur').addEventListener('click', () => vKlipbord(zhurnalTekst(hran('neon_zhurnal') || [], P.zhurnal ? P.zhurnal.strok : 300, $('ver').textContent)));
+$('ozhur').addEventListener('click', () => vKlipbord(zhurnalTekst(hran('neon_zhurnal') || [], P.zhurnal ? P.zhurnal.strok : 300, $('ver').textContent, P.zhurnal && P.zhurnal.uderzh)));
 $('sop').addEventListener('pointerdown', () => { if (predst > 0) predst = 0.001; });
 
 // ---------- кадр
