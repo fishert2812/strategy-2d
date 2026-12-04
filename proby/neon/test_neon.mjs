@@ -426,6 +426,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
   ok(src.indexOf("Q.get('kopiya') && KP.pusto()") > 0 && src.indexOf("Q.get('kopiya') && KP.pusto()") < src.indexOf("lest = hran('neon_lestnica')"), 'ссылка-перенос читается после того, как прогресс уже прочитан');
   ok(/hran\('neon_lestnica', lest\); if \(P\.kopiya\) setTimeout\(KP\.sohranit/.test(src), 'копия не уходит после партии');
+  { const kp = readFileSync(new URL('./kopiya.js', import.meta.url), 'utf8'); ok(kp.includes('Есть код с другого устройства?') && !kp.includes('с другого телефона или из Safari'), 'окно переноса: подпись ввода кода не по вычитке копирайтера'); }
   console.log(`ПАСПОРТ: прогресс не пропадает, ключей в копии ${K.klyuchi.length}, код ${KM.krasivo(kod)}, на экран после узла ${K.na_ekran_posle}, ждём ящик ${K.zhdat_s} с`); }
 // 45. Рука роботов из журнала (Ш7): текст «Отправить журнал» даёт ход робота — середину пауз, и живые победы по узлам; без пауз руки нет
 { const { zhurnalTekst, ruka } = await import('./zhurnal.js');
