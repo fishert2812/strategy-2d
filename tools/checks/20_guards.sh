@@ -57,6 +57,12 @@ mo() { printf '%s\n' "$@" | mode_of_files; }
 [ "$(mo proby/zaplyv/kniga/teksty_genov.json)" = fast ] || bad "тексты игры попали в режим kniga"
 [ "$(mo tools/checks/55_kniga.sh)" = fast ] || bad "правка проверки попала в режим kniga"
 [ "$(mo)" = fast ] || bad "пустой PR не в режиме fast"
+# 9. Режим neon: правка только неона пропускает лишь шаги «Заплыва» и «Капли»; правка неона вместе с чем-то ещё — fast.
+[ "$(mo proby/neon/main.js proby/bashni/index.html docs/spravochnik.md)" = neon ] || bad "правка только неона не в режиме neon"
+[ "$(mo proby/neon/main.js proby/zaplyv/main.js)" = fast ] || bad "правка неона и «Заплыва» попала в режим neon"
+[ "$(mo proby/neon/main.js tools/check_mode.sh)" = fast ] || bad "правка неона и проверки попала в режим neon"
+pauza_shag tools/checks/50_zaplyv.sh && pauza_shag tools/checks/200_kaplya_dovodka.sh || bad "шаги «Заплыва» и «Капли» не считаются паузой"
+! pauza_shag tools/checks/211_neon.sh && ! pauza_shag tools/checks/213_onlajn.sh && ! pauza_shag tools/checks/30_tests.sh || bad "шаг неона или общий шаг считается паузой — его бы пропустили"
 
 [ $fail -eq 0 ] && echo "  сторожа: все чисто"
 exit $fail
