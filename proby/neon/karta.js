@@ -3,7 +3,13 @@
 // Чистая функция: возвращает строку SVG. Числа — neon.json (karta).
 const sl = n => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // ровный «случай» по номеру, одинаковый у всех
 export function mesta(K, N) { const m = []; for (let i = 0; i < N; i++) { const t = N > 1 ? i / (N - 1) : 0;
-  m.push({ x: K.shir / 2 + Math.sin(i * K.volna + K.faza) * K.razmah * (0.75 + 0.25 * Math.sin(i * 0.37)) + (sl(i) - 0.5) * K.drozh, y: K.vys - K.pole - t * (K.vys - 2 * K.pole) + (sl(i + 50) - 0.5) * K.drozh }); } return m; }
+  m.push({ x: K.shir / 2 + Math.sin(i * K.volna + K.faza) * K.razmah * (0.75 + 0.25 * Math.sin(i * 0.37)) + (sl(i) - 0.5) * K.drozh, y: K.vys - K.pole - t * (K.vys - 2 * K.pole) + (sl(i + 50) - 0.5) * K.drozh }); }
+  return K.razvesti ? razvesti(K, m) : m; }
+// Развести узлы: соседи ближе razvesti расталкиваются, пока каждый узел не окажется у пальца отдельно (кнопка не меньше 44 пунктов).
+export function razvesti(K, m, shagov = 300) { const d0 = K.razvesti, kx = [K.pole, K.shir - K.pole], ky = [K.pole, K.vys - K.pole];
+  for (let s = 0; s < shagov; s++) { let tesno = false; for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) { const a = m[i], b = m[j], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 0.01; if (L >= d0) continue;
+    tesno = true; const t = (d0 - L) / 2 / L; a.x -= dx * t; a.y -= dy * t; b.x += dx * t; b.y += dy * t; }
+    for (const p of m) { p.x = Math.min(kx[1], Math.max(kx[0], p.x)); p.y = Math.min(ky[1], Math.max(ky[0], p.y)); } if (!tesno) break; } return m; }
 export function niti(K, M) { const E = []; for (let i = 0; i + 1 < M.length; i++) E.push([i, i + 1]); // главная нить и редкие поперечные: сеть, а не бусы
   for (let i = 0; i + 2 < M.length; i++) for (const d of [2, 3]) { const j = i + d; if (j < M.length && Math.hypot(M[i].x - M[j].x, M[i].y - M[j].y) < K.poperek) E.push([i, j]); } return E; }
 const duga = (a, b, k) => { const mx = (a.x + b.x) / 2 - (b.y - a.y) * k, my = (a.y + b.y) / 2 + (b.x - a.x) * k; return `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`; };
@@ -15,5 +21,5 @@ export function kartaSvg(K, spisok, trofei, st, nov = 0, liga = 5, zv = null) { 
   for (let i = 0; i < N; i++) { const n = i + 1; if (!vid(n)) continue; const p = M[i], b = n % liga === 0, r = K.r * (n === N ? 1.7 : n === st ? K.tut : b ? 1.3 : 1) * (n > st && n < N ? Math.max(0.45, 1 - (n - st) * K.pochka) : 1), kl = moj(n) ? ' moj' : n === st ? ' tut' : '';
     if (moj(n)) for (let u = 0; u < K.usiki; u++) { const f = u / K.usiki * 6.283 + sl(n * 7 + u) * 1.2, L = r + K.usik * (0.5 + sl(n * 3 + u)); t += `<path class="ku" d="${duga({ x: p.x + Math.cos(f) * r, y: p.y + Math.sin(f) * r }, { x: p.x + Math.cos(f) * L, y: p.y + Math.sin(f) * L }, 0.3)}"/>`; }
     t += `<g class="ku0${kl}${b ? ' boss' : ''}${n === nov ? ' nov' : ''}${n > st ? ' poch' : ''}" data-n="${n}"><circle class="or" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r * 2.1).toFixed(1)}" fill="${moj(n) ? K.moj : n === st ? K.vrag : sek(i)}"/><circle class="ya" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${moj(n) ? K.moj : n === st ? K.vrag : sek(i)}"/>` + (n === st || n === N ? `<text x="${p.x.toFixed(1)}" y="${(p.y + r * 0.7).toFixed(1)}" font-size="${(r * 1.9).toFixed(1)}" text-anchor="middle">${spisok[i].e}</text>` : '') + '</g>';
-    if (zv && moj(n) && zv[n]) t += `<text class="kz${n === nov ? ' nov' : ''}" x="${p.x.toFixed(1)}" y="${(p.y + r * 3.9).toFixed(1)}" font-size="${(r * 2.8).toFixed(1)}" text-anchor="middle">${'★'.repeat(zv[n])}${'☆'.repeat(3 - zv[n])}</text>`; }
+    if (zv && moj(n) && zv[n]) t += `<text class="kz${n === nov ? ' nov' : ''}" x="${p.x.toFixed(1)}" y="${(p.y + r * 3.4).toFixed(1)}" font-size="${(r * 2.1).toFixed(1)}" text-anchor="middle">${'★'.repeat(zv[n])}${'☆'.repeat(3 - zv[n])}</text>`; }
   return `<svg id="karta" viewBox="0 0 ${K.shir} ${K.vys}" width="${K.shir}" height="${K.vys}">${t}</svg>`; }

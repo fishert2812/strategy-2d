@@ -289,6 +289,12 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
 { const { naKarte } = await import('./itog.js'), { kartaSvg } = await import('./karta.js'), b = { itogk: {}, pobeda: true, sop: { st: 5 }, karta: {} };
   ok(naKarte(b) && !naKarte({ ...b, pobeda: false }) && !naKarte({ ...b, tren: true }) && !naKarte({ ...b, vyzov: 3 }) && !naKarte({ ...b, itogk: undefined }) && !naKarte({ ...b, karta: undefined }), 'победа на карте показывается не тогда');
   const svg = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 5, 6, { 5: 2, 4: 3 }); ok(/class="kz nov"[^>]*>★★☆/.test(svg) && (svg.match(/kz nov/g) || []).length === 1, 'звёзды нового узла на карте не падают'); }
+/* 35. узлы карты разведены: любые два узла не ближе karta.razvesti (не меньше 44 точек — палец попадает в нужный), путь идёт снизу вверх,
+   все узлы внутри карты. Раньше узлы 2 и 3 стояли в 15 точках друг от друга. */
+{ const { mesta } = await import('./karta.js'), K = RAW.karta, M = mesta(K, RAW.soperniki.spisok.length); let mn = 1e9;
+  for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) mn = Math.min(mn, Math.hypot(M[i].x - M[j].x, M[i].y - M[j].y));
+  ok(K.razvesti >= 44 && mn >= K.razvesti - 0.5, `узлы карты ближе ${K.razvesti}: ${mn.toFixed(1)}`);
+  ok(M.every((p, i) => i + 3 >= M.length || M[i + 3].y < p.y) && M.every(p => p.x >= K.pole - 0.01 && p.x <= K.shir - K.pole + 0.01 && p.y >= K.pole - 0.01 && p.y <= K.vys - K.pole + 0.01), 'после разведения путь не идёт вверх или узел вылез за карту'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
