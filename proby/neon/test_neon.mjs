@@ -329,10 +329,17 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 /* 41. Партия похода ждёт: галочка otlozh живёт только вместе с «Сохранением партии». Само поведение — пальцем в test_otlozh (main.js). */
 { const { primenit } = await import('./opyty.js');
   ok('otlozh' in primenit(RAW, { otlozh: true, sohr: true }) && !('otlozh' in primenit(RAW, { otlozh: true, sohr: false })) && !('otlozh' in primenit(RAW, { otlozh: false, sohr: true })), 'галочка «Партия похода ждёт» не выключается или живёт без сохранения'); }
+/* 42. Журнал партий: паузы между касаниями копятся в партии, строка несёт узел, итог, время, долю сил и паузы; текст для чата — шапка и не больше strok строк. */
+{ const { kasanie, polya, zhurnalTekst } = await import('./zhurnal.js'), { primenit } = await import('./opyty.js');
+  const S = { kasaniy: 0 }; for (const t of [1, 3, 8, 9]) { S.kasaniy++; kasanie(S, t); } const p = polya(S, { minDol: 0.214, maxDol: 0.81 });
+  ok(p.pauzaSr === 2.7 && p.pauzaMax === 5 && p.dolMin === 0.21 && p.dolMax === 0.81 && polya({ kasaniy: 1 }, null).pauzaSr === null, `паузы или доля сил в журнале посчитаны не так: ${JSON.stringify(p)}`);
+  const N = RAW.zhurnal.strok, zh = Array.from({ length: N + 50 }, (_, i) => ({ kogda: 1.7e9 + i * 60, stupen: 3, itog: i % 2 ? 1 : 2, dlit: 40, kasaniy: 12, ...p })), t = zhurnalTekst(zh, N, 'версия 41').split('\n');
+  ok(t.length === N + 2 && t[2].includes('узел 3') && t[2].includes('0.21–0.81') && t[2].includes('2.7/5') && N <= 200, `текст журнала: строк ${t.length}, первая «${t[2]}»`);
+  ok(!('zhurnal' in primenit(RAW, { zhurnal: false })) && primenit(RAW, { zhurnal: true }).zhurnal.strok === N, 'галочка «Журнал партий» не выключается'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }

@@ -4,6 +4,7 @@ import * as THREE from '../zaplyv/three.module.min.js';
 const Q = new URLSearchParams(location.search), VER = new URL(import.meta.url).searchParams.get('v') || '';
 const { novayaPartiya, shag, poslat, botHod, sila, vesVoina, rng } = await import('./sim.js?v=' + VER);
 const { snimok, vernut } = await import('./sohran.js?v=' + VER);
+const { kasanie, polya, zhurnalTekst } = await import('./zhurnal.js?v=' + VER);
 const { oknoIgroka } = await import('./igrok.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
@@ -197,17 +198,20 @@ function sobytiya() {
 
 function itogLestnicy(pobeda) { if (!sop) return; lestRek = lest.rekord || 1; const r = posle(P.lestnica, lest, pobeda); lest = r.sost; lestChto = r.chto; hran('neon_lestnica', lest); }
 function zapisat(brosil) { // строка журнала опытов: что было включено и как сыграно
-  const zh = hran('neon_zhurnal') || []; zapis = { kogda: Date.now() / 1000, vkl, itog: S.itog, dlit: Math.round(S.t), zahvatov: S.zahvatov || 0, kasaniy: S.kasaniy, temp: S.t > 5 ? +(S.kasaniy / (S.t / 60)).toFixed(1) : 0, esche: null, brosil: !!brosil, stupen: sop ? sop.st : 0 };
-  zh.push(zapis); while (zh.length > 300) zh.shift(); hran('neon_zhurnal', zh); konecKogda = performance.now();
+  const zh = hran('neon_zhurnal') || []; zapis = { kogda: Date.now() / 1000, vkl, itog: S.itog, dlit: Math.round(S.t), zahvatov: S.zahvatov || 0, kasaniy: S.kasaniy, temp: S.t > 5 ? +(S.kasaniy / (S.t / 60)).toFixed(1) : 0, esche: null, brosil: !!brosil, stupen: sop ? sop.st : 0, ...(P.zhurnal ? polya(S, nt) : {}) };
+  zh.push(zapis); while (zh.length > (P.zhurnal ? P.zhurnal.strok : 300)) zh.shift(); hran('neon_zhurnal', zh); konecKogda = performance.now();
 }
 function dopisatEsche() { if (!zapis || zapis.brosil) return; const zh = hran('neon_zhurnal') || []; if (zh.length) { zh[zh.length - 1].esche = +((performance.now() - konecKogda) / 1000).toFixed(1); hran('neon_zhurnal', zh); } }
 const fmt = (x, ed = '') => x == null ? '—' : (Math.round(x * 10) / 10) + ed;
 function pokazatOpyty() { // настройки: галочка включает новинку, пальцы — голос Романа
-  pauza = true; sbrosTekst(); const sv = svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), st = q => q.n ? `партий ${q.n}` : 'ни разу';
+  $('ozhur').style.display = P.zhurnal ? '' : 'none'; pauza = true; sbrosTekst(); const sv = svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), st = q => q.n ? `партий ${q.n}` : 'ни разу';
   $('onov').innerHTML = sv.opyty.map((o, i) => { const on = galki(D.opyty, ruchnye)[o.k], g = golosa[o.k] || 0, gr = q => q ? q.gruppa || (q.zakon ? 'zakon' : 'nov') : '', G = gr(D.opyty[i]), tek = nabor(D, ruchnye); return (G === gr(D.opyty[i - 1]) ? '' : G === 'vsel' ? '<h3>🌌 Вселенная растит узлы</h3>' : G === 'chisla' ? `<h3>🤖 Соперник</h3><div class="nab">${D.nabory.spisok.map(n => `<button class="nb${tek === n.k ? ' on' : ''}" data-n="${n.k}"><b>${n.imya}</b><small>${n.chto}</small></button>`).join('')}</div><p class="zp">${tek === 'svoi' ? 'Сейчас твой набор: галочки расставлены вручную.' : 'Набор меняет все галочки сложности разом. Можно и по одной.'}</p>` : G === 'zakon' ? '<h3>🌦 Погода узлов</h3><p class="zp">Перед партией выпадает одно особое правило. 👍 — будет выпадать чаще, 👎 — больше не выпадет.</p>' : G === 'put' ? '<h3>🧭 Путь</h3>' : '<h3>✨ Вид и звук</h3>') + `<div class="nov"><button class="gal${on ? ' on' : ''}" data-k="${o.k}" aria-label="${o.imya}">${on ? '✓' : ''}</button><div class="nt"><b>${D.opyty[i].e || ''} ${o.imya}</b><small>${D.opyty[i].chto || ''}</small><small>вкл: ${st(o.s)} · выкл: ${st(o.bez)}</small></div><button class="pal${g > 0 ? ' on' : ''}" data-k="${o.k}" data-g="1">👍</button><button class="pal${g < 0 ? ' on' : ''}" data-k="${o.k}" data-g="-1">👎</button></div>`; }).join('');
   $('oitog').textContent = 'Галочка включает или выключает правило. Поменял галочку — после «Закрыть» начнётся новая партия, узел сохранится. 👍 и 👎 — твои голоса: расставь, нажми «Отправить голоса» и вставь текст в чат.' + (NT ? (q => ` Скрытая метрика: сила соперника ${ntSila(q.s)}, партий с подстройкой ${q.partiy}, побед ${q.pobed}${(m => m ? `; за последние ${m.n}: побед ${m.pobed}, напряжённых ${m.napr}` : '')(NT.metriki && NJ.umno && NT.metriki(NJ, q))}${(hran('neon_natyag_ist') || []).length > 1 ? '; по партиям ' + hran('neon_natyag_ist').join(' → ') : ''}.`)(ntSost || hran('neon_natyag') || NT.novoe(NJ)) : '');
   $('opyty').classList.add('on');
 }
+async function vKlipbord(t) { let ok = false; // текст в буфер: голоса и журнал — оба для чата
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (_) {} }
+  $('ostatus').textContent = ok ? 'Скопировано! Вставь в чат.' : 'Не скопировалось. Выдели текст ниже и скопируй сам.'; $('opismo').textContent = t; window.__neon.pismo = t; }
 async function otpravitGolosa() {
   const t = pismo(svodka(hran('neon_zhurnal') || [], D.opyty, Date.now() / 1000), D.opyty, galki(D.opyty, ruchnye), golosa, $('ver').textContent) + (NT ? `\nСила соперника по партиям (подстройка ${vkl.natyag ? 'вкл' : 'выкл'}): ${(hran('neon_natyag_ist') || []).join(' → ') || 'ещё нет партий с ней'}` : ''); let ok = false;
   try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (_) {} }
@@ -262,7 +266,7 @@ let tiho = !!hran('neon_tiho'); // звук выключен в окне игр�
 const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } if (AC && AC.state === 'suspended' && !tiho) AC.resume(); if (AC && tiho && AC.state === 'running') AC.suspend(); };
 cv.addEventListener('pointerdown', e => {
   zvukiVkl();
-  if (S.itog || pauza) return; S.kasaniy++; const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
+  if (S.itog || pauza) return; S.kasaniy++; kasanie(S, S.t); const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
   if (vybran.size && d && !vybran.has(d.id)) { otpravit(vybran, d); vybran.clear(); return; }
   vybran.clear();
   if (d && d.vlad === 1) { drag = { ist: new Set([d.id]), x, y, cel: null, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} zvuk('vzyal', 660, 880, 0.05, 0.08); }
@@ -342,6 +346,7 @@ $('onov').addEventListener('click', e => { const b = e.target.closest('button'),
   if (b.dataset.g) { golosa[k] = golosa[k] === +b.dataset.g ? 0 : +b.dataset.g; hran('neon_golosa', golosa); } else { ruchnye[k] = galki(D.opyty, ruchnye)[k] ? 'vykl' : 'vkl'; hran('neon_opyty', ruchnye); galkiPomenyal = true; }
   $('ostatus').textContent = ''; $('opismo').textContent = ''; pokazatOpyty(); });
 $('oslat').addEventListener('click', otpravitGolosa);
+$('ozhur').addEventListener('click', () => vKlipbord(zhurnalTekst(hran('neon_zhurnal') || [], P.zhurnal ? P.zhurnal.strok : 300, $('ver').textContent)));
 $('sop').addEventListener('pointerdown', () => { if (predst > 0) predst = 0.001; });
 
 // ---------- кадр
