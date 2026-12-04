@@ -126,7 +126,7 @@ function novaya(pov = null) {
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
   $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('verhpodp', !!(P.novichku && sop && sop.st <= P.novichku.podpisi_do)); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').textContent = S.poslano || seriya && !P.urok ? '' : P.urok ? P.urok.slovo : TX('pole.podsk_start'); $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
-  window.__neon = { S, D, P, vkl, vPx, zvezdy, vid, luchiM: () => luchiM, veterVid: () => veterVid, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
+  window.__neon = { S, D, P, vkl, vPx, zvezdy, vid, luchiM: () => luchiM, kipenie, puzyrej: () => puzyrej, veterVid: () => veterVid, novaya, golosa, sop, lest, zakon, info: renderer.info }; // info — вызовы рисования и память видеокарты для проверки скорости
   OT.z('партия', pov && pov.onlajn ? 'вдвоём' : 'одна', sop ? 'узел ' + sop.st : '', zakon ? 'закон ' + zakon.k : '', 'расклад ' + partiya.semya, pov && pov.sohrS ? 'продолжена после выхода' : '');
 }
 
@@ -164,6 +164,12 @@ function replika(vid_, vazhno) { // соперник говорит у свое�
 function vsplyv(x, y, tekst, klass) { const e = document.createElement('div'); e.className = 'vsplyv v' + klass; e.textContent = tekst; const [px, py] = vPx(x, y); e.style.left = Math.max(95, Math.min(W - 95, px)) + 'px'; e.style.top = (py - 40) + 'px'; metki.appendChild(e); setTimeout(() => e.remove(), 1000); }
 function plus(d) { const e = document.createElement('div'); e.className = 'plus v' + d.vlad; e.textContent = '+1'; const [px, py] = vPx(d.x + (Math.random() - 0.5) * 0.7, d.y + radius(d) + 0.1); e.style.left = px + 'px'; e.style.top = py + 'px'; metki.appendChild(e); setTimeout(() => e.remove(), 700); }
 function kolco(x, y, cvet, razmer = 2.8, tolsh = 1) { const k = kolca.find(k => k.t <= 0) || (kolca.push({ m: list(Tkolco, 9), t: 0 }), kolca[kolca.length - 1]); k.t = 1; k.r = razmer; k.m.position.set(x, y, 0); k.m.material.color.setHex(cvet); }
+// кипяток виден заранее: планета, которая скоро сама выстрелит, дрожит, теплеет и пускает пузыри — тем сильнее, чем ближе к полной
+function kipenie(d) { const K = P.kipyatok; if (!K || !K.vid || !d.vlad || (K.tolko && d.vlad !== K.tolko) || S.itog) return 0; const cap = Math.min(P.doma[d.tip].potolok, K.potolok);
+  return Math.max(0, Math.min(1, (d.n / cap - K.vid.ot) / (1 - K.vid.ot))); }
+let puzyrej = 0;
+function puzyr(d, r, KV) { const p = iskryZapas.pop() || { m: list(Tiskra, 10) }, a = Math.random() * 6.283; puzyrej++;
+  p.x = d.x + Math.cos(a) * r * 0.9; p.y = d.y + Math.sin(a) * r * 0.9; p.vx = Math.cos(a) * 0.3; p.vy = KV.vsplyv + Math.random() * 0.4; p.t = p.zh = 0.6 + Math.random() * 0.4; p.s = KV.puzyr[0] + Math.random() * (KV.puzyr[1] - KV.puzyr[0]); p.m.material.color.setHex(Math.random() < 0.3 ? BELYJ : KV.cvet); p.m.visible = true; iskry.push(p); }
 function vzryv(x, y, cvet, n = 14, sila_ = 1) {
   for (let i = 0; i < n; i++) {
     const p = iskryZapas.pop() || { m: list(Tiskra, 10) }; const a = Math.random() * 6.283, v = (1.5 + Math.random() * 4.5) * sila_;
@@ -465,9 +471,9 @@ function kadr(now) {
     const v = vid[i] || vidDoma(d), n = Math.floor(d.n + 1e-6), T = P.doma[d.tip], G = P.delom;
     if (v.chislo !== n || v.vlad !== d.vlad || v.dar !== d.dar) { if (n > v.chislo && v.vlad === d.vlad && d.vlad) { v.tolchok = Math.max(v.tolchok, 0.035); if (G && d.tip === 'korzina' && n < T.potolok && chas - (v.plusT || 0) > G.plus_s) { v.plusT = chas; plus(d); } } v.chislo = n; v.vlad = d.vlad; v.dar = d.dar; v.metka.textContent = (d.dar ? '🎁' : '') + n; v.metka.className = 'metka v' + d.vlad + (d.tip === 'hq' ? ' hq' : P.popkorn ? ' mal' : ''); }
     v.tolchok = Math.max(0, v.tolchok - dt * 1.8); v.zvonT = Math.max(0, v.zvonT - dtR);
-    const p = 1 + Math.sin(v.tolchok * 22) * v.tolchok * 0.55, r = radius(d) * p, puls = 0.5 + 0.5 * Math.sin(chas * (1.2 + T.rost * 1.6) + i);
-    cvet.setHex(CV[d.vlad]); if (v.zvonT > 0 && d.vlad === 1) cvet.lerp(tmp.setHex(BELYJ), v.zvonT * 3.2); if (d.udar > 0) cvet.lerp(tmp.setHex(BELYJ), 0.5 * Math.abs(Math.sin(chas * 30)));
-    v.oreol.position.set(d.x, d.y, 0); v.oreol.scale.setScalar(r * (d.vlad ? 4.4 : 3.2) * (1 + puls * 0.06)); v.oreol.material.color.copy(cvet); v.oreol.material.opacity = d.vlad ? 0.42 + puls * 0.1 + bit * 0.22 + v.zvonT * 1.2 : 0.2 + bit * 0.05;
+    const kip = kipenie(d), KV = kip && P.kipyatok.vid, p = 1 + Math.sin(v.tolchok * 22) * v.tolchok * 0.55 + (kip ? Math.sin(chas * 38 + i) * KV.drozh * kip : 0), r = radius(d) * p, puls = 0.5 + 0.5 * Math.sin(chas * (1.2 + T.rost * 1.6) + i);
+    cvet.setHex(CV[d.vlad]); if (kip && Math.random() < dt * KV.puzyri * kip) puzyr(d, r, KV); if (v.zvonT > 0 && d.vlad === 1) cvet.lerp(tmp.setHex(BELYJ), v.zvonT * 3.2); if (d.udar > 0) cvet.lerp(tmp.setHex(BELYJ), 0.5 * Math.abs(Math.sin(chas * 30)));
+    v.oreol.position.set(d.x, d.y, 0); v.oreol.scale.setScalar(r * (d.vlad ? 4.4 : 3.2) * (1 + puls * 0.06)); v.oreol.material.color.copy(cvet); if (kip) { v.oreol.material.color.lerp(tmp.setHex(KV.cvet), KV.zhar * kip); v.oreol.scale.multiplyScalar(1 + KV.oreol * kip); } v.oreol.material.opacity = d.vlad ? 0.42 + puls * 0.1 + bit * 0.22 + v.zvonT * 1.2 : 0.2 + bit * 0.05; if (kip) v.oreol.material.opacity = Math.min(1, v.oreol.material.opacity + KV.yarche * kip);
     v.takt.visible = d.vlad === 1 && !S.itog && !!P.takt; if (v.takt.visible) { v.takt.position.set(d.x, d.y, 0); v.takt.scale.setScalar(r * 2.34 * (1 + (1 - faza) * 0.75)); v.takt.material.color.setHex(ZOLOTO); v.takt.material.opacity = faza * faza * 0.5; } // кольцо сжимается к ободу: коснулось — доля
     v.disk.position.set(d.x, d.y, 0); v.disk.scale.setScalar(r * 2); v.disk.material.color.copy(cvet).multiplyScalar(d.vlad ? 0.3 : 0.22); v.disk.material.opacity = 0.96;
     v.obod.position.set(d.x, d.y, 0); v.obod.scale.setScalar(r * 2.34 * (1 + bit * 0.05 + v.zvonT * 0.25)); v.obod.material.color.copy(cvet); v.obod.material.opacity = d.vlad ? 1 : 0.6;
