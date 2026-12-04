@@ -1,6 +1,6 @@
 // test_prohod_mehaniki: роботы-игроки проходят основные механики «Неона» настоящим пальцем по экрану, как Роман и Давид,
 // и ловят ошибки чёрным ящиком (otlov.js). Два окна сразу: iPhone 390×844 и Android 412×915.
-// iPhone: «Играть» → свой захват → сшибка → партия до конца → «Ещё раз» → свернул посреди партии, открыл снова → «Продолжить».
+// iPhone, узел 4 (узлы 1–3 — уроки, там соперник спит): «Играть» → свой захват → сшибка → партия до конца → «Ещё раз» → свернул посреди партии, открыл снова → «Продолжить».
 // Android: узел 8 похода (цель «Успей», с узла 5 — Червоточина): прыжок через Червоточину и партия с целью до конца.
 // Что механика сработала, робот видит по журналу событий — тому же, что уходит в «Сообщить об ошибке». Любая ошибка скрипта —
 // провал, и тест печатает отчёт с телефона. Самопроверка: нарочная ошибка обязана попасть в журнал.
@@ -22,10 +22,10 @@ const hod = async p => { const r = await p.evaluate(() => { const { S, vPx } = w
   if (!r) return; await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 5 }); await p.mouse.up(); };
 const igrat = async (p, poka, sek) => { const t0 = Date.now(); while (Date.now() - t0 < sek * 1000) { if (await poka()) return true; await hod(p); await p.waitForTimeout(350); } return poka(); };
 const itog = p => p.evaluate(() => !!window.__neon.S.itog && !!document.querySelector('#konec.on, #menu.on')); // итог — экран конца или итог на карте похода
-const dalshe = async p => { await p.waitForTimeout(2500); for (const s of ['#konec.on #esche', '#menu.on [data-m="dalshe"]', '#menu.on [data-k="dalshe"]', '#menu.on button.gl']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click(); await p.waitForTimeout(600); if (!await p.evaluate(() => window.__neon.S.itog)) return s; } } return ''; };
+const dalshe = async p => { await p.waitForTimeout(2500); for (const s of ['#konec.on #esche', '#menu.on [data-m="dalshe"]', '#menu.on [data-k="dalshe"]', '#menu.on button.gl']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 5000 }).catch(() => e.click({ force: true }).catch(() => {})); await p.waitForTimeout(600); if (!await p.evaluate(() => window.__neon.S.itog)) return s; } } return ''; };
 const chisto = async (p, kto) => { const n = await p.evaluate(() => window.__otlov.oshibok()); nado(!n && !p.oshibki.length, `${kto}: ошибок скрипта нет` + (n || p.oshibki.length ? ':\n' + await p.evaluate(() => window.__otlov.tekst()) : '')); };
 
-const [A, B] = await Promise.all([okno(390, 844), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 } })]);
+const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 } })]);
 await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 
 const iphone = (async () => {
@@ -45,13 +45,13 @@ const iphone = (async () => {
   await chisto(A, 'iPhone'); })();
 
 const android = (async () => {
-  let ch = false; for (let i = 0; i < 30 && !ch; i++) { ch = await B.evaluate(() => window.__neon.S.doma.some(d => d.tip === 'chervo')); if (!ch) await B.evaluate(() => window.__neon.novaya()); } // Червоточина встаёт с шансом — раскладываем, пока не встанет
-  const cel = await B.evaluate(() => window.__neon.P.cel && window.__neon.P.cel.tip);
+  const kladi = async () => { let ch = false; for (let i = 0; i < 30 && !ch; i++) { ch = await B.evaluate(() => window.__neon.S.doma.some(d => d.tip === 'chervo')); if (!ch) await B.evaluate(() => window.__neon.novaya()); } return ch; }; // Червоточина встаёт с шансом — раскладываем, пока не встанет
+  const ch = await kladi(), cel = await B.evaluate(() => window.__neon.P.cel && window.__neon.P.cel.tip);
   nado(ch && cel === 'uspej', `Android: узел 8 — цель «Успей» (${cel}), на поле Червоточина (${ch ? 'есть' : 'нет'})`);
-  await B.evaluate(() => { window.__cel = 'chervo'; });
-  nado(await igrat(B, () => est(B, /^прыжок через червоточину .* цвет 1/), 120), 'Android: робот взял Червоточину, искры прыгнули в парную');
-  await B.evaluate(() => { window.__cel = null; });
-  nado(await igrat(B, () => itog(B), 240), 'Android: партия с целью дошла до конца');
+  await B.evaluate(() => { window.__cel = 'chervo'; }); const prygnul = () => est(B, /^прыжок через червоточину .* цвет 1/);
+  nado(await igrat(B, async () => await itog(B), 240), 'Android: партия с целью дошла до конца');
+  let ok = await prygnul(); for (let i = 0; i < 3 && !ok; i++) { await dalshe(B); await kladi(); await igrat(B, async () => await prygnul() || await itog(B), 150); ok = await prygnul(); } // партия кончилась раньше прыжка — следующая
+  nado(ok, 'Android: робот взял Червоточину, искры прыгнули в парную'); await B.evaluate(() => { window.__cel = null; });
   await B.evaluate(() => setTimeout(() => { throw new Error('проба отлова'); })); await B.waitForTimeout(300);
   nado(await est(B, /^ОШИБКА .*проба отлова/) && await B.evaluate(() => window.__otlov.oshibok()) === 1, 'самопроверка: нарочная ошибка попала в журнал');
   await B.evaluate(() => { window.__otlov.oshibok = () => 0; }); B.oshibki = B.oshibki.filter(e => !/проба отлова/.test(e)); await chisto(B, 'Android'); })();
