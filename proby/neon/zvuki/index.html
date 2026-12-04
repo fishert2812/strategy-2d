@@ -13,19 +13,20 @@
   .sob h2 { font-size: 17px; margin: 0; } .sob p { margin: 2px 0 10px; color: var(--tih); font-size: 14px; }
   .ryad { display: flex; gap: 8px; }
   .ryad button { flex: 1; min-height: 48px; border-radius: 12px; border: 1.5px solid rgba(25, 227, 255, 0.35); background: transparent; color: var(--tekst); font-family: inherit; font-size: 18px; font-weight: 600; }
-  .ryad button.tisho { flex: 1.3; font-size: 14px; color: var(--tih); }
+  .ryad button.tisho { flex: 1.3; font-size: 15px; }
   .ryad button.vyb { border-color: var(--nit); background: rgba(25, 227, 255, 0.16); box-shadow: 0 0 12px rgba(25, 227, 255, 0.35); }
   .ryad button.igraet { background: rgba(25, 227, 255, 0.32); }
-  #itog { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 8px); margin-top: 16px; background: rgba(7, 6, 26, 0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 16px; padding: 10px 12px; }
-  #stroka { font-size: 14px; color: var(--tih); margin: 0 0 8px; min-height: 18px; }
+  #itog { position: fixed; left: 0; right: 0; bottom: 0; background: var(--fon); border-top: 1px solid rgba(25, 227, 255, 0.25); padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px); }
+  body { padding-bottom: calc(env(safe-area-inset-bottom) + 130px); }
+  #stroka { font-size: 14px; color: var(--tekst); margin: 0 0 8px; min-height: 18px; }
   #kopir { width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: var(--nit); color: #041018; font-family: inherit; font-size: 17px; font-weight: 700; }
-  #kopir:disabled { opacity: 0.4; }
+  #kopir:disabled { background: transparent; color: var(--tih); border: 1.5px solid rgba(143, 163, 200, 0.4); }
   .lic { color: var(--tih); font-size: 12px; margin-top: 18px; } .lic a { color: var(--tih); }
 </style>
 </head>
 <body>
 <h1>Звуки неона</h1>
-<p class="tih">Нажми цифру, чтобы послушать. Выбери один звук для каждого события или «Тишина». Потом «Скопировать выбор» и вставь в чат.</p>
+<p class="tih">Нажми цифру — услышишь и выберешь. Для каждого события один звук или «Тишина». Потом «Скопировать выбор» и вставь в чат.</p>
 <div id="spisok"></div>
 <div id="itog"><p id="stroka"></p><button id="kopir" disabled>Скопировать выбор</button></div>
 <p class="lic">Все звуки со свободной лицензией CC0: <a href="https://opengameart.org/content/interface-sounds">Kenney, Interface Sounds</a>, <a href="https://opengameart.org/content/sci-fi-sounds">Kenney, Sci-Fi Sounds</a>, <a href="https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc">Kenney, 63 Digital Sound Effects</a>.</p>

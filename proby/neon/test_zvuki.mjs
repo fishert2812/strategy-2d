@@ -19,6 +19,8 @@ nado(!plohie.length, `все ${fajly.length} звуков грузятся и з
 const razm = await p.evaluate(() => ({ min: Math.min(...[...document.querySelectorAll('button')].map(e => Math.min(e.getBoundingClientRect().height, e.getBoundingClientRect().width))), shir: document.documentElement.scrollWidth }));
 nado(razm.min >= 44, `кнопки не меньше 44 точек (самая малая ${razm.min.toFixed(0)})`); nado(razm.shir <= 390, `страница не шире экрана (${razm.shir})`);
 nado(await p.locator('#kopir').isDisabled(), '«Скопировать выбор» выключена, пока выбрано не всё');
+const niz = await p.evaluate(() => { scrollTo(0, 1e6); const k = [...document.querySelectorAll('.sob button')].pop().getBoundingClientRect(), it = document.getElementById('itog').getBoundingClientRect(); return { kn: k.bottom, it: it.top }; });
+nado(niz.kn <= niz.it, `в самом низу плашка «Скопировать выбор» не закрывает кнопки последнего события (кнопки до ${niz.kn.toFixed(0)}, плашка с ${niz.it.toFixed(0)})`);
 for (const [i, s] of S.entries()) await p.click(`.sob[data-k="${s.k}"] button[data-n="${i % 4}"]`);
 const t = await p.evaluate(() => window.__zvuki.tekst());
 nado(!await p.locator('#kopir').isDisabled() && S.every(s => t.includes(s.imya.toLowerCase())) && t.includes('тишина'), `выбрано всё — кнопка включена, строка: «${t}»`);
