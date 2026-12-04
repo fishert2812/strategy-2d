@@ -3,6 +3,8 @@
 # `run_in <режимы…> || exit 0`: в других режимах шаг печатает, что пропущен, и проходит.
 #   full  — все шаги, со сторожем сторожей; раз в час на main (workflow full.yml, CHECK_FULL=1) и по запросу.
 #   kniga — PR трогает только книгу и документы: только книжные шаги и сторожа, 2–3 минуты.
+#   neon  — PR трогает только «Неон» и «Башни» (proby/neon, proby/bashni) и книгу: как fast, но без шагов 50–209
+#           поставленных на паузу «Заплыва» и «Капли» (Роман 04.12: версии неона шли по 20 минут и падали на чужих тестах).
 #   fast  — всё остальное: тесты, игра, кнопки, паспорт, без selftest; до 10 минут.
 
 # Файлы, правка которых не меняет игру. Тексты игры (kniga/teksty_*.json) читает сама игра — это не книга.
@@ -15,15 +17,19 @@ kniga_file() {
     *) return 1 ;;
   esac
 }
-# Режим по списку изменённых файлов (stdin): пустой список или хоть один не книжный файл — fast.
+neon_file() { case "$1" in proby/neon/*|proby/bashni/*) return 0 ;; *) return 1 ;; esac; }
+# Режим по списку изменённых файлов (stdin): пустой список или хоть один файл не из книги и не из неона — fast.
 mode_of_files() {
-  local f n=0
+  local f n=0 neon=0
   while IFS= read -r f; do
     [ -z "$f" ] && continue
-    n=$((n + 1)); kniga_file "$f" || { echo fast; return; }
+    n=$((n + 1)); if neon_file "$f"; then neon=1; elif ! kniga_file "$f"; then echo fast; return; fi
   done
-  [ $n -gt 0 ] && echo kniga || echo fast
+  [ $n -eq 0 ] && { echo fast; return; }
+  [ $neon = 1 ] && echo neon || echo kniga
 }
+# Шаги 50–209 — «Заплыв» и «Капля», на паузе с 01.12.
+pauza_shag() { local n; n=$(basename "$1"); n=${n%%_*}; [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 50 ] && [ "$n" -le 209 ]; }
 check_mode() {
   [ "${CHECK_FULL:-}" = 1 ] && { echo full; return; }
   [ -n "${CHECK_MODE:-}" ] && { echo "$CHECK_MODE"; return; }
@@ -36,6 +42,10 @@ check_mode() {
 run_in() {
   local m; m=$(check_mode)
   [ "$m" = full ] && return 0
+  if [ "$m" = neon ]; then
+    if pauza_shag "${BASH_SOURCE[1]:-}"; then echo "  пропущен: режим neon (правка только неона, шаг «Заплыва» или «Капли» на паузе)"; return 1; fi
+    m=fast
+  fi
   for want in "$@"; do [ "$m" = "$want" ] && return 0; done
   echo "  пропущен: режим $m (шаг идёт в режимах: full $*)"
   return 1
