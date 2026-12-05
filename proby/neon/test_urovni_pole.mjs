@@ -40,5 +40,19 @@ for (const [k, blk] of nabor) {
   const r = await p.evaluate(() => ({ zv: JSON.parse(localStorage.getItem('neon_zv_urovni') || '{}'), tekst: document.querySelector('#menu.on').innerText.replace(/\s+/g, ' '), zvezd: document.querySelectorAll('#menu.on .zv3 i.da').length })); await c.close();
   nado(r.zv['1.5'] === 3 && /блок 1: 2,6 ★/.test(r.tekst) && r.zvezd === 3 && !err.length, `звёзды уровня: 5-й уровень — ${r.zv['1.5']} ★ в телефоне, на экране ${r.zvezd} ★ и «${(r.tekst.match(/блок \d+: [\d,]+ ★/) || ['нет строки'])[0]}»; ошибки ${err.join('; ') || 'нет'}`);
 }
+// test_revansh_tot_zhe: реванш и повтор уровня — тот же закон и то же поле, даже если закон узла снят голосом 👎 (Роман 05.12: «реванш на уровне
+// перезапускает другую карту на узле 10»; причина — без закона узла закон тянулся из шляпы случайно). Узел 10 (блок 5, уровень 4), три поражения подряд.
+// Самопроверка: вне блока (blok5 выкл) с тем же голосом закон меняется — сравнение это видит.
+async function revansh(zapis, raz = 4) { const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
+  await p.addInitScript(z => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, zapis);
+  await p.goto(URL0); const vid = []; for (let i = 0; i < raz; i++) { await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(300); await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(400); if (await p.$('#sop.on')) await p.click('#sop.on');
+    await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3, null, { timeout: 15000 }); vid.push(await p.evaluate(() => (window.__neon.zakon ? window.__neon.zakon.k : '—') + ' | ' + window.__neon.S.doma.map(d => d.tip[0] + d.x.toFixed(1) + d.y.toFixed(1)).join(' ')));
+    await p.evaluate(() => { const S = window.__neon.S; S.itog = 1; S.sob.push({ tip: 'konec', kto: 2 }); }); await p.waitForTimeout(1200); }
+  await c.close(); return { vid, err }; }
+{ const zap = { neon_blok: { blok: 5, uroven: 3, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 10, podryad: 0, shchit: false, rekord: 10 }, neon_vetki: { 2: 's' }, neon_golosa: { syurpriz: -1 }, neon_opyty: { popkorn: 'vkl', kipyatok: 'vkl', razgon: 'vkl', kom: 'vkl', veter: 'vkl' } };
+  const r = await revansh(zap, 8), raznyh = new Set(r.vid).size; sravneno += r.vid.length;
+  nado(raznyh === 1 && !r.err.length, `реванш на узле 10 (закон узла снят 👎): партий ${r.vid.length}, разных полей и законов ${raznyh}: ${[...new Set(r.vid.map(v => v.split(' | ')[0]))].join(', ')}; ошибки ${r.err.join('; ') || 'нет'}`);
+  const s2 = await revansh({ ...zap, neon_opyty: { ...zap.neon_opyty, blok5: 'vykl' } }, 8), z2 = new Set(s2.vid.map(v => v.split(' | ')[0])).size;
+  nado(z2 > 1, `самопроверка: без блоков закон из шляпы меняется от партии к партии (${[...new Set(s2.vid.map(v => v.split(' | ')[0]))].join(', ')})`); }
 console.log(`паспорт: заказано — 4 уровня (1.2, 4.5, 5.5, страж 1) по два захода с перезагрузкой; на деле — полей сравнено ${sravneno}, провалов ${plokho.length}`);
 await b.close(); if (plokho.length) { console.log('test_urovni_pole: ПРОВАЛ — ' + plokho.join('; ')); process.exit(1); } console.log('test_urovni_pole: ok');
