@@ -74,6 +74,27 @@ const { tc: tcO, ya: ya0 } = await sost(B, () => { const s = window.__onlajn.sos
 await B.waitForFunction(t => window.__onlajn.sost().tc > t + 45, tcO, { timeout: 15000 }).then(async () => { const ya1 = await sost(B, () => window.__onlajn.sost().putN.yashik); nado(ya1 - ya0 > 0, `прямая оборвалась — партия идёт дальше через ящик (${ya1 - ya0} писем)`); }, () => nado(false, 'прямая оборвалась — партия встала'));
 await A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: 25000 }).then(() => nado(true, 'хозяин снова позвал напрямую — связь опять прямая'), () => nado(false, 'прямая связь не вернулась'));
 
+// свернул и развернул (Роман 05.12 12:21: «Если подключился кто то свернул по ом разворачивает игру не подключается»): у iPhone в фоне
+// обе дороги молча умирают — письма «уходят», но никуда. Развернул — дороги строятся заново, друг узнаёт сразу, партия идёт дальше.
+{ const sk = () => B.evaluate(h => { Object.defineProperty(document, 'hidden', { get: () => h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, true);
+  await sk(); await sost(B, () => { const s = window.__onlajn.sost(); s.pr.poslat = () => true; s.sv.poslat = () => true; }); // мёртвые дороги после фона
+  await A.waitForTimeout(3500); const t1 = await sost(A, () => window.__onlajn.sost().tik); await A.waitForTimeout(1000); const t2 = await sost(A, () => window.__onlajn.sost().tik);
+  await B.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const ok = await A.waitForFunction(t => window.__onlajn.sost().tc > t + 45, t2, { timeout: 10000 }).then(() => true, () => false);
+  const zhA = await sost(A, () => (localStorage.getItem('neon_otlov') || '').includes('друг развернул игру')); await B.waitForTimeout(300);
+  const pr2 = await A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: 25000 }).then(() => true, () => false);
+  const p0 = await sost(A, () => window.__onlajn.sost().prinyato[2]); await palec(B); const hod = await A.waitForFunction(p => window.__onlajn.sost().prinyato[2] > p, p0, { timeout: 8000 }).then(() => true, () => false);
+  nado(t2 - t1 <= 3 && ok && pr2 && hod, `test_svernul_razvernul: друг свернул (дороги умерли) — у хозяина пауза (такт ${t1} → ${t2}); развернул — партия пошла за 10 с, прямая связь снова есть, ход друга дошёл: ${JSON.stringify({ ok, zhA, pr2, hod })}`); }
+
+// быстрые смайлы (Роман 05.12 12:21: «добавить удобные быстрые смайлы… чтобы можно было общаться хотябы смайлами»): одно касание —
+// у друга смайл всплывает у Ядра того, кто послал; кнопки 44 пт внизу по краям и не закрывают ни одной планеты
+{ const kn = await sost(A, () => { const N = window.__neon, S = window.__onlajn.sost().K; return [...document.querySelectorAll('#smajly button')].map(b => { const r = b.getBoundingClientRect(); return { e: b.dataset.e, w: Math.round(r.width), h: Math.round(r.height), niz: r.bottom <= innerHeight, kryt: S.doma.filter(d => { const [x, y] = N.vPx(d.x, d.y); return x > r.left - 36 && x < r.right + 36 && y > r.top - 36 && y < r.bottom + 36; }).length }; }); });
+  await B.evaluate(() => { window.__neon.D.onlajn.smajly.zhit_s = 20; }); await A.locator('#smajly button').nth(1).click();
+  const u = await B.waitForFunction(() => { const e = document.querySelector('.smajl.ego'); return e && { e: e.textContent, y: parseFloat(e.style.top), H: innerHeight }; }, null, { timeout: 3000 }).then(h => h.jsonValue(), () => null);
+  const moj = await sost(A, () => { const e = document.querySelector('.smajl.moe'); return e && parseFloat(e.style.top) > innerHeight / 2; });
+  nado(kn.length >= 3 && kn.every(k => k.w >= 48 && k.h >= 48 && k.niz && !k.kryt) && u && u.e === kn[1].e && u.y < u.H / 2 && moj, `test_smajly: касание ${kn[1] && kn[1].e} — у друга он всплыл у Ядра хозяина (вверху), у хозяина у своего (внизу); кнопки 48 пт планет не закрывают: ${JSON.stringify({ kn, u, moj })}`);
+  await A.screenshot({ path: 'out/onlajn_smajl_hozyain.png' }).catch(() => {}); await B.screenshot({ path: 'out/onlajn_smajl_drug.png' }).catch(() => {}); await B.evaluate(() => { window.__neon.D.onlajn.smajly.zhit_s = 1.8; }); }
+
 // дальше играют простые боты тем же путём, что и палец
 const bot = (p, sil, kazhdye) => p.evaluate(([sil, kazhdye]) => setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1); if (!moi.length) return;
   const cely = S.doma.filter(d => d.vlad !== 1).map(c => ({ c, L: Math.min(...moi.map(m => Math.hypot(m.x - c.x, m.y - c.y))) })).sort((p, q) => p.c.n + p.L * 2 - (q.c.n + q.L * 2));
@@ -148,6 +169,20 @@ await B.click('#zov [data-z="da"]').catch(() => {});
 await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().igra && window.__onlajn.sost().tik > 5, null, { timeout: 20000 }))).then(() => nado(true, '«Играть» — партия у обоих без ссылки'), () => nado(false, 'по приглашению партия не началась'));
 const idA = await sost(A, () => window.__onlajn.DR.ya().id); await B.close({ runBeforeUnload: true });
 await A.waitForFunction(id => !window.__onlajn.DR.vSeti(id), idB, { timeout: 10000 }).then(() => nado(true, 'друг закрыл игру — у хозяина он «не в сети»'), () => nado(false, 'закрыл игру, а всё ещё «в сети»'));
+
+// разные версии (Роман 05.12 12:21: «сложно подключится к игре не пускает если игры расходятся!»): младшая сама обновляется и входит
+// с тем же кодом. Проверяем оба случая: старая у друга и старая у хозяина. Старую версию даёт первый заход за neon.json.
+for (const kto of ['drug', 'hozyain']) { const cX = await b.newContext({ serviceWorkers: 'block' }), H = await cX.newPage(), G = await cX.newPage(), err = [];
+  for (const p of [H, G]) { await p.setViewportSize({ width: 390, height: 844 }); p.on('pageerror', e => err.push(e.message)); }
+  const star = kto === 'drug' ? G : H; let pervyj = true, zahodov = 0; star.on('load', () => zahodov++);
+  await star.route(/neon\.json\?v=/, async r => { const o = await r.fetch(), j = await o.json(); if (pervyj) j.versiya -= 1; pervyj = false; await r.fulfill({ response: o, json: j }); });
+  await H.goto(URL0 + '&profil=vh'); await H.waitForSelector('button[data-m="drug"]', { timeout: 15000 }); await H.click('button[data-m="drug"]'); await H.click('button[data-m="d_pozvat"]');
+  await H.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 10000 }); const k = await sost(H, () => window.__onlajn.sost().kod);
+  await G.goto(URL0 + '&profil=vg&drug=' + k);
+  const vse = await Promise.all([H, G].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 30, null, { timeout: 30000 }).then(() => true, () => false)));
+  const [sh, sg] = await Promise.all([H, G].map(p => sost(p, () => { const s = window.__onlajn.sost(); return s && { kod: s.kod, rol: s.rol, ver: window.__neon.D.versiya }; })));
+  nado(vse.every(Boolean) && sh.kod === k && sg.kod === k && sh.ver === sg.ver && zahodov === 2 && !err.length, `test_versii_shodyatsya: старая версия у ${kto === 'drug' ? 'друга' : 'хозяина'} — она сама обновилась (заходов ${zahodov}) и вошла с тем же кодом, партия идёт: ${JSON.stringify({ vse, sh, sg, err })}`);
+  await cX.close(); }
 
 nado(!oshibki.length, 'ошибок скрипта нет' + (oshibki.length ? ': ' + oshibki.join('; ') : ''));
 console.log(`паспорт: заказано — партия двух окон по ссылке до конца; на деле — код ${kod}, тактов ${s2.kh}, сверено тактов ${s2.vse}, конец ${konec ? 'есть' : 'нет'}`);
