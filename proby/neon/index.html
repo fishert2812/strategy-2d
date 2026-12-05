@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="92"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="93"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -274,6 +274,10 @@ var.ik > var { display: block; width: 100%; height: 100%; background: color-mix(
 #zagruzka.ushla { opacity: 0; pointer-events: none; }
 #oshibka:not(:empty) { z-index: 950; }
 #novver { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 58px); display: none; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 24px; background: rgba(15, 18, 48, 0.94); box-shadow: inset 0 0 0 1.5px rgba(255, 200, 61, 0.6), 0 8px 24px rgba(0, 0, 0, 0.5); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; } body:has(#menu.on) #novver { display: flex; } #novver button { min-height: 40px; min-width: 0; margin: 0; padding: 0 16px; border: 0; border-radius: 20px; background: #ffc83d; color: #1a1200; font: inherit; }
+#karta .vor { display: none; } body.ui2 #karta.velk .vor { display: inline; } body.ui2 #karta.velk .vor polygon { fill: rgba(255, 61, 139, 0.1); stroke: var(--u-vrag); stroke-width: 2.5; stroke-linejoin: round; } body.ui2 #karta.velk .vor .zasov { stroke: var(--u-vrag); stroke-width: 3; stroke-linecap: round; opacity: 0.55; stroke-dasharray: 2 7; } body.ui2 #karta.velk .vor text { fill: var(--u-vrag); font: 800 11px var(--u-zag); letter-spacing: 0.14em; paint-order: stroke; stroke: #07061a; stroke-width: 4px; }
+body.ui2 #karta.velk .vor.prosn polygon { fill: rgba(255, 61, 139, 0.22); filter: drop-shadow(0 0 8px var(--u-vrag)); transform-box: fill-box; transform-origin: center; animation: vorpuls 1.4s ease-in-out infinite; } body.ui2 #karta.velk .vor.prosn .zasov { opacity: 1; stroke-dasharray: none; filter: drop-shadow(0 0 6px var(--u-vrag)); } @keyframes vorpuls { 50% { transform: scale(1.12); } } body.ui2 #karta.velk .vor.otkr polygon { fill: none; stroke: var(--u-nagrada); stroke-opacity: 0.5; stroke-dasharray: 10 6; } body.ui2 #karta.velk .vor.otkr .zasov { display: none; }
+body.ui2 #menu.velk .kn2.straz { box-shadow: inset 0 0 0 1.5px rgba(255, 61, 139, 0.65), 0 8px 24px rgba(0, 0, 0, 0.45); } body.ui2 #menu.velk .kn2.straz .nom { background: var(--u-vrag); color: #fff; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border-radius: 0; box-shadow: none; } body.ui2 #menu.velk .kn2.straz small { color: #ffb3cf; }
+body.ui2 #menu.velk:has(.kn2.straz) .gl[data-m="dalshe"], body.ui2 #menu.list .shtorka:has(.otkr) .gl[data-m="dalshe"] { background: linear-gradient(#ff6aa6, #ff2f7e); box-shadow: 0 5px 0 #b81f5e, 0 10px 26px rgba(255, 61, 139, 0.45); color: #fff; } body.ui2 #menu .shtorka .otkr { margin: 0; padding: 8px 14px; border-radius: 14px; background: rgba(255, 61, 139, 0.12); color: #ffd1e2; font-weight: 700; font-size: 15px; }
 </style>
 </head>
 <body>
