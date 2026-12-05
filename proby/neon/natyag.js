@@ -98,9 +98,10 @@ export function shag(N, T, S, D, dt) {
   const V = N.v_partii, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1);
   T.minDol = Math.min(T.minDol, d); T.maxDol = Math.max(T.maxDol, d);
   T.rezhim = d > V.vyshe ? 'sobran' : d < V.zhadnost ? 'zhadnyj' : d < V.nizhe ? 'myagkij' : '';
-  T.hodT -= dt / (T.rezhim === 'sobran' ? V.sobran_k : 1);
+  T.hodT -= dt / (T.rezhim === 'sobran' && !(D.urok && D.urok.temp_k) ? V.sobran_k : 1); // на уроке 1 темп задаёт игрок, «собранный» соперник не ускоряется
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
+  if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
   if (T.rezhim === 'zhadnyj' && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   const h = hody(S, D, 2);
   if (!h.length) return stjanut(S, D);
