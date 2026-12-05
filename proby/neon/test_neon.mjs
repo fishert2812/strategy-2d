@@ -345,7 +345,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const pole = (st, sd) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')); const s = sopernik(RAW.lestnica, RAW.soperniki.spisok, st); nastroit(Q, s); chervoUzla(Q, st); urokUzla(Q, st); return [Q, novayaPartiya(Q, sd, 0)]; };
   const vid = S => S.doma.map(d => d.tip + d.x + ',' + d.y + ':' + d.n).join(' ');
   ok([1, 2, 3].every(st => vid(pole(st, 1)[1]) === vid(pole(st, 99)[1])) && vid(pole(4, 1)[1]) !== vid(pole(4, 99)[1]), 'поле узла-урока меняется от зерна или урок попал на узел 4');
-  ok([1, 2, 3].every(st => { const [Q, S] = pole(st, 5); return Q.urok.slovo.length <= RAW.uroki.dlina && S.botT === Q.urok.son_s; }) && pole(1, 5)[1].botT > pole(2, 5)[1].botT, 'подсказка урока длиннее строки или соперник просыпается не вовремя');
+  ok([1, 2, 3].every(st => { const [Q, S] = pole(st, 5); return Q.urok.slovo.length <= RAW.uroki.dlina && S.botT === Q.urok.son_s; }) && RAW.uroki.uzly[1].temp_k > 1, 'подсказка урока длиннее строки, соперник просыпается не вовремя или на уроке 1 нет темпа «чуть медленнее игрока»');
   ok(!('uroki' in primenit(RAW, { uroki: false, put: true })) && !('uroki' in primenit(RAW, { uroki: true, put: false })), 'галочка «Узлы-уроки» не выключается');
   const igra = (st, sd) => { const [Q, S] = pole(st, sd); let t = 2; while (!S.itog && S.t < 300) { shag(S, Q, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, Q, 1, 0.15); } } return S.itog === 1; };
   let horosho = 0; const N = 10; for (let k = 0; k < N; k++) if ([1, 2, 3].every(st => igra(st, k * 2 + 1) || igra(st, k * 2 + 2))) horosho++;
@@ -557,7 +557,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
     while (S.t < 40 && !S.voiny.some(w => w.vlad === 2)) { shag(S, Q, 1 / 30); NT.shag(NJ, T, S, Q, 1 / 30); S.sob.length = 0; } return [S.t, Q.urok.son_s]; };
   const vse = [1, 2, 3].flatMap(st => [false, true].map(u => [st, u, ...pervyj(st, u)])), rano = vse.filter(([, , t, son]) => t < son - 0.05);
   ok(!rano.length, 'на уроке соперник ходит раньше son_s: ' + rano.map(([st, u, t, son]) => `узел ${st}${u ? ' умная' : ''} ${t.toFixed(1)} с < ${son} с`).join(', '));
-  ok(pervyj(1, false, true)[0] < RAW.uroki.uzly[1].son_s - 5, 'самопроверка: общий первый ход на уроке 1 не пойман');
+  ok(pervyj(2, false, true)[0] < RAW.uroki.uzly[2].son_s - 2, 'самопроверка: общий первый ход на уроке 2 не пойман');
   console.log('ПАСПОРТ: уроки с подстройкой — первый ход соперника ' + vse.map(([st, u, t, son]) => `узел ${st}${u ? ' умн.' : ''} ${t.toFixed(1)} с (son_s ${son})`).join(', ')); }
 /* 55. test_celi_chestnye (проверка по блокам 05.12, блок 3). «Успей»: на узле без Попкорна (особый узел 10 Пояса, где по сектору
    «15 планет») цель не больше ничьих и чужих планет на поле; на Попкорне 15 остаётся. «Продержись»: третья звезда достижима
@@ -573,4 +573,17 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(!!RAW.tekst.itog.zv_zahvati && C.zvezdyCeli({ n: 1, norma: 45, bystro: false, bez_poter: false }, null, {}).tretya.k === 'itog.zv_do', 'строка третьей звезды «Продержись» не в текстах или сломан обычный узел');
   ok(byl > est(S10), 'самопроверка: без cel.js узел 10 должен просить больше, чем планет на поле');
   console.log(`ПАСПОРТ: цели по полю — узел 10 «Успей» ${byl} → ${Q10.cel.n} (на поле ${est(S10)}), Попкорн узел 11: ${Qp.cel.n}; «Продержись» узел 9: бездействие ${zv(0, 0).n}★, захватил ${RAW.derzhis.zv_zahvatov} — ${zv(RAW.derzhis.zv_zahvatov, 0).n}★`); }
+/* 56. test_urok1_temp_igroka (Роман 05.12 11:36: «Пусть просто ходит медленно. Чтобы время хода! Должно быть как то соответствовать игроку - чуть медленне !»).
+   На уроке 1 соперник с подстройкой ходит чуть реже игрока: робот шлёт раз в 2 с — соперник примерно раз в 2·temp_k с, раз в 5 с — раз в 5·temp_k с.
+   Самопроверка: без temp_k соперник ходит в своём темпе, и от игрока он не зависит. */
+if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js');
+  const temp = (kazhd, bez) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')), s = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, 1); const ur = L.nastroit(Q, s); L.urokUzla(Q, 1); if (bez) delete Q.urok.temp_k;
+    const S = novayaPartiya(Q, 5, ur), T = NT.nachalo(NJ, S, Q, NT.novoe(NJ).s); let sled = 1, hody = [], bylo = T.hodT;
+    while (S.t < 40 && !S.itog) { shag(S, Q, 1 / 30); NT.shag(NJ, T, S, Q, 1 / 30); if (T.hodT > bylo) hody.push(S.t); bylo = T.hodT; S.sob.length = 0; // ход соперника — заново заведённые часы подстройки
+      if (S.t >= sled) { sled += kazhd; const m = S.doma.filter(d => d.vlad === 1).sort((a, q) => q.n - a.n)[0], c = S.doma.filter(d => d.vlad !== 1).sort((a, q) => a.n - q.n)[0]; if (m && c && m.n > 2) poslat(S, Q, m.id, c.id); else S.poslano++; } }
+    const t = hody.filter(x => x > 12), sh = t.slice(1).map((x, i) => x - t[i]); return sh.length ? sh.reduce((a, b) => a + b, 0) / sh.length : 99; };
+  const k = RAW.uroki.uzly[1].temp_k, b2 = temp(2), b5 = temp(5), s2 = temp(2, true), s5 = temp(5, true);
+  ok(b2 > 2 * 0.95 && b2 < 2 * k * 1.6 && b5 > 5 * 0.95 && b5 < 5 * k * 1.6 && b5 > b2 * 1.6, `урок 1: соперник ходит не «чуть медленнее игрока» — игрок раз в 2 с: соперник раз в ${b2.toFixed(1)} с, раз в 5 с: ${b5.toFixed(1)} с`);
+  ok(Math.abs(s5 - s2) < Math.abs(b5 - b2) * 0.5, `самопроверка: без temp_k темп соперника не должен идти за игроком (${s2.toFixed(1)} / ${s5.toFixed(1)} с)`);
+  console.log(`ПАСПОРТ: урок 1, темп соперника — игрок раз в 2 с: соперник раз в ${b2.toFixed(1)} с; игрок раз в 5 с: ${b5.toFixed(1)} с (temp_k ${k}); без темпа ${s2.toFixed(1)} / ${s5.toFixed(1)} с`); }
 process.exit(ploho ? 1 : 0);
