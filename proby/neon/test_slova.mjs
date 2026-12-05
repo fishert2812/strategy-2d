@@ -34,4 +34,13 @@ nado(!a.osh.length, 'ошибок скрипта нет ' + a.osh.join(' | '));
 const s = await partiya(false);
 nado(s.plohie.length > 0, `самопроверка: с выключенной галочкой слова всплывают (${s.plohie.length}: ${s.plohie.slice(0, 4).join(' | ')})`);
 console.log(`паспорт: заказано 2 партии по 25 с на узле 4 (галочка вкл и выкл), сыграно 2; захватов робота ${a.moih}, всплыло слов ${a.slova.length}, из них при захвате ${a.plohie.length}; в самопроверке ${s.plohie.length}; провалов ${plokho.length}`);
+// test_plashka_vdvoem (проверка по блокам 05.12, блок 5): плашка вдвоём (#onl) — «Друг вылетел», «Друг не вернулся» и все строки «Вдвоём» —
+// целиком в экране iPhone 390 и 375 точек, не обрезана по краям. Самопроверка: та же плашка в одну строку (nowrap) с длинной строкой вылезает.
+for (const w of [390, 375]) { const p = await (await b.newContext({ viewport: { width: w, height: 760 } })).newPage(); await p.goto(URL0); await p.waitForFunction(() => window.__neon, null, { timeout: 20000 });
+  const r = await p.evaluate(() => { const T = window.__neon.D.tekst.vdvoem, e = document.getElementById('onl'), plohie = [];
+    const mera = t => { e.textContent = t; e.classList.add('on'); const q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth; };
+    for (const k in T) if (k !== '_' && typeof T[k] === 'string' && T[k].length < 120 && !mera(T[k])) plohie.push(k);
+    e.style.whiteSpace = 'nowrap'; e.style.maxWidth = 'none'; const lomano = !mera('⏸ Друг вылетел — пауза. Он вернётся по той же ссылке'); e.style.whiteSpace = e.style.maxWidth = ''; e.classList.remove('on'); return { plohie, lomano, n: Object.keys(T).length }; });
+  nado(!r.plohie.length, `${w} точек: плашка вдвоём в экране (строк ${r.n}${r.plohie.length ? ', вылезают: ' + r.plohie.join(', ') : ''})`);
+  nado(r.lomano, `${w} точек: самопроверка — плашка в одну строку с длинной строкой вылезает за край`); await p.context().close(); }
 await b.close(); if (plokho.length) { console.log('ПРОВАЛ: ' + plokho.length); process.exit(1); }
