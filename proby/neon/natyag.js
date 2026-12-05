@@ -58,10 +58,10 @@ export function metriki(N, sost) {
   return { n: a.length, pobed: a.filter(x => x[0]).length, napr: a.filter(x => x[1] >= N.umno.napr_ot).length };
 }
 
-// Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже.
+// Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже. На узле-уроке первый ход — через son_s урока (на узле 1 соперник спит).
 export function nachalo(N, S, D, s, umno = false) {
   S.botT = Infinity;
-  return { umno, s, b: bot(N, s, umno), hodT: D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
+  return { umno, s, b: bot(N, s, umno), hodT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
 // Все разумные ходы соперника, лучший первым (та же оценка, что у botHod в sim.js).

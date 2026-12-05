@@ -547,4 +547,15 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   ok(!plohie.length, 'на уроке планеты налезают друг на друга: ' + plohie.join('; '));
   const [Q1, S1] = pole(13); S1.doma[3].x = S1.doma[2].x + 0.5; S1.doma[3].y = S1.doma[2].y; ok(nalez(Q1, S1).length > 0, 'самопроверка: нарочное налезание не поймано');
   console.log('ПАСПОРТ: уроки без налезания планет — узлов ' + UZ.length + ', налезает ' + plohie.length); }
+/* 54. test_urok1_sopernik_spit (проверка по блокам 05.12): на узлах-уроках 1–3 с подстройкой (галочка natyag, обычной и умной) соперник
+   делает первый ход не раньше son_s урока — на узле 1 новичок успевает прочитать строку, пока соперник спит. Раньше подстройка брала
+   общий первый ход (5 с) и на 6-й секунде забирала планету у Ядра. Самопроверка: с общим первым ходом соперник обязан пойти раньше. */
+if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js');
+  const pervyj = (st, umno, lomat) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')), s = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, st); const ur = L.nastroit(Q, s); L.urokUzla(Q, st);
+    const S = novayaPartiya(Q, 5, ur), T = NT.nachalo(NJ, S, Q, NT.novoe(NJ, umno).s, umno); if (lomat) T.hodT = Q.bot.pervyj_hod_s;
+    while (S.t < 40 && !S.voiny.some(w => w.vlad === 2)) { shag(S, Q, 1 / 30); NT.shag(NJ, T, S, Q, 1 / 30); S.sob.length = 0; } return [S.t, Q.urok.son_s]; };
+  const vse = [1, 2, 3].flatMap(st => [false, true].map(u => [st, u, ...pervyj(st, u)])), rano = vse.filter(([, , t, son]) => t < son - 0.05);
+  ok(!rano.length, 'на уроке соперник ходит раньше son_s: ' + rano.map(([st, u, t, son]) => `узел ${st}${u ? ' умная' : ''} ${t.toFixed(1)} с < ${son} с`).join(', '));
+  ok(pervyj(1, false, true)[0] < RAW.uroki.uzly[1].son_s - 5, 'самопроверка: общий первый ход на уроке 1 не пойман');
+  console.log('ПАСПОРТ: уроки с подстройкой — первый ход соперника ' + vse.map(([st, u, t, son]) => `узел ${st}${u ? ' умн.' : ''} ${t.toFixed(1)} с (son_s ${son})`).join(', ')); }
 process.exit(ploho ? 1 : 0);
