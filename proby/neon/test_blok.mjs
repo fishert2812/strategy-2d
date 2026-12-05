@@ -20,6 +20,9 @@ let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВ
 { const x = [0, 1, 2, 3, 4].map(u => MK.natyag(M, 0, u, 0)); ok(x.every((v, i) => i === 0 || v > x[i - 1]), 'натяг не растёт по уровням: ' + x.map(v => v.toFixed(2)));
   ok(MK.natyag(M, 0, 'boss', 0) > x[3], 'босс мягче 4-го уровня'); ok(MK.natyag(M, 0, 4, 0, 2) < x[4], 'поражение не смягчает уровень'); }
 
+// 2а. Без блоков (узел = одна партия) кривая берёт уровень bez_bloka: натяг и рычаги — числа, а не NaN (было: пустое число в json — соперник без Ядра).
+{ const x = MK.natyag(M, 0, M.bez_bloka, MK.trudnost(M, 4, 'p')), r = MK.rychagi(M, NJ, x, 3); ok([x, r.dumaet_s, r.zapas, r.oshibka].every(Number.isFinite), `без блоков натяг ${x}, рычаги ${JSON.stringify(r)}`); ok(!Number.isFinite(MK.natyag({ ...M, cel: [] }, 0, M.bez_bloka, 0)), 'самопроверка: пустая кривая должна давать не число'); }
+
 // 3. Бот не быстрее игрока (слово Романа 05.12): пауза бота не короче темпа при любом натяге.
 for (const x of [-6, -2, 0, 2, 4]) { const r = MK.rychagi(M, NJ, x, 2); ok(r.dumaet_s >= 2 * M.rMin - 1e-9, `натяг ${x}: бот ходит раз в ${r.dumaet_s.toFixed(2)} с при темпе игрока 2 с`); }
 

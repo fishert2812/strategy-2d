@@ -9,7 +9,7 @@ export const novoe = M => ({ th: M.th0, n: 0, temp: M.temp.start_s });
 export const trudnost = (M, st, vid) => cl(M.trudnost[st + vid] ?? M.trudnost[st + 'p'] ?? 0, -M.bMax, M.bMax) * M.sz;
 // Натяг соперника: uroven — 0..4 или 'boss', proigr — поражений на этом уровне подряд.
 export function natyag(M, th, uroven, b, proigr = 0) {
-  const p = uroven === 'boss' ? M.celBoss : M.cel[Math.max(0, Math.min(M.cel.length - 1, uroven))];
+  const p = uroven === 'boss' ? M.celBoss : M.cel[Math.max(0, Math.min(M.cel.length - 1, +uroven || 0))];
   return cl(th - lg(p) - M.alfa * b - Math.min(M.myMax, M.myagche * proigr), M.xMin, M.xMax);
 }
 // Рычаги при натяге x: пауза бота (с), запас искр в его Ядре, доля ошибок. NJ — natyag.json (шкала ошибок).
