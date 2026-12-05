@@ -11,7 +11,7 @@ import { sozdatDruzej } from './druzya.js';
 import { tx } from './teksty.js';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
-  const OT = c.OT, D = c.D, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
+  const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
   let rol = '', kod = '', sv = null, igra = false, P = null, gost = '', moj = 'g' + Math.random().toString(36).slice(2, 9), stat = '';
   let Kc = null, tc = 0, K = null, tik = 0, V = null, vvod = {}, chuzhK = -1, gryaz = false, nakop = 0, zhivT = 0, slyshal = 0, znaet = false, z = 0;
   let itog = 0, itogK = 0, fin = null, konecT = 0, poslK = 0, poslT = 0, rtt = 0, rtty = [], pingE = 0, pingT = 0, chasy = [], snimki = {}, sled = {}, otkatov = 0;
@@ -99,10 +99,10 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) { stat = TX('versiya'); OT.z('ОШИБКА', 'версия друга ' + m.ver); } vosstanovit(m); return; }
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }
-    if (m.t === 'ozhil') { OT.z('сеть', 'друг развернул игру — прямую связь заново'); if (pr) pr.zakryt(); rtcN = 0; rtcT = 0; if (igra) otchet(true); return; } // его прямая дорога умерла в фоне: наша тоже уже никуда не ведёт
+    if (m.t === 'ozhil') { OT.z(MZ.set, MZ.drug_razvernul); if (pr) pr.zakryt(); rtcN = 0; rtcT = 0; if (igra) otchet(true); return; } // его прямая дорога умерла в фоне: наша тоже уже никуда не ведёт
     if (m.t === 'smajl') { if (O.smajly.spisok.includes(m.e)) smajl(m.e, false); return; }
     if (rol === 'h' && m.t === 'privet' && !igra && !gost && !m.v && m.ver && m.ver !== D.versiya) { // версии разошлись: старшая не начинает, младшая обновляется сама и входит снова
-      OT.z('вдвоём', 'версия друга ' + m.ver, 'моя ' + D.versiya); if (m.ver > D.versiya) { sv.poslat({ t: 'obnovlyayus', ot: moj, komu: m.ot }); obnovitsya(); } else { sv.poslat({ t: 'staraya', ot: moj, komu: m.ot, ver: D.versiya }); if (!zametka) { zametka = TX('drug_obnovlyaet'); ekran(); } } return; }
+      OT.z(MZ.vd, MZ.versiya + ' ' + m.ver, MZ.moya + ' ' + D.versiya); if (m.ver > D.versiya) { sv.poslat({ t: 'obnovlyayus', ot: moj, komu: m.ot }); obnovitsya(); } else { sv.poslat({ t: 'staraya', ot: moj, komu: m.ot, ver: D.versiya }); if (!zametka) { zametka = TX('drug_obnovlyaet'); ekran(); } } return; }
     if (rol === 'g' && !igra && m.komu === moj && (m.t === 'staraya' && m.ver > D.versiya || m.t === 'obnovlyayus')) { if (m.t === 'staraya') obnovitsya(); else if (!zametka) { zametka = TX('drug_obnovlyaet'); ekran(); } return; }
     if (m.t === 'propal') { OT.z('друг', 'свернул или закрыл игру'); slyshal = t - O.zhdat_s * 1000 - 1; return; } // друг свернул или закрыл игру: пауза сразу
     if (m.ya && (m.t === 'privet' || m.t === 'start')) DR.dobavit(m.ya); // сыграли вдвоём — уже друзья
@@ -173,18 +173,18 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   const OB = 'neon_obnov' + (new URLSearchParams(location.search).get('profil') || '');
   function obnovitsya() { // у друга версия новее: запоминаем, кто мы в этой игре, обновляемся и входим снова с тем же кодом
     if (obnT) return; if (obnBylo === D.versiya) { zametka = TX('obnovi_sam'); ekran(); return; } // уже обновлялись, а версия та же — сайт ещё не отдал новую: не крутим перезагрузки
-    obnT = 1; zametka = TX('obnovlyayus'); ekran(); document.body.dataset.obnov = '1'; const nv = $('novver'); if (nv) nv.remove(); // плашка «Вышел Неон N» не спорит с автообновлением OT.z('вдвоём', 'обновляюсь до версии друга');
+    obnT = 1; zametka = TX('obnovlyayus'); ekran(); document.body.dataset.obnov = '1'; const nv = $('novver'); if (nv) nv.remove(); OT.z(MZ.vd, MZ.obnovlyayus); // плашка «Вышел Неон N» не спорит с автообновлением
     try { localStorage.setItem(OB, JSON.stringify({ rol, kod, b: brI, ot: D.versiya, t: Date.now() })); } catch (_) {} setTimeout(() => c.obnovit(), 400); }
   function posleObnov() { let z0 = null; try { z0 = JSON.parse(localStorage.getItem(OB) || 'null'); localStorage.removeItem(OB); } catch (_) {}
-    if (!z0 || Date.now() - z0.t > O.obnov_s * 1000) return false; obnBylo = z0.ot; OT.z('вдвоём', 'обновился', z0.ot + '→' + D.versiya); if (z0.rol === 'h') pozvat(z0.kod, z0.b); else voiti(z0.kod, z0.b); return true; }
+    if (!z0 || Date.now() - z0.t > O.obnov_s * 1000) return false; obnBylo = z0.ot; OT.z(MZ.vd, MZ.obnovilsya, z0.ot + '→' + D.versiya); if (z0.rol === 'h') pozvat(z0.kod, z0.b); else voiti(z0.kod, z0.b); return true; }
   function ozhit() { // развернул игру: телефон в фоне мог молча порвать обе дороги — строим их заново и сразу говорим другу
-    if (!rol || !sv || document.hidden) return; OT.z('сеть', 'развернул игру — связь заново'); brFix = true; ozhilZhdet = true; slyshal = performance.now(); rtcN = 0; rtcT = 0; soedinit(brI); }
+    if (!rol || !sv || document.hidden) return; OT.z(MZ.set, MZ.razvernul); brFix = true; ozhilZhdet = true; slyshal = performance.now(); rtcN = 0; rtcT = 0; soedinit(brI); }
   function smajl(e, moe) { // смайл всплывает над Ядром того, кто его послал
     const d = V && V.doma.find(q => q.tip === 'hq' && q.vlad === (moe ? 1 : 2)); if (!d || !c.vPx) return; const [x, y] = c.vPx(d.x, d.y), q = document.createElement('div');
     q.className = 'smajl' + (moe ? ' moe' : ' ego'); q.textContent = e; q.style.left = Math.max(40, Math.min(innerWidth - 40, x)) + 'px'; q.style.top = y + 'px'; q.style.animationDuration = O.smajly.zhit_s + 's'; document.body.appendChild(q); setTimeout(() => q.remove(), O.smajly.zhit_s * 1000); }
   const smR = document.createElement('div'); smR.id = 'smajly'; const kn = e => `<button data-e="${e}">${e}</button>`, pol = Math.ceil(O.smajly.spisok.length / 2); smR.innerHTML = `<span>${O.smajly.spisok.slice(0, pol).map(kn).join('')}</span><span>${O.smajly.spisok.slice(pol).map(kn).join('')}</span>`; document.body.appendChild(smR); // по краям внизу: между ними своё Ядро
   smR.addEventListener('pointerdown', e => { const b = e.target.closest('button'); e.preventDefault(); e.stopPropagation(); if (!b || !sv || !K) return; const t = performance.now(); if (t - smT < O.smajly.pauza_s * 1000) return; smT = t;
-    shli({ t: 'smajl', ot: moj, e: b.dataset.e }); smajl(b.dataset.e, true); OT.z('вдвоём', 'смайл', b.dataset.e); smR.classList.add('zhdi'); setTimeout(() => smR.classList.remove('zhdi'), O.smajly.pauza_s * 1000); });
+    shli({ t: 'smajl', ot: moj, e: b.dataset.e }); smajl(b.dataset.e, true); OT.z(MZ.vd, MZ.smajl, b.dataset.e); smR.classList.add('zhdi'); setTimeout(() => smR.classList.remove('zhdi'), O.smajly.pauza_s * 1000); });
   $('menu').addEventListener('change', e => { if (e.target.id === 'drimya') DR.imya(e.target.value); });
   $('onl').addEventListener('click', e => { if (e.target.closest('[data-m="d_pobeda"]')) { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); } });
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('dr_'))) return;
