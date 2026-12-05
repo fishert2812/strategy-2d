@@ -13,7 +13,7 @@ async function mery(w, h, staraya) {
   await p.addInitScript(() => { if (!sessionStorage.getItem('pr')) { sessionStorage.setItem('pr', 1); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 1, podryad: 0, shchit: false, rekord: 1 })); } });
   await p.goto(URL0 + '?seed=3'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
   await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1500);
-  if (staraya) await p.addStyleTag({ content: STARAYA });
+  if (staraya) { await p.evaluate(() => document.body.classList.remove('ui2')); await p.addStyleTag({ content: STARAYA }); } // прежняя вёрстка — без нового вида ui2
   const r = await p.evaluate(() => {
     const N = window.__neon, D = N.D, T = D.tekst.pole, pd = document.getElementById('podskazka'), $ = id => document.getElementById(id).getBoundingClientRect();
     const stroki = [...Object.values(D.uroki.uzly).map(u => u.slovo), T.podsk_start, T.podsk_zov, T.podsk_yadro,

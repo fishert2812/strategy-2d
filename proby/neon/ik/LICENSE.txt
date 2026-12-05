@@ -14,3 +14,5 @@ star-prominences.svg
 wind-hole.svg
 wind-slap.svg
 padlock.svg
+stopwatch.svg
+shield.svg
