@@ -6,7 +6,7 @@ const pw = await import(process.env.PW || 'playwright').then(m => m.default || m
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=2&seed=5';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
-const SLOVA = /^(Твоя!|Отняли!|Смяли!.*|Тебя смяли!|Вничью!|Разбежались!)$/;
+const SLOVA = /[A-Za-zА-Яа-яЁё]/; // с 05.12 (проверка по блокам: «БАБАХ!», «ОТКРЫТ!» обрезано) на поле никаких слов, только числа вроде «+15»
 async function partiya(bezslov) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
   await p.addInitScript(v => { if (sessionStorage.getItem('pr')) return; sessionStorage.setItem('pr', 1);
@@ -34,6 +34,23 @@ nado(!a.osh.length, 'ошибок скрипта нет ' + a.osh.join(' | '));
 const s = await partiya(false);
 nado(s.plohie.length > 0, `самопроверка: с выключенной галочкой слова всплывают (${s.plohie.length}: ${s.plohie.slice(0, 4).join(' | ')})`);
 console.log(`паспорт: заказано 2 партии по 25 с на узле 4 (галочка вкл и выкл), сыграно 2; захватов робота ${a.moih}, всплыло слов ${a.slova.length}, из них при захвате ${a.plohie.length}; в самопроверке ${s.plohie.length}; провалов ${plokho.length}`);
+// test_sshibka_vidna (проверка по блокам 05.12, блок 2: «сшибку отрядов почти не видно»): даже мелкая сшибка (1 на 1) даёт два кольца
+// (цвета победителя и белое), не меньше sshibka.vid.iskr_min искр и тряску не меньше tryaska_min. Самопроверка: без vid мелкая сшибка — тряска меньше.
+{ const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await p.goto(URL0); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+  await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 500); await p.waitForFunction(() => window.__neon.S.t > 1.5, null, { timeout: 20000 });
+  const mera = () => p.evaluate(() => new Promise(r => { const N = window.__neon, d = N.S.doma[2], v0 = N.vidSshibki(); N.S.sob.push({ tip: 'sshibka', x: d.x, y: d.y + 1.2, a: 1, b: 1, vlad: 1, proshlo: 0, bolshaya: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => { const v = N.vidSshibki(); r({ ...v, kolec: v.kolec - v0.kolec, iskr: v.iskr - v0.iskr }); })); }));
+  const V = await p.evaluate(() => window.__neon.P.sshibka && window.__neon.P.sshibka.vid), a = await mera();
+  nado(!!V && a.kolec >= 2 && a.iskr >= V.iskr_min * 0.7 && a.tryaska >= V.tryaska_min * 0.8, `мелкая сшибка видна: колец +${a.kolec}, искр +${a.iskr}, тряска ${a.tryaska.toFixed(2)} (нужно 2, ${V && V.iskr_min}, ${V && V.tryaska_min})`);
+  await p.evaluate(() => { window.__neon.P.sshibka.vid = {}; }); await p.waitForTimeout(2500); const s = await mera();
+  nado(s.tryaska < a.tryaska * 0.6, `самопроверка: без vid мелкая сшибка трясёт слабее (${s.tryaska.toFixed(2)} против ${a.tryaska.toFixed(2)})`);
+  // test_nazvanie_ne_zakryvaet (блок 2): пока тянешь, название планеты сверху экрана и не лежит ни на одной планете ниже строки подсказки
+  const r = await p.evaluate(() => { const { S, vPx } = window.__neon, m = S.doma.find(d => d.vlad === 1), c = S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq').sort((a, q) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0]; return { a: vPx(m.x, m.y), b: vPx(c.x, c.y) }; });
+  await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 6 }); await p.waitForTimeout(250);
+  const sl = await p.evaluate(() => { const e = document.getElementById('slovo'), q = e.getBoundingClientRect(), { S, vPx } = window.__neon; const pod = S.doma.filter(d => { const [x, y] = vPx(d.x, d.y); return x > q.left - 20 && x < q.right + 20 && y > q.top && y < q.bottom + 8 && y > 130; }); return { vid: getComputedStyle(e).display !== 'none', top: q.top, bottom: q.bottom, pod: pod.length, t: e.textContent }; });
+  await p.mouse.up();
+  nado(sl.vid && sl.bottom < 130 && !sl.pod, `пока тянешь, название «${sl.t}» сверху (низ ${Math.round(sl.bottom)} точек) и не закрывает планеты (${sl.pod})`);
+  await p.context().close(); }
 // test_plashka_vdvoem (проверка по блокам 05.12, блок 5): плашка вдвоём (#onl) — «Друг вылетел», «Друг не вернулся» и все строки «Вдвоём» —
 // целиком в экране iPhone 390 и 375 точек, не обрезана по краям. Самопроверка: та же плашка в одну строку (nowrap) с длинной строкой вылезает.
 for (const w of [390, 375]) { const p = await (await b.newContext({ viewport: { width: w, height: 760 } })).newPage(); await p.goto(URL0); await p.waitForFunction(() => window.__neon, null, { timeout: 20000 });
