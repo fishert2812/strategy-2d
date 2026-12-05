@@ -88,7 +88,7 @@ const zvezdy = []; for (let i = 0; i < 46; i++) { const m = list(Tiskra, 1); m.u
 let W = 1, H = 1, U = 40, CY = 0, tryaska = 0, tx = 0, ty = 0, udarSshibki = 0;
 function razmer() {
   W = window.innerWidth; H = window.innerHeight; U = Math.min(W / D.pole.shir, (H - 30) / D.pole.vys); CY = 15 / U;
-  renderer.setPixelRatio(Math.min(3, window.devicePixelRatio || 1)); renderer.setSize(W, H, false);
+  renderer.setPixelRatio(Math.min(D.risovanie.chetkost_max, window.devicePixelRatio || 1)); renderer.setSize(W, H, false); // ×3 iPhone рисовал в 2,25 раза больше точек со сглаживанием — Роман 05.12 «начало опять подрагивать». ×2 на глаз не отличить
   const hw = W / 2 / U, hh = H / 2 / U; cam.left = -hw; cam.right = hw; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix();
   fon.scale.set(hw * 2.2, hh * 2.2, 1); vspyshka.scale.set(hw * 2.4, hh * 2.4, 1);
 }
@@ -466,7 +466,6 @@ $('ktext').addEventListener('click', async e => { const b = e.target.closest('#h
 const otl = () => P.otlozh && P.sohr && hran('neon_otlozh'), otlozhit = () => { if (!P.otlozh || !P.sohr || !shtraf() || !partiya || partiya.vyzov || partiya.pere || ON.idet()) return false; hran('neon_otlozh', snimok(S, partiya)); localStorage.removeItem('neon_sohr'); return true; };
 const sohranit = () => { if (P.sohr && idet() && !ON.idet() && !Q.get('bot')) hran('neon_sohr', snimok(S, partiya)); }; // партия ждёт, даже если игру закрыли
 setInterval(sohranit, 2000); window.addEventListener('pagehide', sohranit);
-addEventListener('pagehide', sohranit); setInterval(sohranit, 3000); // Safari может закрыть вкладку без visibilitychange — партия пишется и раз в 3 с
 document.addEventListener('visibilitychange', () => { if (document.hidden) sohranit(); if (document.hidden && !pauza && idet()) menu('pauza'); }); // свернул игру — партия ждёт на паузе
 let sbrosT = 0; const sbrosTekst = () => { $('osbros').textContent = chas < sbrosT ? 'Точно? Нажми ещё раз' : 'Сбросить прогресс'; };
 function sbrosit() { ntSost = null; mkSost = null; blk = null; for (const k of ['neon_blok', 'neon_merka', 'neon_otlozh', 'neon_lestnica', 'neon_seriya', 'neon_rekordy', 'neon_slava', 'neon_natyag', 'neon_natyag_ist', 'neon_zvezdy', 'neon_vetki']) localStorage.removeItem(k); vetki = {}; trofei.length = 0; hran('neon_trofei', trofei); lest = { stupen: 1, podryad: 0, shchit: false, rekord: 1 }; seriya = 0; for (const k in videl) delete videl[k]; localStorage.removeItem('neon_sohr'); }
