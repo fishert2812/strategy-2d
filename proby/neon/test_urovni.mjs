@@ -23,6 +23,7 @@ for (const { u, k } of vse) { if (!u.doma) continue; const t = [[0, -5.6], [0, 5
 const pole = (blk, seed) => { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); P.sop = { skorost: 1, hq_rost: 1, start: 0, pushka: 0 }; UR.vUroven(P, RAW, U, UR.uroven(U, blk), blk); return novayaPartiya(P, seed, 0).doma.map(d => `${d.tip}@${d.x.toFixed(2)},${d.y.toFixed(2)}/${Math.round(d.n)}`).join(' '); };
 for (const { u, k, blk } of vse) if (u.doma) ok(pole(blk, 11) === pole(blk, 98765), `${k}: поле меняется от семени`);
 for (let b = 1; b <= 15; b++) { const p = [0, 1, 2, 3, 4].filter(j => U.bloki[b - 1].urovni[j].doma).map(j => pole({ blok: b, uroven: j, boss: 0 }, 5)); ok(new Set(p).size === p.length, `блок ${b}: два уровня с одним полем`); }
+ok(UR.srednyaya({ '2.1': 3, '2.2': 2, '2.3': 2, '2.4': 3, '2.5': 2 }, 2) === 2.4 && UR.srednyaya({ '2.1': 3 }, 2) === 0.6 && UR.klyuch({ blok: 4, uroven: 1, boss: 0 }) === '4.2', 'средняя звёзд блока: 3,2,2,3,2 — не 2,4');
 // 4
 const celiSektora = D => [1, 2, 3, 4, 5].map(q => new Set(D.bloki.slice(3 * (q - 1), 3 * q).flatMap(b => b.urovni.map(u => u.cel && u.cel.tip).filter(Boolean))));
 const celi = U => celiSektora(U).slice(1).every(s => s.has('uspej') && s.has('derzhis'));

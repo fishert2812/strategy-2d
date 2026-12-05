@@ -17,3 +17,8 @@ export function vUroven(P, D, U, u, blk) {
 }
 // Имя и прикол уровня для экранов: «Блок 4 · Островки».
 export const imya = (U, blk) => { const u = uroven(U, blk); return u ? { imya: u.imya, prikol: u.prikol } : null; };
+// Звёзды уровня (design/neon_urovni.md, раздел 5, Роман 05.12: «оценки за каждый уровень а потом среднее выводить… 2,33 звезды»):
+// ключ уровня «4.2» (страж — «с1»), норма третьей звезды — norma_s уровня; блок — среднее лучших звёзд пяти уровней, один знак.
+export const klyuch = blk => blk.boss ? 'с' + blk.boss : blk.blok + '.' + (blk.uroven + 1);
+export const normaZvezd = (Z, u) => u && u.norma_s ? { ...Z, norma_s: [u.norma_s] } : Z;
+export const srednyaya = (zv, blok) => Math.round([1, 2, 3, 4, 5].reduce((s, j) => s + (zv[blok + '.' + j] || 0), 0) / 5 * 10) / 10;
