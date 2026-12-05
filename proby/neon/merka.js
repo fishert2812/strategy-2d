@@ -1,0 +1,29 @@
+// «Мерка»: подстройка соперника для блока из 5 уровней. Числа — merka.json, разбор и прогон — design/neon_podstroika_dofamin.md.
+// Игра меряет навык игрока th (Эло с поправкой «насколько было на грани»); сила соперника в партии — по кривой блока,
+// а не по накопленной серии, поэтому серии побед не уносят соперника в «лютого». Бот не быстрее игрока: пауза от темпа игрока.
+// Ходы делает natyag.shag (удар в лоб, жадность) с выключенным ускорением «собран».
+import { bot } from './natyag.js';
+const sig = x => 1 / (1 + Math.exp(-x)), lg = p => Math.log(p / (1 - p)), cl = (x, a, b) => Math.max(a, Math.min(b, x));
+export const novoe = M => ({ th: M.th0, n: 0, temp: M.temp.start_s });
+// Трудность узла st для уровня: vid — 'u' урок, 'p' обычный, 'c' с целью, 'b' босс.
+export const trudnost = (M, st, vid) => cl(M.trudnost[st + vid] ?? M.trudnost[st + 'p'] ?? 0, -M.bMax, M.bMax) * M.sz;
+// Натяг соперника: uroven — 0..4 или 'boss', proigr — поражений на этом уровне подряд.
+export function natyag(M, th, uroven, b, proigr = 0) {
+  const p = uroven === 'boss' ? M.celBoss : M.cel[Math.max(0, Math.min(M.cel.length - 1, uroven))];
+  return cl(th - lg(p) - M.alfa * b - Math.min(M.myMax, M.myagche * proigr), M.xMin, M.xMax);
+}
+// Рычаги при натяге x: пауза бота (с), запас искр в его Ядре, доля ошибок. NJ — natyag.json (шкала ошибок).
+export function rychagi(M, NJ, x, temp) {
+  return { dumaet_s: temp * cl(Math.exp(-x / M.beta), M.rMin, M.rMax), zapas: Math.round(cl(M.gamma * x, M.zMin, M.zMax)), oshibka: bot(NJ, cl(0.3 * x, -0.8, 2), true).oshibka };
+}
+// Касание игрока: копим паузы между касаниями (длинные раздумья не считаем) — из них темп.
+export function kas(M, S) { if (S.mkL != null) { const p = S.t - S.mkL; if (p > 0.05 && p <= M.temp.dlinnee_s) (S.mkP = S.mkP || []).push(p); } S.mkL = S.t; }
+const mediana = a => { const b = a.slice().sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : (b[i - 1] + b[i]) / 2; };
+// После партии: новая мера и темп. p — { pobeda, minDol, maxDol, x, b }.
+export function posle(M, sost, p, S) {
+  const pr = sig(sost.th - p.x - p.b), soft = p.pobeda ? 0.5 + 0.5 * cl((p.minDol - 0.3) / 0.3, 0, 1) : 0.5 * cl((p.maxDol - 0.4) / 0.25, 0, 1);
+  const y = (1 - M.w) * (p.pobeda ? 1 : 0) + M.w * soft, K = Math.max(M.Kmin, M.K0 / Math.sqrt(1 + sost.n / M.n0));
+  const n = { ...sost, n: sost.n + 1, th: cl(sost.th + cl(K * (y - pr), -M.D, M.D), M.xMin, M.xMax) };
+  const P = S && S.mkP || []; if (P.length >= M.temp.min_kasanij) n.temp = cl((1 - M.temp.novoe) * sost.temp + M.temp.novoe * mediana(P), M.temp.ot, M.temp.do);
+  return n;
+}
