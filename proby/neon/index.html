@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="neon-versiya" content="89"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -272,6 +273,7 @@ var.ik > var { display: block; width: 100%; height: 100%; background: color-mix(
 @keyframes zagr { from { left: -40%; } to { left: 100%; } }
 #zagruzka.ushla { opacity: 0; pointer-events: none; }
 #oshibka:not(:empty) { z-index: 950; }
+#novver { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 58px); display: none; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 24px; background: rgba(15, 18, 48, 0.94); box-shadow: inset 0 0 0 1.5px rgba(255, 200, 61, 0.6), 0 8px 24px rgba(0, 0, 0, 0.5); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; } body:has(#menu.on) #novver { display: flex; } #novver button { min-height: 40px; min-width: 0; margin: 0; padding: 0 16px; border: 0; border-radius: 20px; background: #ffc83d; color: #1a1200; font: inherit; }
 </style>
 </head>
 <body>
