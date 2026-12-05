@@ -22,6 +22,8 @@ export function posle(s, pobeda) {
   n.uroven = 0; n.vBloke = 0; if (s.blok % 3 === 0) n.boss = sektorBloka(s.blok); n.blok++;
   return { sost: n, chto: 'blok', bezPoter: s.vBloke === 0 };
 }
+// Семя поля уровня: повтор уровня и перезагрузка дают то же поле (Роман 05.12: «в блоке меняются карты»). Авторские поля уровней подставляются поверх (тред уровней).
+export const semya = s => (s.boss ? 7919 * (1000 + s.boss) : 7919 * (10 * s.blok + s.uroven) + 104729) % 1e9;
 export const stupen = s => konec(s) ? 31 : uzel(s); // узел карты, на котором идёт бой
 export const tochki = s => s.boss ? '' : '●'.repeat(s.uroven) + '○'.repeat(UROVNEJ - s.uroven); // полоска уровней на поле
 // Для карты (тред меню): 20 остановок по порядку — блоки и боссы, что зажжено и где ты сейчас.
