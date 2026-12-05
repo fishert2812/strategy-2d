@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="100"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="101"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -149,6 +149,7 @@ body.ui2 #podskazka.cel2 { display: flex; align-items: center; gap: 10px; paddin
 #sop.v2 .pog { margin-top: 12px; font-size: 18px; font-weight: 800; color: #ffd27a; }
 #sop.v2 .yakol { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 3px solid #ff3d7f; box-shadow: 0 0 18px #ff3d7f, inset 0 0 18px rgba(255, 61, 127, 0.6); animation: yak 0.8s ease-in-out infinite alternate; pointer-events: none; } #sop.v2 .yakol.moe { border-color: #19e3ff; box-shadow: 0 0 18px #19e3ff, inset 0 0 18px rgba(25, 227, 255, 0.6); } #sop.v2 .yakol small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 8px; white-space: nowrap; font-size: 15px; font-weight: 800; font-style: normal; color: #ffd9e4; text-shadow: 0 0 8px #ff3d7f; } #sop.v2 .yakol.moe small { color: #eafcff; text-shadow: 0 0 8px #19e3ff; } @keyframes yak { to { transform: scale(1.12); } } /* кольцо на Ядре, о котором цель: слово показано, а не объяснено */
 #sop.v2 .kas { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 48px); font-size: 16px; font-style: normal; opacity: 0.85; animation: dyh 0.9s ease-in-out infinite alternate; }
+body.ui2 #podskazka.cel2 b.slova { font-size: 16px; white-space: nowrap; } @media (max-height: 700px) { body.ui2 #podskazka.cel2 { transform: scale(0.86); transform-origin: top center; } } /* первые секунды 5-го уровня блока счётчик цели говорит её словами */
 #sop span { font-size: 15px; opacity: 0.75; } #sop p { margin: 6px 0 0; font-size: 20px; font-weight: 700; } #sop small { font-size: 17px; opacity: 0.8; font-style: italic; }
 .repl { position: absolute; transform: translate(-50%, -50%); font-size: 16px; font-weight: 800; white-space: nowrap; padding: 5px 11px; border-radius: 14px; background: rgba(40, 6, 22, 0.9); color: #ffd9e4; box-shadow: 0 0 10px #ff3d7f; animation: repl 1.9s ease-out forwards; }
 @keyframes repl { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 18% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
