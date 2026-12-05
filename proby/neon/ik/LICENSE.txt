@@ -13,3 +13,4 @@ speedometer.svg
 star-prominences.svg
 wind-hole.svg
 wind-slap.svg
+padlock.svg
