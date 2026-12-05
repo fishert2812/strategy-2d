@@ -22,7 +22,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   const klon = S => { const { r, sob, ...o } = S; const k = structuredClone(o); k.sob = []; return rng(k); };
   const snimok = () => JSON.parse(JSON.stringify(Kc, (k, v) => k === 'sob' ? [] : v));
   const otp = S => S.doma.map(d => d.vlad + ':' + Math.floor(d.n)).join(' '); // отпечаток поля для сверки
-  const tekst = t => { const e = $('onl'); e.textContent = t; e.classList.toggle('on', !!t); };
+  const tekst = (t, zabrat = false) => { const e = $('onl'), h = t && zabrat ? `<p>${t}</p><button class="gl" data-m="d_pobeda">${TX('zabrat')}</button>` : t; if (e.dataset.h !== h) { e.dataset.h = h; if (zabrat) e.innerHTML = h; else e.textContent = t; } e.classList.toggle('on', !!t); e.classList.toggle('knopka', !!(t && zabrat)); }; // друг не вернулся — «Забрать победу» прямо на плашке
   const dolya = (S, iz) => { const d = S.doma[iz]; return d ? Math.ceil((Math.floor(d.n) - d.ochered.reduce((s, o) => s + o.ost, 0)) * D.posyl.dolya) : 0; };
   const svoj = () => rol === 'h' ? 1 : 2;
   const ZAP = 'neon_drug', zapomnit = () => { try { localStorage.setItem(ZAP, JSON.stringify({ rol, kod, b: brI, moj, t: Date.now() })); } catch (_) {} }, zabyt = () => { try { localStorage.removeItem(ZAP); } catch (_) {} };
@@ -141,7 +141,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     const net = znaet && t - slyshal > O.zhdat_s * 1000;
     if (zhdu !== zhdal) { zhdal = zhdu; OT.z('вдвоём', zhdu ? (net ? 'друг молчит — пауза' : !znaet ? 'жду друга' : 'друг отстал — жду') : 'идём дальше', 'т' + tik, 'известно до т' + tc); }
     if (t - statT > D.otlov.svyaz_s * 1000) { statT = t; OT.z('связь', put, 'дорога ' + Math.round(rtt) + ' мс', 'т' + tik + '/' + tc + '/' + chuzhK, 'откатов ' + otkatov, 'писем ' + putN.pryamo + '/' + putN.yashik); }
-    tekst(!znaet ? TX('podklyuchaetsya') : net ? TX(t - slyshal > O.poterya_s * 1000 ? 'ne_vernulsya' : 'vyletel') : zhdu ? TX('ne_na_svyazi') : stat);
+    tekst(!znaet ? TX('podklyuchaetsya') : net ? TX(t - slyshal > O.poterya_s * 1000 ? 'ne_vernulsya' : 'vyletel') : zhdu ? TX('ne_na_svyazi') : stat, net && t - slyshal > O.poterya_s * 1000);
     n = Math.max(0, Math.min(n, tc + OKNO - tik)); if (zhdu) n = 0; // друг молчит или вылетел — пауза
     const sob = []; vpered(K, n, sob); otchet(); V.sob.length = 0; vid(sob); return V;
   }
@@ -150,7 +150,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     const e = $('menu'), ssyl = ssylka();
     if (vozvrat) v = 'v'; const sost = sv && sv.gotov() ? TX(v === 'h' ? 'zhdem' : 'svyaz_est') : TX('podklyuchayus');
     const html = v === 'h' ? `<h1>${TX('zagolovok')}</h1><p>${TX('kod_igry')}</p><p class="kod">${kod}</p><button class="gl" data-m="d_slat">${TX('otpravit')}</button><p class="tih" id="dsost">${sost}</p><p class="tih">${ssyl}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
-      : v === 'g' || v === 'v' ? `<h1>${TX('zagolovok')}</h1><p>${TX(v === 'v' ? 'vozvrashchayus' : 'vhozhu')} ${kod}</p><p class="tih">${nenajden ? TX('ne_otvechaet') : sost}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
+      : v === 'g' || v === 'v' ? `<h1>${TX('zagolovok')}</h1><p>${TX(v === 'v' ? 'vozvrashchayus' : 'vhozhu')} ${kod}</p><p class="tih">${nenajden ? TX(v === 'v' ? 'ne_v_igre' : 'ne_otvechaet') : sost}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
       : `<h1>${TX('zagolovok')}</h1><p>${TX('drug_otkroet')}</p><button class="gl" data-m="d_pozvat">${TX('pozvat')}</button><h1 style="font-size:22px;margin:6px 0 0">${TX('druzya')}</h1>${DR.html()}<button class="vtor vvod" data-m="d_vvod">${TX('vvesti_kod')}</button><div class="kodblok"><p class="tih">${TX('prislal_kod')}</p><input id="dkod" inputmode="numeric" maxlength="5" placeholder="${TX('kod')}"><button class="vtor" data-m="d_kod">${TX('vojti')}</button></div><p class="tih" id="dsoob"></p><button class="vtor nazad" data-m="d_otmena">${TX('nazad')}</button>`;
     if (c.vShtorke && c.vShtorke(html)) return; // большая карта: «Вдвоём» шторкой снизу поверх карты (эскиз 8)
     e.className = 'on dom drug'; e.innerHTML = html;
@@ -163,6 +163,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     vyjti(false); rol = 'g'; kod = k; brFix = b != null; nenajden = false; soedinit(b || 0); const t0 = performance.now(); ekran(); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} const t = setInterval(() => { if (rol !== 'g' || K) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, p: performance.now(), ya: DR.ya() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
 
   $('menu').addEventListener('change', e => { if (e.target.id === 'drimya') DR.imya(e.target.value); });
+  $('onl').addEventListener('click', e => { if (e.target.closest('[data-m="d_pobeda"]')) { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); } });
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('dr_'))) return;
     if (k === 'd_pozvat' || k === 'dr_zov') { vyjti(false); rol = 'h'; kod = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000); soedinit(); ekran(); if (k === 'dr_zov') DR.pozvat(b.dataset.id, kod, brI); }
     else if (k === 'dr_ssylka') { const url = DR.ssylka(); try { await navigator.share({ title: TX('neon'), text: TX('v_druzya'), url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(url); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = url; } } }
