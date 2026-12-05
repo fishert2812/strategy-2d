@@ -18,7 +18,7 @@ export function partiya(st, s, robot, seed, zakony = true, ds = 0, o = {}) {
   const sop0 = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, st);
   let zk = null; if (zakony) { const sk = L.sektor(RAW.sektora, st); zk = sk && sk.zakon; }
   const P = primenit(RAW, vybrat(RAW.opyty, {}, zk)); if (P.rezh) P.rezh.vkl = false;
-  const sop = { ...sop0 }; sop.boss = L.boss(P, st, NS) && o.boss !== false; const ur = L.nastroit(P, sop); const sek = L.sektor(P.sektora, st); L.rostSektora(P, sek); L.chervoUzla(P, st); L.urokUzla(P, st); delete P.cel; if (o.cel !== false) L.celUzla(P, P.sektora, st); if (P.cel && P.cel.tip==='uspej' && o.uspN) P.cel.n = o.uspN(s + ds, st); if (P.cel && o.celSoft) { if (P.cel.tip==='uspej') { P.cel.n = Math.max(3, P.cel.n - o.celSoft); } }
+  const sop = { ...sop0 }; sop.boss = L.boss(P, st, NS) && o.boss !== false; const ur = L.nastroit(P, sop); if (o.start) P.sop.start += o.start; const sek = L.sektor(P.sektora, st); L.rostSektora(P, sek); L.chervoUzla(P, st); if (o.urok !== false) L.urokUzla(P, st); else delete P.urok; delete P.cel; if (o.cel !== false) L.celUzla(P, P.sektora, st); if (P.cel && P.cel.tip==='uspej' && o.uspN) P.cel.n = o.uspN(s + ds, st); if (P.cel && o.celSoft) { if (P.cel.tip==='uspej') { P.cel.n = Math.max(3, P.cel.n - o.celSoft); } }
   if (zk && !P.urok) L.hozyain(P, zk);
   const S = novayaPartiya(P, seed, ur), nt = NT.nachalo(NJ, S, P, s + ds, true); const p = sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka;
   let t = 2; const [kazhd, osh] = robot; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = kazhd; botHod(S, P, 1, osh); } }
@@ -51,6 +51,31 @@ export function pohod(robot, v0, seedBase, maxPartij = 400) { const RR = st => !
     else { if (r.win) { raund++; if (raund >= v.R) { const pp = partij - nachUzla.p; poUzlam.push({ st, p: pp, t: vremya - nachUzla.t }); if (v.uzel) { sb += pp <= v.R ? (v.plus ?? v.uzel) : pp > v.R + (v.dop || 2) ? -Math.min(v.cap ?? 99, (v.minus ?? v.uzel) * (pp - v.R - (v.dop || 2))) : 0; sb = Math.max(v.floor ?? -0.8, Math.min(2, sb)); } proigr = 0; proigrR = 0; bUz.push(sb); st++; raund = 0; nachUzla.p = partij; nachUzla.t = vremya; } } else if (v.sbros) raund = 0; }
   }
   return { bUz, RA, doshel: st > NS ? 31 : st, partij, vremya, pob: pob / partij, kr: kr / partij, poUzlam, sI };
+}
+// Блок из 5 уровней (Роман 05.12 11:23): сектор = 3 блока + уровень босса. Уровень k блока i сектора q играет причуды узла:
+// уровни 1–3 — узел 6(q−1)+2i−1, уровни 4–5 — узел 6(q−1)+2i; урок только на уровне 1, цель узла только на уровне 5; босс — узел 6q с +6 в Ядре.
+// Сила уровня = база + razgon[k] − myagche × поражений в блоке (не больше myMax). База после блока: без поражений +plus; до dop поражений 0; дальше −minus за каждое (не больше cap).
+export function pohod5(robot, v, seedBase, maxPartij = 600) {
+  let sb = v.start ?? -0.3, partij = 0, vremya = 0, pob = 0, kr = 0; const RA = [], bloki = [], bossy = [];
+  const igrat = (st, s, o) => { const r = partiya(st, Math.max(v.floor ?? -1.4, s), robot, seedBase + partij * 7 + 3, true, 0, o); partij++; vremya += r.t; pob += r.win; if (r.win && r.minDol <= 0.35) kr++; return r; };
+  for (let q = 1; q <= 5; q++) {
+    for (let i = 1; i <= 3; i++) { let proigr = 0, p0 = partij, t0 = vremya;
+      for (let k = 0; k < 5 && partij < maxPartij; ) { const st = 6 * (q - 1) + 2 * i - (k < 3 ? 1 : 0); const ur = k === 0;
+        const r = igrat(st, sb + 0.04 * (i - 1) * 2 + v.razgon[k] - Math.min(v.myMax, v.myagche * proigr), { boss: false, cel: k === 4, urok: ur, uspN: v.usp ? (se, st) => st <= 12 ? Math.max(6, Math.min(15, Math.round(11 + 6 * se))) : Math.max(4, Math.min(9, Math.round(6.5 + 3 * se))) : null, celSoft: k === 4 ? Math.floor(proigr / 2) : 0, start: v.zapas ? Math.max(0, v.zapas[k] - (v.zapasMyagche || 0) * proigr) : 0 });
+        RA[k] = RA[k] || [0, 0]; RA[k][0] += r.win; RA[k][1]++; if (r.win) k++; else proigr++; }
+      bloki.push({ p: partij - p0, t: vremya - t0, proigr });
+      sb += v.cel != null ? Math.max(-v.cap, Math.min(v.plus, v.shag * (v.cel - proigr))) : proigr === 0 ? v.plus : proigr <= v.dop ? 0 : -Math.min(v.cap, v.minus * (proigr - v.dop)); sb = Math.max(v.floor ?? -1.4, Math.min(2, sb)); }
+    let pb = 0, p0 = partij; while (partij < maxPartij) { const r = igrat(6 * q, sb + v.boss - Math.min(v.myMax, v.myagche * pb), { boss: true, cel: false, urok: false }); if (r.win) break; pb++; }
+    bossy.push(partij - p0); if (partij >= maxPartij) return { q, partij, vremya, pob: pob / partij, kr: kr / partij, RA, bloki, bossy, sb };
+  }
+  return { q: 6, partij, vremya, pob: pob / partij, kr: kr / partij, RA, bloki, bossy, sb };
+}
+if (mode === 'pohod5') {
+  const v = JSON.parse(process.argv[3]), SER = +(process.argv[4] || 8);
+  for (const [im, rb] of Object.entries(ROBOTY)) { const rs = []; for (let k = 0; k < SER; k++) rs.push(pohod5(rb, v, 1000 * k + 11));
+    const sr = f => rs.reduce((a, r) => a + f(r), 0) / rs.length, bl = rs.flatMap(r => r.bloki), bs = rs.flatMap(r => r.bossy);
+    const ra = [0, 1, 2, 3, 4].map(k => { const a = rs.reduce((x, r) => x + ((r.RA[k] || [0, 0])[0]), 0), b = rs.reduce((x, r) => x + ((r.RA[k] || [0, 0])[1]), 0); return b ? Math.round(a / b * 100) : '—'; });
+    console.log(`${im}\tпрошли ${rs.filter(r => r.q === 6).length}/${rs.length}\tпартий ${Math.round(sr(r => r.partij))}\tчасов ${(sr(r => r.vremya) / 3600).toFixed(1)}\tпобед ${Math.round(sr(r => r.pob) * 100)}%\tна грани ${Math.round(sr(r => r.kr) * 100)}%\tпартий на блок ${(bl.reduce((a, b) => a + b.p, 0) / bl.length).toFixed(1)} (${(bl.reduce((a, b) => a + b.t, 0) / bl.length / 60).toFixed(1)} мин, макс ${Math.max(...bl.map(b => b.p))})\tуровни 1–5 ${ra.join('/')} %\tпопыток на босса ${(bs.reduce((a, b) => a + b, 0) / bs.length).toFixed(1)} (макс ${Math.max(...bs)})\tбаза в конце ${sr(r => r.sb).toFixed(2)}`); }
 }
 if (mode === 'pohod') {
   const v = JSON.parse(process.argv[3] || '{}'), SER = +(process.argv[4] || 6);
