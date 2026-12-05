@@ -3,3 +3,6 @@ out/
 version.txt
 *.tmp
 __pycache__/
+
+# служебные файлы Godot из прогона check.sh в папках веб-игр
+proby/**/*.import
