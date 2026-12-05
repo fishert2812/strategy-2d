@@ -1,5 +1,6 @@
 # Strategy 2D — для тредов
 
+- **Задача про «Неон» (proby/neon, Three.js)?** Сначала proby/neon/README_DLYA_ISPOLNITELYA.md: правила игры, карта файлов, проверка, выкладка, ловушки. Пункты ниже про Godot, CHANGELOG и data/version.json к «Неону» не относятся.
 - Правила проекта: docs/pravila_proekta.md. Причины и устройство проверок: docs/spravochnik.md (читай разделы из своего задания).
 - Замысел игры: docs/design.md. Пункты первой версии: tasks.md. Слова Романа: docs/game.md.
 - Godot: версия в .godot-version (2D, Compatibility, вертикальный экран). Если `godot --version` не совпадает: `bash tools/install_godot.sh`.
