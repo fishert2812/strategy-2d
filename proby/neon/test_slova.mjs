@@ -40,7 +40,7 @@ for (const w of [390, 375]) { const p = await (await b.newContext({ viewport: { 
   const r = await p.evaluate(() => { const T = window.__neon.D.tekst.vdvoem, e = document.getElementById('onl'), plohie = [];
     const mera = t => { e.textContent = t; e.classList.add('on'); const q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth; };
     for (const k in T) if (k !== '_' && typeof T[k] === 'string' && T[k].length < 120 && !mera(T[k])) plohie.push(k);
-    for (const k of ['vyletel', 'ne_vernulsya']) { mera(T[k]); if (e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight || 20) * 1.6 + 18) plohie.push(k + ' в две строки'); } // плашка поверх поля — одна строка, не закрывает планету
+    document.body.classList.add('onl'); mera(T.vyletel); if (getComputedStyle(document.getElementById('pole')).filter === 'none') plohie.push('поле не замерло под плашкой'); document.body.classList.remove('onl'); // друга нет — поле размыто, плашка по центру
     e.style.whiteSpace = 'nowrap'; e.style.maxWidth = 'none'; const lomano = !mera('⏸ Друг вылетел — пауза. Он вернётся по той же ссылке'); e.style.whiteSpace = e.style.maxWidth = ''; e.classList.remove('on'); return { plohie, lomano, n: Object.keys(T).length }; });
   nado(!r.plohie.length, `${w} точек: плашка вдвоём в экране (строк ${r.n}${r.plohie.length ? ', вылезают: ' + r.plohie.join(', ') : ''})`);
   nado(r.lomano, `${w} точек: самопроверка — плашка в одну строку с длинной строкой вылезает за край`); await p.context().close(); }
