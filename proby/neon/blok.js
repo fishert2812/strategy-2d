@@ -3,7 +3,7 @@
 // Уровни 1–3 блока играют соперника нечётного узла сектора, 4–5 — чётного; босс — шестой узел. Так 30 узлов карты зажигаются по ходу блоков.
 export const BLOKOV = 15, UROVNEJ = 5;
 export const sektorBloka = b => Math.ceil(b / 3);
-export function uzel(s) { if (s.boss) return 6 * s.boss; const q = sektorBloka(s.blok), i = (s.blok - 1) % 3 + 1; return 6 * (q - 1) + 2 * i - (s.uroven < 3 ? 1 : 0); }
+export function uzel(s) { if (s.boss) return 6 * s.boss; const q = sektorBloka(s.blok), i = (s.blok - 1) % 3 + 1; return i === 3 ? 6 * (q - 1) + 5 : 6 * (q - 1) + 2 * i - (s.uroven < 3 ? 1 : 0); } // 3-й блок весь на пятом узле: шестой — узел стража, на нём только страж
 export function izStupeni(st) { // прежний прогресс по узлам → блок: узел 6, 12… — босс сектора, остальные — начало своего блока
   if (st > 30) return { blok: BLOKOV + 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 };
   const q = Math.ceil(st / 6), m = (st - 1) % 6 + 1;

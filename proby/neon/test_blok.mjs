@@ -14,6 +14,7 @@ let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВ
 { let s = BL.izStupeni(1), uzly = [], n = 0; while (!BL.konec(s) && n < 200) { uzly.push(BL.stupen(s)); s = BL.posle(s, true).sost; n++; }
   ok(n === 80, `побед на поход ${n}, а должно 80`); ok(new Set(uzly).size === 30 && uzly.every((u, i) => i === 0 || u >= uzly[i - 1]), 'узлы карты идут не по порядку');
   ok(BL.posle(BL.izStupeni(13), false).chto === 'povtor' && BL.stupen(BL.posle(BL.izStupeni(13), false).sost) === 13, 'поражение откатывает по карте');
+  ok(BL.semya && [...Array(15)].every((_, i) => [0, 1, 2, 3, 4].every(u => BL.uzel({ blok: i + 1, uroven: u, boss: 0 }) % 6 !== 0)), 'обычный уровень блока стоит на узле стража (Роман 05.12, кадр «Узел 12 · В бой»)');
   const k = BL.kartaBlokov(BL.izStupeni(13)); ok(k.length === 20 && k.filter(x => x.tut).length === 1 && k.filter(x => x.zazhzhen).length === 8, 'карта блоков: 20 остановок, 8 зажжено на узле 13'); }
 
 // 2. Кривая блока: натяг соперника растёт от уровня 1 к 5, босс не мягче 4-го; поражение на уровне смягчает.
