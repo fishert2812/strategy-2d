@@ -25,7 +25,7 @@ const itog = p => p.evaluate(() => !!window.__neon.S.itog && !!document.querySel
 const dalshe = async p => { await p.waitForTimeout(2500); for (const s of ['#konec.on #esche', '#menu.on [data-m="dalshe"]', '#menu.on [data-k="dalshe"]', '#menu.on button.gl']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 5000 }).catch(() => e.click({ force: true }).catch(() => {})); await p.waitForTimeout(600); if (!await p.evaluate(() => window.__neon.S.itog)) return s; } } return ''; };
 const chisto = async (p, kto) => { const n = await p.evaluate(() => window.__otlov.oshibok()); nado(!n && !p.oshibki.length, `${kto}: ошибок скрипта нет` + (n || p.oshibki.length ? ':\n' + await p.evaluate(() => window.__otlov.tekst()) : '')); };
 
-const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }, '&seed=' + (process.env.SEM || 5)), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 }, neon_blok: { blok: 4, uroven: 4, proigr: 0, vBloke: 0, boss: 0 } })]);
+const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }, '&seed=' + (process.env.SEM || 5)), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 }, neon_blok: { blok: 4, uroven: 4, proigr: 0, vBloke: 0, boss: 0 } }, '&seed=7')]); // семя в адресе: поле каждой партии своё, как до постоянных полей уровней (Неон 100) — раскладка ищет поле, где робот дотянется до Червоточины
 await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 
 const iphone = (async () => {
@@ -51,7 +51,7 @@ const android = (async () => {
   nado(ch && cel === 'uspej', `Android: узел 8 — цель «Успей» (${cel}), на поле Червоточина (${ch ? 'есть' : 'нет'})`);
   await B.evaluate(() => { window.__cel = 'chervo'; }); const prygnul = () => est(B, /^прыжок через червоточину .* цвет 1/);
   nado(await igrat(B, async () => await itog(B), 240), 'Android: партия с целью дошла до конца');
-  let ok = await prygnul(); for (let i = 0; i < 3 && !ok; i++) { await dalshe(B); await kladi(); await igrat(B, async () => await prygnul() || await itog(B), 150); ok = await prygnul(); } // партия кончилась раньше прыжка — следующая
+  let ok = await prygnul(); for (let i = 0; i < 3 && !ok; i++) { await dalshe(B); await B.evaluate(() => { localStorage.setItem('neon_blok', JSON.stringify({ blok: 4, uroven: 4, proigr: 0, vBloke: 0, boss: 0 })); window.__neon.novaya(); }); await kladi(); await igrat(B, async () => await prygnul() || await itog(B), 150); ok = await prygnul(); } // партия кончилась раньше прыжка — снова узел 8: поле уровня блока постоянное (Неон 100), после победы следующий уровень мог быть без Червоточины, и раскладка её не находила
   nado(ok, 'Android: робот взял Червоточину, искры прыгнули в парную'); await B.evaluate(() => { window.__cel = null; });
   await B.evaluate(() => setTimeout(() => { throw new Error('проба отлова'); })); await B.waitForTimeout(300);
   nado(await est(B, /^ОШИБКА .*проба отлова/) && await B.evaluate(() => window.__otlov.oshibok()) === 1, 'самопроверка: нарочная ошибка попала в журнал');

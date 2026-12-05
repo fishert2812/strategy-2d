@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="101"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="108"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -290,6 +290,12 @@ body.ui2 #karta.velk .vor.prosn polygon { fill: rgba(255, 61, 139, 0.22); filter
 body.ui2 #menu.velk .kn2.straz { box-shadow: inset 0 0 0 1.5px rgba(255, 61, 139, 0.65), 0 8px 24px rgba(0, 0, 0, 0.45); } body.ui2 #menu.velk .kn2.straz .nom { background: var(--u-vrag); color: #fff; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border-radius: 0; box-shadow: none; } body.ui2 #menu.velk .kn2.straz small { color: #ffb3cf; }
 body.ui2 #menu.velk:has(.kn2.straz) .gl[data-m="dalshe"], body.ui2 #menu.list .shtorka:has(.otkr) .gl[data-m="dalshe"] { background: linear-gradient(#ff6aa6, #ff2f7e); box-shadow: 0 5px 0 #b81f5e, 0 10px 26px rgba(255, 61, 139, 0.45); color: #fff; } body.ui2 #menu .shtorka .otkr { margin: 0; padding: 8px 14px; border-radius: 14px; background: rgba(255, 61, 139, 0.12); color: #ffd1e2; font-weight: 700; font-size: 15px; }
 body.ui2 #sop.v2 .otkr { margin: 6px 0 0; padding: 8px 14px; border-radius: 14px; background: rgba(255, 61, 139, 0.14); color: #ffd1e2; font-weight: 700; font-size: 15px; }
+/* где ты на карте (Роман 05.12: «где ты на карте не понятно»): твой узел — твой голубой цвет и метка «ТЫ», следующий узел обведён */
+body.ui2 #karta.velk .tut:not(.vyb) .ya { fill: #fff; filter: drop-shadow(0 0 8px #25d9f5) drop-shadow(0 0 20px #25d9f5); } body.ui2 #karta.velk .tut:not(.vyb) .or { fill: #25d9f5; }
+body.ui2 #karta .tyz rect { fill: #25d9f5; filter: drop-shadow(0 0 8px rgba(37, 217, 245, 0.9)); } body.ui2 #karta .tyz text { fill: #04121c; font: 900 13px var(--u-zag), sans-serif; letter-spacing: 1px; } #karta .tyz { display: none; } body.ui2 #karta .tyz { display: inline; }
+body.ui2 #karta.velk .sled .ya { opacity: 1; stroke: #fff; stroke-width: 2.4; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6)); } #karta .dalz { display: none; } body.ui2 #karta .dalz { display: inline; } body.ui2 #karta .dalz rect { fill: rgba(8, 10, 30, 0.85); stroke: #fff; stroke-width: 1.5; } body.ui2 #karta .dalz text { fill: #fff; font: 800 11px var(--u-zag), sans-serif; letter-spacing: 1px; } body.ui2 #karta.velk .sled .kno { fill: #fff; opacity: 1; } body.ui2 #karta.velk .sled .or { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; animation: tutvol 2.4s ease-out infinite; } /* следующий узел — белый ободок и белая волна: голубой только у тебя */
+body.ui2 #karta .vor .zasov { display: none; } body.ui2 #karta.velk .spit { opacity: 0.05; } body.ui2 #karta .kvz.velk circle { stroke-width: 1.5; opacity: 0.45; filter: none; animation: none; } /* одна подсветка «дальше»: чужая нить и вызов дня тише твоего пути */ /* засов поперёк нити читался как схема: страж — один шестиугольник */
+body.ui2 #menu.velk.dom .obzk { bottom: auto; top: calc(env(safe-area-inset-top) + 64px); } /* «Вся сеть» наверх: внизу она закрывала нить пути */
 /* блок из 5 уровней: полоска уровней, объявление следующего блока */
 body.ui2 .ur5 { display: flex; gap: 6px; margin: 4px 0 2px; } body.ui2 .ur5 i { display: block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28); }
 body.ui2 .ur5 i.da { background: #25d9f5; box-shadow: 0 0 8px rgba(37, 217, 245, 0.8); } body.ui2 .ur5 i.tut { box-shadow: inset 0 0 0 2px #25d9f5; animation: ur5p 1.4s ease-in-out infinite; } @keyframes ur5p { 50% { box-shadow: inset 0 0 0 2px #25d9f5, 0 0 10px rgba(37, 217, 245, 0.7); } }
