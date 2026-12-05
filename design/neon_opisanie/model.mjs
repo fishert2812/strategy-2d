@@ -10,6 +10,7 @@ const L = await import(R + 'lestnica.js');
 const RAW = JSON.parse(readFileSync(new URL('neon.json', R))), NJ = JSON.parse(readFileSync(new URL('natyag.json', R)));
 if (process.env.PATCH) { const pt = JSON.parse(process.env.PATCH); for (const [i, o] of Object.entries(pt)) for (const [k, v] of Object.entries(o)) { if (v === null) delete RAW.sektora.spisok[i][k]; else RAW.sektora.spisok[i][k] = { ...(RAW.sektora.spisok[i][k] || {}), ...v }; } }
 if (process.env.SOP) { for (const [i, o] of Object.entries(JSON.parse(process.env.SOP))) RAW.soperniki.spisok[+i - 1].p = o; }
+if (process.env.NOSOBRAN) NJ.v_partii.sobran_k = 1;
 if (process.env.NJX) { const S = NJ.umno.sila; S.s_min = -1.4; S.dumaet_s = [17, 15, 13, ...S.dumaet_s]; S.oshibka = [0.72, 0.68, 0.64, ...S.oshibka]; }
 const NS = RAW.soperniki.spisok.length;
 export const ROBOTY = { novichok: [8, 0.4], medlennyj: [5, 0.15], srednij: [3, 0.15], bystryj: [1.5, 0.15] };
@@ -20,7 +21,7 @@ export function partiya(st, s, robot, seed, zakony = true, ds = 0, o = {}) {
   const P = primenit(RAW, vybrat(RAW.opyty, {}, zk)); if (P.rezh) P.rezh.vkl = false;
   const sop = { ...sop0 }; sop.boss = L.boss(P, st, NS) && o.boss !== false; const ur = L.nastroit(P, sop); if (o.start) P.sop.start += o.start; const sek = L.sektor(P.sektora, st); L.rostSektora(P, sek); L.chervoUzla(P, st); if (o.urok !== false) L.urokUzla(P, st); else delete P.urok; delete P.cel; if (o.cel !== false) L.celUzla(P, P.sektora, st); if (P.cel && P.cel.tip==='uspej' && o.uspN) P.cel.n = o.uspN(s + ds, st); if (P.cel && o.celSoft) { if (P.cel.tip==='uspej') { P.cel.n = Math.max(3, P.cel.n - o.celSoft); } }
   if (zk && !P.urok) L.hozyain(P, zk);
-  const S = novayaPartiya(P, seed, ur), nt = NT.nachalo(NJ, S, P, s + ds, true); const p = sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka;
+  const S = novayaPartiya(P, seed, ur), nt = NT.nachalo(NJ, S, P, s + ds, true); const p = sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka; if (o.dumaet) nt.b.dumaet_s = o.dumaet;
   let t = 2; const [kazhd, osh] = robot; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = kazhd; botHod(S, P, 1, osh); } }
   return { win: S.itog === 1, t: S.t, minDol: nt.minDol, maxDol: nt.maxDol };
 }
@@ -61,7 +62,7 @@ export function pohod5(robot, v, seedBase, maxPartij = 600) {
   for (let q = 1; q <= 5; q++) {
     for (let i = 1; i <= 3; i++) { let proigr = 0, p0 = partij, t0 = vremya;
       for (let k = 0; k < 5 && partij < maxPartij; ) { const st = 6 * (q - 1) + 2 * i - (k < 3 ? 1 : 0); const ur = k === 0;
-        const r = igrat(st, sb + 0.04 * (i - 1) * 2 + v.razgon[k] - Math.min(v.myMax, v.myagche * proigr), { boss: false, cel: k === 4, urok: ur, uspN: v.usp ? (se, st) => st <= 12 ? Math.max(6, Math.min(15, Math.round(11 + 6 * se))) : Math.max(4, Math.min(9, Math.round(6.5 + 3 * se))) : null, celSoft: k === 4 ? Math.floor(proigr / 2) : 0, start: v.zapas ? Math.max(0, v.zapas[k] - (v.zapasMyagche || 0) * proigr) : 0 });
+        const r = igrat(st, sb + 0.04 * (i - 1) * 2 + v.razgon[k] - Math.min(v.myMax, v.myagche * proigr), { boss: false, cel: k === 4, urok: ur, uspN: v.usp ? (se, st) => st <= 12 ? Math.max(6, Math.min(15, Math.round(11 + 6 * se))) : Math.max(4, Math.min(9, Math.round(6.5 + 3 * se))) : null, celSoft: k === 4 ? Math.floor(proigr / 2) : 0, start: v.zapas ? Math.max(0, v.zapas[k] - (v.zapasMyagche || 0) * proigr) : 0, dumaet: v.zerkalo ? robot[0] * Math.max(1.1, v.zerkalo[k] + 0.1 * Math.min(3, proigr) - (v.zk || 0) * sb) : 0 });
         RA[k] = RA[k] || [0, 0]; RA[k][0] += r.win; RA[k][1]++; if (r.win) k++; else proigr++; }
       bloki.push({ p: partij - p0, t: vremya - t0, proigr });
       sb += v.cel != null ? Math.max(-v.cap, Math.min(v.plus, v.shag * (v.cel - proigr))) : proigr === 0 ? v.plus : proigr <= v.dop ? 0 : -Math.min(v.cap, v.minus * (proigr - v.dop)); sb = Math.max(v.floor ?? -1.4, Math.min(2, sb)); }
