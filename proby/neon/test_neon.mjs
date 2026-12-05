@@ -48,7 +48,8 @@ ok(stoya === 30, 'стоя на месте не проигрываешь'); ok(p
   { const { S } = igra(11); ok(S.doma[1].n === D.doma.hq.start + 10 && S.doma[0].n === D.doma.hq.start, 'Жадюга без запаса'); }
   { const { S } = igra(18); ok(S.doma.some(d => d.tip === 'katushka' && d.vlad === 2), 'Барон без Пушки'); }
   { const { P, S } = igra(15), B = primenit(D, vybrat(D.opyty, {})), S0 = novayaPartiya(B, 11, 5); S.botT = S0.botT = 1e9; for (let i = 0; i < 150; i++) { shag(S, P, 1 / 30); shag(S0, B, 1 / 30); } ok(S.doma[1].n - 15 > (S0.doma[1].n - 15) * 1.6, 'Трон Котлеты не растёт быстрее'); }
-  ok(!primenit(D, vybrat(D.opyty, { lestnica: 'vykl' })).lestnica, 'галочка не выключает лестницу');
+  ok(!primenit(D, vybrat(D.opyty, { lestnica: 'vykl', put: 'vykl' })).lestnica, 'галочка не выключает лестницу');
+  { const P = primenit(D, vybrat(D.opyty, { lestnica: 'vykl' })); ok(P.lestnica && P.karta && P.sektora, 'test_karta_vsegda: при походе снятая галочка ступеней гасит карту — на главном пустой экран (Роман 05.12)'); }
   let pob = [0, 0, 0]; for (const [k, st] of [[0, 1], [1, 15], [2, 30]]) for (let sd = 1; sd <= 20; sd++) { const P = primenit(D, vybrat(D.opyty, {})), ur = nastroit(P, sopernik(L, SP, st)), S = novayaPartiya(P, sd, ur); let t = 2; while (!S.itog && S.t < 600) { shag(S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 2.5; botHod(S, P, 1, 0.1); } } if (S.itog === 1) pob[k]++; }
   console.log(`ПАСПОРТ: лестница, ступеней ${SP.length}; игрок с ходом раз в 2,5 с побеждает на ступени 1: ${pob[0]}/20, на 15: ${pob[1]}/20, на 30: ${pob[2]}/20`); ok(pob[0] >= 15 && pob[2] <= pob[0] && pob[2] >= 1, 'лестница не растёт по сложности или вершина непроходима: ' + pob); }
 // 6. сшибка на дороге: 20 на 12 — прошли 16 ± 1; 10 на 10 — никто; без галочки воины проходят насквозь
@@ -399,6 +400,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 { const { vybrat, primenit } = await import('./opyty.js'), src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), f = readFileSync(new URL('./fon.js', import.meta.url), 'utf8');
   const s = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, {})), b = primenit(JSON.parse(JSON.stringify(D)), vybrat(D.opyty, { pautina: 'vykl' }));
   ok(s.karta.fon === 0 && b.karta.fon > 0, 'дуги фона карты: с паутиной ' + s.karta.fon + ', без неё ' + b.karta.fon);
+  ok(/function menu\(v\) \{ if \(v === 'dom' && vdvoem && !ON\.idet\(\)\) novaya\(\);/.test(src) && /vdvoem = !!\(pov && pov\.onlajn\)/.test(src), 'после игры вдвоём главный экран без карты похода');
   ok(/function menu\(v\)[^\n]*\(v === 'dom' \|\| v === 'itog'\) && !!P\.pautina[^\n]*backgroundSize = dfon \? 'cover'[^\n]*pautFon\.kartinka\(/.test(src), 'главный экран не берёт картинку паутины или не растягивает её');
   ok(/kartinka\(W, H\)[^\n]*toDataURL/.test(f), 'fon.js не отдаёт картинку для главного экрана');
   console.log(`ПАСПОРТ: главный экран на паутине, дуг карты с паутиной ${s.karta.fon}, без неё ${b.karta.fon}`); }
