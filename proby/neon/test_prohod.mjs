@@ -25,7 +25,7 @@ const itog = p => p.evaluate(() => !!window.__neon.S.itog && !!document.querySel
 const dalshe = async p => { await p.waitForTimeout(2500); for (const s of ['#konec.on #esche', '#menu.on [data-m="dalshe"]', '#menu.on [data-k="dalshe"]', '#menu.on button.gl']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 5000 }).catch(() => e.click({ force: true }).catch(() => {})); await p.waitForTimeout(600); if (!await p.evaluate(() => window.__neon.S.itog)) return s; } } return ''; };
 const chisto = async (p, kto) => { const n = await p.evaluate(() => window.__otlov.oshibok()); nado(!n && !p.oshibki.length, `${kto}: ошибок скрипта нет` + (n || p.oshibki.length ? ':\n' + await p.evaluate(() => window.__otlov.tekst()) : '')); };
 
-const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }, '&seed=' + (process.env.SEM || 5)), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 } })]);
+const [A, B] = await Promise.all([okno(390, 844, { neon_lestnica: { stupen: 4, podryad: 0, shchit: false, rekord: 4 } }, '&seed=' + (process.env.SEM || 5)), okno(412, 915, { neon_lestnica: { stupen: 8, podryad: 0, shchit: false, rekord: 8 }, neon_blok: { blok: 4, uroven: 4, proigr: 0, vBloke: 0, boss: 0 } })]);
 await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 
 const iphone = (async () => {
