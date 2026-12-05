@@ -547,4 +547,29 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   ok(!plohie.length, 'на уроке планеты налезают друг на друга: ' + plohie.join('; '));
   const [Q1, S1] = pole(13); S1.doma[3].x = S1.doma[2].x + 0.5; S1.doma[3].y = S1.doma[2].y; ok(nalez(Q1, S1).length > 0, 'самопроверка: нарочное налезание не поймано');
   console.log('ПАСПОРТ: уроки без налезания планет — узлов ' + UZ.length + ', налезает ' + plohie.length); }
+/* 54. test_urok1_sopernik_spit (проверка по блокам 05.12): на узлах-уроках 1–3 с подстройкой (галочка natyag, обычной и умной) соперник
+   делает первый ход не раньше son_s урока — на узле 1 новичок успевает прочитать строку, пока соперник спит. Раньше подстройка брала
+   общий первый ход (5 с) и на 6-й секунде забирала планету у Ядра. Самопроверка: с общим первым ходом соперник обязан пойти раньше. */
+if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js');
+  const pervyj = (st, umno, lomat) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, '')), s = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, st); const ur = L.nastroit(Q, s); L.urokUzla(Q, st);
+    const S = novayaPartiya(Q, 5, ur), T = NT.nachalo(NJ, S, Q, NT.novoe(NJ, umno).s, umno); if (lomat) T.hodT = Q.bot.pervyj_hod_s;
+    while (S.t < 40 && !S.voiny.some(w => w.vlad === 2)) { shag(S, Q, 1 / 30); NT.shag(NJ, T, S, Q, 1 / 30); S.sob.length = 0; } return [S.t, Q.urok.son_s]; };
+  const vse = [1, 2, 3].flatMap(st => [false, true].map(u => [st, u, ...pervyj(st, u)])), rano = vse.filter(([, , t, son]) => t < son - 0.05);
+  ok(!rano.length, 'на уроке соперник ходит раньше son_s: ' + rano.map(([st, u, t, son]) => `узел ${st}${u ? ' умная' : ''} ${t.toFixed(1)} с < ${son} с`).join(', '));
+  ok(pervyj(1, false, true)[0] < RAW.uroki.uzly[1].son_s - 5, 'самопроверка: общий первый ход на уроке 1 не пойман');
+  console.log('ПАСПОРТ: уроки с подстройкой — первый ход соперника ' + vse.map(([st, u, t, son]) => `узел ${st}${u ? ' умн.' : ''} ${t.toFixed(1)} с (son_s ${son})`).join(', ')); }
+/* 55. test_celi_chestnye (проверка по блокам 05.12, блок 3). «Успей»: на узле без Попкорна (особый узел 10 Пояса, где по сектору
+   «15 планет») цель не больше ничьих и чужих планет на поле; на Попкорне 15 остаётся. «Продержись»: третья звезда достижима
+   (захвати zv_zahvatov планет), за бездействие трёх звёзд нет. Самопроверка: без cel.js «Успей» на узле 10 просит больше, чем есть на поле. */
+{ const { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js'), C = await import('./cel.js');
+  const pole = (st, zakon, sd = 5) => { const Q = primenit(RAW, vybrat(RAW.opyty, {}, zakon)), s = L.sopernik(RAW.lestnica, RAW.soperniki.spisok, st); const ur = L.nastroit(Q, s); L.celUzla(Q, Q.sektora, st); const S = novayaPartiya(Q, sd, ur); return [Q, S]; };
+  const est = S => S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq').length;
+  const [Q10, S10] = pole(10, 'syurpriz'), byl = Q10.cel && Q10.cel.n; C.celPolya(Q10, S10);
+  ok(Q10.cel && Q10.cel.tip === 'uspej' && byl > est(S10) && Q10.cel.n <= est(S10), `«Успей» на узле 10 без Попкорна: просит ${Q10.cel && Q10.cel.n}, на поле ${est(S10)} (было ${byl})`);
+  const [Qp, Sp] = pole(11, 'popkorn'); C.celPolya(Qp, Sp); ok(Qp.cel && Qp.cel.n === RAW.sektora.spisok[1].uspej.n, '«Успей» на Попкорне перестал просить ' + RAW.sektora.spisok[1].uspej.n + ': ' + (Qp.cel && Qp.cel.n));
+  const st9 = 9, [Q9] = pole(st9, ''), zv = (zahv, pot) => C.zvezdyCeli(L.zvezdy(RAW.zvezdy, 2, Q9.cel.t_s, pot), Q9.cel, { zahvatov: zahv });
+  ok(Q9.cel && Q9.cel.tip === 'derzhis' && zv(0, 0).n < 3 && zv(RAW.derzhis.zv_zahvatov, 0).n === 3 && zv(RAW.derzhis.zv_zahvatov, 1).n === 2 && zv(0, 0).tretya.k === 'itog.zv_zahvati', '«Продержись»: звёзды ' + [zv(0, 0).n, zv(RAW.derzhis.zv_zahvatov, 0).n].join('/') + ' (бездействие / захватил и выстоял)');
+  ok(!!RAW.tekst.itog.zv_zahvati && C.zvezdyCeli({ n: 1, norma: 45, bystro: false, bez_poter: false }, null, {}).tretya.k === 'itog.zv_do', 'строка третьей звезды «Продержись» не в текстах или сломан обычный узел');
+  ok(byl > est(S10), 'самопроверка: без cel.js узел 10 должен просить больше, чем планет на поле');
+  console.log(`ПАСПОРТ: цели по полю — узел 10 «Успей» ${byl} → ${Q10.cel.n} (на поле ${est(S10)}), Попкорн узел 11: ${Qp.cel.n}; «Продержись» узел 9: бездействие ${zv(0, 0).n}★, захватил ${RAW.derzhis.zv_zahvatov} — ${zv(RAW.derzhis.zv_zahvatov, 0).n}★`); }
 process.exit(ploho ? 1 : 0);
