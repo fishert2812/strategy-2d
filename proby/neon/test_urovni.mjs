@@ -33,5 +33,10 @@ ok(celi(U), 'в секторе 2–5 нет «Успей» или «Продер
 if (!process.env.BEZ_ROBOTOV) { const { pohod, ROBOTY } = await import('./progon_urovni.mjs'); const z = pohod(ROBOTY.srednij, 11, true, 60).zap.filter(q => !/^B/.test(q.kl) && +q.kl.split('.')[0] <= 3);
   ok(z.some(q => q.kl === '3.5' && q.win), `средний робот не прошёл блоки 1–3 за 60 партий (дошёл до ${z.length ? z[z.length - 1].kl : '—'})`);
   const t = z.map(q => q.t).sort((a, b) => a - b)[Math.floor(z.length / 2)]; ok(t >= 30, `середина длины уровня в блоках 1–3 у среднего робота ${Math.round(t)} с, нужно от 30`);
+  // test_net_steny: новичок проходит весь поход и ни на одном уровне не застревает (тред подстройки 05.12: после переноса 3-го блока сектора на 5-й узел
+  // новичок брал 12.4 в 6 %, 15.4 в 1 % партий и не проходил поход за 700 партий). Порог: поход за 400 партий, уровень — не больше 45 попыток, страж — не больше 100.
+  const nv = pohod(ROBOTY.novichok, 101, true, 400), pop = {}; for (const q of nv.zap) pop[q.kl] = (pop[q.kl] || 0) + 1; const hud = Object.entries(pop).filter(([k]) => !/^B/.test(k)).sort((a, b) => b[1] - a[1])[0], hudB = Object.entries(pop).filter(([k]) => /^B/.test(k)).sort((a, b) => b[1] - a[1])[0];
+  ok(nv.proshel && hud[1] <= 45 && hudB[1] <= 100, `стена: новичок ${nv.proshel ? 'прошёл' : 'не прошёл'} поход за ${nv.partij} партий, дольше всего уровень ${hud[0]} — ${hud[1]} попыток (нужно не больше 45), страж ${hudB[0]} — ${hudB[1]} (не больше 100)`);
+  console.log(`  паспорт: новичок прошёл поход за ${nv.partij} партий, дольше всего уровень ${hud[0]} — ${hud[1]} попыток, страж ${hudB[0]} — ${hudB[1]}`);
   console.log(`  паспорт: уровней ${vse.length}, полей проверено ${vse.filter(x => x.u.doma).length}; средний робот: блоки 1–3 за ${z.length} партий, середина длины ${Math.round(t)} с`); }
 if (ploho) { console.log(`уровни: ${ploho} провал(ов)`); process.exit(1); } else console.log('уровни: всё на месте');
