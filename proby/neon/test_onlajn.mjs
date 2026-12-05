@@ -37,6 +37,18 @@ await A.waitForSelector('button[data-m="drug"]', { timeout: 10000 }); { const cM
   const pl = await V.evaluate(() => { const e = document.getElementById('novver'), k = e && e.querySelector('button'), r = k && k.getBoundingClientRect(); return e ? { t: e.innerText.replace(/\n/g, ' '), h: Math.round(r.height), vid: r.top >= 0 && r.right <= innerWidth } : null; });
   await V.click('#menu button[data-m="nastr"]'); await V.waitForTimeout(400); const row = await V.evaluate(() => !!document.querySelector('#menu .ryadn[data-m="obnovit"]'));
   nado(zahodov === 2 && pl && /Вышел Неон 999/.test(pl.t) && pl.h >= 40 && pl.vid && row && !err.length, 'test_obnov: старая страница из кэша сама перезагружается один раз; при новой версии на сайте плашка «Вышел Неон N» с «Обновить»; в настройках «Обновить игру» (Роман 05.12): ' + JSON.stringify({ zahodov, pl, row, err })); await cV.close(); }
+// test_revansh_v_bloke: после победы всегда «Дальше», а «Реванш» после поражения в блоке играет тот же уровень блока (Роман 05.12: «висит реванш даже если ты выиграл… не дальше а реванш»).
+// Было: «Реванш» запускал партию мимо блока, победа зажигала целый узел со звёздами и уровни блока сбивались. На Неоне 101 сторож красный: победа после реванша показывала «Узел 3 зажжён» и зажигала узел.
+{ const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message));
+  await p.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 3, podryad: 0, shchit: false, rekord: 3 })); localStorage.setItem('neon_trofei', '[1,2]'); });
+  await p.goto(URL0); await p.waitForSelector('#menu button[data-m="dalshe"]', { timeout: 10000 }); await p.waitForTimeout(400);
+  const konec = async kto => { await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.S.t > 0.5, null, { timeout: 15000 }); await p.evaluate(k => { const S = window.__neon.S; S.itog = k; S.sob.push({ tip: 'konec', kto: k }); }, kto); await p.waitForTimeout(1500); };
+  const knopki = () => p.evaluate(() => [...document.querySelectorAll('#menu button, #konec button')].filter(b => b.offsetParent && getComputedStyle(b).visibility !== 'hidden').map(b => b.textContent.trim()));
+  await p.click('#menu button[data-m="dalshe"]'); await konec(2); const posleProigr = await knopki();
+  await p.click('#esche', { force: true }); await konec(1); const posleRev = await knopki();
+  const r = await p.evaluate(() => ({ h: (document.querySelector('#menu .pob2 h1') || {}).textContent, blok: JSON.parse(localStorage.getItem('neon_blok') || 'null'), trofei: JSON.parse(localStorage.getItem('neon_trofei') || '[]') }));
+  await c.close();
+  nado(posleProigr.includes('Реванш') && !posleRev.some(t => /Реванш/.test(t)) && posleRev.some(t => /Дальше/.test(t)) && r.h === 'Уровень 1 взят' && r.blok && r.blok.uroven === 1 && !r.trofei.includes(3) && !err.length, 'test_revansh_v_bloke: поражение — «Реванш»; реванш в блоке — тот же уровень; победа — «Дальше», «Уровень 1 взят», узел не зажигается раньше блока: ' + JSON.stringify({ posleProigr, posleRev, r, err })); }
 // test_blok_ekrany: блок из 5 уровней на экранах (Роман 05.12: «после победы блока следующий блок с объявлением - в блоке по 5 уровней»). Галочка blok5.
 // Внизу карты «Блок 5 · уровень 2 из 5» и полоска из 5 точек (горит 1); победа уровня — «Уровень 2 взят», горят 2; победа 5-го уровня 3-го блока сектора — «Блок 6 зажжён» и объявление «Дальше: страж сектора Пояс».
 { const bl = async (b0, st) => { const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message));
