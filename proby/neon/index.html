@@ -219,6 +219,26 @@ body.ui2 #sop.on.v2 em { font-size: 56px; animation: sopem 0.45s cubic-bezier(.2
 @keyframes sopem { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(0.94) translateX(-4px); opacity: 1; } 75% { transform: translateX(4px); } 100% { transform: none; } }
 @keyframes sopvv { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes sopkol { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
 body.ui2 #sop.v2 .yakol small { font-family: 'Inter', system-ui, sans-serif; font-weight: 700; font-size: 14px; text-shadow: 0 1px 6px #000; }
+body.ui2 #karta.velk .tut .ya { fill: #fff; opacity: 1; } body.ui2 #karta.velk .tut .or { fill: var(--u-igrok); opacity: 0.45; } body.ui2 #karta.velk .tut .kno { fill: #061520; }
+body.ui2 #karta.velk .poch .ya, body.ui2 #karta.velk .dik.poch .ya { fill: #1a1830; opacity: 1; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; } body.ui2 #karta.velk .poch .or { opacity: 0.05; } body.ui2 #karta.velk .poch .kno, body.ui2 #karta.velk .dik.poch .kno { fill: #a4a1c8; opacity: 1; }
+body.ui2 #karta .ksi { opacity: 1 !important; font-family: 'Inter', system-ui, sans-serif; font-weight: 700; letter-spacing: 0.12em; paint-order: stroke; stroke: #07061a; stroke-width: 4px; filter: brightness(1.6) saturate(0.7); }
+body.ui2 #karta .kzk { stroke-width: 4px; font-family: 'Inter', system-ui, sans-serif; }
+body.ui2 #menu.velk .kn2 .nom { background: #fff; color: #061520; box-shadow: 0 0 0 4px rgba(37, 217, 245, 0.35); }
+body.ui2 #menu.velk .pob2::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 56vh; z-index: -1; pointer-events: none; background: linear-gradient(rgba(8, 6, 24, 0), rgba(8, 6, 24, 0.9) 38%, rgba(8, 6, 24, 0.96)); }
+body.ui2 #menu.velk .zv3 { align-items: flex-end; } body.ui2 #menu.velk .zv3 .slot { position: relative; display: inline-block; line-height: 1; } body.ui2 #menu.velk .zv3 .slot::before { content: '★'; color: rgba(255, 255, 255, 0.1); }
+body.ui2 #menu.velk .zv3 .slot i { position: absolute; left: 0; top: 0; } body.ui2 #menu.velk .zv3 .slot:nth-child(2) { font-size: 66px; transform: translateY(-12px); }
+body.ui2 #menu.velk .zv3 i.da { background: linear-gradient(#ffe27a, #ffb020); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 12px rgba(255, 196, 60, 0.7)); }
+body.ui2 #sop.on.v2 > u:last-of-type, body.ui2 #sop.v2 .kas { animation: kasp 1.2s ease-in-out 0.6s infinite alternate; } @keyframes kasp { from { opacity: 1; } to { opacity: 0.45; } }
+#sop .yakol .yn { display: none; } body.ui2 #sop.v2 { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } body.ui2 #sop.v2 .yakol { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(255, 61, 139, 0.55), rgba(120, 10, 60, 0.85)); } body.ui2 #sop.v2 .yakol.moe { background: radial-gradient(circle, rgba(37, 217, 245, 0.5), rgba(5, 60, 90, 0.85)); }
+body.ui2 #sop.v2 .yakol .yn { display: block; font-family: var(--u-zag); font-weight: 800; font-size: 26px; line-height: 0.95; color: #fff; text-align: center; font-style: normal; }
+body.ui2 #verh { height: 16px; border-radius: 8px; top: calc(env(safe-area-inset-top) + 14px); background: var(--u-vrag); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 2px 10px rgba(0, 0, 0, 0.5); } body.ui2 #verh i { background: var(--u-igrok); box-shadow: 2px 0 0 #fff; } body.ui2 #verh .vp { display: block; line-height: 16px; font-size: 10px; letter-spacing: 0.04em; color: rgba(6, 21, 32, 0.85); }
+body.ui2 #seriya { top: calc(env(safe-area-inset-top) + 2px); }
+body.ui2 #ver { display: none; }
+body.ui2 #karta.velk .serd.poch .ya { fill: #ffc83d; stroke: none; opacity: 0.55; }
+body.ui2 #menu.list.drug .shtorka > .tih:has(#drimya) { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 346px; box-sizing: border-box; padding: 4px 8px 4px 16px; border-radius: 14px; background: var(--u-plashka); color: var(--u-vtor); font-size: 15px; }
+body.ui2 #menu.list.drug #drimya { width: 170px !important; text-align: right !important; background: transparent !important; color: var(--u-tekst) !important; font-size: 16px !important; font-weight: 600; }
+body.ui2 #menu.list.drug [data-m="dr_ssylka"] { width: 100%; max-width: 346px; border-radius: 14px !important; min-height: 48px; font-size: 16px !important; padding: 0 14px !important; }
+body.ui2 #drsp i, body.ui2 #drsp .tochka { box-shadow: none; }
 </style>
 </head>
 <body>
