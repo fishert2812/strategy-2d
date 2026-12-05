@@ -1,0 +1,25 @@
+01_dom: 6/10 — Node 13 crowds the progress bar, and the floating «3 · Течения» tag reads as stray debris. The two branches repeat the numbers 8–11, so the map reads as duplicate levels instead of two threads; the «Попкорн»/«Разгон» chips sit on the paths and collide with nodes 8. The «2 · ПОЯС 3/10» bar disagrees with the node numbers (current block is 10), and the bottom panel cuts the path off at node 7 with no sense of what lies below.
+
+02_kartochka_zazhzhen: 6/10 — The gold checkmarks sit in grey boxes that look disabled; use filled ticks with real contrast. «Финал быстрее 1:15 / лучшее 1:32» has no visual link showing the target was missed. Node 10 is chopped in half at the sheet edge behind the sheet; dim or blur the map more so half-objects don't show.
+
+03_kartochka_tekushchij: 6/10 — In the stepper, column 2 «СЕЙЧАС» has no second line while columns 1 and 3 do, so the baselines are uneven. Step 1 says «ЗАЖЖЕНА» but the «Зажечь узел» star below is empty, which contradicts it. The header orb (dark ring) is styled differently from the 02 orb (solid glow) for the same kind of object.
+
+04_kartochka_zakryt: 5/10 — The title «Блок 10» is the same as the current «Блок 10 · Попкорн», so two blocks share one name. Locked has no visual identity: show a padlock or a dimmed, desaturated orb instead of a placeholder in a grey circle. The secondary button is the same colour as the info card, and «Закрыть» repeats what the drag handle already does.
+
+05_kartochka_boss: 7/10 — The «значок» placeholder is stacked on the top corner of the boss hexagon; move it beside the hex or inside it. The pink header band ends in a hard horizontal edge at about y=1045 and cuts the rays off; fade it out. The star counter shows 35 while every other map frame shows 27, and node 11 shows stars while the map elsewhere shows it unplayed, so the mock data is inconsistent.
+
+06_boss_zastavka: 7/10 — The two numbers are treated differently: 24 is white with a bevel shadow, 14 is flat dark text. Pick one treatment. The VS band's thin white edge lines look like vector strokes, not light, and there is a dead gap between «Твоё Ядро» and «Коснись, чтобы начать». The bottom pill (dots + ring + placeholder + ПОПКОРН) is too small and busy to read at a glance.
+
+07_mezhdu_partiyami: 6/10 — The broken cyan/grey progress ring around orb 10 has gaps in arbitrary places and doesn't clearly mean "2 of 3". The blurred red blobs at the left edge look like rendering artifacts, not a scene. The top 55% of the screen is one small orb, so the reward moment has no burst, particles or count-up.
+
+08_pobeda_bloka: 6/10 — The «Блок 10 зажжён» banner straddles the map and the sheet edge and slices through node 9; anchor it inside the sheet. The map behind isn't dimmed, so it competes with the reward. The three criteria chips are cramped («Без поражений» touches its edges), and the two stacked full-width CTAs are nearly the same weight. Make «Ещё раз за третью» a lighter text or outline button.
+
+09_porazhenie: 6/10 — There is a large empty gap between the stepper and the buttons; tighten it or put a hint or stat there. The ghosted «0» inside the cracked core is barely legible, and the short pink dash "shards" look like clip-art. The blurred map behind uses a red/purple palette that doesn't match the real map.
+
+10_pauza: 6/10 — A lone placeholder button floats top-left with no clear purpose. The blurred play field (red/purple nodes 6, 11, 18) looks like a different game from the map screens. The footer row (Звук toggle plus «Сообщить об ошибке ›») is cramped and unaligned with the button grid above.
+
+11_vdvoem: 6/10 — The hero graphic (two spheres on a bar) reads as a dumbbell or molecule, not two players. Avatar placeholders are oversized dashed circles that dominate the friend rows. «Ввести код» is plain white text with no affordance. The «Вдвоём» button still shows in the header behind a sheet with the same title.
+
+12_nastrojki: 5/10 — The word «значок» overflows its dashed box in every row (also in the top bar on all map frames), so text is clipped. This is a generic iOS settings list with no game styling. The destructive «Сбросить прогресс» is a bare pink link on the same line as the version label «Неон 84»; separate it and make it a proper button.
+
+OVERALL: (1) Every bottom sheet opens over an undimmed map, so half-cut nodes, labels and the boss hex peek out above it. Use a proper scrim or blur and stop the sheet edge from cutting through objects. (2) Visual language is inconsistent across frames: orb styles (glow vs ring vs bevel), number styling, and the play-field palette (blue/gold map vs red/purple blurred field). (3) The reward and fail moments are flat: no particles, count-up or character beyond a few dots. Sparse heroes leave large dead zones, and the same 3-step stepper is pasted unchanged into 6 screens, which makes them all read the same.
