@@ -239,12 +239,33 @@ body.ui2 #menu.list.drug .shtorka > .tih:has(#drimya) { display: flex; align-ite
 body.ui2 #menu.list.drug #drimya { width: 170px !important; text-align: right !important; background: transparent !important; color: var(--u-tekst) !important; font-size: 16px !important; font-weight: 600; }
 body.ui2 #menu.list.drug [data-m="dr_ssylka"] { width: 100%; max-width: 346px; border-radius: 14px !important; min-height: 48px; font-size: 16px !important; padding: 0 14px !important; }
 body.ui2 #drsp i, body.ui2 #drsp .tochka { box-shadow: none; }
+body.ui2 :is(#menu .gl, #esche) { min-height: 60px; background: linear-gradient(180deg, #6ff6ff 0%, #1fc4ea 55%, #12a6d0 100%); color: #fff; font-size: 20px; font-weight: 800; text-shadow: 0 2px 0 rgba(0, 40, 60, 0.45); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #0a6f93, 0 10px 24px rgba(31, 196, 234, 0.35); }
+body.ui2 :is(#menu .gl, #esche):active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 1px 0 #0a6f93, 0 4px 12px rgba(31, 196, 234, 0.3); }
+body.ui2 :is(#menu .vtor:not(.ugol), #konec .vtor) { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); min-height: 52px; }
+body.ui2 #menu.velk .zv3 .slot::before { color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.22); }
+body.ui2 #menu.velk .zv3 i:not(.da) { color: transparent; }
+body.ui2 #karta.velk .tut .or { animation: tutvol 1.6s ease-out infinite; opacity: 0; } @keyframes tutvol { from { transform: scale(0.55); opacity: 0.7; } to { transform: scale(1.15); opacity: 0; } }
+body.ui2 #karta.velk .boss .ya { stroke: var(--u-vrag); stroke-width: 2.5; } body.ui2 #karta.velk .boss.moj .ya { stroke: var(--u-nagrada); }
+body.ui2 #sop.v2 { background: radial-gradient(70% 38% at 50% 14%, rgba(255, 45, 122, 0.32), transparent 70%), radial-gradient(70% 38% at 50% 86%, rgba(34, 220, 255, 0.26), transparent 70%), radial-gradient(ellipse 90% 46% at 50% 48%, rgba(7, 6, 26, 0.95), rgba(7, 6, 26, 0.86) 60%, rgba(5, 4, 20, 0.78)); }
+body.ui2 #sop.v2 .yakol { width: 128px; height: 128px; margin: -64px 0 0 -64px; } body.ui2 #sop.v2 .yakol .yn { font-size: 34px; }
+body.ui2 #sop.on.v2 .yakol:not(.moe) { animation: sopsv 0.45s cubic-bezier(.2, 1.4, .4, 1) 0.1s both, yak 0.8s ease-in-out 0.6s infinite alternate; } body.ui2 #sop.on.v2 .yakol.moe { animation: sopsn 0.45s cubic-bezier(.2, 1.4, .4, 1) 0.1s both, yak 0.8s ease-in-out 0.6s infinite alternate; }
+@keyframes sopsv { from { transform: translateY(-70px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes sopsn { from { transform: translateY(70px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.ui2 #sop.v2 .yakol small { font-size: 15px; margin-top: 10px; }
+body.ui2 #konec.velk.porazh, body.ui2 #konec.velk:not(.pobeda) { background: radial-gradient(ellipse 120% 80% at 50% 40%, rgba(255, 30, 80, 0) 40%, rgba(255, 30, 80, 0.22)), linear-gradient(rgba(5, 4, 20, 0.2), rgba(5, 4, 20, 0.8) 55%, rgba(5, 4, 20, 0.94)); }
+body.ui2 #verh { height: 18px; border-radius: 9px; } body.ui2 #verh .vp { line-height: 18px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+body.ui2 #seriya { color: rgba(255, 255, 255, 0.7); font-size: 15px; }
+body.ui2 #sop.v2 .yakol.ty small { top: auto; bottom: 100%; margin: 0 0 10px; }
+#silA, #silB { display: none; } body.ui2 :is(#silA, #silB) { display: block; position: fixed; top: calc(env(safe-area-inset-top) + 13px); font-family: var(--u-zag); font-size: 15px; font-weight: 800; line-height: 20px; pointer-events: none; } body.ui2 #silA { left: 64px; color: var(--u-igrok); } body.ui2 #silB { right: 64px; color: var(--u-vrag); text-align: right; }
+body.ui2 #verh { left: 100px; right: 100px; } body.ui2 #verh .vp { display: none; } body.ui2 #seriya { display: none; }
+body:has(#menu.on) .sil { visibility: hidden; } body:has(#sop.on.v2) .sil { filter: blur(4px); opacity: 0.3; }
+body.ui2 #menu.velk:has(.pob2) #doroga { filter: brightness(0.55); }
+body.ui2 #menu.velk .zv3 .slot { font-size: 64px; } body.ui2 #menu.velk .zv3 .slot:nth-child(2) { font-size: 84px; transform: translateY(-16px); }
 </style>
 </head>
 <body>
 <canvas id="pole"></canvas>
 <div id="metki"></div>
-<div id="verh"><i id="dolya"></i><b class="vp ty">ты</b><b class="vp on">соперник</b></div>
+<b id="silA" class="sil"></b><b id="silB" class="sil"></b><div id="verh"><i id="dolya"></i><b class="vp ty">ты</b><b class="vp on">соперник</b></div>
 <button id="pz" aria-label="Пауза">⏸</button>
 <div id="seriya"></div>
 <div id="podskazka"></div>

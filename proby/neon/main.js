@@ -400,6 +400,7 @@ function nastr2() { // настройки шторкой (эскиз 9): зву�
     + `<button class="ryadn sbros" data-m="sbros"><span>${TX('nastr.sbros')}</span></button></div><p class="tih nver">${$('ver').textContent || TX('karta.versiya', { n: D.versiya })}</p>`; } // номер и коммит сборки — в настройках (на поле ui2 прячет)
 function zvLet() { const c = $('menu').querySelector('.schet b'), l = $('menu').querySelector('.zvlet'); if (!c || !l) return; const g = +l.dataset.g, z = parseInt(c.textContent.replace(/\D/g, ''), 10); c.textContent = '★ ' + (z - g); setTimeout(() => { if (!c.isConnected) return; c.textContent = '★ ' + z; c.parentNode.classList.add('bump'); }, 2350); } // новые звёзды улетают в счёт наверху, счёт прибавляет
 const sovet = () => { const T = D.tekst.sovet, n = +(hran('neon_sovet') || 0); if (S.t < T.rano_s) return T.rano; hran('neon_sovet', n + 1); return T.obshchie[n % T.obshchie.length]; }; // совет на поражении: быстро сгорел — про защиту Ядра, иначе по очереди
+let sildA = '', sildB = '';
 let naekKak = false; // «Как?» у строки «Поставь на экран Домой» раскрывает подсказку
 let menuOtkuda = 'dom', uzelN = 0, igrokOtkuda = 'dom', labT = 0;
 $('menu').addEventListener('pointerdown', e => { if (P.lab && e.target.closest('.nver')) labT = setTimeout(pokazatOpyty, P.lab.derzhat_ms); }); // лаборатория: долгое нажатие на номер версии
@@ -539,7 +540,7 @@ function kadr(now) {
   for (const k of kolca) { if (k.t > 0) { k.t -= dt * 2.2; const q = 1 - Math.max(0, k.t), s = 1 + q * (2 - q) * k.r; k.m.scale.setScalar(s); k.m.material.opacity = Math.max(0, k.t); k.m.visible = true; } else k.m.visible = false; }
   for (let i = iskry.length - 1; i >= 0; i--) { const p = iskry[i]; p.t -= dt; if (p.t <= 0) { p.m.visible = false; iskryZapas.push(p); iskry.splice(i, 1); continue; } p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; p.x += p.vx * dt; p.y += p.vy * dt; const q = p.t / p.zh; p.m.position.set(p.x, p.y, 0); p.m.scale.setScalar(p.s * (0.4 + q)); p.m.material.opacity = q; }
 
-  $('dolya').style.width = (dol * 100).toFixed(1) + '%';
+  $('dolya').style.width = (dol * 100).toFixed(1) + '%'; if (document.body.classList.contains('ui2')) { const ta = String(Math.round(a)), tb = String(Math.round(b)); if (sildA !== ta || sildB !== tb) { sildA = ta; sildB = tb; $('silA').textContent = ta; $('silB').textContent = tb; } } // ui2: силы числами по краям полосы
   renderer.render(scene, cam);
 }
 { const sn = !Q.get('bot') && galki(D.opyty, ruchnye).sohr && hran('neon_sohr'), sS = sn && vernut(sn, rng, semya++, D.sohr.srok_ch); novaya(sS ? { ...sn.partiya, sohrS: sS } : null); } // сохранённая партия: на карте «Продолжить»
