@@ -381,7 +381,11 @@ function dorogaV(tolkoNov) { const Sk = P.sektora, K = { ...P.karta, sk: Sk }, s
   return (trofei.length ? '' : `<p class="tih lor">${P.put.lor}</p>`) + `<div id="doroga"><div class="kv"><canvas></canvas>${KV.kartaSvg2(K, G, Sk.spisok.map(q => q.imya), { lit: trofei, cur, nov, zv, vz: tolkoNov ? 0 : vzUzel(), vetki, st, rekord: rek, zakony, straz: TX('karta.straz') })}</div></div>`
     + (st <= NS && !tolkoNov ? kartochkaNiz(cur) : '') + (tolkoNov ? '' : `<button class="vtor obzk" data-m="obzor">${ik({ z: D.tekst.znachki[obzor ? 'blizhe' : 'obzor'], e: '' })}<span>${TX(obzor ? 'karta.blizhe' : 'karta.obzor')}</span></button>`) + (`<div class="schet"><b>★ ${z}</b><small>/${G.uz.length * 3}</small></div>`); }
 const strazTut = () => !!(document.body.classList.contains('ui2') && P.sektora && P.lestnica && lest.stupen < NS && boss(P, lest.stupen, NS)); // твой бой — страж сектора (момент босса, шаги 1–4)
+<<<<<<< HEAD
 function strazOtkroet(st, kl = 'karta.otkroet') { const s2 = sektor(P.sektora, st + 1), o = s2 && s2.zakon && D.opyty.find(q => q.k === s2.zakon); return s2 ? TX(kl, { s: s2.imya }) + (o ? ' · ' + o.imya : '') : ''; } // что откроет победа над стражем: следующий сектор и его погода
+=======
+function strazOtkroet(st) { const s2 = sektor(P.sektora, st + 1), o = s2 && s2.zakon && D.opyty.find(q => q.k === s2.zakon); return s2 ? TX('karta.otkroet', { s: s2.imya }) + (o ? ' · ' + o.imya : '') : ''; } // что откроет победа над стражем: следующий сектор и его погода
+>>>>>>> origin/main
 function kartochkaNiz(cur) { const Sk = P.sektora, id = cur.length > 1 ? 0 : cur[0], st = KV.dikSt(Sk, cur[0]), sk = sektor(Sk, st), zk = id > 100 ? KV.dikZakon(Sk, id) : sk && sk.zakon, o = zk && D.opyty.find(q => q.k === zk); // твой бой внизу карты: номер, сектор, погода
   const zs = cur.length === 1 && strazTut(); return `<div class="dr tut kn2${cur.length > 1 ? ' vilka' : ''}${zs ? ' straz' : ''}"><span class="nom">${st}</span><span><b>${zs ? TX('karta.straz_t', { s: sk.imya }) : TX('karta.uzel', { n: st })}</b><small>${cur.length > 1 ? TX('karta.vyberi') : zs ? strazOtkroet(st) : [sk && sk.imya, o && o.imya].filter(Boolean).join(' · ')}</small></span></div>`; }
 function kartochkaV(n, kn) { // карточка узла большой карты: развилка — «Идти этой нитью», твой бой — «Играть», зажжённый — «Переиграть», спящий в пройденном секторе — «Зажечь ★»
