@@ -11,6 +11,7 @@ const slit = (kuda, chto, verh = true) => { for (const k in chto) { const v = ch
 export function nabor(D, ruchnye) { const g = galki(D.opyty, ruchnye), ch = D.opyty.filter(o => o.gruppa === 'chisla' && !o.vne); const n = D.nabory.spisok.find(n => ch.every(o => g[o.k] === n.vkl.includes(o.k))); return n ? n.k : 'svoi'; }
 export function postavitNabor(D, ruchnye, k) { const n = D.nabory.spisok.find(n => n.k === k); for (const o of D.opyty) if (o.gruppa === 'chisla' && !o.vne) ruchnye[o.k] = n.vkl.includes(o.k) ? 'vkl' : 'vykl'; return ruchnye; }
 export function primenit(D, vkl) { // числа партии: выключенный опыт убирает свой раздел
+  if (vkl.put && !vkl.lestnica) vkl = { ...vkl, lestnica: true }; // поход без ступеней — пустой экран вместо карты (Роман 05.12): путь держит лестницу включённой
   const P = JSON.parse(JSON.stringify(D));
   if (!vkl.cep) delete P.cep; if (!vkl.kombo) delete P.kombo; if (!vkl.takt) delete P.takt; if (!vkl.rezh && P.rezh) P.rezh.vkl = false;
   if (vkl.delom && P.delom) for (const t in P.delom.doma) Object.assign(P.doma[t], P.delom.doma[t]); else delete P.delom;
