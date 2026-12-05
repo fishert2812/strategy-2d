@@ -1,0 +1,34 @@
+// test_urovni_pole: в игре уровень блока играет своё авторское поле из urovni.json, свою цель и свои законы (Роман 05.12:
+// «Все уровни нужно творчески прописать… чтобы были приколы !»). Окно iPhone 390×844. Уровни: 1.2 «Встречный», 4.5 «Успей в поясе»,
+// 5.5 «Продержись с подарком», страж 1. Для каждого: все планеты поля стоят там, где их поставил автор, цель та же; перезагрузка — то же.
+// Самопроверка: без блоков (галочка blok5 выкл) поле не авторское — сравнение это видит.
+// Запуск: node proby/neon/test_urovni_pole.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
+import { readFileSync } from 'node:fs';
+const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
+const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
+const U = JSON.parse(readFileSync(new URL('./urovni.json', import.meta.url)));
+const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+async function partiya(zapis) {
+  const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
+  await p.addInitScript(z => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, zapis);
+  const raz = async () => { await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(300); await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(500);
+    if (await p.$('#sop.on')) { await p.click('#sop.on'); await p.waitForTimeout(300); }
+    await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.2, null, { timeout: 15000 });
+    return p.evaluate(() => ({ doma: window.__neon.S.doma.map(d => [+d.x.toFixed(2), +d.y.toFixed(2)]), cel: window.__neon.P.cel ? { tip: window.__neon.P.cel.tip, n: window.__neon.P.cel.n, k: window.__neon.P.cel.k } : null, blk: window.__neon.blk })); };
+  await p.goto(URL0); const A = await raz(); await p.evaluate(() => localStorage.removeItem('neon_sohr')); await p.reload(); const B = await raz(); const err = p.err.slice(); await c.close(); return { A, B, err };
+}
+const stoit = (doma, u) => { const t = []; for (const d of u.doma) { t.push([d[0], d[1]]); if (d[4]) t.push([-d[0], -d[1]]); } const net = t.filter(([x, y]) => !doma.some(([a, c]) => Math.abs(a - x) < 0.02 && Math.abs(c - y) < 0.02)); return { vsego: t.length, net: net.length }; };
+const nabor = [['1.2', { blok: 1, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }], ['4.5', { blok: 4, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }], ['5.5', { blok: 5, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }], ['страж 1', { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 1 }]];
+let sravneno = 0;
+for (const [k, blk] of nabor) {
+  const u = blk.boss ? U.strazhi[blk.boss - 1] : U.bloki[blk.blok - 1].urovni[blk.uroven];
+  const r = await partiya({ neon_blok: blk, neon_lestnica: { stupen: 1, podryad: 0, shchit: false, rekord: 1 }, neon_vetki: { 2: 's' } });
+  const s = stoit(r.A.doma, u), s2 = stoit(r.B.doma, u); sravneno += 2;
+  const celOk = !u.cel ? true : r.A.cel && r.A.cel.tip === u.cel.tip && (u.cel.tip !== 'uspej' || r.A.cel.n === u.cel.n) && (u.cel.tip !== 'derzhis' || r.A.cel.k === u.cel.k);
+  nado(s.net === 0 && s2.net === 0 && celOk && !r.err.length, `${k} «${u.imya}»: планет на авторских местах ${s.vsego - s.net}/${s.vsego}, после перезагрузки ${s2.vsego - s2.net}/${s2.vsego}; цель ${JSON.stringify(r.A.cel)} (автор ${JSON.stringify(u.cel)}); ошибки ${r.err.join('; ') || 'нет'}`);
+}
+{ const u = U.bloki[0].urovni[1]; const r = await partiya({ neon_opyty: '{"blok5":"vykl"}', neon_lestnica: { stupen: 2, podryad: 0, shchit: false, rekord: 2 } }); const s = stoit(r.A.doma, u);
+  nado(s.net > 0, `самопроверка: без блоков поле не авторское — на местах «${u.imya}» ${s.vsego - s.net}/${s.vsego}`); }
+console.log(`паспорт: заказано — 4 уровня (1.2, 4.5, 5.5, страж 1) по два захода с перезагрузкой; на деле — полей сравнено ${sravneno}, провалов ${plokho.length}`);
+await b.close(); if (plokho.length) { console.log('test_urovni_pole: ПРОВАЛ — ' + plokho.join('; ')); process.exit(1); } console.log('test_urovni_pole: ok');

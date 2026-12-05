@@ -15,15 +15,16 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const dom = (x, y, tip, vlad, n) => { doma.push({ id: doma.length, x, y, tip, vlad, n, ochered: [], strel: 0, udar: 0 }); };
   dom(0, -P.hq_y, 'hq', 1, D.doma.hq.start);
   dom(0, P.hq_y, 'hq', 2, D.doma.hq.start);
-  if (D.urok) for (const [x, y, tip, n, zerk, vlad = 0] of D.urok.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
-  if (D.urok && D.urok.chervo && D.chervo) { const [x, y, n] = D.urok.chervo, a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
+  const A = D.urok || D.ur; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json)
+  if (A) for (const [x, y, tip, n, zerk, vlad = 0] of A.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
+  if (A && A.chervo && D.chervo) { const [x, y, n] = A.chervo, a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
   const tipy = ['korzina', 'korobok', 'katushka'];
-  const par = D.urok ? 0 : P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1));
+  const par = A ? 0 : P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1));
   const ser = P.seredina[Math.floor(r() * P.seredina.length)];
   const otTrona = D.popkorn ? D.popkorn.ot_trona : 0, svobodno = (x, y) => doma.every(d => Math.hypot(d.x - x, d.y - y) >= (d.tip === 'hq' ? Math.max(P.mezhdu, otTrona) : P.mezhdu)) && Math.hypot(x + x, y + y) >= P.mezhdu;
-  if (!D.urok && ser === 1) dom(0, 0, tipy[Math.floor(r() * 3)], 0, Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])));
-  if (!D.urok && ser === 2) { const x = 1.9 + r() * 1.3, t = tipy[Math.floor(r() * 3)], n = Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])); dom(-x, 0, t, 0, n); dom(x, 0, t, 0, n); }
-  const chv = !D.urok && !!D.chervo && r() < D.chervo.shans; // червоточина встаёт вместо одной обычной пары: планет на поле столько же
+  if (!A && ser === 1) dom(0, 0, tipy[Math.floor(r() * 3)], 0, Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])));
+  if (!A && ser === 2) { const x = 1.9 + r() * 1.3, t = tipy[Math.floor(r() * 3)], n = Math.round(D.nichyi.seredina[0] + r() * (D.nichyi.seredina[1] - D.nichyi.seredina[0])); dom(-x, 0, t, 0, n); dom(x, 0, t, 0, n); }
+  const chv = !A && !!D.chervo && r() < D.chervo.shans; // червоточина встаёт вместо одной обычной пары: планет на поле столько же
   let est = 0, popytki = 0;
   while (est < par - (chv ? 1 : 0) && popytki++ < 400) {
     const x = (r() * 2 - 1) * P.kraj_x, y = -(P.niz_y[0] + r() * (P.niz_y[1] - P.niz_y[0]));
