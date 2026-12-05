@@ -41,6 +41,7 @@ for (const w of [390, 375]) { const p = await (await b.newContext({ viewport: { 
     const mera = t => { e.textContent = t; e.classList.add('on'); const q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth; };
     for (const k in T) if (k !== '_' && typeof T[k] === 'string' && T[k].length < 120 && !mera(T[k])) plohie.push(k);
     document.body.classList.add('onl'); mera(T.vyletel); if (getComputedStyle(document.getElementById('pole')).filter === 'none') plohie.push('поле не замерло под плашкой'); document.body.classList.remove('onl'); // друга нет — поле размыто, плашка по центру
+    e.innerHTML = `<p>${T.ne_vernulsya}</p><button class="gl" data-m="d_pobeda">${T.zabrat}</button>`; e.classList.add('on', 'knopka'); { const q = e.querySelector('button').getBoundingClientRect(); if (q.height < 44 || q.right > innerWidth || getComputedStyle(e).pointerEvents === 'none') plohie.push('кнопка «Забрать победу» на плашке мельче 44 точек или не нажимается'); } e.classList.remove('knopka');
     e.style.whiteSpace = 'nowrap'; e.style.maxWidth = 'none'; const lomano = !mera('⏸ Друг вылетел — пауза. Он вернётся по той же ссылке'); e.style.whiteSpace = e.style.maxWidth = ''; e.classList.remove('on'); return { plohie, lomano, n: Object.keys(T).length }; });
   nado(!r.plohie.length, `${w} точек: плашка вдвоём в экране (строк ${r.n}${r.plohie.length ? ', вылезают: ' + r.plohie.join(', ') : ''})`);
   nado(r.lomano, `${w} точек: самопроверка — плашка в одну строку с длинной строкой вылезает за край`); await p.context().close(); }
