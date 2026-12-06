@@ -57,6 +57,7 @@
 | `lestnica.js` | 30 узлов: соперник узла, босс, сектор, закон сектора, уроки, цели, звёзды | `sopernik`, `sektor`, `stol`, `urokUzla`, `celUzla`, `chervoUzla`, `zvezdy`, `vyzov` |
 | `cel.js` | Цели «Успей»/«Продержись» по самому полю | `celPolya`, `zvezdyCeli` |
 | `karta.js` / `karta2.js` | Карта-сеть SVG (старая) / большая карта на весь экран с развилками (галочка `velk`) | `kartaSvg`, `kartaSvg2`, `graf`, `otkryt` |
+| `zvezdy.js` | Карта из звёзд (галочка `sozv`, по умолчанию включена; замысел `design/neon_plan_fable/obertka.md`): холст размером с окно карты, высокая подложка листается. Числа — `neon.json → sozv`, тексты — `tekst.sozv`. В `main.js`: `dorogaZ` (дом), `itogZ` (победа), `vlet`/`szhat` (переходы), фотофиниш — в `pokazatKonec` (класс `ff` у `#konec`). Место на карте — из `neon_blok`, яркость звёзд — из `neon_zv_urovni` | `model`, `modelSet`, `sost`, `rodilas`, `rozhdenie`, `zapusk` |
 | `opyty.js` | Галочки: что включено, как выключенная галочка вырезает свой раздел чисел | `galki`, `vybrat`, `primenit`, `nabor` |
 | `zakony.js` | Шляпа законов вне похода | `shlyapa` |
 | `itog.js` | Итог партии в одну кнопку | `itogKnopki`, `itogStroki` |
