@@ -9,6 +9,7 @@ const sl = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x -
 const rgb = c => { const n = parseInt(c.slice(1), 16); return `${n >> 16},${n >> 8 & 255},${n & 255}`; };
 export const klyuch = (blok, ur) => blok + '.' + (ur + 1);
 export const klyuchStr = q => 'с' + q;
+export const izKlyucha = k => k.includes('.') ? { blok: +k.split('.')[0], uroven: +k.split('.')[1] - 1, boss: 0 } : { blok: 3 * +k.slice(1) + 1, uroven: 0, boss: +k.slice(1) }; // ключ звезды → уровень блока или страж
 
 // Расстановка: Z — neon.json → sozv. Координаты в точках карты шириной Z.shir; y растёт вниз, первый сектор внизу.
 export function model(Z, sektorov = 5) {
