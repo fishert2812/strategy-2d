@@ -20,14 +20,14 @@ await igrat(p); const A = await pole(p); await konec(p, 2); await igrat(p); cons
 nado(A === B && s1.blk && s1.blk.uroven === 1 && s1.blk.proigr === 1, 'повтор уровня после поражения — то же поле, поражение записано: ' + JSON.stringify({ odno: A === B, blk: s1.blk }));
 await p.waitForTimeout(3000); await p.click('#pz'); await p.waitForTimeout(400); await p.click('#menu [data-m="dom"]'); await p.waitForTimeout(500);
 await p.reload(); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(300); const s2 = await sost(p);
-nado(/Продолжить/.test(s2.gl) && s2.kn2 === 'Узел 1 · побед 1 из 3' && s2.blk && s2.blk.uroven === 1, 'пауза → карта → перезагрузка: «Продолжить», внизу «Узел 1 · побед 1 из 3»: ' + JSON.stringify(s2));
+nado(/Продолжить/.test(s2.gl) && s2.kn2 === 'Блок 1 · уровень 2 из 5' && s2.blk && s2.blk.uroven === 1, 'пауза → карта → перезагрузка: «Продолжить», внизу «Блок 1 · уровень 2 из 5»: ' + JSON.stringify(s2));
 await igrat(p); const s3 = await sost(p), C = await pole(p);
 nado(s3.t >= 2.5 && C === A && s3.blk && s3.blk.uroven === 1, `«Продолжить» — та же партия того же уровня (с ${s3.t.toFixed(1)} с, поле то же: ${C === A})`);
 await konec(p, 1); const s4 = await sost(p);
 nado(s4.hran && s4.hran.uroven === 2 && s4.hran.proigr === 0, 'победа после «Продолжить» двигает уровень и пишется в телефон: ' + JSON.stringify(s4.hran));
 await p.reload(); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(300); const s5 = await sost(p); await igrat(p); const E = await pole(p);
 await p.reload(); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.evaluate(() => localStorage.removeItem('neon_sohr')); await p.reload(); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await igrat(p); const F = await pole(p);
-nado(s5.kn2 === 'Узел 1 · побед 2 из 3' && E === F && E !== A, 'перезагрузка — тот же уровень 3, его поле одно и то же и не как у уровня 2: ' + JSON.stringify({ kn2: s5.kn2, odno: E === F, drugoe: E !== A }));
+nado(s5.kn2 === 'Блок 1 · уровень 3 из 5' && E === F && E !== A, 'перезагрузка — тот же уровень 3, его поле одно и то же и не как у уровня 2: ' + JSON.stringify({ kn2: s5.kn2, odno: E === F, drugoe: E !== A }));
 nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join('; '));
 // test_bez_zastavki: обычный уровень блока — партия сразу, без заставки (Роман 05.12: «необходимость какая этого?»); страж — заставка, «Коснись» не на круге «ты», без названия погоды.
 const zp = await okno({ neon_blok: { blok: 4, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 7, podryad: 0, shchit: false, rekord: 7 }, neon_vetki: { 2: 's' } }); await zp.click('#menu [data-m="dalshe"]'); await zp.waitForTimeout(1200);

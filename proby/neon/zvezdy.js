@@ -84,7 +84,7 @@ function kadr(g, V) {
   // звёзды
   for (const s of M.zv) {
     if (!vid(s)) continue; const b = lit(s), nov = R && R.k === s.k;
-    if (b) { const sila = nov ? R.sila : 1, r = Z.r[b - 1] * (nov ? 0.4 + 0.6 * sila : 1) * (V.pod === s.k ? 1.25 : 1); const col = b === 3 ? C.zoloto : C.moj, ya = Z.yarko[b - 1] * sila, mig = 1 + 0.06 * Math.sin(t * 1.7 + s.x); svet(g, s.x, s.y, r * 2.6 * mig, col, 0.55 * ya); svet(g, s.x, s.y, r, C.moj, ya); svet(g, s.x, s.y, r * 0.55, '255,255,255', ya); if (b > 1) luchi(g, s.x, s.y, r * (b === 3 ? 2.6 : 1.7) * mig, col, 0.7 * ya); if (nov && R.vsp > 0) svet(g, s.x, s.y, r * (2 + 5 * R.vsp), b === 3 && R.n === 3 ? C.zoloto : '255,255,255', 0.7 * (1 - R.vsp)); }
+    if (b && !(nov && R.sila <= 0)) { const sila = nov ? R.sila : 1, r = Z.r[b - 1] * (nov ? 0.4 + 0.6 * sila : 1) * (V.pod === s.k ? 1.25 : 1); const col = b === 3 ? C.zoloto : C.moj, ya = Z.yarko[b - 1] * sila, mig = 1 + 0.06 * Math.sin(t * 1.7 + s.x); svet(g, s.x, s.y, r * 2.6 * mig, col, 0.55 * ya); svet(g, s.x, s.y, r, C.moj, ya); svet(g, s.x, s.y, r * 0.55, '255,255,255', ya); if (b > 1) luchi(g, s.x, s.y, r * (b === 3 ? 2.6 : 1.7) * mig, col, 0.7 * ya); if (nov && R.vsp > 0) svet(g, s.x, s.y, r * (2 + 5 * R.vsp), b === 3 && R.n === 3 ? C.zoloto : '255,255,255', 0.7 * (1 - R.vsp)); }
     else if (S.tek === s.k) { const r = Z.tochka * (1 + 0.08 * puls); svet(g, s.x, s.y, r * 2.6, C.moj, 0.22 + 0.12 * puls); g.strokeStyle = `rgba(${C.moj},${0.6 + 0.3 * puls})`; g.lineWidth = 1.6; g.beginPath(); g.arc(s.x, s.y, r, 0, TAU); g.stroke(); malPole(g, V.U && V.U.bloki[s.blok - 1] && V.U.bloki[s.blok - 1].urovni[s.ur], s.x, s.y, r * 0.8, C); }
     else if (s.blok === tekBlok) svet(g, s.x, s.y, 7, C.nich, 0.3); // пустые места своего созвездия: его трудно бросить недособранным
     else if (s.ur === 0 && s.blok > tekBlok && tekBlok && s.blok <= tekBlok + Z.kokonov && s.sek === (tek ? tek.sek : 0)) kokon(g, s, Z, C, t, R && R.kokon === s.blok ? R.raskr : 0);
@@ -111,10 +111,10 @@ function straz(g, s, Z, C, t, proyden, tut, sila) {
 
 // Рождение звезды по времени: ts — секунд от начала показа. Вспышек столько, сколько звёзд за уровень.
 export function rozhdenie(Z, ts, n, chto) {
-  const A = Z.anim, sila = Math.min(1, ts / A.poyavl), i = Math.floor((ts - A.poyavl) / A.vspyshka), vsp = ts < A.poyavl || i >= n ? 0 : ((ts - A.poyavl) % A.vspyshka) / A.vspyshka, t1 = A.poyavl + n * A.vspyshka;
+  ts -= Z.anim.zhdat || 0; if (ts < 0) ts = 0; const A = Z.anim, sila = Math.min(1, ts / A.poyavl), i = Math.floor((ts - A.poyavl) / A.vspyshka), vsp = ts < A.poyavl || i >= n ? 0 : ((ts - A.poyavl) % A.vspyshka) / A.vspyshka, t1 = A.poyavl + n * A.vspyshka;
   const o = { sila, vsp: vsp > 0 ? vsp : 0, n: Math.min(n, Math.max(0, i + 1)), nit: Math.min(1, ts / A.poyavl), rost: Math.max(0, Math.min(1, (ts - t1) / A.rost)), zamok: null, perelet: 1, kokon: 0, raskr: 0, konec: t1 + A.rost };
   if (chto === 'blok' || chto === 'boss') { o.zamok = Math.max(0, Math.min(1, (ts - t1) / A.zamok)); o.perelet = Math.max(0, Math.min(1, (ts - t1 - A.zamok) / A.perelet)); o.raskr = Math.max(0, Math.min(1, (ts - t1 - A.zamok - A.perelet) / A.kokon)); o.konec = t1 + A.zamok + A.perelet + A.kokon; }
-  return o;
+  o.konec += A.zhdat || 0; return o;
 }
 
 // Ставит карту на холст и ведёт её кадры, пока холст на странице. o: { Z, C, U, blk, zvezdy, rozhd: { k, n, chto } | null, obzor, naKas(ключ) }.
@@ -130,7 +130,8 @@ export function zapusk(cv, o) {
   const pod = e => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; let best = null, bd = Z.kasanie; for (const s of [...M.zv, ...M.str]) { if (!S.gorit[s.k] && S.tek !== s.k) continue; const p = sx(s.x, s.y), q = Math.hypot(p.x - px, p.y - py); if (q < bd) { bd = q; best = s; } } return best; };
   cv.addEventListener('click', e => { const s = pod(e); if (o.obzor) { o.naObzor && o.naObzor((e.clientY - cv.getBoundingClientRect().top - V.dy) / (M.H * k * V.masht)); return; } if (s && o.naKas) { V.pod = s.k; setTimeout(() => { V.pod = null; }, 250); o.naKas(s.k, s); } });
   const api = { M, S, V, gde: key => { const s = M.po(key); return s ? sx(s.x, s.y) : null; }, kUzlu: (key, plavno) => { const s = M.po(key); if (s) d.scrollTo({ top: Math.max(0, s.y * k - d.clientHeight * Z.skroll), behavior: plavno ? 'smooth' : 'auto' }); }, gotovo: !o.rozhd };
-  let plyl = false; const shag = now => { if (!cv.isConnected) return; const ts = (now - t0) / 1000; V.t = ts; V.skroll = o.obzor ? 0 : d.scrollTop / k;
+  let plyl = false; const shag = now => { if (!cv.isConnected || !d.offsetWidth) return; // меню закрыто или перерисовано — карта не тратит кадры партии
+    const ts = (now - t0) / 1000; V.t = ts; V.skroll = o.obzor ? 0 : d.scrollTop / k;
     if (o.rozhd) { V.rozhd = { ...rozhdenie(Z, ts, o.rozhd.n, o.rozhd.chto), k: o.rozhd.k, blok: o.rozhd.blok, kokon: o.rozhd.kokon }; if (!plyl && V.rozhd.zamok === 1 && S.tek) { plyl = true; api.kUzlu(S.tek, true); } if (ts > V.rozhd.konec && !api.gotovo) { api.gotovo = true; o.naGotovo && o.naGotovo(); } }
     kadr(g, V); requestAnimationFrame(shag); };
   requestAnimationFrame(shag); addEventListener('resize', () => { if (cv.isConnected) razmer(); }, { passive: true });
