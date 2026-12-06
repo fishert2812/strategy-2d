@@ -31,14 +31,14 @@ for (const [k, blk] of nabor) {
 { const u = U.bloki[0].urovni[1]; const r = await partiya({ neon_opyty: '{"blok5":"vykl"}', neon_lestnica: { stupen: 2, podryad: 0, shchit: false, rekord: 2 } }); const s = stoit(r.A.doma, u);
   nado(s.net > 0, `самопроверка: без блоков поле не авторское — на местах «${u.imya}» ${s.vsego - s.net}/${s.vsego}`); }
 // test_zvezdy_urovnya: за каждый уровень блока свои звёзды, у блока — средняя (Роман 05.12: «оценки за каждый уровень а потом среднее выводить… 2,33 звезды»).
-// Блок 1: уровни 1–4 уже взяты на 3, 2, 2, 3 ★; выигрываем 5-й быстро и без потерь — 3 ★, в телефоне «1.5»: 3, на экране победы «блок 1: 2,6 ★».
+// Блок 1: уровни 1–4 уже взяты на 3, 2, 2, 3 ★; выигрываем 5-й быстро и без потерь — 3 ★, в телефоне «1.5»: 3, на экране победы «2,6 ★».
 { const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   await p.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_blok', JSON.stringify({ blok: 1, uroven: 4, proigr: 0, vBloke: 0, boss: 0 })); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 1, podryad: 0, shchit: false, rekord: 1 })); localStorage.setItem('neon_zv_urovni', JSON.stringify({ '1.1': 3, '1.2': 2, '1.3': 2, '1.4': 3 })); });
   await p.goto(URL0); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(300); await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(500); if (await p.$('#sop.on')) await p.click('#sop.on');
   await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.5, null, { timeout: 15000 });
   await p.evaluate(() => { const S = window.__neon.S; S.itog = 1; S.sob.push({ tip: 'konec', kto: 1 }); }); await p.waitForSelector('#menu.on', { timeout: 15000 }); await p.waitForTimeout(500);
   const r = await p.evaluate(() => ({ zv: JSON.parse(localStorage.getItem('neon_zv_urovni') || '{}'), tekst: document.querySelector('#menu.on').innerText.replace(/\s+/g, ' '), zvezd: document.querySelectorAll('#menu.on .zv3 i.da').length })); await c.close();
-  nado(r.zv['1.5'] === 3 && /блок 1: 2,6 ★/.test(r.tekst) && r.zvezd === 3 && !err.length, `звёзды уровня: 5-й уровень — ${r.zv['1.5']} ★ в телефоне, на экране ${r.zvezd} ★ и «${(r.tekst.match(/блок \d+: [\d,]+ ★/) || ['нет строки'])[0]}»; ошибки ${err.join('; ') || 'нет'}`);
+  nado(r.zv['1.5'] === 3 && /· 2,6 ★/.test(r.tekst) && r.zvezd === 3 && !err.length, `звёзды уровня: 5-й уровень — ${r.zv['1.5']} ★ в телефоне, на экране ${r.zvezd} ★ и «${(r.tekst.match(/· [\d,]+ ★/) || ['нет строки'])[0]}»; ошибки ${err.join('; ') || 'нет'}`);
 }
 // test_revansh_tot_zhe: реванш и повтор уровня — тот же закон и то же поле, даже если закон узла снят голосом 👎 (Роман 05.12: «реванш на уровне
 // перезапускает другую карту на узле 10»; причина — без закона узла закон тянулся из шляпы случайно). Узел 10 (блок 5, уровень 4), три поражения подряд.
