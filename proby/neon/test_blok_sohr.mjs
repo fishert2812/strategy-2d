@@ -30,7 +30,7 @@ await p.reload(); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeou
 nado(s5.kn2 === 'Блок 1 · уровень 3 из 5' && E === F && E !== A, 'перезагрузка — тот же уровень 3, его поле одно и то же и не как у уровня 2: ' + JSON.stringify({ kn2: s5.kn2, odno: E === F, drugoe: E !== A }));
 nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join('; '));
 // test_bez_zastavki: обычный уровень блока — партия сразу, без заставки (Роман 05.12: «необходимость какая этого?»); страж — заставка, «Коснись» не на круге «ты», без названия погоды.
-const zp = await okno({ neon_blok: { blok: 4, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 7, podryad: 0, shchit: false, rekord: 7 }, neon_vetki: { 2: 's' } }); await zp.click('#menu [data-m="dalshe"]'); await zp.waitForTimeout(1200);
+const zp = await okno({ neon_blok: { blok: 4, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 7, podryad: 0, shchit: false, rekord: 7 }, neon_vetki: { 2: 's' } }); await zp.click('#menu [data-m="dalshe"]'); await zp.waitForTimeout(1700); // 0,5 с из них — влёт в точку (карта из звёзд)
 const zast = await zp.evaluate(() => ({ on: !!document.querySelector('#sop.on'), t: window.__neon.S.t, uzel: window.__neon.sop && window.__neon.sop.st })); await zp.context().close();
 nado(!zast.on && zast.t > 0.5, 'обычный уровень блока (блок 4, уровень 2): заставки нет, партия идёт сразу: ' + JSON.stringify(zast));
 for (const [w, h] of [[390, 844], [375, 667]]) { const c = await b.newContext({ viewport: { width: w, height: h } }), s = await c.newPage();
