@@ -60,12 +60,13 @@ const svet = (g, x, y, r, col, a) => { if (a <= 0 || r <= 0) return; g.globalAlp
 // Точка на нити от a к b (изгиб в сторону, свой у каждой пары), t — 0..1.
 function naNiti(a, b, t, izg) { const mx = (a.x + b.x) / 2 + (b.y - a.y) * izg, my = (a.y + b.y) / 2 - (b.x - a.x) * izg, u = 1 - t; return { x: u * u * a.x + 2 * u * t * mx + t * t * b.x, y: u * u * a.y + 2 * u * t * my + t * t * b.y }; }
 function nit(g, a, b, col, al, w, part = 1, izg = 0.12) {
-  if (part <= 0 || al <= 0) return null; const n = 18, k = Math.max(1, Math.round(n * Math.min(1, part))); let p = a;
+  if (part <= 0 || al <= 0) return null; w *= nit.k; al *= nit.a; const n = 18, k = Math.max(1, Math.round(n * Math.min(1, part))); let p = a;
   for (const [ww, aa] of [[w * 4.5, al * 0.16], [w, al]]) { g.strokeStyle = `rgba(${col},${aa})`; g.lineWidth = ww; g.beginPath(); g.moveTo(a.x, a.y); for (let i = 1; i <= k; i++) { p = naNiti(a, b, Math.min(part, i / n), izg); g.lineTo(p.x, p.y); } g.stroke(); }
   return p;
 }
 
 // Малое поле уровня внутри точки: те же планеты, что в партии (urovni.json → doma: [x, y, тип, гарнизон, зеркально, хозяин]).
+nit.k = 1; nit.a = 1;
 function malPole(g, u, x, y, r, C, a = 1) {
   const sx = r / 5.2, sy = r / 8.4, t = (px, py, col, rr) => svet(g, x + px * sx, y - py * sy, rr, col, a);
   t(0, -5.6, C.moj, r * 0.2); t(0, 5.6, C.vrag, r * 0.2);
@@ -77,7 +78,8 @@ function kadr(g, V) {
   const { M, S, Z, C, t } = V, k = V.W / M.shir * V.masht, lit = s => S.gorit[s.k] || 0;
   g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); g.clearRect(0, 0, V.W, V.Hv);
   g.setTransform(V.dpr * k, 0, 0, V.dpr * k, V.dpr * V.dx, V.dpr * (V.dy - V.skroll * k));
-  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; nit.k = M.set ? Z.set.nit : 1; nit.a = M.set ? Z.set.nit_a : 1;
+  if (M.set) for (const s of M.str) { const z0 = M.zv.find(q => q.sek === s.sek && q.ur === 2 && q.blok % 3 === 2); svet(g, z0.x, z0.y, Z.set.tuman, C.sek[s.sek - 1], s.sek <= S.strazhi + 1 ? Z.set.tuman_a : Z.set.tuman_a * 0.45); }
   const y0 = (V.skroll * k - V.dy) / k - 140, y1 = y0 + V.Hv / k + 280, vid = s => s.y > y0 && s.y < y1;
   const tek = S.tek ? M.po(S.tek) : null, tekBlok = tek && tek.blok ? tek.blok : 0, R = V.rozhd, puls = 0.5 + 0.5 * Math.sin(t * Z.puls);
   // облака созвездий: свои — голубые, тёмное впереди — едва цветом сектора
@@ -94,13 +96,13 @@ function kadr(g, V) {
   // звёзды
   for (const s of M.zv) {
     if (!vid(s)) continue; const b = lit(s), nov = R && R.k === s.k;
-    if (b && !(nov && R.sila <= 0)) { const sila = nov ? R.sila : 1, r = Z.r[b - 1] * (nov ? 0.4 + 0.6 * sila : 1) * (V.pod === s.k ? 1.25 : 1); const col = b === 3 ? C.zoloto : C.moj, ya = Z.yarko[b - 1] * sila, mig = 1 + 0.06 * Math.sin(t * 1.7 + s.x); svet(g, s.x, s.y, r * 2.6 * mig, col, 0.55 * ya); svet(g, s.x, s.y, r, C.moj, ya); svet(g, s.x, s.y, r * 0.55, '255,255,255', ya); if (b > 1) luchi(g, s.x, s.y, r * (b === 3 ? 2.6 : 1.7) * mig, col, 0.7 * ya); if (nov && R.vsp > 0) svet(g, s.x, s.y, r * (2 + 5 * R.vsp), b === 3 && R.n === 3 ? C.zoloto : '255,255,255', 0.7 * (1 - R.vsp)); }
-    else if (S.tek === s.k) { const r = Z.tochka * (1 + 0.08 * puls); svet(g, s.x, s.y, r * 2.6, C.moj, 0.22 + 0.12 * puls); g.strokeStyle = `rgba(${C.moj},${0.6 + 0.3 * puls})`; g.lineWidth = 1.6; g.beginPath(); g.arc(s.x, s.y, r, 0, TAU); g.stroke(); malPole(g, V.U && V.U.bloki[s.blok - 1] && V.U.bloki[s.blok - 1].urovni[s.ur], s.x, s.y, r * 0.8, C); }
+    if (b && !(nov && R.sila <= 0)) { const sila = nov ? R.sila : 1, r = Z.r[b - 1] * (nov ? (0.4 + 0.6 * sila) * (1 + Z.rozhd_k * (1 - R.rost)) : 1) * (V.pod === s.k ? 1.25 : 1); const col = b === 3 ? C.zoloto : C.moj, ya = Z.yarko[b - 1] * sila, mig = 1 + 0.06 * Math.sin(t * 1.7 + s.x); svet(g, s.x, s.y, r * 2.6 * mig, col, 0.55 * ya); svet(g, s.x, s.y, r, C.moj, ya); svet(g, s.x, s.y, r * 0.55, '255,255,255', ya); if (b > 1) luchi(g, s.x, s.y, r * (b === 3 ? 2.6 : 1.7) * mig, col, 0.7 * ya); if (nov && R.vsp > 0) { const cv = R.n === 3 ? C.zoloto : '255,255,255', rv = Z.vspyshka_r * (0.3 + 0.7 * R.vsp); svet(g, s.x, s.y, rv, cv, 0.85 * (1 - R.vsp)); luchi(g, s.x, s.y, rv * 1.5, cv, 0.9 * (1 - R.vsp)); } }
+    else if (S.tek === s.k) { const r = Z.tochka * (1 + 0.08 * puls); svet(g, s.x, s.y, r * 3.4, C.moj, 0.42 + 0.2 * puls); svet(g, s.x, s.y, r * 1.5, '255,255,255', 0.1 + 0.08 * puls); g.strokeStyle = `rgba(${C.moj},${0.75 + 0.25 * puls})`; g.lineWidth = 2.2; g.beginPath(); g.arc(s.x, s.y, r * (1.25 + 0.2 * puls), 0, TAU); g.globalAlpha = 0.35 * (1 - puls); g.stroke(); g.globalAlpha = 1; g.beginPath(); g.arc(s.x, s.y, r, 0, TAU); g.stroke(); malPole(g, V.U && V.U.bloki[s.blok - 1] && V.U.bloki[s.blok - 1].urovni[s.ur], s.x, s.y, r * 0.8, C); }
     else if (s.blok === tekBlok) svet(g, s.x, s.y, 7, C.nich, 0.3); // пустые места своего созвездия: его трудно бросить недособранным
     else if (s.ur === 0 && s.blok > tekBlok && tekBlok && s.blok <= tekBlok + Z.kokonov && s.sek === (tek ? tek.sek : 0)) kokon(g, s, Z, C, t, R && R.kokon === s.blok ? R.raskr : 0);
   }
   // стражи: тёмный узел, пока не пройден; дальше проход
-  for (const s of M.str) { if (!vid(s) || s.sek > S.strazhi + 1) continue; straz(g, s, Z, C, t, !!S.gorit[s.k], S.tek === s.k, R && R.k === s.k ? R.sila : 1); if (R && R.k === s.k && R.zamok > 0 && R.zamok < 1) { const p = R.zamok, rr = Z.straz_r * (1 + Z.volna * p); svet(g, s.x, s.y, rr * 1.3, C.moj, 0.55 * (1 - p)); svet(g, s.x, s.y - rr * 0.5, rr, C.sek[Math.min(4, s.sek)], 0.5 * (1 - p)); g.strokeStyle = `rgba(255,255,255,${0.8 * (1 - p)})`; g.lineWidth = 3 * (1 - p) + 0.5; g.beginPath(); g.arc(s.x, s.y, rr, 0, TAU); g.stroke(); } } // прорыв: волна света уходит в следующий сектор
+  for (const s of M.str) { if (!vid(s) || (s.sek > S.strazhi + 1 && !M.set)) continue; straz(g, s, Z, C, t, !!S.gorit[s.k], S.tek === s.k, R && R.k === s.k ? R.sila : 1, R && R.k === s.k && R.zamok != null ? Math.sin(Math.min(1, R.zamok) * Math.PI) : 0); if (R && R.k === s.k && R.zamok > 0 && R.zamok < 1) { const p = R.zamok, rr = Z.straz_r * (1 + Z.volna * p); svet(g, s.x, s.y, rr * 1.6, C.moj, 0.8 * (1 - p)); svet(g, s.x, s.y - rr * 0.5, rr, C.sek[Math.min(4, s.sek)], 0.5 * (1 - p)); svet(g, s.x, s.y, rr * 0.6, '255,255,255', 0.6 * (1 - p)); } } // прорыв: волна света уходит в следующий сектор
   if (S.strazhi >= 5 || M.set) { const s = M.serdce, m = M.set ? Z.serdce_set : 1, b = 0.6 + 0.4 * Math.sin(t * (1.2 + 0.5 * S.strazhi)); svet(g, s.x, s.y, (110 + 20 * b) * m, '255,154,60', 0.2 + 0.08 * S.strazhi); svet(g, s.x, s.y, (34 + 6 * b) * m, '255,224,160', 0.5 + 0.1 * S.strazhi); svet(g, s.x, s.y, 12 * m, '255,255,255', 1); } // Сердце бьётся сильнее с каждым пройденным стражем
   g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -109,10 +111,10 @@ function kokon(g, s, Z, C, t, raskr) {
   const r = Z.kokon * (1 + raskr * 1.6), a = 1 - raskr; svet(g, s.x, s.y, r * 1.5, C.nich, 0.14 * a);
   for (let i = 0; i < 9; i++) { g.strokeStyle = `rgba(${C.nich},${0.34 * a})`; g.lineWidth = 0.8; g.beginPath(); g.ellipse(s.x, s.y, r * (0.5 + sl(s.blok * 9 + i) * 0.5), r * (0.25 + sl(s.blok * 7 + i) * 0.4), sl(s.blok + i * 3) * 3.1 + t * 0.05 * (i % 2 ? 1 : -1), 0, TAU); g.stroke(); }
 }
-function straz(g, s, Z, C, t, proyden, tut, sila) {
+function straz(g, s, Z, C, t, proyden, tut, sila, volna = 0) {
   const r = Z.straz_r; g.globalCompositeOperation = 'source-over';
   if (!proyden || sila < 1) { const q = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 1.7); q.addColorStop(0, 'rgba(1,1,5,0.96)'); q.addColorStop(0.6, 'rgba(1,1,5,0.85)'); q.addColorStop(1, 'rgba(1,1,5,0)'); g.fillStyle = q; g.globalAlpha = proyden ? 1 - sila : 1; g.beginPath(); g.arc(s.x, s.y, r * 1.7, 0, TAU); g.fill(); g.globalAlpha = 1; }
-  g.globalCompositeOperation = 'lighter'; const raz = proyden ? 1 + sila * 0.9 : 1;
+  g.globalCompositeOperation = 'lighter'; const raz = proyden ? 1 + sila * 0.9 + volna * 2.2 : 1;
   for (let i = 0; i < 20; i++) { g.strokeStyle = `rgba(150,120,170,${(0.16 + sl(i * 3 + s.sek) * 0.2) * (proyden ? 0.5 : 1)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(s.x, s.y, r * raz * (0.55 + sl(i + s.sek * 5) * 0.5), r * raz * (0.2 + sl(i * 2 + s.sek) * 0.5), sl(i * 7 + s.sek) * 3.1 + t * 0.04 * (i % 2 ? 1 : -1), 0, proyden ? 4.2 : TAU); g.stroke(); }
   if (proyden) { svet(g, s.x, s.y, r * 0.9, C.moj, 0.5 * sila); svet(g, s.x, s.y, r * 0.3, '255,255,255', 0.9 * sila); return; }
   const p = tut ? 0.75 + 0.25 * Math.sin(t * 3) : 0.55; svet(g, s.x, s.y, r * 0.55, C.vrag, 0.4 * p); svet(g, s.x, s.y, r * 0.2, C.vrag, 0.95); svet(g, s.x, s.y, r * 0.08, '255,255,255', 1);
