@@ -20,7 +20,7 @@ export function ryvok(J, S, D, ost) {
   const V = J.vol, hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), moe = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || hq.n < V.yadro_ot * D.doma.hq.potolok) return 0;
   const br = D.doma.hq.bronya || 1, ves = D.kom ? D.kom.max : 1; let letit = 0; for (const w of S.voiny) if (w.vlad === 2 && w.v === hq.id) letit += ves;
   for (const d of S.doma) if (d.vlad === 2) for (const q of d.ochered) if (q.v === hq.id) letit += q.ost * ves;
-  const mozhno = (hq.n - ost) * br - letit, ist = []; let n = 0;
+  const svoi = hq.ochered.reduce((a, q) => a + q.ost, 0), mozhno = (Math.min(hq.n - svoi - ost, (hq.n - svoi) * V.dolya - 1)) * br - letit, ist = []; let n = 0; // игрок может тут же услать половину Ядра — рывок и тогда его не берёт
   for (const d of S.doma.filter(d => d.vlad === 2 && d.n >= V.min).sort((a, b) => (a === moe ? -1 : b === moe ? 1 : mezhdu(a, hq) - mezhdu(b, hq)))) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya) * ves; if (n + k <= mozhno) { ist.push(d); n += k; } }
   if (n < V.minUdar * hq.n * br) return 0; // слабый тычок не страшен и не тратит бота
   for (const d of ist) poslat(S, D, d.id, hq.id); S.sob.push({ tip: 'volosok', n }); return n;
@@ -37,12 +37,13 @@ export function shag(J, M, NJ, T, S, D, dt) {
   if (!urok) { const tp = temp(J, Z, S), p = cl(tp * cl(Math.exp(-Z.x / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
     T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x));
     if (!Z.n && S.t < J.zhdat_s) T.hodT = Math.max(T.hodT, p * 0.5); else if (T.hodT > p * 1.2) T.hodT = p * 1.2; // ждёт первого посыла игрока; пауза стала короче — не досиживает старую
-    if (T.hodT <= dt) Z.bystree += p < tp ? 1 : 0; }
+}
   if (!urok && Z.faza === 'razv' && d < cel && S.t >= J.vol.ne_ranshe_s && S.t - Z.poslT <= J.vol.aktiv_s && S.t - (Z.volT ?? -99) >= J.vol.kazhdye_s * (dno ? J.vol.naDne : 1) && Z.vol < J.vol.raz && (Z.vol ? Z.x <= Z.x0 - J.vol.xNizhe : Z.ispug || dno)) {
     const hq = S.doma.find(q => q.tip === 'hq' && q.vlad === 1), n = hq ? ryvok(J, S, D, Z.vol ? Math.max(J.vol.ostatok, hq.n * J.vol.ostDolya) : Math.max(2, J.vol.ostatok * D.doma.hq.potolok / 60)) : 0;
     if (n) { Z.vol++; Z.volT = S.t; T.hodT = J.vol.pauza_s; T.bezHqDo = S.t + J.vol.hq_pauza_s; } }
   if (!urok && Z.faza === 'razv' && d >= Math.max(J.otch.naDne, J.otch.dolya - J.otch.spad * (S.t - Z.razvT)) && Z.x < Z.x0 && S.t - (Z.otchT ?? -99) >= J.otch.pauza_s) vylazka(J, Z, S, D);
-  NT.shag(NJ, T, S, D, dt);
+  const bylo = T.hodT; NT.shag(NJ, T, S, D, dt);
+  if (!urok && T.hodT > bylo) { const tp = temp(J, Z, S); if (J.pauza.strogo) T.hodT = Math.max(T.hodT, tp); if (T.hodT < tp - 1e-9) Z.bystree++; } // бот сходил: следующий ход не раньше живого темпа игрока
 }
 // Вылазка отчаяния: проигрывающий бот бросает половину своего Ядра на ближнюю планету игрока — Ядро худеет, и игрок может дожать.
 function vylazka(J, Z, S, D) {
