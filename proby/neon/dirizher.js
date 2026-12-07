@@ -1,0 +1,60 @@
+// «Дирижёр»: соперник подстраивается во время партии, тихо. Числа — dirizher.json, разбор по ТРИЗ и прогоны — design/neon_dirizher.md.
+// Три правила: 1) зеркало — бот ходит в живом темпе игрока и «рук» у него столько, сколько нужно (у человека одна);
+// 2) обратная связь — натяг x идёт за долей сил игрока по ходу партии: сначала давит до испуга, потом ведёт к развязке;
+// 3) рывок «на волоске» — раз за партию бот бросается на Ядро игрока и не добивает: броня Ядра съедает у него вдвое больше, чем у игрока.
+// Партия сама меряет игрока: где x нашёл равновесие — там мера для следующей партии (posle). Ходы делает natyag.shag.
+import * as NT from './natyag.js';
+import * as MK from './merka.js';
+import { poslat, sila, vesVoina } from './sim.js';
+const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// o: { x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне }
+export function nachalo(J, M, T, S, D, o) {
+  const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? J.vnizBoss : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
+  const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
+  T.dz = { cel: J.cel[u], dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0 };
+  return T.dz;
+}
+const temp = (J, Z, S) => cl(Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу
+// Рывок на Ядро игрока: сначала из своего Ядра, потом с ближних планет — столько, чтобы Ядру игрока осталось ost искр. Возвращает, сколько послано.
+export function ryvok(J, S, D, ost) {
+  const V = J.vol, hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), moe = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || hq.n < V.yadro_ot * D.doma.hq.potolok) return 0;
+  const br = D.doma.hq.bronya || 1, ves = D.kom ? D.kom.max : 1; let letit = 0; for (const w of S.voiny) if (w.vlad === 2 && w.v === hq.id) letit += ves;
+  for (const d of S.doma) if (d.vlad === 2) for (const q of d.ochered) if (q.v === hq.id) letit += q.ost * ves;
+  const mozhno = (hq.n - ost) * br - letit, ist = []; let n = 0;
+  for (const d of S.doma.filter(d => d.vlad === 2 && d.n >= V.min).sort((a, b) => (a === moe ? -1 : b === moe ? 1 : mezhdu(a, hq) - mezhdu(b, hq)))) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya) * ves; if (n + k <= mozhno) { ist.push(d); n += k; } }
+  if (n < V.minUdar * hq.n * br) return 0; // слабый тычок не страшен и не тратит бота
+  for (const d of ist) poslat(S, D, d.id, hq.id); S.sob.push({ tip: 'volosok', n }); return n;
+}
+// Зовётся после каждого sim.shag вместо natyag.shag.
+export function shag(J, M, NJ, T, S, D, dt) {
+  if (S.itog) return; const Z = T.dz, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1), urok = D.urok && D.urok.temp_k;
+  if (S.poslano !== Z.posl) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.posl = S.poslano; Z.poslT = S.poslT; }
+  if (Z.faza === 'davit' && (d <= J.strah || S.t >= J.davit_s)) { Z.faza = 'razv'; Z.razvT = S.t; Z.ispug = d <= J.strah; }
+  const cel = Z.faza === 'davit' ? J.dDavit : Z.ispug ? Math.min(J.dMax, Z.dRazv + J.dRost * (S.t - Z.razvT)) : Math.min(J.dMax, J.dRovno + J.dRost * Math.max(0, S.t - J.dolgo_s)), spit = S.t - Z.poslT > J.spit_s;
+  const e = d - cel; if (!(spit && e < 0)) Z.x = cl(Z.x + J.ki * e * dt, Z.ot, Z.do); // не играет — помощи нет
+  const dno = Z.x <= Z.ot + 0.01; // дирижёр упёрся: помощь паузой и «руками» кончилась — остаются рывки и вылазки
+  if (S.t >= J.mera.merit_s) { Z.sx += Z.x * dt; Z.st += dt; }
+  if (!urok) { const tp = temp(J, Z, S), p = cl(tp * cl(Math.exp(-Z.x / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
+    T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x));
+    if (!Z.n && S.t < J.zhdat_s) T.hodT = Math.max(T.hodT, p * 0.5); else if (T.hodT > p * 1.2) T.hodT = p * 1.2; // ждёт первого посыла игрока; пауза стала короче — не досиживает старую
+    if (T.hodT <= dt) Z.bystree += p < tp ? 1 : 0; }
+  if (!urok && Z.faza === 'razv' && d < cel && S.t >= J.vol.ne_ranshe_s && S.t - Z.poslT <= J.vol.aktiv_s && S.t - (Z.volT ?? -99) >= J.vol.kazhdye_s * (dno ? J.vol.naDne : 1) && Z.vol < J.vol.raz && (Z.vol ? Z.x <= Z.x0 - J.vol.xNizhe : Z.ispug || dno)) {
+    const hq = S.doma.find(q => q.tip === 'hq' && q.vlad === 1), n = hq ? ryvok(J, S, D, Z.vol ? Math.max(J.vol.ostatok, hq.n * J.vol.ostDolya) : Math.max(2, J.vol.ostatok * D.doma.hq.potolok / 60)) : 0;
+    if (n) { Z.vol++; Z.volT = S.t; T.hodT = J.vol.pauza_s; T.bezHqDo = S.t + J.vol.hq_pauza_s; } }
+  if (!urok && Z.faza === 'razv' && d >= Math.max(J.otch.naDne, J.otch.dolya - J.otch.spad * (S.t - Z.razvT)) && Z.x < Z.x0 && S.t - (Z.otchT ?? -99) >= J.otch.pauza_s) vylazka(J, Z, S, D);
+  NT.shag(NJ, T, S, D, dt);
+}
+// Вылазка отчаяния: проигрывающий бот бросает половину своего Ядра на ближнюю планету игрока — Ядро худеет, и игрок может дожать.
+function vylazka(J, Z, S, D) {
+  const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || hq.n < J.otch.min * D.doma.hq.potolok) return;
+  const c = S.doma.filter(d => d.vlad === 1 && d.tip !== 'hq').sort((a, b) => mezhdu(a, hq) - mezhdu(b, hq))[0]; if (!c) return;
+  Z.otchT = S.t; if (poslat(S, D, hq.id, c.id)) S.sob.push({ tip: 'vylazka', dom: c.id });
+}
+// После партии: мера идёт туда, где партия нашла равновесие. p — как у merka.posle; T — состояние бота этой партии.
+export function posle(J, M, sost, p, S, T) {
+  const Z = T && T.dz, R = J.mera; if (!Z) return MK.posle(M, sost, p, S);
+  const sr = Z.st > 0 ? Z.sx / Z.st : Z.x0, K = Math.max(R.Kmin, R.K0 / Math.sqrt(1 + sost.n / R.n0));
+  const y = p.pobeda ? 1 + R.legko * cl((p.minDol - R.ideal) / R.shir, 0, 1) : 0; // победа без испуга — «слишком легко», мера вверх смелее
+  let sdvig = K * (y - Z.cel + R.pomoshch * (Math.min(0, sr - Z.x0 + R.svoboda) + Math.max(0, sr - Z.x0 - R.svobodaVverh))); if (sdvig < 0) sdvig *= R.vnizK;
+  return { ...sost, n: sost.n + 1, th: cl(sost.th + cl(sdvig, -R.D, Z.urok ? 0 : R.Dvverh), M.xMin, M.xMax), temp: Z.n >= 3 ? cl(0.5 * sost.temp + 0.5 * Z.tp, J.temp.ot, J.temp.do) : sost.temp };
+}
