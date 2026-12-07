@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as BL from './blok.js';
 import * as MK from './merka.js';
 import * as NT from './natyag.js';
-import { novayaPartiya, shag, botHod } from './sim.js';
+import { novayaPartiya, shag, botHod, poslat } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import { sopernik, nastroit } from './lestnica.js';
 const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
@@ -44,5 +44,24 @@ ok(!storozh(seriya(staraya)), 'самопроверка: сторож не ви�
     w += S.itog === 1; } return w / 24; };
   const d1 = dolya(0), d5 = dolya(4); console.log(`  робот на узле 8: уровень 1 — ${Math.round(d1 * 100)} % побед, уровень 5 — ${Math.round(d5 * 100)} %`);
   ok(d1 > d5 + 0.15, 'разгона в блоке нет'); }
+
+// 6. «Дирижёр» (dirizher.js, design/neon_dirizher.md): робот «Соня пальцем» (один посыл раз в 7 с, половина ходов не считая) в первых партиях похода.
+// Заказано: с дирижёром она выигрывает не меньше 70 % и два поражения подряд — редкость; бот ни разу не ходит быстрее её живого темпа; кто не играет — не выигрывает.
+// Самопроверка: без дирижёра (как Неон 110, когда Соня проиграла дважды) тот же сторож обязан быть красным.
+{ const { partiya } = await import('./progon_urovni.mjs'), { palec } = await import('./roboty.mjs'), DZ = await import('./dirizher.js'), DJ0 = json('./dirizher.json'), DJ = DJ0;
+  const serii = (dir, robot, SER = 14, N = 6, DJ = DJ0) => { let w = 0, n = 0, dva = 0, vyt = 0, bystree = 0, ryv = 0, t = 0;
+    for (let k = 0; k < SER; k++) { let blk = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, ms = MK.novoe(M), pred = true, bylo = false;
+      for (let i = 0; i < N; i++) { const seed = 1000 * k + 11 + i * 7, r = partiya(blk, ms.th, ms.temp, robot(seed), seed, true, dir && { DZ, DJ }); n++; w += r.win; t += r.t; vyt += r.win && r.minDol <= 0.35; if (!r.win && !pred) bylo = true; pred = r.win;
+        if (r.nt.dz) { bystree += r.nt.dz.bystree; ryv += r.nt.dz.vol; } ms = dir ? DZ.posle(DJ, M, ms, { pobeda: r.win, minDol: r.minDol, maxDol: r.maxDol, x: r.x, b: r.b }, r.S, r.nt) : MK.posle(M, ms, { pobeda: r.win, minDol: r.minDol, maxDol: r.maxDol, x: r.x, b: r.b }, r.S); blk = BL.posle(blk, r.win).sost; }
+      dva += bylo; } return { pobed: w / n, dva: dva / SER, vyt: vyt / (w || 1), bystree, ryv: ryv / n, t: t / n, n }; };
+  const sonya = s => palec(7, 0.5, 0.2, s), storozh = q => q.pobed >= 0.7 && q.dva <= 0.45, a = serii(true, sonya), b = serii(false, sonya), spit = serii(true, () => () => 5, 3, 3);
+  console.log(`  ПАСПОРТ «Дирижёр»: заказано 14 серий по 6 партий робота «Соня», сыграно ${a.n}; побед ${Math.round(a.pobed * 100)} % (без дирижёра ${Math.round(b.pobed * 100)} %), два поражения подряд в ${Math.round(a.dva * 100)} % серий (без — ${Math.round(b.dva * 100)} %), «вытащил» ${Math.round(a.vyt * 100)} % побед, рывков на Ядро за партию ${a.ryv.toFixed(1)}, партия ${Math.round(a.t)} с, ходов бота быстрее игрока ${a.bystree}`);
+  ok(storozh(a), `«Соня» с дирижёром: побед ${Math.round(a.pobed * 100)} %, два поражения подряд в ${Math.round(a.dva * 100)} % серий`); ok(!storozh(b), 'самопроверка: без дирижёра сторож «Сони» должен быть красным');
+  ok(a.bystree === 0, `бот ходил быстрее игрока ${a.bystree} раз`); ok(serii(true, sonya, 3, 3, { ...DJ0, pauza: { ...DJ0.pauza, strogo: false } }).bystree > 0, 'самопроверка: без правила strogo сторож темпа должен быть красным'); ok(a.ryv > 0.3, 'рывков на Ядро нет'); ok(spit.pobed === 0, 'кто не играет — выиграл');
+  // Рывок не добивает: Ядру игрока 30 искр, у бота четыре планеты по 40 — после рывка и 20 с без единого хода игрока Ядро живо; самопроверка: рывок «с перебором» Ядро берёт.
+  const proba = (ost, ushel) => { const P = primenit(RAW, vybrat(RAW.opyty, {})); for (const o of RAW.opyty) if (o.zakon) delete P[o.k]; if (P.rezh) P.rezh.vkl = false; const S = novayaPartiya(P, 5, 0); S.botT = Infinity;
+    const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); hq.n = 30; let k = 0; for (const d of S.doma) if (d.vlad === 0 && k < 4) { d.vlad = 2; d.n = 40; k++; }
+    const n = DZ.ryvok({ ...DJ, vol: { ...DJ.vol, ...(ost == null ? {} : { minUdar: 0, dolya: 9 }) } }, S, P, ost ?? DJ.vol.ostatok); if (ushel) poslat(S, P, hq.id, S.doma.find(d => d.vlad === 0).id); for (let i = 0; i < 30 * 20 && !S.itog; i++) { shag(S, P, 1 / 30); S.sob.length = 0; } return { n, zhivo: hq.vlad === 1 && !S.itog, ost: hq.n }; };
+  const r1 = proba(), r3 = proba(null, true), r2 = proba(-40); ok(r3.n > 0 && r3.zhivo, 'игрок услал половину Ядра сразу после рывка — Ядро взято'); ok(r1.n > 0 && r1.zhivo, `рывок ${r1.n} искр: Ядро игрока ${r1.zhivo ? 'живо' : 'взято'}`); ok(!r2.zhivo, 'самопроверка: рывок с перебором должен брать Ядро'); }
 
 console.log(ploho ? `ПРОВАЛОВ: ${ploho}` : 'блоки и «Мерка»: всё в порядке'); process.exit(ploho ? 1 : 0);
