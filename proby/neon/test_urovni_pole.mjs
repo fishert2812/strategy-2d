@@ -74,5 +74,17 @@ async function revansh(zapis, raz = 4) { const c = await b.newContext({ viewport
   await p2.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3, null, { timeout: 15000 }); const C = await p2.evaluate(pole); await c2.close(); sravneno += 3;
   nado(A === B && bl === 'null' && !err.length, `«Заново» в переигровке звезды 5.1: поле то же — ${A === B ? 'да' : 'нет'}; блок похода ${bl} (нужно null — это переигровка); ошибки ${err.join('; ') || 'нет'}`);
   nado(C !== A, `самопроверка: поле текущего уровня 5.3 отличается от 5.1 — ${C !== A ? 'да' : 'нет'}`); }
+// З3 «Побей моё время» (design/neon_asd/sborka_obertka.md): новый игрок открывает ссылку ?pobej=2.2.41.Роман — играет поле блока 2, уровня 3, видит чьё время бить; его neon_blok не меняется.
+{ const lin = async (adres, t) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message)); await p.goto(URL0 + adres); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.S.doma.length > 1 && document.querySelector('#sop.on .pbj'), null, { timeout: 20000 });
+    const r = await p.evaluate(() => ({ doma: window.__neon.S.doma.map(d => [+d.x.toFixed(2), +d.y.toFixed(2)]), start: document.querySelector('#sop.on .pbj').textContent, menu: document.querySelector('#menu').classList.contains('on'), blok: localStorage.getItem('neon_blok'), zv: localStorage.getItem('neon_zv_urovni'), merka: localStorage.getItem('neon_merka') }));
+    if (t) { await p.click('#sop.on'); await p.waitForFunction(() => window.__neon.S.t > 0.2, null, { timeout: 15000 }); await p.evaluate(t => { const S = window.__neon.S; S.t = t; S.itog = 1; S.sob.push({ tip: 'konec', kto: 1 }); }, t); await p.waitForSelector('#konec.on #ktext .drvz', { timeout: 15000 }); await p.waitForTimeout(500);
+      Object.assign(r, await p.evaluate(() => ({ konec: document.querySelector('#ktext .drvz').textContent, blok2: localStorage.getItem('neon_blok'), zv2: localStorage.getItem('neon_zv_urovni'), merka2: localStorage.getItem('neon_merka') }))); }
+    await c.close(); return { ...r, err }; };
+  const u23 = U.bloki[1].urovni[2], r = await lin('?pobej=2.2.41.' + encodeURIComponent('Роман'), 39), s = stoit(r.doma, u23); sravneno++;
+  nado(s.net === 0 && s.vsego > 2 && r.start === 'Роман 0:41. Побей' && !r.menu && !r.err.length, `П2: ссылка ?pobej=2.2.41.Роман у нового игрока — поле блока 2, уровня 3 (планет автора ${s.vsego}, не на месте ${s.net}), строка «${r.start}», ошибки ${r.err.join('; ') || 'нет'}`);
+  nado(r.konec === 'Роман 0:41 · ты 0:39', `П3: победа за 39 с — в шторке конца «${r.konec}»`);
+  nado(r.blok2 === r.blok && r.zv2 === r.zv && r.merka2 === r.merka, `П4: neon_blok, neon_zv_urovni и «Мерка» после партии по ссылке те же, что до неё: ${r.blok} → ${r.blok2}, ${r.zv} → ${r.zv2}, ${r.merka} → ${r.merka2}`);
+  const d = await lin('?pobej=3.1.41.' + encodeURIComponent('Роман'), 0), sd = stoit(d.doma, u23); sravneno++;
+  nado(sd.net > 0, `самопроверка: ссылка с другим уровнем (3.2) — поле не совпадает с полем 2.3 (не на месте ${sd.net} из ${sd.vsego}), сравнение краснеет`); }
 console.log(`паспорт: заказано — 4 уровня (1.2, 4.5, 5.5, страж 1) по два захода с перезагрузкой, реванш узла 10, «Заново» в переигровке 5.1; на деле — полей сравнено ${sravneno}, провалов ${plokho.length}`);
 await b.close(); if (plokho.length) { console.log('test_urovni_pole: ПРОВАЛ — ' + plokho.join('; ')); process.exit(1); } console.log('test_urovni_pole: ok');
