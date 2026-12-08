@@ -525,7 +525,7 @@ $('sop').addEventListener('pointerdown', () => { if (predst > 0) predst = 0.001;
 let proshl = performance.now(), botIgrok = 1, chas = 0, medlenno = 0, veterVid = 0;
 const cvet = new THREE.Color(), tmp = new THREE.Color();
 function kadr(now) {
-  requestAnimationFrame(kadr); OT.kadr();
+  requestAnimationFrame(kadr); OT.kadr(); PS.tik(now, !pauza && !S.itog && !$('menu').classList.contains('on'));
   const dtR = Math.min(0.05, (now - proshl) / 1000); proshl = now; chas += dtR; medlenno = Math.max(0, medlenno - dtR);
   if (!pauza && predst <= 0 && !S.itog) partT += dtR; if (P.razgon) { const u = razgon(P.razgon, partT); if (u !== uskor) { uskor = u; const e4 = $('slava'); e4.innerHTML = `<b>⏩ ×${u.toFixed(1)}</b>`; e4.classList.remove('on'); void e4.offsetWidth; e4.classList.add('on'); zvuk('razgon', 400, 1200, 0.25, 0.12, 'sawtooth'); } }
   const dt = dtR * (medlenno > 0 ? 0.3 : 1) * uskor;
