@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="127"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="128"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -307,6 +307,7 @@ body.ui2 #menu.velk .pob2.straz .otkr { margin: 0 0 14px; padding: 10px 16px; bo
 #menu.velk #doroga:has(.sozv) { padding: 0; } #menu.velk .kv.sozv { max-width: none; transform: none !important; margin: 0 !important; } #menu.velk .kv.sozv canvas { position: sticky; top: 0; display: block; height: auto; pointer-events: auto; }
 #menu.velk .kv.sozv .szsek { position: absolute; left: 16px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--c); opacity: 0.75; pointer-events: none; white-space: nowrap; } #doroga.obzor .szsek { display: none; } #doroga.sekc .szsek { display: none; }
 body.ui2 #menu.velk:has(.pob2.sz) #doroga { filter: none; }
+#menu.velk.itog:has(.pob2.fin) #doroga { bottom: calc(env(safe-area-inset-bottom) + 162px); } #menu.velk .pob2.fin { opacity: 0; pointer-events: none; transition: opacity 0.5s; animation: none; } #menu.velk .pob2.fin.gotov { opacity: 1; pointer-events: auto; } #menu.velk .pob2.fin .finz { margin: 0 0 4px; font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #ffe7a6; text-shadow: 0 0 18px rgba(255, 200, 61, 0.6); } #menu:has(.pob2.fin) .schet { display: none; } body.ui2 #menu.velk .pob2.fin::before { height: 200px; } /* финал Сердца: вся сеть на весь экран, строка счёта и «Дальше» проявляются, когда свет прошёл */
 body.vlet #menu { animation: szvlet var(--vlet) cubic-bezier(.5, 0, .9, .4) both; pointer-events: none; } @keyframes szvlet { to { transform: scale(9); opacity: 0; } } body.vlet #pole { animation: szpole var(--vlet) cubic-bezier(.2, .7, .3, 1) both; } @keyframes szpole { from { transform: scale(0.08); opacity: 0.2; } }
 body.vlet :is(#metki, #verh, #pz, .sil, #podskazka) { animation: szpoyav var(--vlet) ease-in both; } @keyframes szpoyav { 0%, 70% { opacity: 0; } }
 body.szhat #pole { animation: szszh var(--vlet) cubic-bezier(.6, 0, .8, .3) both; } @keyframes szszh { to { transform: scale(0.03); opacity: 0.6; } } body.szhat #menu { animation: szmenu var(--vlet) ease-in both; } @keyframes szmenu { 0% { background-color: transparent; background-image: none; } 55% { background-image: none; } } body.szhat #menu .pob2 { animation: szpoyav var(--vlet) both; } body.szhat :is(#metki, #verh, #pz, .sil, #podskazka, #seriya) { opacity: 0; }
