@@ -5,6 +5,7 @@
 //   node proby/neon/kadr.mjs --blok '{"blok":5,"uroven":2,"proigr":0,"vBloke":0,"boss":0}' --ekran pole
 //   node proby/neon/kadr.mjs --stupen 10 --opyty '{"bezslov":"vykl"}' --w 375 --h 667 --out out/kadr_375.png
 // --ekran dom|pole; --stupen N — узел (neon_lestnica); --blok — состояние neon_blok; --opyty — ручные галочки (neon_opyty);
+// --vid set — Вся сеть; --sektor K — сектор K после касания его подписи во Всей сети; --kadry "100,500,1200" — серия кадров; --kometa vid|kasanie|net — комета дня;
 // --zapis '{"ключ":значение}' — любые другие ключи localStorage; --seed (по умолчанию 5); --dpr 2 для кадра Роману, 1 для себя.
 // Печатает паспорт: что заказано и что вышло (экран, узел, блок, игровое время). Код игры не трогает.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -33,7 +34,14 @@ await p.goto(url + '?seed=' + (A.seed || 5)); await p.waitForFunction(() => wind
 if (ekran === 'pole') {
   await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(W / 2, H * 0.6); // заставка перед боем ждёт касания
   await p.waitForFunction(s => window.__neon.S.t >= s || window.__neon.S.itog, sek, { timeout: 60000 }).catch(() => {});
+} else if (A.kadry) { // --kadry "100,500,1200": несколько кадров через столько мс после того, как карта встала (out_100.png …)
+  await p.waitForFunction(() => window.__neon.sozv, null, { polling: 'raf' }); const t0 = Date.now(); for (const ms of A.kadry.split(',').map(Number)) { const zamer = await p.evaluate(m => !!(window.__neon.sozv.vstrechaNa && window.__neon.sozv.vstrechaNa(m)), ms); if (zamer) await p.waitForTimeout(400); else await p.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); /* встреча при возврате замирает на миге ms: в облаке кадры идут не в такт */ await p.screenshot({ path: out.replace(/\.png$/, '_' + ms + '.png') }); }
 } else await p.waitForTimeout(1500);
+const kanva = () => p.evaluate(() => { const r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(); return { x: r.left, y: r.top }; });
+if (A.vid === 'set' || A.sektor) { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(700); } // --vid set — Вся сеть
+if (A.sektor) { const r = await kanva(), q = await p.evaluate(n => window.__neon.sozv.zamery().ramki[n - 1], +A.sektor), kk = W / 390; await p.mouse.click(r.x + q.x * kk, r.y + q.y * kk); await p.waitForTimeout(1200); } // --sektor K — касание подписи сектора K во Всей сети
+if (A.kometa) { const r = await kanva(), xy = await p.evaluate(async () => { for (let i = 0; i < 400; i++) { const q = window.__neon.sozv.V.kometaXY; if (q && q.x > 80 && q.x < 300) return q; await new Promise(ok => setTimeout(ok, 50)); } return null; }); // --kometa vid|kasanie|net: ждёт пролёта кометы дня (net — два периода, кометы быть не должно)
+  if (A.kometa === 'net') { if (xy) osh.push('комета есть, а заказано без кометы'); } else if (!xy) osh.push('комета не пролетела'); else if (A.kometa === 'kasanie') { await p.mouse.click(r.x + xy.x, r.y + xy.y); await p.waitForTimeout(900); } }
 fs.mkdirSync(path.dirname(out), { recursive: true }); await p.screenshot({ path: out });
 const v = await p.evaluate(() => { const n = window.__neon; return { t: Math.round(n.S.t * 10) / 10, uzel: n.lest && n.lest.stupen, blok: n.blk ? JSON.stringify(n.blk) : '—', menu: !!document.querySelector('#menu.on'), versiya: n.D.versiya }; });
 console.log(`ПАСПОРТ кадра: заказано экран ${ekran}, ${W}×${H}${A.stupen ? ', узел ' + A.stupen : ''}${A.blok ? ', блок ' + A.blok : ''}; вышло: ${v.menu ? 'меню открыто' : 'поле'}, узел ${v.uzel}, блок ${v.blok}, игровое время ${v.t} с, Неон ${v.versiya}; файл ${out}${osh.length ? '; ОШИБКИ: ' + osh.join(' | ') : ''}`);
