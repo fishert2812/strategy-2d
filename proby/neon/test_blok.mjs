@@ -64,4 +64,17 @@ ok(!storozh(seriya(staraya)), 'самопроверка: сторож не ви�
     const n = DZ.ryvok({ ...DJ, vol: { ...DJ.vol, ...(ost == null ? {} : { minUdar: 0, dolya: 9 }) } }, S, P, ost ?? DJ.vol.ostatok); if (ushel) poslat(S, P, hq.id, S.doma.find(d => d.vlad === 0).id); for (let i = 0; i < 30 * 20 && !S.itog; i++) { shag(S, P, 1 / 30); S.sob.length = 0; } return { n, zhivo: hq.vlad === 1 && !S.itog, ost: hq.n }; };
   const r1 = proba(), r3 = proba(null, true), r2 = proba(-40); ok(r3.n > 0 && r3.zhivo, 'игрок услал половину Ядра сразу после рывка — Ядро взято'); ok(r1.n > 0 && r1.zhivo, `рывок ${r1.n} искр: Ядро игрока ${r1.zhivo ? 'живо' : 'взято'}`); ok(!r2.zhivo, 'самопроверка: рывок с перебором должен брать Ядро'); }
 
+// test_lestnica_urovnej (Роман 08.12: «Уровни как будто ранжомные ! Не продуманные !… должны усложняться чуть чуть с продвижением»):
+// у каждого из 80 уровней своя замеренная трудность (merka.json → trudnost_ur), её берёт подстройка; цель доли побед того же уровня блока
+// ниже от блока к блоку (лестница), у «Дирижёра» тоже. Самопроверка: без trudnost_ur уровни одного узла (9.2 и 9.3) получают соперника как узел.
+{ const DJ = json('./dirizher.json'), kl = []; for (let b = 1; b <= 15; b++) for (let u = 1; u <= 5; u++) kl.push(b + '.' + u); for (let q = 1; q <= 5; q++) kl.push('с' + q);
+  const net = kl.filter(k => typeof (M.trudnost_ur || {})[k] !== 'number'); ok(!net.length, `трудность замерена не у всех уровней: нет у ${net.join(', ')}`);
+  const lg = p => Math.log(p / (1 - p)), x = (bk, u, M2 = M) => MK.natyag(M2, 0, u, MK.trudnost(M2, BL.stupen(bk), 'p', `${bk.blok}.${u + 1}`), 0, MK.blokNomer(bk));
+  const ras = [1, 4, 7, 10, 13, 15].map(b => MK.vLestnice(M.lestnica, M.cel[2], b)), rasD = [1, 7, 15].map(b => MK.vLestnice(DJ.lestnica, DJ.cel[2], b));
+  ok(ras.every((v, i) => !i || v < ras[i - 1]) && rasD.every((v, i) => !i || v < rasD[i - 1]) && ras[ras.length - 1] >= M.lestnica.min - 1e-9, `лестница: цель 3-го уровня по блокам 1,4,7,10,13,15 — ${ras.map(v => v.toFixed(2))}, у «Дирижёра» 1,7,15 — ${rasD.map(v => v.toFixed(2))}`);
+  const tr = x({ blok: 9, uroven: 2 }, 2), le = x({ blok: 9, uroven: 1 }, 1), bez = { ...M, trudnost_ur: null }; // 9.3 и 9.2 — один узел, роботы: 9.3 труднее
+  ok(tr < le - 0.3, `трудный уровень 9.3 должен получить соперника слабее лёгкого 9.2: натяг ${tr.toFixed(2)} против ${le.toFixed(2)}`);
+  ok(!(x({ blok: 9, uroven: 2 }, 2, bez) < x({ blok: 9, uroven: 1 }, 1, bez) - 0.3), 'самопроверка: без trudnost_ur узел один — 9.3 не должен получить соперника слабее');
+  console.log(`ПАСПОРТ лестницы: уровней с замером ${kl.length - net.length}/${kl.length}; цель 3-го уровня блоки 1→15: ${ras[0].toFixed(2)} → ${ras[ras.length - 1].toFixed(2)}; натяг 9.3 ${tr.toFixed(2)}, 9.2 ${le.toFixed(2)}`); }
+
 console.log(ploho ? `ПРОВАЛОВ: ${ploho}` : 'блоки и «Мерка»: всё в порядке'); process.exit(ploho ? 1 : 0);
