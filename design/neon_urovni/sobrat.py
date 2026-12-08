@@ -230,6 +230,26 @@ STRAZHI = [
      odna(-2.6, -3.6, F, 12, vlad=1), odna(2.6, -3.6, TU, 12, vlad=1), odna(0, -1.2, PU, 10), odna(0, -3.4, F, 5), odna(-2.8, -1.4, F, 7)], dop=['kom']),
 ]
 
+# Второе поле стража (З4, Роман 06.12: «страж: два поля подряд, он отступает на второе»): то же Ядро соперника и тот же закон,
+# но страж отступил — его планеты прижаты к Ядру, ничьи стоят иначе (не меньше 3 планет не там, где на первом поле).
+DOMA2 = [
+  [odna(-2.3, 4.1, PU, 10, vlad=2), odna(2.3, 4.1, PU, 10, vlad=2), odna(0, 2.0, F, 8), odna(-2.8, 1.6, TU, 7),
+   odna(-2.4, -3.6, F, 6, vlad=1), odna(2.4, -3.6, F, 6, vlad=1), odna(2.8, -1.6, F, 5), odna(-0.6, -2.0, TU, 6), odna(2.4, 0.4, F, 9)],
+  [odna(-2.6, 4.6, F, 3, vlad=2), odna(0, 4.0, F, 3, vlad=2), odna(2.6, 4.6, F, 3, vlad=2)]
+  + [odna(-3.4 + 1.36 * i, 2.0, F, 2) for i in range(6)] + [odna(-1.4, 0.4, TU, 2), odna(1.4, 0.4, F, 2)]
+  + [odna(x, y, F, 1) for x, y in ((-3.4, -1.0), (-2.0, -1.0), (-0.7, -1.0), (0.7, -1.0), (2.0, -1.0), (3.4, -1.0), (-2.0, -3.0), (2.0, -3.0), (0, -2.2))] + [odna(-2.0, -4.2, F, 3, vlad=1), odna(2.0, -4.2, F, 3, vlad=1)],
+  [odna(-2.0, 4.0, F, 9, vlad=2), odna(2.0, 4.0, F, 9, vlad=2), odna(0, 1.8, PU, 8), odna(-2.6, 1.0, TU, 7),
+   odna(-3.2, -3.0, F, 8, vlad=1), odna(3.2, -3.0, F, 8, vlad=1), odna(0, -3.2, TU, 6), odna(1.4, -1.0, F, 8)],
+  [odna(-2.2, 4.6, F, 7, vlad=2), odna(2.2, 4.6, F, 7, vlad=2), odna(0, 3.0, F, 9), odna(2.2, 1.4, TU, 7),
+   odna(-3.3, -4.4, F, 18, vlad=1), odna(3.3, -4.4, F, 18, vlad=1), odna(2.0, -2.4, F, 6), odna(-2.2, -2.2, TU, 6), odna(-0.4, -1.0, PU, 10)],
+  [odna(2.6, 3.6, PU, 10, vlad=2), odna(0, 3.4, F, 10, vlad=2), odna(-2.6, 3.6, TU, 10, vlad=2), odna(1.6, 0.8, F, 9), odna(-2.0, 1.2, PU, 8),
+   odna(-2.6, -3.6, F, 12, vlad=1), odna(2.6, -3.6, TU, 12, vlad=1), odna(0, -1.2, PU, 10), odna(0, -3.4, F, 5), odna(2.8, -1.4, F, 7)],
+]
+for u, d2 in zip(STRAZHI, DOMA2):
+    inache = sum(1 for d in d2 if not any(d[:2] == q[:2] for q in u['doma']))
+    assert inache >= 3, (u['imya'], inache)
+    u['doma2'] = d2
+
 # Места у твоего Ядра для своих планет с начала партии.
 MESTA_PUSHKI = [(-1.7, -4.3), (1.7, -4.3), (0, -3.5), (-2.3, -4.6), (2.3, -4.6), (-1.2, -3.7), (1.2, -3.7)]
 def svobodno(u, x, y, mn):
@@ -253,7 +273,7 @@ for i, b in enumerate(BLOKI, 1):
         for d in u['doma']:
             if d[5] == 0: d[3] = round(d[3] * GARN)
         if u.get('chervo'): u['chervo'][2] = round(u['chervo'][2] * GARN)
-for d in STRAZHI[0]['doma']:
+for d in STRAZHI[0]['doma'] + STRAZHI[0]['doma2']:
     if d[5] == 0: d[3] = round(d[3] * GARN)
 GARN45 = 1.25  # сектора 4–5 — мягче
 for i, b in enumerate(BLOKI, 1):
@@ -280,9 +300,9 @@ for i, b in enumerate(BLOKI, 1):
     assert len(b['urovni']) == 5, b['imya']
     for j, u in enumerate(b['urovni']):
         if not u.get('urok'): proverit(u, f'блок {i}.{j + 1}', i in POPKORN_BLOKI or (i == 5 and j < 3))
-for q, u in enumerate(STRAZHI, 1): proverit(u, f'страж {q}', q == 2)
+for q, u in enumerate(STRAZHI, 1): proverit(u, f'страж {q}', q == 2); proverit({**u, 'doma': u['doma2']}, f'страж {q}, второе поле', q == 2)
 if OSH: raise SystemExit('\n'.join(OSH))
-out = {'_': 'Уровни блоков «Неона» (design/neon_urovni.md; собирает design/neon_urovni/sobrat.py — правь там и запускай заново). bloki — 15 блоков по 5 уровней, strazhi — 5 стражей. Уровень: imya, prikol (что в нём смешного), doma — постоянное поле [x, y, тип, гарнизон, зеркально, хозяин], как у узлов-уроков. chervo — [x, y, гарнизон] твоего конца Червоточины. dop — закон-приправа поверх погоды сектора (из тех, что уже есть). cel — цель уровня (uspej / derzhis) или null. urok — поле узла-урока (neon.json uroki). uspej_myagche — «Успей»: после каждых kazhdye поражений на уровне на планету меньше, не меньше min. norma_s — норма третьей звезды уровня (с), середина побед среднего робота на этом поле. Механику игры уровни не меняют.',
+out = {'_': 'Уровни блоков «Неона» (design/neon_urovni.md; собирает design/neon_urovni/sobrat.py — правь там и запускай заново). bloki — 15 блоков по 5 уровней, strazhi — 5 стражей. Уровень: imya, prikol (что в нём смешного), doma — постоянное поле [x, y, тип, гарнизон, зеркально, хозяин], как у узлов-уроков. doma2 — второе поле стража (neon_blok.faza = 1): он отступил, Ядро и закон те же. chervo — [x, y, гарнизон] твоего конца Червоточины. dop — закон-приправа поверх погоды сектора (из тех, что уже есть). cel — цель уровня (uspej / derzhis) или null. urok — поле узла-урока (neon.json uroki). uspej_myagche — «Успей»: после каждых kazhdye поражений на уровне на планету меньше, не меньше min. norma_s — норма третьей звезды уровня (с), середина побед среднего робота на этом поле. Механику игры уровни не меняют.',
        'uspej_myagche': {'kazhdye': 2, 'min': 3}, 'bloki': BLOKI, 'strazhi': STRAZHI}
 # Норма третьей звезды уровня (секунд) — середина побед среднего робота на этом поле: design/neon_urovni/normy.json (progon_urovni.mjs, NORMY=…).
 pn = os.path.join(os.path.dirname(__file__), 'normy.json')
@@ -292,6 +312,7 @@ for i, b in enumerate(out['bloki'], 1):
         if f'{i}.{j}' in NORMY: u['norma_s'] = NORMY[f'{i}.{j}']['norma_s']
 for q, u in enumerate(out['strazhi'], 1):
     if f'B{q}' in NORMY: u['norma_s'] = NORMY[f'B{q}']['norma_s']
+    if f'B{q}b' in NORMY: u['norma2_s'] = NORMY[f'B{q}b']['norma_s']
 for b in out['bloki']:
     for u in b['urovni']:
         if u.get('urok'): u.pop('doma')

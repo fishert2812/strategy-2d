@@ -37,7 +37,7 @@ export function partiya(blk, th, temp, robot, seed, avtor = true, dir = null) { 
 export function pohod(robot, seedBase, avtor = true, maxPartij = 700) {
   let blk = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, ms = MK.novoe(MJ), partij = 0; const zap = [], bloki = []; let p0 = 0;
   while (!BL.konec(blk) && partij < maxPartij) { const r = partiya(blk, ms.th, ms.temp, robot, seedBase + partij * 7 + 3, avtor); partij++;
-    zap.push({ kl: blk.boss ? 'B' + blk.boss : blk.blok + '.' + (blk.uroven + 1), ur: blk.boss ? 5 : blk.uroven, win: r.win, t: r.t, imya: r.imya });
+    zap.push({ kl: blk.boss ? 'B' + blk.boss + (blk.faza ? 'b' : '') : blk.blok + '.' + (blk.uroven + 1), ur: blk.boss ? 5 : blk.uroven, win: r.win, t: r.t, imya: r.imya });
     ms = MK.posle(MJ, ms, { pobeda: r.win, minDol: r.minDol, maxDol: r.maxDol, x: r.x, b: r.b }, r.S); const q = BL.posle(blk, r.win);
     if (q.chto === 'blok' || q.chto === 'boss') { bloki.push(partij - p0); p0 = partij; } blk = q.sost; }
   return { zap, partij, bloki, proshel: BL.konec(blk) };

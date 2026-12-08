@@ -10,9 +10,9 @@ const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const M = json('./merka.json'), NJ = json('./natyag.json'), RAW = json('./neon.json');
 let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВАЛ: ' + t); } };
 
-// 1. Поход: 15 блоков по 5 уровней и 5 боссов = 80 побед; узлы карты идут 1…30 без пропусков и назад не падают.
+// 1. Поход: 15 блоков по 5 уровней и 5 боссов на двух полях каждый = 85 побед; узлы карты идут 1…30 без пропусков и назад не падают.
 { let s = BL.izStupeni(1), uzly = [], n = 0; while (!BL.konec(s) && n < 200) { uzly.push(BL.stupen(s)); s = BL.posle(s, true).sost; n++; }
-  ok(n === 80, `побед на поход ${n}, а должно 80`); ok(new Set(uzly).size === 30 && uzly.every((u, i) => i === 0 || u >= uzly[i - 1]), 'узлы карты идут не по порядку');
+  ok(n === 85, `побед на поход ${n}, а должно 85`); ok(new Set(uzly).size === 30 && uzly.every((u, i) => i === 0 || u >= uzly[i - 1]), 'узлы карты идут не по порядку');
   ok(BL.posle(BL.izStupeni(13), false).chto === 'povtor' && BL.stupen(BL.posle(BL.izStupeni(13), false).sost) === 13, 'поражение откатывает по карте');
   ok(BL.semya && [...Array(15)].every((_, i) => [0, 1, 2, 3, 4].every(u => BL.uzel({ blok: i + 1, uroven: u, boss: 0 }) % 6 !== 0)), 'обычный уровень блока стоит на узле стража (Роман 05.12, кадр «Узел 12 · В бой»)');
   const k = BL.kartaBlokov(BL.izStupeni(13)); ok(k.length === 20 && k.filter(x => x.tut).length === 1 && k.filter(x => x.zazhzhen).length === 8, 'карта блоков: 20 остановок, 8 зажжено на узле 13'); }
@@ -76,5 +76,15 @@ ok(!storozh(seriya(staraya)), 'самопроверка: сторож не ви�
   ok(tr < le - 0.3, `трудный уровень 9.3 должен получить соперника слабее лёгкого 9.2: натяг ${tr.toFixed(2)} против ${le.toFixed(2)}`);
   ok(!(x({ blok: 9, uroven: 2 }, 2, bez) < x({ blok: 9, uroven: 1 }, 1, bez) - 0.3), 'самопроверка: без trudnost_ur узел один — 9.3 не должен получить соперника слабее');
   console.log(`ПАСПОРТ лестницы: уровней с замером ${kl.length - net.length}/${kl.length}; цель 3-го уровня блоки 1→15: ${ras[0].toFixed(2)} → ${ras[ras.length - 1].toFixed(2)}; натяг 9.3 ${tr.toFixed(2)}, 9.2 ${le.toFixed(2)}`); }
+
+// З4 «страж на двух полях» (design/neon_asd/sborka_obertka.md): победа на первом поле — страж отступает (faza: 1), на втором — пал; поражение на втором назад не возвращает; старое сохранение без faza — первое поле.
+{ const UR = await import('./urovni.js'), UJ = json('./urovni.json'), s0 = { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 1, faza: 0 };
+  const strazh = posle => { const a = posle(s0, true), b = posle({ ...s0, faza: 1 }, false), c = posle({ ...s0, faza: 1 }, true), st = { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 1 }, d = posle(st, true);
+    return a.chto === 'faza' && a.sost.boss === 1 && a.sost.faza === 1 && b.chto === 'povtor' && b.sost.faza === 1 && b.sost.boss === 1 && c.chto === 'boss' && c.sost.boss === 0 && !c.sost.faza && d.chto === 'faza' && d.sost.faza === 1; };
+  ok(strazh(BL.posle), 'П1, П4, П6: победа на первом поле стража → faza: 1 и chto «faza»; поражение на втором → faza: 1, boss: 1; победа на втором → «boss»; сохранение без faza играет первое поле');
+  ok(!strazh((s, p) => p && s.boss ? { sost: { ...s, boss: 0 }, chto: 'boss' } : BL.posle(s, p)), 'самопроверка: posle, который сразу отдаёт «boss», должен краснеть');
+  let inache = 9; for (let q = 1; q <= 5; q++) { const a = UR.uroven(UJ, { boss: q }), b = UR.uroven(UJ, { boss: q, faza: 1 }), bez = UR.uroven(UJ, { boss: q, faza: 0 }); inache = Math.min(inache, b.doma.filter(d => !a.doma.some(e => e[0] === d[0] && e[1] === d[1])).length); ok(bez.doma === a.doma && JSON.stringify(a.dop || []) === JSON.stringify(b.dop || []), 'страж ' + q + ': без faza — первое поле, закон второго поля тот же'); }
+  ok(inache >= 3 && BL.semya({ boss: 1, faza: 1 }) !== BL.semya({ boss: 1 }) && BL.semya({ boss: 1, faza: 0 }) === BL.semya({ boss: 1 }), 'П2: на втором поле каждого стража не меньше 3 планет стоят иначе, у него своё зерно');
+  console.log(`ПАСПОРТ стража на двух полях: стражей 5, иначе стоят не меньше ${inache} планет на каждом втором поле`); }
 
 console.log(ploho ? `ПРОВАЛОВ: ${ploho}` : 'блоки и «Мерка»: всё в порядке'); process.exit(ploho ? 1 : 0);

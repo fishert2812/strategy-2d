@@ -3,7 +3,7 @@
 // Поле — список планет как у узлов-уроков: [x, y, тип, гарнизон, зеркально, хозяин]. Механику игры уровни не меняют: только поле, закон из тех, что есть, и цель.
 export function uroven(U, blk) { // blk — состояние блока (blok.js): { blok, uroven, boss }
   if (!U || !U.bloki || !blk) return null;
-  if (blk.boss) return U.strazhi && U.strazhi[blk.boss - 1] || null;
+  if (blk.boss) { const s = U.strazhi && U.strazhi[blk.boss - 1] || null; return s && blk.faza && s.doma2 ? { ...s, doma: s.doma2, norma_s: s.norma2_s || s.norma_s } : s; } // второе поле стража: он отступил, Ядро и закон те же
   const b = U.bloki[blk.blok - 1]; return b && b.urovni[blk.uroven] || null;
 }
 // Числа партии под уровень: поле, закон-приправа (dop) и цель.

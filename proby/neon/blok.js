@@ -1,5 +1,5 @@
 // Блок из 5 уровней (Роман 05.12 11:23): сектор = 3 блока + уровень босса; 15 блоков и 5 боссов. Разбор — design/neon_opisanie_igry.md, раздел 4.
-// Состояние в телефоне neon_blok: { blok: 1..15, uroven: 0..4, proigr: поражений на этом уровне, vBloke: поражений в блоке, boss: сектор 1..5 или 0 }.
+// Состояние в телефоне neon_blok: { blok: 1..15, uroven: 0..4, proigr: поражений на этом уровне, vBloke: поражений в блоке, boss: сектор 1..5 или 0, faza: 0 — первое поле стража, 1 — второе (страж отступил; старые сохранения без faza — это 0) }.
 // Уровни 1–3 блока играют соперника нечётного узла сектора, 4–5 — чётного; босс — шестой узел. Так 30 узлов карты зажигаются по ходу блоков.
 export const BLOKOV = 15, UROVNEJ = 5;
 export const sektorBloka = b => Math.ceil(b / 3);
@@ -11,19 +11,20 @@ export function izStupeni(st) { // прежний прогресс по узла
 }
 export const konec = s => !s.boss && s.blok > BLOKOV; // поход пройден: дальше сеть растёт по-старому
 // После партии. chto: 'uroven' — следующий уровень; 'uzel' — зажжён первый узел блока (после 3-го уровня); 'blok' — блок зажжён;
-// 'boss' — босс побеждён; 'povtor' — проиграл, играешь этот уровень снова (назад по карте не падаешь).
+// 'faza' — страж побит на первом поле и отступил на второе (звезда не рождается); 'boss' — босс побеждён на втором поле; 'povtor' — проиграл, играешь этот уровень снова (назад по карте не падаешь).
 export function posle(s, pobeda) {
   const n = { ...s };
   if (!pobeda) { n.proigr++; n.vBloke++; return { sost: n, chto: 'povtor' }; }
   n.proigr = 0;
-  if (s.boss) { n.boss = 0; return { sost: n, chto: 'boss' }; }
+  if (s.boss && !s.faza) { n.faza = 1; return { sost: n, chto: 'faza' }; } // поражение на втором поле оставляет faza: 1 — назад на первое не возвращаем
+  if (s.boss) { n.boss = 0; n.faza = 0; return { sost: n, chto: 'boss' }; }
   n.uroven++;
   if (n.uroven < UROVNEJ) return { sost: n, chto: n.uroven === 3 ? 'uzel' : 'uroven' };
   n.uroven = 0; n.vBloke = 0; if (s.blok % 3 === 0) n.boss = sektorBloka(s.blok); n.blok++;
   return { sost: n, chto: 'blok', bezPoter: s.vBloke === 0 };
 }
 // Семя поля уровня: повтор уровня и перезагрузка дают то же поле (Роман 05.12: «в блоке меняются карты»). Авторские поля уровней подставляются поверх (тред уровней).
-export const semya = s => (s.boss ? 7919 * (1000 + s.boss) : 7919 * (10 * s.blok + s.uroven) + 104729) % 1e9;
+export const semya = s => (s.boss ? 7919 * (1000 + s.boss + 100 * (s.faza || 0)) : 7919 * (10 * s.blok + s.uroven) + 104729) % 1e9;
 export const stupen = s => konec(s) ? 31 : uzel(s); // узел карты, на котором идёт бой
 export const tochki = s => s.boss ? '' : '●'.repeat(s.uroven) + '○'.repeat(UROVNEJ - s.uroven); // полоска уровней на поле
 // Для карты (тред меню): 20 остановок по порядку — блоки и боссы, что зажжено и где ты сейчас.
