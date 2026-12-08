@@ -27,8 +27,8 @@ ok(Object.keys(s3.gorit).length === 16 && s3.tek === '4.1' && s3.strazhi === 1 &
 ok(Object.keys(s4.gorit).length === 80 && s4.tek === null && s4.konec, 'конец похода: горит не всё');
 ok(ZV.vsegoZvezd({ '1.1': 3, '2.4': 2, 'с1': 1, 'мусор': 9 }) === 6, 'счёт звёзд неверный');
 // 3: идём по blok.js победами от начала до конца, каждая победа рождает звезду, которая только что загорелась
-{ let b = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, n = 0, plohih = 0; while (!BL.konec(b) && n < 200) { const bylo = ZV.sost(b, {}), r = BL.posle(b, true); b = r.sost; n++; const k = ZV.rodilas(b, r.chto), stalo = ZV.sost(b, {}); if (k !== bylo.tek || !stalo.gorit[k] || bylo.gorit[k] || !M.po(k)) plohih++; }
-  ok(n === 80 && plohih === 0, `поход: побед ${n} (ждали 80), звезда родилась не там ${plohih} раз`); }
+{ let b = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, n = 0, plohih = 0, faz = 0; while (!BL.konec(b) && n < 200) { const bylo = ZV.sost(b, {}), r = BL.posle(b, true); b = r.sost; if (r.chto === 'faza') { faz++; if (ZV.rodilas(b, r.chto) !== null || ZV.sost(b, {}).tek !== bylo.tek) plohih++; continue; } n++; const k = ZV.rodilas(b, r.chto), stalo = ZV.sost(b, {}); if (k !== bylo.tek || !stalo.gorit[k] || bylo.gorit[k] || !M.po(k)) plohih++; }
+  ok(n === 80 && faz === 5 && plohih === 0, `поход: побед со звездой ${n} (ждали 80), отступлений стража ${faz} (ждали 5, звезда при них не рождается, точка стоит на страже), не так ${plohih} раз`); }
 { const r = (ts, n) => ZV.rozhdenie(Z, ts, n, 'uroven'), A = Z.anim, vsp = n => { let c = 0, byl = 0; for (let t = 0; t < 4; t += 0.01) { const v = r(t, n).vsp; if (v > 0 && (byl === 0 || v < byl)) c++; byl = v; } return c; };
   ok(vsp(1) === 1 && vsp(2) === 2 && vsp(3) === 3, `вспышек не столько, сколько звёзд: ${vsp(1)} ${vsp(2)} ${vsp(3)}`);
   ok(r(A.zhdat, 3).sila === 0 && r(A.zhdat + A.poyavl, 3).sila === 1 && r(9, 3).rost === 1 && r(9, 3).konec <= 3, 'рождение звезды дольше 3 с или не доходит до конца');
