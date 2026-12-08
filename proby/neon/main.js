@@ -21,7 +21,7 @@ const D = await (await fetch('neon.json?v=' + VER)).json();
   if (iv < D.versiya && !Q.get('bot') && !sessionStorage.getItem(kl)) { sessionStorage.setItem(kl, '1'); try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) {} location.reload(); await new Promise(() => {}); } }
 if (D.soperniki.bez_imen) D.soperniki.spisok.forEach((x, i) => { if (i < D.soperniki.spisok.length - 1) { x.imya = 'Узел ' + (i + 1); x.bezImeni = true; } }); // без имён-характеров (Роман 03.12 отверг смешные имена), имя есть только у Сердца
 const $ = id => document.getElementById(id);
-const OT = (await import('./otlov.js?v=' + VER)).sozdatOtlov(D.otlov, D.versiya, D.tekst); window.__otlov = OT; // чёрный ящик: события и ошибки для «Сообщить об ошибке»
+const OT = (await import('./otlov.js?v=' + VER)).sozdatOtlov(D.otlov, D.versiya, D.tekst); window.__otlov = OT; const { sozdatPosylku, urImya } = await import('./posylka.js?v=' + VER), PS = sozdatPosylku({ D, Q, OT }); window.__posylka = PS; // журнал каждой партии и снимок при поражении/ошибке уходят к нам сами (Роман 08.12) // чёрный ящик: события и ошибки для «Сообщить об ошибке»
 const muz = sozdatMuzyku(D.muz);
 const { shlyapa, razgon } = await import('./zakony.js?v=' + VER);
 const ON = (await import('./onlajn.js?v=' + VER)).sozdat({ D, $, shag, poslat, novaya: p => novaya(p), menu: v => menu(v), vShtorke: h => vShtorke(h), S: () => S, P: () => P, OT, otchet: b => otchet(b), obnovit: () => obnovit(), vPx: (x, y) => vPx(x, y) }); // игра с другом по сети
@@ -49,6 +49,7 @@ const CV = [0x8f8ab8, 0x19e3ff, 0xff3d7f], ZOLOTO = 0xffd24a, BELYJ = 0xffffff; 
 
 // ---------- сцена
 const renderer = new THREE.WebGLRenderer({ canvas: $('pole'), antialias: true, alpha: false });
+window.addEventListener('error', () => setTimeout(() => { renderer.render(scene, cam); PS.oshibka(renderer.domElement); }, 3000)); // ошибка скрипта: события и снимок к нам сами, не больше posylka.oshibok_max за запуск
 renderer.setClearColor(0x070818);
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); cam.position.z = 10;
 const holst = (w, h, ris) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ris(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -292,7 +293,7 @@ async function otpravitGolosa() {
 }
 function pokazatKonec() {
   if (ON.idet()) return ON.konec(S);
-  zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy);
+  zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy); { const ub = partiya && partiya.urBlk || blk; renderer.render(scene, cam); PS.partiya({ ur: urImya(ub, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '' }, renderer.domElement); }
   const pobeda = S.itog === 1, m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('ktitul').textContent = pobeda ? TX(S.uderzhal ? 'itog.vystoyal' : P.cel && P.cel.tip === 'uspej' && S.zahvatov >= P.cel.n ? 'itog.uspel' : 'itog.pobeda') : TX(S.neUspel ? 'itog.ne_uspel' : 'itog.pogaslo'); $('konec').className = 'on ' + (pobeda ? 'pobeda' : 'porazh') + (P.itog1 ? ' odna' : '');
   const rek = JSON.parse(localStorage.getItem('neon_rekordy') || '{}'), novye = [];
