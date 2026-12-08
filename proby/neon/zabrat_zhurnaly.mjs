@@ -4,7 +4,7 @@
 // Уже сохранённые письма не переписывает. В конце печатает сводку: игроков, партий, поражений, ошибок, снимков.
 import fs from 'node:fs'; import path from 'node:path';
 import { svyaz } from './svyaz.js';
-import { TRUBKA } from './posylka.js';
+import { TRUBKA, uderzhanie } from './posylka.js';
 const D = JSON.parse(fs.readFileSync(new URL('./neon.json', import.meta.url))), K = D.posylka;
 const papka = process.argv[2] || 'out/zhurnaly', sek = +(process.argv[3] || 20), TR = TRUBKA + (process.argv[4] === 'test' ? '_test' : ''); // test — учебная трубка проверки
 const pis = new Map(), kadry = new Map();
@@ -17,9 +17,15 @@ for (const [k, m] of pis) {
   if (!m || !m.t) continue; const [id] = k.split('/'), dir = path.join(papka, id), f = path.join(dir, imya(m, k)); igrokov.add(id);
   if (m.itog === 2) porazh++; if (m.oshibok) oshibok++;
   if (fs.existsSync(f + '.txt')) continue; fs.mkdirSync(dir, { recursive: true }); novyh++;
-  const shapka = [`Неон ${m.v} · игрок ${id} · ${vr(m.t)} UTC`, `Уровень ${m.ur} · ${m.itog === 1 ? 'победа' : m.itog === 2 ? 'поражение' : 'ошибка вне партии'}${m.brosil ? ' (сдался)' : ''} · ${m.dlit ?? '—'} с · касаний ${m.kasaniy ?? '—'} · закон ${m.zakon || 'нет'}`, `Ошибок скрипта за запуск: ${m.oshibok} · ${m.ua}`, '— События (секунды от конца партии) —'];
+  const shapka = [`Неон ${m.v} · игрок ${id} · ${vr(m.t)} UTC`, `Уровень ${m.ur} · ${m.itog === 1 ? 'победа' : m.itog === 2 ? 'поражение' : 'ошибка вне партии'}${m.brosil ? ' (сдался)' : ''} · ${m.dlit ?? '—'} с · касаний ${m.kasaniy ?? '—'} · закон ${m.zakon || 'нет'}`, `Ошибок скрипта за запуск: ${m.oshibok} · ${m.ua}`, m.plavn ? `Плавность боя: ${m.plavn.k_s} к/с, кадр середина ${m.plavn.ser_ms} мс, 95-я доля ${m.plavn.p95_ms} мс, дольше 34 мс ${m.plavn.dolshe34} %, дольше 50 мс ${m.plavn.dolshe50} % (кадров ${m.plavn.kadrov})` : 'Плавность боя: нет данных', '— События (секунды от конца партии) —'];
   fs.writeFileSync(f + '.txt', [...shapka, ...(m.sob || []).map(e => `${(e[0] / 1000).toFixed(1).padStart(7)} ${e[1]}${e[2] ? ' ' + e[2] : ''}`)].join('\n') + '\n');
   const kd = kadry.get(k); if (kd && kd.kadr) { fs.writeFileSync(f + '.jpg', Buffer.from(kd.kadr.split(',')[1], 'base64')); snimkov++; }
 }
+// Удержание (пункт 7 списка 08.12) по всем сохранённым партиям папки: день первой партии игрока и в какие дни он играл.
+// D1 — доля игроков, сыгравших и на следующий день после первого; D7 — на седьмой. Считаются только игроки, у которых этот день уже прошёл.
+const dni = {}; if (fs.existsSync(papka)) for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (!fs.statSync(d).isDirectory()) continue;
+  dni[id] = new Set(fs.readdirSync(d).filter(f => f.endsWith('.txt')).map(f => Math.floor(Date.parse(f.slice(0, 10)) / 864e5))); }
+const ud = uderzhanie(dni, Math.floor(Date.now() / 864e5)), udT = k => ud[k] ? `${k} ${ud[k].vernulos}/${ud[k].igrokov} (${Math.round(ud[k].vernulos / ud[k].igrokov * 100)} %)` : `${k} — рано`;
+console.log(`УДЕРЖАНИЕ по папке: игроков ${Object.keys(dni).length}; ${udT('D1')}; ${udT('D7')}; дней игры по игрокам: ${Object.entries(dni).map(([i, s]) => i + ' ' + s.size).join(', ') || '—'}`);
 console.log(`ПАСПОРТ забора: слушал ${sek} с; писем в ящике ${pis.size}, снимков ${kadry.size}; игроков ${igrokov.size}; новых партий сохранено ${novyh} (снимков ${snimkov}); поражений ${porazh}; с ошибками скрипта ${oshibok}; папка ${papka}`);
 process.exit(0);

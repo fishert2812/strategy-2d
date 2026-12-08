@@ -593,5 +593,10 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const nado = p => p.sob.length === 3 && p.sob[0][1] === 'партия' && p.sob[0][0] === -4000 && p.ur === '4.2' && p.itog === 2;
   ok(K && K.vkl && nado(p) && dlinnoe.sob.length <= K.sob_max, `письмо партии: событий ${p.sob.length} (нужно 3: с последней «партии»), первое ${JSON.stringify(p.sob[0])}, длинная партия ${dlinnoe.sob.length} ≤ ${K && K.sob_max}; включено ${K && K.vkl}`);
   ok(!nado({ ...p, sob: L.map(e => [e[0] - t, e[1], e[2]]) }), 'самопроверка: письмо из всего чёрного ящика (прошлые партии) должно ловиться');
+  const { plavnost, uderzhanie } = await import('./posylka.js'), pl = plavnost([...Array(90).fill(16.7), ...Array(10).fill(60)]), pl0 = plavnost([]);
+  ok(pl && pl.kadrov === 100 && pl.dolshe34 === 10 && pl.dolshe50 === 10 && pl.ser_ms === 16.7 && pl.p95_ms === 60 && pl0 === null, `плавность: 90 кадров по 16,7 мс и 10 по 60 мс — ${JSON.stringify(pl)}`);
+  const ud = uderzhanie({ a: new Set([10, 11, 17]), b: new Set([10]), c: new Set([20]) }, 20);
+  ok(ud.D1.igrokov === 2 && ud.D1.vernulos === 1 && ud.D7.igrokov === 2 && ud.D7.vernulos === 1, `удержание: a играл 10, 11, 17; b только 10; c начал сегодня — ${JSON.stringify(ud)}`);
+  ok(JSON.stringify(uderzhanie({ a: new Set([10]), b: new Set([10]) }, 20).D1) !== JSON.stringify(ud.D1), 'самопроверка: без возвращений D1 другое');
   console.log(`ПАСПОРТ: журнал сам — заказано письмо одной партии; вышло событий ${p.sob.length}, уровень ${p.ur}, итог ${p.itog}; длинная партия обрезана до ${dlinnoe.sob.length}`); }
 process.exit(ploho ? 1 : 0);
