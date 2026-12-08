@@ -11,8 +11,9 @@ import * as UR from './urovni.js';
 import { sopernik, nastroit, sektor, rostSektora, chervoUzla, urokUzla, celUzla, hozyain, stol } from './lestnica.js';
 import { celPolya } from './cel.js';
 const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url)));
-const RAW = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), UJ = J('urovni.json');
+const RAW = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), UJ = J('urovni.json'); export { MJ };
 if (process.env.ZMIN) MJ.zMin = +process.env.ZMIN; // проба: запас искр соперника не ниже ZMIN
+if (process.env.RAVNO) { MJ.trudnost = {}; if (!process.env.KALIB) delete MJ.trudnost_ur; MJ.cel = MJ.cel.map(() => 0.5); MJ.celBoss = 0.5; delete MJ.lestnica; } // замер уровней: соперник одной силы на всех уровнях (izmerit_urovni.mjs)
 if (process.env.BRONYA) RAW.doma.hq.bronya = +process.env.BRONYA; // проба: броня Ядра
 const SER = +(process.argv[2] || 4), AVTOR = (process.argv[3] || 'avtor') === 'avtor';
 export const ROBOTY = { novichok: [8, 0.4], medlennyj: [5, 0.15], srednij: [3, 0.15], bystryj: [1.5, 0.15], shturm: [2, 0.1, 1] };
@@ -28,8 +29,8 @@ export function partiya(blk, th, temp, robot, seed, avtor = true, dir = null) { 
   const sop = { ...sop0, boss: !!blk.boss }; const ur = nastroit(P, sop); sop.sek = sektor(P.sektora, st); rostSektora(P, sop.sek); chervoUzla(P, st);
   if (!(blk.boss || blk.uroven > 0)) urokUzla(P, st); if (zk && !P.urok) hozyain(P, zk);
   delete P.cel; if (!(blk.boss || blk.uroven < 4)) celUzla(P, P.sektora, st);
-  const uu = blk.boss ? 'boss' : blk.uroven, b = MK.trudnost(MJ, st, blk.boss ? 'b' : uu === 0 ? 'u' : uu === 4 ? 'c' : 'p'), x = MK.natyag(MJ, th, uu, b, blk.proigr), r = MK.rychagi(MJ, NJ, x, temp);
-  P.sop.start += r.zapas; if (u) UR.vUroven(P, RAW, UJ, u, blk); const S = novayaPartiya(P, seed, ur); celPolya(P, S); const nt = NT.nachalo(NJ, S, P, 0, true); nt.b = { dumaet_s: r.dumaet_s, oshibka: r.oshibka }; nt.mk = 1; if (dir) dir.DZ.nachalo(dir.DJ, MJ, nt, S, P, { th, x, temp, uroven: uu, proigr: blk.proigr });
+  const uu = blk.boss ? 'boss' : blk.uroven, b = MK.trudnost(MJ, st, blk.boss ? 'b' : uu === 0 ? 'u' : uu === 4 ? 'c' : 'p', UR.klyuch(blk)), x = MK.natyag(MJ, th, uu, b, blk.proigr, MK.blokNomer(blk)), r = MK.rychagi(MJ, NJ, x, temp);
+  P.sop.start += r.zapas; if (u) UR.vUroven(P, RAW, UJ, u, blk); const S = novayaPartiya(P, seed, ur); celPolya(P, S); const nt = NT.nachalo(NJ, S, P, 0, true); nt.b = { dumaet_s: r.dumaet_s, oshibka: r.oshibka }; nt.mk = 1; if (dir) dir.DZ.nachalo(dir.DJ, MJ, nt, S, P, { th, x, temp, uroven: uu, proigr: blk.proigr, blok: MK.blokNomer(blk) });
   let t = 2; const fn = typeof robot === 'function', [kazhd, osh, sh] = fn ? [] : robot; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); if (dir) dir.DZ.shag(dir.DJ, MJ, NJ, nt, S, P, 1 / 30); else NT.shag(NJ, nt, S, P, 1 / 30); if (dir && dir.sob) dir.sob(S, nt); if (process.env.SOB) for (const e of S.sob) if (["zahvat","kipit","zhadnost","konec","shchit"].includes(e.tip)) console.log(S.t.toFixed(1), e.tip, e.dom, "kto", e.vlad ?? e.kto, e.dom != null ? S.doma[e.dom].tip + "/" + Math.round(S.doma[e.dom].n) : ""); S.sob.length = 0; t -= 1 / 30; if (t <= 0 && fn) { t = robot(S, P); MK.kas(MJ, S); } else if (t <= 0) { t = kazhd; if (!((sh || S.t > 40) && shturm(S, P))) botHod(S, P, 1, osh, !!(P.cel && P.cel.tip === 'uspej')) || botHod(S, P, 1, osh); MK.kas(MJ, S); } }
   return { win: S.itog === 1, t: S.t, minDol: nt.minDol, maxDol: nt.maxDol, x, b, S, nt, imya: u && u.imya };
 }

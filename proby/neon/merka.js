@@ -6,10 +6,15 @@ import { bot } from './natyag.js';
 const sig = x => 1 / (1 + Math.exp(-x)), lg = p => Math.log(p / (1 - p)), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 export const novoe = M => ({ th: M.th0, n: 0, temp: M.temp.start_s });
 // Трудность узла st для уровня: vid — 'u' урок, 'p' обычный, 'c' с целью, 'b' босс.
-export const trudnost = (M, st, vid) => cl(M.trudnost[st + vid] ?? M.trudnost[st + 'p'] ?? 0, -M.bMax, M.bMax) * M.sz;
+// kl — ключ уровня блока («5.3», страж «с2»): трудность, замеренная роботами на авторском поле (izmerit_urovni.mjs → trudnost_ur), важнее трудности узла.
+export const trudnost = (M, st, vid, kl) => { const u = kl && M.trudnost_ur ? M.trudnost_ur[kl] : null; return u != null ? cl(u, -M.bMaxUr, M.bMaxUr) * M.sz : cl(M.trudnost[st + vid] ?? M.trudnost[st + 'p'] ?? 0, -M.bMax, M.bMax) * M.sz; };
 // Натяг соперника: uroven — 0..4 или 'boss', proigr — поражений на этом уровне подряд.
-export function natyag(M, th, uroven, b, proigr = 0) {
-  const p = uroven === 'boss' ? M.celBoss : M.cel[Math.max(0, Math.min(M.cel.length - 1, +uroven || 0))];
+// Лестница походом (Роман 08.12: «должны усложняться чуть чуть с продвижением»): целевая доля побед ниже на spusk за каждый блок после первого,
+// не больше max и не ниже min. blok — номер блока 1..15 (страж сектора q считается блоком 3q). L — merka.json или dirizher.json → lestnica.
+export const blokNomer = blk => !blk ? 1 : blk.boss ? 3 * blk.boss : blk.blok;
+export const vLestnice = (L, p, blok) => !L ? p : Math.max(Math.min(p, L.min), p - Math.min(L.max, L.spusk * Math.max(0, (blok || 1) - 1)));
+export function natyag(M, th, uroven, b, proigr = 0, blok = 1) {
+  const p = vLestnice(M.lestnica, uroven === 'boss' ? M.celBoss : M.cel[Math.max(0, Math.min(M.cel.length - 1, +uroven || 0))], blok);
   return cl(th - lg(p) - M.alfa * b - Math.min(M.myMax, M.myagche * proigr), M.xMin, M.xMax);
 }
 // Рычаги при натяге x: пауза бота (с), запас искр в его Ядре, доля ошибок. NJ — natyag.json (шкала ошибок).
