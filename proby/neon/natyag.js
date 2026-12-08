@@ -65,14 +65,14 @@ export function nachalo(N, S, D, s, umno = false) {
 }
 
 // Все разумные ходы соперника, лучший первым (та же оценка, что у botHod в sim.js).
-export function hody(S, D, kto) {
+export function hody(S, D, kto, ruk = 0, bezHq = false) { // ruk — с каких ближних планет можно слать за один ход (0 — как у бота, D.bot.istochnikov); bezHq — Ядро не цель (дирижёр)
   const B = D.bot, moi = S.doma.filter(d => d.vlad === kto), out = [];
   if (!moi.length) return out;
   const vPuti = {}; for (const w of S.voiny) if (w.vlad === kto) vPuti[w.v] = (vPuti[w.v] || 0) + 1;
   for (const d of moi) for (const o of d.ochered) vPuti[o.v] = (vPuti[o.v] || 0) + o.ost;
   for (const c of S.doma) {
-    if (c.vlad === kto) continue;
-    const blizh = moi.slice().sort((a, b) => mezhdu(a, c) - mezhdu(b, c)).slice(0, B.istochnikov);
+    if (c.vlad === kto || bezHq && c.tip === 'hq') continue;
+    const blizh = moi.slice().sort((a, b) => mezhdu(a, c) - mezhdu(b, c)).slice(0, ruk || B.istochnikov);
     const put = mezhdu(blizh[0], c) / D.voin.skorost;
     const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) + B.zapas - (vPuti[c.id] || 0);
     if (nado <= 0) continue;
@@ -102,10 +102,12 @@ export function shag(N, T, S, D, dt) {
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
-  if (T.rezhim === 'zhadnyj' && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
-  const h = hody(S, D, 2);
-  if (!h.length) return stjanut(S, D);
+  if (T.rezhim === 'zhadnyj' && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
+  let h = hody(S, D, 2, T.ruki, T.bezHqDo > S.t); // дирижёр: число «рук» и передышка Ядру игрока после рывка
+  if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
+  if (!h.length && (!T.ruki || T.lider == null)) return stjanut(S, D);
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
+  if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
   for (const x of h[i].ist) poslat(S, D, x.id, h[i].c.id);
 }
