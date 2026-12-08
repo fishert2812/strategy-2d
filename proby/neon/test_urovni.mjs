@@ -39,4 +39,16 @@ if (!process.env.BEZ_ROBOTOV) { const { pohod, ROBOTY } = await import('./progon
   ok(nv.proshel && hud[1] <= 45 && hudB[1] <= 100, `стена: новичок ${nv.proshel ? 'прошёл' : 'не прошёл'} поход за ${nv.partij} партий, дольше всего уровень ${hud[0]} — ${hud[1]} попыток (нужно не больше 45), страж ${hudB[0]} — ${hudB[1]} (не больше 100)`);
   console.log(`  паспорт: новичок прошёл поход за ${nv.partij} партий, дольше всего уровень ${hud[0]} — ${hud[1]} попыток, страж ${hudB[0]} — ${hudB[1]}`);
   console.log(`  паспорт: уровней ${vse.length}, полей проверено ${vse.filter(x => x.u.doma).length}; средний робот: блоки 1–3 за ${z.length} партий, середина длины ${Math.round(t)} с`); }
+// test_zhar_bez_obryva (08.12, Роман: «должны усложняться чуть чуть с продвижением»): сектор «Жар» (блоки 13–15, стражи 4–5) не обрыв.
+// Средний робот пальцем против «Дирижёра», как в игре: в среднем по сектору не меньше 55 % побед, ни один уровень не ниже 30 %.
+// Самопроверка: без своих планет игрока (хозяин 1) на этих полях доля побед ниже — замер это видит.
+{ const { partiya, UJ: UJp } = await import('./progon_urovni.mjs'), { LYUDI } = await import('./roboty.mjs'), DIR = { DZ: await import('./dirizher.js'), DJ: JSON.parse(readFileSync(new URL('./dirizher.json', import.meta.url))) };
+  const rob = LYUDI['средний пальцем (2,5 с)'], ur = []; for (let b = 13; b <= 15; b++) for (let u = 1; u < 5; u++) ur.push({ blok: b, uroven: u, proigr: 0, vBloke: 0, boss: 0 }); ur.push({ blok: 13, uroven: 0, proigr: 0, vBloke: 0, boss: 4 }, { blok: 16, uroven: 0, proigr: 0, vBloke: 0, boss: 5 });
+  const zamer = () => ur.map(s => { let w = 0; for (let i = 0; i < 12; i++) { const sd = 104729 * i + 77; w += partiya(s, 0, 3, rob(sd), sd, true, DIR).win; } return w / 12; });
+  const a = zamer(), sr = a.reduce((x, y) => x + y, 0) / a.length, mn = Math.min(...a);
+  const kopiya = JSON.stringify(UJp); for (const s of ur) { const u = s.boss ? UJp.strazhi[s.boss - 1] : UJp.bloki[s.blok - 1].urovni[s.uroven]; if (u && u.doma) u.doma = u.doma.filter(d => d[5] !== 1); }
+  const b2 = zamer(), sr2 = b2.reduce((x, y) => x + y, 0) / b2.length; Object.assign(UJp, JSON.parse(kopiya));
+  ok(sr >= 0.55 && mn >= 0.3, `«Жар» обрыв: средний робот в среднем ${Math.round(sr * 100)} % (нужно ≥ 55), худший уровень ${Math.round(mn * 100)} % (нужно ≥ 30): ${ur.map((s, i) => (s.boss ? "с" + s.boss : s.blok + "." + (s.uroven + 1)) + " " + Math.round(a[i] * 100)).join(", ")}`);
+  ok(sr2 < sr - 0.05, `самопроверка: без своих планет игрока «Жар» должен стать труднее (${Math.round(sr2 * 100)} против ${Math.round(sr * 100)} %)`);
+  console.log(`  паспорт «Жара»: уровней ${ur.length} × 12 партий; средний робот ${Math.round(sr * 100)} %, худший ${Math.round(mn * 100)} %; без своих планет ${Math.round(sr2 * 100)} %`); }
 if (ploho) { console.log(`уровни: ${ploho} провал(ов)`); process.exit(1); } else console.log('уровни: всё на месте');

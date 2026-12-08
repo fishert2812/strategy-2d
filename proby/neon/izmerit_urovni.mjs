@@ -14,6 +14,7 @@ const N = +(process.argv[2] || 30), lg = p => Math.log(p / (1 - p)), cl = (x, a,
 const R = ['новичок пальцем (5 с)', 'средний пальцем (2,5 с)', 'быстрый пальцем (1,2 с)'].map(k => LYUDI[k]);
 const urovni = []; for (let b = 1; b <= 15; b++) { for (let u = 0; u < 5; u++) urovni.push({ blok: b, uroven: u, proigr: 0, vBloke: 0, boss: 0 }); if (b % 3 === 0) urovni.push({ blok: b + 1, uroven: 0, proigr: 0, vBloke: 0, boss: b / 3 }); }
 const kl = s => s.boss ? 'с' + s.boss : s.blok + '.' + (s.uroven + 1); let rez = {};
+if (process.env.UROVNI) { const v = process.env.UROVNI.split(','); for (let i = urovni.length - 1; i >= 0; i--) { const s = urovni[i]; if (!v.includes(s.boss ? 'с' + s.boss : String(s.blok))) urovni.splice(i, 1); } } // UROVNI=13,14,с4 — только эти блоки и стражи
 const zamer = () => { const r0 = {}; for (const s of urovni) { let w = 0, n = 0; for (const r of R) for (let i = 0; i < N; i++) { const seed = 7919 * i + 13 + (+process.env.SDVIG || 0); w += partiya(s, 0, 3, r(seed), seed, true, DIR).win; n++; } r0[kl(s)] = (w + 1) / (n + 2); } return r0; };
 // KALIB=k — подгонка: k кругов, каждый круг двигает трудность уровня так, чтобы при сопернике одной силы доля побед была у всех уровней одна.
 if (RAVNO && process.env.KALIB) { const tu = MJp.trudnost_ur = { ...(MJp.trudnost_ur || {}) }, sz = MJp.sz * MJp.alfa;

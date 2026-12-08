@@ -11,7 +11,7 @@ import * as UR from './urovni.js';
 import { sopernik, nastroit, sektor, rostSektora, chervoUzla, urokUzla, celUzla, hozyain, stol } from './lestnica.js';
 import { celPolya } from './cel.js';
 const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url)));
-const RAW = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), UJ = J('urovni.json'); export { MJ };
+const RAW = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), UJ = J('urovni.json'); export { MJ, UJ };
 if (process.env.ZMIN) MJ.zMin = +process.env.ZMIN; // проба: запас искр соперника не ниже ZMIN
 if (process.env.RAVNO) { MJ.trudnost = {}; if (!process.env.KALIB) delete MJ.trudnost_ur; MJ.cel = MJ.cel.map(() => 0.5); MJ.celBoss = 0.5; delete MJ.lestnica; } // замер уровней: соперник одной силы на всех уровнях (izmerit_urovni.mjs)
 if (process.env.BRONYA) RAW.doma.hq.bronya = +process.env.BRONYA; // проба: броня Ядра
