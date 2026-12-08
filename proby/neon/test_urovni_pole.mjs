@@ -54,5 +54,25 @@ async function revansh(zapis, raz = 4) { const c = await b.newContext({ viewport
   nado(raznyh === 1 && !r.err.length, `реванш на узле 10 (закон узла снят 👎): партий ${r.vid.length}, разных полей и законов ${raznyh}: ${[...new Set(r.vid.map(v => v.split(' | ')[0]))].join(', ')}; ошибки ${r.err.join('; ') || 'нет'}`);
   const s2 = await revansh({ ...zap, neon_opyty: { ...zap.neon_opyty, blok5: 'vykl' } }, 8), z2 = new Set(s2.vid.map(v => v.split(' | ')[0])).size;
   nado(z2 > 1, `самопроверка: без блоков закон из шляпы меняется от партии к партии (${[...new Set(s2.vid.map(v => v.split(' | ')[0]))].join(', ')})`); }
-console.log(`паспорт: заказано — 4 уровня (1.2, 4.5, 5.5, страж 1) по два захода с перезагрузкой; на деле — полей сравнено ${sravneno}, провалов ${plokho.length}`);
+// test_zanovo_tot_zhe: «Заново» в паузе во время переигровки звезды — тот же уровень и его поле, а не текущий уровень похода
+// (Роман 08.12: «Уровень нажимаешь заного ! Тебе перебрасывает на ранжомный уровень»; причина — «Заново» звало новую партию похода).
+// Поход на 5.3, переигрываем звезду 5.1 с карты, через 6 с пауза → «Заново». Самопроверка: поле 5.3 другое — сравнение различает уровни.
+{ const pole = () => window.__neon.S.doma.map(d => d.tip[0] + d.x.toFixed(1) + d.y.toFixed(1)).join(' ');
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await c.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
+  await p.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_blok', JSON.stringify({ blok: 5, uroven: 2, proigr: 0, vBloke: 0, boss: 0 })); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 9, podryad: 0, shchit: false, rekord: 9 })); localStorage.setItem('neon_vetki', JSON.stringify({ 2: 's' })); });
+  const vBoj = async () => { await p.waitForTimeout(600); if (await p.$('#sop.on')) await p.evaluate(() => document.querySelector('#sop.on').click()); await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3 && !window.__neon.S.itog, null, { timeout: 15000 }); };
+  await p.goto(URL0); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(1200);
+  const xy = await p.evaluate(() => { const a = window.__neon.sozv, r = document.querySelector('#doroga .sozv canvas').getBoundingClientRect(), g = a && a.gde('5.1'); return g && { x: r.left + g.x, y: r.top + g.y }; });
+  if (xy) await p.mouse.click(xy.x, xy.y); await p.waitForSelector('#menu.on [data-m="perez"]', { timeout: 10000 }); await p.click('#menu.on [data-m="perez"]'); await vBoj();
+  const A = await p.evaluate(pole); await p.waitForFunction(() => window.__neon.S.t > 6, null, { timeout: 20000 });
+  await p.click('#pz'); await p.waitForSelector('#menu.on [data-m="novaya"]', { timeout: 10000 }); await p.click('#menu.on [data-m="novaya"]'); await p.waitForTimeout(300);
+  if (await p.$('#menu.on [data-m="novaya"]')) await p.click('#menu.on [data-m="novaya"]'); await vBoj();
+  const B = await p.evaluate(pole), bl = await p.evaluate(() => JSON.stringify(window.__neon.blk)); await c.close();
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), p2 = await c2.newPage();
+  await p2.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_blok', JSON.stringify({ blok: 5, uroven: 2, proigr: 0, vBloke: 0, boss: 0 })); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 9, podryad: 0, shchit: false, rekord: 9 })); });
+  await p2.goto(URL0); await p2.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p2.waitForTimeout(300); await p2.click('#menu [data-m="dalshe"]'); await p2.waitForTimeout(600); if (await p2.$('#sop.on')) await p2.evaluate(() => document.querySelector('#sop.on').click());
+  await p2.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3, null, { timeout: 15000 }); const C = await p2.evaluate(pole); await c2.close(); sravneno += 3;
+  nado(A === B && bl === 'null' && !err.length, `«Заново» в переигровке звезды 5.1: поле то же — ${A === B ? 'да' : 'нет'}; блок похода ${bl} (нужно null — это переигровка); ошибки ${err.join('; ') || 'нет'}`);
+  nado(C !== A, `самопроверка: поле текущего уровня 5.3 отличается от 5.1 — ${C !== A ? 'да' : 'нет'}`); }
+console.log(`паспорт: заказано — 4 уровня (1.2, 4.5, 5.5, страж 1) по два захода с перезагрузкой, реванш узла 10, «Заново» в переигровке 5.1; на деле — полей сравнено ${sravneno}, провалов ${plokho.length}`);
 await b.close(); if (plokho.length) { console.log('test_urovni_pole: ПРОВАЛ — ' + plokho.join('; ')); process.exit(1); } console.log('test_urovni_pole: ok');
