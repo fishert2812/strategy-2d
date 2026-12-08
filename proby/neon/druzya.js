@@ -11,15 +11,17 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   let ya = chitat(KY, null); if (!ya) { const r = crypto.getRandomValues(new Uint32Array(2)); ya = { id: r[0].toString(36) + r[1].toString(36), imya: tx(c.D.tekst, 'vdvoem.igrok', { n: 1000 + r[0] % 9000 }) }; pisat(KY, ya); }
   let druzya = chitat(KD, []), sv = null, gotov = false, vidno = !document.hidden; const sost = {}; // sost[id] — последняя записка друга
-  const vyz = {}; let vyzMoj = null, naVyz = null; // вызов дня: vyz[id] — письмо друга { den, t, imya } из его трубки …/vyzov; vyzMoj — своё письмо, ждёт связи
+  const rek = {}; let rekMoj = null, naRek = null; /* рекорды уровней: rek[id] — { ключ уровня: секунды } из трубки друга …/rek; rekMoj — своё письмо, ждёт связи */ const vyz = {}; let vyzMoj = null, naVyz = null; // вызов дня: vyz[id] — письмо друга { den, t, imya } из его трубки …/vyzov; vyzMoj — своё письмо, ждёт связи
   const tr = (id, k) => `s2d-neon/u/${id}/${k}`, esc = s => String(s).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]);
   const zapiska = () => gotov && sv.poslat({ v: vidno ? 1 : 0, imya: ya.imya, t: Date.now() }, tr(ya.id, 's'), true);
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
     if (sv) sv.zakryt(); gotov = false; if (c.Q.get('bot')) return;
-    sv = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[0], [tr(ya.id, 'zov'), ...druzya.map(d => tr(d.id, 's')), ...druzya.map(d => tr(d.id, 'vyzov'))], tr(ya.id, 's'), pismo, s => { gotov = s === 'svyaz'; zapiska(); vyzSlat(); }, { t: tr(ya.id, 's'), m: { v: 0, imya: ya.imya, t: 0 } });
+    sv = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[0], [tr(ya.id, 'zov'), ...druzya.map(d => tr(d.id, 's')), ...druzya.map(d => tr(d.id, 'vyzov')), ...druzya.map(d => tr(d.id, 'rek'))], tr(ya.id, 's'), pismo, s => { gotov = s === 'svyaz'; zapiska(); vyzSlat(); rekSlat(); }, { t: tr(ya.id, 's'), m: { v: 0, imya: ya.imya, t: 0 } });
   }
   const vyzSlat = () => { if (vyzMoj && gotov && sv.poslat(vyzMoj, tr(ya.id, 'vyzov'), true)) vyzMoj = null; }; // с хранением: друг увидит время, когда откроет карту
+  const rekSlat = () => { if (rekMoj && gotov && sv.poslat(rekMoj, tr(ya.id, 'rek'), true)) rekMoj = null; }; // с хранением: друг увидит рекорды, когда откроет карту
   function pismo(m, t) {
+    { const d = druzya.find(q => t === tr(q.id, 'rek')); if (d) { if (m && m.rek && typeof m.rek === 'object') { const r = {}; for (const k of Object.keys(m.rek).slice(0, O.rek_urovnej)) if (+m.rek[k] > 0) r[String(k).slice(0, 6)] = +m.rek[k]; rek[d.id] = r; if (naRek) naRek(); } return; } }
     { const d = druzya.find(q => t === tr(q.id, 'vyzov')); if (d) { if (m && m.den > 0 && m.t > 0) { vyz[d.id] = { den: +m.den, t: +m.t }; if (naVyz) naVyz(); } return; } }
     if (t === tr(ya.id, 'zov')) { if (m.ot && m.ot.id !== ya.id) { dobavit(m.ot); if (m.kod && Date.now() - (m.t || 0) < O.zov_s * 1000) c.zovut(m); } return; }
     const d = druzya.find(q => t === tr(q.id, 's')); if (!d) return; sost[d.id] = m; if (m.imya && m.imya !== d.imya) { d.imya = m.imya; pisat(KD, druzya); } c.obnovit();
@@ -41,6 +43,9 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     imya(s) { s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; pisat(KY, ya); zapiska(); },
     vyzovPoslat(den, t) { vyzMoj = { den, t: Math.round(t), imya: ya.imya }; vyzSlat(); }, // своё лучшее время вызова дня — в свою трубку
     vyzovDruga(den) { let r = null; for (const d of druzya) { const m = vyz[d.id]; if (m && m.den === den && (!r || m.t < r.t)) r = { imya: d.imya, t: m.t }; } return r; }, // лучшее время друга за этот день или null
+    rekPoslat(r) { rekMoj = { imya: ya.imya, rek: r }; rekSlat(); }, // свои лучшие времена всех уровней — в свою трубку
+    rekDruzej() { const r = {}; for (const d of druzya) { const m = rek[d.id] || {}; for (const k in m) if (!r[k] || m[k] < r[k].t) r[k] = { imya: d.imya, t: m[k] }; } return r; }, // по каждому уровню: лучшее время среди друзей и чьё оно
+    rekZhdat(fn) { naRek = fn; }, // fn — из ящика пришли рекорды друга (null — больше не ждём)
     vyzovZhdat(fn) { naVyz = fn; }, // fn — из ящика пришло время друга (null — больше не ждём)
     ssylka: () => `${location.origin}${location.pathname}?drug_id=${ya.id}&imya=${encodeURIComponent(ya.imya)}`,
     html() { const sp = druzya.map(d => ({ ...d, v: vSeti(d.id) })).sort((a, b) => b.v - a.v);
