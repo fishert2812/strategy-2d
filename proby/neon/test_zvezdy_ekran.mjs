@@ -2,7 +2,7 @@
 // Окно iPhone 390×844. 1) главный экран: карта-холст, внизу «Блок 2 · уровень 3 из 5», твоя точка в окне карты, счёт звёзд из звёзд уровней;
 // 2) касание точки — влёт: меню закрылось, партия идёт; 3) победа — звезда родилась на месте этого уровня, вспышек столько, сколько ★,
 // «Уровень 3 из 5», «Дальше» видна не позже 0,8 с после появления карты, прогресс записан раньше показа; 4) поражение — фотофиниш: поле не размыто, кнопка «Ещё раз»
-// залита на долю близости, одно касание — тот же уровень снова; 5) «Вся сеть» — Сердце в середине, касание возвращает к своей точке;
+// залита на долю близости, одно касание — тот же уровень снова; 5) «Вся сеть» — Сердце в середине, касание сектора открывает этот сектор, «К моей точке» возвращает;
 // 6) пока идёт партия, карта не тратит кадры. Самопроверка: с выключенной галочкой sozv карты-холста нет — те же замеры дают красное.
 // Запуск: node proby/neon/test_zvezdy_ekran.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
@@ -10,8 +10,8 @@ const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 let zamerov = 0; const plokho = [], nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const ZV = { '1.1': 3, '1.2': 2, '1.3': 3, '1.4': 1, '1.5': 2, '2.1': 3, '2.2': 1 }, BLK = { blok: 2, uroven: 2, proigr: 0, vBloke: 0, boss: 0 };
-async function igra(opyty) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
-  await p.addInitScript(([z, bl, o]) => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_blok', JSON.stringify(bl)); localStorage.setItem('neon_zv_urovni', JSON.stringify(z)); if (o) localStorage.setItem('neon_opyty', JSON.stringify(o)); }, [ZV, BLK, opyty]);
+async function igra(opyty, blk = BLK) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
+  await p.addInitScript(([z, bl, o]) => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_blok', JSON.stringify(bl)); localStorage.setItem('neon_zv_urovni', JSON.stringify(z)); if (o) localStorage.setItem('neon_opyty', JSON.stringify(o)); }, [ZV, blk, opyty]);
   await p.goto(URL0 + '?seed=5'); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(500); return p; }
 const dom = p => p.evaluate(() => { const a = window.__neon.sozv, d = document.querySelector('#doroga'), cv = d && d.querySelector('.sozv canvas'), kn = document.querySelector('#menu .kn2 b'), g = a && cv && a.S.tek && a.gde(a.S.tek), r = d && d.getBoundingClientRect();
   return { holst: !!cv, shir: cv ? cv.clientWidth : 0, kn2: kn ? kn.textContent : '', tochek: document.querySelectorAll('#menu .kn2 .ur5 i').length, gorit: document.querySelectorAll('#menu .kn2 .ur5 i.da').length, schet: (document.querySelector('#menu .schet b') || {}).textContent || '', tek: a ? a.S.tek : '', zvezd: a ? Object.keys(a.S.gorit).length : 0, vOkne: !!(g && g.y > 30 && g.y < r.height - 30), x: g ? r.left + g.x : 0, y: g ? r.top + g.y : 0, set: !!(a && a.M.set), staraya: !!document.querySelector('#doroga #karta') }; });
@@ -39,8 +39,17 @@ const konec = (p, kto) => p.evaluate(k => { const S = window.__neon.S; S.t = 41;
   nado(!posle.itog && dt <= 2000, `«Ещё раз» одним касанием возвращает на поле за ${dt} мс (не дольше 2000)`); nado(!p.err.length, 'ошибок страницы нет: ' + p.err.join('; ')); await p.context().close(); }
 // 5: вся сеть
 { const p = await igra(null); await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(500); const o = await dom(p), s = await p.evaluate(() => { const a = window.__neon.sozv, r = document.querySelector('#doroga').getBoundingClientRect(), c = a.M.serdce, k = r.width / a.M.shir; return { dy: Math.abs(c.y * k - r.height / 2), vse: [...a.M.zv, ...a.M.str].every(q => q.x > 0 && q.x < a.M.shir && q.y > 0 && q.y < a.M.H) }; });
-  await p.mouse.click(195, 400); await p.waitForTimeout(500); const d = await dom(p);
-  nado(o.set && s.dy < 3 && s.vse && !d.set && d.vOkne, '«Вся сеть»: Сердце в середине окна, все 75 звёзд и стражи в окне; касание возвращает к своей точке: ' + JSON.stringify({ o: o.set, s, d: d.vOkne })); await p.context().close(); }
+  const tk = q => p.evaluate(q => { const a = window.__neon.sozv, s = a.M.zv.find(w => w.sek === q && w.ur === 2 && w.blok % 3 === 2), r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(), o = a.gde(s.k); return { x: r.left + o.x, y: r.top + o.y }; }, q);
+  const k3 = await tk(3); await p.mouse.click(k3.x, k3.y); await p.waitForTimeout(500); const z3 = await p.evaluate(() => { const n = document.querySelector('#menu .obzpod'); return { set: window.__neon.sozv.M.set, on: n.classList.contains('on'), t: n.textContent }; });
+  nado(z3.set && z3.on && /страж/.test(z3.t), '«Вся сеть»: закрытый сектор не уводит в пустоту, а говорит, что его откроет: ' + JSON.stringify(z3));
+  const k1 = await tk(1); await p.mouse.click(k1.x, k1.y); await p.waitForTimeout(700); const d = await dom(p);
+  nado(o.set && s.dy < 3 && s.vse && !d.set && d.vOkne, '«Вся сеть»: Сердце в середине окна, все 75 звёзд и стражи в окне; касание своего сектора возвращает к своей точке: ' + JSON.stringify({ o: o.set, s, d: d.vOkne })); await p.context().close(); }
+{ const p = await igra(null, { blok: 8, uroven: 2, proigr: 0, vBloke: 0, boss: 0 }); await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(500);
+  const g = await p.evaluate(() => { const a = window.__neon.sozv, s = a.M.zv.find(w => w.sek === 1 && w.ur === 2 && w.blok % 3 === 2), r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(), o = a.gde(s.k); return { x: r.left + o.x, y: r.top + o.y }; });
+  await p.mouse.click(g.x, g.y); await p.waitForTimeout(700); const d3 = await dom(p), s3 = await p.evaluate(() => ({ sek: window.__neon.sozv.sekVid(), im: document.querySelector('#menu .sektek').textContent, km: document.querySelector('#menu .kmoej').classList.contains('on') }));
+  nado(!d3.set && s3.sek === 1 && s3.im && s3.km && !d3.vOkne, '«Вся сеть»: касание чужого открытого сектора открывает именно его (подпись сектора, кнопка «К моей точке»): ' + JSON.stringify(s3));
+  await p.click('#menu .kmoej'); await p.waitForTimeout(1300); const d4 = await dom(p), s4 = await p.evaluate(() => ({ sek: window.__neon.sozv.sekVid(), km: document.querySelector('#menu .kmoej').classList.contains('on') }));
+  nado(d4.vOkne && s4.sek === 3 && !s4.km && !p.err.length, '«К моей точке» возвращает к своей точке и прячется: ' + JSON.stringify(s4) + p.err.join(';')); await p.context().close(); }
 // 5б: переигровка тусклой звезды (развилка 5а): касание зажжённой звезды — карточка, «Ещё раз за ★» — тот же уровень, прогресс стоит, звёзды — лучшее
 { const p = await igra(null), g = await p.evaluate(() => { const a = window.__neon.sozv, q = a.gde('2.2'), r = document.querySelector('#doroga').getBoundingClientRect(); return { x: r.left + q.x, y: r.top + q.y }; });
   await p.touchscreen.tap(g.x, g.y); await p.waitForSelector('#menu .shtorka [data-m="perez"]', { timeout: 5000 }); const kart = await p.evaluate(() => document.querySelector('#menu .shtorka h1').textContent);
