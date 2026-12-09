@@ -20,8 +20,8 @@ export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: 
   window.addEventListener('unhandledrejection', e => z('ОШИБКА', String(e.reason && (e.reason.stack || e.reason.message) || e.reason).split('\n').slice(0, 2).join(' | ')));
   const ce = console.error; console.error = (...a) => { z('ОШИБКА', 'console:', a.map(String).join(' ').slice(0, 200)); ce.apply(console, a); };
   window.addEventListener('pagehide', () => { z('закрыта'); sohr(); });
-  document.addEventListener('visibilitychange', () => z(document.hidden ? 'свернул' : 'вернулся'));
-  let kadrT = 0, dolgih = 0;
+  let kadrT = 0, dolgih = 0; // время прошлого кадра; после «вернулся» отсчёт заново — свёрнутая игра не тормоз (журнал 09.12: «тормоз 6900 мс» сразу после возврата)
+  document.addEventListener('visibilitychange', () => { kadrT = 0; z(document.hidden ? 'свернул' : 'вернулся'); });
   function kadr() { const t = performance.now(); if (kadrT && !document.hidden && t - kadrT > O.kadr_ms) { dolgih++; z('тормоз', Math.round(t - kadrT) + ' мс'); } kadrT = t; } // зовётся каждый кадр
   z('запуск', 'версия ' + versiya, screen.width + '×' + screen.height, navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120));
 

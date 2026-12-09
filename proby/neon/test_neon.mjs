@@ -599,4 +599,15 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(ud.D1.igrokov === 2 && ud.D1.vernulos === 1 && ud.D7.igrokov === 2 && ud.D7.vernulos === 1, `удержание: a играл 10, 11, 17; b только 10; c начал сегодня — ${JSON.stringify(ud)}`);
   ok(JSON.stringify(uderzhanie({ a: new Set([10]), b: new Set([10]) }, 20).D1) !== JSON.stringify(ud.D1), 'самопроверка: без возвращений D1 другое');
   console.log(`ПАСПОРТ: журнал сам — заказано письмо одной партии; вышло событий ${p.sob.length}, уровень ${p.ur}, итог ${p.itog}; длинная партия обрезана до ${dlinnoe.sob.length}`); }
+// test_tormoz_ne_ot_svorachivaniya: свёрнутая игра — не «тормоз» (журнал 09.12: «тормоз 6900 мс» сразу после «вернулся» при 60 к/с в бою).
+// Самопроверка: долгий кадр без сворачивания обязан записаться.
+{ const sl = {}, G = globalThis, bylo = { window: G.window, document: G.document, localStorage: G.localStorage, screen: G.screen }; let ms = 0;
+  G.window = { addEventListener() {} }; G.document = { hidden: false, addEventListener: (k, f) => { sl[k] = f; } };
+  G.localStorage = { getItem: () => null, setItem() {} }; G.screen = { width: 1, height: 1 }; const pn = performance.now; performance.now = () => ms; const ce = console.error;
+  const { sozdatOtlov } = await import('./otlov.js'), O = sozdatOtlov(RAW.otlov, 0), torm = () => O.spisok().filter(e => e[1] === 'тормоз').length;
+  O.kadr(); ms += 17; O.kadr(); G.document.hidden = true; sl.visibilitychange(); ms += 6900; G.document.hidden = false; sl.visibilitychange(); O.kadr(); ms += 17; O.kadr();
+  const posle = torm(); ms += 600; O.kadr(); const sam = torm() - posle;
+  performance.now = pn; console.error = ce; Object.assign(G, bylo);
+  ok(posle === 0, `свернул на 6,9 с и вернулся — записано «тормозов» ${posle}, нужно 0`); ok(sam === 1, `самопроверка: кадр 600 мс без сворачивания — «тормозов» ${sam}, нужен 1`);
+  console.log(`ПАСПОРТ: тормоз — свёрнуто 6900 мс: ${posle} записей; кадр 600 мс в игре: ${sam}`); }
 process.exit(ploho ? 1 : 0);
