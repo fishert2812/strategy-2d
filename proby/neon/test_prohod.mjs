@@ -41,11 +41,9 @@ await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 const iphone = (async () => {
   nado(await igrat(A, () => est(A, /^захват .* цвет 1/), 60), 'iPhone: робот захватил планету — «захват» в журнале');
   await igrat(A, async () => await est(A, /^сшибка/) || await itog(A), 240, async p => await vstrecha(p) || await hod(p)); // сшибка ловится всю партию; чужой отряд на дороге — палец шлёт навстречу
-  console.log('DIAG', (await zhurnal(A)).filter(l => /^(сшибка|конец|захват hq)/.test(l)).join(' | '));
   const ss = await A.evaluate(() => ({ t: window.__neon.S.t, itog: window.__neon.S.itog, n: window.__neon.S.sshibok || 0 }));
   nado(await est(A, /^сшибка/), 'iPhone: сшибка на дороге' + (await est(A, /^сшибка/) ? '' : ` — нет в журнале (партия ${ss.t.toFixed(1)} с, итог ${ss.itog || 'нет'}, сшибок в симуляции ${ss.n})`));
   nado(await igrat(A, () => itog(A), 240), 'iPhone: партия дошла до конца, экран итога');
-  console.log('DIAG2', await A.evaluate(() => window.__neon.S.t.toFixed(1) + ' итог ' + window.__neon.S.itog));
   nado(await est(A, /^конец (победа|поражение)/), 'iPhone: конец партии в журнале');
   const kn = await dalshe(A); if (await A.evaluate(() => !!document.querySelector('#menu.on [data-m="dalshe"]'))) await A.click('#menu [data-m="dalshe"]');
   nado(await A.evaluate(() => !window.__neon.S.itog && window.__neon.S.t < 5), `«Дальше» после итога (${kn || 'кнопки нет'}) — новая партия`);
