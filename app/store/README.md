@@ -17,9 +17,9 @@
 | Основной язык | English (U.S.); вторая локализация — Russian |
 | Категория | Games; подкатегории Strategy (первая) и Puzzle |
 | Цена | Free |
-| Покупка в приложении | Non-Consumable `com.fishert2812.neon.bezreklamy`, имя «No Ads» / «Без рекламы», 3,99 $ |
+| Покупка в приложении | Non-Consumable `com.fishert2812.neon.bezreklamy`, имя «Level Skips» / «Пропуск уровней» (в игре так же; идентификатор исторический, не менять), 3,99 $. Описание покупки для магазина: «After 3 losses in a row, skip the level instantly without watching an ad. One purchase, forever.» / «После 3 поражений подряд пропускай уровень сразу, без рекламы. Одна покупка, навсегда.» |
 | Privacy Policy URL | https://fishert2812.github.io/strategy-2d/neon/privacy.html |
-| Support URL | нужен от Романа: страница с настоящим способом связи (почта). Apple требует, чтобы по адресу были контакты |
+| Support URL | https://fishert2812.github.io/strategy-2d/neon/support.html (RU и EN: как сообщить об ошибке, покупка и её восстановление, возврат). На странице ещё нет почты: Apple требует контакт, почту должен дать Роман — до отправки вписать её в `proby/neon/support.html` |
 | Права на содержимое | Значки законов — game-icons.net, CC BY 3.0 (авторы названы в игре, «Как играть»); шрифты и звуки — лицензии в `proby/neon/shrift/LICENSES.md`, `proby/neon/zvuki/LICENSES.md` |
 
 ## Возрастной рейтинг: 4+
@@ -65,8 +65,8 @@
 
 ```
 Neon is a single-player strategy game; no account or login is needed.
-Ads: only one rewarded video placement. After 3 losses in a row on the same level, the defeat screen offers "Skip level ▶ ad". There are no banners and no interstitials.
-In-app purchase: "No Ads" (non-consumable) in Settings (gear icon on the map). "Restore purchases" is in the same list.
+Ads: only one rewarded video placement. After 3 losses in a row on the same level, the defeat screen offers "Skip level — watch an ad". Before the first ad, users in the EEA see the Google consent form; ads are non-personalized. There are no banners and no interstitials.
+In-app purchase: "Level skips" (non-consumable): Settings (gear icon on the map) → "Level skips". It lets the player skip a level after 3 losses in a row without watching the ad. "Restore purchases" is in the same purchase sheet.
 Two-player mode needs a network connection and a 5-digit room code shared between two devices.
 ```
 
