@@ -4,7 +4,10 @@
 //   node proby/neon/kadr.mjs --ekran pole --sek 4               — партия: жмёт «Играть», ждёт 4 с игрового времени
 //   node proby/neon/kadr.mjs --blok '{"blok":5,"uroven":2,"proigr":0,"vBloke":0,"boss":0}' --ekran pole
 //   node proby/neon/kadr.mjs --stupen 10 --opyty '{"bezslov":"vykl"}' --w 375 --h 667 --out out/kadr_375.png
-// --ekran dom|pole; --stupen N — узел (neon_lestnica); --blok — состояние neon_blok; --opyty — ручные галочки (neon_opyty);
+// --ekran dom|pole|pobeda|porazh|zastavka (pobeda и porazh кончают партию через 1 с окном __neon.konec, --zv 1..3 — сколько ★; --posle мс — когда снять);
+// --kasanie "x,y" | --kasanie_kl "с3" (звезда «1.1», страж «с1»…«с5», serdce) | --kasanie_tx "Карта" (кнопка с этим текстом) — коснуться и снять через --posle мс;
+// адрес всегда с ?test=1 (окна konec и sozv.tochka); --bez_testa 1 — без него (самопроверка).
+// --stupen N — узел (neon_lestnica); --blok — состояние neon_blok; --opyty — ручные галочки (neon_opyty);
 // --vid set — Вся сеть; --sektor K — сектор K после касания его подписи во Всей сети; --kadry "100,500,1200" — серия кадров; --kometa vid|kasanie|net — комета дня;
 // --zapis '{"ключ":значение}' — любые другие ключи localStorage; --seed (по умолчанию 5); --dpr 2 для кадра Роману, 1 для себя.
 // Печатает паспорт: что заказано и что вышло (экран, узел, блок, игровое время). Код игры не трогает.
@@ -30,19 +33,30 @@ const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: 
 const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +(A.dpr || 2), hasTouch: true, isMobile: true });
 const p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
 await p.addInitScript(z => { if (sessionStorage.getItem('kadr')) return; sessionStorage.setItem('kadr', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zapis);
-await p.goto(url + '?seed=' + (A.seed || 5)); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+await p.goto(url + '?seed=' + (A.seed || 5) + (A.bez_testa ? '' : '&test=1')); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
 if (ekran === 'pole') {
   await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(W / 2, H * 0.6); // заставка перед боем ждёт касания
   await p.waitForFunction(s => window.__neon.S.t >= s || window.__neon.S.itog, sek, { timeout: 60000 }).catch(() => {});
-} else if (A.kadry) { // --kadry "100,500,1200": несколько кадров через столько мс после того, как карта встала (out_100.png …)
+} else if (ekran === 'zastavka') { await p.click('[data-m="dalshe"]'); await p.waitForSelector('#sop.on', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(500); // заставка партии до первого касания
+} else if (ekran === 'pobeda' || ekran === 'porazh') { // партия идёт 1 с и кончается окном konec (только при ?test=1)
+  await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1000);
+  const ok = await p.evaluate(([kto, zv]) => !!(window.__neon.konec && window.__neon.konec(kto, zv)), [ekran === 'pobeda' ? 1 : 2, +(A.zv || 3)]); if (!ok) osh.push('партия не кончилась: окна konec нет (нужен ?test=1)');
+  if (!A.kadry) await p.waitForTimeout(+(A.posle || 3000));
+}
+if (ekran === 'pole' || ekran === 'zastavka') { /* серия кадров --kadry — ниже, для остальных экранов */ } else if (A.kadry) { // --kadry "100,500,1200": несколько кадров через столько мс после того, как карта встала (out_100.png …)
   await p.waitForFunction(() => window.__neon.sozv, null, { polling: 'raf' }); const t0 = Date.now(); for (const ms of A.kadry.split(',').map(Number)) { const zamer = await p.evaluate(m => !!(window.__neon.sozv.vstrechaNa && window.__neon.sozv.vstrechaNa(m)), ms); if (zamer) await p.waitForTimeout(400); else await p.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); /* встреча при возврате замирает на миге ms: в облаке кадры идут не в такт */ await p.screenshot({ path: out.replace(/\.png$/, '_' + ms + '.png') }); }
-} else await p.waitForTimeout(1500);
+} else if (ekran === 'dom') await p.waitForTimeout(1500);
 const kanva = () => p.evaluate(() => { const r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(); return { x: r.left, y: r.top }; });
 if (A.vid === 'set' || A.sektor) { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(700); } // --vid set — Вся сеть
 if (A.sektor) { const r = await kanva(), q = await p.evaluate(n => window.__neon.sozv.zamery().ramki[n - 1], +A.sektor), kk = W / 390; await p.mouse.click(r.x + q.x * kk, r.y + q.y * kk); await p.waitForTimeout(1200); } // --sektor K — касание подписи сектора K во Всей сети
 if (A.kometa) { const r = await kanva(), xy = await p.evaluate(async () => { for (let i = 0; i < 400; i++) { const q = window.__neon.sozv.V.kometaXY; if (q && q.x > 80 && q.x < 300) return q; await new Promise(ok => setTimeout(ok, 50)); } return null; }); // --kometa vid|kasanie|net: ждёт пролёта кометы дня (net — два периода, кометы быть не должно)
   if (A.kometa === 'net') { if (xy) osh.push('комета есть, а заказано без кометы'); } else if (!xy) osh.push('комета не пролетела'); else if (A.kometa === 'kasanie') { await p.mouse.click(r.x + xy.x, r.y + xy.y); await p.waitForTimeout(900); } }
+let kas = '';
+if (A.kasanie) { const [x, y] = A.kasanie.split(',').map(Number); await p.mouse.click(x, y); kas = `точка ${x},${y}`; }
+if (A.kasanie_kl) { const r = await kanva(), q = await p.evaluate(kl => window.__neon.sozv && window.__neon.sozv.tochka ? window.__neon.sozv.tochka(kl) : null, A.kasanie_kl); if (!q) osh.push('предмета карты ' + A.kasanie_kl + ' нет в окне'); else { await p.mouse.click(r.x + q.x, r.y + q.y); kas = `${A.kasanie_kl} в ${Math.round(r.x + q.x)},${Math.round(r.y + q.y)}`; } }
+if (A.kasanie_tx) { const q = await p.evaluate(tx => { for (const e of document.querySelectorAll('button, [data-m], [data-z]')) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && e.textContent.trim().includes(tx)) return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } return null; }, A.kasanie_tx); if (!q) osh.push('кнопки «' + A.kasanie_tx + '» на экране нет'); else { await p.mouse.click(q.x, q.y); kas = `«${A.kasanie_tx}» в ${Math.round(q.x)},${Math.round(q.y)}`; } }
+if (kas) await p.waitForTimeout(+(A.posle || 600));
 fs.mkdirSync(path.dirname(out), { recursive: true }); await p.screenshot({ path: out });
-const v = await p.evaluate(() => { const n = window.__neon; return { t: Math.round(n.S.t * 10) / 10, uzel: n.lest && n.lest.stupen, blok: n.blk ? JSON.stringify(n.blk) : '—', menu: !!document.querySelector('#menu.on'), versiya: n.D.versiya }; });
-console.log(`ПАСПОРТ кадра: заказано экран ${ekran}, ${W}×${H}${A.stupen ? ', узел ' + A.stupen : ''}${A.blok ? ', блок ' + A.blok : ''}; вышло: ${v.menu ? 'меню открыто' : 'поле'}, узел ${v.uzel}, блок ${v.blok}, игровое время ${v.t} с, Неон ${v.versiya}; файл ${out}${osh.length ? '; ОШИБКИ: ' + osh.join(' | ') : ''}`);
-await b.close(); if (srv) srv.close(); if (osh.length || (ekran === 'pole' && v.menu)) process.exit(1);
+const v = await p.evaluate(() => { const n = window.__neon; return { t: Math.round(n.S.t * 10) / 10, uzel: n.lest && n.lest.stupen, blok: n.blk ? JSON.stringify(n.blk) : '—', menu: !!document.querySelector('#menu.on'), versiya: n.D.versiya, ekran: n.S.itog ? (n.S.itog === 1 ? 'pobeda' : 'porazh') : document.querySelector('#menu.on') ? 'dom' : document.querySelector('#sop.on') ? 'zastavka' : 'pole' }; });
+console.log(`ПАСПОРТ кадра: заказано экран ${ekran}, ${W}×${H}${A.stupen ? ', узел ' + A.stupen : ''}${A.blok ? ', блок ' + A.blok : ''}; вышло: экран ${v.ekran}, ${v.menu ? 'меню открыто' : 'поле'},${kas ? ' касание ' + kas + ',' : ''} узел ${v.uzel}, блок ${v.blok}, игровое время ${v.t} с, Неон ${v.versiya}; файл ${out}${osh.length ? '; ОШИБКИ: ' + osh.join(' | ') : ''}`);
+await b.close(); if (srv) srv.close(); if (osh.length || (ekran === 'pole' && v.menu) || (!kas && !A.vid && !A.sektor && !A.kometa && v.ekran !== ekran)) process.exit(1); // заказанный экран обязан выйти
