@@ -6,7 +6,7 @@
 // Запуск: node proby/neon/test_zapis.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=2&seed=5';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const VSE = { zahvat: 2, poterya: 1, otryad: 1, vystrel: 3, sshibka: 1, zvezda: 1, pobeda: 1, porazhenie: 1 };
 async function partiya(zapis, bezDrozhi) {
