@@ -19,10 +19,34 @@ export function mesta(doma, hq_y) { const m = [[0, -hq_y], [0, hq_y]]; for (cons
 // Паспорт поля: бюджет ничьих, число планет (без Ядер), Пушки соперника, наименьшее расстояние между планетами, самая дальняя от центра по x и y.
 export function pasport(doma, hq_y) { const m = mesta(doma, hq_y); let mn = 1e9; for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) mn = Math.min(mn, Math.hypot(m[i][0] - m[j][0], m[i][1] - m[j][1]));
   return { byudzhet: summa(doma), planet: m.length - 2, pushek: doma.filter(d => d[2] === 'katushka' && (d[5] === 2 || (d[4] && d[5] === 1))).length, min_mezhdu: +mn.toFixed(2), kraj: [+Math.max(...m.map(p => Math.abs(p[0]))).toFixed(2), +Math.max(...m.map(p => Math.abs(p[1]))).toFixed(2)] }; }
+// Пушки соперника на поле: [x, y] каждой (с зеркальными копиями своих Пушек игрока с флагом «зеркально»).
+const pushkiSop = doma => doma.flatMap(d => d[2] !== 'katushka' ? [] : d[5] === 2 ? [[d[0], d[1]]] : d[4] && d[5] === 1 ? [[-d[0], -d[1]]] : []);
+// Ничьи Пушки заготовки на пути в половине соперника: он берёт их первым, и они стреляют по дороге к его Ядру — конструктор считает их за препятствие.
+const pushkiNich = (doma, pol) => doma.flatMap(d => d[2] !== 'katushka' || d[5] ? [] : [[d[0], d[1]], ...(d[4] ? [[-d[0], -d[1]]] : [])]).filter(p => p[1] > 0 && Math.abs(p[0]) <= pol);
+// Препятствия (tehdok.md 4.5, шаги 4 и 8; задание К3б): добавляет Пушки соперника на пути «Ядро — Ядро», пока их не станет n. Пушка — новая планета, бюджет ничьих не трогает.
+// Место: от точки (x0, hq_y − pushka_ot_yadra) сдвиг x по 0,25 вправо-влево внутри полосы; нет места — на 0,25 к центру. Первая — на оси, вторая (перекрёсток) — с края полосы, где нет первой.
+// Пушка всегда одна, без зеркальной копии игроку (отступ от шага 8): с копией препятствие помогало бы ему же — на зеркальных полях доля побед росла на 10–25 п. (замер К3б П5).
+export function prepyatstviya(doma, n, N) { const K = N.K, out = doma.map(d => d.slice());
+  const svob = (x, y, z) => mesta(out, N.hq_y).every(q => Math.hypot(x - q[0], y - q[1]) >= z) && Math.hypot(x, N.hq_y - y) >= K.pushka_ot_yadra - 0.01;
+  const ryad = (x0, pol, sh, z) => { for (let y = N.hq_y - K.pushka_ot_yadra; y >= -1; y -= sh) for (let i = 0; i < 100; i++) { const x = +(x0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * sh).toFixed(2); if (Math.abs(x) <= pol && svob(x, y, z)) return [x, +y.toFixed(2)]; } return null; };
+  for (let k = pushkiSop(out).length + pushkiNich(out, K.polosa).length; k < n; k++) { const na = pushkiSop(out).filter(p => Math.abs(p[0]) < N.radius), x0 = !na.length ? 0 : (na[na.length - 1][0] > 0 ? -1 : 1) * K.polosa * (na.length % 2 ? 1 : 0.5);
+    const t = ryad(x0, K.polosa, 0.25, K.pushka_zazor) || ryad(x0, N.radius - 0.1, 0.1, K.pushka_zazor) || ryad(x0, K.polosa, 0.25, K.min_mezhdu) || ryad(x0, N.radius - 0.1, 0.1, K.min_mezhdu); if (!t) break; // сначала место с зазором pushka_zazor (кружки на экране не касаются); на тесном поле (Пояс) полоса шире — до радиуса Пушки, прямую она всё ещё накрывает, — и зазор меньше
+    out.push([t[0], t[1], 'katushka', K.pushka_n, false, 2]); }
+  return out; }
+// Паспорт препятствий: сколько Пушек у соперника и ничьих на пути в его половине (vsego, с Пушками заготовки; nichyih — из них ничьих) и сколько из них накрывают прямую «Ядро — Ядро» (pushek), есть ли перекрёсток (круги двух Пушек пересекаются над прямой), ближняя к Ядру соперника.
+export function pasportPrep(doma, N) { const nich = pushkiNich(doma, N.K.polosa), vse = [...pushkiSop(doma), ...nich], p = vse.filter(q => Math.abs(q[0]) < N.radius); let per = false; for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]) < 2 * N.radius) per = true;
+  return { vsego: vse.length, nichyih: nich.length, pushek: p.length, perekrestok: per, ot_yadra: p.length ? +Math.min(...p.map(q => Math.hypot(q[0], N.hq_y - q[1]))).toFixed(2) : null }; }
+// Дорогая середина (шаги 5–7): ничья планета ближе 1 клетки к центру получает seredina_k × baza искр (не хватает бюджета — половину его), остаток бюджета делят остальные ничьи в пропорции заготовки.
+export function razdatS(doma, B, ser) { const i = doma.findIndex(d => nichya(d) && Math.hypot(d[0], d[1]) < 1), ost = doma.filter((d, j) => j !== i && nichya(d)); if (i < 0 || !ost.length) return razdat(doma, B);
+  const d = doma[i], min = ost.reduce((s, o) => s + krat(o), 0); let g = Math.round(ser); if (g * krat(d) > B - min) g = Math.max(1, Math.floor(B / 2 / krat(d)));
+  const out = razdat(doma.filter((o, j) => j !== i), B - g * krat(d)); out.splice(i, 0, [...d.slice(0, 3), g, ...d.slice(4)]); return out; }
+// Сколько Пушек соперника положено на месте blk: prep блока на уровнях 2–5, у стража — prep_strazh его сектора; N.bez_prep — ни одной сверх заготовки.
+export const skolkoPrep = (K, blk, bez) => bez || !K.prep ? 0 : blk.boss ? K.prep_strazh[blk.boss - 1] : blk.uroven > 0 ? K.prep[blk.blok - 1] : 0;
 // Уровень конструктора из заготовки zag на месте blk. N — { K: neon.json → konstruktor, baza: krivaya.baza, hq_y: pole.hq_y }. Урок без поля возвращается как есть.
 export function postroit(zag, blk, N) { if (!zag.doma) return zag; const B = byudzhet(N.K, N.baza, blk), { doma, doma2, ...ost } = zag, polya = { doma, ...(doma2 ? { doma2 } : {}) }, rov = {}, var_ = { myagkij: {}, rovnyj: rov, tugoj: {} };
-  for (const k in polya) { rov[k] = razdat(polya[k], B); var_.myagkij[k] = razdat(polya[k], B * N.K.varianty.myagkij); var_.tugoj[k] = razdat(polya[k], B * N.K.varianty.tugoj); } // мягкий и тугой — тот же расклад с бюджетом × varianty (на крошечных планетах Пояса множитель гарнизона ничего бы не менял)
-  return { ...ost, varianty: var_, pasport: { cel: +B.toFixed(1), ...pasport(rov.doma, N.hq_y), ...(rov.doma2 ? { doma2: pasport(rov.doma2, N.hq_y) } : {}) } }; }
+  const q = sektor(blk), ser = N.K.seredina_k * N.baza[q - 1], np = skolkoPrep(N.K, blk, N.bez_prep);
+  for (const k in polya) { const p = prepyatstviya(polya[k], np, N); rov[k] = razdatS(p, B, ser); var_.myagkij[k] = razdatS(p, B * N.K.varianty.myagkij, ser * N.K.varianty.myagkij); var_.tugoj[k] = razdatS(p, B * N.K.varianty.tugoj, ser * N.K.varianty.tugoj); } // мягкий и тугой — тот же расклад с бюджетом × varianty (на крошечных планетах Пояса множитель гарнизона ничего бы не менял)
+  return { ...ost, varianty: var_, pasport: { cel: +B.toFixed(1), ...pasport(rov.doma, N.hq_y), prep: { nado: np, ...pasportPrep(rov.doma, N) }, ...(rov.doma2 ? { doma2: { ...pasport(rov.doma2, N.hq_y), prep: { nado: np, ...pasportPrep(rov.doma2, N) } } } : {}) } }; }
 // Весь файл urovni_k.json из urovni.json.
 export function sobratVse(U, N) { return { ...U, _: U._ + ' ЭТОТ ФАЙЛ пишет конструктор (node proby/neon/konstruktor.mjs, числа neon.json → konstruktor): у уровня вместо doma / doma2 — varianty { myagkij, rovnyj, tugoj } и pasport ровного варианта (cel — бюджет по формуле, byudzhet — сумма ничьих искр, planet, pushek, min_mezhdu, kraj). Руками не править.',
   bloki: U.bloki.map((b, i) => ({ ...b, urovni: b.urovni.map((u, j) => postroit(u, { blok: i + 1, uroven: j, boss: 0 }, N)) })), strazhi: U.strazhi.map((s, q) => postroit(s, { blok: 3 * q + 4, uroven: 0, boss: q + 1 }, N)) }; }

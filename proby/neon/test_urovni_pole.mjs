@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
-const U = JSON.parse(readFileSync(new URL('./urovni.json', import.meta.url)));
+const U = (await import('./urovni.js')).razvernut(JSON.parse(readFileSync(new URL('./urovni_k.json', import.meta.url)))); // игра играет поля конструктора (ровный вариант): места заготовки и его Пушки на пути
 const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 async function partiya(zapis) {
