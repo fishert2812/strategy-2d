@@ -61,7 +61,7 @@ for (const okno of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) f
     await palec('touchStart', y0); for (let i = 1; i <= 6; i++) { await palec('touchMove', y0 + i * 20); await p.waitForTimeout(30); } await palec('touchEnd'); await p.waitForTimeout(400); const mnogo = await p.evaluate(() => !document.querySelector('#menu .shtorka') && !!document.querySelector('#menu.on.dom'));
     nado(malo && mnogo, `шторка: сдвиг 30 pt — остаётся (${malo}), смахивание вниз на 120 pt (порог ${R.smah[0]}) — закрыта (${mnogo})`); }
   nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join('; ')); await p.zakryt(); }
-{ const p = await igra({ neon_opyty: { ramka: 'vykl' }, neon_blok: { blok: 7, uroven: 2, proigr: 0, vBloke: 0, boss: 0 } }, { width: 390, height: 844 }), o = neboOsh(await nebo(p));
+{ const p = await igra({ neon_opyty: { ramka: 'vykl', kamera: 'vykl' }, neon_blok: { blok: 7, uroven: 2, proigr: 0, vBloke: 0, boss: 0 } }, { width: 390, height: 844 }), o = neboOsh(await nebo(p));
   nado(o.some(t => /«ТЫ»/.test(t)) && o.some(t => /имя сектора/.test(t)) && o.some(t => /240/.test(t)), 'самопроверка К8б: без рамки «ТЫ», имя сектора и «/240» на месте — замер краснеет: ' + o.join('; ')); await p.zakryt(); }
 console.log('Самопроверка: галочка ramka выключена — «Вдвоём» снова наверху, замер обязан краснеть');
 { const p = await igra({ neon_opyty: { ramka: 'vykl' } }, { width: 390, height: 844 }), o = oshibki(await zamer(p));
