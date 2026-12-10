@@ -10,6 +10,11 @@ export function oknoPokupki(o) { // o: { TX, DN, posle — после сколь
     + (kupl ? '' : `<button class="vtor mgv" data-mg="vosst">${TX('dengi.vosst')}</button><button class="vtor mgv" data-mg="nazad">${TX('dengi.nazad')}</button>`); // куплено — восстанавливать нечего, одна кнопка «Готово»
 }
 // Открыть окно в gde; nazad() — вернуть настройки. Возвращает { zhdet() } — идёт ли запрос к магазину (для проверки).
+// Короткая плашка вверху экрана: говорит одно и гаснет сама (после пропуска — «Уровень пропущен», чтобы карта не менялась молча).
+export function plashka(tekst, ms) {
+  let e = document.getElementById('mgplashka'); if (!e) { e = document.createElement('div'); e.id = 'mgplashka'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
+  e.textContent = tekst; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms);
+}
 export function otkrytPokupku(gde, o) {
   const { TX, DN, nazad } = o; let zhdet = false;
   const ris = soob => { gde.innerHTML = (gde.classList.contains('shtorka') ? '<i class="ruchka"></i>' : '') + oknoPokupki(o); gde.dataset.mgokno = '1'; if (soob) gde.querySelector('.mgsoob').textContent = soob; };

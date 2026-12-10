@@ -11,7 +11,7 @@ const { sozdatKopiyu } = await import('./kopiya.js?v=' + VER);
 const { sozdatMuzyku } = await import('./muzyka.js?v=' + VER);
 const { sozdatSet } = await import('./set.js?v=' + VER);
 const vApp = typeof window.Capacitor !== 'undefined'; /* приложение App Store: обновляет его магазин, ярлык не нужен — «Обновить игру», плашка о новой версии и зов на экран «Домой» скрыты */
-const DN = await import('./dengi.js?v=' + VER), { otkrytPokupku } = await import('./magazin.js?v=' + VER); /* реклама за награду и покупка «Без рекламы» в приложении App Store; в браузере их нет */
+const DN = await import('./dengi.js?v=' + VER), { otkrytPokupku, plashka } = await import('./magazin.js?v=' + VER); /* реклама за награду и покупка «Без рекламы» в приложении App Store; в браузере их нет */
 const { otklik } = await import('./otklik.js?v=' + VER); /* вибрация в приложении App Store; в браузере молчит */
 const { sozdatFon } = await import('./fon.js?v=' + VER);
 const { gromkost } = await import('./zvuki.js?v=' + VER);
@@ -346,7 +346,7 @@ async function propustit(b) { b.disabled = true; const bk = blk, bez = DN.estBez
   if (!ok) { const pr = DN.prichina(); b.textContent = TX(pr === 'rano' ? 'dengi.ne_dosmotrel' : pr === 'soglasie' ? 'dengi.bez_soglasiya' : 'dengi.net_reklamy'); b.classList.add('soob'); clearTimeout(propT); propT = setTimeout(() => { b.classList.remove('soob'); if (blk === bk && S.itog) { b.textContent = TX('dengi.propusk_r'); b.disabled = false; } }, P.dengi.soob_ms); return; } /* реклама не сработала — кнопка говорит почему и через soob_ms снова живая; уровень тот же */
   const zu = luchshe(hran('neon_zv_urovni') || {}, UR.klyuch(bk), P.dengi.propusk_zvezd), r = BL.posle(bk, true), uz = partiya.uzel || sop.st; hran('neon_zv_urovni', zu);
   if (r.chto !== 'uroven') { hran('neon_zvezdy', luchshe(hran('neon_zvezdy') || {}, uz, Math.round(UR.srednyaya(zu, bk.blok)))); if (!trofei.includes(uz)) { trofei.push(uz); hran('neon_trofei', trofei); } }
-  blokItog(r, true); $('konec').className = ''; menu('dom'); }
+  blokItog(r, true); $('konec').className = ''; menu('dom'); plashka(TX('dengi.propushchen'), P.dengi.soob_ms); }
 let propT = 0; $('propusk').addEventListener('click', e => propustit(e.currentTarget));
 
 // ---------- палец
