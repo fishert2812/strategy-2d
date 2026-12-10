@@ -44,9 +44,28 @@ for (const okno of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
   { const p = await igra({ neon_blok: { blok: 7, uroven: 2, proigr: 0, vBloke: 0, boss: 0 } }, okno), z = await zamer(p), o = oshibki(z);
     nado(!o.length && z.stroka.t === 'Блок 7 · уровень 3 из 5', 'блок 7: «Блок 7 · уровень 3 из 5», рамка та же: ' + JSON.stringify([z.stroka && z.stroka.t, o])); await p.zakryt(); }
 }
+// К8б: уборка неба — на главном нет «ТЫ», «Зажигай…», «/240», имени сектора сверху, подписей блоков; текстов вне холста ≤ 6
+const nebo = p => p.evaluate(() => { const a = window.__neon.sozv, vid = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight; }, nos = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const e = n.parentElement; if (n.textContent.trim() && e && !e.closest('script, style, canvas') && vid(e) && (r => { const v = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!v && (e.contains(v) || v.contains(e)); })(e.getBoundingClientRect())) nos.add(e); } /* считаем только то, что сверху: цифры поля под меню не видны */
+  return { teksty: [...nos].map(e => e.textContent.trim()), ty: !!(a && a.V.bloki && a.V.ty), podpisi: !!(a && a.V.bloki), lor: !!document.querySelector('#menu .lor'), sektek: !!document.querySelector('#menu .sektek') }; });
+const neboOsh = n => { const o = [], vse = n.teksty.join(' | '); if (n.ty) o.push('на холсте «ТЫ»'); if (n.podpisi) o.push('на холсте подписи блоков'); if (n.lor || /Зажигай/.test(vse)) o.push('строка «Зажигай…»'); if (n.sektek) o.push('имя сектора сверху'); if (/\/\s*\d{3}/.test(vse)) o.push('«/240»'); if (n.teksty.length > 6) o.push(`текстов вне холста ${n.teksty.length} > 6: ${vse}`); return o; };
+for (const okno of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) for (const [im, zap] of [['новичок', {}], ['блок 7', { neon_blok: { blok: 7, uroven: 2, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: { '7.1': 3, '7.2': 2 } }]]) {
+  console.log(`К8б П1–П2: ${im}, ${okno.width}×${okno.height}`); const p = await igra(zap, okno), n = await nebo(p), o = neboOsh(n);
+  nado(!o.length, `небо чистое: нет «ТЫ», «Зажигай», «/240», имени сектора, подписей блоков; текстов вне холста ${n.teksty.length} ≤ 6 (${n.teksty.join(' | ')})${o.length ? ': ' + o.join('; ') : ''}`);
+  if (zap.neon_blok && okno.width === 390) { console.log('К8б: ★ блока в шторке звезды; шторка закрывается смахиванием вниз');
+    const g = await p.evaluate(() => { const a = window.__neon.sozv, r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(), q = a.gde('7.1'); return { x: r.left + q.x, y: r.top + q.y }; }); await p.touchscreen.tap(g.x, g.y); await p.waitForTimeout(R.shtorka_ms + 250);
+    const sh = await p.evaluate(() => { const s = document.querySelector('#menu .shtorka'); return s ? { h: s.querySelector('h1').textContent, blz: (s.querySelector('.blz') || {}).textContent || '', y: s.getBoundingClientRect().top } : null; });
+    nado(sh && sh.h === 'Блок 7 · уровень 1' && sh.blz === 'В блоке 5 из 15 ★', 'шторка звезды 7.1: номер блока и ★ блока: ' + JSON.stringify(sh));
+    const cdp = await p.context().newCDPSession(p), palec = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] }), y0 = sh ? sh.y + 30 : 500;
+    await palec('touchStart', y0); await palec('touchMove', y0 + 30); await palec('touchEnd'); await p.waitForTimeout(350); const malo = await p.evaluate(() => !!document.querySelector('#menu .shtorka'));
+    await palec('touchStart', y0); for (let i = 1; i <= 6; i++) { await palec('touchMove', y0 + i * 20); await p.waitForTimeout(30); } await palec('touchEnd'); await p.waitForTimeout(400); const mnogo = await p.evaluate(() => !document.querySelector('#menu .shtorka') && !!document.querySelector('#menu.on.dom'));
+    nado(malo && mnogo, `шторка: сдвиг 30 pt — остаётся (${malo}), смахивание вниз на 120 pt (порог ${R.smah[0]}) — закрыта (${mnogo})`); }
+  nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join('; ')); await p.zakryt(); }
+{ const p = await igra({ neon_opyty: { ramka: 'vykl' }, neon_blok: { blok: 7, uroven: 2, proigr: 0, vBloke: 0, boss: 0 } }, { width: 390, height: 844 }), o = neboOsh(await nebo(p));
+  nado(o.some(t => /«ТЫ»/.test(t)) && o.some(t => /имя сектора/.test(t)) && o.some(t => /240/.test(t)), 'самопроверка К8б: без рамки «ТЫ», имя сектора и «/240» на месте — замер краснеет: ' + o.join('; ')); await p.zakryt(); }
 console.log('Самопроверка: галочка ramka выключена — «Вдвоём» снова наверху, замер обязан краснеть');
 { const p = await igra({ neon_opyty: { ramka: 'vykl' } }, { width: 390, height: 844 }), o = oshibki(await zamer(p));
   nado(o.some(t => /drug не в нижнем доке/.test(t)) && o.some(t => /нет строки блока/.test(t)), 'без рамки замер ловит «Вдвоём» наверху и нет строки блока: ' + o.slice(0, 4).join('; ')); await p.zakryt(); }
 await b.close();
-console.log(`ПАСПОРТ test_ramka: заказано 2 размера × (новичок, шторка «Вдвоём», страж, блок 7) и самопроверка; вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log(`ПАСПОРТ test_ramka: заказано 2 размера × (новичок, шторка «Вдвоём», страж, блок 7; небо новичка и блока 7), шторка звезды, смахивание и 2 самопроверки; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 process.exit(plokho.length || !zamerov ? 1 : 0);
