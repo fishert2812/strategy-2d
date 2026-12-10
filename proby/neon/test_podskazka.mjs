@@ -5,7 +5,7 @@
 // Запуск: node proby/neon/test_podskazka.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const STARAYA = `#verh { left: 64px !important; right: 64px !important; } #podskazka { left: 40px !important; right: 40px !important; top: calc(env(safe-area-inset-top) + 28px) !important; width: auto !important; max-width: none !important; padding: 0 !important; background: none !important; }`;
 async function mery(w, h, staraya) {

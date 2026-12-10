@@ -5,7 +5,7 @@ const pw = await import(process.env.PW || 'playwright').then(m => m.default || m
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 let zamerov = 0; const plokho = [], nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
-async function igra(zapis, okno = { width: 390, height: 844 }) { const c = await b.newContext({ viewport: okno, hasTouch: true, isMobile: true }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
+async function igra(zapis, okno = { width: 390, height: 844 }) { const c = await b.newContext({ viewport: okno, hasTouch: true, isMobile: true, locale: 'ru-RU' }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
   await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zapis);
   await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 }); await p.waitForTimeout(600); p.zakryt = () => c.close(); return p; }
 const knopki = p => p.evaluate(() => [...document.querySelectorAll('#menu button')].filter(e => e.getBoundingClientRect().width > 0).map(e => ({ m: e.dataset.m, t: e.textContent.trim() })));

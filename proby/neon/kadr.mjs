@@ -29,8 +29,8 @@ const zapis = { ...(A.zapis ? JSON.parse(A.zapis) : {}) };
 if (A.stupen) zapis.neon_lestnica = { stupen: +A.stupen, podryad: 0, shchit: false, rekord: +A.stupen };
 if (A.blok) zapis.neon_blok = JSON.parse(A.blok);
 if (A.opyty) zapis.neon_opyty = JSON.parse(A.opyty);
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
-const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +(A.dpr || 2), hasTouch: true, isMobile: true });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +(A.dpr || 2), hasTouch: true, isMobile: true, locale: A.yazyk || 'ru-RU' }); // --yazyk en-US — кадр на английском
 const p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
 await p.addInitScript(z => { if (sessionStorage.getItem('kadr')) return; sessionStorage.setItem('kadr', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zapis);
 await p.goto(url + '?seed=' + (A.seed || 5) + (A.bez_testa ? '' : '&test=1')); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });

@@ -64,6 +64,7 @@
 | `itog.js` | Итог партии в одну кнопку | `itogKnopki`, `itogStroki` |
 | `igrok.js` | Окно настроек игрока | `oknoIgroka` |
 | `teksty.js` | Строки по ключу из `neon.json → tekst` | `tx(T, 'razdel.imya', {n})` |
+| `yazyk.js` + `en.json` | Английский: тот же набор ключей, что в `tekst`; при загрузке накладывается поверх русских строк | `yazyk(ls, nav)`, `nalozhit(D, E)`, `nalozhitUrovni(UJ, U)` |
 | `set.js`, `fon.js` | Только вид: нити между планетами, фон-паутина | `sozdatSet`, `sozdatFon` |
 | `zvuki.js`, `muzyka.js` | Громкость по важности; музыка (выключена) | `gromkost` |
 | `onlajn.js`, `svyaz.js`, `pryamo.js`, `druzya.js` | Вдвоём по сети | `sozdat` (→ `window.__onlajn`) |
@@ -104,7 +105,8 @@
 - `merka.json` (одна строка) — «Мерка»: кривая блока `cel`, `celBoss`, шаги меры, темп бота `temp`, трудность узлов `trudnost`. Формулы — в поле `_` и в `design/neon_podstroika_dofamin.md`.
 - `natyag.json` — «Натяжение», шкала силы и ошибок бота.
 - Числа блока (5 уровней, 15 блоков) — константы `BLOKOV`, `UROVNEJ` в `blok.js` (исключение из правила).
-- **Тексты игрока — только в `neon.json → tekst`** (разделы `pole`, `itog`, `vdvoem`, `karta`, `pauza`, `nastr`, `start`, `pobeda`, `obnov`, `znachki`, `sovet`, `otchet`, `lab`). В коде: `TX('itog.blok_ok', { n: 5 })`. Новая русская строка прямо в `main.js`, `onlajn.js`, `otlov.js`, `druzya.js` — красный тест («храповик», `test_neon` шаг 51). Часть строк меню ещё в коде — их можно только убывать.
+- **Тексты игрока — только в `neon.json → tekst`** (разделы `pole`, `itog`, `vdvoem`, `karta`, `pauza`, `nastr`, `start`, `pobeda`, `obnov`, `znachki`, `sovet`, `otchet`, `lab`). В коде: `TX('itog.blok_ok', { n: 5 })`. Новая русская строка прямо в `main.js`, `onlajn.js`, `otlov.js`, `druzya.js` — красный тест («храповик», `test_neon` шаг 51). Строк игрока в коде больше нет (в `main.js` остались метки журнала и отчёта — храповик 30).
+- **Английский — `en.json`** (с Неон 136): разделы `tekst` (те же ключи), `dannye` (слова из других разделов `neon.json` тем же путём: `kak_igrat`, `sektora`, `uroki`, `soperniki`…), `zakony` (имя и суть закона по ключу галочки), `urovni` (имена блоков, уровней, стражей; `urovni.json` не трогаем). Язык: `neon_yazyk` в телефоне (строка «Язык» в настройках), иначе `navigator.language`: «ru…» — русский, остальным английский. Новая строка в `tekst` без пары в `en.json` — красный `test_neon` шаг 51а; нет английской строки — на экране русская. Английская подпись длиннее русской: сними кадр `--zapis '{"neon_yazyk":"en"}'` на 375×667. Браузер тестов и `kadr.mjs` русский (`rus.mjs`). Лаборатория (`opyty`) не переведена.
 - Слова в игре — тема «живая сеть»: узел, Ядро, искры, зажечь. Слово «нейрон» в игре запрещено тестом. Надписей про подстройку и «обучение» нет и не будет.
 
 ## 6. Галочки (`neon.json → opyty`, 63 штуки)

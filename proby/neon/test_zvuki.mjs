@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + 'zvuki/';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
 await p.goto(URL0); await p.waitForFunction(() => window.__zvuki && document.querySelectorAll('.sob').length, null, { timeout: 15000 });

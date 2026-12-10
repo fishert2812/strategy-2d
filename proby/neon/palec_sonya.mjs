@@ -3,7 +3,7 @@
 // node proby/neon/palec_sonya.mjs <адрес /neon/> [партий] [T]; OPYTY='{"dirizher":"vykl"}' — как было до «Дирижёра».
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const SK = 4, URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=' + SK, N = +(process.argv[3] || 5), T = +(process.argv[4] || 7);
-const b = await pw.chromium.launch({ args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.DPR || 1) }), p = await ctx.newPage(); const osh = []; p.on('pageerror', e => osh.push(e.message));
 if (process.env.OPYTY) await p.addInitScript(o => localStorage.setItem('neon_opyty', o), process.env.OPYTY);
 await p.goto(URL0); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });

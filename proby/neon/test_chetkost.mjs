@@ -5,7 +5,7 @@
 // Запуск: node proby/neon/test_chetkost.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const plokho = [];
 async function zamer(potolok) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, serviceWorkers: 'block' }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message));
   if (potolok) await p.route(/neon\.json/, async r => { const res = await r.fetch(), j = await res.json(); j.risovanie.chetkost_max = potolok; await r.fulfill({ response: res, json: j }); });

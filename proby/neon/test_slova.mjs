@@ -4,7 +4,7 @@
 // Запуск: node proby/neon/test_slova.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=2&seed=5';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const SLOVA = /[A-Za-zА-Яа-яЁё]/; // с 05.12 (проверка по блокам: «БАБАХ!», «ОТКРЫТ!» обрезано) на поле никаких слов, только числа вроде «+15»
 async function partiya(bezslov) {
@@ -62,4 +62,18 @@ for (const w of [390, 375]) { const p = await (await b.newContext({ viewport: { 
     e.style.whiteSpace = 'nowrap'; e.style.maxWidth = 'none'; const lomano = !mera('⏸ Друг вылетел — пауза. Он вернётся по той же ссылке'); e.style.whiteSpace = e.style.maxWidth = ''; e.classList.remove('on'); return { plohie, lomano, n: Object.keys(T).length }; });
   nado(!r.plohie.length, `${w} точек: плашка вдвоём в экране (строк ${r.n}${r.plohie.length ? ', вылезают: ' + r.plohie.join(', ') : ''})`);
   nado(r.lomano, `${w} точек: самопроверка — плашка в одну строку с длинной строкой вылезает за край`); await p.context().close(); }
+// test_anglijskij (Неон 136): телефон не на русском — игра по-английски (en.json), в меню и настройках нет русских слов, кнопка «Вдвоём»
+// в углу не налезает на счёт звёзд и стоит в экране 375 точек, строки «Вдвоём» целиком в экране; строка «Язык» в настройках меняет язык
+// и запоминает выбор. Самопроверка: в русском браузере тот же замер находит русские слова.
+{ const okno = async locale => { const p = await (await b.newContext({ viewport: { width: 375, height: 667 }, locale })).newPage(), osh = []; p.on('pageerror', e => osh.push(e.message)); await p.goto(URL0); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on [data-m="dalshe"]'), null, { timeout: 20000 }); await p.waitForTimeout(600); p.osh = osh; return p; };
+  const zamer = p => p.evaluate(() => { const ru = e => /[А-Яа-яЁё]/.test(e.innerText.replace(document.querySelector('.yaz') ? document.querySelector('.yaz').innerText : '\n', '')), q = s => document.querySelector(s).getBoundingClientRect(), d = q('#menu [data-m="drug"]'), s = q('#menu .schet'), T = window.__neon.D.tekst.vdvoem, e = document.getElementById('onl');
+    const vylezlo = Object.keys(T).filter(k => { if (k === '_' || T[k].length >= 120) return false; e.textContent = T[k]; e.classList.add('on'); const r = e.getBoundingClientRect(); e.classList.remove('on'); e.textContent = ''; return r.left < 0 || r.right > innerWidth; });
+    return { igrat: document.querySelector('#menu [data-m="dalshe"]').textContent, ru: ru(document.getElementById('menu')), ugol: d.right <= innerWidth && d.left >= s.right && d.height >= 44, vylezlo, lang: document.documentElement.lang, zag: document.title }; });
+  const p = await okno('en-US'), a = await zamer(p); await p.click('#menu [data-m="nastr"]'); await p.waitForSelector('#menu [data-m="yazyk"]', { timeout: 10000 }); const nastrRu = await p.evaluate(() => /[А-Яа-яЁё]/.test(document.getElementById('menu').innerText.replace(document.querySelector('.yaz').innerText, '')));
+  nado(a.igrat === 'Play' && !a.ru && !nastrRu && a.lang === 'en' && a.zag === 'Neon' && !p.osh.length, `английский браузер: главная кнопка «${a.igrat}», русских слов в меню и настройках нет, ошибок нет${p.osh.length ? ': ' + p.osh.join(' | ') : ''}`);
+  nado(a.ugol && !a.vylezlo.length, `английский, 375 точек: «Play with a friend» в углу не налезает на счёт и в экране, строки «Вдвоём» в экране${a.vylezlo.length ? ', вылезают: ' + a.vylezlo.join(', ') : ''}`);
+  await Promise.all([p.waitForNavigation(), p.click('#menu [data-m="yazyk"]')]); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on [data-m="dalshe"]'), null, { timeout: 20000 }); const c = await zamer(p), vybor = await p.evaluate(() => localStorage.getItem('neon_yazyk'));
+  nado(c.igrat === 'Играть' && c.lang === 'ru' && vybor === '"ru"', `строка «Язык» в настройках: после касания игра по-русски («${c.igrat}»), выбор в телефоне ${vybor}`);
+  const r = await okno('ru-RU'), s = await zamer(r); nado(s.igrat === 'Играть' && s.ru && s.ugol, 'самопроверка: в русском браузере игра по-русски, тот же замер находит русские слова'); await p.context().close(); await r.context().close();
+  console.log(`паспорт английского: заказано меню и настройки на 375×667 в английском браузере; вышло кнопка «${a.igrat}», русских слов ${a.ru || nastrRu ? 'есть' : 0}, строк «Вдвоём» за краем ${a.vylezlo.length}, смена языка → «${c.igrat}»`); }
 await b.close(); if (plokho.length) { console.log('ПРОВАЛ: ' + plokho.length); process.exit(1); }

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
 const U = JSON.parse(readFileSync(new URL('./urovni.json', import.meta.url)));
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 async function partiya(zapis) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
