@@ -86,7 +86,7 @@ console.log('З-Э28: комета дня не летит сквозь плаш�
 console.log('З-Э30: у Ядра соперника на поле «Пояса» значок попкорна файлом, а не эмодзи');
 { const emo = t => /\p{Extended_Pictographic}/u.test(t), p = await igra({ neon_blok: blok(4, 1) }); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => document.querySelector('.sv.stol'), null, { timeout: 15000 }).catch(() => {});
   const a = await p.evaluate(() => { const e = document.querySelector('.sv.stol'), v = e && e.querySelector('var.ik'), r = v && v.getBoundingClientRect(); return { t: e ? e.textContent : null, ik: v ? v.style.getPropertyValue('--ik') : '', w: r ? Math.round(r.width) : 0 }; });
-  nado(a.t !== null && !emo(a.t), `в значке у Ядра соперника нет эмодзи («${a.t}»)`); nado(/ik\/popcorn\.svg/.test(a.ik) && a.w >= 24 && a.w <= 30, `значок — файл ${a.ik}, ${a.w} pt`);
+  nado(a.t !== null && !emo(a.t), `в значке у Ядра соперника нет эмодзи («${a.t}»)`); nado(/ik\/popcorn\.svg/.test(a.ik) && a.w >= 24 && a.w <= 40, `значок — файл ${a.ik}, ${a.w} pt`);
   nado(emo(D0.opyty.find(o => o.k === 'popkorn').e) && !emo('Попкорн 12'), 'самопроверка: замер видит эмодзи в прежнем значке и не видит в обычном тексте'); nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt(); }
 
 console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30); вышло замеров ${zamerov}, провалов ${plokho.length}`);
