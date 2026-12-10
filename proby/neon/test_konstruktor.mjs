@@ -15,17 +15,17 @@ function narush(F) { const n = [], V = ['myagkij', 'rovnyj', 'tugoj'];
     const B = KN.byudzhet(K, N.baza, blk);
     for (const p of z.doma2 ? ['doma', 'doma2'] : ['doma']) { const r = u.varianty.rovnyj[p], ps = KN.pasport(r, N.hq_y), zap = p === 'doma' ? u.pasport : u.pasport.doma2;
       if (Math.abs(ps.byudzhet / B - 1) > K.dopusk) n.push(`${kl} ${p}: бюджет ${ps.byudzhet} вне ±${K.dopusk * 100} % от формулы ${B.toFixed(1)}`);
-      const pp = KN.pasportPrep(r, N), np = KN.skolkoPrep(K, blk), nov = r.slice(z[p].length);
+      const pp = KN.pasportPrep(r, N), np = KN.skolkoPrep(K, blk), tot = (d, q) => [0, 1, 2, 4, 5].every(k => d[k] === q[k]), nov = [], ubr = []; { let j = 0; for (const d of r) { let i = j; while (i < z[p].length && !tot(z[p][i], d)) i++; if (i < z[p].length) { for (; j < i; j++) ubr.push(z[p][j]); j = i + 1; } else nov.push(d); } for (; j < z[p].length; j++) ubr.push(z[p][j]); } // планеты поля по порядку заготовки: nov — добавленные конструктором, ubr — убранные им (расчистка у Пушки)
       if (!zap || ['byudzhet', 'planet', 'pushek', 'min_mezhdu'].some(k => zap[k] !== ps[k]) || !zap.prep || JSON.stringify(zap.prep) !== JSON.stringify({ nado: np, ...pp }) || Math.abs(u.pasport.cel - B) > 0.06) n.push(`${kl} ${p}: паспорт не совпал с полем`);
       if (ps.kraj[0] > D.pole.shir / 2 || ps.kraj[1] > D.pole.vys / 2) n.push(`${kl} ${p}: планета за полем ${D.pole.shir} × ${D.pole.vys} (${ps.kraj})`);
       if (ps.min_mezhdu < K.min_mezhdu) n.push(`${kl} ${p}: планеты ближе ${K.min_mezhdu} (${ps.min_mezhdu})`);
-      if (r.length < z[p].length || z[p].some((d, i) => [0, 1, 2, 4, 5].some(k => d[k] !== r[i][k]))) n.push(`${kl} ${p}: место, вид, зеркальность или хозяин планеты не как в заготовке`);
+      if (ubr.length > (K.raschistka_max || 0) * nov.length || ubr.some(d => d[5] || d[2] === 'katushka' || !nov.some(q => Math.min(Math.hypot(d[0] - q[0], d[1] - q[1]), d[4] ? Math.hypot(d[0] + q[0], d[1] + q[1]) : 9) < (K.raschistka || 0)))) n.push(`${kl} ${p}: место, вид, зеркальность или хозяин планеты не как в заготовке (убрано ${ubr.length}; убирать можно только ничьи не-Пушки вплотную к новой Пушке)`);
       if (pp.vsego < np) n.push(`${kl} ${p}: препятствий ${pp.vsego}, положено ${np}`); // К3б П1
       // К3б: новая планета — только Пушка соперника на пути, не ближе pushka_ot_yadra к его Ядру; своей Пушки игроку конструктор не даёт
       if (nov.some(d => d[2] !== 'katushka' || d[5] !== 2 || d[3] !== K.pushka_n || Math.abs(d[0]) >= N.radius || Math.hypot(d[0], N.hq_y - d[1]) < K.pushka_ot_yadra - 0.01 || d[4])) n.push(`${kl} ${p}: новая планета — не Пушка соперника на пути (вид, хозяин, гарнизон ${K.pushka_n}, радиус накрывает прямую, до Ядра ≥ ${K.pushka_ot_yadra}, без зеркальной копии игроку)`);
       if (np >= 2 && pp.pushek >= 2 && !pp.perekrestok) n.push(`${kl} ${p}: две Пушки на пути, а круги не пересекаются (нет перекрёстка)`);
       for (const v of ['myagkij', 'tugoj']) if (JSON.stringify(u.varianty[v][p].filter(d => d[5])) !== JSON.stringify(r.filter(d => d[5]))) n.push(`${kl} ${p}: у варианта ${v} другие препятствия`); // К3б П2
-      if (z[p].some((d, i) => d[5] && d[3] !== r[i][3])) n.push(`${kl} ${p}: гарнизон своей или чужой планеты изменён (бюджет — только ничьи)`);
+      if (z[p].some(d => d[5] && !r.some(q => tot(d, q) && q[3] === d[3]))) n.push(`${kl} ${p}: гарнизон своей или чужой планеты изменён (бюджет — только ничьи)`);
       const sm = KN.summa(u.varianty.myagkij[p]), st = KN.summa(u.varianty.tugoj[p]); if (!(sm < ps.byudzhet && ps.byudzhet < st) && ps.byudzhet > ps.planet) n.push(`${kl} ${p}: мягкий ${sm} — ровный ${ps.byudzhet} — тугой ${st} не по порядку`); }
     for (const k of Object.keys(z)) if (k !== 'doma' && k !== 'doma2' && JSON.stringify(u[k]) !== JSON.stringify(z[k])) n.push(`${kl}: поле «${k}» заготовки (имя, прикол, цель, закон) изменено`); }
   return n; }

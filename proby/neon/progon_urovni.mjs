@@ -53,7 +53,7 @@ export function pohod(robot, seedBase, avtor = true, maxPartij = 700) {
 }
 const sred = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, kv = (a, q) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : 0; };
 if (process.argv[1] && process.argv[1].endsWith('progon_urovni.mjs')) {
-  console.log(`поля: ${AVTOR ? 'авторские (urovni.json)' : 'случайные'}, походов на робота: ${SER}`);
+  console.log(`поля: ${AVTOR ? (UK ? 'конструктора (urovni_k.json' + (/[\\/.]/.test(KON) ? ': ' + KON : '') + ')' : 'авторские (urovni.json)') : 'случайные'}, походов на робота: ${SER}`);
   const vse = [];
   if (process.env.ROBOT) { const { LYUDI } = await import('./roboty.mjs'), rb = LYUDI[process.env.ROBOT]; if (!rb) { console.log('нет робота ' + process.env.ROBOT + '; есть: ' + Object.keys(LYUDI).join(' | ')); process.exit(1); } // замер Режиссёра (К4 П5–П6): один робот «пальцем», походы с «Дирижёром»
     const rs = []; for (let k = 0; k < SER; k++) rs.push(pohod(rb, 1000 * k + 11, AVTOR)); const z = rs.flatMap(r => r.zap), po = [0, 1, 2, 3, 4, 5].map(u => z.filter(q => q.ur === u)), dol = po.map(a => sred(a.map(q => +q.win))), cel = po.map(a => sred(a.map(q => q.cel))), pob = z.filter(q => q.win), gran = pob.filter(q => q.minDol <= RAW.rezhisser.gran).length / Math.max(1, pob.length), fin = z.filter(q => q.ur === 4);
