@@ -8,6 +8,7 @@
 // --kasanie "x,y" | --kasanie_kl "с3" (звезда «1.1», страж «с1»…«с5», serdce) | --kasanie_tx "Карта" (кнопка с этим текстом) — коснуться и снять через --posle мс;
 // адрес всегда с ?test=1 (окна konec и sozv.tochka); --bez_testa 1 — без него (самопроверка).
 // --stupen N — узел (neon_lestnica); --blok — состояние neon_blok; --opyty — ручные галочки (neon_opyty);
+// --masht N — масштаб камеры карты (галочка kamera): 1 — вся сеть, 8 — крупно; своя точка остаётся на месте по правилу 1;
 // --vid set — Вся сеть; --sektor K — сектор K после касания его подписи во Всей сети; --kadry "100,500,1200" — серия кадров; --kometa vid|kasanie|net — комета дня;
 // --zapis '{"ключ":значение}' — любые другие ключи localStorage; --seed (по умолчанию 5); --dpr 2 для кадра Роману, 1 для себя.
 // Печатает паспорт: что заказано и что вышло (экран, узел, блок, игровое время). Код игры не трогает.
@@ -49,6 +50,7 @@ if (ekran === 'pole' || ekran === 'zastavka') { /* серия кадров --kad
 const kanva = () => p.evaluate(() => { const r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(); return { x: r.left, y: r.top }; });
 if (A.vid === 'set' || A.sektor) { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(700); } // --vid set — Вся сеть
 if (A.sektor) { const r = await kanva(), q = await p.evaluate(n => window.__neon.sozv.zamery().ramki[n - 1], +A.sektor), kk = W / 390; await p.mouse.click(r.x + q.x * kk, r.y + q.y * kk); await p.waitForTimeout(1200); } // --sektor K — касание подписи сектора K во Всей сети
+if (A.masht) { await p.evaluate(m => window.__neon.sozv.kamera && window.__neon.sozv.kamera({ masht: m }), +A.masht); await p.waitForTimeout(400); } // --masht N — масштаб камеры карты (1 = вся сеть, 4 = как при запуске, 8 = крупно)
 if (A.kometa) { const r = await kanva(), xy = await p.evaluate(async () => { for (let i = 0; i < 400; i++) { const q = window.__neon.sozv.V.kometaXY; if (q && q.x > 80 && q.x < 300) return q; await new Promise(ok => setTimeout(ok, 50)); } return null; }); // --kometa vid|kasanie|net: ждёт пролёта кометы дня (net — два периода, кометы быть не должно)
   if (A.kometa === 'net') { if (xy) osh.push('комета есть, а заказано без кометы'); } else if (!xy) osh.push('комета не пролетела'); else if (A.kometa === 'kasanie') { await p.mouse.click(r.x + xy.x, r.y + xy.y); await p.waitForTimeout(900); } }
 let kas = '';

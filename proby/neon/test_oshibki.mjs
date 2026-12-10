@@ -26,7 +26,8 @@ console.log('З-Э4: поход пройден — «Играть» не пус�
 console.log('З-Э5: у стража шапка называет его сектор, а не следующий');
 { const p = await igra({ neon_blok: blok(4, 0, 1) }), z = await p.evaluate(() => { const a = window.__neon.sozv, d = document.querySelector('#doroga'), k = a.V.W / a.M.shir, y = (d.scrollTop + (d.clientHeight / 2 - a.V.dy) / a.V.masht) / k; let b = null, bd = 1e9; for (const s of a.M.zv) { const dd = Math.abs(s.y - y); if (dd < bd) { bd = dd; b = s; } } return { sek: a.sekVid(), staryj: b.sek, tx: (document.querySelector('#menu .sektek') || {}).innerText || '' }; });
   nado(z.sek === 1, 'у стража Окраины открыт сектор 1 (вышло ' + z.sek + ')'); nado(/^ОКРАИНА$/i.test(z.tx.trim()), 'шапка сектора: «' + z.tx.trim() + '», без «Пояс · закрыт»');
-  nado(z.staryj === 2, 'самопроверка: прежний счёт только по звёздам давал сектор 2 (вышло ' + z.staryj + ')'); await p.zakryt(); }
+  await p.zakryt(); const pl = await igra({ neon_blok: blok(4, 0, 1), neon_opyty: { kamera: 'vykl' } }), st = await pl.evaluate(() => { const a = window.__neon.sozv, d = document.querySelector('#doroga'), k = a.V.W / a.M.shir, y = (d.scrollTop + (d.clientHeight / 2 - a.V.dy) / a.V.masht) / k; let b = null, bd = 1e9; for (const s of a.M.zv) { const dd = Math.abs(s.y - y); if (dd < bd) { bd = dd; b = s; } } return b.sek; }); // прежний счёт жил на ленте: самопроверка идёт с выключенной камерой
+  nado(st === 2, 'самопроверка: на прежней ленте счёт только по звёздам давал сектор 2 (вышло ' + st + ')'); await pl.zakryt(); }
 
 console.log('З-Э11: у каждого стража кнопка «В бой»');
 { for (const [bl, bs] of [[4, 1], [16, 5]]) { const p = await igra({ neon_blok: blok(bl, 0, bs), neon_zv_urovni: bs === 5 ? vse75() : {} }), k = await knopki(p); nado(k.some(q => q.m === 'dalshe' && q.t === 'В бой'), `страж ${bs}: кнопка «В бой» (${JSON.stringify(k.filter(q => q.m === 'dalshe'))})`); await p.zakryt(); }
