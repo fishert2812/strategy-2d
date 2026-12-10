@@ -35,7 +35,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.sozv || !vkl.blok5 || !vkl.velk || !vkl.karta || !vkl.put) delete P.sozv; // карта из звёзд стоит на блоках и большой карте
   if (!vkl.rezhisser || !vkl.konstr || !vkl.blok5) delete P.rezhisser; // Режиссёр выбирает из вариантов конструктора: без конструктора выбирать не из чего
   if (!vkl.konstr || !vkl.blok5) delete P.konstruktor; // конструктор уровней: без галочки игра берёт заготовки urovni.json (main.js читает галочку при загрузке)
-  if (!vkl.krivaya || !vkl.blok5) delete P.krivaya; // кривая силы: старт Ядра соперника по месту уровня
+  if (!vkl.krivaya || !vkl.blok5) delete P.krivaya; if (!vkl.ramka && P.sozv) delete P.sozv.ramka; // кривая силы: старт Ядра соперника по месту уровня
   if (!vkl.dengi) delete P.dengi; // реклама за награду и покупка «Без рекламы» (только в приложении)
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии

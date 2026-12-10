@@ -19,3 +19,4 @@ shield.svg
 round-star.svg
 galaxy.svg
 magnifying-glass.svg
+linked-rings.svg

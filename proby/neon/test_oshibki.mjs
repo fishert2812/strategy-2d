@@ -55,9 +55,9 @@ console.log('З-Э12 и З-Э15: шторка звезды — заголово�
   await p.click('#menu .shtorka .vtor[data-m="dom"]'); await p.waitForTimeout(400); await kasKl(p, '1.2'); const c = await p.evaluate(() => ({ b: document.querySelector('#menu [data-m="perez"]').innerText.trim(), za3: (document.querySelector('#menu .za3') || {}).innerText || '' }));
   nado(c.b === 'Ещё раз за ★' && /без потерь/.test(c.za3) && /\d+ с/.test(c.za3), 'самопроверка и З-Э15: ★★☆ — «Ещё раз за ★» и «' + c.za3 + '»'); await p.zakryt(); }
 
-console.log('З-Э7: карточка стража без шестиугольника, один заголовок');
+console.log('З-Э7: строка стража без шестиугольника, один заголовок (с рамкой К8а — «Страж Течений»)');
 { const p = await igra({ neon_blok: blok(10, 0, 3), neon_zv_urovni: { 'с1': 2, 'с2': 3 } }), a = await p.evaluate(() => ({ nom: !!document.querySelector('#menu .kn2.straz .nom'), t: document.querySelector('#menu .kn2.straz').innerText.trim() }));
-  nado(!a.nom && /^Страж\s+Откроет сектор Тяготение$/.test(a.t), 'внизу «' + a.t.replace(/\s+/g, ' ') + '»: имя сектора из шапки не повторено, шестиугольника нет'); await p.zakryt();
+  nado(!a.nom && /^Страж Течений$/.test(a.t), 'внизу «' + a.t.replace(/\s+/g, ' ') + '»: имя сектора из шапки не повторено, шестиугольника нет'); await p.zakryt();
   const s = await igra({ neon_blok: blok(10, 0, 3), neon_opyty: { sozv: 'vykl' } }), b = await s.evaluate(() => !!document.querySelector('#menu .kn2.straz .nom')); nado(b, 'самопроверка: на прежней карте шестиугольник есть — замер его видит'); await s.zakryt(); }
 
 console.log('З-Э6, З-Э14, З-Э15, З-Э8: итог победы');
