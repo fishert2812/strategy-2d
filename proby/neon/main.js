@@ -301,7 +301,7 @@ async function otpravitGolosa() {
   $('ostatus').textContent = TX(ok ? 'lab.skopirovano' : 'lab.ne_skopirovalos'); $('opismo').textContent = t; window.__neon.pismo = t;
 }
 function pokazatKonec() {
-  if (ON.idet()) return ON.konec(S);
+  $('propusk').style.display = 'none'; if (ON.idet()) return ON.konec(S); /* в игре вдвоём пропуска нет: кнопка от прошлой партии не остаётся */
   zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy); { const ub = partiya && partiya.urBlk || blk; renderer.render(scene, cam); PS.partiya({ ur: urImya(ub, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '' }, renderer.domElement); }
   const pobeda = S.itog === 1, m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('ktitul').textContent = pobeda ? TX(S.uderzhal ? 'itog.vystoyal' : P.cel && P.cel.tip === 'uspej' && S.zahvatov >= P.cel.n ? 'itog.uspel' : 'itog.pobeda') : TX(S.neUspel ? 'itog.ne_uspel' : 'itog.pogaslo'); $('konec').className = 'on ' + (pobeda ? 'pobeda' : 'porazh') + (P.itog1 ? ' odna' : '');
