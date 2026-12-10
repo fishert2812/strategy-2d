@@ -41,7 +41,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   function otpravit() { // связь по требованию: открыли, отдали очередь, закрыли через zhdat_s
     if (!ochered.length) return; clearTimeout(zakrytT);
     if (!s) s = svyaz(c.D.onlajn.brokery[K.broker || 0], tr('nikto'), tr('x'), () => {}, st => { gotov = st === 'svyaz'; if (gotov) otpravit(); });
-    if (gotov) while (ochered.length) { const [t, m] = ochered.shift(); s.poslat(m, t, true); }
+    if (gotov) while (ochered.length) { const [t, m, ushlo] = ochered.shift(); s.poslat(m, t, true); if (ushlo) ushlo(); }
     zakrytT = setTimeout(() => { if (s) s.zakryt(); s = null; gotov = false; }, K.zhdat_s * 1000);
   }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
@@ -54,5 +54,11 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
     ochered.push([tr(t), pismo(K, { t, id, v: c.D.versiya, ur: 'ошибка', itog: 0, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) })]);
     const k = holst && kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); otpravit();
   }
-  return { partiya, oshibka, tik, id, mozhno };
+  // «Сообщить об ошибке»: отчёт чёрного ящика уходит тем же путём отдельным письмом (…/<время>/otchet). Длинный отчёт: начало и хвост в пределах otchet_max знаков.
+  // Обещание: true — письмо ушло в ящик; false — слать нельзя или связи нет zhdat_s секунд (тогда игроку остаётся «Скопировать отчёт»).
+  function otchet(tekst) {
+    if (!mozhno) return Promise.resolve(false); const t = Date.now(), n = K.otchet_max, g = Math.round(n / 5), tx = tekst.length > n ? tekst.slice(0, g) + '\n…\n' + tekst.slice(g - n) : tekst;
+    return new Promise(ok => { ochered.push([tr(t, 'otchet'), { v: c.D.versiya, id, t, otchet: tx }, () => ok(true)]); setTimeout(() => ok(false), K.zhdat_s * 1000); otpravit(); });
+  }
+  return { partiya, oshibka, otchet, tik, id, mozhno };
 }
