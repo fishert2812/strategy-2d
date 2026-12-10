@@ -36,7 +36,7 @@ export function sozdatKopiyu(c) { // c: D, Q
   return {
     kod: () => kod, sohranit, zabrat, naEkrane, pusto: () => pusto(ls, K.pusto_po), // свои ключи игра пишет при запуске (номер для друзей, трофеи), пустоту видно по узлам и звёздам
     ssylka: () => location.origin + location.pathname + '?kopiya=' + kod,
-    zvat: lest => zvatNaEkran(K, lest, naEkrane(), ls.getItem('neon_naekran') === '1'),
+    zvat: lest => !window.Capacitor && zvatNaEkran(K, lest, naEkrane(), ls.getItem('neon_naekran') === '1'),
     pozzhe() { try { ls.setItem('neon_naekran', '1'); } catch (_) {} },
     async postavit() { if (!android) return false; android.prompt(); try { await android.userChoice; } catch (_) {} android = null; this.pozzhe(); return true; },
     mozhnoPostavit: () => !!android,
