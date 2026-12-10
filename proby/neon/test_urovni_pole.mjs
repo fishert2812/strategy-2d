@@ -38,7 +38,7 @@ for (const [k, blk] of nabor) {
   await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.5, null, { timeout: 15000 });
   await p.evaluate(() => { const S = window.__neon.S; S.itog = 1; S.sob.push({ tip: 'konec', kto: 1 }); }); await p.waitForSelector('#menu.on', { timeout: 15000 }); await p.waitForTimeout(500);
   const r = await p.evaluate(() => ({ zv: JSON.parse(localStorage.getItem('neon_zv_urovni') || '{}'), tekst: document.querySelector('#menu.on').innerText.replace(/\s+/g, ' '), zvezd: document.querySelectorAll('#menu.on .zv3 i.da').length })); await c.close();
-  nado(r.zv['1.5'] === 3 && /· 2,6 ★/.test(r.tekst) && r.zvezd === 3 && !err.length, `звёзды уровня: 5-й уровень — ${r.zv['1.5']} ★ в телефоне, на экране ${r.zvezd} ★ и «${(r.tekst.match(/· [\d,]+ ★/) || ['нет строки'])[0]}»; ошибки ${err.join('; ') || 'нет'}`);
+  nado(r.zv['1.5'] === 3 && /· 2,6 ★/.test(r.tekst) && r.zvezd === 2 /* итог блока: крупных ★ — целая часть средней блока (техдок З-Э6), а не ★ пятого уровня */ && !err.length, `звёзды уровня: 5-й уровень — ${r.zv['1.5']} ★ в телефоне, на экране ${r.zvezd} ★ и «${(r.tekst.match(/· [\d,]+ ★/) || ['нет строки'])[0]}»; ошибки ${err.join('; ') || 'нет'}`);
 }
 // test_revansh_tot_zhe: реванш и повтор уровня — тот же закон и то же поле, даже если закон узла снят голосом 👎 (Роман 05.12: «реванш на уровне
 // перезапускает другую карту на узле 10»; причина — без закона узла закон тянулся из шляпы случайно). Узел 10 (блок 5, уровень 4), три поражения подряд.
