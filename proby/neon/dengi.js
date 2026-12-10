@@ -1,11 +1,11 @@
-// Деньги в приложении для App Store (обёртка app/, Capacitor): реклама за награду (плагин AdMob) и разовая покупка «Без рекламы»
+// Деньги в приложении для App Store (обёртка app/, Capacitor): реклама за награду (плагин AdMob) и разовая покупка «Пропуск уровней»
 // (плагин NativePurchases, StoreKit 2, без своего сервера). В браузере и с ярлыка window.Capacitor нет — рекламы, покупки и их кнопок нет вообще.
 // Реклама сама игру не прерывает никогда (слово Романа): её показывает только касание игрока по кнопке с наградой.
 // Без отслеживания: реклама неперсонализированная (npa), окно App Tracking Transparency не вызываем.
 // Идентификаторы, цена-подпись и числа — neon.json → dengi (G); выключенная галочка dengi убирает раздел, и денег в игре нет.
 const KL = 'neon_bez_reklamy'; // покупка в телефоне: '1' — куплено; «Сброс прогресса» её не стирает
 let G = null, gotov = false, cenaM = '', pochemu = '';
-export const prichina = () => pochemu; // почему последняя реклама не дала награду: 'net' — не загрузилась или нет согласия, 'rano' — закрыта до конца
+export const prichina = () => pochemu; // почему последняя реклама не дала награду: 'net' — не загрузилась, 'soglasie' — игрок не дал согласия на рекламу, 'rano' — закрыта до конца
 const plagin = imya => (G && typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[imya]) || null;
 const zapomnit = da => { try { da ? localStorage.setItem(KL, '1') : localStorage.removeItem(KL); } catch (_) {} return da; };
 const moya = t => !!t && t.productIdentifier === G.tovar && !t.revocationDate;
@@ -23,13 +23,13 @@ export async function nachalo(dengi) {
   try { await kupleno(N); } catch (_) {}
 }
 // Согласие на рекламу (окно Google UMP, закон Европы): спрашиваем только перед первой рекламой, которую игрок сам попросил, не при запуске.
-// Вне Европы Google отвечает «можно» сразу, окна нет. Окно нужно и готово — показываем его; отказ или сбой окна — рекламы нет (false).
-// Плагин без этих вызовов или сам запрос упал — не мешаем: реклама всё равно неперсонализированная (npa).
+// Вне Европы Google отвечает «можно» сразу, окна нет. Окно нужно и готово — показываем его; отказал — рекламы нет (причина 'soglasie').
+// Google не ответил или запрос упал — рекламы тоже нет ('net'): без ответа о согласии рекламу не просим.
 async function soglasie(A, srok) {
   if (!A.requestConsentInfo) return true; let s;
-  try { s = await srok(A.requestConsentInfo(), G.zhdat_ms); } catch (_) { return true; }
-  if (s && s.canRequestAds === false && s.isConsentFormAvailable && A.showConsentForm) { try { s = await A.showConsentForm(); } catch (_) { return false; } }
-  return !s || s.canRequestAds !== false;
+  try { s = await srok(A.requestConsentInfo(), G.zhdat_ms); } catch (_) { return false; }
+  if (s && s.canRequestAds === false && s.isConsentFormAvailable && A.showConsentForm) { try { s = await A.showConsentForm(); } catch (_) { return false; } if (s && s.canRequestAds === false) pochemu = 'soglasie'; }
+  return !!s && s.canRequestAds !== false;
 }
 // Реклама за награду. true — игрок досмотрел и закрыл рекламу; false — рекламы нет, не загрузилась или закрыта раньше времени.
 export async function pokazatNagradu() {
@@ -45,13 +45,13 @@ export async function pokazatNagradu() {
     pochemu = ''; return true;
   } catch (_) { return false; } finally { for (const h of ruchki) try { h && h.remove && h.remove(); } catch (_) {} }
 }
-// Покупка «Без рекламы». true — куплено (отмена и ошибка магазина — false, ничего не меняется).
+// Покупка «Пропуск уровней». true — куплено (отмена и ошибка магазина — false, ничего не меняется).
 export async function kupitBezReklamy() {
   const N = plagin('NativePurchases'); if (!N) return estBezReklamy();
   try { if (moya(await N.purchaseProduct({ productIdentifier: G.tovar, productType: 'inapp', quantity: 1 }))) zapomnit(true); } catch (_) {}
   return estBezReklamy();
 }
-// «Восстановить покупки» (требование Apple): сверяет покупки с Apple ID. true — «Без рекламы» найдено.
+// «Восстановить покупки» (требование Apple): сверяет покупки с Apple ID. true — «Пропуск уровней» найдено.
 export async function vosstanovitPokupki() {
   const N = plagin('NativePurchases'); if (!N) return estBezReklamy();
   try { await N.restorePurchases(); await kupleno(N); } catch (_) {}

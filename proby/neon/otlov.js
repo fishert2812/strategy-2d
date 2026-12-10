@@ -1,7 +1,7 @@
 // Отлов ошибок: «чёрный ящик» телефона. Пишет последние события — ходы, начало и конец партии, связь с другом,
 // откаты, расхождения полей, долгие кадры и ошибки скрипта — и хранит их в телефоне, чтобы пережить вылет игры.
 // Кнопка «Сообщить об ошибке» собирает отчёт: шапка (версия, телефон, связь), события обоих игроков на общем
-// времени, прошлый запуск (если игра вылетела) и снимок экрана — и отдаёт их одним нажатием в чат.
+// времени, прошлый запуск (если игра вылетела). Отчёт уходит к нам сам (posylka.js); игрок видит только «Спасибо» и «Закрыть».
 // Числа — neon.json → otlov: zapisej (сколько событий помнить), proshlyj_min (сколько минут помнить прошлый запуск),
 // v_otchet (сколько последних событий в отчёт), drug_s (сколько ждать журнал друга), kadr_ms (кадр дольше — «тормоз»).
 const KL = 'neon_otlov';
@@ -37,16 +37,23 @@ export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: 
     if (zhurnal) s.push('— Журнал партий —', zhurnal);
     return s.filter(x => x !== '').join('\n');
   }
-  // Отдать отчёт: телефон — окно «Поделиться» с файлом и снимком; не вышло — текст в буфер обмена. Возвращает, что вышло.
+  // Скопировать отчёт (когда сам он не ушёл): телефон — окно «Поделиться» с файлом и снимком; иначе текст в буфер обмена. Возвращает, что вышло.
   async function otdat(t, snimok) {
     const f = [new File([t], 'neon_otchet.txt', { type: 'text/plain' })];
     if (snimok) try { f.push(new File([await (await fetch(snimok)).blob()], 'neon_ekran.png', { type: 'image/png' })); } catch (_) {}
     try { if (navigator.canShare && navigator.canShare({ files: f })) { await navigator.share({ files: f, title: tx(T, 'otchet.zagolovok') }); return 'podelilsya'; } } catch (e) { if (e && e.name === 'AbortError') return 'otmena'; }
-    try { await Promise.race([navigator.clipboard.writeText(t), new Promise((_, n) => setTimeout(n, 2500))]); return 'skopirovano'; } catch (_) { pokazat(t); return 'net'; }
+    try { await Promise.race([navigator.clipboard.writeText(t), new Promise((_, n) => setTimeout(n, 2500))]); return 'skopirovano'; } catch (_) { return 'net'; }
   }
-  function pokazat(t) { // буфер обмена не дался: текст отчёта на весь экран — выделить и скопировать пальцем
-    const e = document.createElement('div'); e.id = 'otlovtekst'; e.style.cssText = 'position:fixed;inset:0;z-index:20;background:rgba(5,4,20,0.97);display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 14px 14px;color:#fff';
-    e.innerHTML = `<b>${tx(T, 'otchet.vydeli')}</b><textarea readonly style="flex:1;font:11px monospace;background:#0b0a24;color:#cfe;border:1px solid #19e3ff;border-radius:10px;padding:8px"></textarea><button class="vtor">${tx(T, 'otchet.zakryt')}</button>`;
-    e.querySelector('textarea').value = t; e.querySelector('button').onclick = () => e.remove(); document.body.appendChild(e); }
-  return { z, kadr, tekst, otdat, spisok: () => L, oshibok: () => oshibok };
+  // Окно для игрока: заголовок, одна строка и «Закрыть». Сам текст отчёта игроку не показываем — его читаем мы.
+  // ushel — отчёт ушёл к нам сам (posylka.js); не ушёл — одна кнопка «Скопировать отчёт». Подложка непрозрачная.
+  function okno(ushel, t, snimok) {
+    const st = document.getElementById('otlovtekst'); if (st) st.remove();
+    const e = document.createElement('div'); e.id = 'otlovtekst'; e.style.cssText = 'position:fixed;inset:0;z-index:60;background:#070818;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);box-sizing:border-box;color:#f4f6ff;text-align:center';
+    const kn = 'width:min(270px,100%);min-height:52px;border-radius:14px;font:inherit;font-size:17px;font-weight:600;color:#f4f6ff;';
+    e.innerHTML = `<h1 style="margin:0;font-size:24px;line-height:1.2">${tx(T, 'nastr.bag')}</h1><p style="margin:0 0 10px;font-size:17px;line-height:1.4;color:rgba(235,240,255,0.78);max-width:300px">${tx(T, ushel ? 'otchet.spasibo' : 'otchet.ne_ushel')}</p>`
+      + (ushel ? '' : `<button data-o="kop" style="${kn}border:0;background:#0a8fb0">${tx(T, 'otchet.kopirovat')}</button>`) + `<button data-o="zakr" style="${kn}${ushel ? 'border:0;background:#0a8fb0' : 'border:0;background:rgba(255,255,255,0.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.16)'}">${tx(T, 'otchet.zakryt')}</button>`;
+    e.querySelector('[data-o="zakr"]').onclick = () => e.remove();
+    const k = e.querySelector('[data-o="kop"]'); if (k) k.onclick = async () => { const r = await otdat(t, snimok); if (r !== 'otmena') k.textContent = tx(T, r === 'net' ? 'otchet.ne_skopirovan' : 'otchet.skopirovan'); };
+    document.body.appendChild(e); return e; }
+  return { z, kadr, tekst, otdat, okno, spisok: () => L, oshibok: () => oshibok };
 }
