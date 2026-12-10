@@ -8,13 +8,20 @@ export function uroven(U, blk) { // blk — состояние блока (blok.
 }
 // Числа партии под уровень: поле, закон-приправа (dop) и цель.
 // D — исходные числа (neon.json), P — числа партии после primenit. Погода сектора остаётся своей: её выбирает stol() в lestnica.js.
-export function vUroven(P, D, U, u, blk) {
+export function vUroven(P, D, U, u, blk, zapas = 0) {
   if (!u) return P;
   if (u.doma) P.ur = { doma: u.doma, chervo: u.chervo || null }; else delete P.ur;
   for (const k of u.dop || []) if (k !== 'popkorn' && D[k] && !P[k]) P[k] = JSON.parse(JSON.stringify(D[k]));
   if ('cel' in u) { delete P.cel; const c = u.cel; if (c && P[c.tip]) { const { _, ...o } = P[c.tip]; P.cel = { ...o, ...c }; if (c.tip === 'uspej' && blk && U.uspej_myagche) P.cel.n = Math.max(U.uspej_myagche.min, c.n - Math.floor((blk.proigr || 0) / U.uspej_myagche.kazhdye)); } } // «Успей»: после каждых двух поражений подряд — на планету меньше
+  if (P.krivaya && blk) { const q = start(P.krivaya, blk, P.cel && P.cel.tip === 'derzhis', zapas); P.doma.hq.start = q.svoj; P.sop = { ...P.sop, start: q.sop - q.svoj, hq_rost: rostSop(P.krivaya, (P.sop && P.sop.hq_rost) || 1, q.rost) }; if (P.cel && P.cel.tip === 'derzhis') P.cel.k = 1; } // кривая силы: старт Ядер задаёт место уровня, а не причуда и не множитель цели (sim.js: Ядро соперника = doma.hq.start + sop.start)
   return P;
 }
+// Кривая силы (neon.json → krivaya, tehdok.md 4.4): старт своего Ядра и Ядра соперника на месте blk. derzhis — цель уровня «Продержись»; zapas — запас «Мерки», в счёт идёт не больше ±zapas_max.
+export function start(K, blk, derzhis = false, zapas = 0) { const q = blk.boss || Math.ceil(blk.blok / 3), baza = K.baza[q - 1], k = blk.boss ? K.boss[q - 1] : derzhis ? K.boss[q - 1] + K.derzhis : K.ur[blk.uroven] + ((blk.blok - 1) % 3) * K.v_bloke + (q - 1) * K.v_sektore;
+  const vid = Math.max(-K.zapas_max, Math.min(K.zapas_max, zapas || 0)), R = K.rost; // vid — видимая часть запаса; остаток запаса уходит в невидимый рычаг: рост Ядра соперника
+  return { svoj: baza, k, sop: Math.max(K.min, Math.round(baza * k) + vid), rost: R ? Math.max(R.min, Math.min(R.max, 1 + R.k * ((zapas || 0) - vid))) : 1 }; }
+// Рост Ядра соперника: причуда × рычаг, но рычаг не поднимает рост выше причуды и выше rost.max (быстрое Ядро с рычагом вместе — стена).
+export const rostSop = (K, prichuda, rychag) => K.rost ? Math.max(K.rost.min, Math.min(Math.max(K.rost.max, prichuda), prichuda * rychag)) : prichuda;
 // Имя и прикол уровня для экранов: «Блок 4 · Островки».
 export const imya = (U, blk) => { const u = uroven(U, blk); return u ? { imya: u.imya, prikol: u.prikol } : null; };
 // Звёзды уровня (design/neon_urovni.md, раздел 5, Роман 05.12: «оценки за каждый уровень а потом среднее выводить… 2,33 звезды»):

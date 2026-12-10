@@ -66,16 +66,17 @@ ok(!storozh(seriya(staraya)), 'самопроверка: сторож не ви�
 
 // test_lestnica_urovnej (Роман 08.12: «Уровни как будто ранжомные ! Не продуманные !… должны усложняться чуть чуть с продвижением»):
 // у каждого из 80 уровней своя замеренная трудность (merka.json → trudnost_ur), её берёт подстройка; цель доли побед того же уровня блока
-// ниже от блока к блоку (лестница), у «Дирижёра» тоже. Самопроверка: без trudnost_ur уровни одного узла (9.2 и 9.3) получают соперника как узел.
+// ниже от блока к блоку (лестница), у «Дирижёра» тоже. Самопроверка: без trudnost_ur уровни одного узла (второй и третий уровень блока) получают соперника как узел.
 { const DJ = json('./dirizher.json'), kl = []; for (let b = 1; b <= 15; b++) for (let u = 1; u <= 5; u++) kl.push(b + '.' + u); for (let q = 1; q <= 5; q++) kl.push('с' + q);
   const net = kl.filter(k => typeof (M.trudnost_ur || {})[k] !== 'number'); ok(!net.length, `трудность замерена не у всех уровней: нет у ${net.join(', ')}`);
   const lg = p => Math.log(p / (1 - p)), x = (bk, u, M2 = M) => MK.natyag(M2, 0, u, MK.trudnost(M2, BL.stupen(bk), 'p', `${bk.blok}.${u + 1}`), 0, MK.blokNomer(bk));
   const ras = [1, 4, 7, 10, 13, 15].map(b => MK.vLestnice(M.lestnica, M.cel[2], b)), rasD = [1, 7, 15].map(b => MK.vLestnice(DJ.lestnica, DJ.cel[2], b));
   ok(ras.every((v, i) => !i || v < ras[i - 1]) && rasD.every((v, i) => !i || v < rasD[i - 1]) && ras[ras.length - 1] >= M.lestnica.min - 1e-9, `лестница: цель 3-го уровня по блокам 1,4,7,10,13,15 — ${ras.map(v => v.toFixed(2))}, у «Дирижёра» 1,7,15 — ${rasD.map(v => v.toFixed(2))}`);
-  const tr = x({ blok: 9, uroven: 2 }, 2), le = x({ blok: 9, uroven: 1 }, 1), bez = { ...M, trudnost_ur: null }; // 9.3 и 9.2 — один узел, роботы: 9.3 труднее
-  ok(tr < le - 0.3, `трудный уровень 9.3 должен получить соперника слабее лёгкого 9.2: натяг ${tr.toFixed(2)} против ${le.toFixed(2)}`);
-  ok(!(x({ blok: 9, uroven: 2 }, 2, bez) < x({ blok: 9, uroven: 1 }, 1, bez) - 0.3), 'самопроверка: без trudnost_ur узел один — 9.3 не должен получить соперника слабее');
-  console.log(`ПАСПОРТ лестницы: уровней с замером ${kl.length - net.length}/${kl.length}; цель 3-го уровня блоки 1→15: ${ras[0].toFixed(2)} → ${ras[ras.length - 1].toFixed(2)}; натяг 9.3 ${tr.toFixed(2)}, 9.2 ${le.toFixed(2)}`); }
+  const TU = M.trudnost_ur || {}, bp = [...Array(15)].map((_, i) => i + 1).sort((p, q) => (TU[q + '.3'] - TU[q + '.2']) - (TU[p + '.3'] - TU[p + '.2']))[0]; // блок, где по замеру роботов третий уровень труднее второго сильнее всего (пару выбирают числа trudnost_ur: их пересчитывают после правки полей и кривой силы)
+  const tr = x({ blok: bp, uroven: 2 }, 2), le = x({ blok: bp, uroven: 1 }, 1), bez = { ...M, trudnost_ur: null };
+  ok(tr < le - 0.3, `трудный уровень ${bp}.3 должен получить соперника слабее лёгкого ${bp}.2: натяг ${tr.toFixed(2)} против ${le.toFixed(2)}`);
+  ok(!(x({ blok: bp, uroven: 2 }, 2, bez) < x({ blok: bp, uroven: 1 }, 1, bez) - 0.3), `самопроверка: без trudnost_ur узел один — ${bp}.3 не должен получить соперника слабее`);
+  console.log(`ПАСПОРТ лестницы: уровней с замером ${kl.length - net.length}/${kl.length}; цель 3-го уровня блоки 1→15: ${ras[0].toFixed(2)} → ${ras[ras.length - 1].toFixed(2)}; натяг ${bp}.3 ${tr.toFixed(2)}, ${bp}.2 ${le.toFixed(2)}`); }
 
 // З4 «страж на двух полях» (design/neon_asd/sborka_obertka.md): победа на первом поле — страж отступает (faza: 1), на втором — пал; поражение на втором назад не возвращает; старое сохранение без faza — первое поле.
 { const UR = await import('./urovni.js'), UJ = json('./urovni.json'), s0 = { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 1, faza: 0 };
