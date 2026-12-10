@@ -33,6 +33,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (P.sozv && !vkl.vstrecha) delete P.sozv.vstrecha;
   if (P.sozv && (!vkl.kometa || !vkl.vyzov)) delete P.sozv.kometa; if (P.sozv && !vkl.pobej) delete P.sozv.pobej; if (P.sozv && !vkl.sekcel) delete P.sozv.sektor_vid; if (P.sozv && !vkl.rekdrug) delete P.sozv.rek; if (P.sozv && (!vkl.nebo || !vkl.kometa || !vkl.vyzov)) delete P.sozv.nebo; if (P.sozv && P.sozv.nebo && !vkl.nebocel) delete P.sozv.nebo.cel; if (P.sozv && !vkl.final) delete P.sozv.final; if (P.sozv && !vkl.strazsvet) delete P.sozv.straz_pobezhden;
   if (!vkl.sozv || !vkl.blok5 || !vkl.velk || !vkl.karta || !vkl.put) delete P.sozv; // карта из звёзд стоит на блоках и большой карте
+  if (!vkl.dengi) delete P.dengi; // реклама за награду и покупка «Без рекламы» (только в приложении)
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш
