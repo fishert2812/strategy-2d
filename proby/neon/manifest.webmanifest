@@ -1,7 +1,6 @@
 {
-  "name": "Башни · неон",
-  "short_name": "Неон",
-  "lang": "ru",
+  "name": "Neon",
+  "short_name": "Neon",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
