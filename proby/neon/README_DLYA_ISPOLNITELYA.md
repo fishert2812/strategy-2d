@@ -72,7 +72,7 @@
 | `zhurnal.js`, `otlov.js` | Журнал партий; чёрный ящик ошибок | `zhurnalTekst`; `sozdatOtlov` (→ `window.__otlov`) |
 | `sw.js`, `manifest.webmanifest`, `icon-*` | Офлайн и ярлык | |
 | `otklik.js` | Вибрация в приложении для App Store (обёртка `app/`, см. `app/README.md`); в браузере молчит. Силы — `neon.json → otklik` | `otklik(D.otklik, 'zahvat', bezDrozhi)` |
-| `dengi.js` | Деньги в приложении для App Store: реклама за награду и покупка «Без рекламы» (плагины — `app/README.md`); в браузере их нет. Числа и идентификаторы — `neon.json → dengi`, галочка `dengi`; покупка в телефоне — `neon_bez_reklamy` | `pokazatNagradu`, `kupitBezReklamy`, `vosstanovitPokupki`, `estBezReklamy` |
+| `dengi.js` | Деньги в приложении для App Store: реклама за награду и покупка «Пропуск уровней» (окно — `magazin.js`; плагины — `app/README.md`); в браузере их нет. Числа и идентификаторы — `neon.json → dengi`, галочка `dengi`; покупка в телефоне — `neon_bez_reklamy` | `pokazatNagradu`, `kupitBezReklamy`, `vosstanovitPokupki`, `estBezReklamy` |
 | `ik/*.svg`, `shrift/`, `zvuki/` | Значки законов (game-icons, CC BY), шрифты, записанные звуки; лицензии в своих `LICENSES.md` | |
 | `test_*.mjs` | Тесты (раздел 8) | |
 | `progon*.mjs` | Прогоны роботов по балансу (не в проверке) | |
