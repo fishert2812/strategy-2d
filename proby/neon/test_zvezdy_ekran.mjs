@@ -7,7 +7,7 @@
 // Запуск: node proby/neon/test_zvezdy_ekran.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 let zamerov = 0; const plokho = [], nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const ZV = { '1.1': 3, '1.2': 2, '1.3': 3, '1.4': 1, '1.5': 2, '2.1': 3, '2.2': 1 }, BLK = { blok: 2, uroven: 2, proigr: 0, vBloke: 0, boss: 0 };
 async function igra(opyty, blk = BLK, vchera = false, dop = null, okno = { width: 390, height: 844 }) { const c = await b.newContext({ viewport: okno, hasTouch: true }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));

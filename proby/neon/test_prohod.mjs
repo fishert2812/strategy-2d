@@ -7,7 +7,7 @@
 // Запуск: node proby/neon/test_prohod.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=2';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const okno = async (w, h, zapis, sem = '') => { const ctx = await b.newContext(), p = await ctx.newPage(); await p.setViewportSize({ width: w, height: h }); p.oshibki = [];
   p.on('pageerror', e => p.oshibki.push(e.message)); if (zapis) await p.addInitScript(z => { if (!sessionStorage.getItem('proba')) { sessionStorage.setItem('proba', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); } }, zapis);

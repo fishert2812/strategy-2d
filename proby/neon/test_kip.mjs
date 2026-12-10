@@ -4,7 +4,7 @@
 // Запуск: node proby/neon/test_kip.mjs <адрес /neon/> [кадр.png]; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/', KADR = process.argv[3];
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 async function okno(uzel, bezVida = false) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: KADR ? 2 : 1 }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));

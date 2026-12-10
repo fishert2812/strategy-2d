@@ -7,7 +7,7 @@
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const SET = process.env.SVYAZ === 'set'; // SVYAZ=set — через настоящий почтовый ящик в интернете (PROXY — адрес прокси, если сеть только через него)
 const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + (SET ? '?v=set' : '?svyaz=vkladki');
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', ...(process.env.PROXY ? ['--ignore-certificate-errors'] : [])], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY, bypass: '127.0.0.1,localhost' } } : {}) });
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', ...(process.env.PROXY ? ['--ignore-certificate-errors'] : [])], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY, bypass: '127.0.0.1,localhost' } } : {}) });
 { const nc = b.newContext.bind(b); b.newContext = async o => { const c = await nc(o); await c.addInitScript(() => { if (!localStorage.getItem('neon_opyty')) localStorage.setItem('neon_opyty', '{"sozv":"vykl"}'); }); return c; }; } // этот файл сторожит прежнюю карту узлов (галочка sozv выключена); карту из звёзд сторожит test_zvezdy_ekran.mjs
 const ctx = await b.newContext({ ignoreHTTPSErrors: !!process.env.PROXY }), oshibki = [];
 let A = await ctx.newPage(), B = await ctx.newPage();
