@@ -51,4 +51,13 @@ if (!process.env.BEZ_ROBOTOV) { const { pohod, ROBOTY } = await import('./progon
   ok(sr >= 0.55 && mn >= 0.3, `«Жар» обрыв: средний робот в среднем ${Math.round(sr * 100)} % (нужно ≥ 55), худший уровень ${Math.round(mn * 100)} % (нужно ≥ 30): ${ur.map((s, i) => (s.boss ? "с" + s.boss : s.blok + "." + (s.uroven + 1)) + " " + Math.round(a[i] * 100)).join(", ")}`);
   ok(sr2 < sr - 0.05, `самопроверка: без своих планет игрока «Жар» должен стать труднее (${Math.round(sr2 * 100)} против ${Math.round(sr * 100)} %)`);
   console.log(`  паспорт «Жара»: уровней ${ur.length} × 12 партий; средний робот ${Math.round(sr * 100)} %, худший ${Math.round(mn * 100)} %; без своих планет ${Math.round(sr2 * 100)} %`); }
+// test_strazhi_ne_darom (10.12, Роман: «Доделывайте», выбран вариант «стражи труднее, около 60–70 % побед, Сердце не трогать»): с «Дирижёром», как в игре,
+// стражи 1–4 не даются даром: у роботов «пальцем» каждый ≤ 82 % побед и ≥ 45 %. Самопроверка: при прежней уступке стража (vnizBoss 2.5) стражи 1 и 3 снова лёгкие.
+{ const { partiya } = await import('./progon_urovni.mjs'), { LYUDI } = await import('./roboty.mjs'), DZ = await import('./dirizher.js'), DJ = JSON.parse(readFileSync(new URL('./dirizher.json', import.meta.url)));
+  const R = ['новичок пальцем (5 с)', 'средний пальцем (2,5 с)', 'быстрый пальцем (1,2 с)'].map(k => LYUDI[k]);
+  const zamer = J => [1, 2, 3, 4].map(q => { let w = 0, n = 0; for (const r of R) for (let i = 0; i < 16; i++) { const sd = 7919 * i + 13; w += partiya({ blok: 3 * q + 1, uroven: 0, proigr: 0, vBloke: 0, boss: q }, 0, 3, r(sd), sd, true, { DZ, DJ: J }).win; n++; } return w / n; });
+  const a = zamer(DJ), b = zamer({ ...DJ, vnizBoss: 2.5 }), pr = v => v.map((p, i) => 'с' + (i + 1) + ' ' + Math.round(p * 100) + ' %').join(', ');
+  ok(a.every(p => p <= 0.82 && p >= 0.45), `стражи даром или стена: ${pr(a)} (нужно 45–82 %)`);
+  ok(Math.max(b[0], b[2]) > 0.85, `самопроверка: при прежней уступке стражи 1 и 3 должны быть лёгкими (${pr(b)})`);
+  console.log(`  паспорт стражей: 4 стража × 3 робота × 16 партий с «Дирижёром»: ${pr(a)}; по-старому ${pr(b)}`); }
 if (ploho) { console.log(`уровни: ${ploho} провал(ов)`); process.exit(1); } else console.log('уровни: всё на месте');
