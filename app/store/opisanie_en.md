@@ -64,7 +64,7 @@ MORE
 FAIR AND QUIET
 • Free to play.
 • No banners. No ads between levels. An ad plays only when you choose it yourself, to skip a level you are stuck on.
-• One optional purchase removes ads for good.
+• One optional purchase lets you skip without the ad, forever.
 • The game does not ask for your name, email or location and does not track you.
 ```
 
