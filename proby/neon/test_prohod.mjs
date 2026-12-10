@@ -20,7 +20,17 @@ const hod = async p => { const r = await p.evaluate(() => { const { S, vPx } = w
     const c = S.doma.filter(d => d.vlad !== 1).map(c => ({ c, s: c.n + Math.min(...moi.map(m => Math.hypot(m.x - c.x, m.y - c.y))) * 3 - (window.__cel === c.tip ? 60 : 0) })).sort((a, q) => a.s - q.s)[0]; if (!c) return null;
     const iz = moi.sort((a, q) => q.n - a.n)[0]; return { a: vPx(iz.x, iz.y), b: vPx(c.c.x, c.c.y) }; });
   if (!r) return; await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 5 }); await p.mouse.up(); };
-const igrat = async (p, poka, sek) => { const t0 = Date.now(); while (Date.now() - t0 < sek * 1000) { if (await poka()) return true; await hod(p); await p.waitForTimeout(350); } return poka(); };
+// встречный удар: чужой отряд идёт по дороге — палец шлёт свой отряд навстречу по той же дороге, как игрок, что ищет сшибку.
+// Без него сшибка случайна: робот ходит по настенным часам, и при 5–8 кадрах/с его отряды то встречают чужие, то нет (провал 34 с: победа без единой сшибки, S.sshibok 0)
+const vstrecha = async p => { const r = await p.evaluate(() => { const { S, vPx } = window.__neon; if (S.itog || document.querySelector('#menu.on') || S.t - (window.__vstr ?? -9) < 3) return null; const moi = S.doma.filter(d => d.vlad === 1 && d.n >= 5);
+    for (const w of S.voiny) { if (w.ubit || w.vlad !== 2) continue; const c = S.doma[w.v], m = c.vlad === 1 && c.n >= 5 ? c : moi.sort((a, q) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(q.x - w.x, q.y - w.y))[0];
+      if (!m || Math.hypot(m.x - w.x, m.y - w.y) < 1.2) continue; // чужой почти дошёл — навстречу не успеть
+      const d = S.doma.filter(d => d !== m && d.vlad !== 1).map(d => { const L = Math.hypot(d.x - m.x, d.y - m.y), k = ((w.x - m.x) * (d.x - m.x) + (w.y - m.y) * (d.y - m.y)) / L; return { d, k, L, bok: Math.abs((w.x - m.x) * (d.y - m.y) - (w.y - m.y) * (d.x - m.x)) / L }; })
+        .filter(o => o.k > 0 && o.k < o.L && o.bok < 0.5).sort((a, q) => a.bok - q.bok)[0]; // дорога от своей планеты, на которой стоит чужой отряд
+      if (d) { window.__vstr = S.t; return { a: vPx(m.x, m.y), b: vPx(d.d.x, d.d.y) }; } } // не чаще раза в 3 с партии и только в чужую — встречный удар идёт дальше в атаку, а не сливает планету
+    return null; });
+  if (!r) return false; await p.mouse.move(...r.a); await p.mouse.down(); await p.mouse.move(...r.b, { steps: 5 }); await p.mouse.up(); return true; };
+const igrat = async (p, poka, sek, hod_ = hod) => { const t0 = Date.now(); while (Date.now() - t0 < sek * 1000) { if (await poka()) return true; await hod_(p); await p.waitForTimeout(350); } return poka(); };
 const itog = p => p.evaluate(() => !!window.__neon.S.itog && !!document.querySelector('#konec.on, #menu.on')); // итог — экран конца или итог на карте похода
 const dalshe = async p => { await p.waitForTimeout(2500); for (const s of ['#konec.on #esche', '#menu.on [data-m="dalshe"]', '#menu.on [data-k="dalshe"]', '#menu.on button.gl']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 5000 }).catch(() => e.click({ force: true }).catch(() => {})); await p.waitForTimeout(600); if (!await p.evaluate(() => window.__neon.S.itog)) return s; } } return ''; };
 const chisto = async (p, kto) => { const n = await p.evaluate(() => window.__otlov.oshibok()); nado(!n && !p.oshibki.length, `${kto}: ошибок скрипта нет` + (n || p.oshibki.length ? ':\n' + await p.evaluate(() => window.__otlov.tekst()) : '')); };
@@ -30,9 +40,12 @@ await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 
 const iphone = (async () => {
   nado(await igrat(A, () => est(A, /^захват .* цвет 1/), 60), 'iPhone: робот захватил планету — «захват» в журнале');
-  await igrat(A, async () => await est(A, /^сшибка/) || await itog(A), 240); // сшибка ловится всю партию: раньше окно в 90 с кончалось раньше встречи отрядов
-  nado(await est(A, /^сшибка/), 'iPhone: сшибка на дороге');
+  await igrat(A, async () => await est(A, /^сшибка/) || await itog(A), 240, async p => await vstrecha(p) || await hod(p)); // сшибка ловится всю партию; чужой отряд на дороге — палец шлёт навстречу
+  console.log('DIAG', (await zhurnal(A)).filter(l => /^(сшибка|конец|захват hq)/.test(l)).join(' | '));
+  const ss = await A.evaluate(() => ({ t: window.__neon.S.t, itog: window.__neon.S.itog, n: window.__neon.S.sshibok || 0 }));
+  nado(await est(A, /^сшибка/), 'iPhone: сшибка на дороге' + (await est(A, /^сшибка/) ? '' : ` — нет в журнале (партия ${ss.t.toFixed(1)} с, итог ${ss.itog || 'нет'}, сшибок в симуляции ${ss.n})`));
   nado(await igrat(A, () => itog(A), 240), 'iPhone: партия дошла до конца, экран итога');
+  console.log('DIAG2', await A.evaluate(() => window.__neon.S.t.toFixed(1) + ' итог ' + window.__neon.S.itog));
   nado(await est(A, /^конец (победа|поражение)/), 'iPhone: конец партии в журнале');
   const kn = await dalshe(A); if (await A.evaluate(() => !!document.querySelector('#menu.on [data-m="dalshe"]'))) await A.click('#menu [data-m="dalshe"]');
   nado(await A.evaluate(() => !window.__neon.S.itog && window.__neon.S.t < 5), `«Дальше» после итога (${kn || 'кнопки нет'}) — новая партия`);
