@@ -36,6 +36,28 @@ export function modelSet(Z, vys, sektorov = 5, k = 1) { // k — точек эк
   return { zv, str, H: vys, shir: Z.shir, serdce: c, set: true, po: k => zv.find(s => s.k === k) || str.find(s => s.k === k) };
 }
 
+// Основа сети (tehdok 4.2, галочка osnova): пять ветвей разной формы от края к стражу у Сердца. Чистая функция от Z.osnova: одно семя на всю игру,
+// порядок вызовов генератора — как в образце /mnt/project-files/neon/tehdok1012/proba_osnovy.mjs (он часть спецификации). Мир: Сердце в (0,0), y вниз.
+export function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+export function osnova(Z) {
+  const O = Z.osnova, rnd = mulberry32(O.semya), rad = g => g * Math.PI / 180, zv = [], str = [], vetvi = [], rama = { x0: 0, y0: 0, x1: 0, y1: 0 }, vRamu = p => { rama.x0 = Math.min(rama.x0, p.x); rama.x1 = Math.max(rama.x1, p.x); rama.y0 = Math.min(rama.y0, p.y); rama.y1 = Math.max(rama.y1, p.y); };
+  for (let q = 0; q < 5; q++) {
+    const f = O.forma[q], ra = O.R * O.dlina[q], A = [ra * Math.cos(rad(O.ugol[q])), ra * Math.sin(rad(O.ugol[q]))], ub = O.ugol[q] + (f.tip === 'spiral' ? f.spiral_gr : 0), B = [O.r_straz * Math.cos(rad(ub)), O.r_straz * Math.sin(rad(ub))];
+    const sh = []; for (let j = 1; j <= 15; j++) { const g = rnd(); let d = j % 5 === 0 ? O.blok_zazor : 1; if (j % 5 !== 0 && j < 15 && f.sgustok > 0 && g < f.sgustok) d = 0.5; sh.push(d); } // шаг 3: сгустки
+    const tot = sh.reduce((a, b) => a + b, 0), ts = [0]; let acc = 0; for (const d of sh) { acc += d; ts.push(acc / tot); }
+    const w = [0]; for (let j = 1; j <= 15; j++) w.push(w[j - 1] + rnd() * 2 - 1); let fm = ts.map((t, i) => w[i] - t * w[15]); const mx = Math.max(...fm.map(Math.abs)) || 1; fm = fm.map(x => x / mx); // шаг 5: «мост»
+    const zz = ts.map((t, i) => (i % 2 ? 1 : -1) * (0.6 + 0.4 * rnd())), L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = [-(B[1] - A[1]) / L, (B[0] - A[0]) / L];
+    const pts = ts.map((t, i) => { if (f.tip === 'spiral') { const rr = ra + (O.r_straz - ra) * t, u = rad(O.ugol[q] + f.spiral_gr * t); return { x: rr * Math.cos(u), y: rr * Math.sin(u), t }; }
+      let ff = f.tip === 'most' ? fm[i] : f.tip === 'duga' ? Math.sin(Math.PI * t) : zz[i]; if (i === 0 || i === 15) ff = 0; const d = f.a * L * ff; return { x: A[0] + (B[0] - A[0]) * t + n[0] * d, y: A[1] + (B[1] - A[1]) * t + n[1] * d, t }; });
+    for (let i = 0; i < 15; i++) pts[i].kr = O.r_razbros[0] + (O.r_razbros[1] - O.r_razbros[0]) * rnd(); // шаг 7: размер
+    for (let i = 0; i < 15; i++) { const g = rnd(); if (f.drozh > 0) pts[i].kr *= 1 + f.drozh * (2 * g - 1); }
+    const shagMir = L / tot; for (let i = 0; i < 15; i++) if (rnd() < O.vetka_p[q]) { const a = pts[Math.max(0, i - 1)], b = pts[i + 1], dl = Math.hypot(b.x - a.x, b.y - a.y) || 1; let nx = -(b.y - a.y) / dl, ny = (b.x - a.x) / dl; if (nx * pts[i].x + ny * pts[i].y < 0) { nx = -nx; ny = -ny; } pts[i].otr = { x: pts[i].x + nx * O.vetka_dl * shagMir, y: pts[i].y + ny * O.vetka_dl * shagMir }; } // шаг 8: отросток наружу от Сердца
+    for (let i = 0; i < 15; i++) { const p = pts[i], sos = [pts[i - 1], pts[i + 1]].filter(Boolean).map(c => Math.hypot(c.x - p.x, c.y - p.y)); zv.push({ k: klyuch(q * 3 + Math.floor(i / 5) + 1, i % 5), blok: q * 3 + Math.floor(i / 5) + 1, ur: i % 5, sek: q + 1, x: p.x, y: p.y, t: p.t, kr: p.kr, otr: p.otr || null, shag: Math.min(...sos) }); vRamu(p); if (p.otr) vRamu(p.otr); }
+    str.push({ k: klyuchStr(q + 1), sek: q + 1, x: pts[15].x, y: pts[15].y, t: 1 }); vRamu(pts[15]); vetvi.push(pts.map(p => ({ x: p.x, y: p.y, t: p.t })));
+  }
+  return { zv, str, serdce: { x: 0, y: 0 }, vetvi, rama };
+}
+
 // Что горит: blk — состояние блока (blok.js), zvezdy — neon_zvezdy { '4.2': 1..3, 'с1': 1..3 }.
 // tek — ключ звезды, где сейчас бой (или стража); gorit — { ключ: яркость 1..3 }; strazhi — сколько стражей пройдено.
 export function sost(blk, zvezdy = {}, vsego = 15) {
