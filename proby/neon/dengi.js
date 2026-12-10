@@ -4,7 +4,8 @@
 // Без отслеживания: реклама неперсонализированная (npa), окно App Tracking Transparency не вызываем.
 // Идентификаторы, цена-подпись и числа — neon.json → dengi (G); выключенная галочка dengi убирает раздел, и денег в игре нет.
 const KL = 'neon_bez_reklamy'; // покупка в телефоне: '1' — куплено; «Сброс прогресса» её не стирает
-let G = null, gotov = false, cenaM = '';
+let G = null, gotov = false, cenaM = '', pochemu = '';
+export const prichina = () => pochemu; // почему последняя реклама не дала награду: 'net' — не загрузилась или нет согласия, 'rano' — закрыта до конца
 const plagin = imya => (G && typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[imya]) || null;
 const zapomnit = da => { try { da ? localStorage.setItem(KL, '1') : localStorage.removeItem(KL); } catch (_) {} return da; };
 const moya = t => !!t && t.productIdentifier === G.tovar && !t.revocationDate;
@@ -21,17 +22,27 @@ export async function nachalo(dengi) {
   try { const r = await N.getProduct({ productIdentifier: G.tovar, productType: 'inapp' }); if (r && r.product && r.product.priceString) cenaM = r.product.priceString; } catch (_) {}
   try { await kupleno(N); } catch (_) {}
 }
+// Согласие на рекламу (окно Google UMP, закон Европы): спрашиваем только перед первой рекламой, которую игрок сам попросил, не при запуске.
+// Вне Европы Google отвечает «можно» сразу, окна нет. Окно нужно и готово — показываем его; отказ или сбой окна — рекламы нет (false).
+// Плагин без этих вызовов или сам запрос упал — не мешаем: реклама всё равно неперсонализированная (npa).
+async function soglasie(A, srok) {
+  if (!A.requestConsentInfo) return true; let s;
+  try { s = await srok(A.requestConsentInfo(), G.zhdat_ms); } catch (_) { return true; }
+  if (s && s.canRequestAds === false && s.isConsentFormAvailable && A.showConsentForm) { try { s = await A.showConsentForm(); } catch (_) { return false; } }
+  return !s || s.canRequestAds !== false;
+}
 // Реклама за награду. true — игрок досмотрел и закрыл рекламу; false — рекламы нет, не загрузилась или закрыта раньше времени.
 export async function pokazatNagradu() {
   const A = plagin('AdMob'); if (!A) return false;
   const ruchki = [], srok = (p, ms) => Promise.race([p, new Promise((_, net) => setTimeout(() => net(new Error('srok')), ms))]);
   try {
-    if (!gotov) { await A.initialize({ initializeForTesting: !!G.test, maxAdContentRating: G.rejting }); gotov = true; }
+    pochemu = 'net'; if (!gotov) { await A.initialize({ initializeForTesting: !!G.test, maxAdContentRating: G.rejting }); gotov = true; }
+    if (!(await soglasie(A, srok))) return false;
     const zakryta = new Promise(da => { Promise.resolve(A.addListener('onRewardedVideoAdDismissed', da)).then(h => ruchki.push(h), () => {}); });
     await srok(A.prepareRewardVideoAd({ adId: G.nagrada_id, isTesting: !!G.test, npa: true }), G.zhdat_ms);
-    await A.showRewardVideoAd(); // плагин отвечает в миг награды, а закрытую раньше времени рекламу отклоняет
+    pochemu = 'rano'; await A.showRewardVideoAd(); // плагин отвечает в миг награды, а закрытую раньше времени рекламу отклоняет
     await Promise.race([zakryta, new Promise(da => setTimeout(da, G.zhdat_ms))]); // игра продолжается, когда реклама ушла с экрана
-    return true;
+    pochemu = ''; return true;
   } catch (_) { return false; } finally { for (const h of ruchki) try { h && h.remove && h.remove(); } catch (_) {} }
 }
 // Покупка «Без рекламы». true — куплено (отмена и ошибка магазина — false, ничего не меняется).
