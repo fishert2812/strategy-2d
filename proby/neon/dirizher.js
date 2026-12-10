@@ -56,6 +56,6 @@ export function posle(J, M, sost, p, S, T) {
   const Z = T && T.dz, R = J.mera; if (!Z) return MK.posle(M, sost, p, S);
   const sr = Z.st > 0 ? Z.sx / Z.st : Z.x0, K = Math.max(R.Kmin, R.K0 / Math.sqrt(1 + sost.n / R.n0));
   const y = p.pobeda ? 1 + R.legko * cl((p.minDol - R.ideal) / R.shir, 0, 1) : 0; // победа без испуга — «слишком легко», мера вверх смелее
-  let sdvig = K * (y - Z.cel + R.pomoshch * (Math.min(0, sr - Z.x0 + R.svoboda) + Math.max(0, sr - Z.x0 - R.svobodaVverh))); if (sdvig < 0) sdvig *= R.vnizK;
+  let sdvig = K * (y - Z.cel + R.pomoshch * (Math.min(0, sr - Z.x0 + R.svoboda) + Math.max(0, sr - Z.x0 - R.svobodaVverh)) + (R.var_k || 0) * (p.bVar || 0)); /* bVar — поправка варианта поля от Режиссёра (rezhisser.js): на тугом поле мера растёт смелее, на мягком — осторожнее */ if (sdvig < 0) sdvig *= R.vnizK;
   return { ...sost, n: sost.n + 1, th: cl(sost.th + cl(sdvig, -R.D, Z.urok ? 0 : R.Dvverh), M.xMin, M.xMax), temp: Z.n >= 3 ? cl(0.5 * sost.temp + 0.5 * Z.tp, J.temp.ot, J.temp.do) : sost.temp };
 }
