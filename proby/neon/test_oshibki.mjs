@@ -14,17 +14,17 @@ const vse75 = () => { const z = {}; for (let q = 1; q <= 15; q++) for (let u = 1
 
 console.log('З-Э4: поход пройден — «Играть» не пускает старую партию «узел 1»');
 { const p = await igra({ neon_blok: blok(16, 0), neon_final: 1, neon_zv_urovni: vse75() }), k = await knopki(p);
-  nado(k.some(q => q.m === 'lyubaya' && q.t === 'Сыграть любую звезду'), 'после похода главная кнопка — «Сыграть любую звезду»: ' + JSON.stringify(k.filter(q => q.m === 'lyubaya' || q.m === 'dalshe')));
+  nado(k.some(q => q.m === 'lyubaya' && q.t === 'Выбрать звезду'), 'после похода главная кнопка — «Выбрать звезду»: ' + JSON.stringify(k.filter(q => q.m === 'lyubaya' || q.m === 'dalshe')));
   nado(!k.some(q => q.m === 'dalshe'), 'кнопки «Играть» (dalshe) после похода нет');
   await p.click('#menu [data-m="lyubaya"]'); await p.waitForTimeout(500);
   nado(await p.evaluate(() => !!document.querySelector('#doroga.obzor') && !!document.querySelector('#menu.on')), 'касание открывает Всю сеть, партия не началась');
   nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt();
   const s = await igra({ neon_blok: blok(15, 4), neon_zv_urovni: vse75() }), ks = await knopki(s); // самопроверка: поход не пройден — кнопка прежняя, замер обязан это видеть
-  nado(ks.some(q => q.m === 'dalshe') && !ks.some(q => q.m === 'lyubaya'), 'самопроверка: до конца похода замер видит «Играть», а не «Сыграть любую звезду»'); await s.zakryt(); }
+  nado(ks.some(q => q.m === 'dalshe') && !ks.some(q => q.m === 'lyubaya'), 'самопроверка: до конца похода замер видит «Играть», а не «Выбрать звезду»'); await s.zakryt(); }
 
 console.log('З-Э5: у стража шапка называет его сектор, а не следующий');
-{ const p = await igra({ neon_blok: blok(4, 0, 1) }), z = await p.evaluate(() => { const a = window.__neon.sozv, d = document.querySelector('#doroga'), k = a.V.W / a.M.shir, y = (d.scrollTop + (d.clientHeight / 2 - a.V.dy) / a.V.masht) / k; let b = null, bd = 1e9; for (const s of a.M.zv) { const dd = Math.abs(s.y - y); if (dd < bd) { bd = dd; b = s; } } return { sek: a.sekVid(), staryj: b.sek, tx: document.querySelector('#menu').innerText }; });
-  nado(z.sek === 1, 'у стража Окраины открыт сектор 1 (вышло ' + z.sek + ')'); nado(!/ПОЯС/i.test(z.tx) && /ОКРАИНА/i.test(z.tx), 'на экране «Окраина», слова «Пояс» нет');
+{ const p = await igra({ neon_blok: blok(4, 0, 1) }), z = await p.evaluate(() => { const a = window.__neon.sozv, d = document.querySelector('#doroga'), k = a.V.W / a.M.shir, y = (d.scrollTop + (d.clientHeight / 2 - a.V.dy) / a.V.masht) / k; let b = null, bd = 1e9; for (const s of a.M.zv) { const dd = Math.abs(s.y - y); if (dd < bd) { bd = dd; b = s; } } return { sek: a.sekVid(), staryj: b.sek, tx: (document.querySelector('#menu .sektek') || {}).innerText || '' }; });
+  nado(z.sek === 1, 'у стража Окраины открыт сектор 1 (вышло ' + z.sek + ')'); nado(/^ОКРАИНА$/i.test(z.tx.trim()), 'шапка сектора: «' + z.tx.trim() + '», без «Пояс · закрыт»');
   nado(z.staryj === 2, 'самопроверка: прежний счёт только по звёздам давал сектор 2 (вышло ' + z.staryj + ')'); await p.zakryt(); }
 
 console.log('З-Э11: у каждого стража кнопка «В бой»');
@@ -42,8 +42,8 @@ console.log('З-Э13: на заставке и в паузе нет слова �
   const r = await igra({ neon_blok: blok(1, 2), neon_zv_urovni: { '1.1': 3, '1.2': 1 } }, SE); await kasKl(r, '1.2'); await r.click('#menu [data-m="perez"]'); await r.waitForSelector('#sop.on'); await r.waitForTimeout(900); const t2 = await tekst(r, '#sop');
   nado(/Блок 1 · уровень 2/i.test(t2) && !/узел/i.test(t2), 'заставка переигровки: «Блок 1 · уровень 2»: ' + t2.replace(/\s+/g, ' ').slice(0, 50));
   console.log('З-Э9: «Коснись, чтобы начать» не под своим Ядром (375×667)');
-  const z = await r.evaluate(() => { const k = document.querySelector('#sop .kas').getBoundingClientRect(), y = document.querySelector('#sop .yakol.ty'), q = y && getComputedStyle(y).display !== 'none' && getComputedStyle(y).visibility !== 'hidden' && +getComputedStyle(y).opacity > 0.05 ? y.getBoundingClientRect() : null; return { per: !!q && !(q.bottom <= k.top || q.top >= k.bottom || q.right <= k.left || q.left >= k.right), kh: Math.round(k.height) }; });
-  nado(!z.per && z.kh >= 44, 'надпись и круг своего Ядра не пересекаются, кнопка ' + z.kh + ' pt'); await r.zakryt();
+  const z = await r.evaluate(() => { const k = document.querySelector('#sop .kas').getBoundingClientRect(), y = document.querySelector('#sop .yakol.ty'), q = y && getComputedStyle(y).display !== 'none' && getComputedStyle(y).visibility !== 'hidden' && +getComputedStyle(y).opacity > 0.05 ? y.getBoundingClientRect() : null; const m = y && y.querySelector('small'), mr = q && m ? m.getBoundingClientRect() : null; if (mr && !(mr.bottom <= k.top || mr.top >= k.bottom)) return { per: true, kh: Math.round(k.height) }; return { krug: !!q, per: !!q && !(q.bottom <= k.top || q.top >= k.bottom || q.right <= k.left || q.left >= k.right), kh: Math.round(k.height) }; });
+  nado(!z.per && z.krug && z.kh >= 44, 'круг своего Ядра на месте, надпись не лежит ни на нём, ни на его подписи, кнопка ' + z.kh + ' pt'); await r.zakryt();
   const s = await igra({ neon_blok: blok(4, 0, 1), neon_opyty: { sozv: 'vykl' } }); await s.click('#menu [data-m="dalshe"]'); await s.waitForSelector('#sop.on'); const t3 = await tekst(s, '#sop'); nado(/узел/i.test(t3), 'самопроверка: без карты из звёзд заставка по-старому зовёт «Узел» — замер это видит'); await s.zakryt(); }
 
 console.log('З-Э12 и З-Э15: шторка звезды — заголовок в одну строку, «Ещё раз» без «за ★» при ★★★, строка про третью ★');
@@ -55,7 +55,7 @@ console.log('З-Э12 и З-Э15: шторка звезды — заголово�
 
 console.log('З-Э7: карточка стража без шестиугольника, один заголовок');
 { const p = await igra({ neon_blok: blok(10, 0, 3), neon_zv_urovni: { 'с1': 2, 'с2': 3 } }), a = await p.evaluate(() => ({ nom: !!document.querySelector('#menu .kn2.straz .nom'), t: document.querySelector('#menu .kn2.straz').innerText.trim() }));
-  nado(!a.nom && a.t === 'Страж: Течения', 'внизу «' + a.t + '», шестиугольника нет'); await p.zakryt();
+  nado(!a.nom && /^Страж\s+Откроет сектор Тяготение$/.test(a.t), 'внизу «' + a.t.replace(/\s+/g, ' ') + '»: имя сектора из шапки не повторено, шестиугольника нет'); await p.zakryt();
   const s = await igra({ neon_blok: blok(10, 0, 3), neon_opyty: { sozv: 'vykl' } }), b = await s.evaluate(() => !!document.querySelector('#menu .kn2.straz .nom')); nado(b, 'самопроверка: на прежней карте шестиугольник есть — замер его видит'); await s.zakryt(); }
 
 console.log('З-Э6, З-Э14, З-Э15, З-Э8: итог победы');
