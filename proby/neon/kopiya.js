@@ -4,6 +4,7 @@
 // 3) после каждой партии кладём копию прогресса в тот же ящик, что у друзей, под тайным кодом (сервер не нужен);
 // код и ссылка-перенос возвращают прогресс на новом телефоне или в игре с экрана «Домой». Числа — neon.json (kopiya).
 import { svyaz, vkladki } from './svyaz.js';
+import { tx } from './teksty.js';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // без похожих букв и цифр: код читают глазами
 export const novyjKod = (r = crypto.getRandomValues(new Uint8Array(12))) => [...r].map(x => ABC[x % ABC.length]).join('');
@@ -16,7 +17,7 @@ export const pusto = (ls, klyuchi) => klyuchi.every(k => ls.getItem(k) == null);
 export const zvatNaEkran = (K, lest, naEkrane, uzhe) => !!K && !naEkrane && !uzhe && (lest.rekord || 1) > K.na_ekran_posle;
 
 export function sozdatKopiyu(c) { // c: D, Q
-  const K = c.D.kopiya, ls = localStorage, svz = c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz, tr = k => 's2d-neon/k/' + k;
+  const K = c.D.kopiya, TX = k => tx(c.D.tekst, 'kop.' + k), ls = localStorage, svz = c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz, tr = k => 's2d-neon/k/' + k;
   let kod = ls.getItem('neon_kopiya'); if (!kod) { kod = novyjKod(); try { ls.setItem('neon_kopiya', kod); } catch (_) {} }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   const zhdat = K ? K.zhdat_s * 1000 : 6000;
@@ -39,14 +40,14 @@ export function sozdatKopiyu(c) { // c: D, Q
     pozzhe() { try { ls.setItem('neon_naekran', '1'); } catch (_) {} },
     async postavit() { if (!android) return false; android.prompt(); try { await android.userChoice; } catch (_) {} android = null; this.pozzhe(); return true; },
     mozhnoPostavit: () => !!android,
-    priglashenie: kn => `<div class="naekran"><p>📲 Поставь игру на экран «Домой», чтобы прогресс не пропал</p>`
-      + (android ? '' : '<p class="tih">⬆ Поделиться → На экран «Домой»</p>') + '<div class="ryad">' + (android ? kn('naekran_da', 'Поставить', true) + kn('naekran_net', 'Позже') : kn('naekran_net', 'Понятно')) + '</div></div>',
+    priglashenie: kn => `<div class="naekran"><p>${TX('postav')}</p>`
+      + (android ? '' : `<p class="tih">${TX('kak')}</p>`) + '<div class="ryad">' + (android ? kn('naekran_da', TX('postavit'), true) + kn('naekran_net', TX('pozzhe')) : kn('naekran_net', TX('ponyatno'))) + '</div></div>',
     // игра с экрана «Домой» на iPhone живёт отдельно от Safari: на пустой зовём забрать прогресс по коду
     zvatVernut: lest => !!K && naEkrane() && (lest.rekord || 1) === 1 && ls.getItem('neon_vernut') !== '1',
     neVernut() { try { ls.setItem('neon_vernut', '1'); } catch (_) {} },
-    vernutPlashka: kn => `<div class="naekran"><p>📲 Играл в Safari?</p><p class="tih">Возьми там код: Настройки → Перенос прогресса</p><div class="ryad">` + kn('kopiya', 'Ввести код', true) + kn('vernut_net', 'Нет') + '</div></div>',
-    okno: kn => '<h1>Перенос прогресса</h1>'
-      + `<div class="kblok"><p>Твой код</p><b class="kodp">${krasivo(kod)}</b>` + kn('kop_kopir', 'Скопировать') + kn('kop_ssylka', 'Отправить ссылку себе') + '</div>'
-      + '<div class="kblok"><p>Есть код с другого устройства?</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="Введи код">' + kn('kop_vvod', 'Забрать прогресс') + '<p id="kopsost"></p></div>' + kn('kop_nazad', 'Назад', true),
+    vernutPlashka: kn => `<div class="naekran"><p>${TX('safari')}</p><p class="tih">${TX('vozmi')}</p><div class="ryad">` + kn('kopiya', TX('vvesti'), true) + kn('vernut_net', TX('net_kn')) + '</div></div>',
+    okno: kn => `<h1>${TX('zagolovok')}</h1>`
+      + `<div class="kblok"><p>${TX('tvoj_kod')}</p><b class="kodp">${krasivo(kod)}</b>` + kn('kop_kopir', TX('skopirovat')) + kn('kop_ssylka', TX('ssylku_sebe')) + '</div>'
+      + `<div class="kblok"><p>${TX('est_kod')}</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="${TX('vvedi')}">` + kn('kop_vvod', TX('zabrat')) + '<p id="kopsost"></p></div>' + kn('kop_nazad', TX('nazad'), true),
   };
 }

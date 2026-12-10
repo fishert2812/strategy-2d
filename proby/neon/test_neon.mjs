@@ -252,7 +252,7 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(R.every(([, a]) => a[0] >= 2), 'узел с «Продержись» — стена'); }
 /* 29. итог в одну кнопку: после победы «Дальше ›», после поражения «Реванш», после повтора и вызова дня «Ещё раз»;
    на итоге ровно одна главная кнопка и не больше двух строк текста, даже когда случилось всё сразу. */
-{ const { itogKnopki, itogStroki } = await import('./itog.js'), lim = RAW.itog1.strok;
+{ const IT = await import('./itog.js'), itogKnopki = o => IT.itogKnopki(o, RAW.tekst), itogStroki = o => IT.itogStroki(o, RAW.tekst), lim = RAW.itog1.strok;
   const k = o => itogKnopki(o).gl.t; ok(k({ pobeda: true }) === 'Дальше ›' && k({ pobeda: false }) === 'Реванш' && k({ pobeda: true, tren: true }) === 'Ещё раз' && k({ pobeda: false, vyzov: 5 }) === 'Ещё раз', 'главная кнопка итога не то слово');
   ok([{ pobeda: true }, { pobeda: false }, { tren: true }].every(o => !itogKnopki(o).vtor.some(b => /Настрой|меню/.test(b.t))), 'на итоге остались «Настройки» или «В меню»');
   const vse = { pobeda: true, zv: '★★☆', zvPodsk: '☆ до 45 с', zvanie: 'Искра', sobytie: 'Узел 10 зажжён', rekord: 'самая быстрая победа', stat: 'За 38 с' }, L = itogStroki(vse);
@@ -261,7 +261,7 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(!('itog1' in (await import('./opyty.js')).primenit(RAW, { itog1: false })), 'галочка «Итог в одну кнопку» не выключается'); }
 /* 30. переигровка и честный реванш: недобранную звезду узла 3 можно взять переигровкой, узел и серия при этом не двигаются;
    реванш на том же поле засчитывается как обычная партия; после победы меньше чем на три звезды есть «↻ Ещё раз». */
-{ const { schet, luchshe, itogKnopki } = await import('./itog.js'), { zvezdy } = await import('./lestnica.js'), { primenit } = await import('./opyty.js');
+{ const { schet, luchshe, itogKnopki: ik0 } = await import('./itog.js'), itogKnopki = o => ik0(o, RAW.tekst), { zvezdy } = await import('./lestnica.js'), { primenit } = await import('./opyty.js');
   const pere = schet({ stupen: 3, pere: 1 }), zv0 = { 3: 2 }, n = zvezdy(RAW.zvezdy, 1, 10, 0).n, zv1 = pere.zvezdy ? luchshe(zv0, 3, n) : zv0;
   ok(!pere.put && pere.zvezdy && n === 3 && zv1[3] === 3 && zv0[3] === 2, 'переигровка узла 3 не дала недобранную звезду или сдвинула узел');
   ok(luchshe(zv1, 3, 1)[3] === 3, 'переигровка хуже прежней отняла звёзды');
@@ -282,7 +282,7 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(!vernut(snimok({ ...S, itog: 2 }, {}), rng, 1, 24) && !vernut(null, rng, 1, 24), 'доигранная партия воскресла');
   ok(!('sohr' in primenit(RAW, { sohr: false })), 'галочка «Партия ждёт» не выключается'); }
 /* 33. лаборатория отдельно: в окне игрока только звук, как играть, сброс и выход — ни галочек, ни голосов, ни метрик подстройки. */
-{ const { oknoIgroka } = await import('./igrok.js'), { primenit } = await import('./opyty.js'), O = [oknoIgroka(false), oknoIgroka(true, true)], txt = O.flat().map(b => b.t).join(' ');
+{ const IG = await import('./igrok.js'), oknoIgroka = (a, b, c) => IG.oknoIgroka(a, b, c, RAW.tekst), { primenit } = await import('./opyty.js'), O = [oknoIgroka(false), oknoIgroka(true, true)], txt = O.flat().map(b => b.t).join(' ');
   ok(O.every(o => o.length <= 4 && o.filter(b => b.gl).length === 1 && o.some(b => b.k === 'zakr')), 'в окне игрока не одна главная кнопка или нет выхода');
   ok(!/подстрой|натяж|галоч|голос|побед|напряж|партий|сил/i.test(txt), 'в окне игрока видна кухня лаборатории: ' + txt);
   ok(oknoIgroka(true)[0].t !== oknoIgroka(false)[0].t, 'кнопка звука не показывает, включён ли он');
@@ -413,7 +413,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(/narisovat\(w, h, zapretIz\(kluch/.test(f) && /est = [^\n]*zapret\.pl\.some[^\n]*zapret\.pary\.some/.test(f), 'фон не обходит планеты и связи');
   console.log(`ПАСПОРТ: паутина, скопление ${V.uzly.skoplenie}, мостов от крупного узла ${V.uzly.mosty}, на поле ×${V.pole_yarko}, на главном ×${V.dom.yarko}, пусто у планеты ${V.zapret.planeta} px и у связи ${V.zapret.svyaz} px`); }
 // 37. Прогресс не пропадает (kopiya): код читается, копия переносит все ключи прогресса и только их, на экран зовём после узла 3 и один раз
-{ const KM = await import('./kopiya.js'), { vybrat, primenit } = await import('./opyty.js'), { oknoIgroka } = await import('./igrok.js'), K = RAW.kopiya, o = RAW.opyty.find(q => q.k === 'kopiya');
+{ const KM = await import('./kopiya.js'), { vybrat, primenit } = await import('./opyty.js'), IG = await import('./igrok.js'), oknoIgroka = (a, b, c) => IG.oknoIgroka(a, b, c, RAW.tekst), K = RAW.kopiya, o = RAW.opyty.find(q => q.k === 'kopiya');
   ok(o && !o.vykl && !!primenit(D, vybrat(D.opyty, {})).kopiya && !primenit(D, vybrat(D.opyty, { kopiya: 'vykl' })).kopiya, 'галочка kopiya не включена или не убирает свой раздел');
   const kod = KM.novyjKod(); ok(/^[a-z2-9]{12}$/.test(kod) && !/[ilo01]/.test(kod), 'код не из 12 понятных знаков: ' + kod);
   ok(KM.chistyj(KM.krasivo(kod)) === kod && KM.krasivo(kod).length === 14 && KM.chistyj(' ' + KM.krasivo(kod).toLowerCase() + ' ') === kod, 'код с дефисами и пробелами не читается обратно');
@@ -429,7 +429,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
   ok(src.indexOf("Q.get('kopiya') && KP.pusto()") > 0 && src.indexOf("Q.get('kopiya') && KP.pusto()") < src.indexOf("lest = hran('neon_lestnica')"), 'ссылка-перенос читается после того, как прогресс уже прочитан');
   ok(/hran\('neon_lestnica', lest\); if \(P\.kopiya\) setTimeout\(KP\.sohranit/.test(src), 'копия не уходит после партии');
-  { const kp = readFileSync(new URL('./kopiya.js', import.meta.url), 'utf8'); ok(kp.includes('Есть код с другого устройства?') && !kp.includes('с другого телефона или из Safari'), 'окно переноса: подпись ввода кода не по вычитке копирайтера'); }
+  { const kp = readFileSync(new URL('./kopiya.js', import.meta.url), 'utf8'); ok(RAW.tekst.kop.est_kod === 'Есть код с другого устройства?' && kp.includes("TX('est_kod')") && !/[А-Яа-яЁё]/.test(kp.split('\n').filter(l => !/^\s*\/\//.test(l)).map(l => l.replace(/ \/\/ .*$/, '')).join('\n')), 'окно переноса: подпись ввода кода не по вычитке копирайтера'); }
   console.log(`ПАСПОРТ: прогресс не пропадает, ключей в копии ${K.klyuchi.length}, код ${KM.krasivo(kod)}, на экран после узла ${K.na_ekran_posle}, ждём ящик ${K.zhdat_s} с`); }
 // 45. Рука роботов из журнала (Ш7): текст «Отправить журнал» даёт ход робота — середину пауз, и живые победы по узлам; без пауз руки нет
 { const { zhurnalTekst, ruka } = await import('./zhurnal.js');
@@ -442,8 +442,8 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
 // 38. Понятно новичку (вычитка копирайтера 04.12): узел словом, подписи полосы на первых узлах, круг Пушки виден в миг выстрела; победа на карте — на паутине
 { const { vybrat, primenit } = await import('./opyty.js'), N = RAW.novichku, src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
   ok(!!primenit(D, vybrat(D.opyty, {})).novichku && !primenit(D, vybrat(D.opyty, { novichku: 'vykl' })).novichku, 'галочка novichku не включена или не убирает раздел');
-  ok(/P\.novichku \? 'узел ' : '🪜'/.test(src), 'в углу боя нет «узел N»');
-  ok(N.podpisi_do >= 2 && N.podpisi_do <= 6 && /<b class="vp ty">ты<\/b><b class="vp on">соперник<\/b>/.test(html) && (src.match(/classList\.toggle\('verhpodp'/g) || []).length === 2, 'нет подписей «ты / соперник» на полосе или они не на первых узлах');
+  ok(/P\.novichku \? TX\('menu\.uzel_p'\) : '🪜'/.test(src) && RAW.tekst.menu.uzel_p === 'узел ', 'в углу боя нет «узел N»');
+  ok(N.podpisi_do >= 2 && N.podpisi_do <= 6 && /<b class="vp ty" data-tx="menu.ty"><\/b><b class="vp on" data-tx="menu.on"><\/b>/.test(html) && RAW.tekst.menu.ty === 'ты' && RAW.tekst.menu.on === 'соперник' && src.includes("querySelectorAll('[data-tx]')") && (src.match(/classList\.toggle\('verhpodp'/g) || []).length === 2, 'нет подписей «ты / соперник» на полосе или они не на первых узлах');
   ok(N.zona_vystrel >= 3 * N.zona_pokoj && /P\.novichku \? \(d\.strel > 0 \? P\.novichku\.zona_vystrel : d\.vlad \? P\.novichku\.zona_pokoj : 0\)/.test(src), 'круг Пушки виден не по выстрелу или у ничьей Пушки');
   console.log(`ПАСПОРТ: понятно новичку, подписи полосы до узла ${N.podpisi_do}, круг Пушки в покое ${N.zona_pokoj}, при выстреле ${N.zona_vystrel}`); }
 // 39. Узлы без имён-характеров (Роман 03.12: «очень мне не нравиться тема с этими именами»; вычитка копирайтера 04.12): игрок видит «Узел N», имя только у Сердца
@@ -451,7 +451,7 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   ok(RAW.soperniki.bez_imen === true && /if \(D\.soperniki\.bez_imen\) D\.soperniki\.spisok\.forEach/.test(src), 'имена узлов не заменены на «Узел N»');
   sp.forEach((x, i) => { if (i < sp.length - 1) { x.imya = 'Узел ' + (i + 1); x.bezImeni = true; } });
   ok(sp.slice(0, -1).every((x, i) => x.imya === 'Узел ' + (i + 1)) && sp[sp.length - 1].imya === 'Сердце галактики', 'после замены имена не «Узел N» или Сердце потеряло имя');
-  ok((src.match(/s\.bezImeni \? '' : 'узел ' \+ n/g) || []).length === 2 && /sop\.bezImeni && sop\.st <= N \? ' из ' \+ N/.test(src), 'на карточке и карте номер узла повторяется дважды');
+  ok((src.match(/s\.bezImeni \? '' : TX\('menu\.uzel_m', \{ n \}\)/g) || []).length === 2 && /sop\.bezImeni && sop\.st <= N \? TX\('menu\.iz', \{ n: N \}\)/.test(src), 'на карточке и карте номер узла повторяется дважды');
   console.log(`ПАСПОРТ: узлы без имён, «${sp[0].imya}» … «${sp[sp.length - 2].imya}», последний «${sp[sp.length - 1].imya}»`); }
 // 40. Нити-отрезки без плоского среза и показ жеста каплей, не кольцом-указкой (сверка кадров 04.12: «столбик с плоским срезом», «кольцо-указка»); сеть поля на своей нити, без пунктира
 { const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), V = RAW.vid_nit;
@@ -518,8 +518,8 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   const fl = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8'), onl = fl('onlajn.js'), kluchi = [...new Set([...(src + fl('otlov.js') + fl('druzya.js')).matchAll(/'((?:pole|itog|vdvoem|otchet|lab)\.\w+)'/g)].map(m => m[1]).concat([...onl.matchAll(/TX\(([^)]*)\)/g)].flatMap(m => [...('(' + m[1]).matchAll(/(?:\(|\? |: )'([a-z_0-9]+)'/g)].map(q => 'vdvoem.' + q[1]))))];
   const net = kluchi.filter(k => tx(RAW.tekst, k) === k);
   ok(kl.length >= 30 && kluchi.length >= 100 && !net.length, 'в tekst нет строк для ключей: ' + net.join(', '));
-  const ruF = t => t.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, ru = src.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, PREDEL = 137;
-  const HR = { 'onlajn.js': 52, 'otlov.js': 20, 'druzya.js': 0 }; for (const f in HR) ok(ruF(fl(f)) <= HR[f], `в ${f} русских строк ${ruF(fl(f))}, больше храповика ${HR[f]} (остались только служебные метки журнала): слова игрока клади в neon.json → tekst`);
+  const ruF = t => t.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, ru = src.split('\n').map(l => l.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g).filter(x => /[А-Яа-яЁё]/.test(x)).length, PREDEL = 30;
+  const HR = { 'onlajn.js': 52, 'otlov.js': 20, 'druzya.js': 0, 'itog.js': 0, 'igrok.js': 0, 'kopiya.js': 0 }; for (const f in HR) ok(ruF(fl(f)) <= HR[f], `в ${f} русских строк ${ruF(fl(f))}, больше храповика ${HR[f]} (остались только служебные метки журнала): слова игрока клади в neon.json → tekst`);
   ok(ru <= PREDEL, `в main.js русских строк ${ru}, больше храповика ${PREDEL}: новые строки клади в neon.json → tekst`);
   ok(tx(RAW.tekst, 'pole.smyali', { n: 7 }) === 'Смяли! Уцелело 7' && tx(RAW.tekst, 'itog.za_min', { m: 1, s: 5, n: 3 }) === 'За 1 мин 5 с · захватов 3' && tx(RAW.tekst, 'net.takogo') === 'net.takogo', 'подстановка строк tekst не та');
   ok(!/'(?:ПОБЕДА!|Ядро погасло!|Твоя!|Отняли!|Родилась звезда!)'/.test(src + onl) && !/ВДВОЁМ|Позвать друга|Выдели всё/.test(onl + fl('otlov.js') + fl('druzya.js')), 'строки поля, итога, «Вдвоём» или отчёта снова в коде');

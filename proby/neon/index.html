@@ -323,19 +323,19 @@ body #konec #ktext small.kmd { display: inline-block; margin: 2px 0 6px; font-si
 <body>
 <canvas id="pole"></canvas>
 <div id="metki"></div>
-<b id="silA" class="sil"></b><b id="silB" class="sil"></b><div id="verh"><i id="dolya"></i><b class="vp ty">ты</b><b class="vp on">соперник</b></div>
-<button id="pz" aria-label="Пауза">⏸</button>
+<b id="silA" class="sil"></b><b id="silB" class="sil"></b><div id="verh"><i id="dolya"></i><b class="vp ty" data-tx="menu.ty"></b><b class="vp on" data-tx="menu.on"></b></div>
+<button id="pz" data-txa="menu.pauza">⏸</button>
 <div id="seriya"></div>
 <div id="podskazka"></div>
-<button id="ostat" aria-label="Настройки">⚙️</button>
+<button id="ostat" data-txa="nastr.zagolovok">⚙️</button>
 <div id="sop"></div><div id="slovo"></div><div id="slava"></div>
-<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche">Ещё раз!</button><div class="ryad"><button id="povtor" class="vtor">Повторить партию</button><button id="vmenu" class="vtor">В меню</button></div><button id="ostat2" class="vtor">Настройки</button></div>
+<div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche" data-tx="menu.esche_raz"></button><div class="ryad"><button id="povtor" class="vtor" data-tx="menu.povtorit"></button><button id="vmenu" class="vtor" data-tx="menu.v_menu"></button></div><button id="ostat2" class="vtor" data-tx="nastr.zagolovok"></button></div>
 <div id="menu"></div>
-<div id="opyty"><button id="ozakr">Закрыть</button><h2>Настройки</h2><p id="oitog"></p><div id="onov"></div><button id="oslat">Отправить голоса</button><button id="ozhur" class="vtor">Отправить журнал</button><p id="ostatus"></p><p id="opismo"></p><button id="osbros" class="vtor"></button></div>
+<div id="opyty"><button id="ozakr" data-tx="lab.zakryt"></button><h2 data-tx="nastr.zagolovok"></h2><p id="oitog"></p><div id="onov"></div><button id="oslat" data-tx="lab.golosa"></button><button id="ozhur" class="vtor" data-tx="lab.zhurnal"></button><p id="ostatus"></p><p id="opismo"></p><button id="osbros" class="vtor"></button></div>
 <div id="ver"></div>
 <div id="onl"></div>
 <div id="oshibka"></div>
-<div id="zagruzka"><b>НЕОН</b><i></i></div>
+<div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
   const vKesh = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ kesh: [location.href, ...performance.getEntriesByType('resource').map(e => e.name)] })).catch(() => {}); // первый заход: всё скачанное — в кэш воркера
