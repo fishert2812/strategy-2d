@@ -15,7 +15,7 @@ export function vUroven(P, D, U, u, blk, zapas = 0) {
   if (u.doma) P.ur = { doma: u.doma, chervo: u.chervo || null }; else delete P.ur;
   for (const k of u.dop || []) if (k !== 'popkorn' && D[k] && !P[k]) P[k] = JSON.parse(JSON.stringify(D[k]));
   if ('cel' in u) { delete P.cel; const c = u.cel; if (c && P[c.tip]) { const { _, ...o } = P[c.tip]; P.cel = { ...o, ...c }; if (c.tip === 'uspej' && blk && U.uspej_myagche) P.cel.n = Math.max(U.uspej_myagche.min, c.n - Math.floor((blk.proigr || 0) / U.uspej_myagche.kazhdye)); } } // «Успей»: после каждых двух поражений подряд — на планету меньше
-  if (u.konstr && P.sop) P.sop = { ...P.sop, hq_rost: 1, ...(u.pasport && u.pasport.prep ? { pushka: 0 } : {}) }; // поле задаёт конструктор: причуда «быстрое Ядро» тут не действует; «Пушка с начала» уходит, когда Пушки на пути ставит сам конструктор (pasport.prep, задание К3б)
+  if (u.konstr && P.sop) P.sop = { ...P.sop, hq_rost: 1, ...(u.pasport && u.pasport.prep ? { pushka: 0 } : {}) }; // поле задаёт конструктор: причуды «быстрое Ядро» и «Пушка с начала» тут не действуют — Пушки на пути ставит сам конструктор (pasport.prep, tehdok.md 4.5)
   if (P.krivaya && blk) { const q = start(P.krivaya, blk, P.cel && P.cel.tip === 'derzhis', zapas); P.doma.hq.start = q.svoj; P.sop = { ...P.sop, start: q.sop - q.svoj, hq_rost: rostSop(P.krivaya, (P.sop && P.sop.hq_rost) || 1, q.rost) }; if (P.cel && P.cel.tip === 'derzhis') P.cel.k = 1; } // кривая силы: старт Ядер задаёт место уровня, а не причуда и не множитель цели (sim.js: Ядро соперника = doma.hq.start + sop.start)
   return P;
 }
