@@ -1,13 +1,13 @@
 // Окно покупки «Без рекламы» (только в приложении App Store; деньги — dengi.js, слова — neon.json → tekst.dengi).
 // Игрок видит: что он получает, цену из магазина в своей валюте, одну главную кнопку. Пока магазин думает — кнопка ждёт и не жмётся дважды;
-// купил — «Куплено» и «Готово»; отменил или магазин отказал — тихая строка, кнопка снова живая. «Восстановить покупки» (требование Apple) — здесь же.
+// купил — «Куплено» и одна кнопка «Готово»; отменил или магазин отказал — тихая строка, кнопка снова живая. «Восстановить покупки» (требование Apple) — здесь же.
 // Рисуется внутри уже открытой шторки настроек (gde), поэтому вид тот же, что у всех окон; свои кнопки — data-mg, меню игры их не трогает.
 export function oknoPokupki(o) { // o: { TX, DN, posle — после скольких поражений подряд появляется пропуск } → HTML по состоянию: куплено или нет
   const { TX, DN } = o, kupl = DN.estBezReklamy();
   return `<h1>${TX('dengi.zagolovok')}</h1>` + (kupl ? `<p class="mgda">${TX('dengi.spasibo')}</p><p class="mgchto">${TX('dengi.vklyucheno')}</p>` : `<p class="mgchto">${TX('dengi.chto', { n: o.posle })}</p><p class="tih mgraz">${TX('dengi.navsegda')}</p>`)
     + `<p class="tih mgsoob" aria-live="polite"></p>`
     + (kupl ? `<button class="gl" data-mg="nazad">${TX('dengi.gotovo')}</button>` : `<button class="gl" data-mg="kupit">${TX('dengi.kupit_kn', { c: DN.cena() })}</button>`)
-    + `<button class="vtor mgv" data-mg="vosst">${TX('dengi.vosst')}</button>` + (kupl ? '' : `<button class="vtor mgv" data-mg="nazad">${TX('dengi.nazad')}</button>`);
+    + (kupl ? '' : `<button class="vtor mgv" data-mg="vosst">${TX('dengi.vosst')}</button><button class="vtor mgv" data-mg="nazad">${TX('dengi.nazad')}</button>`); // куплено — восстанавливать нечего, одна кнопка «Готово»
 }
 // Открыть окно в gde; nazad() — вернуть настройки. Возвращает { zhdet() } — идёт ли запрос к магазину (для проверки).
 export function otkrytPokupku(gde, o) {
