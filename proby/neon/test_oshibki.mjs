@@ -101,5 +101,14 @@ console.log('Находки проверки 10.12: экран поражени�
   const z1 = await zaz(''), z0 = await zaz('100px'); nado(z1 >= 8, `счёт «193» до полосы силы: зазор ${z1} pt (нужно ≥ 8), iPhone SE`); nado(z0 < 8, `самопроверка: полоса на прежних 100 pt — зазор ${z0} pt, замер краснеет`); await p.zakryt();
   const R = D0.rozhd, r2 = 2 * (0.74 + 0.0045 * D0.doma.korzina.potolok); nado(R.mezhdu >= r2 - 0.01, `рождённая планета не ближе ${R.mezhdu} к соседке при двух радиусах ${r2.toFixed(2)}`); nado(!(1.7 >= r2 - 0.01), 'самопроверка: прежние 1,7 меньше двух радиусов — замер краснеет'); }
 
+console.log('Поле, круг 3: зона огня Пушки соперника видна, цель уровня не шире экрана, бывалому подсказка жеста не висит');
+{ const zona = async op => { const p = await igra({ neon_blok: blok(7, 2), neon_partij: 30, ...(op ? { neon_opyty: op } : {}) }); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3, null, { timeout: 20000 });
+    const a = await p.evaluate(() => { const N = window.__neon, d = N.S.doma.find(d => d.tip === 'katushka' && d.vlad === 2), v = d && N.vid[d.id]; return { est: !!d, vid: !!(v && v.zona.visible), op: v ? v.zona.material.opacity : 0, r: v ? v.zona.scale.x / 2 : 0, R: N.D.doma.katushka.radius, pods: document.querySelector('#podskazka').textContent.trim() }; }); await p.zakryt(); return a; };
+  const a = await zona(), a0 = await zona({ zona: 'vykl' });
+  nado(a.est && a.vid && a.op >= 0.4 && Math.abs(a.r / a.R - 1) < 0.1, `7.3: у Пушки соперника круг огня виден (яркость ${a.op.toFixed(2)}, нужно ≥ 0,4; радиус ${a.r.toFixed(2)} при ${a.R})`); nado(a0.op < 0.1, `самопроверка: без галочки zona яркость ${a0.op.toFixed(2)} — замер краснеет`);
+  nado(a.pods === '', `бывалому (30 партий) подсказка жеста не висит («${a.pods}»)`);
+  for (const okno of [{ width: 390, height: 844 }, SE]) { const p = await igra({ neon_blok: blok(5, 4) }, okno); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => document.querySelector('#podskazka.cel2'), null, { timeout: 20000 }); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const q = document.querySelector('#podskazka').getBoundingClientRect(); return { l: Math.round(q.left), p: Math.round(innerWidth - q.right) }; }); nado(r.l >= 8 && r.p >= 8, `цель уровня 5.5 целиком в экране ${okno.width}: поля слева ${r.l} и справа ${r.p} pt (нужно ≥ 8)`); await p.zakryt(); } }
+
 console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 await b.close(); process.exit(plokho.length ? 1 : 0);
