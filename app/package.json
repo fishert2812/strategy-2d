@@ -1,0 +1,18 @@
+{
+  "name": "neon-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Обёртка Capacitor для игры «Неон» (proby/neon) под App Store",
+  "scripts": {
+    "sobrat": "bash sobrat.sh",
+    "ios": "bash sobrat.sh && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.1.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}

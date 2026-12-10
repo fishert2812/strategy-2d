@@ -1,0 +1,14 @@
+{
+  "appId": "com.fishert2812.neon",
+  "appName": "Neon",
+  "webDir": "www",
+  "backgroundColor": "#070818",
+  "zoomEnabled": false,
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#070818",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  }
+}

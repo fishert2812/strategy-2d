@@ -71,6 +71,7 @@
 | `sohran.js`, `kopiya.js` | Партия ждёт; копия прогресса | `snimok`, `vernut` |
 | `zhurnal.js`, `otlov.js` | Журнал партий; чёрный ящик ошибок | `zhurnalTekst`; `sozdatOtlov` (→ `window.__otlov`) |
 | `sw.js`, `manifest.webmanifest`, `icon-*` | Офлайн и ярлык | |
+| `otklik.js` | Вибрация в приложении для App Store (обёртка `app/`, см. `app/README.md`); в браузере молчит. Силы — `neon.json → otklik` | `otklik(D.otklik, 'zahvat', bezDrozhi)` |
 | `ik/*.svg`, `shrift/`, `zvuki/` | Значки законов (game-icons, CC BY), шрифты, записанные звуки; лицензии в своих `LICENSES.md` | |
 | `test_*.mjs` | Тесты (раздел 8) | |
 | `progon*.mjs` | Прогоны роботов по балансу (не в проверке) | |

@@ -1,0 +1,77 @@
+# Сборка приложения «Неон» для iPhone (обёртка Capacitor, папка app/).
+# Сейчас: сборка для симулятора без подписи — доказывает, что проект собирается на Xcode 26 (требование App Store с 28.04.2026).
+# После покупки Apple Developer: положить секреты (app/README.md), раскомментировать задание testflight внизу.
+name: ios
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', 'proby/neon/**', '.github/workflows/ios.yml']
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulyator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - name: Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -n "$X" ] || { echo "на машине нет Xcode 26:"; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Игра в app/www и в проект iOS
+        working-directory: app
+        run: |
+          npm ci
+          bash sobrat.sh
+          npx cap sync ios
+      - name: Сборка для симулятора без подписи
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          APP=build/Build/Products/Debug-iphonesimulator/App.app
+          test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js"
+          echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
+
+# ---------- Задел: подпись и TestFlight. Включить, когда у Романа будет Apple Developer. ----------
+# Секреты репозитория (Settings → Secrets and variables → Actions), подробно — app/README.md:
+#   APPLE_TEAM_ID          — Team ID (10 знаков) со страницы Membership
+#   APPLE_API_KEY_ID       — Key ID ключа App Store Connect API (роль App Manager)
+#   APPLE_API_ISSUER_ID    — Issuer ID со страницы ключей
+#   APPLE_API_KEY_P8       — содержимое файла AuthKey_XXXX.p8 целиком
+# Ключ API сам создаёт сертификат и профиль (-allowProvisioningUpdates), отдельные .p12 не нужны.
+#
+#  testflight:
+#    if: github.event_name == 'workflow_dispatch'
+#    needs: simulyator
+#    runs-on: macos-latest
+#    timeout-minutes: 45
+#    steps:
+#      - uses: actions/checkout@v4
+#      - uses: actions/setup-node@v4
+#        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+#      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)"
+#      - working-directory: app
+#        run: npm ci && bash sobrat.sh && npx cap sync ios
+#      - name: Архив, подпись, отправка в TestFlight
+#        working-directory: app/ios/App
+#        env:
+#          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+#          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+#          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+#          KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+#        run: |
+#          set -euo pipefail
+#          mkdir -p ~/klyuch && printf '%s' "$KEY_P8" > ~/klyuch/AuthKey_$KEY_ID.p8
+#          KLYUCH=(-allowProvisioningUpdates -authenticationKeyPath ~/klyuch/AuthKey_$KEY_ID.p8 -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+#          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+#            -archivePath build/Neon.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION=${{ github.run_number }} "${KLYUCH[@]}" archive
+#          printf '%s' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>'"$TEAM"'</string></dict></plist>' > build/vygruzka.plist
+#          xcodebuild -exportArchive -archivePath build/Neon.xcarchive -exportOptionsPlist build/vygruzka.plist -exportPath build/ipa "${KLYUCH[@]}"
+#          rm -rf ~/klyuch
