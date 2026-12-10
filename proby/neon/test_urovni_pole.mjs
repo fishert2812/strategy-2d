@@ -25,7 +25,7 @@ for (const [k, blk] of nabor) {
   const u = blk.boss ? U.strazhi[blk.boss - 1] : U.bloki[blk.blok - 1].urovni[blk.uroven];
   const r = await partiya({ neon_blok: blk, neon_lestnica: { stupen: 1, podryad: 0, shchit: false, rekord: 1 }, neon_vetki: { 2: 's' } });
   const s = stoit(r.A.doma, u), s2 = stoit(r.B.doma, u); sravneno += 2;
-  const celOk = !u.cel ? true : r.A.cel && r.A.cel.tip === u.cel.tip && (u.cel.tip !== 'uspej' || r.A.cel.n === u.cel.n) && (u.cel.tip !== 'derzhis' || r.A.cel.k === u.cel.k);
+  const celOk = !u.cel ? true : r.A.cel && r.A.cel.tip === u.cel.tip && (u.cel.tip !== 'uspej' || r.A.cel.n === u.cel.n) && (u.cel.tip !== 'derzhis' || r.A.cel.k === 1 /* кривая силы (галочка krivaya): старт Ядра соперника задаёт кривая, множитель цели — 1 */);
   nado(s.net === 0 && s2.net === 0 && celOk && !r.err.length, `${k} «${u.imya}»: планет на авторских местах ${s.vsego - s.net}/${s.vsego}, после перезагрузки ${s2.vsego - s2.net}/${s2.vsego}; цель ${JSON.stringify(r.A.cel)} (автор ${JSON.stringify(u.cel)}); ошибки ${r.err.join('; ') || 'нет'}`);
 }
 { const u = U.bloki[0].urovni[1]; const r = await partiya({ neon_opyty: '{"blok5":"vykl"}', neon_lestnica: { stupen: 2, podryad: 0, shchit: false, rekord: 2 } }); const s = stoit(r.A.doma, u);
