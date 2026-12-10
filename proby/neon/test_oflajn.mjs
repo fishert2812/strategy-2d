@@ -4,11 +4,11 @@
 // Запуск: node proby/neon/test_oflajn.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const vstala = async p => { try { await p.waitForFunction(() => window.__neon && document.querySelector('#menu button[data-m="dalshe"]'), null, { timeout: 15000 }); return true; } catch (_) { return false; } };
 const ctx = await b.newContext({ viewport: { width: 390, height: 664 } }), p = await ctx.newPage();
 await p.goto(URL0); await vstala(p); await p.evaluate(() => navigator.serviceWorker.ready); // только ПЕРВЫЙ заход (проверка по блокам 05.12: раньше без сети вставало лишь со второго)
-const vKeshe = () => p.evaluate(async () => { const k = (await (await caches.open('oflajn-1')).keys()).map(r => r.url); return ['/main.js', '/three.module.min.js', '/neon.json'].every(f => k.some(u => u.endsWith(f))); });
+const vKeshe = () => p.evaluate(async () => { const k = (await (await caches.open('oflajn-1')).keys()).map(r => r.url); return ['/main.js', '/three.module.min.js', '/neon.json', '/en.json', '/yazyk.js'].every(f => k.some(u => u.endsWith(f))); });
 for (let i = 0; i < 40 && !await vKeshe(); i++) await p.waitForTimeout(500); // воркер докладывает файлы, присланные страницей
 const fajlov = await p.evaluate(async () => (await (await caches.open('oflajn-1')).keys()).length);
 await (await ctx.newCDPSession(p)).send('Network.clearBrowserCache'); // кэш браузера не в счёт: держать игру должен сам воркер

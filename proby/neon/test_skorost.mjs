@@ -7,7 +7,7 @@
 // Запуск: node proby/neon/test_skorost.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/', ZAMED = 4, POROG_MS = 16, VYZOVOV = 300, KUCHA_MB = 3, UZLOV_DOM = 20;
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const ctx = await b.newContext({ viewport: { width: 390, height: 664 } }), p = await ctx.newPage(), oshibki = []; p.on('pageerror', e => oshibki.push(String(e)));
 await p.goto(URL0 + '?bot=1'); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.info, null, { timeout: 20000 });
 const cdp = await ctx.newCDPSession(p);
