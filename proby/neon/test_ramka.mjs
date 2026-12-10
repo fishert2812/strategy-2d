@@ -66,6 +66,17 @@ for (const okno of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) f
 console.log('Самопроверка: галочка ramka выключена — «Вдвоём» снова наверху, замер обязан краснеть');
 { const p = await igra({ neon_opyty: { ramka: 'vykl' } }, { width: 390, height: 844 }), o = oshibki(await zamer(p));
   nado(o.some(t => /drug не в нижнем доке/.test(t)) && o.some(t => /нет строки блока/.test(t)), 'без рамки замер ловит «Вдвоём» наверху и нет строки блока: ' + o.slice(0, 4).join('; ')); await p.zakryt(); }
+console.log('Доводка рамки: главная кнопка одного вида во всех шторках, кружки строки блока, подсказка новичку');
+{ const vid = sel => { const e = document.querySelector(sel); if (!e) return null; const c = getComputedStyle(e); return { fon: c.backgroundImage, cvet: c.color, rad: parseFloat(c.borderRadius) >= 26, ten: /0px 0px 24px/.test(c.boxShadow), anim: c.animationName }; };
+  const n = await igra({}, { width: 390, height: 844 }), ig = await n.evaluate(vid, '#menu.dom > .gl[data-m="dalshe"]'), nv = await n.evaluate(() => ({ nov: !!document.querySelector('#menu .strokaBl.nov1'), tut: Math.round(document.querySelector('#menu .strokaBl .ur5 i.tut').getBoundingClientRect().width), ost: Math.round(document.querySelector('#menu .strokaBl .ur5 i:not(.tut)').getBoundingClientRect().width) }));
+  nado(nv.nov && ig.anim === 'rnov', `новичок: от «Играть» расходится кольцо (анимация ${ig.anim})`); nado(nv.tut >= 12 && nv.ost >= 10 && nv.tut > nv.ost, `кружки строки блока: текущий ${nv.tut} pt, остальные ${nv.ost} pt (нужно ≥ 12 и ≥ 10)`);
+  await n.click('#menu [data-m="drug"]'); await n.waitForTimeout(500); const dr = await n.evaluate(vid, '#menu .shtorka .gl'); await n.zakryt();
+  const p = await igra({ neon_blok: { blok: 7, uroven: 2, proigr: 0, vBloke: 0, boss: 0 } }, { width: 390, height: 844 }), ig7 = await p.evaluate(vid, '#menu.dom > .gl[data-m="dalshe"]'), nov7 = await p.evaluate(() => !!document.querySelector('#menu .strokaBl.nov1'));
+  nado(dr && dr.fon === ig7.fon && dr.cvet === ig7.cvet && dr.rad && dr.ten, 'главная кнопка шторки «Вдвоём» того же вида, что «Играть»: заливка, цвет слов, круглые края, свечение без «губы»: ' + JSON.stringify(dr));
+  nado(!nov7 && ig7.anim === 'rdyh', `блок 7: подсказки новичку нет, «Играть» дышит (${ig7.anim})`); await p.zakryt();
+  const s = await igra({ neon_opyty: { ramka: 'vykl' } }, { width: 390, height: 844 }); await s.click('#menu [data-m="drug"]').catch(() => {}); await s.waitForTimeout(500); const st = await s.evaluate(vid, '#menu .gl'); await s.zakryt();
+  nado(st && !st.ten, 'самопроверка: без рамки у главной кнопки прежняя «губа» — замер это видит'); }
+
 await b.close();
-console.log(`ПАСПОРТ test_ramka: заказано 2 размера × (новичок, шторка «Вдвоём», страж, блок 7; небо новичка и блока 7), шторка звезды, смахивание и 2 самопроверки; вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log(`ПАСПОРТ test_ramka: заказано 2 размера × (новичок, шторка «Вдвоём», страж, блок 7; небо новичка и блока 7), шторка звезды, смахивание, доводка рамки и 3 самопроверки; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 process.exit(plokho.length || !zamerov ? 1 : 0);
