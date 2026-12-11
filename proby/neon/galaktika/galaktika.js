@@ -60,10 +60,15 @@ export function orbityUrovnej(V, b, n, ox, oy, t) { const rs = mulberry32(b * 97
   for (let i = 0; i < n; i++) { const r = lerp(V.orbity[0], V.orbity[1], n > 1 ? i / (n - 1) : 0), f = f0 + nap * (i * zol + TAU * t / V.obhod_s) + V.kolebanie * Math.sin(TAU * t / V.period_s[i % V.period_s.length] + 1.7 * i);
     out.push({ x: ox * r * Math.cos(f), y: oy * r * Math.sin(f), f, rx: ox * r, ry: oy * r, nap }); }
   return out; }
-// Где подписать имя уровня i шириной w: над звездой или под ней — где дальше от соседей, их ★★★ под ними и от звезды системы. zv: [{ x, y, r }] в точках окна.
-export function mestoPodpisi(zv, i, w, c, Wok) { const m = zv[i], x = zaj(m.x, w / 2 + 6, Wok - w / 2 - 6), h = 15, kand = [m.y - m.r * 3.4 - 12, m.y + m.r * 3.4 + 16];
-  const zazor = y => { let d = Math.hypot(Math.max(0, Math.abs(c.x - x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r; zv.forEach((q, j) => { if (j === i) return; d = Math.min(d, Math.max(Math.abs(q.x - x) - w / 2 - 18, y - h / 2 - (q.y + q.r + 22), q.y - q.r * 1.6 - (y + h / 2))); }); return d; };
-  const z = kand.map(zazor), k = z[1] > z[0] + 4 ? 1 : 0; return { x, y: kand[k], zazor: z[k] }; }
+// Имя уровня длиннее dl точек — в две строки, разрыв у пробела ближе к середине.
+export const stroki = (im, dl, shir) => { if (shir(im) <= dl || !im.includes(' ')) return [im]; let b = -1; for (let k = 0; k < im.length; k++) if (im[k] === ' ' && (b < 0 || Math.abs(k - im.length / 2) < Math.abs(b - im.length / 2))) b = k; return [im.slice(0, b), im.slice(b + 1)]; };
+// Где подписать имя уровня i (рамка w × h): над звездой, под ней, сбоку или наискосок — первое место, где надпись не ложится
+// на соседей, их ★★★ под ними и звезду системы. zv: [{ x, y, r }] в точках окна. Ответ — середина рамки и запас до ближней помехи.
+export function mestoPodpisi(zv, i, w, h, c, Wok) { const m = zv[i], bok = m.r * 3.4 + 8 + w / 2, vy = m.y - m.r * 3.4 - 6 - h / 2, ny = m.y + m.r * 3.4 + 6 + h / 2;
+  const kand = [[m.x, vy], [m.x, ny], [m.x + bok, m.y], [m.x - bok, m.y], [m.x + w / 2, vy], [m.x - w / 2, vy], [m.x + w / 2, ny], [m.x - w / 2, ny]].map(([x, y]) => [zaj(x, w / 2 + 6, Wok - w / 2 - 6), y]);
+  const krug = (x, y, q) => Math.hypot(Math.max(0, Math.abs(q.x - x) - w / 2), Math.max(0, Math.abs(q.y - y) - h / 2)) - q.r;
+  const zazor = ([x, y]) => { let d = Math.min(krug(x, y, c), krug(x, y, { x: m.x, y: m.y, r: m.r * 3.2 })); zv.forEach((q, j) => { if (j !== i) d = Math.min(d, Math.max(Math.abs(q.x - x) - w / 2 - 18, y - h / 2 - (q.y + q.r + 22), q.y - q.r * 1.6 - (y + h / 2))); }); return d; };
+  let k = 0; const z = kand.map(zazor); for (let j = 1; j < kand.length; j++) if (z[j] > z[k] + 4 && (z[k] < 6 || j < 2)) k = j; return { x: kand[k][0], y: kand[k][1], zazor: z[k] }; }
 
 // ── Рисунки: спрайты свечения, лучи, большая звезда, стражи ──
 const kesh = new Map();
@@ -265,8 +270,8 @@ export function sozdat(G) {
     for (const m of sisMesta) { if (m.k[0] === 'с') { if (S.faza && m.st === 'tek') { ctx.font = '600 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(G.tekst.faza, m.x, m.y + m.r * 1.9 + 22); } continue; }
       const zv = S.zvUr(u.blok, m.i), pok = m.st === 'tek' || m.k === vybor;
       if (m.st === 'gorit') { ctx.font = (m.k === vybor ? '700 14px' : '700 10px') + ' Inter, -apple-system, system-ui, sans-serif'; const s = '★★★', w = ctx.measureText('★').width; for (let j = 0; j < 3; j++) { ctx.fillStyle = j < zv ? '#ffd666' : 'rgba(255,255,255,0.22)'; ctx.fillText(s[j], m.x + (j - 1) * (w + 1), m.y + m.r + (m.k === vybor ? 26 : 16)); } }
-      if (pok) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; const w = ctx.measureText(im).width, p = mestoPodpisi(sisMesta, sisMesta.indexOf(m), w, { x: cx, y: cy, r: rC() }, Ar.w); ctx.fillStyle = '#ffffff'; ctx.fillText(im, p.x, p.y);
-        if (m.k === vybor) { ctx.font = '500 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(m.kp.tip, p.x, p.y + (p.y < m.y ? -15 : 15)); } } }
+      if (pok) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; const sh = q => ctx.measureText(q).width, L = stroki(im, V.podpis_px, sh), w = Math.max(...L.map(sh)), h = 15 * L.length, p = mestoPodpisi(sisMesta, sisMesta.indexOf(m), w, h, { x: cx, y: cy, r: rC() }, Ar.w); ctx.fillStyle = '#ffffff'; L.forEach((q, j) => ctx.fillText(q, p.x, p.y - h / 2 + 12 + 15 * j));
+        if (m.k === vybor) { ctx.font = '500 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(m.kp.tip, p.x, p.y < m.y ? p.y - h / 2 - 5 : p.y + h / 2 + 12); } } }
     ctx.shadowBlur = 0; ctx.restore(); }
 
   // ── Касания, щипок, протяжка ──

@@ -39,6 +39,47 @@ const gor = G.sistemy.filter(s => /^[OB]/.test(s.klass)), hol = G.sistemy.filter
 prov(gor.length >= 3 && hol.length >= 3, 'мало горячих или холодных звёзд'); prov(Math.min(...gor.map(s => tep(s.c))) > Math.max(...hol.map(s => tep(s.c))), 'горячие O/B не голубее холодных M/C');
 prov(G.sistemy.every(s => s.imya && s.klass && s.tip), 'у звезды нет имени, класса или типа'); prov(G.rukava.every(r => r.obrazec), 'у рукава нет образца-галактики');
 
+// уровни систем (Роман 11.12: «внутри от 5 до 8 звезд»): число из galaktika.json → urovnej, место кривой slotIz, лишние уровни — своё поле и имя
+const BL = await import('./blok.js'), UR = await import('./urovni.js');
+const U = UR.razvernut(JSON.parse(fs.readFileSync(path.join(here, 'urovni_k.json'), 'utf8'))); U.urovnej = G.urovnej; U.dop_imena = G.dop_imena; BL.zadatUrovni(G.urovnej);
+function mestaKrivoj(slotIz) { const e = []; // первый — место 0, последний — 4 (финал с целью, он один), по порядку, без пропуска мест, средние ровно (разница повторов не больше 1)
+  for (let n = 5; n <= 8; n++) { const s = [...Array(n).keys()].map(i => slotIz(i, n)), c = [0, 0, 0, 0, 0]; s.forEach(j => c[j]++);
+    if (s[0] !== 0 || s[n - 1] !== 4) e.push(`n=${n}: первый ${s[0]}, последний ${s[n - 1]}`); if (s.some((j, i) => i && (j < s[i - 1] || j > s[i - 1] + 1))) e.push(`n=${n}: места не по порядку ${s}`);
+    if (c[0] !== 1 || c[4] !== 1 || Math.max(...c.slice(1, 4)) - Math.min(...c.slice(1, 4)) > 1) e.push(`n=${n}: места неровно ${s}`); }
+  return e; }
+mestaKrivoj(BL.slotIz).forEach(x => osh.push(x));
+prov(G.urovnej.length === 15 && G.urovnej.every(n => n >= 5 && n <= 8), 'в каждой системе от 5 до 8 уровней'); prov(G.urovnej.some(n => n > 5), 'нет систем больше 5 уровней');
+const imenaVse = new Map(), dop = [], zapret = new Set([...U.bloki.map(b => b.imya), ...U.strazhi.map(s => s.imya), ...G.sistemy.map(s => s.imya)]);
+for (let b = 1; b <= 15; b++) { const n = BL.urovnej(b); prov(n === G.urovnej[b - 1], `blok.js не взял число уровней блока ${b}`);
+  for (let i = 0; i < n; i++) { const blk = { blok: b, uroven: i, boss: 0 }, u = UR.uroven(U, blk), k = UR.klyuch(blk); if (!u) { osh.push(`уровень ${k} без поля`); continue; }
+    if (imenaVse.has(u.imya)) osh.push(`имя «${u.imya}» у ${k} и ${imenaVse.get(u.imya)}`); imenaVse.set(u.imya, k); 
+    if (i && BL.slotIz(i, n) === BL.slotIz(i - 1, n)) { dop.push(k); const o = UR.uroven(U, { ...blk, uroven: i - 1 }), sl = w => w.trim().split(/\s+/).length;
+      prov(!zapret.has(u.imya) && u.dop && G.dop_imena[k] === u.imya && sl(u.imya) >= 2 && sl(u.imya) <= 3, `у лишнего уровня ${k} нет своего имени в 2–3 слова`);
+      prov(JSON.stringify(u.doma) !== JSON.stringify(o.doma) && u.doma.length === o.doma.length, `лишний уровень ${k} играет то же поле, что ${UR.klyuch({ ...blk, uroven: i - 1 })}`);
+      prov(BL.semya(blk) !== BL.semya({ ...blk, uroven: i - 1 }), `у ${k} то же семя`); }
+    prov(UR.vSlot(U, blk).uroven === BL.slot(blk), `место кривой ${k}: urovni.js и blok.js расходятся`); } }
+prov(Object.keys(G.dop_imena).sort().join() === dop.sort().join(), `dop_imena не совпадают с лишними уровнями: ${dop.join(' ')}`);
+// поход по блоку 12 (8 уровней): дальше только после восьмого, за ним страж 4; один узел-переход на блок; старое сохранение 4.4 на месте
+let st = { blok: 12, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, uzly = 0;
+for (let i = 1; i <= 8; i++) { const r = BL.posle(st, true); st = r.sost; if (r.chto === 'uzel') uzly++; if (i < 8) prov(st.blok === 12 && st.uroven === i && r.chto !== 'blok', `блок 12 кончился после ${i}-го уровня`); else prov(r.chto === 'blok' && st.blok === 13 && st.boss === 4 && st.uroven === 0, `после 8-го уровня блока 12 не страж 4: ${JSON.stringify(st)}`); }
+prov(uzly === 1, `переходов узла в блоке 12: ${uzly}`); prov(BL.tochki({ blok: 12, uroven: 3, boss: 0 }) === '●●●○○○○○', 'полоска уровней блока 12');
+const star = { blok: 4, uroven: 3, proigr: 1, vBloke: 2, boss: 0 }; prov(UR.uroven(U, star) && GK.sost(star, {}, G.urovnej).tek === '4.4' && BL.posle(star, true).sost.blok === 4, 'старое сохранение 4.4 сломалось');
+prov(BL.posle({ blok: 2, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }, true).sost.blok === 3, 'блок из 5 уровней не кончается после пятого');
+prov(GK.sost({ blok: 13, uroven: 0, boss: 4 }, { '12.8': 2 }, G.urovnej).zvUr(12, 7) === 2 && UR.srednyaya({ '12.1': 3, '12.8': 3 }, 12, 8) === 0.8, 'звёзды и среднее восьми уровней');
+// раскладка системы на iPhone 375×667: центры уровней не ближе zazor_px, не на звезде системы; имя текущего уровня не ложится на соседей
+const W0 = 375, Ah = 667 - G.vid.otstup_verh - G.vid.otstup_niz, ox = W0 / 2 - 34, oy = (Ah / 2 - 30) * G.vid.orbita_y, Rc = G.vid.centr_px[1] * Math.min(1, Ah / 560 + 0.2);
+function raskladka(V) { let min = 1e9, gde = '', podp = 1e9, pg = '', cen = 1e9, cg = '';
+  for (let b = 1; b <= 15; b++) { const n = BL.urovnej(b); for (let t = 0; t < 2 * V.obhod_s; t += 2) { const zv = GK.orbityUrovnej(V, b, n, ox, oy, t).map(q => ({ x: W0 / 2 + q.x, y: 300 + q.y, r: V.uroven_px[1] }));
+    for (let i = 0; i < n; i++) { const d0 = Math.hypot(zv[i].x - W0 / 2, zv[i].y - 300) - Rc - V.uroven_px[1]; if (d0 < cen) { cen = d0; cg = `${b}.${i + 1}`; }
+      for (let j = i + 1; j < n; j++) { const d = Math.hypot(zv[i].x - zv[j].x, zv[i].y - zv[j].y); if (d < min) { min = d; gde = `${b}.${i + 1} и ${b}.${j + 1}`; } }
+      const sh = q => 7.4 * q.length, L = GK.stroki(UR.uroven(U, { blok: b, uroven: i, boss: 0 }).imya, V.podpis_px, sh), p = GK.mestoPodpisi(zv, i, Math.max(...L.map(sh)), 15 * L.length, { x: W0 / 2, y: 300, r: Rc }, W0); if (p.zazor < podp) { podp = p.zazor; pg = `${b}.${i + 1} в ${t} с`; } } } }
+  return { min, gde, podp, pg, cen, cg }; }
+const rk = raskladka(G.vid); prov(rk.min >= G.vid.zazor_px, `уровни системы сошлись: ${rk.gde} на ${rk.min.toFixed(1)} точки`); prov(rk.cen >= 4, `уровень ${rk.cg} лёг на звезду системы (${rk.cen.toFixed(1)})`); prov(rk.podp >= 0, `имя уровня ${rk.pg} ложится на соседа (${rk.podp.toFixed(1)})`);
+// самопроверка: сломанное место кривой (все лишние уровни в финал) и все уровни на одной орбите обязаны дать красное
+const samoU = mestaKrivoj((i, n) => Math.min(i, 4)).length > 0 && raskladka({ ...G.vid, orbity: [0.6, 0.6], kolebanie: 0.6 }).min < G.vid.zazor_px;
+console.log(`ПАСПОРТ УРОВНЕЙ: заказано 5–8 уровней в системе, ${G.urovnej.join(',')}; вышло всего ${BL.vsegoUrovnej()}, лишних с именами ${dop.length}; ближе всех ${rk.gde} = ${rk.min.toFixed(1)} точки (нужно ${G.vid.zazor_px}), от звезды системы ${rk.cen.toFixed(1)}, запас подписи ${rk.podp.toFixed(1)}; самопроверка (места в финал, одна орбита): ${samoU ? 'красное, как надо' : 'НЕ ПОЙМАЛА'}`);
+if (!samoU) osh.push('самопроверка уровней не дала красное');
+
 // самопроверка: пять одинаковых рукавов в одну сторону — места слипаются, сторож обязан покраснеть
 const lom = JSON.parse(JSON.stringify(G)); lom.rukava = lom.rukava.map(() => ({ ...G.rukava[0] }));
 const AR0 = GK.rukava(lom); AR0.forEach(ar => { const a = AR0[0]; ar.pts = a.pts; });
