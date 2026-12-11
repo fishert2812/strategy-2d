@@ -151,8 +151,8 @@ function tuman(vid, S, n) { const kl = 't' + vid + n; if (kesh.has(kl)) return k
     temno(); for (let th = 0.4; th < th1; th += T.shag * 4) { const r = T.r0 + b * th, w = lerp(T.shir[0], T.shir[1], th / th1), pl = sh2(Math.cos(th) * r * 2 + 60, Math.sin(th) * r * 2); if (pl < 0.5) continue; const rr = r + (rnd() - 0.5) * w; pyatno(Math.cos(th) * rr, Math.sin(th) * rr, w * sl(0.3, 0.7), T.temnyj, 0.4 * (pl - 0.45)); }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; kesh.set(kl, s); return s; }
-function tumanNa(ctx, vid, S, x, y, R, ug, a, mash = 1) { const T = TU[vid]; if (!T || a <= 0) return; const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b) || 1, D = 2 * T.e * R * mash, n = Math.max(64, Math.min(TU.n_max || 1024, 2 ** Math.ceil(Math.log2(Math.max(1, D * sc)))));
-  const s = tuman(vid, S, n), A0 = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.save(); ctx.translate(x, y); ctx.rotate(ug); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = zaj(a); ctx.drawImage(s, -D / 2, -D / 2, D, D); ctx.restore(); ctx.globalCompositeOperation = op; ctx.globalAlpha = A0; }
+function tumanNa(ctx, vid, S, x, y, R, ug, a, mash = 1, kompoz = 'source-over') { const T = TU[vid]; if (!T || a <= 0) return; const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b) || 1, D = 2 * T.e * R * mash, n = Math.max(64, Math.min(TU.n_max || 1024, 2 ** Math.ceil(Math.log2(Math.max(1, D * sc)))));
+  const s = tuman(vid, S, n), A0 = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.save(); ctx.translate(x, y); ctx.rotate(ug); ctx.globalCompositeOperation = kompoz; ctx.globalAlpha = zaj(a); ctx.drawImage(s, -D / 2, -D / 2, D, D); ctx.restore(); ctx.globalCompositeOperation = op; ctx.globalAlpha = A0; }
 function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необычные настоящие объекты; glub 0 — мелко на карте, 1 — крупно внутри
   const tus = sost === 'zakr' ? 0.45 : 1, c = S.c, c2 = S.c2, A0 = ctx.globalAlpha; ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (S.vid === 'dyra') { // Лебедь X-1: диск аккреции вокруг тёмной середины и голубой сверхгигант рядом
@@ -170,8 +170,8 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
     tumanNa(ctx, 'wr', S, x, y, R, t * TU.wr.vrash, A0 * tus * (glub ? 1 : TU.wr.mel)); ctx.globalCompositeOperation = 'lighter';
     svet(ctx, x, y, R * (glub ? 2.6 : 3.6), c2, 0.9 * tus); if (!glub) luchi(ctx, x, y, R * 3, c2, 0.6 * tus, 0.4, 0.3); /* издали — яркая звезда, спираль пыли едва видна, не значок */ svet(ctx, x, y, R * 0.9, '#ffffff', tus);
   } else if (S.vid === 'eta') { // Эта Киля: двойной пузырь туманности «Гомункул» вокруг звезды — пёстрый, с тёмной пылью и юбкой на экваторе
-    tumanNa(ctx, 'eta', S, x, y, R, -0.6 + 0.03 * Math.sin(t * 0.2), A0 * tus * (glub ? 1 : TU.eta.mel), glub ? 1 : TU.eta.mel_mash); ctx.globalCompositeOperation = 'lighter';
-    svet(ctx, x, y, R * (glub ? 1.5 : 2.4), c2, 0.95 * tus); luchi(ctx, x, y, R * (glub ? 1.8 : 2.4), c2, 0.6 * tus, 0.3, 0.3);
+    tumanNa(ctx, 'eta', S, x, y, R, -0.6 + 0.03 * Math.sin(t * 0.2), A0 * tus * (glub ? 1 : TU.eta.mel), glub ? 1 : TU.eta.mel_mash, glub ? 'source-over' : 'lighter'); /* издали светится поверх рукава, не заплатка */ ctx.globalCompositeOperation = 'lighter';
+    const [zr, za, lr, la] = glub ? TU.eta.zv : TU.eta.mel_zv; svet(ctx, x, y, R * zr, c2, za * tus); luchi(ctx, x, y, R * lr, c2, la * tus, 0.3, 0.3); svet(ctx, x, y, R * zr * 0.35, '#ffffff', tus); /* издали звезда меньше: доли видны, а не белое пятно */
   } else { // Мира: красный гигант дышит — разгорается и гаснет; вблизи — пыльная оболочка из выброшенных слоёв
     const p = 0.75 + 0.25 * Math.sin(t * 1.3); svet(ctx, x, y, R * 3.4 * p, c, 0.75 * tus);
     if (glub) { tumanNa(ctx, 'mira', S, x, y, R * (0.97 + 0.03 * p), t * TU.mira.vrash, A0 * tus * (0.8 + 0.2 * p)); ctx.globalCompositeOperation = 'lighter'; luchi(ctx, x, y, R * 2.6 * (0.9 + 0.1 * p), c2, 0.25 * tus * p, t * 0.05, 0.2); }
