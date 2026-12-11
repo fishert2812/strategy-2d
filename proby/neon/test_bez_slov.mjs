@@ -35,6 +35,8 @@ for (const k of imena) {
 }
 { const v = await snyat('set', EKRANY.set, false), h = v.j ? v.j.holst.filter(t => BUKVA.test(t)) : [];
   nado(h.length > 0 && itog.set && itog.set.j && itog.set.j.holst.length === 0, `пачка 1: во всей сети с «Без слов» имена секторов не пишутся (${itog.set && itog.set.j ? itog.set.j.holst.length : '—'}), самопроверка без галочки их видит (${h.length}: ${h.slice(0, 3).join(' ')})`); }
+{ const v = await snyat('shtorka', EKRANY.shtorka, false), est = j => j ? j.dom.some(x => x === 'Карта') : null, vr = j => j ? j.dom.some(x => /^\d+:\d\d$/.test(x)) : false;
+  nado(itog.shtorka && itog.shtorka.j && !est(itog.shtorka.j) && vr(itog.shtorka.j) && est(v.j) === true, `пачка 2: в шторке звезды с «Без слов» нет «Карта», под третьей звездой время; самопроверка без галочки видит «Карта» (${est(v.j)})`); }
 const s = await snyat('pole1', EKRANY.pole1, false), ws = s.j ? slova(s.j) : [];
 nado(ws.length > 0, `самопроверка: с выключенной «Без слов» на поле в 1 с сторож видит слова (${ws.length}: ${ws.slice(0, 6).join(' ')})`);
 // Пачка 3 (I0–I6): поражение показывает поле. Твоё Ядро взято (розовое), кольцо стоит на нём, Ядро видно над кнопкой ↻.
