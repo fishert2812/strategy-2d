@@ -68,16 +68,16 @@ export function modelOsn(Z, vys) {
 }
 
 // Что горит: blk — состояние блока (blok.js), zvezdy — neon_zvezdy { '4.2': 1..3, 'с1': 1..3 }.
-// tek — ключ звезды, где сейчас бой (или стража); gorit — { ключ: яркость 1..3 }; strazhi — сколько стражей пройдено.
+// tek — ключ звезды, где сейчас бой (или стража); gorit — { ключ: яркость 1..3 }; strazhi — сколько стражей пройдено. Старая карта держит 5 звёзд на блок: уровни 6–8 стоят на пятой.
 export function sost(blk, zvezdy = {}, vsego = 15) {
   const gorit = {}; if (!blk) return { gorit, tek: null, strazhi: 0, konec: false };
   const konec = !blk.boss && blk.blok > vsego, strazhi = blk.boss ? blk.boss - 1 : Math.min(5, Math.floor((blk.blok - 1) / 3));
   for (let b = 1; b <= vsego; b++) for (let u = 0; u < 5; u++) if (b < blk.blok || (b === blk.blok && !blk.boss && u < blk.uroven)) gorit[klyuch(b, u)] = Math.max(1, Math.min(3, zvezdy[klyuch(b, u)] || 1));
   for (let q = 1; q <= strazhi; q++) gorit[klyuchStr(q)] = Math.max(1, Math.min(3, zvezdy[klyuchStr(q)] || 1));
-  return { gorit, tek: konec ? null : blk.boss ? klyuchStr(blk.boss) : klyuch(blk.blok, blk.uroven), strazhi, konec };
+  return { gorit, tek: konec ? null : blk.boss ? klyuchStr(blk.boss) : klyuch(blk.blok, Math.min(blk.uroven, 4)), strazhi, konec };
 }
 // Какая звезда родилась этой победой: blk — состояние уже после победы, chto — ответ blok.js (uroven, uzel, blok, boss).
-export const rodilas = (blk, chto) => chto === 'boss' ? klyuchStr((blk.blok - 1) / 3) : chto === 'blok' ? klyuch(blk.blok - 1, 4) : chto === 'uroven' || chto === 'uzel' ? klyuch(blk.blok, blk.uroven - 1) : null;
+export const rodilas = (blk, chto, n = 5) => chto === 'boss' ? klyuchStr((blk.blok - 1) / 3) : chto === 'blok' ? klyuch(blk.blok - 1, n - 1) : chto === 'uroven' || chto === 'uzel' ? klyuch(blk.blok, blk.uroven - 1) : null;
 // Финал Сердца (М3, галочка final): порядок рождения звёзд — блоки 1–15 по уровням, стражи на своих местах.
 export const poryadok = M => { const r = []; for (const s of M.zv) { r.push(s); if (s.ur === 4 && s.blok % 3 === 0) r.push(M.str[s.sek - 1]); } return r; };
 // Чистый расчёт финала: t — секунды от начала, kogda — секунда зажигания каждой звезды пути. serdce — свет Сердца 0..1, n — сколько звёзд уже горит, konec — горит всё.
