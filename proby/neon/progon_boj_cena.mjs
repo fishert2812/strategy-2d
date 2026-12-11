@@ -1,9 +1,10 @@
 // Прогон роботов «Цены и Осады» на настоящем sim.js игры (не на копии опыта). Роботы — из опыта 11
 // (/mnt/project-files/neon/rezhimy1112/opyt11/zamer11.mjs): bP «умный бережливый палец», uS «умный сосед», рывок(0) «дальний удар»,
 // компьютер — встроенный botHod ур. 5 (2 с ± 20 %). Строки — design/neon_rezhimy/rezhimy.md А4.1.
-// node proby/neon/progon_boj_cena.mjs <bez|cena> <строка> [полей]  → одна строка JSON. Бот — бот: поле играется дважды (стороны меняются),
+// node proby/neon/progon_boj_cena.mjs <bez|cena|rub> <строка> [полей]  → одна строка JSON. rub — галочки cena + rubezhi. Бот — бот: поле играется дважды (стороны меняются),
 // партий = 2 × полей; против компьютера партий = полей. Сиды как в опыте: 9001 + s·7919, шаг 1/30 с, предел 300 с, пауза бота T × (0,6…1,4).
-// Отличие от опыта (нарочно, по А3.1): игра снимает цену до расчёта отряда, опыт — после; «Рубежей» нет, их приставки молчат.
+// Отличие от опыта (нарочно, по А3.1): игра снимает цену до расчёта отряда, опыт — после. Под rub «сосед» и uS ставят заставы и кормят сшибку
+// так же, как компьютер (boj_rubezhi.js → bot внутри botHod); bP и рывок застав не ставят. Сшибки (А4.2): sshSr — за партию, dolyaSsh — % вылетевших искр, что погибли в сшибках.
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, botHod, poslat, rng, sila } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
@@ -12,7 +13,7 @@ const D0 = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const DT = 1 / 30, MAXT = 300;
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pol = (d, P) => Math.ceil(Math.floor(d.n) * P.posyl.dolya);
 const bronya = (P, c) => P.doma[c.tip].bronya || 1, vremyaPuti = (P, a, c) => mezhdu(a, c) / P.voin.skorost;
-const pravila = konf => primenit(D0, vybrat(D0.opyty, konf === 'cena' ? { cena: 'vkl' } : {}, null));
+const pravila = konf => primenit(D0, vybrat(D0.opyty, konf === 'cena' ? { cena: 'vkl' } : konf === 'rub' ? { cena: 'vkl', rubezhi: 'vkl' } : {}, null));
 
 // «Подмога в Ядро» (приставка опыта 11, vYadro): 3+ чужих искр летят в Ядро — половина самой крупной своей планеты, что успеет, идёт домой. Не чаще раза в 2 с.
 function podmoga(S, P, kto, st) {
@@ -57,26 +58,27 @@ const vidit = (b, rez) => T => { const f = b()(T); return (S, P, kto, st) => {
 const bP = vidit(umnyj, 0.6), uS = vidit(sosed, 0.4);
 
 function partiya(P, A, TA, B, TB, seed, vstroen = -1) {
-  const S = novayaPartiya(P, seed, Math.max(0, vstroen)), r = rng(seed * 31 + 7), stA = {}, stB = {}; let tA = 0.5 + r() * TA, tB = 0.5 + r() * TB; const cena = [0, 0, 0];
+  const S = novayaPartiya(P, seed, Math.max(0, vstroen)), r = rng(seed * 31 + 7), stA = {}, stB = {}; let tA = 0.5 + r() * TA, tB = 0.5 + r() * TB; const cena = [0, 0, 0], o = { ssh: 0, unesli: 0, vyshlo: 0, zast: [0, 0, 0] };
   while (!S.itog && S.t < MAXT) {
     if (vstroen < 0) S.botT = 1e9;
-    shag(S, P, DT); for (const e of S.sob) if (e.tip === 'cena') cena[e.vlad]++; S.sob.length = 0;
+    shag(S, P, DT); for (const e of S.sob) { if (e.tip === 'cena') cena[e.vlad]++; else if (e.tip === 'sshibka') { o.ssh++; o.unesli += e.a + e.b - e.proshlo; } else if (e.tip === 'vyhod') o.vyshlo++; else if (e.tip === 'zast_posyl') o.zast[e.vlad]++; } S.sob.length = 0;
     tA -= DT; tB -= DT;
     if (tA <= 0) { tA = TA * (0.6 + r() * 0.8); A(S, P, 1, stA); }
     if (vstroen < 0 && tB <= 0) { tB = TB * (0.6 + r() * 0.8); B(S, P, 2, stB); }
   }
-  return { itog: S.itog, t: S.t, cena };
+  return { itog: S.itog, t: S.t, cena, ...o };
 }
 export const STROKI = { // имя: [робот X, пауза X, робот Y, пауза Y, ур. компьютера (Y — встроенный botHod)]
-  B03_15: [bP, 0.3, bP, 1.5], U03_15: [uS, 0.3, uS, 1.5], r0_K: [ryvok(0), 1.0, null, 0, 5], B25_K: [bP, 2.5, null, 0, 5] };
+  B03_15: [bP, 0.3, bP, 1.5], U03_15: [uS, 0.3, uS, 1.5], r0_K: [ryvok(0), 1.0, null, 0, 5], B25_K: [bP, 2.5, null, 0, 5],
+  r0_U: [ryvok(0), 1.0, uS, 1.0], r2_U: [ryvok(2), 1.0, uS, 1.0], U10_10: [uS, 1.0, uS, 1.0], S10_10: [sosed(), 1.0, sosed(), 1.0], r0_S: [ryvok(0), 1.0, sosed(), 1.0] }; // дальний и ближний удар — uS; А4.2 uS — uS и сосед — сосед
 
 if (process.argv[1] && process.argv[1].endsWith('progon_boj_cena.mjs')) {
   const [konf, imya, nArg] = process.argv.slice(2), N = +(nArg || 300), [X, TX, Y, TY, vstroen = -1] = STROKI[imya] || [];
-  if (!X || !['bez', 'cena'].includes(konf)) { console.log('node proby/neon/progon_boj_cena.mjs <bez|cena> <' + Object.keys(STROKI).join('|') + '> [полей]'); process.exit(1); }
-  const P = pravila(konf); let wX = 0, nich = 0; const dl = [], cenaX = [];
+  if (!X || !['bez', 'cena', 'rub'].includes(konf)) { console.log('node proby/neon/progon_boj_cena.mjs <bez|cena|rub> <' + Object.keys(STROKI).join('|') + '> [полей]'); process.exit(1); }
+  const P = pravila(konf); let wX = 0, nich = 0; const dl = [], cenaX = [], ssh = [], un = [], zY = [];
   for (let s = 1; s <= N; s++) { const seed = 9001 + s * 7919;
     const r1 = partiya(P, X(TX), TX, Y ? Y(TY) : null, TY, seed, vstroen), r2 = vstroen < 0 ? partiya(P, Y(TY), TY, X(TX), TX, seed) : null;
-    for (const [r, xKto] of [[r1, 1], [r2, 2]]) { if (!r) continue; if (!r.itog) nich++; else if (r.itog === xKto) wX++; dl.push(r.t); cenaX.push(r.cena[xKto]); } }
+    for (const [r, xKto] of [[r1, 1], [r2, 2]]) { if (!r) continue; if (!r.itog) nich++; else if (r.itog === xKto) wX++; dl.push(r.t); cenaX.push(r.cena[xKto]); ssh.push(r.ssh); un.push(r.vyshlo ? r.unesli / r.vyshlo : 0); zY.push(r.zast[3 - xKto]); } }
   const M = dl.length, p = wX / M, med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
-  console.log(JSON.stringify({ konf, imya, partij: M, pobedX: +(p * 100).toFixed(1), pm: +(1.96 * Math.sqrt(p * (1 - p) / M) * 100).toFixed(1), nekonch: +(nich / M * 100).toFixed(1), dlMed: +med(dl).toFixed(1), zhestovCenaX: +(cenaX.reduce((a, b) => a + b, 0) / M).toFixed(1) }));
+  console.log(JSON.stringify({ konf, imya, partij: M, pobedX: +(p * 100).toFixed(1), pm: +(1.96 * Math.sqrt(p * (1 - p) / M) * 100).toFixed(1), nekonch: +(nich / M * 100).toFixed(1), dlMed: +med(dl).toFixed(1), zhestovCenaX: +(cenaX.reduce((a, b) => a + b, 0) / M).toFixed(1), sshSr: +(ssh.reduce((a, b) => a + b, 0) / M).toFixed(1), dolyaSsh: +(un.reduce((a, b) => a + b, 0) / M * 100).toFixed(1), zastavY: +(zY.reduce((a, b) => a + b, 0) / M).toFixed(2) })); // zastavY — застав за партию у соперника Y
 }
