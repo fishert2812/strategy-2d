@@ -77,6 +77,22 @@ if (!process.argv.includes('--bez_brauzera')) {
   nado(poyas.popkorn && poyas.ur && !poyas.koren && poyas.hq !== K0.hq.potolok && !poyas.osh.length, `уровень Пояса 4.2 с галочкой: «Попкорн» ${poyas.popkorn}, поле уровня ${poyas.ur}, режим ${poyas.koren} (ждём нет), потолок Ядра ${poyas.hq}${poyas.osh.length ? ', ошибки ' + poyas.osh.join(' | ') : ''}`);
   nado(straz.popkorn && !straz.koren && !straz.osh.length, `страж Пояса с галочкой: «Попкорн» ${straz.popkorn}, режим ${straz.koren} (ждём нет)`);
   nado(sluch.popkorn && !sluch.ur && sluch.koren && sluch.botT === 'выключен' && !sluch.nt && !sluch.mk && sluch.cep && sluch.hq === K0.hq.potolok && !sluch.osh.length, `случайный «Попкорн» вне похода: режим ${sluch.koren}, встроенный бот ${sluch.botT}, подстройки нет ${!sluch.nt && !sluch.mk}, цепь есть ${sluch.cep}, потолок Ядра ${sluch.hq}${sluch.osh.length ? ', ошибки ' + sluch.osh.join(' | ') : ''}`);
+  // Проба режима (АРИЗ Р-2): Роман посреди похода (блок 4.2, узел 12). Адрес ?proba=koren и кнопка ▶ в лаборатории запускают режим и не двигают поход.
+  const proba = async (opyty, kak) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
+    const z0 = { neon_opyty: opyty, neon_blok: { blok: 4, uroven: 2, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 12, podryad: 0, shchit: false, rekord: 12 }, neon_prolet: 1 };
+    await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, z0);
+    await p.goto(url + '?test=1&seed=5' + (kak === 'adres' ? '&proba=koren' : '')); await p.waitForFunction(() => window.__neon && window.__neon.S, null, { timeout: 20000 }); await p.waitForTimeout(300);
+    const ls0 = await p.evaluate(() => ({ blok: localStorage.getItem('neon_blok'), lest: localStorage.getItem('neon_lestnica') })); /* поход после загрузки: узел уже сверен с блоком */ let knopok = null; if (kak === 'knopka') { knopok = await p.evaluate(() => { document.getElementById('ostat').click(); return document.querySelectorAll('#onov [data-proba]').length; }); await p.evaluate(() => { const k = document.querySelector('#onov [data-proba]'); if (k) k.click(); }); await p.waitForTimeout(300); }
+    const sost = () => p.evaluate(() => { const n = window.__neon; return { koren: !!n.P.koren, popkorn: !!n.P.popkorn, cel: !!n.P.cel, urok: !!n.P.urok, ur: !!n.P.ur, semya: n.S.doma.map(d => d.x.toFixed(2)).join(','), blok: localStorage.getItem('neon_blok'), lest: localStorage.getItem('neon_lestnica') }; });
+    const v0 = await sost(); await p.evaluate(() => window.__neon.konec(1)); await p.waitForTimeout(3500);
+    const kn = await p.evaluate(() => { const e = document.getElementById('esche'); const t = e.textContent; e.click(); return t; }); await p.waitForTimeout(400); const v1 = await sost(); await ctx.close();
+    return { v0, v1, kn, knopok, osh, z0: ls0 }; };
+  const pa = await proba({}, 'adres'), pk = await proba({ koren: 'vkl' }, 'knopka'), pn = await proba({}, 'knopka');
+  for (const [q, t] of [[pa, 'адрес ?proba=koren (галочка выключена)'], [pk, 'кнопка ▶ (галочка включена)']]) {
+    nado(q.v0.koren && q.v0.popkorn && !q.v0.cel && !q.v0.urok && !q.v0.ur && !q.osh.length, `${t}: режим ${q.v0.koren}, «Попкорн» ${q.v0.popkorn}, цели и урока узла нет, поле не уровня похода${q.knopok != null ? ', кнопок ▶ ' + q.knopok : ''}${q.osh.length ? ', ошибки ' + q.osh.join(' | ') : ''}`);
+    nado(q.v1.blok === q.z0.blok && q.v1.lest === q.z0.lest, `${t}: после победы блок и узел те же байт в байт (${q.v1.blok}; ${q.v1.lest})`);
+    nado(q.v1.koren && q.v1.semya !== q.v0.semya, `${t}: «${q.kn}» на итоге — новое поле (${q.v1.semya !== q.v0.semya}) того же режима (${q.v1.koren})`); }
+  nado(pn.knopok === 0 && !pn.v0.koren && pn.v0.ur, `самопроверка: без галочки кнопки ▶ нет (${pn.knopok}), обычная партия похода без режима (режим ${pn.v0.koren}, поле уровня ${pn.v0.ur})`);
   await b.close(); srv.close(); }
 console.log(`ПАСПОРТ: заказано — без галочки игра та же (эталон ${str(ETALON)}), вес корня (d / ${K0.r_hq})^${K0.dal} в [${K0.wmin}; ${K0.wmax}], рост Ядра k ${K0.k} × сумма весов, планировщик раз в ${K0.plan_s} с, режим только в случайном «Попкорне»; вышло — замеров ${zamerov}, провалов ${plokho.length}`);
 if (plokho.length) { console.log('ИТОГ: КРАСНЫЙ'); process.exit(1); } console.log('ИТОГ: ЗЕЛЁНЫЙ');
