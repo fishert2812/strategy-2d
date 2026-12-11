@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="157"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="159"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -376,6 +376,8 @@ body.ramka #menu .shtorka .avt { margin: 0; font-size: 11px; opacity: 0.5; } bod
 body.ramka .strokaBl.mesto { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; margin: 0; padding: 0; flex-shrink: 0; } body.ramka .strokaBl.mesto > span { display: flex; align-items: center; gap: 10px; }
 body.ramka .strokaBl.mesto b { font: 600 15px 'Inter', system-ui, sans-serif; color: rgba(234, 252, 255, 0.9); white-space: nowrap; } body.ramka .strokaBl.mesto.straz b { color: #ffb3cf; }
 body.ramka .strokaBl.mesto .ur5 { display: flex; justify-content: flex-start; gap: 7px; margin: 0; } body.ramka .strokaBl.mesto .ur5 i { width: 11px; height: 11px; } body.ramka .strokaBl.mesto .ur5 i.tut { width: 13px; height: 13px; box-shadow: inset 0 0 0 2.5px #25d9f5, 0 0 10px rgba(37, 217, 245, 0.7); }
+body.ffpod :is(#pole, #metki) { transform: translateY(calc(-1 * var(--ffdy, 0px))); transition: transform 0.4s cubic-bezier(.2, .7, .3, 1); } /* «Без слов»: поражение — поле поднимается, твоё Ядро над панелью */
+#konec.nemoe .ffpol, #konec.nemoe .ffpod, #konec.nemoe .mesto { display: none; } #konec.nemoe #esche:empty::after, #konec.nemoe #vmenu:empty::after { content: ''; display: block; width: 30px; height: 30px; margin: auto; background: currentColor; -webkit-mask: url(ik/cycle.svg) center / contain no-repeat; mask: url(ik/cycle.svg) center / contain no-repeat; } #konec.nemoe #vmenu:empty::after { width: 26px; height: 26px; -webkit-mask-image: url(ik/galaxy.svg); mask-image: url(ik/galaxy.svg); }
 </style>
 </head>
 <body>
