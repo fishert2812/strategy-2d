@@ -36,10 +36,11 @@ const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(proces
 const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +(A.dpr || 2), hasTouch: true, isMobile: true, locale: A.yazyk || 'ru-RU' }); // --yazyk en-US — кадр на английском
 const p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
 await p.addInitScript(z => { if (sessionStorage.getItem('kadr')) return; sessionStorage.setItem('kadr', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zapis);
-await p.goto(url + '?seed=' + (A.seed || 5) + (A.bez_testa ? '' : '&test=1') + (A.prolet ? '&prolet=1' : '')); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+await p.goto(url + '?seed=' + (A.seed || 5) + (A.bez_testa ? '' : '&test=1') + (A.prolet ? '&prolet=1' : '') + (A.proba ? '&proba=' + A.proba : '')); await p.waitForFunction(pr => window.__neon && (pr || document.querySelector('#menu.on')), !!A.proba, { timeout: 20000 }); // --proba koren — партия-проба режима сразу, без меню
 if (ekran === 'pole') {
-  await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(W / 2, H * 0.6); // заставка перед боем ждёт касания
+  if (!A.proba) await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(W / 2, H * 0.6); // заставка перед боем ждёт касания
   await p.waitForFunction(s => window.__neon.S.t >= s || window.__neon.S.itog, sek, { timeout: 60000 }).catch(() => {});
+  if (A.zhdat) await p.waitForFunction(A.zhdat, null, { polling: 'raf', timeout: 30000 }).catch(() => osh.push('не дождался: ' + A.zhdat)); // --zhdat 'выражение' — снять в миг, когда оно истинно (например, вспышка пути корня)
 } else if (ekran === 'zastavka') { await p.click('[data-m="dalshe"]'); await p.waitForSelector('#sop.on', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(500); // заставка партии до первого касания
 } else if (ekran === 'pobeda' || ekran === 'porazh') { // партия идёт 1 с и кончается окном konec (только при ?test=1)
   await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1000);
