@@ -11,11 +11,12 @@ const shagCepi = (K, a, b) => mezhdu(a, b) <= (a.tip === 'hq' || b.tip === 'hq' 
 export function prim(P) { const K = P.koren; Object.assign(P.doma.hq, K.hq); for (const t in P.doma) if (t !== 'hq') P.doma[t].rost *= K.mel; return P; }
 
 // Цепь сторон: d.koren — в цепи, d.korenOt — от какой планеты цепи нить, d.korenVes — вес; hq.korni — сумма весов; d.korenMax — самый дальний корень стороны.
-export function svyazat(S, K) {
+// Обрыв (АРИЗ Р-3): планеты, что были в цепи и остались у того же хозяина, но выпали из неё, — событие obryv { vlad, ids }.
+export function svyazat(S, K) { const byl = S.doma.map(d => d.koren && d.tip !== 'hq' ? d.korenVlad : 0); // хозяин в прошлой цепи
   for (const d of S.doma) { d.koren = false; d.korenOt = -1; d.korenVes = 0; d.korenMax = false; }
   for (const kto of [1, 2]) { const hq = hqKto(S, kto); if (!hq) continue; hq.koren = true; const och = [hq]; let sum = 0, max = null;
-    while (och.length) { const a = och.pop(); for (const b of S.doma) if (!b.koren && b.vlad === kto && shagCepi(K, a, b)) { b.koren = true; b.korenOt = a.id; b.korenVes = ves(K, hq, b); sum += b.korenVes; if (!max || b.korenVes > max.korenVes) max = b; och.push(b); } }
-    hq.korni = sum; if (max) max.korenMax = true; } }
+    while (och.length) { const a = och.pop(); for (const b of S.doma) if (!b.koren && b.vlad === kto && shagCepi(K, a, b)) { b.koren = true; b.korenVlad = kto; b.korenOt = a.id; b.korenVes = ves(K, hq, b); sum += b.korenVes; if (!max || b.korenVes > max.korenVes) max = b; och.push(b); } }
+    hq.korni = sum; if (max) max.korenMax = true; const ids = S.doma.filter((d, i) => byl[i] === kto && d.vlad === kto && !d.koren).map(d => d.id); if (ids.length && S.sob) S.sob.push({ tip: 'obryv', vlad: kto, ids }); } }
 
 // Зацепка в sim.shag: пересчёт цепи раз в svyaz_s и рост Ядра порциями (АРИЗ Р-1): у каждого корня копилка k × вес × dt;
 // полная копилка (≥ 1) отдаёт Ядру +1 и событие koren (вспышка пути), не чаще раза в vid.vsp_pauza с на сторону. На потолке копилка не выше 1.

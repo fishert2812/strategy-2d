@@ -51,6 +51,9 @@ const ves = (L, K = Pk.koren) => Math.min(K.wmax, Math.max(K.wmin, Math.pow(L / 
     nado(!sob && h.n === Pk.doma.hq.potolok && S1.doma[3].nak <= 1, `на потолке Ядра вспышек нет (${sob}), копилка не выше 1 (${S1.doma[3].nak.toFixed(2)})`); }
   { const kod = readFileSync(new URL('./boj_koren.js', import.meta.url), 'utf8').replace('b.nak -= 1', 'b.nak -= 0').replace("'./sim.js'", JSON.stringify(new URL('./sim.js', import.meta.url).href)), f = path.join(os.tmpdir(), 'slom_koren_' + process.pid + '.mjs'); fs.writeFileSync(f, kod);
     const sl = porcii(await import(f)); fs.unlinkSync(f); nado(Math.abs(sl.rost - was) > was * 0.05, `самопроверка: копилка без сброса даёт рост ${sl.rost.toFixed(2)} — проверка роста это видит`); }
+  { const So = pole(); So.doma[2].vlad = 2; KR.svyazat(So, Pk.koren); const o = So.sob.filter(q => q.tip === 'obryv');
+    const Sk = pole(); Sk.doma[3].vlad = 2; KR.svyazat(Sk, Pk.koren); const ok = Sk.sob.filter(q => q.tip === 'obryv');
+    nado(o.length === 1 && o[0].vlad === 1 && o[0].ids.join() === '3' && !ok.length, `обрыв: взяли A — одно событие obryv стороны 1 про отрезанную B (${JSON.stringify(o)}); самопроверка: взяли сам конец B — обрыва нет (${ok.length})`); }
   const S2 = pole(); S2.doma[4].x = 1; S2.doma[4].y = 1; KR.svyazat(S2, Pk.koren);
   nado(S2.doma[4].koren && S2.doma[0].korni > hq.korni, 'самопроверка: C подвинули к Ядру — вошла в цепь, сумма выросла');
   const Kl = { ...Pk.koren, dal: 1 }, Sl = pole(Kl); nado(Math.abs(Sl.doma[3].korenVes - ves(4.4)) > 0.1, 'самопроверка: сломанная степень dal 1 даёт другой вес — проверка веса это видит'); }
