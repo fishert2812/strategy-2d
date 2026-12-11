@@ -4,6 +4,7 @@ import * as THREE from '../zaplyv/three.module.min.js';
 const Q = new URLSearchParams(location.search), VER = new URL(import.meta.url).searchParams.get('v') || '';
 const { novayaPartiya, shag, poslat, botHod, sila, vesVoina, rng } = await import('./sim.js?v=' + VER);
 const { snimok, vernut } = await import('./sohran.js?v=' + VER);
+const BC = await import('./boj_cena.js?v=' + VER); // режим боя «Цена и Осада» (галочка cena): всё ниже под P.cena_osada
 const { kasanie, polya, zhurnalTekst } = await import('./zhurnal.js?v=' + VER);
 const { tx: tekstPo } = await import('./teksty.js?v=' + VER), TX = (k, v) => tekstPo(D.tekst, k, v); // строки поля и итога — neon.json → tekst
 const { oknoIgroka } = await import('./igrok.js?v=' + VER);
@@ -236,6 +237,7 @@ function sobytiya() {
     const d = e.dom != null ? S.doma[e.dom] : null, v = d && vid[d.id];
     if (OTS[e.tip] && (e.tip === 'zahvat' || e.bolshaya || !(chas - OTZ[e.tip] < 2))) { OTZ[e.tip] = chas; OT.z(OTS[e.tip], e.bolshaya ? 'большая' : '', d ? d.tip + ' ' + d.id : e.iz != null ? e.iz + '→' + e.v : '', e.vlad != null ? 'цвет ' + e.vlad : '', 'партия ' + S.t.toFixed(1) + ' с'); } // частые сшибки и прыжки — не чаще раза в 2 с
     if (e.tip === 'vyhod') { v.tolchok = Math.max(v.tolchok, 0.07); if (e.vlad === 1) zvuk('vyhod', 620, 930, 0.05, 0.05, 'sine', 0.06); }
+    else if (e.tip === 'cena') { if (e.vlad === 1) cenaVid(1, e.n); else vsplyv(d.x + radius(d) + 0.8, d.y - 0.6, TX('pole.cena', { n: e.n }), 2); v.tolchok = Math.max(v.tolchok, 0.1); } // «Цена и Осада»: Ядро заплатило за жест
     else if (e.tip === 'udar') { v.tolchok = Math.max(v.tolchok, 0.14); vzryv(d.x, d.y, CV[e.vlad], 2, 0.6); if (d.tip === 'hq') tryaska = Math.max(tryaska, 0.07);
       if (e.vlad === 1) { v.nota = chas - (v.notaT || 0) < 0.5 ? Math.min(12, (v.nota || 0) + 1) : 0; v.notaT = chas; if (chas - (v.zvonT2 || 0) > 0.05) { v.zvonT2 = chas; muz.zvon(5 + v.nota, 0.14, 0.11); } } // штурм поднимается по нотам
       else zvuk('udar2', 210, 110, 0.06, 0.09, 'square', 0.045); }
@@ -357,7 +359,12 @@ let propT = 0; $('propusk').addEventListener('click', e => propustit(e.currentTa
 let drag = null; const vybran = new Set(), uzlyVid = [];
 const zovPara = d => d.tip === 'chervo' && d.para != null && !!D.chervo && (drag ? drag.ist.has(d.para) : vybran.has(d.para)) && S.doma[d.para].vlad === 1; // тянешь из своей спирали — парная зовёт: туда искры прыгнут мигом
 const domPod = (x, y) => { let luch = null, best = 1.25; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best) { best = L; luch = d; } } return luch; };
-function otpravit(ist, cel) {
+const cenaVid = (klass, n) => { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (hq) vsplyv(hq.x + radius(hq) + 0.8, hq.y - 0.6, TX('pole.cena', { n: n ?? BC.cenaZhesta(S, P, 1) }), klass); }; // «−N» у своего Ядра: цена жеста
+function otpravit(ist, cel) { // «Цена и Осада»: в Ядре меньше цены — жест не идёт; вдвоём цену платит такт обоих телефонов (onlajn.js → hody)
+  if (P.cena_osada && !BC.mozhet(S, P, 1)) { cenaVid(2); return 0; }
+  return P.cena_osada && !ON.idet() ? BC.zhest(S, P, 1, () => otpravit0(ist, cel)) : otpravit0(ist, cel);
+}
+function otpravit0(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
   for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
   if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + cel.id, k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
@@ -374,7 +381,7 @@ cv.addEventListener('pointerdown', e => {
   if (S.itog || pauza) return; S.kasaniy++; kasanie(S, S.t); if (mk) MK.kas(MJ, S); const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
   if (vybran.size && d && !vybran.has(d.id)) { otpravit(vybran, d); vybran.clear(); return; }
   vybran.clear();
-  if (d && d.vlad === 1) { drag = { ist: new Set([d.id]), x, y, cel: null, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} zvuk('vzyal', 660, 880, 0.05, 0.08); }
+  if (d && d.vlad === 1) { if (P.cena_osada) cenaVid('sv'); drag = { ist: new Set([d.id]), x, y, cel: null, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} zvuk('vzyal', 660, 880, 0.05, 0.08); }
 });
 cv.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return; const [x, y] = vMir(e.clientX, e.clientY); drag.x = x; drag.y = y;
@@ -616,6 +623,7 @@ function kadr(now) {
     cvet.setHex(CV[d.vlad]); if (kip && Math.random() < dt * KV.puzyri * kip) puzyr(d, r, KV); if (v.zvonT > 0 && d.vlad === 1) cvet.lerp(tmp.setHex(BELYJ), v.zvonT * 3.2); if (d.udar > 0) cvet.lerp(tmp.setHex(BELYJ), 0.5 * Math.abs(Math.sin(chas * 30)));
     v.oreol.position.set(d.x, d.y, 0); v.oreol.scale.setScalar(r * (d.vlad ? 4.4 : 3.2) * (1 + puls * 0.06)); v.oreol.material.color.copy(cvet); if (kip) { v.oreol.material.color.lerp(tmp.setHex(KV.cvet), KV.zhar * kip); v.oreol.scale.multiplyScalar(1 + KV.oreol * kip); } v.oreol.material.opacity = d.vlad ? 0.42 + puls * 0.1 + bit * 0.22 + v.zvonT * 1.2 : 0.2 + bit * 0.05; if (kip) v.oreol.material.opacity = Math.min(1, v.oreol.material.opacity + KV.yarche * kip);
     v.takt.visible = d.vlad === 1 && !S.itog && !!P.takt; if (v.takt.visible) { v.takt.position.set(d.x, d.y, 0); v.takt.scale.setScalar(r * 2.34 * (1 + (1 - faza) * 0.75)); v.takt.material.color.setHex(ZOLOTO); v.takt.material.opacity = faza * faza * 0.5; } // кольцо сжимается к ободу: коснулось — доля
+    if (P.cena_osada && d.tip === 'hq' && d.vlad && !P.takt) BC.vidOkna(v.takt, S, P, d, r, cvet, d.vlad === 1 && !!drag && !S.itog); // «Цена и Осада»: кольцо окна цены на ободе Ядра
     v.disk.position.set(d.x, d.y, 0); v.disk.scale.setScalar(r * 2); v.disk.material.color.copy(cvet).multiplyScalar(d.vlad ? 0.3 : 0.22); v.disk.material.opacity = 0.96;
     v.obod.position.set(d.x, d.y, 0); v.obod.scale.setScalar(r * 2.34 * (1 + bit * 0.05 + v.zvonT * 0.25)); v.obod.material.color.copy(cvet); v.obod.material.opacity = d.vlad ? 1 : 0.6;
     if (P.neyron) { const t = Tsoma[d.id % 3]; if (v.disk.material.map !== t) { v.disk.material.map = t; v.disk.material.needsUpdate = true; } v.disk.scale.setScalar(r * 2.3); v.disk.rotation.z = chas * 0.06 + d.id; v.disk.material.color.copy(cvet).multiplyScalar(d.vlad ? P.neyron.yarko : P.neyron.yarko_nichej); v.obod.material.opacity *= P.neyron.obod; if (!d.vlad) v.znak.material.opacity = P.neyron.znak_nichej; } // живой узел: тело вместо кружка с ободом

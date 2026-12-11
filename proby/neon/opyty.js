@@ -44,6 +44,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka); // правка чисел: меняет только те разделы, что остались в партии
   for (const o of D.opyty) if (o.zakon && !vkl[o.k]) delete P[o.k]; // закон стола: в партии только тот, что вынут из шляпы
   if (!vkl.cena || P.popkorn) delete P.cena_osada; if (!vkl.rubezhi || !P.cena_osada) delete P.rubezhi; if (!vkl.koren || !P.popkorn) delete P.koren; // режимы боя (проба, rezhimy.md): цена и рубежи — не в «Попкорне», корень — только в нём
+  if (P.cena_osada) P.doma.hq.bronya = P.cena_osada.bronya_hq; // «Осада»: Ядро мягче (boj_cena.js)
   if (P.popkorn) { Object.assign(P.pole, P.popkorn.pole); P.nichyi.garnizon = P.popkorn.garnizon; delete P.cep; for (const t in P.doma) if (t !== 'hq') { P.doma[t].potolok = P.popkorn.potolok; P.doma[t].rost *= P.popkorn.rost_k; } Object.assign(P.doma.hq, P.popkorn.hq); P.doma.katushka.radius = P.popkorn.radius_pushki; } // цепная реакция на крошечных башнях кончает партию сама за 10 с
   return P;
 }
