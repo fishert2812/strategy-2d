@@ -388,6 +388,8 @@
    34
   ],
   "obhod_s": 260,
+  "spiral_shag": 1.6,
+  "spiral_a": 0.03,
   "kolebanie": 0.12,
   "zazor_px": 40,
   "podpis_px": 80,

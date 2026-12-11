@@ -59,8 +59,9 @@ export function sost(blk, zv, T) {
 
 // Уровни системы b (их n) вокруг звезды в миг t: орбиты ровным шагом, звёзды разведены золотым углом и идут вокруг все вместе,
 // каждая качается на своей орбите на ±kolebanie — соседи не сходятся (test_galaktika.mjs). ox, oy — полуоси внешней орбиты в точках окна.
+const u0seed = k => { let h = 7; for (const ch of String(k)) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
 export function orbityUrovnej(V, b, n, ox, oy, t) { const rs = mulberry32(b * 977 + 13), f0 = rs() * TAU, nap = rs() < 0.5 ? 1 : -1, zol = Math.PI * (3 - Math.sqrt(5)), out = [];
-  for (let i = 0; i < n; i++) { const r = lerp(V.orbity[0], V.orbity[1], n > 1 ? i / (n - 1) : 0), f = f0 + nap * (i * zol + TAU * t / V.obhod_s) + V.kolebanie * Math.sin(TAU * t / V.period_s[i % V.period_s.length] + 1.7 * i);
+  for (let i = 0; i < n; i++) { const r = lerp(V.orbity[0], V.orbity[1], n > 1 ? i / (n - 1) : 0), f = f0 + nap * (i * (V.spiral_shag || zol) + TAU * t / V.obhod_s) + V.kolebanie * Math.sin(TAU * t / V.period_s[i % V.period_s.length] + 1.7 * i);
     out.push({ x: ox * r * Math.cos(f), y: oy * r * Math.sin(f), f, rx: ox * r, ry: oy * r, nap }); }
   return out; }
 // Имя уровня длиннее dl точек — в две строки, разрыв у пробела ближе к середине.
@@ -298,6 +299,9 @@ export function sozdat(G) {
       const b = u.blok, N = S.n(b), orb = orbityUrovnej(V, b, N, ox, oy, t); /* у каждой системы своя раскладка орбит */
       for (let i = 0; i < N; i++) { const st = S.ur(b, i), kp = G.kompanony[(b * 2 + i * 3) % G.kompanony.length], q = orb[i], R = lerp(V.uroven_px[0], V.uroven_px[1], kp.r) * K, k = klyuch(b, i);
         sisMesta.push({ k, x: cx + q.x, y: cy + q.y, r: R, st, kp, i, f: q.f, rx: q.rx, ry: q.ry, cx, cy, nap: q.nap }); }
+      if (V.spiral_shag && N > 1) { ctx.globalCompositeOperation = 'lighter'; const nd = orb[0].nap, c0 = vHex(smes(Z.c, hex(sc), 0.45)), sh = V.spiral_shag; /* пылевой рукав системы: уровни лежат на нём по порядку прохождения */
+        const rs = mulberry32(u0seed(sis)); for (let j = 0; j <= 260; j++) { const u = -0.12 + j / 260 * 1.3 + (rs() - 0.5) * 0.01, d = (rs() + rs() - 1) * 0.07, r = lerp(V.orbity[0], V.orbity[1], u) + d, f = orb[0].f + nd * u * (N - 1) * sh, x = cx + ox * r * Math.cos(f), y = cy + oy * r * Math.sin(f), kr = zaj(Math.min((u + 0.12) / 0.3, (1.18 - u) / 0.35));
+          svet(ctx, x, y, (34 + 22 * u) * K * (0.6 + 0.8 * rs()), c0, A * V.spiral_a * kr * (0.7 + 0.3 * Math.sin(j * 0.37 + t * 0.4))); } }
       // хвосты орбит и нити света от звезды к пройденным уровням
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const m of sisMesta) { if (m.st === 'zakr') continue;
