@@ -425,5 +425,9 @@
   "obrazec": "как {g}",
   "srednee": "★ {n}",
   "karta": "Карта"
+ },
+ "pobeda": {
+  "_": "Итог победы (main.js → gkZvVsp, стиль body.gk в index.html): iskr — сколько искр разлетается от каждой взятой звезды. Задержки и размах — CSS-переменные --gk-zv-* в index.html.",
+  "iskr": 10
  }
 }
