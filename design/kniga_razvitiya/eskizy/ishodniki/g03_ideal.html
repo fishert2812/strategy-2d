@@ -1,0 +1,80 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#070818}canvas{display:block}</style></head><body><canvas id="c" width="780" height="1688" style="width:390px;height:844px"></canvas>
+<script>
+const VID = new URLSearchParams(location.search).get('v') || 'boi';
+const c = document.getElementById('c'), g = c.getContext('2d'); g.scale(2, 2);
+let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const W = 390, H = 844, BL = [60, 230, 255], PK = [255, 60, 140], GR = [190, 185, 215], ZL = [255, 210, 120];
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+// фон: тёплый верх, холодный низ, паутина
+let bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a0f2e'); bg.addColorStop(0.45, '#0d0b22'); bg.addColorStop(1, '#06223a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+const uz = []; for (let i = 0; i < 70; i++) uz.push([r() * W, r() * H]);
+g.lineWidth = 0.6; for (const a of uz) for (const b of uz) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 70 && d > 5 && r() < 0.5) { g.strokeStyle = `rgba(120,140,220,${0.10 * (1 - d / 70)})`; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((a[0] + b[0]) / 2 + 8, (a[1] + b[1]) / 2 - 6, b[0], b[1]); g.stroke(); } }
+for (const a of uz) { const q = g.createRadialGradient(a[0], a[1], 0, a[0], a[1], 6); q.addColorStop(0, 'rgba(200,190,255,0.5)'); q.addColorStop(1, 'rgba(200,190,255,0)'); g.fillStyle = q; g.fillRect(a[0] - 6, a[1] - 6, 12, 12); }
+function svet(x, y, R, c, a) { const q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); }
+function iskra(x, y, R, c, a) { svet(x, y, R * 3.2, c, a * 0.55); g.fillStyle = rgba([255, 255, 255], a * 0.9); g.beginPath(); g.arc(x, y, R * 0.55, 0, 7); g.fill(); }
+function nit(x0, y0, x1, y1, c, w, a) { g.strokeStyle = rgba(c, a * 0.25); g.lineWidth = w * 4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = rgba(c, a); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+function planeta(x, y, R, c, n, znak, yark = 1) {
+  for (let k = 0; k < 5; k++) { const f = r() * 6.28, L = R * (0.8 + r() * 0.9); g.strokeStyle = rgba(c, 0.28 * yark); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + Math.cos(f) * R, y + Math.sin(f) * R); g.quadraticCurveTo(x + Math.cos(f + 0.3) * (R + L * 0.6), y + Math.sin(f + 0.3) * (R + L * 0.6), x + Math.cos(f + 0.1) * (R + L), y + Math.sin(f + 0.1) * (R + L)); g.stroke(); }
+  svet(x, y, R * 2.1, c, 0.42 * yark);
+  const q = g.createRadialGradient(x - R * 0.3, y - R * 0.3, 0, x, y, R); q.addColorStop(0, rgba(c.map(v => Math.min(255, v * 0.55 + 60)), 0.95 * yark)); q.addColorStop(1, rgba(c.map(v => v * 0.35), 0.95 * yark)); g.fillStyle = q; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  g.strokeStyle = rgba(c, 0.9 * yark); g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
+  g.fillStyle = `rgba(255,255,255,${0.95 * Math.max(0.55, yark)})`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (znak) { g.font = `600 ${R * 0.5}px sans-serif`; g.fillText(znak, x, y - R * 0.42); }
+  g.font = `800 ${R * (znak ? 0.62 : 0.72)}px sans-serif`; g.fillText(n, x, y + (znak ? R * 0.16 : 0));
+}
+// верхняя полоса силы (как в игре)
+g.fillStyle = 'rgba(20,18,40,0.85)'; g.beginPath(); g.roundRect(8, 0, 44, 44, 10); g.fill(); g.fillStyle = '#fff'; g.fillRect(21, 13, 4, 18); g.fillRect(31, 13, 4, 18);
+if (VID === 'boi') {
+  g.font = '800 15px sans-serif'; g.textAlign = 'center'; g.fillStyle = rgba(BL, 1); g.fillText('31', 76, 23); g.fillStyle = rgba(PK, 1); g.fillText('34', 314, 23);
+  g.fillStyle = rgba(BL, 1); g.beginPath(); g.roundRect(112, 14, 80, 18, 9); g.fill(); g.fillStyle = rgba(PK, 1); g.beginPath(); g.roundRect(186, 14, 92, 18, 9); g.fill(); g.fillStyle = '#fff'; g.fillRect(184, 13, 3, 20);
+  const YB = [195, 690], YP = [195, 160];
+  // дальний голубой отряд к розовому Ядру: искры мельчают и бледнеют
+  for (let i = 0; i < 22; i++) { const t = i / 21, x = 70 + (180 - 70) * t + Math.sin(i * 1.7) * 4, y = 520 + (190 - 520) * t + Math.cos(i * 2.1) * 4; iskra(x, y, 4.2 - 2.4 * t, BL, 1 - 0.6 * t); }
+  // ближний розовый удар по голубой планете справа: искры крупные
+  for (let i = 0; i < 9; i++) { const t = i / 8; iskra(300 + (318 - 300) * t + Math.sin(i) * 3, 330 + (468 - 330) * t, 4, PK, 0.95); }
+  // долгая сшибка в середине: круг из двух половин, граница выгнута к меньшей (розовой) стороне
+  const sx = 250, sy = 405, sR = 30; svet(sx, sy, sR * 2.6, [255, 255, 255], 0.18);
+  g.save(); g.beginPath(); g.arc(sx, sy, sR, 0, 7); g.clip();
+  g.fillStyle = rgba(BL, 0.55); g.fillRect(sx - sR, sy - sR, sR * 2, sR * 2);
+  g.fillStyle = rgba(PK, 0.6); g.beginPath(); g.moveTo(sx + sR, sy - sR); g.lineTo(sx + 2, sy - sR); g.quadraticCurveTo(sx + 18, sy, sx + 2, sy + sR); g.lineTo(sx + sR, sy + sR); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 2; g.beginPath(); g.arc(sx, sy, sR, 0, 7); g.stroke();
+  for (let i = 0; i < 26; i++) { const f = r() * 6.28, L = r() * sR * 0.9; iskra(sx + Math.cos(f) * L, sy + Math.sin(f) * L, 1.6, r() < 0.6 ? BL : PK, 0.9); }
+  for (let i = 0; i < 6; i++) { const t = i / 6; iskra(150 + (sx - sR - 150) * t, 470 + (sy + 8 - 470) * t, 3.2, BL, 0.9); }
+  for (let i = 0; i < 4; i++) { const t = i / 4; iskra(330 + (sx + sR - 330) * t, 300 + (sy - 10 - 300) * t, 3.2, PK, 0.9); }
+  // планеты
+  planeta(190, 190, 38, PK, 34, '★');
+  planeta(312, 312, 22, PK, 11, '⊙'); svet(312, 312, 90, PK, 0.10);
+  planeta(92, 300, 20, GR, 9, '+', 0.75);
+  planeta(322, 488, 22, BL, 7, '»');
+  planeta(70, 525, 24, BL, 18, '+');
+  planeta(150, 470, 18, BL, 4, '');
+  planeta(300, 600, 19, GR, 6, '»', 0.75);
+  // своё Ядро: бледнее (потратило искры), дуга окна цены на ободе, крупная искра летит к планете жеста
+  planeta(195, 690, 38, BL, 9, '★', 0.62);
+  g.strokeStyle = 'rgba(220,255,255,0.95)'; g.lineWidth = 3.2; g.beginPath(); g.arc(195, 690, 45, -2.7, -0.9); g.stroke(); svet(195, 646, 30, [220, 255, 255], 0.25);
+  for (const [x, y] of [[160, 628], [128, 584]]) iskra(x, y, 5.5, [210, 255, 255], 1);
+}
+if (VID === 'malye') {
+  g.font = '800 15px sans-serif'; g.textAlign = 'center'; g.fillStyle = rgba(BL, 1); g.fillText('27', 76, 23); g.fillStyle = rgba(PK, 1); g.fillText('25', 314, 23);
+  g.fillStyle = rgba(BL, 1); g.beginPath(); g.roundRect(112, 14, 90, 18, 9); g.fill(); g.fillStyle = rgba(PK, 1); g.beginPath(); g.roundRect(196, 14, 82, 18, 9); g.fill(); g.fillStyle = '#fff'; g.fillRect(194, 13, 3, 20);
+  const yb = [195, 690], yp = [195, 175];
+  // голубая цепь: от Ядра к середине, нити толще и ярче к дальним
+  const cep = [[195, 690], [140, 612], [110, 540], [150, 470], [205, 420]], cep2 = [[195, 690], [262, 615], [300, 545]];
+  const ves = p => Math.min(5, Math.max(0.25, (Math.hypot(p[0] - 195, p[1] - 690) / 121) ** 2));
+  for (const C of [cep, cep2]) for (let i = 1; i < C.length; i++) { const w = 1 + ves(C[i]) * 1.3; nit(C[i - 1][0], C[i - 1][1], C[i][0], C[i][1], BL, w, 0.35 + ves(C[i]) * 0.12); }
+  svet(205, 420, 60, BL, 0.35);
+  // розовая цепь, мост взят: нити за мостом серые
+  const pc = [[195, 175], [250, 245], [290, 315]], pz = [[290, 315], [255, 380], [330, 395]];
+  for (let i = 1; i < pc.length; i++) nit(pc[i - 1][0], pc[i - 1][1], pc[i][0], pc[i][1], PK, 1 + ves([pc[i][0], 690 - (pc[i][1] - 175)]) * 1.2, 0.55);
+  for (let i = 1; i < pz.length; i++) nit(pz[i - 1][0], pz[i - 1][1], pz[i][0], pz[i][1], GR, 1.2, 0.25);
+  for (let i = 0; i < 8; i++) { const t = i / 7; iskra(205 + (255 - 205) * t, 420 + (380 - 420) * t, 2.8, BL, 0.9); }
+  // мелкие планеты
+  const P = [[140, 612, BL, 3, 1], [110, 540, BL, 4, 1], [150, 470, BL, 5, 1], [205, 420, BL, 7, 1], [262, 615, BL, 3, 1], [300, 545, BL, 5, 1], [60, 660, BL, 1, 0.45],
+    [250, 245, PK, 4, 1], [290, 315, PK, 5, 1], [255, 380, BL, 1, 1], [330, 395, PK, 2, 0.45], [120, 250, PK, 3, 1], [80, 330, GR, 2, 0.8], [340, 200, GR, 1, 0.8], [60, 430, GR, 2, 0.8], [345, 470, GR, 1, 0.8], [120, 380, GR, 2, 0.8], [330, 640, GR, 1, 0.8]];
+  nit(195, 175, 120, 250, PK, 1.4, 0.4);
+  svet(255, 380, 40, [255, 255, 255], 0.35);
+  for (const [x, y, c, n, a] of P) planeta(x, y, 15, c, n, '', a);
+  planeta(195, 175, 34, PK, 12, '★');
+  planeta(195, 690, 34, BL, 14, '★');
+}
+</script></body></html>
