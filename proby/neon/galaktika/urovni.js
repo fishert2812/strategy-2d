@@ -4,6 +4,9 @@
 import { urovnejIz, slotIz } from './blok.js';
 // Блок из n > 5 уровней (galaktika.json → urovnej, main.js кладёт его в U.urovnej, имена — в U.dop_imena): уровень i играет поле места кривой slotIz(i, n).
 // Лишний уровень (то же место, что у предыдущего) — другое поле: соседний вариант конструктора, отражение слева направо и своё имя.
+export const lishnij = (U, blk) => { if (!U || !U.urovnej || !blk || blk.boss || !blk.uroven) return false; const n = urovnejIz(U.urovnej, blk.blok); return slotIz(blk.uroven - 1, n) === slotIz(blk.uroven, n); }; // уровень на том же месте кривой, что предыдущий
+// Ключ трудности «Мерки» (merka.json → trudnost_ur): у лишнего уровня поле другое — свой замер «д6.3» (slozhnost_urovnej.md), без него — ключ места кривой.
+export const klyuchMerki = (U, M, blk) => { const d = lishnij(U, blk) ? 'д' + klyuch(blk) : null; return d && M && M.trudnost_ur && M.trudnost_ur[d] != null ? d : klyuch(vSlot(U, blk)); };
 export const vSlot = (U, blk) => !blk || blk.boss || !U || !U.urovnej ? blk : { ...blk, uroven: slotIz(blk.uroven, urovnejIz(U.urovnej, blk.blok)) };
 const DOP_V = { myagkij: 'rovnyj', rovnyj: 'tugoj', tugoj: 'rovnyj' }, zerk = d => d.map(q => [-q[0], ...q.slice(1)]);
 function dopUroven(U, blk, s, v) { const w = DOP_V[v || 'rovnyj'], o = { ...s, ...(s.varianty && s.varianty[w] ? { ...s.varianty[w], konstr: true } : {}), lishnij: true, imya: (U.dop_imena || {})[klyuch(blk)] || s.imya };
@@ -12,7 +15,7 @@ export function uroven(U, blk, v) { // blk — состояние блока (bl
   if (!U || !U.bloki || !blk) return null; const var_ = s => s && v && s.varianty && s.varianty[v] ? { ...s, ...s.varianty[v], konstr: true } : s;
   if (blk.boss) { const s = var_(U.strazhi && U.strazhi[blk.boss - 1] || null); return s && blk.faza && s.doma2 ? { ...s, doma: s.doma2, norma_s: s.norma2_s || s.norma_s } : s; } // второе поле стража: он отступил, Ядро и закон те же
   const b = U.bloki[blk.blok - 1], n = urovnejIz(U.urovnej, blk.blok), j = slotIz(blk.uroven, n); if (!b || !b.urovni[j]) return null;
-  return blk.uroven > 0 && slotIz(blk.uroven - 1, n) === j ? dopUroven(U, blk, b.urovni[j], v) : var_(b.urovni[j]);
+  return lishnij(U, blk) ? dopUroven(U, blk, b.urovni[j], v) : var_(b.urovni[j]);
 }
 // Файл конструктора (urovni_k.json: у уровня varianty и pasport) → тот же вид, что urovni.json: doma и doma2 варианта v лежат прямо в уровне. Все, кто читает u.doma (партия, малое поле в звезде), работают как раньше.
 export function razvernut(U, v = 'rovnyj') { const r = s => s.varianty && s.varianty[v] ? { ...s, ...s.varianty[v], konstr: true } : s; return !U || !U.bloki ? U : { ...U, bloki: U.bloki.map(b => ({ ...b, urovni: b.urovni.map(r) })), strazhi: (U.strazhi || []).map(r) }; }
