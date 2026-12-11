@@ -50,8 +50,8 @@ console.log('З-Э13: на заставке и в паузе нет слова �
 
 console.log('З-Э12 и З-Э15: шторка звезды — заголовок в одну строку, «Ещё раз» без «за ★» при ★★★, строка про третью ★');
 { const p = await igra({ neon_blok: blok(1, 2), neon_zv_urovni: { '1.1': 3, '1.2': 2 } }, SE); await kasKl(p, '1.1');
-  const a = await p.evaluate(() => { const h = document.querySelector('#menu .shtorka h1'), b = document.querySelector('#menu [data-m="perez"]'); return { h: h.innerText.trim(), strok: Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).fontSize) * 1.25)), b: b.innerText.trim(), za3: !!document.querySelector('#menu .za3') }; });
-  nado(a.h === 'Блок 1 · уровень 1' && a.strok === 1, `заголовок «${a.h}» в ${a.strok} строку`); nado(a.b === 'Ещё раз' && !a.za3, '★★★: кнопка «Ещё раз», строки про третью ★ нет (' + a.b + ')');
+  const a = await p.evaluate(() => { const h = document.querySelector('#menu .shtorka h1'), b = document.querySelector('#menu [data-m="perez"]'); return { h: h.innerText.trim(), mesto: (document.querySelector('#menu .shtorka .strokaBl b') || {}).textContent, strok: Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).fontSize) * 1.25)), b: b.innerText.trim(), za3: !!document.querySelector('#menu .za3') }; });
+  nado(a.h && !/Блок/.test(a.h) && a.mesto === 'Блок 1 · уровень 1 из 5' && a.strok === 1, `заголовок «${a.h}» в ${a.strok} строку, место строкой «${a.mesto}» (Неон 154)`); nado(a.b === 'Ещё раз' && !a.za3, '★★★: кнопка «Ещё раз», строки про третью ★ нет (' + a.b + ')');
   await p.click('#menu .shtorka .vtor[data-m="dom"]'); await p.waitForTimeout(400); await kasKl(p, '1.2'); const c = await p.evaluate(() => ({ b: document.querySelector('#menu [data-m="perez"]').innerText.trim(), za3: (document.querySelector('#menu .za3') || {}).innerText || '' }));
   nado(c.b === 'Ещё раз за ★' && /без потерь/.test(c.za3) && /\d+ с/.test(c.za3), 'самопроверка и З-Э15: ★★☆ — «Ещё раз за ★» и «' + c.za3 + '»'); await p.zakryt(); }
 
@@ -123,5 +123,36 @@ console.log('Поле, круг 3: зона огня Пушки соперник
   for (const okno of [{ width: 390, height: 844 }, SE]) { const p = await igra({ neon_blok: blok(5, 4) }, okno); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => document.querySelector('#podskazka.cel2'), null, { timeout: 20000 }); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const q = document.querySelector('#podskazka').getBoundingClientRect(); return { l: Math.round(q.left), p: Math.round(innerWidth - q.right) }; }); nado(r.l >= 8 && r.p >= 8, `цель уровня 5.5 целиком в экране ${okno.width}: поля слева ${r.l} и справа ${r.p} pt (нужно ≥ 8)`); await p.zakryt(); } }
 
-console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12; вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log('Находки 154 (тестер прошёл Неон 152 пальцем): касание карты не запускает партию, «Открыт сектор …», отмена сброса, «Готово» в настройках');
+{ const tochka = p => p.evaluate(() => { const a = window.__neon.sozv, q = a.gde(a.S.tek), r = document.querySelector('#doroga .sozv canvas').getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; });
+  const idet = async p => { await p.waitForTimeout(1500); return p.evaluate(() => ({ menu: !!document.querySelector('#menu.on'), t: window.__neon.S.t, zov: !!document.querySelector('#menu [data-m="dalshe"].zov') })); };
+  const p = await igra({ neon_blok: blok(2, 2), neon_prolet: 1 }); await p.waitForTimeout(1200); let q = await tochka(p);
+  await p.touchscreen.tap(q.x, q.y); await p.waitForTimeout(120); const zov = await p.evaluate(() => !!document.querySelector('#menu [data-m="dalshe"].zov')); const a1 = await idet(p);
+  nado(a1.menu && a1.t === 0 && zov, 'касание своей точки: партия не началась (меню на месте, время ' + a1.t + '), «Играть» вспыхнула: ' + zov);
+  q = await tochka(p); await p.touchscreen.tap(q.x, q.y); await p.waitForTimeout(90); await p.touchscreen.tap(q.x, q.y); const a2 = await idet(p);
+  nado(a2.menu && a2.t === 0, 'двойное касание у своей точки: партия не началась (время ' + a2.t + ')');
+  await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S.t > 0.3, null, { timeout: 8000 }).catch(() => {}); const a3 = await p.evaluate(() => ({ menu: !!document.querySelector('#menu.on'), t: window.__neon.S.t }));
+  nado(!a3.menu && a3.t > 0.3, 'самопроверка: кнопка «Играть» партию запускает, замер видит запуск (время ' + a3.t.toFixed(1) + ')'); nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt();
+  const otk = t => D0.sektora.spisok.map(s => t.replace('{s}', s.imya)), rod = x => /^Открыт (сектор|путь) /.test(x); /* «Открыт» мужского рода: дальше слово «сектор» или «путь», а не имя «Тяготение»/«Течения» */
+  const ru = [...otk(D0.tekst.sozv.otkryt), ...otk(D0.tekst.itog.otkryt), D0.tekst.sozv.otkryt_serdce || ''];
+  nado(ru.every(rod), 'надпись про новый сектор согласована: ' + ru.join(' | ')); nado(!otk('Открыт {s}').every(rod), 'самопроверка: прежнее «Открыт {s}» даёт «Открыт Тяготение» — замер краснеет');
+  for (const okno of [{ width: 390, height: 844 }, SE]) { const w = await igra({ neon_blok: blok(10, 0, 3, { faza: 1 }) }, okno); await w.click('#menu [data-m="dalshe"]'); await w.waitForTimeout(1000); await w.evaluate(() => window.__neon.konec(1, 3)); await w.waitForSelector('#menu .pob2 h1.pob.dva', { timeout: 15000 }).catch(() => {}); await w.waitForTimeout(400);
+    const zam = () => w.evaluate(() => { const h = document.querySelector('#menu .pob2 h1.pob.dva'); if (!h) return null; const r = h.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(h); const t = q.getBoundingClientRect(); return { t: h.textContent, l: Math.round(t.left), p: Math.round(innerWidth - t.right) }; });
+    const z = await zam(); nado(z && /Тяготение/.test(z.t) && z.l >= 8 && z.p >= 8, `${okno.width}: «${z && z.t}» целиком в экране, поля ${z && z.l} и ${z && z.p} pt (нужно ≥ 8)`);
+    await w.evaluate(() => { const h = document.querySelector('#menu .pob2 h1.pob.dva'); if (h) h.style.whiteSpace = 'nowrap'; }); const z0 = await zam(); nado(z0 && (z0.l < 8 || z0.p < 8), `самопроверка: в одну строку надпись уходит за край (${z0 && z0.l}, ${z0 && z0.p}) — замер краснеет`); await w.zakryt(); }
+  const s = await igra({ neon_blok: blok(2, 2) }), bl0 = await s.evaluate(() => localStorage.getItem('neon_blok')), kn = (m, t) => s.evaluate(([m, t]) => { const e = [...document.querySelectorAll(`#menu [data-m="${m}"]`)].find(e => e.getBoundingClientRect().width > 0 && (!t || e.textContent.trim() === t)); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), vid: r.top >= 0 && r.bottom <= innerHeight, t: e.textContent.trim() }; }, [m, t]);
+  await s.click('#menu [data-m="nastr"]'); await s.waitForTimeout(500); const g = await kn('dom', 'Готово');
+  nado(g && g.w >= 44 && g.h >= 44 && g.vid, 'в настройках видна кнопка «Готово» не меньше 44 × 44 pt: ' + JSON.stringify(g));
+  await s.click('#menu [data-m="sbros"]'); await s.waitForTimeout(200); const o = await kn('sbros_net'), da = await kn('sbros');
+  nado(o && o.t === 'Отмена' && o.h >= 44 && da && da.t === 'Да, сбросить всё', 'после «Сбросить прогресс» — «Да, сбросить всё» и «Отмена» (≥ 44 pt): ' + JSON.stringify({ da, o }));
+  await s.click('#menu [data-m="sbros_net"]'); await s.waitForTimeout(200); const po = await kn('sbros'), bl1 = await s.evaluate(() => localStorage.getItem('neon_blok'));
+  nado(!(await kn('sbros_net')) && po && po.t === 'Сбросить прогресс' && bl1 === bl0, '«Отмена»: строка снова «Сбросить прогресс», прогресс цел: ' + bl1);
+  await s.click('#menu [data-m="dom"]:not(.ten)'); await s.waitForTimeout(500); const zak = await s.evaluate(() => ({ sh: !!document.querySelector('#menu .shtorka'), dom: document.querySelector('#menu').classList.contains('dom') }));
+  nado(!zak.sh && zak.dom, '«Готово» закрывает настройки: ' + JSON.stringify(zak));
+  await s.click('#menu [data-m="nastr"]'); await s.waitForTimeout(500); await s.mouse.click(195, 60); await s.waitForTimeout(500); const mimo = await s.evaluate(() => !document.querySelector('#menu .shtorka'));
+  nado(mimo, 'касание мимо шторки настроек её закрывает');
+  await s.click('#menu [data-m="nastr"]'); await s.waitForTimeout(500); await s.click('#menu [data-m="sbros"]'); await s.click('#menu [data-m="sbros"]'); await s.waitForTimeout(500); const bl2 = await s.evaluate(() => localStorage.getItem('neon_blok'));
+  nado(bl2 !== bl0, 'самопроверка: «Да, сбросить всё» сбрасывает — замер прогресса видит разницу (' + bl0 + ' → ' + bl2 + ')'); nado(!s.err.length, 'ошибок скрипта нет ' + s.err.join(' | ')); await s.zakryt(); }
+
+console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 await b.close(); process.exit(plokho.length ? 1 : 0);

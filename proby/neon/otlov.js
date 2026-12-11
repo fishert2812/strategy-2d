@@ -44,15 +44,14 @@ export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: 
     try { if (navigator.canShare && navigator.canShare({ files: f })) { await navigator.share({ files: f, title: tx(T, 'otchet.zagolovok') }); return 'podelilsya'; } } catch (e) { if (e && e.name === 'AbortError') return 'otmena'; }
     try { await Promise.race([navigator.clipboard.writeText(t), new Promise((_, n) => setTimeout(n, 2500))]); return 'skopirovano'; } catch (_) { return 'net'; }
   }
-  // Окно для игрока: заголовок, одна строка и «Закрыть». Сам текст отчёта игроку не показываем — его читаем мы.
-  // ushel — отчёт ушёл к нам сам (posylka.js); не ушёл — одна кнопка «Скопировать отчёт». Подложка непрозрачная.
+  // Окно для игрока: шторка в стиле остальных окон игры (вид — #otlovtekst в index.html): заголовок, одна строка и кнопки. Сам текст отчёта игроку не показываем — его читаем мы.
+  // ushel — отчёт ушёл к нам сам (posylka.js); не ушёл — главная кнопка «Скопировать отчёт». Подложка непрозрачная, касание мимо шторки закрывает.
   function okno(ushel, t, snimok) {
     const st = document.getElementById('otlovtekst'); if (st) st.remove();
-    const e = document.createElement('div'); e.id = 'otlovtekst'; e.style.cssText = 'position:fixed;inset:0;z-index:60;background:#070818;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);box-sizing:border-box;color:#f4f6ff;text-align:center';
-    const kn = 'width:min(270px,100%);min-height:52px;border-radius:14px;font:inherit;font-size:17px;font-weight:600;color:#f4f6ff;';
-    e.innerHTML = `<h1 style="margin:0;font-size:24px;line-height:1.2">${tx(T, 'nastr.bag')}</h1><p style="margin:0 0 10px;font-size:17px;line-height:1.4;color:rgba(235,240,255,0.78);max-width:300px">${tx(T, ushel ? 'otchet.spasibo' : 'otchet.ne_ushel')}</p>`
-      + (ushel ? '' : `<button data-o="kop" style="${kn}border:0;background:#0a8fb0">${tx(T, 'otchet.kopirovat')}</button>`) + `<button data-o="zakr" style="${kn}${ushel ? 'border:0;background:#0a8fb0' : 'border:0;background:rgba(255,255,255,0.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.16)'}">${tx(T, 'otchet.zakryt')}</button>`;
-    e.querySelector('[data-o="zakr"]').onclick = () => e.remove();
+    const e = document.createElement('div'); e.id = 'otlovtekst';
+    e.innerHTML = `<div class="shtorka"><i class="ruchka"></i><h1>${tx(T, 'nastr.bag')}</h1><p class="tih">${tx(T, ushel ? 'otchet.spasibo' : 'otchet.ne_ushel')}</p>`
+      + (ushel ? '' : `<button class="gl" data-o="kop">${tx(T, 'otchet.kopirovat')}</button>`) + `<button class="${ushel ? 'gl' : 'vtor'}" data-o="zakr">${tx(T, 'otchet.zakryt')}</button></div>`;
+    e.querySelector('[data-o="zakr"]').onclick = () => e.remove(); e.onclick = v => { if (v.target === e) e.remove(); };
     const k = e.querySelector('[data-o="kop"]'); if (k) k.onclick = async () => { const r = await otdat(t, snimok); if (r !== 'otmena') k.textContent = tx(T, r === 'net' ? 'otchet.ne_skopirovan' : 'otchet.skopirovan'); };
     document.body.appendChild(e); return e; }
   return { z, kadr, tekst, otdat, okno, spisok: () => L, oshibok: () => oshibok };
