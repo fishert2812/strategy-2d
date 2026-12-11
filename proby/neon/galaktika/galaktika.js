@@ -79,9 +79,9 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
   const tus = sost === 'zakr' ? 0.45 : 1, c = S.c, c2 = S.c2; ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (S.vid === 'dyra') { // Лебедь X-1: диск аккреции вокруг тёмной середины и голубой сверхгигант рядом
     svet(ctx, x, y, R * 4, c, 0.5 * tus); ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.38); ctx.rotate(t * 0.15);
-    for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(0, 0, R * (1.3 + j * 0.45), 0, TAU); ctx.strokeStyle = rgba(smes(c, [255, 255, 255], 0.5 - j * 0.12), (0.95 - j * 0.2) * tus); ctx.lineWidth = Math.max(1.2, R * (0.4 - j * 0.07)); ctx.stroke(); }
-    ctx.restore(); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(x, y, R * 0.95, 0, TAU); ctx.fillStyle = '#020104'; ctx.fill(); ctx.globalCompositeOperation = 'lighter';
-    ctx.beginPath(); ctx.arc(x, y, R * 1.02, 0, TAU); ctx.strokeStyle = rgba(c, 0.8 * tus); ctx.lineWidth = Math.max(1, R * 0.08); ctx.stroke();
+    for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(0, 0, R * (0.95 + j * 0.4), 0, TAU); ctx.strokeStyle = rgba(smes(c, [255, 255, 255], 0.5 - j * 0.12), (0.95 - j * 0.2) * tus); ctx.lineWidth = Math.max(1.2, R * (0.4 - j * 0.07)); ctx.stroke(); }
+    ctx.restore(); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(x, y, R * 0.62, 0, TAU); ctx.fillStyle = '#020104'; ctx.fill(); ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath(); ctx.arc(x, y, R * 0.66, 0, TAU); ctx.strokeStyle = rgba(smes(c, [255, 255, 255], 0.5), 0.95 * tus); ctx.lineWidth = Math.max(1, R * 0.08); ctx.stroke();
     const a = t * 0.3; svet(ctx, x + R * 3.2 * Math.cos(a), y + R * 1.3 * Math.sin(a), R * (glub ? 2.2 : 1.6), c2, 0.9 * tus);
   } else if (S.vid === 'pulsar') { // Краб: крошечная нейтронная звезда, два луча вращаются, вокруг волокна туманности
     for (let j = 0; j < 14; j++) { const a = j / 14 * TAU + Math.sin(j * 3.1) * 0.3, L = R * (2.2 + 1.2 * ((j * 0.61) % 1)); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6);
@@ -135,15 +135,15 @@ export function sozdat(G) {
       for (let j = 0; j < N; j++) { let t = Math.pow(r(), 0.85); if (kl.length && r() < 0.55) t = zaj(kl[(r() * kl.length) | 0] + gs() * 0.03);
         const p = naRukave(ar, t), w = R.shir * (0.45 + 0.9 * t) * (R.bar && t < 0.22 ? 0.55 : 1), d = gs() * w, [x, y] = P(p.x + p.nx * d, p.y + p.ny * d), u = r();
         const col = u < 0.5 ? baza : u < 0.8 ? smes(baza, [255, 255, 255], 0.6) : u < 0.93 ? [255, 214, 170] : [170, 200, 255]; g.fillStyle = rgba(col, 0.25 + 0.6 * r()); const s = (0.5 + Math.pow(r(), 4) * 2.2) * n / 1280; g.fillRect(x, y, s, s); }
-      if (R.vetka) for (let j = 0; j < 260; j++) { const u = r(), t = 0.5 + 0.24 * u, p = naRukave(ar, t), d = R.shir * (1.8 * u + 0.25) + gs() * R.shir * 0.35, [x, y] = P(p.x - p.nx * d, p.y - p.ny * d); g.fillStyle = rgba(smes(baza, [255, 255, 255], 0.4), 0.3 + 0.4 * r()); g.fillRect(x, y, 1.2, 1.2); } // ветка, как отрог Ориона
-      if (R.bar) { const tep = oblako('#ffd6a0'); for (const p of ar.pts) { if (p.t > 0.28 || Math.random() < 0.5) continue; const [x, y] = P(p.x, p.y), s = k * R.shir * 1.3; g.globalAlpha = 0.06; g.drawImage(tep, x - s, y - s, 2 * s, 2 * s); } g.globalAlpha = 1; } // перемычка — тёплое вытянутое свечение
+      if (R.vetka) for (let j = 0; j < 90; j++) { const u = r(), t = 0.5 + 0.24 * u, p = naRukave(ar, t), d = R.shir * (1.8 * u + 0.25) + gs() * R.shir * 0.9, [x, y] = P(p.x - p.nx * d, p.y - p.ny * d); g.fillStyle = rgba(smes(baza, [255, 255, 255], 0.4), 0.3 + 0.4 * r()); g.fillRect(x, y, 1.2, 1.2); if (j % 2 === 0) { const s = k * R.shir * 0.9; g.globalAlpha = V.dym_a * 1.4; g.drawImage(dym, x - s, y - s, 2 * s, 2 * s); g.globalAlpha = 1; } } // ветка, как отрог Ориона
+      if (R.bar) { const tep = oblako('#ffd6a0'); for (const p of ar.pts) { if (p.t > 0.28 || Math.random() < 0.5) continue; const s = k * R.shir * 1.3; g.globalAlpha = 0.02; for (const z of [1, -1]) { const [x, y] = P(z * p.x, z * p.y); g.drawImage(tep, x - s, y - s, 2 * s, 2 * s); } } g.globalAlpha = 1; } // перемычка — тёплое вытянутое свечение
       for (let j = 0; j < R.hii; j++) { const t = 0.15 + r() * 0.85, p = naRukave(ar, t), d = (0.25 + r() * 0.5) * R.shir, [x, y] = P(p.x + p.nx * d, p.y + p.ny * d), s = (1 + r() * 2.2) * n / 1280; const q2 = g.createRadialGradient(x, y, 0, x, y, s * 2.4); q2.addColorStop(0, 'rgba(255,150,195,0.6)'); q2.addColorStop(1, 'rgba(255,80,140,0)'); g.fillStyle = q2; g.fillRect(x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8); }
       for (let j = 0; j < R.golubye; j++) { const t = 0.2 + r() * 0.8, p = naRukave(ar, t), d = gs() * R.shir * 0.6, [x, y] = P(p.x + p.nx * d, p.y + p.ny * d), s = (1.5 + r() * 2) * n / 1280; const q2 = g.createRadialGradient(x, y, 0, x, y, s * 2); q2.addColorStop(0, 'rgba(200,220,255,0.55)'); q2.addColorStop(1, 'rgba(120,160,255,0)'); g.fillStyle = q2; g.fillRect(x - s * 2, y - s * 2, s * 4, s * 4); }
-      if (R.sputnik) { const p = naRukave(ar, 1), [x, y] = P(p.x + p.tx * 0.06, p.y + p.ty * 0.06), s = k * 0.05; const q2 = g.createRadialGradient(x, y, 0, x, y, s); q2.addColorStop(0, 'rgba(255,236,200,0.8)'); q2.addColorStop(0.4, 'rgba(255,210,160,0.25)'); q2.addColorStop(1, 'rgba(255,190,140,0)'); g.fillStyle = q2; g.fillRect(x - s, y - s, 2 * s, 2 * s); } // спутник NGC 5195 у конца рукава M51
+      if (R.sputnik) { const p = naRukave(ar, 1), [x, y] = P(p.x + p.tx * 0.06, p.y + p.ty * 0.06), s = k * 0.085; const q2 = g.createRadialGradient(x, y, 0, x, y, s); q2.addColorStop(0, 'rgba(255,236,200,0.95)'); q2.addColorStop(0.4, 'rgba(255,210,160,0.25)'); q2.addColorStop(1, 'rgba(255,190,140,0)'); g.fillStyle = q2; g.fillRect(x - s, y - s, 2 * s, 2 * s); } // спутник NGC 5195 у конца рукава M51
     });
     g.globalCompositeOperation = 'source-over'; // пыль — тёмные полосы по внутренней кромке рукава
     { const ten = oblako('#05030a'); AR.forEach(ar => { const R = ar.R; if (!R.pyl) return; for (let j = 0; j < V.pyl; j++) { const t = 0.12 + r() * 0.88, p = naRukave(ar, t), w = R.shir * (0.45 + 0.9 * t), d = -w * (0.3 + 0.25 * r()), [x, y] = P(p.x + p.nx * d, p.y + p.ny * d), s = k * w * (0.45 + 0.45 * r()); g.globalAlpha = V.pyl_a * R.pyl * (0.5 + r()); g.drawImage(ten, x - s, y - s, 2 * s, 2 * s); } }); g.globalAlpha = 1; } // пыль: тёмные клочья по внутренней кромке рукава
-    g.globalCompositeOperation = 'lighter'; { const q = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, k * 0.24); q.addColorStop(0, 'rgba(255,248,230,0.95)'); q.addColorStop(0.25, 'rgba(255,222,160,0.55)'); q.addColorStop(0.6, 'rgba(255,190,120,0.16)'); q.addColorStop(1, 'rgba(255,170,100,0)'); g.fillStyle = q; g.fillRect(0, 0, n, n); }
+    g.globalCompositeOperation = 'lighter'; { const q = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, k * 0.24); q.addColorStop(0, 'rgba(255,248,230,0.8)'); q.addColorStop(0.25, 'rgba(255,222,160,0.4)'); q.addColorStop(0.6, 'rgba(255,190,120,0.16)'); q.addColorStop(1, 'rgba(255,170,100,0)'); g.fillStyle = q; g.fillRect(0, 0, n, n); }
     return { c, k, n }; }
 
   // ── Кадр ──
@@ -176,19 +176,19 @@ export function sozdat(G) {
       const p = naRukave(ar, g.t), s = vEkran(p.x + p.nx * g.off * w, p.y + p.ny * g.off * w); svet(ctx, s.x, s.y, 4 + 3 * z, vHex(smes(c, [255, 255, 255], 0.5)), a); }
     ctx.globalAlpha = 1;
     // Сердце
-    { const p = vEkran(0, 0), R = kam.s * 0.07; svet(ctx, p.x, p.y, R * (3 + 0.2 * Math.sin(t * 1.2)), G.serdce.c, 0.9 * A, 1.4); luchi(ctx, p.x, p.y, R * 2.2, G.serdce.c, 0.45 * A, 0.1); }
+    { const p = vEkran(0, 0), R = Math.min(kam.s * 0.07, 16); svet(ctx, p.x, p.y, R * (3 + 0.2 * Math.sin(t * 1.2)), G.serdce.c, (0.9 - 0.45 * z) * A, 1.4); luchi(ctx, p.x, p.y, R * 3, G.serdce.c, 0.45 * A, 0.1); }
     // стражи и системы
     const px0 = lerp(V.zv_gal_px, V.zv_sek_px, z);
     for (const m of M.str) { const p = vEkran(m.x, m.y), st = S.straz(m.boss); ctx.globalAlpha = A; straz(ctx, p.x, p.y, px0 * 1.25, m.Z, t, st, 0); if (st === 'tek') kolco(p.x, p.y, px0 * 2.4, m.Z.c, t, A); }
     ctx.globalAlpha = 1;
-    for (const m of M.sis) { const p = vEkran(m.x, m.y), st = S.sis(m.blok), Z = m.Z, R = px0 * (0.55 + 0.65 * Z.r), tus = st === 'zakr' ? 0.3 : 1, c = st === 'zakr' ? rgba(smes(Z.c, [110, 110, 150], 0.55), 1) : Z.c, ch = st === 'zakr' ? '#7d7f9e' : Z.c;
-      svet(ctx, p.x, p.y, R * (5 + 6 * Z.svet) * (st === 'zakr' ? 0.45 : 1), ch, A * (st === 'zakr' ? 0.45 : 0.9)); svet(ctx, p.x, p.y, R * 1.6, st === 'zakr' ? '#b4b6d8' : ch, A * (st === 'zakr' ? 0.7 : 1), 2);
+    for (const m of M.sis) { const p = vEkran(m.x, m.y), st = S.sis(m.blok), Z = m.Z, R = px0 * (0.55 + 0.65 * Z.r), tus = st === 'zakr' ? 0.3 : 1, c = Z.c, ch = st === 'zakr' ? vHex(smes(Z.c, [90, 90, 120], 0.35)) : Z.c;
+      svet(ctx, p.x, p.y, R * (5 + 6 * Z.svet) * (st === 'zakr' ? 0.5 : 1), ch, A * (st === 'zakr' ? 0.5 : 0.9)); ctx.globalCompositeOperation = 'source-over'; { const q = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 1.05); q.addColorStop(0, rgba(smes(ch, [255, 255, 255], 0.55), A * (st === 'zakr' ? 0.45 : 1))); q.addColorStop(0.6, rgba(ch, A * (st === 'zakr' ? 0.4 : 1))); q.addColorStop(1, rgba(ch, 0)); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.05, 0, TAU); ctx.fill(); } ctx.globalCompositeOperation = 'lighter'; /* ядро звезды своим цветом: издали система — одна цветная звезда */
       if (Z.luchi && st !== 'zakr') luchi(ctx, p.x, p.y, R * (4 + 5 * Z.svet), Z.c, A * 0.5 * (0.85 + 0.15 * Math.sin(t * 2 + m.blok)), 0.05);
       if (Z.para && st !== 'zakr') svet(ctx, p.x + R * 1.4, p.y - R * 0.6, R * 1.1, Z.para, A * 0.9, 2);
-      if (st === 'zakr' && z > 0.3 && m.sek === (vid === 'sis' ? uzelPo(sis).sek : sek)) { ctx.beginPath(); ctx.arc(p.x, p.y, R * 2.3, 0, TAU); ctx.strokeStyle = rgba('#c8cbf0', 0.3 * A * z); ctx.lineWidth = 1; ctx.stroke(); }
+      if (st === 'zakr' && z > 0.3 && m.sek === (vid === 'sis' ? uzelPo(sis).sek : sek)) { ctx.beginPath(); ctx.arc(p.x, p.y, R * 2.3, 0, TAU); ctx.strokeStyle = rgba(ch, 0.35 * A * z); ctx.lineWidth = 1; ctx.stroke(); }
       if (st === 'tek') kolco(p.x, p.y, R * 3.4, Z.c, t, A); void c; }
     // подписи: на всей сети — сектора, в секторе — системы и среднее ★
-    ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center';
+    ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6;
     if (z < 0.6) { const a = A * (1 - z / 0.6); AR.forEach((ar, q) => { const p = naRukave(ar, 1), ot = S.sekOtkryt(q + 1), Ar = oblast(), d = Math.hypot(p.x, p.y) || 1, s = vEkran(p.x + p.x / d * 0.1, p.y + p.y / d * 0.1), x = zaj(s.x, 58, Ar.w - 58), y = zaj(s.y, Ar.y + 12, Ar.y + Ar.h - 12);
       ctx.globalAlpha = a * (ot ? 1 : 0.55); ctx.font = '800 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = o.sektora ? o.sektora[q].c : '#fff'; ctx.fillText(o.sektora ? o.sektora[q].imya.toUpperCase() : '', x, y);
       let n = 0; for (let b = q * 3 + 1; b <= q * 3 + 3; b++) for (let u = 0; u < 5; u++) n += S.zvUr(b, u); if (ot) { ctx.font = '600 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,214,102,0.9)'; ctx.fillText('★ ' + n, x, y + 15); } }); }
@@ -196,9 +196,10 @@ export function sozdat(G) {
       for (const m of [...M.sis, ...M.str]) { if (vid === 'sek' && !perehod && m.sek !== sek) continue; const p = vEkran(m.x, m.y), st = m.blok ? S.sis(m.blok) : S.straz(m.boss), im = m.blok ? (o.U && o.U.bloki[m.blok - 1] ? o.U.bloki[m.blok - 1].imya : '') : (o.U && o.U.strazhi[m.boss - 1] ? o.U.strazhi[m.boss - 1].imya : ''), dy = px0 * (m.blok ? (st === 'tek' ? 4.6 : 3) : 3.4);
         ctx.globalAlpha = a * (st === 'zakr' ? 0.45 : 0.95); ctx.font = (st === 'tek' ? '700 ' : '600 ') + '12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = st === 'tek' ? '#ffffff' : '#c9cdf0'; ctx.fillText(im, p.x, p.y + dy + 10);
         if (m.blok && st !== 'zakr') { const sr = S.srednee(m.blok); if (sr) { ctx.font = '700 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(tx(G.tekst.srednee, { n: sr.toFixed(1).replace('.', ',') }), p.x, p.y + dy + 25); } } } }
-    if (vid !== 'gal' || perehod) { const q = vid === 'sis' ? uzelPo(sis).sek : sek, a = A * z, Ar = oblast(); ctx.globalAlpha = a; ctx.font = '800 15px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = o.sektora ? o.sektora[q - 1].c : '#fff'; ctx.fillText(o.sektora ? o.sektora[q - 1].imya.toUpperCase() : '', Ar.w / 2, Ar.y + 4);
+    { const Ar = oblast(), q0 = ctx.createLinearGradient(0, 0, 0, Ar.y + 44); q0.addColorStop(0, 'rgba(4,5,13,0.9)'); q0.addColorStop(0.7, 'rgba(4,5,13,0.6)'); q0.addColorStop(1, 'rgba(4,5,13,0)'); ctx.globalAlpha = A * z; ctx.fillStyle = q0; ctx.fillRect(0, 0, W, Ar.y + 44); } /* тёмная полоса под заголовком сектора */
+    if (vid !== 'gal' || perehod) { const q = vid === 'sis' ? uzelPo(sis).sek : sek, a = A * A * A * z, Ar = oblast(); ctx.globalAlpha = a; ctx.font = '800 15px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = o.sektora ? o.sektora[q - 1].c : '#fff'; ctx.fillText(o.sektora ? o.sektora[q - 1].imya.toUpperCase() : '', Ar.w / 2, Ar.y + 4);
       ctx.font = '500 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,205,240,0.55)'; ctx.fillText(tx(G.tekst.obrazec, { g: G.rukava[q - 1].obrazec }), Ar.w / 2, Ar.y + 20); }
-    ctx.globalAlpha = 1; }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
   function kolco(x, y, R, c, t, A) { ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 2; j++) { const e = ((t * 0.6 + j * 0.5) % 1); ctx.beginPath(); ctx.arc(x, y, R * (0.55 + e * 0.8), 0, TAU); ctx.strokeStyle = rgba(c, A * 0.75 * (1 - e)); ctx.lineWidth = 1.6; ctx.stroke(); } }
 
   // ── Система изнутри ──
@@ -219,9 +220,7 @@ export function sozdat(G) {
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const m of sisMesta) { if (m.st === 'zakr') { ctx.beginPath(); ctx.ellipse(m.cx, m.cy, m.rx, m.ry, 0, 0, TAU); ctx.strokeStyle = 'rgba(150,150,210,0.035)'; ctx.lineWidth = 1; ctx.stroke(); continue; }
         for (let j = 0; j < 16; j++) { const a0 = m.f - (j + 1) * 0.07, a1 = m.f - j * 0.07; ctx.beginPath(); ctx.ellipse(m.cx, m.cy, m.rx, m.ry, 0, a0, a1); ctx.strokeStyle = rgba(m.kp.c, 0.45 * (1 - j / 16) * (m.st === 'tek' ? 1 : 0.7)); ctx.lineWidth = 1.6 * K; ctx.stroke(); }
-        const mx = (cx + m.x) / 2, my = (cy + m.y) / 2, dx = m.x - cx, dy = m.y - cy, kx = mx - dy * 0.22, ky = my + dx * 0.22, pul = m.st === 'tek' ? 0.5 + 0.5 * Math.sin(t * 3) : 0.6;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(kx, ky, m.x, m.y); ctx.strokeStyle = rgba(smes(Z.c, hex(m.kp.c), 0.5), 0.1 + 0.12 * pul); ctx.lineWidth = (m.st === 'tek' ? 2.2 : 1.2) * K; ctx.stroke();
-        const e = (t * 0.32 + m.i * 0.21) % 1, ex = (1 - e) * (1 - e) * cx + 2 * (1 - e) * e * kx + e * e * m.x, ey = (1 - e) * (1 - e) * cy + 2 * (1 - e) * e * ky + e * e * m.y; svet(ctx, ex, ey, 7 * K, Z.c, A * 0.8, 2); }
+      }
       // звезда системы
       const Rc = lerp(V.centr_px[0], V.centr_px[1], Z.r) * K * Math.min(1, Ar.h / 560 + 0.2), ot = S.sis(b) !== 'zakr', tus = ot ? 1 : 0.4, krasn = /^M|^C/.test(Z.klass) && Z.r > 0.8;
       svet(ctx, cx, cy, Rc * (5 + 4 * Z.svet), ot ? Z.c : '#7d7f9e', 0.8 * tus * A);
@@ -233,14 +232,14 @@ export function sozdat(G) {
       for (const m of sisMesta) { const c = m.st === 'zakr' ? '#6d6f90' : m.kp.c, R = m.r * (m.k === vybor ? 1.25 : 1);
         if (rozhd && rozhd.k === m.k) { const e = zaj((performance.now() - rozhd.t0) / V.rozhd_ms); svet(ctx, m.x, m.y, R * (3 + 22 * vyhod(e)) , m.kp.c, A * (1 - e) * 0.9, 2); }
         const rz = rozhd && rozhd.k === m.k ? vyhod(zaj((performance.now() - rozhd.t0) / V.rozhd_ms * 1.6)) : 1;
-        if (m.st === 'zakr') { svet(ctx, m.x, m.y, R * 2.6, '#6a6c8c', A * 0.35); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(m.x, m.y, R * 0.55, 0, TAU); ctx.fillStyle = rgba('#8c8eb0', 0.55 * A); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; continue; } /* не зажжена: тусклый уголёк без света */
+        if (m.st === 'zakr') { const cz = vHex(smes(m.kp.c, [80, 80, 110], 0.45)); svet(ctx, m.x, m.y, R * 3.2, cz, A * 0.4); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(m.x, m.y, R * 0.75, 0, TAU); ctx.fillStyle = rgba(cz, 0.6 * A); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; continue; } /* не зажжена: тусклый уголёк без света */
         svet(ctx, m.x, m.y, R * 6 * rz, c, A * 0.9);
-        svet(ctx, m.x, m.y, R * 1.7 * Math.max(0.4, rz), c, A, 2);
+        svet(ctx, m.x, m.y, R * 1.7 * Math.max(0.4, rz), c, A, 2); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(m.x, m.y, R * 0.7 * Math.max(0.3, rz), 0, TAU); ctx.fillStyle = rgba(smes(c, [255, 255, 255], 0.25), A); ctx.fill(); ctx.globalCompositeOperation = 'lighter';
         if (m.st === 'tek') { kolco(m.x, m.y, R * 3.2, m.kp.c, t, A); ctx.globalCompositeOperation = 'lighter'; }
         if (m.k === vybor) { ctx.beginPath(); ctx.arc(m.x, m.y, R * 2.4, 0, TAU); ctx.strokeStyle = rgba('#ffffff', 0.75 * A); ctx.lineWidth = 1.5; ctx.stroke(); } }
     }
     // подписи: имя системы и её звезда-образец, у уровней — ★ и имя текущего / выбранного
-    ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.globalAlpha = A * zaj((K - 0.6) / 0.4);
+    ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A * zaj((K - 0.85) / 0.15);
     const im = u.boss ? (o.U && o.U.strazhi[u.boss - 1] ? o.U.strazhi[u.boss - 1].imya : '') : (o.U && o.U.bloki[u.blok - 1] ? o.U.bloki[u.blok - 1].imya : '');
     ctx.font = '800 18px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = rgba(smes(sc, [255, 255, 255], 0.35), 1); ctx.fillText(im, Ar.w / 2, Ar.y + 8);
     ctx.font = '500 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(Z.imya + ' · ' + Z.tip + (Z.klass ? ' ' + Z.klass : ''), Ar.w / 2, Ar.y + 26);
@@ -249,7 +248,7 @@ export function sozdat(G) {
       if (m.st === 'gorit') { ctx.font = (m.k === vybor ? '700 14px' : '700 10px') + ' Inter, -apple-system, system-ui, sans-serif'; const s = '★★★', w = ctx.measureText('★').width; for (let j = 0; j < 3; j++) { ctx.fillStyle = j < zv ? '#ffd666' : 'rgba(255,255,255,0.22)'; ctx.fillText(s[j], m.x + (j - 1) * (w + 1), m.y + m.r + (m.k === vybor ? 26 : 16)); } }
       if (pok) { const ur = o.U && o.U.bloki[u.blok - 1] && o.U.bloki[u.blok - 1].urovni[m.i]; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText(ur ? ur.imya : '', m.x, m.y - m.r * (m.k === vybor ? 3 : m.st === 'tek' ? 3.4 : 1) - 10);
         if (m.k === vybor) { ctx.font = '500 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(m.kp.tip, m.x, m.y + m.r + 44); } } }
-    ctx.restore(); }
+    ctx.shadowBlur = 0; ctx.restore(); }
 
   // ── Касания, щипок, протяжка ──
   const pal = new Map(); let nach = null, shch = 0;
