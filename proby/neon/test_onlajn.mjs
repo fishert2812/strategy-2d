@@ -250,6 +250,24 @@ for (const kto of ['drug', 'hozyain']) { const cX = await b.newContext({ service
   // П6: настоящая связь с ящиком, сеть выключена — через 3 с карта без меток, ошибок нет
   const P6 = await cR.newPage(); P6.on('pageerror', e => osh.push(e.message)); if (P6.routeWebSocket) await P6.routeWebSocket(/.*/, ws => ws.close()); await P6.goto(URL0.replace(/\?.*$/, '?seed=5')); await P6.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await cR.setOffline(true); await P6.waitForTimeout(3200);
   const m6 = await metki(P6); nado(m6 === '' && !osh.length, 'М1 П6: сеть выключена, жду 3 с — карта без меток, ошибок нет: ' + m6 + osh.join('; ')); await cR.setOffline(false); await cR.close(); }
+// test_onlajn_rubezhi: «Цена и Осада» + «Рубежи» вдвоём (rezhimy.md А3.3). Галочки задаёт хозяин. Оба ставят заставу (ход [кто, откуда, −1, x, y]),
+// у друга поле повёрнуто: его застава в общей партии в точке (−x, −y). Отпечатки полей с заставами совпадают такт в такт, жест заставы платит цену.
+{ const cR = await b.newContext({ serviceWorkers: 'block' }), H = await cR.newPage(), G = await cR.newPage(), err = [];
+  for (const p of [H, G]) { await p.setViewportSize({ width: 390, height: 844 }); p.on('pageerror', e => err.push(e.message)); await p.addInitScript(() => localStorage.setItem('neon_opyty', '{"sozv":"vykl","cena":"vkl","rubezhi":"vkl"}')); }
+  await H.goto(URL0 + '&profil=rh'); await H.waitForSelector('button[data-m="drug"]', { timeout: 15000 }); await H.click('button[data-m="drug"]'); await H.click('button[data-m="d_pozvat"]');
+  await H.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 10000 }); const k = await sost(H, () => window.__onlajn.sost().kod);
+  await G.goto(URL0 + '&profil=rg&drug=' + k);
+  const idut = await Promise.all([H, G].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 30, null, { timeout: 30000 }).then(() => true, () => false)));
+  const zastava = p => sost(p, () => { const s = window.__onlajn.sost(), S = s.V, hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); // точка на пути от своего Ядра вверх, не ближе 1,3 к любой планете
+    for (let dy = 2; dy < 6; dy += 0.25) for (const dx of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const x = hq.x + dx, y = hq.y + dy; if (S.doma.every(d => Math.hypot(d.x - x, d.y - y) >= 1.3)) return { x, y, k: window.__onlajn.ON.poslatZ(S, null, hq.id, x, y), tc: s.tc }; } return null; });
+  const zh = await zastava(H), zg = await zastava(G), T = Math.max(zh ? zh.tc : 0, zg ? zg.tc : 0) + 40;
+  await Promise.all([H, G].map(p => p.waitForFunction(t => window.__onlajn.sost().tc >= t, T, { timeout: 20000 }).catch(() => {})));
+  const [a, g] = await Promise.all([H, G].map(p => sost(p, () => { const s = window.__onlajn.sost(), P = window.__neon.P; return { sled: s.sled, rub: !!P.rubezhi, cena: !!P.cena_osada, zast: (s.K.zast || []).map(z => ({ vlad: z.vlad, x: +z.x.toFixed(2), y: +z.y.toFixed(2) })), vid: (s.V.zast || []).filter(z => z.vlad === 1).map(z => ({ x: +z.x.toFixed(2), y: +z.y.toFixed(2) })), cz: s.K.doma.filter(d => d.tip === 'hq').map(d => (d.cz || []).length) }; })));
+  let vse = 0, raz = 0; for (const t in a.sled) if (g.sled[t] && /\|/.test(a.sled[t])) { vse++; if (a.sled[t] !== g.sled[t]) raz++; }
+  const tam = (z, x, y, vlad) => z.some(q => q.vlad === vlad && Math.abs(q.x - x) < 0.02 && Math.abs(q.y - y) < 0.02);
+  nado(idut.every(Boolean) && a.rub && g.rub && a.cena && g.cena && zh && zh.k > 0 && zg && zg.k > 0 && tam(a.zast, zh.x, zh.y, 1) && tam(a.zast, -zg.x, -zg.y, 2) && tam(g.zast, -zg.x, -zg.y, 2) && g.vid.some(q => Math.abs(q.x - zg.x) < 0.02 && Math.abs(q.y - zg.y) < 0.02) && a.cz.every(n => n > 0) && vse > 10 && raz === 0 && !err.length,
+    `test_onlajn_rubezhi: галочки хозяина (цена ${a.cena}/${g.cena}, рубежи ${a.rub}/${g.rub}); заставы хозяина и друга встали в общей партии, у друга своя повёрнута; цена заплачена (${a.cz}); тактов с заставами сверено ${vse}, расхождений ${raz}: ` + JSON.stringify({ idut, zh, zg, zast: a.zast, err }));
+  await cR.close(); }
 nado(!oshibki.length, 'ошибок скрипта нет' + (oshibki.length ? ': ' + oshibki.join('; ') : ''));
 console.log(`паспорт: заказано — партия двух окон по ссылке до конца; на деле — код ${kod}, тактов ${s2.kh}, сверено тактов ${s2.vse}, конец ${konec ? 'есть' : 'нет'}`);
 await b.close();

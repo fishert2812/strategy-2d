@@ -362,13 +362,13 @@ let drag = null; const vybran = new Set(), uzlyVid = [];
 const zovPara = d => d.tip === 'chervo' && d.para != null && !!D.chervo && (drag ? drag.ist.has(d.para) : vybran.has(d.para)) && S.doma[d.para].vlad === 1; // тянешь из своей спирали — парная зовёт: туда искры прыгнут мигом
 const domPod = (x, y) => { let luch = null, best = 1.25; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best) { best = L; luch = d; } } return luch; };
 const cenaVid = (klass, n) => { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (hq) vsplyv(hq.x + radius(hq) + 0.8, hq.y - 0.6, TX('pole.cena', { n: n ?? BC.cenaZhesta(S, P, 1) }), klass); }; // «−N» у своего Ядра: цена жеста
-function otpravit(ist, cel) { // «Цена и Осада»: в Ядре меньше цены — жест не идёт; вдвоём цену платит такт обоих телефонов (onlajn.js → hody)
+function otpravit(ist, cel) { // «Цена и Осада»: в Ядре меньше цены — жест не идёт; цену платит и застава «Рубежей», она идёт через otpravit0; вдвоём цену платит такт обоих телефонов (onlajn.js → hody)
   if (P.cena_osada && !BC.mozhet(S, P, 1)) { cenaVid(2); return 0; }
   return P.cena_osada && !ON.idet() ? BC.zhest(S, P, 1, () => otpravit0(ist, cel)) : otpravit0(ist, cel);
 }
 function otpravit0(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
-  for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = P.rubezhi && cel.zast ? RB.poslatZ(S, P, id, cel.x, cel.y) : (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
+  for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = P.rubezhi && cel.zast ? (ON.idet() ? ON.poslatZ : RB.poslatZ)(S, P, id, cel.x, cel.y) : (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
   if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + (cel.zast ? 'z' + cel.x.toFixed(1) + ',' + cel.y.toFixed(1) : cel.id), k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
   if (k) { kolco(cel.x, cel.y, BELYJ, 1.8); if (takt) { vsplyv(pervyj.x, pervyj.y + 0.6, TX('pole.v_takt'), 3); vzryv(pervyj.x, pervyj.y, ZOLOTO, 10, 0.9); muz.zvon(12, 0.3, 0.2, 'square'); muz.zvon(14, 0.3, 0.16, 'square', 0.07); vTaktPodryad++; } else { vTaktPodryad = 0; if (!zvukZap('otryad', 0.4)) zvuk('posyl', 400, 900, 0.13, 0.1, 'triangle'); } }
   return k;
