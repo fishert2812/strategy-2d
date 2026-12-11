@@ -259,6 +259,7 @@ export function sozdat(G) {
       const Rc = rC(), ot = S.sis(b) !== 'zakr', tus = ot ? 1 : 0.4, krasn = /^M|^C/.test(Z.klass) && Z.r > 0.8;
       svet(ctx, cx, cy, Rc * (5 + 4 * Z.svet), ot ? Z.c : '#7d7f9e', 0.8 * tus * A);
       if (Z.luchi && ot) luchi(ctx, cx, cy, Rc * (2.6 + 2.6 * Z.svet), Z.c, 0.5 * A, 0.05); /* лучи короче: не режут уровни и кнопки */
+      if (ot) { const kc = vHex(smes(Z.c, [255, 255, 255], 0.45)), pu = 0.85 + 0.15 * Math.sin(t * 0.9); svet(ctx, cx, cy, Rc * 2.1 * pu, kc, 0.55 * A); luchi(ctx, cx, cy, Rc * 2.2, kc, 0.3 * A * pu, t * 0.04, 0.12); luchi(ctx, cx, cy, Rc * 1.7, kc, 0.22 * A, -t * 0.03 + 0.4, 0.12); } /* корона: мягкое сияние и медленные стримеры у края */
       ctx.globalAlpha = A * (ot ? 1 : 0.55); ctx.globalCompositeOperation = 'source-over'; disk(ctx, cx, cy, Rc, ot ? Z.c : vHex(smes(Z.c, [100, 100, 140], 0.6)), t, krasn);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A;
       if (Z.para) { const a = t * 0.4; svet(ctx, cx + Rc * 1.9 * Math.cos(a), cy + Rc * 0.8 * Math.sin(a), Rc * 0.9, Z.para, A * tus, 2); }
