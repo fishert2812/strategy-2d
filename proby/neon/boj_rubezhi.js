@@ -30,6 +30,9 @@ export function poslatZ(S, D, izId, x, y) {
   S.sob.push({ tip: 'zast_posyl', vlad: iz.vlad, k, x, y }); return k;
 }
 
+// Вид (main.js → kudaOtpustit, призрак у пальца): сколько искр ушло бы в заставу в (x, y) с планет ist — тот же счёт, что в poslatZ, без посыла. Ближе min_ot_planety к планете — 0.
+export const skolkoZ = (S, D, ist, x, y) => S.doma.some(d => Math.hypot(d.x - x, d.y - y) < D.rubezhi.zastava.min_ot_planety) ? 0 : [...ist].reduce((q, id) => { const iz = S.doma[id], k = iz && iz.vlad ? Math.ceil((Math.floor(iz.n) - iz.ochered.reduce((s, o) => s + o.ost, 0)) * D.posyl.dolya) : 0; return q + (k >= 1 ? k : 0); }, 0);
+
 // Искра долетела до своей заставы: застава в бою — искра входит в бой; стёрта — гаснет; иначе застава +1.
 // Застава помнит средний вес вошедших искр (z.ves): под ценой дальняя застава слабее ближней, как и отряд.
 export function prishelZ(S, D, w) {

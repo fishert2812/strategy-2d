@@ -137,6 +137,7 @@ const radius = d => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045
 
 const pautina = sozdatSet(THREE, scene, Tnit, D.set); // живая сеть поля: нити между узлами
 const pautFon = sozdatFon(THREE, scene, D.pautina); // фон — космическая паутина (галочка pautina)
+const toplivo = [], toplivoZapas = []; let posledIst = null; // «Цена»: искры-топливо летят из Ядра к первой планете жеста posledIst (у соперника и из самого Ядра — из обода)
 const rostki = []; // отростки: светящаяся нить от сшибки к только что рождённой планете
 function vidDoma(d) { const v = { oreol: list(Tsvet, 3), zona: list(P.zona_pushki ? Tzona : Tkolco, 2), disk: list(Tdisk, 4, false), obod: list(Tkolco, 5), znak: list(Tznak[d.tip], 6), kolco: list(Tkolco, 7), metka: document.createElement('div'), takt: list(Tkolco, 5), luch: list(Tluch, 3), tolchok: 0.5, chislo: -1, vlad: -1, nota0: vid.length, zvonT: 0 };
   v.kolco.material.opacity = 0; metki.appendChild(v.metka); vid.push(v); return v; }
@@ -162,11 +163,11 @@ function novaya(pov = null) {
   if (P.koren) KR.prim(P); vid = []; S = pov && pov.sohrS || novayaPartiya(P, partiya.semya, ur); if (P.koren) KR.nachalo(S, P); /* «Дальний корень»: ходит планировщик */ celPolya(P, S); if (!(pov && pov.sohrS)) localStorage.removeItem('neon_sohr'); // новая партия стирает сохранённую
   nt = null; if (mk) { if (P.rezh) P.rezh.vkl = false; nt = NT.nachalo(NJm, S, P, 0, true); nt.b = { dumaet_s: mk.r.dumaet_s, oshibka: mk.r.oshibka }; nt.mk = 1; if (vkl.dirizher && DZ) DZ.nachalo(DJ, MJ, nt, S, P, { x: mk.x, temp: mkSost.temp, uroven: mk.u, proigr: blk ? blk.proigr : 0, blok: MK.blokNomer(blk) }); } else if (vkl.natyag && NT && !P.koren) { ntSost = ntSost || hran('neon_natyag') || NT.novoe(NJ, !!vkl.natyag_umno); if (P.rezh) P.rezh.vkl = false; nt = NT.nachalo(NJ, S, P, ntSost.s, !!vkl.natyag_umno); const p = sop && sop.p || {}; if (p.dumaet_k) nt.b.dumaet_s *= p.dumaet_k; if (p.oshibka != null) nt.b.oshibka = p.oshibka; } // причуды соперника остаются, скорость мысли и ошибки задаёт подстройка
   S.kasaniy = 0; pokazatSop(); konecT = -1; drag = null; vybran.clear();
-  rostki.length = 0; for (const d of S.doma) vidDoma(d);
+  rostki.length = 0; for (const q of toplivo) { q.m.visible = false; toplivoZapas.push(q.m); } toplivo.length = 0; for (const d of S.doma) vidDoma(d);
   postavitSvitu(); S.doma.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach((d, i) => { vid[d.id].nota0 = i; }); // нота башни: чем выше на поле, тем выше звук
   $('konec').classList.remove('on'); $('seriya').textContent = znachok(); document.body.classList.toggle('verhpodp', !!(P.novichku && sop && sop.st <= P.novichku.podpisi_do)); document.body.classList.toggle('lab', !!P.lab); // ⚙ из угла партии уходит в паузу
   $('podskazka').classList.remove('cel2'); $('podskazka').dataset.h = ''; $('podskazka').textContent = S.poslano || seriya && !P.urok ? '' : P.urok ? P.urok.slovo : P.novichku && P.novichku.podsk_partij != null && (nomer >= P.novichku.podsk_partij || ((blkK() || {}).blok || 1) > 1) ? '' : TX('pole.podsk_start'); /* бывалому подсказка жеста не нужна */ $('podskazka').style.opacity = 1; delete $('podskazka').dataset.zov; $('podskazka').classList.remove('srochno');
-  window.__neon = { S, D, P, vkl, blk, mk, mkSost, nt, blokChto: () => blokChto, vPx, zvezdy, vid, luchiM: () => luchiM, kipenie, puzyrej: () => puzyrej, veterVid: () => veterVid, zapisIgralo: () => zvukZap.igralo || 0, novaya, golosa, sop, lest, zakon, info: renderer.info, vidSshibki: () => ({ tryaska: udarSshibki, kolec: kolca.filter(k => k.t > 0).length, iskr: iskry.length }) }; if (Q.get('test')) { zvTest = 0; window.__neon.konec = (kto, zv) => { if (S.itog || (kto !== 1 && kto !== 2)) return false; zvTest = window.__neon.zvTest = zv || 0; predst = 0; $('sop').classList.remove('on'); S.itog = kto; S.sob.push({ tip: 'konec', kto }); return true; }; } /* окно для kadr.mjs: кончить партию победой (1) или поражением (2), как событие konec из sim.js */ // info — вызовы рисования и память видеокарты для проверки скорости
+  window.__neon = { S, D, P, vkl, blk, mk, mkSost, nt, blokChto: () => blokChto, vPx, zvezdy, vid, luchiM: () => luchiM, kipenie, puzyrej: () => puzyrej, veterVid: () => veterVid, zapisIgralo: () => zvukZap.igralo || 0, novaya, golosa, sop, lest, zakon, info: renderer.info, toplivo: () => toplivo.length, vidSshibki: () => ({ tryaska: udarSshibki, kolec: kolca.filter(k => k.t > 0).length, iskr: iskry.length }) }; if (Q.get('test')) { zvTest = 0; window.__neon.konec = (kto, zv) => { if (S.itog || (kto !== 1 && kto !== 2)) return false; zvTest = window.__neon.zvTest = zv || 0; predst = 0; $('sop').classList.remove('on'); S.itog = kto; S.sob.push({ tip: 'konec', kto }); return true; }; } /* окно для kadr.mjs: кончить партию победой (1) или поражением (2), как событие konec из sim.js */ // info — вызовы рисования и память видеокарты для проверки скорости
   OT.z('партия', pov && pov.onlajn ? 'вдвоём' : 'одна', sop ? 'узел ' + sop.st : '', zakon ? 'закон ' + zakon.k : '', 'расклад ' + partiya.semya, pov && pov.sohrS ? 'продолжена после выхода' : '');
 }
 
@@ -240,8 +241,8 @@ function sobytiya() {
     const d = e.dom != null ? S.doma[e.dom] : null, v = d && vid[d.id];
     if (OTS[e.tip] && (e.tip === 'zahvat' || e.bolshaya || !(chas - OTZ[e.tip] < 2))) { OTZ[e.tip] = chas; OT.z(OTS[e.tip], e.bolshaya ? 'большая' : '', d ? d.tip + ' ' + d.id : e.iz != null ? e.iz + '→' + e.v : '', e.vlad != null ? 'цвет ' + e.vlad : '', 'партия ' + S.t.toFixed(1) + ' с'); } // частые сшибки и прыжки — не чаще раза в 2 с
     if (e.tip === 'vyhod') { v.tolchok = Math.max(v.tolchok, 0.07); if (e.vlad === 1) zvuk('vyhod', 620, 930, 0.05, 0.05, 'sine', 0.06); }
-    else if (e.tip === 'cena') { if (e.vlad === 1) cenaVid(1, e.n); else vsplyv(d.x + radius(d) + 0.8, d.y - 0.6, TX('pole.cena', { n: e.n }), 2); v.tolchok = Math.max(v.tolchok, 0.1); } // «Цена и Осада»: Ядро заплатило за жест
-    else if (e.tip === 'udar') { v.tolchok = Math.max(v.tolchok, 0.14); vzryv(d.x, d.y, CV[e.vlad], 2, 0.6); if (d.tip === 'hq') tryaska = Math.max(tryaska, 0.07);
+    else if (e.tip === 'cena') { if (e.vlad === 1) cenaVid(1, e.n); toplivoPusk(d, e.vlad === 1 && posledIst && posledIst.vlad === 1 && posledIst !== d ? posledIst : null, e.n, CV[e.vlad]); v.tolchok = Math.max(v.tolchok, 0.1); } /* цену соперника числом не пишем: её видно по его розовому топливу */ // «Цена и Осада»: Ядро заплатило за жест
+    else if (e.tip === 'udar') { const sv = e.ves ?? 1; v.tolchok = Math.max(v.tolchok, 0.14 * sv); vzryv(d.x, d.y, CV[e.vlad], 2, 0.6 * sv * sv); /* «Цена»: ves есть только под ценой — ближний удар ярче и толкает сильнее, дальний шипит */ if (d.tip === 'hq') tryaska = Math.max(tryaska, 0.07);
       if (e.vlad === 1) { v.nota = chas - (v.notaT || 0) < 0.5 ? Math.min(12, (v.nota || 0) + 1) : 0; v.notaT = chas; if (chas - (v.zvonT2 || 0) > 0.05) { v.zvonT2 = chas; muz.zvon(5 + v.nota, 0.14, 0.11); } } // штурм поднимается по нотам
       else zvuk('udar2', 210, 110, 0.06, 0.09, 'square', 0.045); }
     else if (e.tip === 'koren') { const W = P.koren.vid, K = P.koren; for (let q = d, n = 0; q && n <= S.doma.length; q = q.korenOt >= 0 ? S.doma[q.korenOt] : null, n++) if (vid[q.id]) vid[q.id].vsp = 1; const hq = S.doma.find(h => h.tip === 'hq' && h.vlad === e.vlad), w = hq && vid[hq.id]; if (w) { w.vsp = 1; w.tolchok = Math.max(w.tolchok, 0.12); } /* «Дальний корень»: порция — весь путь корня до Ядра вспыхивает, Ядро вздрагивает и +1 */
@@ -271,6 +272,10 @@ function sobytiya() {
     } else if (e.tip === 'obmen') { blesk(BELYJ, 0.7); tryaska = Math.max(tryaska, 0.6); medlenno = Math.max(medlenno, 0.5); for (const x of S.doma) { kolco(x.x, x.y, BELYJ, 2); vid[x.id].tolchok = 0.6; } melodiya([1568, 1175, 784, 1175, 1568], 0.07, 'square'); skazat('obmen'); const e3 = $('slava'); e3.innerHTML = `<b>${TX('pole.obmen')}</b><br>${TX('pole.obmen_chto')}`; e3.classList.remove('on'); void e3.offsetWidth; e3.classList.add('on');
     } else if (e.tip === 'skachok') { const a = S.doma[e.iz], b = S.doma[e.v]; const V = D.chervo.vid; if (chas - (a.skT || -9) > V.pauza_s) { a.skT = chas; vzryv(a.x, a.y, CV[e.vlad], V.vhod_iskr, V.vhod_sila); vzryv(b.x, b.y, CV[e.vlad], V.vyhod_iskr, V.vyhod_sila); kolco(b.x, b.y, CV[e.vlad], V.kolco, 1.4); vid[a.id] && (vid[a.id].tolchok = Math.max(vid[a.id].tolchok, V.tolchok)); vid[b.id] && (vid[b.id].tolchok = Math.max(vid[b.id].tolchok, V.tolchok)); zvuk('skok', 1400, 420, 0.12, 0.09, 'sine'); }
     } else if (e.tip === 'uzel') { zvuk('uzel', 300, 140, 0.07, 0.1, 'square', 0.08);
+      if (e.zast) { kolco(e.x, e.y, BELYJ, 1.6); vzryv(e.x, e.y, BELYJ, 12, 0.8); tryaska = Math.max(tryaska, 0.1); otklik(D.otklik, 'sshibka', bezDrozhi); zvuk('lovushka', 520, 180, 0.12, 0.14, 'square', 0.08); } // «Рубежи»: застава поймала чужую искру — вспышка, лязг, толчок
+    } else if (e.tip === 'zast_posyl') { kolco(e.x, e.y, CV[e.vlad], 1.4); zvuk('zastava', 330, 220, 0.16, e.vlad === 1 ? 0.12 : 0.07, 'triangle', 0.1); // застава встала (у соперника — его розовое кольцо на месте)
+    } else if (e.tip === 'zast_taet') { const f = Math.random() * 6.283, r = P.rubezhi.vid.r_zast; vzryv(e.x + Math.cos(f) * r, e.y + Math.sin(f) * r, CV[e.vlad], 2, 0.4); // одна искра отрывается от кольца и гаснет
+    } else if (e.tip === 'zast_sterta') { vzryv(e.x, e.y, CV[e.vlad], 10, 0.7); kolco(e.x, e.y, CV[e.vlad], 1.2); zvuk('zastava_net', 260, 110, 0.18, 0.1, 'sine'); // старую заставу стёрла новая
     } else if (e.tip === 'rozhd') { // вселенная родила планету: отросток тянется от сшибки, на конце вспыхивает новый узел
       const R = P.rozhd; rostki.push({ x0: e.ot.x, y0: e.ot.y, x1: e.x, y1: e.y, t: 0 }); (vid[e.dom] || vidDoma(S.doma[e.dom])).tolchok = 0.9; vzryv(e.x, e.y, ZOLOTO, 30, 1.1); vzryv(e.x, e.y, BELYJ, 14, 0.6); kolco(e.x, e.y, BELYJ, 3.4); kolco(e.x, e.y, ZOLOTO, 2.2); tryaska = Math.max(tryaska, 0.18); if (!zvukZap('zvezda')) melodiya([523, 784, 1047, 1568], 0.07);
       vsplyv(e.x, e.y + 0.4, TX('pole.zvezda'), 3);
@@ -364,15 +369,20 @@ let propT = 0; $('propusk').addEventListener('click', e => propustit(e.currentTa
 // ---------- палец
 let drag = null; const vybran = new Set(), uzlyVid = [];
 const zovPara = d => d.tip === 'chervo' && d.para != null && !!D.chervo && (drag ? drag.ist.has(d.para) : vybran.has(d.para)) && S.doma[d.para].vlad === 1; // тянешь из своей спирали — парная зовёт: туда искры прыгнут мигом
-const domPod = (x, y) => { let luch = null, best = 1.25; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best) { best = L; luch = d; } } return luch; };
+const domPod = (x, y) => { let luch = null, best = 99; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best && L < (P.rubezhi ? Math.max(P.rubezhi.zastava.min_ot_planety, radius(d) + P.rubezhi.vid.zast.lip) : 1.25)) { best = L; luch = d; } } return luch; }; // «Рубежи»: планету ловит её край + lip (нет полосы, где палец не на планете и застава не встаёт)
+// Куда уйдёт отпущенный палец g в (x, y): { dom } — на планету, { zast: k } — застава из k искр (палец стоял над пустым местом, «Рубежи»), null — отмена. Её зовут и отпускание, и призрак у пальца: что видишь, то и будет.
+const kudaOtpustit = (g, x, y) => { const d = domPod(x, y); if (d) return { dom: d }; if (!P.rubezhi || !g.ist.size || chas - g.stoitT < P.rubezhi.vid.zast.ustoj_s || P.cena_osada && !BC.mozhet(S, P, 1)) return null; const k = RB.skolkoZ(S, P, [...g.ist].filter(id => S.doma[id].vlad === 1), x, y); return k ? { zast: k } : null; };
+const cenaNet = () => { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (!hq) return; kolco(hq.x, hq.y, CV[2], 1.8); vzryv(hq.x, hq.y, CV[2], 3, 0.4); vid[hq.id].tolchok = 0.3; zvuk('cena_net', ...P.cena_osada.vid.zvuk.net, 0.14, 'sine'); }; // «Цена»: на жест не хватило — Ядро вздрагивает розовым и глухо «пф», без цифры
+function toplivoPusk(hq, kuda, n, c) { const T = P.cena_osada.vid.toplivo, r = radius(hq); for (let i = 0; i < n; i++) { const f = Math.random() * 6.283, m = toplivoZapas.pop() || list(Tiskra, 11); m.visible = true; m.material.color.setHex(c).lerp(tmp.setHex(BELYJ), 0.5); toplivo.push({ m, x0: hq.x, y0: hq.y, x1: kuda ? kuda.x : hq.x + Math.cos(f) * r * 1.5, y1: kuda ? kuda.y : hq.y + Math.sin(f) * r * 1.5, t: -i * T.raz, c, kuda }); } }
+function toplivoShag(dt) { const T = P.cena_osada && P.cena_osada.vid.toplivo; for (let i = toplivo.length - 1; i >= 0; i--) { const q = toplivo[i]; q.t += dt; const g = Math.max(0, q.t / T.s); if (g >= 1) { if (q.kuda) { vzryv(q.x1, q.y1, q.c, T.vspyshka, 0.6); if (vid[q.kuda.id]) vid[q.kuda.id].tolchok = Math.max(vid[q.kuda.id].tolchok, 0.2); } q.m.visible = false; toplivoZapas.push(q.m); toplivo.splice(i, 1); continue; } const e = 1 - (1 - g) ** 2; q.m.position.set(q.x0 + (q.x1 - q.x0) * e, q.y0 + (q.y1 - q.y0) * e, 0); q.m.scale.setScalar(T.razmer * (q.kuda ? 1 : 1 - g) * (q.t < 0 ? 0 : 1)); q.m.material.opacity = q.kuda ? 1 : 1 - g; } }
 const cenaVid = (klass, n) => { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (hq) vsplyv(hq.x + radius(hq) + 0.8, hq.y - 0.6, TX('pole.cena', { n: n ?? BC.cenaZhesta(S, P, 1) }), klass); }; // «−N» у своего Ядра: цена жеста
 function otpravit(ist, cel) { // «Цена и Осада»: в Ядре меньше цены — жест не идёт; цену платит и застава «Рубежей», она идёт через otpravit0; вдвоём цену платит такт обоих телефонов (onlajn.js → hody)
-  if (P.cena_osada && !BC.mozhet(S, P, 1)) { cenaVid(2); return 0; }
+  if (P.cena_osada && !BC.mozhet(S, P, 1)) { cenaNet(); return 0; }
   return P.cena_osada && !ON.idet() ? BC.zhest(S, P, 1, () => otpravit0(ist, cel)) : otpravit0(ist, cel);
 }
 function otpravit0(ist, cel) {
-  const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
-  for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = P.rubezhi && cel.zast ? (ON.idet() ? ON.poslatZ : RB.poslatZ)(S, P, id, cel.x, cel.y) : (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
+  const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null; posledIst = null;
+  for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = P.rubezhi && cel.zast ? (ON.idet() ? ON.poslatZ : RB.poslatZ)(S, P, id, cel.x, cel.y) : (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; posledIst = pervyj; } k += n; }
   if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + (cel.zast ? 'z' + cel.x.toFixed(1) + ',' + cel.y.toFixed(1) : cel.id), k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
   if (k) { kolco(cel.x, cel.y, BELYJ, 1.8); if (takt) { vsplyv(pervyj.x, pervyj.y + 0.6, TX('pole.v_takt'), 3); vzryv(pervyj.x, pervyj.y, ZOLOTO, 10, 0.9); muz.zvon(12, 0.3, 0.2, 'square'); muz.zvon(14, 0.3, 0.16, 'square', 0.07); vTaktPodryad++; } else { vTaktPodryad = 0; if (!zvukZap('otryad', 0.4)) zvuk('posyl', 400, 900, 0.13, 0.1, 'triangle'); } }
   return k;
@@ -380,9 +390,11 @@ function otpravit0(ist, cel) {
 let vTaktPodryad = 0;
 const rbIskry = [], rbMetki = []; // «Рубежи»: застава — кольцо из отдельных искр и число в центре; долгая сшибка — кольцо двух цветов по доле сторон и число у каждой половины
 function rubezhiVid() { const G = P.rubezhi && P.rubezhi.vid; let i = 0, m = 0;
-  const iskra = (x, y, c) => { const s = rbIskry[i] || (rbIskry[i] = list(Tiskra, 11)); i++; s.visible = true; s.position.set(x, y, 0); s.scale.setScalar(0.3); s.material.color.setHex(c).lerp(tmp.setHex(BELYJ), 0.25); s.material.opacity = 0.95; };
-  const chislo = (x, y, n, vlad, mal) => { const e = rbMetki[m] || (rbMetki[m] = metki.appendChild(document.createElement('div'))); m++; const t = String(n); if (e.textContent !== t) e.textContent = t; e.className = 'metka v' + vlad + (mal ? ' mal' : ''); e.style.display = ''; const [px, py] = vPx(x, y); e.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%)`; };
-  if (G) for (const z of S.zast || []) { if (z.n < 1) continue; const k = Math.min(G.iskr_max, z.n); for (let j = 0; j < k; j++) { const f = chas * 0.6 + j / k * 6.283; iskra(z.x + Math.cos(f) * G.r_zast, z.y + Math.sin(f) * G.r_zast, CV[z.vlad]); } chislo(z.x, z.y, z.n, z.vlad); }
+  const iskra = (x, y, c, raz = 0.3, pr = 0.95) => { const s = rbIskry[i] || (rbIskry[i] = list(Tiskra, 11)); i++; s.visible = true; s.position.set(x, y, 0); s.scale.setScalar(raz); s.material.color.setHex(c).lerp(tmp.setHex(BELYJ), 0.25); s.material.opacity = pr; };
+  const chislo = (x, y, n, vlad, mal, pr = 1) => { const e = rbMetki[m] || (rbMetki[m] = metki.appendChild(document.createElement('div'))); m++; const t = String(n); if (e.textContent !== t) e.textContent = t; e.className = 'metka v' + vlad + (mal ? ' mal' : ''); e.style.display = ''; e.style.opacity = pr; const [px, py] = vPx(x, y); e.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%)`; };
+  const Z = G && G.zast, oblako = (x, y, n, c, pr) => { const k = Math.min(G.iskr_max, Math.max(Z.iskr_min, n * 2)); iskra(x, y, c, G.r_zast * 2.6, Z.svet * pr); for (let j = 0; j < k; j++) { const h = Math.sin(j * 12.9898) * 0.5 + 0.5, f = chas * (0.5 + h * 0.4) + j / k * 6.283, r = G.r_zast * (1 + (h - 0.5) * Z.razbros * 0.5 + Math.sin(chas * 3 + j) * 0.04); iskra(x + Math.cos(f) * r, y + Math.sin(f) * r, c, 0.3 * (1 - Z.razbros / 2 + h * Z.razbros), pr * 0.95); } }; // застава — облако-кольцо: искры разного размера и дальности кружат, в центре свечение (не пунктир)
+  if (G) for (const z of S.zast || []) { if (z.n < 1) continue; oblako(z.x, z.y, z.n, CV[z.vlad], 1); chislo(z.x, z.y, z.n, z.vlad); }
+  const q = G && drag && !drag.cel && !S.itog && kudaOtpustit(drag, drag.x, drag.y); if (q && q.zast) { oblako(drag.x, drag.y, q.zast, CV[1], Z.yarko); chislo(drag.x, drag.y, q.zast, 1, false, Z.yarko + 0.2); } // призрак заставы у замершего пальца: отпустишь — встанет такая
   if (G) for (const u of S.uzly || []) { const a = u.kto[1].length, b = u.kto[2].length, R = (u.R || P.rubezhi.vlet_min) * 0.85, n = G.iskr_sshibka, na = Math.round(n * a / (a + b || 1));
     for (let j = 0; j < n; j++) { const f = -Math.PI / 2 + (j - (na - 1) / 2) / n * 6.283; iskra(u.x + Math.cos(f) * R, u.y + Math.sin(f) * R, CV[j < na ? 1 : 2]); } // своя половина снизу, чужая сверху
     chislo(u.x, u.y - G.chislo_dy, a, 1, true); chislo(u.x, u.y + G.chislo_dy, b, 2, true); }
@@ -396,10 +408,10 @@ cv.addEventListener('pointerdown', e => {
   if (S.itog || pauza) return; S.kasaniy++; kasanie(S, S.t); if (mk) MK.kas(MJ, S); const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
   if (vybran.size && d && !vybran.has(d.id)) { otpravit(vybran, d); vybran.clear(); return; }
   vybran.clear();
-  if (d && d.vlad === 1) { if (P.cena_osada) cenaVid('sv'); drag = { ist: new Set([d.id]), x, y, cel: null, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} zvuk('vzyal', 660, 880, 0.05, 0.08); }
+  if (d && d.vlad === 1) { if (P.cena_osada) for (const q of BC.zvukCeny(P, BC.cenaZhesta(S, P, 1), BC.mozhet(S, P, 1))) setTimeout(() => zvuk(q.net ? 'cena_net' : 'cena' + Math.round(q.t * 100), q.f0, q.f1, q.dl, q.net ? 0.14 : 0.08, q.net ? 'sine' : 'triangle'), q.t * 1000); /* «Цена»: голос цены — сколько щелчков, столько стоит жест; не хватает — глухое «пф» */ drag = { ist: new Set([d.id]), x, y, cel: null, id: e.pointerId, ax: x, ay: y, stoitT: chas }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!P.cena_osada) zvuk('vzyal', 660, 880, 0.05, 0.08); }
 });
 cv.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return; const [x, y] = vMir(e.clientX, e.clientY); drag.x = x; drag.y = y;
+  if (!drag || e.pointerId !== drag.id) return; const [x, y] = vMir(e.clientX, e.clientY); drag.x = x; drag.y = y; if (P.rubezhi && Math.hypot(x - drag.ax, y - drag.ay) > P.rubezhi.vid.zast.drozh) { drag.ax = x; drag.ay = y; drag.stoitT = chas; } // палец сдвинулся — призрак заставы ждёт, пока он снова замрёт
   const d = domPod(x, y);
   if (d && d.vlad === 1 && !drag.ist.has(d.id)) { drag.ist.add(d.id); zvuk('vzyal', 660 + drag.ist.size * 90, 880 + drag.ist.size * 90, 0.05, 0.08); }
   drag.cel = d && !(drag.ist.size === 1 && drag.ist.has(d.id)) ? d : null;
@@ -409,7 +421,7 @@ const otpustil = e => {
   for (const id of [...g.ist]) if (S.doma[id].vlad !== 1) g.ist.delete(id);
   if (e.type === 'pointercancel' || S.itog) return;
   if (g.cel) otpravit(g.ist, g.cel);
-  else { const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y); if (d && g.ist.has(d.id)) for (const id of g.ist) vybran.add(id); else if (P.rubezhi && !d && g.ist.size) otpravit(g.ist, { x, y, zast: true }); } // коснулся и отпустил: башня выбрана, следующее касание — цель
+  else { const [x, y] = vMir(e.clientX, e.clientY), q = kudaOtpustit(g, x, y), d = q && q.dom; if (d && g.ist.has(d.id)) for (const id of g.ist) vybran.add(id); else if (q && q.zast) otpravit(g.ist, { x, y, zast: true }); } // коснулся и отпустил: башня выбрана, следующее касание — цель
 };
 cv.addEventListener('pointerup', otpustil); cv.addEventListener('pointercancel', otpustil);
 // ---------- меню: дом (при запуске и «В меню»), пауза, как играть. Пока меню открыто, партия стоит.
@@ -659,7 +671,7 @@ function kadr(now) {
   for (const w of S.voiny) {
     zhivye.add(w.id); let m = voinVid.get(w.id);
     if (!m) { m = zapas.pop() || list(Tiskra, 11); m.visible = true; voinVid.set(w.id, m); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), 0.25); }
-    const c = P.rubezhi && w.z != null ? RB.celZ(S, w.z) : S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); m.scale.set((turbo ? 1.25 : 0.62) * mer * ves, (turbo ? 0.24 : 0.3) * mer * ves * ves, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
+    const c = P.rubezhi && w.z != null ? RB.celZ(S, w.z) : S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); m.scale.set((turbo ? 1.25 : 0.62) * mer * ves, (turbo ? 0.24 : 0.3) * mer * ves * ves, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25); if (P.cena_osada) { const V = P.cena_osada.vid.teplo, h = BC.teplo(P, w.put || 0); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), V.bel_daleko + (V.bel_blizko - V.bel_daleko) * h).multiplyScalar(V.tusk + (1 - V.tusk) * h); } // «Цена»: остывание — свежая искра белая, дальняя тусклая
   }
   for (const [id, m] of voinVid) if (!zhivye.has(id)) { m.visible = false; zapas.push(m); voinVid.delete(id); }
 
@@ -667,6 +679,7 @@ function kadr(now) {
   let ui = 0; for (const u of S.uzly || []) for (const k of [1, 2]) { const m = uzlyVid[ui] || (uzlyVid[ui] = list(Tsvet, 11)); ui++; const n = u.kto[k].length, f = chas * 14 + k * Math.PI + u.id, r = 0.12 + 0.03 * Math.sqrt(n); m.visible = true; m.position.set(u.x + Math.cos(f) * r, u.y + Math.sin(f) * r, 0); m.scale.setScalar(0.7 + 0.28 * Math.sqrt(n)); m.material.color.setHex(CV[k]).lerp(tmp.setHex(BELYJ), 0.35); m.material.opacity = 0.95; if (Math.random() < 0.25) vzryv(u.x, u.y, CV[k], 1, 0.5); }
   for (; ui < uzlyVid.length; ui++) uzlyVid[ui].visible = false;
   rubezhiVid(); // «Рубежи»: заставы и долгие сшибки
+  if (toplivo.length) toplivoShag(dt);
 
   // луч от пальца, выстрелы, кольца, искры
   let ni = 0;

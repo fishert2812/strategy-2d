@@ -214,7 +214,7 @@ function sshibki(S, D, dt) {
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
   c.n -= vesVoina(D, w) / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
-  if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
+  if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push(D.cena_osada ? { tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n, ves: vesVoina(D, w) } : { tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n }); // ves — только для вида удара (main.js), счёт не трогает
 }
 
 // Ход бота: самая выгодная цель, на которую хватает половин гарнизонов из ближних домов.
