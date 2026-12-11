@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="150"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="151"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -223,7 +223,7 @@ body.ui2 #menu.list.drug #drsp > div { border-radius: 14px; margin-bottom: 6px; 
 body.ui2 #menu.list.drug #drimya { border: 0 !important; border-radius: 10px !important; background: var(--u-plashka); padding: 6px 10px; }
 body.ui2 #menu.velk .zv3 { font-size: 52px; gap: 18px; } body.ui2 #menu.velk .zv3 i { position: relative; } body.ui2 #menu.velk .zv3 i.da::after { content: ''; position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 2px solid var(--u-nagrada); opacity: 0; animation: zvkol 0.6s ease-out both; animation-delay: inherit; }
 @keyframes zvkol { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
-#menu .zvlet { display: none; } body.ui2 #menu.velk .zvlet { display: block; position: fixed; left: 50%; top: 62%; z-index: 5; font-style: normal; font-family: var(--u-zag); font-weight: 800; font-size: 22px; color: var(--u-nagrada); pointer-events: none; opacity: 0; animation: zvlet 0.75s cubic-bezier(.5, 0, .8, .4) 1.6s both; }
+#menu .zvlet { display: none; } body.ui2 #menu.velk .zvlet { display: block; position: fixed; left: 50%; top: 62%; z-index: 5; font-style: normal; font-family: var(--u-zag); font-weight: 800; font-size: 22px; color: var(--u-nagrada); padding: 1px 7px 2px; border-radius: 999px; white-space: nowrap; background: rgba(5, 4, 20, 0.9); box-shadow: 0 0 0 1px rgba(255, 200, 61, 0.5), 0 2px 12px rgba(0, 0, 0, 0.55); /* плотная тёмная подложка: «+N ★» стартует поверх большой золотой звезды и читается на ней */ pointer-events: none; opacity: 0; animation: zvlet 0.75s cubic-bezier(.5, 0, .8, .4) 1.6s both; }
 @keyframes zvlet { 0% { transform: translate(-50%, 0) scale(1); opacity: 0; } 15% { opacity: 1; transform: translate(-50%, -10px) scale(1.25); } 100% { transform: translate(-50%, calc(-62vh + env(safe-area-inset-top) + 18px)) scale(0.7); opacity: 0; } } /* в конце полёта «+N ★» гаснет совсем: призрак на счёте не остаётся */
 body.ui2 #menu.velk .schet.bump { animation: schbump 0.45s cubic-bezier(.2, 1.6, .4, 1); } @keyframes schbump { 40% { transform: translateX(-50%) scale(1.25); } 100% { transform: translateX(-50%) scale(1); } }
 #ktext .sovet { display: block; margin: 14px auto 4px; max-width: 300px; padding: 12px 16px; border-radius: 14px; background: var(--u-plashka); color: var(--u-tekst); font-size: 15px; font-weight: 500; line-height: 1.35; }
