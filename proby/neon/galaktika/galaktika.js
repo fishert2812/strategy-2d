@@ -96,31 +96,75 @@ function disk(ctx, x, y, R, c, t, krasn) { // звезда крупно: пот�
   for (let j = 0; j < 9; j++) { const a = j * 2.39 + t * 0.05 * (j % 2 ? 1 : -1), rr = R * (0.25 + 0.55 * ((j * 0.37) % 1)), bx = x + rr * Math.cos(a), by = y + rr * Math.sin(a), br = R * (krasn ? 0.55 : 0.32) * (0.7 + 0.3 * Math.sin(t * 0.9 + j));
     const q = ctx.createRadialGradient(bx, by, 0, bx, by, br); q.addColorStop(0, rgba(smes(C, [255, 255, 255], 0.5), krasn ? 0.22 : 0.13)); q.addColorStop(1, rgba(C, 0)); ctx.fillStyle = q; ctx.fillRect(bx - br, by - br, 2 * br, 2 * br); }
   ctx.restore(); ctx.globalCompositeOperation = 'source-over'; }
+// Туманности стражей: тяжёлое рисуется один раз в холст (кэш по виду и размеру), кадр кладёт готовый рисунок. Числа — galaktika.json → tuman.
+let TU = {};
+function shumIz(rnd, n = 12) { const v = Array.from({ length: n * n }, () => rnd()), f = (x, y) => { x = (x % n + n) % n; y = (y % n + n) % n; const i = Math.floor(x), j = Math.floor(y), i2 = (i + 1) % n, j2 = (j + 1) % n, fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(v[j * n + i], v[j * n + i2], sx), lerp(v[j2 * n + i], v[j2 * n + i2], sx), sy); };
+  return (x, y) => f(x, y) * 0.55 + f(x * 2.1 + 5.3, y * 2.1 + 1.7) * 0.3 + f(x * 4.3 + 9.1, y * 4.3 + 3.3) * 0.15; }
+function tuman(vid, S, n) { const kl = 't' + vid + n; if (kesh.has(kl)) return kesh.get(kl);
+  const T = TU[vid], E = T.e, s = document.createElement('canvas'); s.width = s.height = n; const g = s.getContext('2d'), u = n / (2 * E), rnd = mulberry32(T.zerno), sh = shumIz(rnd), sh2 = shumIz(rnd), X = v => n / 2 + v * u;
+  const plot = (x, y, k = 1) => zaj((sh(x * k + 3, y * k + 3) - 0.5) * T.kontrast + 0.5), sl = (a, b) => a + (b - a) * rnd(), mix = (a, b, k) => vHex(smes(a, b, zaj(k)));
+  const pyatno = (x, y, r, c, a) => { if (a <= 0.002 || r <= 0) return; const p = r * u; g.globalAlpha = Math.min(1, a); g.drawImage(oblako(c), X(x) - p, X(y) - p, 2 * p, 2 * p); };
+  const nit = (pts, w, c, a) => { if (pts.length < 2 || a <= 0) return; const [x0, y0] = pts[0], [x1, y1] = pts[pts.length - 1], gr = g.createLinearGradient(X(x0), X(y0), X(x1), X(y1));
+    gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(0.3, rgba(c, a)); gr.addColorStop(0.7, rgba(c, a * 0.8)); gr.addColorStop(1, rgba(c, 0)); g.globalAlpha = 1; g.strokeStyle = gr; g.lineCap = 'round';
+    for (const [k, al] of [[3, 0.35], [1, 1]]) { g.globalAlpha = al; g.lineWidth = Math.max(0.6, w * k * u); g.beginPath(); g.moveTo(X(x0), X(y0)); for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(X(pts[i][0]), X(pts[i][1]), X((pts[i][0] + pts[i + 1][0]) / 2), X((pts[i][1] + pts[i + 1][1]) / 2)); g.lineTo(X(x1), X(y1)); g.stroke(); } };
+  const put = (x, y, ug, L, kriv, sh_ = 8) => { const pts = [[x, y]], d = L / sh_; for (let i = 0; i < sh_; i++) { ug += (sh2(x * 1.7 + 11, y * 1.7) - 0.5) * kriv + (rnd() - 0.5) * kriv * 0.3; x += Math.cos(ug) * d; y += Math.sin(ug) * d; pts.push([x, y]); } return pts; };
+  const svetlo = () => { g.globalCompositeOperation = 'lighter'; }, temno = () => { g.globalCompositeOperation = 'source-over'; };
+  if (vid === 'eta') { // Гомункул: два пузыря от звезды, край пузыря ярче (смотрим сквозь толщу), пёстрая пыль, юбка-диск на экваторе, рваные красные сгустки снаружи
+    const L = T.dlina, W = T.shir, shirN = ly => W * Math.pow(Math.max(0, Math.sin(Math.PI * zaj(ly / L))), 0.62);
+    svetlo(); for (let i = 0; i < T.pyaten; i++) { const sg = i % 2 ? 1 : -1, ly = L * Math.sqrt(rnd()), w = shirN(ly), lx = w * (2 * rnd() - 1), kraj = Math.max(Math.abs(lx) / Math.max(w, 1e-3), Math.pow(ly / L, 3)), ves = 0.3 + 0.7 * kraj * kraj, pl = plot(lx * 1.5 + sg * 4, ly * 1.5);
+      pyatno(lx, sg * ly, sl(0.1, 0.3) * (1.1 - 0.4 * ves), mix(S.c, T.teplyj, sh2(lx * 2 + 7, sg * ly * 2) * 1.6 - 0.3), T.a * ves * (0.15 + 1.1 * pl) * (sg > 0 ? 1.15 : 0.9)); }
+    for (let i = 0; i < T.volokon; i++) { const sg = i % 2 ? 1 : -1, ly = L * sl(0.15, 0.7), w = shirN(ly), lx = w * sl(-0.95, 0.95), ug = Math.atan2(sg * 1, lx / W * 0.9) + (rnd() - 0.5) * 0.4; nit(put(lx, sg * ly, ug, sl(0.3, 0.8), 0.6, 6), sl(0.015, 0.04), mix(S.c2, T.teplyj, rnd()), sl(0.05, 0.12)); }
+    for (let i = 0; i < T.yubka; i++) { const ug = (i % 2 ? 0 : Math.PI) + (rnd() - 0.5) * 0.5, r0 = sl(0.3, 0.6), Lv = sl(0.3, 1.3) * (rnd() < 0.1 ? 1.6 : 1); nit(put(Math.cos(ug) * r0, Math.sin(ug) * r0, ug, Lv, 0.35, 6), sl(0.012, 0.03), mix(T.teplyj, S.c2, rnd() * 0.5), sl(0.04, 0.1)); if (rnd() < 0.4) pyatno(Math.cos(ug) * (r0 + Lv * 0.8), Math.sin(ug) * (r0 + Lv * 0.8), sl(0.05, 0.14), T.teplyj, 0.2); }
+    for (let i = 0; i < T.vnesh; i++) { const ug = rnd() * TAU, r = sl(1.4, E * 0.95), x = Math.cos(ug) * r, y = Math.sin(ug) * r, pl = plot(x * 0.9 + 20, y * 0.9); if (pl < 0.45) continue; if (rnd() < 0.3) nit(put(x, y, ug + (rnd() - 0.5) * 0.6, sl(0.15, 0.5), 0.5, 4), sl(0.01, 0.025), T.vnesh_c, 0.18 * pl); else pyatno(x, y, sl(0.04, 0.14), mix(T.vnesh_c, S.c, rnd() * 0.5), 0.22 * pl); }
+    temno(); for (let i = 0; i < T.temnyh; i++) { const sg = i % 2 ? 1 : -1, ly = L * sl(0.15, 0.95), w = shirN(ly) * 0.9, lx = w * (2 * rnd() - 1), pl = sh2(lx * 2.4 + 30, sg * ly * 2.4); if (pl < 0.48) continue; pyatno(lx, sg * ly, sl(0.04, 0.15), T.temnyj, T.kach * 6 * (pl - 0.4)); }
+    for (let i = 0; i < 18; i++) { const sg = i % 2 ? 1 : -1, ly = L * sl(0.2, 0.85), w = shirN(ly); nit(put(-w * sl(0.4, 0.9), sg * ly, sg * sl(-0.6, 0.6), w * sl(0.8, 1.6), 1.2, 8), sl(0.05, 0.11), T.temnyj, sl(0.08, 0.18)); }
+  } else if (vid === 'mira') { // красный гигант в пыльной оболочке: клочья, дуги выброшенных слоёв, струи, тёмная пыль; с одной стороны гуще
+    const [r0, r1] = T.r, f0 = rnd() * TAU; svetlo();
+    for (let i = 0; i < T.pyaten; i++) { const ug = rnd() * TAU, r = r0 + (r1 - r0) * Math.pow(rnd(), 1.6), x = Math.cos(ug) * r, y = Math.sin(ug) * r, ves = Math.exp(-(r - r0) / T.spad) * (1 + T.asim * Math.cos(ug - f0)), pl = plot(x, y, 1.3);
+      pyatno(x, y, sl(0.12, 0.4) * (0.6 + 0.3 * r), mix(T.glub_c, T.teplyj, sh2(x * 1.8, y * 1.8) * 1.5 - 0.2), T.a * ves * (0.1 + 1.2 * pl)); }
+    for (let i = 0; i < T.volokon; i++) { const ug = f0 + (rnd() - 0.5) * TAU * (rnd() < 0.6 ? 0.55 : 1), r = r0 * sl(0.95, 1.1); nit(put(Math.cos(ug) * r, Math.sin(ug) * r, ug + (rnd() - 0.5) * 1.6, sl(0.4, 1.4), 1.1), sl(0.02, 0.06), mix(S.c, T.teplyj, rnd()), sl(0.06, 0.16)); }
+    for (let i = 0; i < T.dugi; i++) { const ug = f0 + (rnd() - 0.5) * 3.2, r = sl(1.3, r1 * 0.95), x = Math.cos(ug) * r, y = Math.sin(ug) * r; nit(put(x, y, ug + Math.PI / 2 * (rnd() < 0.5 ? 1 : -1), sl(0.4, 1.1), 0.5, 7), sl(0.02, 0.05), mix(T.teplyj, S.c, rnd()), sl(0.08, 0.18)); }
+    for (let i = 0; i < T.uzly; i++) { const ug = rnd() * TAU, r = sl(1.05, 2.2); pyatno(Math.cos(ug) * r, Math.sin(ug) * r, sl(0.03, 0.08), mix(T.teplyj, '#ffffff', 0.3), sl(0.2, 0.5)); }
+    temno(); for (let i = 0; i < T.temnyh; i++) { const ug = rnd() * TAU, r = sl(1.05, 2.4), x = Math.cos(ug) * r, y = Math.sin(ug) * r, pl = sh2(x * 2.2 + 40, y * 2.2); if (pl < 0.47) continue; pyatno(x, y, sl(0.05, 0.18), T.temnyj, 0.35 * (pl - 0.4)); }
+    for (let i = 0; i < 16; i++) { const ug = rnd() * TAU, r = sl(1.1, 2.1); nit(put(Math.cos(ug) * r, Math.sin(ug) * r, ug + sl(-0.6, 0.6) + (rnd() < 0.5 ? 0 : Math.PI / 2), sl(0.3, 0.9), 0.9, 7), sl(0.06, 0.13), T.temnyj, sl(0.07, 0.15)); }
+  } else if (vid === 'pulsar') { // Краб: голубое облако излучения пульсара, сетка рыжих волокон гуще к краю, тёмные просветы
+    const [A, B] = T.os; svetlo();
+    for (let i = 0; i < T.pyaten; i++) { const ug = rnd() * TAU, q = Math.sqrt(rnd()), x = Math.cos(ug) * A * q, y = Math.sin(ug) * B * q, pl = plot(x, y, 1.2); pyatno(x, y, sl(0.12, 0.35), mix(S.c, S.c2, sh2(x, y) * 1.4 - 0.2), T.a * (1.25 - q * 0.6) * (0.15 + pl)); }
+    for (let i = 0; i < T.volokon; i++) { const ug = rnd() * TAU, q = Math.pow(rnd(), 0.45) * 0.95, x = Math.cos(ug) * A * q, y = Math.sin(ug) * B * q, ug2 = ug + (rnd() < 0.4 ? (rnd() - 0.5) * 0.6 : Math.PI / 2 * (rnd() < 0.5 ? 1 : -1) + (rnd() - 0.5) * 0.7), c = T.niti[Math.floor(rnd() * rnd() * T.niti.length)];
+      nit(put(x, y, ug2, sl(0.5, 1.5), 0.55, 10), sl(0.012, 0.035), c, sl(0.08, 0.22) * (0.3 + q)); if (rnd() < 0.25) pyatno(x, y, sl(0.03, 0.07), c, 0.35); }
+    temno(); for (let i = 0; i < T.temnyh; i++) { const ug = rnd() * TAU, q = Math.sqrt(rnd()) * 0.95, x = Math.cos(ug) * A * q, y = Math.sin(ug) * B * q, pl = sh2(x * 2 + 50, y * 2); if (pl < 0.46 || q < 0.2) continue; pyatno(x, y, sl(0.06, 0.2), T.temnyj, 0.4 * (pl - 0.4)); }
+  } else if (vid === 'wr') { // WR 104: одна пыльная спираль (Архимедова), клочковатая, к краю шире и тусклее
+    const th1 = TAU * T.vitkov, b = (E * 0.88 - T.r0) / th1; svetlo();
+    for (let th = 0; th < th1; th += T.shag) { const r = T.r0 + b * th, k = th / th1, w = lerp(T.shir[0], T.shir[1], k), pl = plot(Math.cos(th) * r, Math.sin(th) * r, 1.4);
+      for (let j = 0; j < 3; j++) { const dr = (rnd() - 0.5) * 2 * w, ug = th + (rnd() - 0.5) * 0.04, rr = r + dr; pyatno(Math.cos(ug) * rr, Math.sin(ug) * rr, sl(0.5, 1.1) * w, mix(S.c, T.vnesh_c, k * 1.2), T.a * (1 - k * 0.8) * (0.2 + pl) * (1 - Math.abs(dr) / w * 0.6)); } }
+    for (let i = 0; i < 260; i++) { const ug = rnd() * TAU, r = sl(0.5, E * 0.9); pyatno(Math.cos(ug) * r, Math.sin(ug) * r, sl(0.15, 0.4), T.vnesh_c, 0.02 * plot(ug, r)); }
+    temno(); for (let th = 0.4; th < th1; th += T.shag * 4) { const r = T.r0 + b * th, w = lerp(T.shir[0], T.shir[1], th / th1), pl = sh2(Math.cos(th) * r * 2 + 60, Math.sin(th) * r * 2); if (pl < 0.5) continue; const rr = r + (rnd() - 0.5) * w; pyatno(Math.cos(th) * rr, Math.sin(th) * rr, w * sl(0.3, 0.7), T.temnyj, 0.4 * (pl - 0.45)); }
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; kesh.set(kl, s); return s; }
+function tumanNa(ctx, vid, S, x, y, R, ug, a, mash = 1) { const T = TU[vid]; if (!T || a <= 0) return; const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b) || 1, D = 2 * T.e * R * mash, n = Math.max(64, Math.min(TU.n_max || 1024, 2 ** Math.ceil(Math.log2(Math.max(1, D * sc)))));
+  const s = tuman(vid, S, n), A0 = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.save(); ctx.translate(x, y); ctx.rotate(ug); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = zaj(a); ctx.drawImage(s, -D / 2, -D / 2, D, D); ctx.restore(); ctx.globalCompositeOperation = op; ctx.globalAlpha = A0; }
 function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необычные настоящие объекты; glub 0 — мелко на карте, 1 — крупно внутри
-  const tus = sost === 'zakr' ? 0.45 : 1, c = S.c, c2 = S.c2; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const tus = sost === 'zakr' ? 0.45 : 1, c = S.c, c2 = S.c2, A0 = ctx.globalAlpha; ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (S.vid === 'dyra') { // Лебедь X-1: диск аккреции вокруг тёмной середины и голубой сверхгигант рядом
     svet(ctx, x, y, R * 4, c, 0.5 * tus); ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.38); ctx.rotate(t * 0.15);
     for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(0, 0, R * (0.95 + j * 0.4), 0, TAU); ctx.strokeStyle = rgba(smes(c, [255, 255, 255], 0.5 - j * 0.12), (0.95 - j * 0.2) * tus); ctx.lineWidth = Math.max(1.2, R * (0.4 - j * 0.07)); ctx.stroke(); }
     ctx.restore(); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(x, y, R * 0.62, 0, TAU); ctx.fillStyle = '#020104'; ctx.fill(); ctx.globalCompositeOperation = 'lighter';
     ctx.beginPath(); ctx.arc(x, y, R * 0.66, 0, TAU); ctx.strokeStyle = rgba(smes(c, [255, 255, 255], 0.5), 0.95 * tus); ctx.lineWidth = Math.max(1, R * 0.08); ctx.stroke();
     const a = t * 0.3; svet(ctx, x + R * 3.2 * Math.cos(a), y + R * 1.3 * Math.sin(a), R * (glub ? 2.2 : 1.6), c2, 0.9 * tus);
-  } else if (S.vid === 'pulsar') { // Краб: крошечная нейтронная звезда, два луча вращаются, вокруг волокна туманности
-    for (let j = 0; j < 14; j++) { const a = j / 14 * TAU + Math.sin(j * 3.1) * 0.3, L = R * (2.2 + 1.2 * ((j * 0.61) % 1)); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6);
-      ctx.quadraticCurveTo(x + Math.cos(a + 0.4) * L * 0.6, y + Math.sin(a + 0.4) * L * 0.6, x + Math.cos(a + 0.15) * L, y + Math.sin(a + 0.15) * L); ctx.strokeStyle = rgba(j % 3 ? c2 : '#ff8a6a', 0.22 * tus); ctx.lineWidth = Math.max(0.8, R * 0.12); ctx.stroke(); }
-    svet(ctx, x, y, R * 3, c, 0.6 * tus); const a = t * 2.4; luchi(ctx, x, y, R * (glub ? 5 : 3.2), c, 0.85 * tus * (0.6 + 0.4 * Math.abs(Math.sin(t * 2.4))), a, 0); svet(ctx, x, y, R * 1.1, '#ffffff', tus);
+  } else if (S.vid === 'pulsar') { // Краб: крошечная нейтронная звезда, два луча вращаются, вокруг облако и сетка волокон туманности
+    tumanNa(ctx, 'pulsar', S, x, y, R, -0.35 + 0.04 * Math.sin(t * 0.13), A0 * tus * (glub ? 1 : TU.pulsar.mel));
+    ctx.globalCompositeOperation = 'lighter'; svet(ctx, x, y, R * 3, c, 0.6 * tus); const a = t * 2.4; luchi(ctx, x, y, R * (glub ? 5 : 3.2), c, 0.85 * tus * (0.6 + 0.4 * Math.abs(Math.sin(t * 2.4))), a, 0); svet(ctx, x, y, R * 1.1, '#ffffff', tus);
   } else if (S.vid === 'wr') { // WR 104: звезда Вольфа — Райе, пыль закручена спиралью
-    for (let j = 0; j < 2; j++) { ctx.beginPath(); for (let i = 0; i <= 80; i++) { const th = i / 80 * TAU * 1.6, r = R * 0.5 * Math.exp(th * 0.18), a = th + t * 0.35 + j * Math.PI; i ? ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : ctx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
-      ctx.strokeStyle = rgba(c, (glub ? 0.55 : 0.18) * tus); ctx.lineWidth = Math.max(1, R * 0.32); ctx.lineCap = 'round'; ctx.stroke(); }
+    tumanNa(ctx, 'wr', S, x, y, R, t * TU.wr.vrash, A0 * tus * (glub ? 1 : TU.wr.mel)); ctx.globalCompositeOperation = 'lighter';
     svet(ctx, x, y, R * (glub ? 2.6 : 3.6), c2, 0.9 * tus); if (!glub) luchi(ctx, x, y, R * 3, c2, 0.6 * tus, 0.4, 0.3); /* издали — яркая звезда, спираль пыли едва видна, не значок */ svet(ctx, x, y, R * 0.9, '#ffffff', tus);
-  } else if (S.vid === 'eta') { // Эта Киля: двойной пузырь туманности «Гомункул» вокруг звезды
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.6); if (!glub) ctx.scale(0.55, 0.55); for (const s of [-1, 1]) { const g = ctx.createRadialGradient(0, s * R * 1.3, 0, 0, s * R * 1.3, R * 1.5); g.addColorStop(0, rgba(c, 0.15 * tus)); g.addColorStop(0.75, rgba(c, 0.42 * tus)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, s * R * 1.3, R * 1.1, R * 1.5, 0, 0, TAU); ctx.fill(); }
-    ctx.restore(); svet(ctx, x, y, R * 2.4, c2, 0.95 * tus); luchi(ctx, x, y, R * (glub ? 3.6 : 2.4), c2, 0.7 * tus, 0.3, 0.3);
-  } else { // Мира: красный гигант дышит — разгорается и гаснет
+  } else if (S.vid === 'eta') { // Эта Киля: двойной пузырь туманности «Гомункул» вокруг звезды — пёстрый, с тёмной пылью и юбкой на экваторе
+    tumanNa(ctx, 'eta', S, x, y, R, -0.6 + 0.03 * Math.sin(t * 0.2), A0 * tus * (glub ? 1 : TU.eta.mel), glub ? 1 : 0.55); ctx.globalCompositeOperation = 'lighter';
+    svet(ctx, x, y, R * (glub ? 1.5 : 2.4), c2, 0.95 * tus); luchi(ctx, x, y, R * (glub ? 3.6 : 2.4), c2, 0.7 * tus, 0.3, 0.3);
+  } else { // Мира: красный гигант дышит — разгорается и гаснет; вблизи — пыльная оболочка из выброшенных слоёв
     const p = 0.75 + 0.25 * Math.sin(t * 1.3); svet(ctx, x, y, R * 3.4 * p, c, 0.75 * tus);
-    if (glub) { luchi(ctx, x, y, R * 2.6 * (0.9 + 0.1 * p), c2, 0.45 * tus * p, t * 0.05, 0.2); ctx.lineCap = 'round'; /* вблизи: корона и протуберанцы — петли раскалённого газа над краем */
-      for (let j = 0; j < 5; j++) { const a = j * 2.17 + 0.4 * Math.sin(t * 0.21 + j * 2.3), h = R * (1.25 + 0.2 * (j % 3) / 2 + 0.08 * Math.sin(t * 0.8 + j * 1.7)), w = 0.07 + 0.03 * Math.sin(j * 4.1);
-        for (const [k, al] of [[1.9, 0.16], [1, 0.42]]) { const ww = w * k, hh = R + (h - R) * (0.7 + 0.3 * k); ctx.beginPath(); ctx.moveTo(x + R * 0.9 * Math.cos(a - ww), y + R * 0.9 * Math.sin(a - ww)); ctx.bezierCurveTo(x + hh * 1.15 * Math.cos(a - ww * 1.6), y + hh * 1.15 * Math.sin(a - ww * 1.6), x + hh * 1.15 * Math.cos(a + ww * 0.6), y + hh * 1.15 * Math.sin(a + ww * 0.6), x + R * 0.9 * Math.cos(a + ww), y + R * 0.9 * Math.sin(a + ww)); ctx.closePath();
-          const g = ctx.createRadialGradient(x, y, R * 0.9, x, y, hh * 1.1); g.addColorStop(0, rgba(smes(c, [255, 220, 160], 0.5), al * tus * (0.6 + 0.4 * p))); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.fill(); } } } ctx.globalCompositeOperation = 'source-over'; disk(ctx, x, y, R * 0.95 * (0.95 + 0.05 * p), c, t, true); ctx.globalCompositeOperation = 'lighter';
+    if (glub) { tumanNa(ctx, 'mira', S, x, y, R * (0.97 + 0.03 * p), t * TU.mira.vrash, A0 * tus * (0.8 + 0.2 * p)); ctx.globalCompositeOperation = 'lighter'; luchi(ctx, x, y, R * 2.6 * (0.9 + 0.1 * p), c2, 0.25 * tus * p, t * 0.05, 0.2); }
+    ctx.globalCompositeOperation = 'source-over'; disk(ctx, x, y, R * 0.95 * (0.95 + 0.05 * p), c, t, true); ctx.globalCompositeOperation = 'lighter';
     svet(ctx, x, y, R * 1.4, c2, 0.35 * tus * p);
   }
   ctx.restore(); }
@@ -128,7 +172,7 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
 // ── Холст ──
 export function sozdat(G) {
   const cv = document.createElement('canvas'); cv.className = 'gk'; cv.setAttribute('aria-label', G.tekst.karta || '');
-  const ctx = cv.getContext('2d'), V = G.vid, AR = rukava(G), M = mesta(G, AR), all = [...M.sis, ...M.str];
+  TU = G.tuman || {}; const ctx = cv.getContext('2d'), V = G.vid, AR = rukava(G), M = mesta(G, AR), all = [...M.sis, ...M.str];
   let cvKn = '', maska = null, o = {}, S = sost(null, {}, G.urovnej), W = 0, H = 0, dpr = 1, fon = null, gal = null, vid = 'sis', sek = 1, sis = 'b1', kam = { x: 0, y: 0, s: 1 }, perehod = null, vybor = '', podsk = null, rozhd = null, vspyshka = null, vlet = null, idet = false, t0 = performance.now(), shagT = 0;
   const ogni = []; { const r = mulberry32(1111); for (let i = 0; i < V.ognej; i++) ogni.push({ a: i % 5, t: r(), v: V.ogon_skorost * (0.6 + 0.8 * r()), off: (r() + r() + r() - 1.5) * 0.9, b: 0.5 + 0.5 * r() }); }
   const oblast = () => { const verh = V.otstup_verh, nz = o.niz ? o.niz() : null, niz = nz != null ? nz : o.itog ? V.otstup_niz_itog : V.otstup_niz; return { x: 0, y: verh, w: W, h: Math.max(120, H - verh - niz) }; };
@@ -215,7 +259,7 @@ export function sozdat(G) {
     ctx.globalAlpha = 1;
     const svoj = vid === 'sis' ? uzelPo(sis).sek : sek;
     for (const m of M.sis) { const A0 = A; { const A = A0 * (z > 0.3 && m.sek !== svoj && vid !== 'gal' ? 0.35 : 1); const p = vEkran(m.x, m.y), st = S.sis(m.blok), Z = m.Z, R = px0 * (0.55 + 0.65 * Z.r), tus = st === 'zakr' ? 0.3 : 1, c = Z.c, ch = st === 'zakr' ? vHex(smes(Z.c, [90, 90, 120], 0.2)) : Z.c;
-      svet(ctx, p.x, p.y, R * (5 + 6 * Z.svet) * (st === 'zakr' ? 0.5 : 1), ch, A * (st === 'zakr' ? 0.5 : 0.9)); ctx.globalCompositeOperation = 'source-over'; { const q = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 1.05); q.addColorStop(0, rgba(smes(ch, [255, 255, 255], 0.55), A * (st === 'zakr' ? 0.8 : 1))); q.addColorStop(0.6, rgba(ch, A * (st === 'zakr' ? 0.6 : 1))); q.addColorStop(1, rgba(ch, 0)); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.05, 0, TAU); ctx.fill(); } ctx.globalCompositeOperation = 'lighter'; /* ядро звезды своим цветом: издали система — одна цветная звезда */
+      svet(ctx, p.x, p.y, R * (5 + 6 * Z.svet) * (st === 'zakr' ? 0.5 : 1), ch, A * (st === 'zakr' ? 0.5 : 0.9)); ctx.globalCompositeOperation = 'source-over'; { const q = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 1.05); q.addColorStop(0, rgba(smes(ch, [255, 255, 255], 0.75), A * (st === 'zakr' ? 0.8 : 1))); q.addColorStop(0.45, rgba(smes(ch, [255, 255, 255], 0.35), A * (st === 'zakr' ? 0.6 : 0.9))); q.addColorStop(1, rgba(ch, 0)); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.05, 0, TAU); ctx.fill(); } ctx.globalCompositeOperation = 'lighter'; /* ядро звезды своим цветом: издали система — одна цветная звезда */
       if (Z.luchi && st !== 'zakr') luchi(ctx, p.x, p.y, R * (4 + 5 * Z.svet), Z.c, A * 0.5 * (0.85 + 0.15 * Math.sin(t * 2 + m.blok)), 0.05);
       if (Z.para && st !== 'zakr') svet(ctx, p.x + R * 1.4, p.y - R * 0.6, R * 1.1, Z.para, A * 0.9, 2);
       // закрытая система — просто тусклая звезда, без обводки
@@ -277,11 +321,11 @@ export function sozdat(G) {
     ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A * zaj((K - 0.85) / 0.15);
     const im = u.boss ? (o.U && o.U.strazhi[u.boss - 1] ? o.U.strazhi[u.boss - 1].imya : '') : Z.imya; // система зовётся своей звездой: имена тем блоков совпадали с именами уровней
     ctx.font = '800 22px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = rgba(smes(Z.c, [255, 255, 255], 0.72), 1); ctx.fillText(im, Ar.w / 2, Ar.y + 8);
-    ctx.font = '500 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText((u.boss ? Z.imya + ' · ' : '') + Z.tip, Ar.w / 2, Ar.y + 29);
-    for (const m of sisMesta) { if (m.k[0] === 'с') { if (S.faza && m.st === 'tek') { ctx.font = '600 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(G.tekst.faza, m.x, m.y + m.r * 0.85 + 22); } continue; }
+    ctx.font = '500 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText((u.boss ? Z.imya + ' · ' : '') + Z.tip, Ar.w / 2, Ar.y + 29); if (!u.boss) { const sr = S.srednee(u.blok); if (sr) { ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(tx(G.tekst.srednee, { n: sr.toFixed(1).replace('.', ','), m: 3 }), Ar.w / 2, Ar.y + 47); } } /* средняя ★ системы — как на карте сектора */
+    for (const m of sisMesta) { if (m.k[0] === 'с') { if (S.faza && m.st === 'tek') { ctx.font = '600 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(G.tekst.faza, Ar.w / 2, Ar.y + Ar.h - 6); } continue; }
       const zv = S.zvUr(u.blok, m.i), pok = m.st === 'tek' || m.k === vybor;
       if (m.st === 'gorit') { ctx.font = (m.k === vybor ? '700 14px' : '700 10px') + ' Inter, -apple-system, system-ui, sans-serif'; const s = '★★★', w = ctx.measureText('★').width; for (let j = 0; j < 3; j++) { ctx.fillStyle = j < zv ? '#ffd666' : 'rgba(255,255,255,0.22)'; ctx.fillText(s[j], m.x + (j - 1) * (w + 1), m.y + m.r + (m.k === vybor ? 26 : 16)); } }
-      if (pok) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; const sh = q => ctx.measureText(q).width, L = stroki(im, V.podpis_px, sh), vb = m.k === vybor, w = Math.max(...L.map(sh)), h = 15 * L.length + (vb ? 14 : 0), p = mestoPodpisi(sisMesta, sisMesta.indexOf(m), w, h, { x: cx, y: cy, r: rC() }, Ar.w, Ar.y + 36), sv = vb && p.y < m.y ? 14 : 0; ctx.fillStyle = '#ffffff'; L.forEach((q, j) => ctx.fillText(q, p.x, p.y - h / 2 + 12 + sv + 15 * j));
+      if (pok) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; const sh = q => ctx.measureText(q).width, L = stroki(im, V.podpis_px, sh), vb = m.k === vybor, w = Math.max(...L.map(sh)), h = 15 * L.length + (vb ? 14 : 0), p = mestoPodpisi(sisMesta, sisMesta.indexOf(m), w, h, { x: cx, y: cy, r: rC() }, Ar.w, Ar.y + 54), sv = vb && p.y < m.y ? 14 : 0; ctx.fillStyle = '#ffffff'; L.forEach((q, j) => ctx.fillText(q, p.x, p.y - h / 2 + 12 + sv + 15 * j));
         if (vb) { ctx.font = '500 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(m.kp.tip, p.x, sv ? p.y - h / 2 + 10 : p.y + h / 2 - 2); } } }
     ctx.shadowBlur = 0; ctx.restore(); }
 
