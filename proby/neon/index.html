@@ -386,6 +386,9 @@ body.ffpod :is(#pole, #metki) { transform: translateY(calc(-1 * var(--ffdy, 0px)
 .schet.nol { visibility: hidden; } /* «Без слов», пачка 1 (K8): при нуле звёзд счёта нет, первая звезда его рождает */
 body.nemoe .dokk.pr small, body.nemoe.drugbyl .dokk.lv small { display: none; } /* «Без слов», пачка 2 (K5, K6): «Вдвоём» подписано до первого касания, «Вся сеть» — значком */
 .shtz { margin: 0 auto 4px; } .shtz .zv3 { font-size: 40px; margin-bottom: 26px; } button.gl[data-m="perez"]:empty::after { content: ''; display: block; width: 28px; height: 28px; margin: auto; background: currentColor; -webkit-mask: url(ik/cycle.svg) center / contain no-repeat; mask: url(ik/cycle.svg) center / contain no-repeat; }
+body.nemoe #menu button.gl:empty::after { content: ''; display: block; width: 0; height: 0; margin: auto; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent currentColor; } /* «Без слов», пачка 4: пауза значками */
+body.nemoe #menu button.vtor:empty::after { content: ''; display: block; width: 26px; height: 26px; margin: auto; background: currentColor; -webkit-mask: url(ik/galaxy.svg) center / contain no-repeat; mask: url(ik/galaxy.svg) center / contain no-repeat; } body.nemoe #menu button.vtor[data-m="novaya"]:empty::after { -webkit-mask-image: url(ik/cycle.svg); mask-image: url(ik/cycle.svg); }
+body.nemoe #menu button[data-m="novaya"].tochno { background: rgba(255, 61, 139, 0.55) !important; border-color: #ff3d8b !important; color: #fff !important; animation: tochno 0.8s ease-in-out infinite alternate; } @keyframes tochno { to { box-shadow: 0 0 22px rgba(255, 61, 139, 0.8); } } .shtorka.nemoe .zvz { font-size: 26px !important; }
 </style>
 </head>
 <body>

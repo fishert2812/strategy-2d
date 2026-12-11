@@ -66,6 +66,23 @@ async function pobeda(nemoe) { // пачка 5: победа — звезда-у
   console.log(`  паспорт победы: заказана победа на 1 ★ (время не взято), 390×844; вышло: с «Без слов» под третьей звездой «${a.zvt}», недобранных звёзд ${a.net}, «+N ★» ${a.zvlet ? 'есть' : 'нет'}, строка времени ${a.tih ? 'есть' : 'нет'}; без галочки под звездой «${z.zvt}», «+N ★» ${z.zvlet ? 'есть' : 'нет'}`);
   nado(/^\d+:\d\d$/.test(a.zvt) && a.net === 2 && !a.zvlet && !a.tih, 'победа: третья звезда несёт время, которое надо побить; две недобранные вздрагивают; «+N ★» и строки времени нет');
   nado(!z.zvt && z.tih, 'самопроверка победы: без «Без слов» времени под звездой нет — мерка видит разницу'); }
+async function pauza(nemoe) { // пачка 4: пауза значками; первое касание ↻ при штрафе не начинает заново, а заливает кнопку розовым
+  const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
+  const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+  try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' })).newPage();
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); localStorage.setItem('neon_yazyk', '"ru"'); }, nemoe);
+    await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+    await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(800); await p.mouse.click(195, 500); await p.waitForFunction(() => window.__neon.S.t > 6, null, { timeout: 30000 }); await p.click('#pz'); await p.waitForTimeout(800);
+    const slova = await p.evaluate(() => (document.querySelector('#menu .shtorka') || {}).innerText || ''), t0 = await p.evaluate(() => window.__neon.S.t);
+    await p.click('#menu [data-m="novaya"]'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => ({ t: window.__neon.S.t, tochno: !!document.querySelector('#menu [data-m="novaya"].tochno'), menu: !!document.querySelector('#menu.on') }));
+    return { slova: slova.split(/\s+/).filter(w => /[A-Za-zА-Яа-яЁё]/.test(w)), t0, ...r };
+  } finally { await b.close(); }
+}
+{ const a = await pauza(true), z = await pauza(false), mesto = ['Блок', 'уровень', 'из'];
+  console.log(`  паспорт паузы: заказана пауза на 6 с партии, касание «заново»; вышло: с «Без слов» слов ${a.slova.length} (${a.slova.join(' ')}), кнопка розовая ${a.tochno}, партия та же ${Math.abs(a.t - a.t0) < 0.5}; без галочки слов ${z.slova.length}`);
+  nado(a.slova.every(w => mesto.includes(w)) && a.tochno && a.menu && Math.abs(a.t - a.t0) < 0.5, 'пауза: только строка места словами; первое касание ↻ заливает кнопку розовым и партию не сбрасывает');
+  nado(z.slova.includes('Пауза') || z.slova.includes('Продолжить'), 'самопроверка паузы: без «Без слов» слова «Пауза»/«Продолжить» есть — мерка их видит'); }
 { const a = await porazh(true), z = await porazh(false);
   console.log(`  паспорт поражения: заказано поражение (твоё Ядро взято), 390×844; вышло: с «Без слов» Ядро ${a.vlad === 2 ? 'розовое' : 'не розовое'}, центр Ядра y=${a.yadroY}, кнопка ↻ y=${a.knopkaY}, кольцо y=${a.kolcoY}, заголовок «${a.slovo}»; без галочки центр Ядра y=${z.yadroY}, кнопка y=${z.knopkaY}`);
   nado(a.ff && a.vlad === 2, 'поражение: твоё Ядро взято соперником (розовое), фотофиниш есть');
