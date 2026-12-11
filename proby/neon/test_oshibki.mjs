@@ -195,5 +195,21 @@ console.log('F1 (игроки 11.12): двойное касание ⚙ и ⏸ �
   nado(vyshel, 'самопроверка: второе касание «Точно?» выходит на главный экран — замер видит выход');
   nado(!s.err.length, 'ошибок скрипта нет ' + s.err.join(' | ')); await s.zakryt(); }
 
-console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154, F1 (двойное ⚙, ⏸, «Сдаться»); вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log('Пачка F3_pole (игроки 11.12): плашка цели не ложится на Ядро соперника на 375×667, подсказка жеста гаснет в миг конца партии');
+{ const nalog = (p, zp) => p.evaluate(zp => { const N = window.__neon; if (zp != null) { N.D.risovanie.zapas_verh = zp; window.dispatchEvent(new Event('resize')); }
+    const d = N.S.doma.find(d => d.tip === 'hq' && d.vlad === 2), U = N.vPx(1, 0)[0] - N.vPx(0, 0)[0], [cx, cy] = N.vPx(d.x, d.y), r = (0.98 + Math.min(60, d.n) * 0.0045) * U, q = document.querySelector('#podskazka').getBoundingClientRect();
+    const nx = Math.max(q.left, Math.min(cx, q.right)), ny = Math.max(q.top, Math.min(cy, q.bottom)); return { zazor: Math.round(Math.hypot(cx - nx, cy - ny) - r), U: +U.toFixed(2), niz: Math.round(q.bottom), verhYadra: Math.round(cy - r), slova: !!document.querySelector('#podskazka b.slova'), strok: Math.round(q.height) }; }, zp);
+  const start = async okno => { const p = await igra({ neon_blok: blok(5, 4), neon_partij: 30 }, okno); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3 && document.querySelector('#podskazka b.slova'), null, { timeout: 20000 }); return p; };
+  const p = await start({ width: 375, height: 667 }), a = await nalog(p), a0 = await nalog(p, 30); await nalog(p, D0.risovanie.zapas_verh);
+  nado(a.slova && a.zazor >= 4, `375×667, уровень 5.4 «Продержись»: плашка цели (низ ${a.niz}) не касается Ядра соперника (верх ${a.verhYadra}), зазор ${a.zazor} pt (нужно ≥ 4)`);
+  nado(a0.zazor < 0, `самопроверка: с прежним запасом 30 плашка ложится на Ядро (зазор ${a0.zazor} pt) — замер краснеет`); nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt();
+  const s = await start({ width: 390, height: 844 }), c = await nalog(s), c0 = await nalog(s, 30);
+  nado(c.zazor >= 4 && Math.abs(c.U - c0.U) < 0.01 && Math.abs(c.U - 390 / D0.pole.shir) < 0.01, `390×844: поле того же размера, что при прежнем запасе (масштаб ${c.U} и ${c0.U}), плашка не на Ядре (зазор ${c.zazor} pt)`); await s.zakryt();
+  const g = await igra({ neon_blok: blok(1, 1) }); await g.click('#menu [data-m="dalshe"]'); await g.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.5, null, { timeout: 20000 });
+  const vid = () => g.evaluate(() => { const e = document.querySelector('#podskazka'); return { t: e.textContent.trim(), op: getComputedStyle(e).opacity, st: e.style.opacity, itog: window.__neon.S.itog, konec: !!document.querySelector('#konec.on') }; });
+  const v0 = await vid(); await g.evaluate(() => window.__neon.konec(2)); await g.waitForTimeout(150); const v1 = await vid(); await g.waitForTimeout(700); const v2 = await vid();
+  nado(v0.t && v0.op === '1', `самопроверка: до конца партии новичок видит подсказку «${v0.t}» (прозрачность ${v0.op}) — замер видит её`);
+  nado(v1.itog === 2 && v1.st === '0' && !v1.konec && +v2.op < 0.05, `партия кончилась (итог ещё не показан): подсказка гаснет сразу (style ${v1.st}, через 0,85 с прозрачность ${v2.op})`); nado(!g.err.length, 'ошибок скрипта нет ' + g.err.join(' | ')); await g.zakryt(); }
+
+console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154, F1 (двойное ⚙, ⏸, «Сдаться»), 2 находки F3_pole; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 await b.close(); process.exit(plokho.length ? 1 : 0);

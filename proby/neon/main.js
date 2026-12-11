@@ -98,7 +98,7 @@ const zvezdy = []; for (let i = 0; i < 46; i++) { const m = list(Tiskra, 1); m.u
 
 let W = 1, H = 1, U = 40, CY = 0, tryaska = 0, tx = 0, ty = 0, udarSshibki = 0;
 function razmer() {
-  W = window.innerWidth; H = window.innerHeight; U = Math.min(W / D.pole.shir, (H - 30) / D.pole.vys); CY = 15 / U;
+  W = window.innerWidth; H = window.innerHeight; const zp = D.risovanie.zapas_verh; U = Math.min(W / D.pole.shir, (H - zp) / D.pole.vys); CY = zp / 2 / U; /* запас сверху под полосу сил и плашку цели — число в neon.json */
   renderer.setPixelRatio(Math.min(D.risovanie.chetkost_max, window.devicePixelRatio || 1)); renderer.setSize(W, H, false); // ×3 iPhone рисовал в 2,25 раза больше точек со сглаживанием — Роман 05.12 «начало опять подрагивать». ×2 на глаз не отличить
   const hw = W / 2 / U, hh = H / 2 / U; cam.left = -hw; cam.right = hw; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix();
   fon.scale.set(hw * 2.2, hh * 2.2, 1); vspyshka.scale.set(hw * 2.4, hh * 2.4, 1);
@@ -592,6 +592,7 @@ function kadr(now) {
   if (podskazkaT && chas > podskazkaT && S.obOtschet == null && $('podskazka').dataset.ob !== '1') $('podskazka').style.opacity = 0;
   if (P.cel && !S.itog) { const pd = $('podskazka'), ost = Math.max(0, Math.ceil(P.cel.t_s - S.t)); const Z = D.tekst.znachki, dz = P.cel.tip === 'derzhis'; if (document.body.classList.contains('ui2')) { const ck = dz ? 'derzhis' : 'uspej', h = ik({ z: dz ? Z.derzhis : Z.uspej, e: '' }) + (blk && S.t < D.lestnica.plashka_s ? `<b class="slova">${TX('start.' + ck + '_t')}: ${TX('start.' + ck, { n: P.cel.n, t: P.cel.t_s })}</b>` : dz ? `<span>${TX('pole.derzhis2')}</span><b>${TX('pole.sek', { ost })}</b>` : `<b>${TX('pole.iz', { n: S.zahvatov || 0, iz: P.cel.n })}</b><span>${TX('pole.sek', { ost })}</span>`); if (pd.dataset.h !== h || !pd.firstElementChild) { pd.dataset.h = h; pd.innerHTML = h; } pd.classList.add('cel2'); } else pd.textContent = dz ? TX('pole.derzhis', { ost }) : TX('pole.uspej', { n: S.zahvatov || 0, iz: P.cel.n, ost }); pd.style.opacity = 1; pd.classList.toggle('srochno', ost <= 10); } // «Успей»: счёт и время всегда на виду
   if (S.obOtschet != null) { const pd = $('podskazka'); pd.dataset.ob = '1'; pd.textContent = TX('pole.obmen_skoro', { ost: Math.ceil(S.obOtschet) }); pd.style.opacity = 1; } else if ($('podskazka').dataset.ob === '1') { $('podskazka').dataset.ob = ''; $('podskazka').textContent = ''; podskazkaT = podskazkaT || 1; }
+  if (S.itog && $('podskazka').style.opacity !== '0') $('podskazka').style.opacity = 0; /* партия кончилась — подсказка гаснет сама, не ждёт итога */
 
   tryaska = Math.max(0, tryaska - dt * 1.6); if (bezDrozhi) tryaska = 0; tx = (Math.random() - 0.5) * tryaska * 0.5; ty = (Math.random() - 0.5) * tryaska * 0.5;
   cam.position.x = tx; cam.position.y = CY + ty; fon.position.set(0, CY, 0); vspyshka.position.set(0, CY, 0); vspyshka.material.opacity = Math.max(0, vspyshka.material.opacity - dt * 1.4);
