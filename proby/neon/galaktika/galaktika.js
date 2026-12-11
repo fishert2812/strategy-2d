@@ -301,8 +301,8 @@ export function sozdat(G) {
       for (let i = 0; i < N; i++) { const st = S.ur(b, i), kp = G.kompanony[(b * 2 + i * 3) % G.kompanony.length], q = orb[i], R = lerp(V.uroven_px[0], V.uroven_px[1], kp.r) * K, k = klyuch(b, i);
         sisMesta.push({ k, x: cx + q.x, y: cy + q.y, r: R, st, kp, i, f: q.f, rx: q.rx, ry: q.ry, cx, cy, nap: q.nap }); }
       if (V.spiral_shag && N > 1) { ctx.globalCompositeOperation = 'lighter'; const nd = orb[0].nap, c0 = vHex(smes(Z.c, hex(sc), 0.45)), sh = V.spiral_shag; const ti = sisMesta.findIndex(m => m.st === 'tek'), uT = ti < 0 ? (sisMesta.every(m => m.st === 'gorit') ? 2 : -1) : ti / (N - 1); /* пылевой рукав системы: уровни лежат на нём по порядку прохождения */
-        const rs = mulberry32(u0seed(sis)); for (let j = 0; j <= 260; j++) { const u = -0.12 + j / 260 * 1.3 + (rs() - 0.5) * 0.01, d = (rs() + rs() - 1) * 0.045, r = lerp(V.orbity[0], V.orbity[1], u) + d, f = orb[0].f + nd * u * (N - 1) * sh, x = cx + ox * r * Math.cos(f), y = cy + oy * r * Math.sin(f), kr = zaj(Math.min((u + 0.12) / 0.3, (1.18 - u) / 0.35));
-          svet(ctx, x, y, (34 + 22 * u) * K * (0.6 + 0.8 * rs()), c0, A * V.spiral_a * kr * (u <= uT + 0.02 ? 1.5 : 0.7) * /* пройденная часть спирали светится ярче */ (0.7 + 0.3 * Math.sin(j * 0.37 + t * 0.4))); } }
+        const rs = mulberry32(u0seed(sis)); for (let j = 0; j <= 420; j++) { const u = -0.12 + j / 420 * 1.3 + (rs() - 0.5) * 0.01, d = (rs() + rs() - 1) * 0.045, r = lerp(V.orbity[0], V.orbity[1], u) + d, f = orb[0].f + nd * u * (N - 1) * sh, x = cx + ox * r * Math.cos(f), y = cy + oy * r * Math.sin(f), kr = zaj(Math.min((u + 0.12) / 0.3, (1.18 - u) / 0.35));
+          svet(ctx, x, y, (34 + 22 * u) * K * (0.6 + 0.8 * rs()), c0, A * V.spiral_a * kr * (u <= uT + 0.02 ? 1.9 : 0.55) * /* пройденная часть спирали светится ярче */ (0.7 + 0.3 * Math.sin(j * 0.37 + t * 0.4))); } }
       // хвосты орбит и нити света от звезды к пройденным уровням
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const m of sisMesta) { if (m.st === 'zakr') continue;
