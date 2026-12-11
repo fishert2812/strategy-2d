@@ -88,4 +88,15 @@ ok(!storozh(seriya(staraya)), 'самопроверка: сторож не ви�
   ok(inache >= 3 && BL.semya({ boss: 1, faza: 1 }) !== BL.semya({ boss: 1 }) && BL.semya({ boss: 1, faza: 0 }) === BL.semya({ boss: 1 }), 'П2: на втором поле каждого стража не меньше 3 планет стоят иначе, у него своё зерно');
   console.log(`ПАСПОРТ стража на двух полях: стражей 5, иначе стоят не меньше ${inache} планет на каждом втором поле`); }
 
+// Две вкладки (игрок 08, 11.12): одна партия в двух вкладках; в B победа, в A (память: старое место) поражение — место в походе не уходит назад.
+{ let s = BL.izStupeni(1), mesta = [], n = 0; while (!BL.konec(s) && n < 200) { mesta.push(BL.poryadok(s)); s = BL.posle(s, true).sost; n++; } mesta.push(BL.poryadok(s));
+  ok(mesta.every((m, i) => i === 0 || m > mesta[i - 1]), 'порядок места не растёт на всём походе');
+  const A = { blok: 2, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, B = BL.posle(A, true).sost, plan = [];
+  for (const pobeda of [false, true]) { const r = BL.svesti(A, B, pobeda); plan.push(r.sost.uroven); ok(BL.poryadok(r.sost) >= BL.poryadok(B), `старая вкладка (${pobeda ? 'победа' : 'поражение'}) откатила место на ${r.sost.blok}.${r.sost.uroven + 1}`); }
+  const vtor = BL.svesti(A, { ...A, proigr: 1, vBloke: 1 }, false).sost; ok(vtor.proigr === 2 && vtor.uroven === 1, `то же место: поражения двух вкладок не сложились (proigr ${vtor.proigr})`);
+  const sb = BL.svesti(A, null, true).sost; ok(sb.uroven === 2, 'без сохранённого места итог не записан как раньше');
+  const st = { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 1, faza: 1 }; ok(BL.poryadok(BL.svesti({ ...st, faza: 0 }, st, false).sost) === BL.poryadok(st), 'страж: старая вкладка вернула на первое поле');
+  ok(BL.poryadok(BL.posle(A, false).sost) < BL.poryadok(B), 'самопроверка: старое posle от памяти вкладки должно откатывать место');
+  console.log(`ПАСПОРТ двух вкладок: заказано B победа на 2.2 → место 2.3, затем A поражение и победа на 2.2; вышло место 2.${plan.map(u => u + 1).join(' и 2.')}, мест по походу проверено ${mesta.length}`); }
+
 console.log(ploho ? `ПРОВАЛОВ: ${ploho}` : 'блоки и «Мерка»: всё в порядке'); process.exit(ploho ? 1 : 0);

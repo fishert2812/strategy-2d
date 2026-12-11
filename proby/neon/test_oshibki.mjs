@@ -154,5 +154,26 @@ console.log('Находки 154 (тестер прошёл Неон 152 паль
   await s.click('#menu [data-m="nastr"]'); await s.waitForTimeout(500); await s.click('#menu [data-m="sbros"]'); await s.click('#menu [data-m="sbros"]'); await s.waitForTimeout(500); const bl2 = await s.evaluate(() => localStorage.getItem('neon_blok'));
   nado(bl2 !== bl0, 'самопроверка: «Да, сбросить всё» сбрасывает — замер прогресса видит разницу (' + bl0 + ' → ' + bl2 + ')'); nado(!s.err.length, 'ошибок скрипта нет ' + s.err.join(' | ')); await s.zakryt(); }
 
-console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154; вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log('F4: две вкладки одной партии (игрок 08, 11.12) — место в походе не уходит назад, пауза не затирает снимок');
+{ const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), err = [];
+  await c.addInitScript(z => { if (localStorage.getItem('neon_blok')) return; for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_blok: blok(2, 1) });
+  const otkr = async () => { const p = await c.newPage(); p.on('pageerror', e => err.push(e.message)); await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 }); await p.waitForTimeout(600); return p; };
+  const mesto = p => p.evaluate(() => { const x = JSON.parse(localStorage.getItem('neon_blok') || 'null'); return x ? x.blok + '.' + (x.uroven + 1) : ''; }), stroka = p => tekst(p, '#menu .strokaBl');
+  const C = await otkr(), doS = await stroka(C); /* третья вкладка стоит на карте, партия в ней не начата */
+  const A = await otkr(); await A.click('#menu [data-m="dalshe"]'); await A.waitForTimeout(3500); /* партия A идёт, снимок записан */
+  const B = await otkr(), kB = await knopki(B); await B.click('#menu [data-m="dalshe"]'); await B.waitForTimeout(1200); await B.evaluate(() => window.__neon.konec(1, 3)); await B.waitForTimeout(1500); const posleB = await mesto(B);
+  nado(kB.some(q => q.m === 'dalshe' && q.t === 'Продолжить') && posleB === '2.3', `вкладка B продолжила ту же партию и победила: место ${posleB}`);
+  await A.bringToFront(); await A.evaluate(() => window.__neon.konec(2)); await A.waitForTimeout(1500); const posleA = await mesto(A);
+  nado(posleA === '2.3', `старая вкладка A проиграла ту же партию — место осталось 2.3 (вышло ${posleA})`);
+  const poC = await stroka(C); nado(/уровень 2 из 5/.test(doS) && /уровень 3 из 5/.test(poC), `вкладка на карте сама показала новое место: «${doS}» → «${poC}»`);
+  await C.evaluate(() => localStorage.setItem('neon_blok', JSON.stringify({ blok: 2, uroven: 1, proigr: 1, vBloke: 1, boss: 0 }))); const staroe = await mesto(C);
+  nado(staroe === '2.2', `самопроверка: запись прежнего blokItog (место из памяти A) замер видит как откат на ${staroe}`);
+  await c.close(); const P2 = await igra({ neon_blok: blok(2, 1) }); P2.on('pageerror', e => err.push(e.message)); await P2.click('#menu [data-m="dalshe"]'); await P2.waitForTimeout(3000); const shla = await P2.evaluate(() => window.__neon.S.t > 1 && !!localStorage.getItem('neon_sohr')); await P2.click('#pz'); await P2.waitForTimeout(300);
+  await P2.evaluate(() => localStorage.setItem('neon_sohr', '{"metka":"drugaya"}')); await P2.waitForTimeout(2600); const naPauze = await P2.evaluate(() => localStorage.getItem('neon_sohr'));
+  nado(shla && naPauze === '{"metka":"drugaya"}', `партия шла и писала снимок (${shla}); на паузе 2,6 с вкладка не затёрла снимок другой вкладки`);
+  await P2.click('#menu [data-m="dalshe"]'); await P2.waitForTimeout(2600); const vIgre = await P2.evaluate(() => localStorage.getItem('neon_sohr'));
+  nado(vIgre !== '{"metka":"drugaya"}' && /"partiya"/.test(vIgre), 'самопроверка: идущая партия снимок пишет (замер видит запись)');
+  nado(!err.length, 'ошибок скрипта нет ' + err.join(' | ')); await P2.zakryt(); }
+
+console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154, F4 две вкладки; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 await b.close(); process.exit(plokho.length ? 1 : 0);

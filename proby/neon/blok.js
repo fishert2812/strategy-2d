@@ -23,6 +23,15 @@ export function posle(s, pobeda) {
   n.uroven = 0; n.vBloke = 0; if (s.blok % 3 === 0) n.boss = sektorBloka(s.blok); n.blok++;
   return { sost: n, chto: 'blok', bezPoter: s.vBloke === 0 };
 }
+// Две вкладки (игрок 08, 11.12): место в походе одним числом, растёт по ходу похода — блок, его уровни, страж (поле 1, поле 2), следующий блок.
+export const poryadok = s => s.boss ? 10 * s.blok - 5 + (s.faza ? 1 : 0) : 10 * s.blok + s.uroven;
+// Итог партии, сведённый с тем, что уже лежит в телефоне: byl — место, с которого шла партия (память вкладки), sv — neon_blok сейчас.
+// Место в телефоне ушло дальше — итог его не трогает (старая вкладка не откатывает); то же место — считаем от телефона (proigr не теряется); иначе как раньше.
+export function svesti(byl, sv, pobeda) {
+  const r = posle(byl, pobeda); if (!sv || typeof sv.blok !== 'number') return r;
+  const a = poryadok(sv), b = poryadok(byl);
+  return a > b ? { ...r, sost: { ...sv }, ushlo: true } : a === b ? posle(sv, pobeda) : r;
+}
 // Семя поля уровня: повтор уровня и перезагрузка дают то же поле (Роман 05.12: «в блоке меняются карты»). Авторские поля уровней подставляются поверх (тред уровней).
 export const semya = s => (s.boss ? 7919 * (1000 + s.boss + 100 * (s.faza || 0)) : 7919 * (10 * s.blok + s.uroven) + 104729) % 1e9;
 export const stupen = s => konec(s) ? 31 : uzel(s); // узел карты, на котором идёт бой
