@@ -79,6 +79,17 @@ const rk = raskladka(G.vid); prov(rk.min >= G.vid.zazor_px, `уровни сис
 const samoU = mestaKrivoj((i, n) => Math.min(i, 4)).length > 0 && raskladka({ ...G.vid, orbity: [0.6, 0.6], kolebanie: 0.6 }).min < G.vid.zazor_px;
 console.log(`ПАСПОРТ УРОВНЕЙ: заказано 5–8 уровней в системе, ${G.urovnej.join(',')}; вышло всего ${BL.vsegoUrovnej()}, лишних с именами ${dop.length}; ближе всех ${rk.gde} = ${rk.min.toFixed(1)} точки (нужно ${G.vid.zazor_px}), от звезды системы ${rk.cen.toFixed(1)}, запас подписи ${rk.podp.toFixed(1)}; самопроверка (места в финал, одна орбита): ${samoU ? 'красное, как надо' : 'НЕ ПОЙМАЛА'}`);
 if (!samoU) osh.push('самопроверка уровней не дала красное');
+// трудность лишних уровней (slozhnost_urovnej.md): у каждого свой замер «д<ключ>» в merka.json → trudnost_ur в пределах подстройки, «Мерка» берёт именно его; у прежних — ключ места кривой
+const MJ = JSON.parse(fs.readFileSync(path.join(here, 'merka.json'), 'utf8'));
+function trudnostDop(M) { const e = [], tu = M.trudnost_ur || {};
+  for (const k of dop) { const [b, i] = k.split('.').map(Number), v = tu['д' + k]; if (typeof v !== 'number' || v < -8 || v > M.bMaxUr) e.push(`у лишнего ${k} нет трудности «д${k}» в −8…${M.bMaxUr}: ${v}`); else if (UR.klyuchMerki(U, M, { blok: b, uroven: i - 1, boss: 0 }) !== 'д' + k) e.push(`«Мерка» на ${k} берёт не «д${k}»`); }
+  for (const k of Object.keys(tu)) if (k[0] === 'д' && !dop.includes(k.slice(1))) e.push(`«${k}» — не лишний уровень`);
+  for (let b = 1; b <= 15; b++) for (let i = 0; i < BL.urovnej(b); i++) { const blk = { blok: b, uroven: i, boss: 0 }; if (!UR.lishnij(U, blk) && UR.klyuchMerki(U, M, blk) !== UR.klyuch(UR.vSlot(U, blk))) e.push(`прежний ${UR.klyuch(blk)} сменил ключ «Мерки»`); }
+  return e; }
+trudnostDop(MJ).forEach(x => osh.push(x));
+const samoT = trudnostDop({ ...MJ, trudnost_ur: Object.fromEntries(Object.entries(MJ.trudnost_ur).filter(([k]) => k[0] !== 'д').concat([['д1.2', 0]])) }).length >= dop.length + 1;
+console.log(`ПАСПОРТ ТРУДНОСТИ: заказано ${dop.length} лишних с замером; вышло ${dop.filter(k => typeof MJ.trudnost_ur['д' + k] === 'number').length}; самопроверка (замеры стёрты, чужой «д1.2»): ${samoT ? 'красное, как надо' : 'НЕ ПОЙМАЛА'}`);
+if (!samoT) osh.push('самопроверка трудности лишних не дала красное');
 
 // самопроверка: пять одинаковых рукавов в одну сторону — места слипаются, сторож обязан покраснеть
 const lom = JSON.parse(JSON.stringify(G)); lom.rukava = lom.rukava.map(() => ({ ...G.rukava[0] }));
