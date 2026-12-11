@@ -25,7 +25,7 @@ let url = A.url, srv = null;
 if (!url) {
   srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(PROBY)) { r.writeHead(403); return r.end(); }
     if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
-  await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); url = `http://127.0.0.1:${srv.address().port}/neon/`;
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); url = `http://127.0.0.1:${srv.address().port}/${A.put || 'neon'}/`; /* --put neon/galaktika — копия с картой-галактикой */
 }
 const zapis = { ...(A.zapis ? JSON.parse(A.zapis) : {}) };
 if (A.stupen) zapis.neon_lestnica = { stupen: +A.stupen, podryad: 0, shchit: false, rekord: +A.stupen };
