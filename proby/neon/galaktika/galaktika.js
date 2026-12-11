@@ -64,10 +64,10 @@ export function orbityUrovnej(V, b, n, ox, oy, t) { const rs = mulberry32(b * 97
 export const stroki = (im, dl, shir) => { if (shir(im) <= dl || !im.includes(' ')) return [im]; let b = -1; for (let k = 0; k < im.length; k++) if (im[k] === ' ' && (b < 0 || Math.abs(k - im.length / 2) < Math.abs(b - im.length / 2))) b = k; return [im.slice(0, b), im.slice(b + 1)]; };
 // Где подписать имя уровня i (рамка w × h): над звездой, под ней, сбоку или наискосок — первое место, где надпись не ложится
 // на соседей, их ★★★ под ними и звезду системы. zv: [{ x, y, r }] в точках окна. Ответ — середина рамки и запас до ближней помехи.
-export function mestoPodpisi(zv, i, w, h, c, Wok) { const m = zv[i], bok = m.r * 3.4 + 8 + w / 2, vy = m.y - m.r * 3.4 - 6 - h / 2, ny = m.y + m.r * 3.4 + 6 + h / 2;
+export function mestoPodpisi(zv, i, w, h, c, Wok, verh = -1e9) { const m = zv[i], bok = m.r * 3.4 + 8 + w / 2, vy = m.y - m.r * 3.4 - 6 - h / 2, ny = m.y + m.r * 3.4 + 6 + h / 2;
   const kand = [[m.x, vy], [m.x, ny], [m.x + bok, m.y], [m.x - bok, m.y], [m.x + w / 2, vy], [m.x - w / 2, vy], [m.x + w / 2, ny], [m.x - w / 2, ny]].map(([x, y]) => [zaj(x, w / 2 + 6, Wok - w / 2 - 6), y]);
   const krug = (x, y, q) => Math.hypot(Math.max(0, Math.abs(q.x - x) - w / 2), Math.max(0, Math.abs(q.y - y) - h / 2)) - q.r;
-  const zazor = ([x, y]) => { let d = Math.min(krug(x, y, c), krug(x, y, { x: m.x, y: m.y, r: m.r * 3.2 })); zv.forEach((q, j) => { if (j !== i) d = Math.min(d, Math.max(Math.abs(q.x - x) - w / 2 - 18, y - h / 2 - (q.y + q.r + 22), q.y - q.r * 1.6 - (y + h / 2))); }); return d; };
+  const zazor = ([x, y]) => { let d = Math.min(krug(x, y, c), krug(x, y, { x: m.x, y: m.y, r: m.r * 3.2 }), y - h / 2 - verh); /* verh — низ заголовка системы: подпись уровня на него не наезжает */ zv.forEach((q, j) => { if (j !== i) d = Math.min(d, Math.max(Math.abs(q.x - x) - w / 2 - 18, y - h / 2 - (q.y + q.r + 22), q.y - q.r * 1.6 - (y + h / 2))); }); return d; };
   let k = 0; const z = kand.map(zazor); for (let j = 1; j < kand.length; j++) if (z[j] > z[k] + 4 && (z[k] < 6 || j < 2)) k = j; return { x: kand[k][0], y: kand[k][1], zazor: z[k] }; }
 
 // ── Рисунки: спрайты свечения, лучи, большая звезда, стражи ──
@@ -236,8 +236,8 @@ export function sozdat(G) {
       if (st === 'tek') { ctx.globalCompositeOperation = 'lighter'; for (let f = 0; f < 2; f++) { ctx.beginPath(); ctx.arc(cx, cy, R * 3.3, -Math.PI / 2 + f * Math.PI + 0.12, -Math.PI / 2 + (f + 1) * Math.PI - 0.12); ctx.strokeStyle = rgba(f < S.faza ? '#ffd666' : Z.c, f < S.faza ? 0.9 : 0.35); ctx.lineWidth = 3; ctx.stroke(); } }
       sisMesta.push({ k: 'с' + u.boss, x: cx, y: cy, r: R * 2, st });
     } else {
-      const b = u.blok, N = S.n(b), rs = mulberry32(b * 977 + 14), orb = orbityUrovnej(V, b, N, ox, oy, t); /* у каждой системы своя раскладка орбит */
-      for (let i = 0; i < N; i++) { const st = S.ur(b, i), kp = G.kompanony[(Math.floor(rs() * 997) + i * 3) % G.kompanony.length], q = orb[i], R = lerp(V.uroven_px[0], V.uroven_px[1], kp.r) * K, k = klyuch(b, i);
+      const b = u.blok, N = S.n(b), orb = orbityUrovnej(V, b, N, ox, oy, t); /* у каждой системы своя раскладка орбит */
+      for (let i = 0; i < N; i++) { const st = S.ur(b, i), kp = G.kompanony[(b * 2 + i * 3) % G.kompanony.length], q = orb[i], R = lerp(V.uroven_px[0], V.uroven_px[1], kp.r) * K, k = klyuch(b, i);
         sisMesta.push({ k, x: cx + q.x, y: cy + q.y, r: R, st, kp, i, f: q.f, rx: q.rx, ry: q.ry, cx, cy, nap: q.nap }); }
       // хвосты орбит и нити света от звезды к пройденным уровням
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -248,7 +248,7 @@ export function sozdat(G) {
       // звезда системы
       const Rc = rC(), ot = S.sis(b) !== 'zakr', tus = ot ? 1 : 0.4, krasn = /^M|^C/.test(Z.klass) && Z.r > 0.8;
       svet(ctx, cx, cy, Rc * (5 + 4 * Z.svet), ot ? Z.c : '#7d7f9e', 0.8 * tus * A);
-      if (Z.luchi && ot) luchi(ctx, cx, cy, Rc * (5 + 5 * Z.svet), Z.c, 0.55 * A, 0.05);
+      if (Z.luchi && ot) luchi(ctx, cx, cy, Rc * (2.6 + 2.6 * Z.svet), Z.c, 0.5 * A, 0.05); /* лучи короче: не режут уровни и кнопки */
       ctx.globalAlpha = A * (ot ? 1 : 0.55); ctx.globalCompositeOperation = 'source-over'; disk(ctx, cx, cy, Rc, ot ? Z.c : vHex(smes(Z.c, [100, 100, 140], 0.6)), t, krasn);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A;
       if (Z.para) { const a = t * 0.4; svet(ctx, cx + Rc * 1.9 * Math.cos(a), cy + Rc * 0.8 * Math.sin(a), Rc * 0.9, Z.para, A * tus, 2); }
@@ -256,7 +256,7 @@ export function sozdat(G) {
       for (const m of sisMesta) { const c = m.st === 'zakr' ? '#6d6f90' : m.kp.c, R = m.r * (m.k === vybor ? 1.25 : 1);
         if (rozhd && rozhd.k === m.k) { const e = zaj((performance.now() - rozhd.t0) / V.rozhd_ms); svet(ctx, m.x, m.y, R * (3 + 22 * vyhod(e)) , m.kp.c, A * (1 - e) * 0.9, 2); }
         const rz = rozhd && rozhd.k === m.k ? vyhod(zaj((performance.now() - rozhd.t0) / V.rozhd_ms * 1.6)) : 1;
-        if (m.st === 'zakr') { const cz = vHex(smes(m.kp.c, [80, 80, 110], 0.45)); svet(ctx, m.x, m.y, R * 3.2, cz, A * 0.4); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(m.x, m.y, R * 0.4, 0, TAU); ctx.fillStyle = rgba(cz, 0.7 * A); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; continue; } /* не зажжена: тусклый уголёк без света */
+        if (m.st === 'zakr') { const cz = vHex(smes(m.kp.c, [80, 80, 110], 0.45)); svet(ctx, m.x, m.y, R * 3.6, cz, A * 0.75); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(m.x, m.y, R * 0.55, 0, TAU); ctx.fillStyle = rgba(cz, 0.95 * A); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; continue; } /* не зажжена: тусклый уголёк без света */
         svet(ctx, m.x, m.y, R * (4.5 + 3 * m.kp.r) * rz, c, A * 0.95, 0.6);
         svet(ctx, m.x, m.y, R * 1.7 * Math.max(0.4, rz), c, A, 2); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(m.x, m.y, R * 0.75 * Math.max(0.3, rz), 0, TAU); ctx.fillStyle = rgba(smes(c, [255, 255, 255], 0.12), A); ctx.fill(); ctx.globalCompositeOperation = 'lighter';
         if (m.st === 'tek') { kolco(m.x, m.y, R * 3.2, m.kp.c, t, A); ctx.globalCompositeOperation = 'lighter'; }
@@ -270,7 +270,7 @@ export function sozdat(G) {
     for (const m of sisMesta) { if (m.k[0] === 'с') { if (S.faza && m.st === 'tek') { ctx.font = '600 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(G.tekst.faza, m.x, m.y + m.r * 1.9 + 22); } continue; }
       const zv = S.zvUr(u.blok, m.i), pok = m.st === 'tek' || m.k === vybor;
       if (m.st === 'gorit') { ctx.font = (m.k === vybor ? '700 14px' : '700 10px') + ' Inter, -apple-system, system-ui, sans-serif'; const s = '★★★', w = ctx.measureText('★').width; for (let j = 0; j < 3; j++) { ctx.fillStyle = j < zv ? '#ffd666' : 'rgba(255,255,255,0.22)'; ctx.fillText(s[j], m.x + (j - 1) * (w + 1), m.y + m.r + (m.k === vybor ? 26 : 16)); } }
-      if (pok) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; const sh = q => ctx.measureText(q).width, L = stroki(im, V.podpis_px, sh), vb = m.k === vybor, w = Math.max(...L.map(sh)), h = 15 * L.length + (vb ? 14 : 0), p = mestoPodpisi(sisMesta, sisMesta.indexOf(m), w, h, { x: cx, y: cy, r: rC() }, Ar.w), sv = vb && p.y < m.y ? 14 : 0; ctx.fillStyle = '#ffffff'; L.forEach((q, j) => ctx.fillText(q, p.x, p.y - h / 2 + 12 + sv + 15 * j));
+      if (pok) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; const sh = q => ctx.measureText(q).width, L = stroki(im, V.podpis_px, sh), vb = m.k === vybor, w = Math.max(...L.map(sh)), h = 15 * L.length + (vb ? 14 : 0), p = mestoPodpisi(sisMesta, sisMesta.indexOf(m), w, h, { x: cx, y: cy, r: rC() }, Ar.w, Ar.y + 36), sv = vb && p.y < m.y ? 14 : 0; ctx.fillStyle = '#ffffff'; L.forEach((q, j) => ctx.fillText(q, p.x, p.y - h / 2 + 12 + sv + 15 * j));
         if (vb) { ctx.font = '500 11px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(m.kp.tip, p.x, sv ? p.y - h / 2 + 10 : p.y + h / 2 - 2); } } }
     ctx.shadowBlur = 0; ctx.restore(); }
 
