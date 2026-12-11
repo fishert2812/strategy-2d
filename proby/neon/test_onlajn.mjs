@@ -190,7 +190,7 @@ if (konec) {
   const sch = await sost(A, () => document.getElementById('ktext').textContent); nado(/Счёт: ты \d — друг \d/.test(sch), 'на экране конца счёт с другом');
 }
 // «Позвать» из списка друзей: оба вышли в меню; хозяин открывает «Вдвоём», видит друга в сети и зовёт — у друга приглашение, «Играть» — партия
-for (const p of [A, B]) await sost(p, () => { const m = window.__onlajn.ON; document.getElementById('pz').click(); const b = document.querySelector('[data-m="d_sdatsya"]'); if (b) b.click(); });
+for (const p of [A, B]) await sost(p, () => { const m = window.__onlajn.ON; document.getElementById('pz').click(); const b = document.querySelector('[data-m="d_sdatsya"]'); if (b) { b.click(); return new Promise(r => setTimeout(() => { b.click(); r(); }, 600)); } }); // «Сдаться»: первое касание спрашивает «Точно?», второе выходит
 await A.waitForTimeout(800); await sost(A, () => window.__onlajn.ON.menu());
 const idB = await sost(B, () => window.__onlajn.DR.ya().id);
 await A.waitForFunction(id => !!document.querySelector(`#drsp [data-m="dr_zov"][data-id="${id}"]`), idB, { timeout: 10000 }).then(async () => { nado(true, 'в «Вдвоём» друг с зелёной точкой и кнопкой «Позвать»'); await A.screenshot({ path: 'out/onlajn_druzya.png' }).catch(() => {}); }, () => nado(false, 'в «Вдвоём» нет друга в сети'));

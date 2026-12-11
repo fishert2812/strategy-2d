@@ -154,5 +154,31 @@ console.log('Находки 154 (тестер прошёл Неон 152 паль
   await s.click('#menu [data-m="nastr"]'); await s.waitForTimeout(500); await s.click('#menu [data-m="sbros"]'); await s.click('#menu [data-m="sbros"]'); await s.waitForTimeout(500); const bl2 = await s.evaluate(() => localStorage.getItem('neon_blok'));
   nado(bl2 !== bl0, 'самопроверка: «Да, сбросить всё» сбрасывает — замер прогресса видит разницу (' + bl0 + ' → ' + bl2 + ')'); nado(!s.err.length, 'ошибок скрипта нет ' + s.err.join(' | ')); await s.zakryt(); }
 
-console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154; вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log('F1 (игроки 11.12): двойное касание ⚙ и ⏸ — окно остаётся открытым; «Сдаться» вдвоём спрашивает «Точно?»');
+{ const lovKas = p => p.evaluate(() => { window.__kas = []; document.addEventListener('click', e => { if (e.isTrusted) window.__kas.push(performance.now()); }, true); });
+  const dvazhdy = async (p, sel) => { const r = await (await p.$(sel)).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.evaluate(() => { window.__kas = []; }); await p.mouse.click(x, y); await p.waitForTimeout(80); await p.mouse.click(x, y); await p.waitForTimeout(700); return p.evaluate(() => Math.round(window.__kas[1] - window.__kas[0])); };
+  const shtorka = p => p.evaluate(() => !!document.querySelector('#menu.on .shtorka'));
+  const p = await igra({ neon_blok: blok(2, 3) }), TEN = await p.evaluate(() => window.__neon.P.sozv.ramka.ten_ms); await lovKas(p);
+  const g1 = await dvazhdy(p, '#menu [data-m="nastr"]'), o1 = await shtorka(p);
+  nado(g1 > 0 && g1 < TEN, `замер честный: между касаниями ${g1} мс < ten_ms ${TEN}`); nado(o1, `⚙ дважды (${g1} мс): шторка настроек открыта`);
+  await p.mouse.click(195, 60); await p.waitForTimeout(500); nado(!(await shtorka(p)), 'касание мимо шторки через 700 мс её по-прежнему закрывает');
+  await p.evaluate(() => { window.__neon.P.sozv.ramka.ten_ms = 0; }); const g2 = await dvazhdy(p, '#menu [data-m="nastr"]'), o2 = await shtorka(p);
+  nado(!o2, `самопроверка: при ten_ms = 0 тот же двойной ⚙ (${g2} мс) закрывает шторку — замер видит прежнюю ошибку`);
+  nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt();
+  const q = await igra({ neon_blok: blok(2, 3) }); await lovKas(q); await q.click('#menu [data-m="dalshe"]'); await q.waitForFunction(() => window.__neon.S.t > 1 && !document.querySelector('#menu.on'), null, { timeout: 20000 });
+  const g3 = await dvazhdy(q, '#pz'), t3 = await q.evaluate(() => window.__neon.S.t), pz = await q.evaluate(() => !!document.querySelector('#menu.on.pauza')); await q.waitForTimeout(500); const t3b = await q.evaluate(() => window.__neon.S.t);
+  nado(pz && t3b === t3, `⏸ дважды (${g3} мс): пауза открыта, время партии стоит (${t3} → ${t3b})`);
+  await q.mouse.click(195, 40); await q.waitForTimeout(500); nado(await q.evaluate(() => !document.querySelector('#menu.on')), 'касание фона паузы через 700 мс по-прежнему продолжает партию');
+  await q.evaluate(() => { window.__neon.P.sozv.ramka.ten_ms = 0; }); const g4 = await dvazhdy(q, '#pz'), pz4 = await q.evaluate(() => !!document.querySelector('#menu.on.pauza'));
+  nado(!pz4, `самопроверка: при ten_ms = 0 двойной ⏸ (${g4} мс) прячет паузу — замер видит прежнюю ошибку`);
+  nado(!q.err.length, 'ошибок скрипта нет ' + q.err.join(' | ')); await q.zakryt();
+  const s = await igra({ neon_blok: blok(2, 3) }); // пауза вдвоём без второго игрока: та же кнопка d_sdatsya, тот же обработчик onlajn.js
+  await s.evaluate(() => { const m = document.querySelector('#menu'); m.className = 'on pauza'; m.innerHTML = '<button class="gl" data-m="d_dalshe">-</button><button class="vtor" data-m="d_sdatsya">Сдаться и выйти</button>'; });
+  const sd = '#menu [data-m="d_sdatsya"]'; await s.click(sd); await s.waitForTimeout(300); const t1 = await s.evaluate(() => { const b = document.querySelector('#menu [data-m="d_sdatsya"]'); return b && b.textContent; });
+  nado(t1 === D0.tekst.menu.tochno, `«Сдаться» с одного касания не выходит, а спрашивает «${t1}» (готовая строка menu.tochno)`);
+  await s.click(sd); await s.waitForTimeout(500); const vyshel = await s.evaluate(() => !document.querySelector('#menu [data-m="d_sdatsya"]') && document.querySelector('#menu').classList.contains('dom'));
+  nado(vyshel, 'самопроверка: второе касание «Точно?» выходит на главный экран — замер видит выход');
+  nado(!s.err.length, 'ошибок скрипта нет ' + s.err.join(' | ')); await s.zakryt(); }
+
+console.log(`ПАСПОРТ test_oshibki: заказано случаев 14 (З-Э4–З-Э15, З-Э28, З-Э30) и 3 находки проверки 10.12, 4 находки 154, F1 (двойное ⚙, ⏸, «Сдаться»); вышло замеров ${zamerov}, провалов ${plokho.length}`);
 await b.close(); process.exit(plokho.length ? 1 : 0);
