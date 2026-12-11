@@ -14,11 +14,12 @@
    "vetka": 1,
    "klochya": 0,
    "sputnik": 0,
-   "cvet": "#d6d0ff"
+   "cvet": "#d6d0ff",
+   "shag2": 30
   },
   {
    "obrazec": "M101 «Вертушка»",
-   "shag": 42,
+   "shag": 46,
    "r0": 0.16,
    "r1": 0.97,
    "shir": 0.11,
@@ -30,11 +31,14 @@
    "klochya": 14,
    "sputnik": 0,
    "cvet": "#b4c4ff",
-   "nitej": 3
+   "nitej": 3,
+   "shag2": 34,
+   "izlom": 9,
+   "izlomov": 3
   },
   {
    "obrazec": "M51 «Водоворот»",
-   "shag": 30,
+   "shag": 36,
    "r0": 0.16,
    "r1": 0.95,
    "shir": 0.058,
@@ -46,11 +50,12 @@
    "klochya": 0,
    "sputnik": 1,
    "cvet": "#6f9dff",
-   "yark": 1.3
+   "yark": 1.3,
+   "shag2": 20
   },
   {
    "obrazec": "NGC 1300",
-   "shag": 38,
+   "shag": 26,
    "r0": 0.16,
    "r1": 0.97,
    "shir": 0.1,
@@ -62,11 +67,12 @@
    "klochya": 0,
    "sputnik": 0,
    "cvet": "#ffbf6a",
-   "yark": 0.9
+   "yark": 0.9,
+   "shag2": 48
   },
   {
    "obrazec": "M83 «Южная Вертушка»",
-   "shag": 36,
+   "shag": 44,
    "r0": 0.16,
    "r1": 0.97,
    "shir": 0.085,
@@ -78,7 +84,10 @@
    "klochya": 5,
    "sputnik": 0,
    "cvet": "#ff8fbf",
-   "nitej": 2
+   "nitej": 2,
+   "shag2": 28,
+   "izlom": 4,
+   "izlomov": 2
   }
  ],
  "mesta": {

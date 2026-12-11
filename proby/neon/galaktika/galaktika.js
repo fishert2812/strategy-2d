@@ -22,9 +22,11 @@ export const izKlyucha = k => k.includes('.') ? { blok: +k.split('.')[0], uroven
 // ── Геометрия: рукава-спирали и места систем (чистые функции, их проверяет test_galaktika.mjs) ──
 export function rukava(G) {
   return G.rukava.map((R, i) => {
-    const k = 1 / Math.tan(R.shag * Math.PI / 180), naruzhu = Math.PI / 2 + i * TAU / 5, rb = R.bar > 0 ? R.bar : R.r0, L = Math.log(R.r1 / rb) * k, th0 = naruzhu - L, pts = [];
+    const naruzhu = Math.PI / 2 + i * TAU / 5, rb = R.bar > 0 ? R.bar : R.r0, U = Math.log(R.r1 / rb), N = 220, du = U / N;
+    const shagU = f => (R.shag + ((R.shag2 == null ? R.shag : R.shag2) - R.shag) * f + (R.izlom || 0) * Math.sin(f * Math.PI * (R.izlomov || 3))) * Math.PI / 180; // шаг спирали меняется вдоль рукава: M51 закручивается к спутнику, M101 идёт изломами
+    const th = [0]; for (let j = 1; j <= N; j++) th.push(th[j - 1] + du / Math.tan(shagU((j - 0.5) / N))); const L = th[N], th0 = naruzhu - L, pts = [];
     if (R.bar > 0) for (let j = 0; j <= 40; j++) { const r = lerp(0.02, rb, j / 40); pts.push({ x: r * Math.cos(th0), y: r * Math.sin(th0) }); } // перемычка NGC 1300 / M83: прямая от ядра
-    for (let j = R.bar > 0 ? 1 : 0; j <= 220; j++) { const th = th0 + L * j / 220, r = rb * Math.exp((th - th0) / k); pts.push({ x: r * Math.cos(th), y: r * Math.sin(th) }); }
+    for (let j = R.bar > 0 ? 1 : 0; j <= N; j++) { const a = th0 + th[j], r = rb * Math.exp(du * j); pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) }); }
     const d = [0]; for (let j = 1; j < pts.length; j++) d.push(d[j - 1] + Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y));
     const dl = d[d.length - 1]; pts.forEach((p, j) => { const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; p.tx = (b.x - a.x) / l; p.ty = (b.y - a.y) / l; p.nx = -p.ty; p.ny = p.tx; p.t = d[j] / dl; });
     return { R, i, sek: i + 1, pts, dl };
