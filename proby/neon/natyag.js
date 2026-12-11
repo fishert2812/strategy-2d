@@ -11,6 +11,7 @@
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
 import { poslat, sila } from './sim.js';
 import * as BC from './boj_cena.js'; // «Цена и Осада»: каждый посыл бота — жест и платит цену (без галочки zhest просто шлёт)
+import * as RB from './boj_rubezhi.js'; // режим «Рубежи»
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -104,6 +105,7 @@ export function shag(N, T, S, D, dt) {
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (BC.botZhdet(S, D, 2)) return; // под ценой: ждёт, пока жест не подешевеет
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
+  if (D.rubezhi && RB.bot(S, D, 2, poslat)) return; // «Рубежи»: компьютер кормит свою сшибку и ставит заставу против угрозы Ядру
   if (T.rezhim === 'zhadnyj' && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, T.bezHqDo > S.t); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)

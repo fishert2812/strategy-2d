@@ -9,6 +9,7 @@ export function rng(seed) { // mulberry32
 }
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+import * as RB from './boj_rubezhi.js'; // режим «Рубежи»: всё за P.rubezhi
 
 // Поле зеркальное через середину: расклад каждый раз новый, но честный.
 export function novayaPartiya(D, seed, uroven = 0) {
@@ -76,9 +77,10 @@ export function shag(S, D, dt) {
       o.t -= dt;
       while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
-        const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
+        const c = D.rubezhi && o.z != null ? RB.celZ(S, o.z) : S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
         const skok = d.tip === 'chervo' && d.para === o.v && D.chervo ? 1 - D.chervo.vyhod / L : 0; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad });
         S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b + (c.x - d.x) * skok, y: d.y + py * b + (c.y - d.y) * skok, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        if (D.rubezhi && o.z != null) S.voiny[S.voiny.length - 1].z = o.z; // искра заставы
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
@@ -97,10 +99,11 @@ export function shag(S, D, dt) {
   if (D.obmen) obmen(S, D, dt);
   for (const w of S.voiny) {
     if (w.ubit) continue;
-    const c = S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
-    if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
+    const c = D.rubezhi && w.z != null ? RB.celZ(S, w.z) : S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
+    if (L <= V.doshel) { w.ubit = true; if (D.rubezhi && w.z != null) RB.prishelZ(S, D, w); else prishel(S, D, w, c); continue; }
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
+  if (D.rubezhi) RB.zastavy(S, D, dt);
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
@@ -194,6 +197,7 @@ export function pochki(S, D, dt) { const C = D.pochka; let rod = null; // поч
   for (const d of S.doma) { if (!d.vlad || d.n < C.ot) { d.polnT = 0; continue; } d.polnT = (d.polnT || 0) + dt; if (d.polnT < C.derzhit_s || rod) continue; d.polnT = 0; const f = Math.atan2(-d.y, -d.x) + (S.r() - 0.5) * C.razbros, q = posadit(S, D, d.x + Math.cos(f) * C.ryadom, d.y + Math.sin(f) * C.ryadom, C.garnizon); if (q) { d.n -= Math.round(d.n * C.cena); S.sob[S.sob.length - 1].ot = { x: d.x, y: d.y }; rod = q; } }
   return rod; }
 function sshibki(S, D, dt) {
+  if (D.rubezhi) return RB.sshibki(S, D, dt, rodit); // «Рубежи»: долгая сшибка и застава
   const Z = D.sshibka, zh = S.voiny.filter(w => !w.ubit);
   for (const w of zh) for (const u of S.uzly) if (Math.hypot(w.x - u.x, w.y - u.y) <= Z.vlet) { w.ubit = true; u.kto[w.vlad].push(w); u.tish = 0; break; }
   const A = zh.filter(w => !w.ubit && w.vlad === 1), B = zh.filter(w => !w.ubit && w.vlad === 2);
@@ -217,6 +221,7 @@ function prishel(S, D, w, c) {
 export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «зевает» — берёт только ничьи постройки, игрока не трогает
   const B = D.bot, moi = S.doma.filter(d => d.vlad === kto);
   if (!moi.length) return false;
+  if (D.rubezhi && RB.bot(S, D, kto, poslat)) return true; // «Рубежи»: кормит свою сшибку, ставит заставу против угрозы Ядру
   const vPuti = {}; for (const w of S.voiny) if (w.vlad === kto) vPuti[w.v] = (vPuti[w.v] || 0) + 1;
   for (const d of moi) for (const o of d.ochered) vPuti[o.v] = (vPuti[o.v] || 0) + o.ost;
   const hody = [];
