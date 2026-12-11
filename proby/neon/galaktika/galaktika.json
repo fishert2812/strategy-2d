@@ -387,15 +387,15 @@
    46
   ],
   "uroven_px": [
-   7,
-   12
+   8,
+   13
   ],
   "rozhd_ms": 1600,
   "blok_vverh_posle_ms": 1700,
   "podskazka_ms": 2200,
   "naklon": 1.3,
   "dym": 420,
-  "dym_a": 0.008,
+  "dym_a": 0.0065,
   "disk": 3200,
   "pyl": 420,
   "pyl_a": 0.09,
