@@ -1,6 +1,6 @@
 // Кадр режима «Рубежи» (iPhone 390×844): застава игрока, поставленная настоящим жестом пальца, застава соперника и долгая сшибка на поле.
 // Режим включают галочки cena + rubezhi (neon_opyty, как в лаборатории): «Рубежи» действуют только вместе с «Ценой и Осадой» (opyty.js → primenit).
-// Под ценой жест заставы платит искры Ядра; в конце палец держит свою планету — у Ядра видно «−N» (цена следующего жеста) и кольцо окна цены.
+// Под ценой жест заставы платит искры Ядра. Перед отпусканием палец замирает над пустым местом — второй файл (_prizrak) снят с призраком заставы у пальца.
 //   node proby/neon/kadr_rubezhi.mjs [--out out/kadr_rubezhi.png] [--dpr 2]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
@@ -28,7 +28,11 @@ const plan = await p.evaluate(() => { const N = window.__neon, S = N.S; if (!N.P
   let luch = null; for (let x = -3; x <= 3; x += 0.25) for (let y = -4; y <= -0.5; y += 0.25) { const L = Math.min(...S.doma.map(d => Math.hypot(d.x - x, d.y - y))); if (L >= 1.6 && (!luch || Math.hypot(x - moya.x, y - moya.y) < luch.r)) luch = { x, y, r: Math.hypot(x - moya.x, y - moya.y) }; }
   const [ax, ay] = N.vPx(moya.x, moya.y), [bx, by] = N.vPx(luch.x, luch.y), hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); return { ax, ay, bx, by, tochka: luch, moya: moya.id, hq0: Math.floor(hq.n) }; });
 if (!plan) { console.log('ПАСПОРТ кадра «Рубежи»: галочки cena + rubezhi не дали режим в партии — кадра нет'); await b.close(); srv.close(); process.exit(1); }
-await p.mouse.move(plan.ax, plan.ay); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(plan.ax + (plan.bx - plan.ax) * i / 12, plan.ay + (plan.by - plan.ay) * i / 12); await p.waitForTimeout(16); } await p.mouse.up();
+await p.mouse.move(plan.ax, plan.ay); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(plan.ax + (plan.bx - plan.ax) * i / 12, plan.ay + (plan.by - plan.ay) * i / 12); await p.waitForTimeout(16); }
+// Палец замер над пустым местом: у пальца призрак заставы (тусклое кольцо и число), отпустишь — встанет такая. Снимок CDP при dpr из --dpr, пока палец держит.
+await p.waitForTimeout(350); const cdp = await ctx.newCDPSession(p), outP = out.replace(/\.png$/, '_prizrak.png'); fs.mkdirSync(path.dirname(out), { recursive: true });
+const prizrak = await p.evaluate(() => [...document.querySelectorAll('.metka')].filter(e => e.style.display !== 'none' && e.style.opacity !== '' && +e.style.opacity < 1).map(e => e.textContent).join(','));
+fs.writeFileSync(outP, Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); await p.mouse.up();
 // Застава соперника (тот же посыл, что у компьютера) и долгая сшибка посреди поля, которую подкидывают обе стороны.
 await p.evaluate(async () => { const N = window.__neon, S = N.S, RB = await import('./boj_rubezhi.js'); const ego = S.doma.filter(d => d.vlad === 2 && d.tip !== 'hq').sort((a, b) => b.n - a.n)[0] || S.doma.find(d => d.vlad === 2);
   for (let x = 2.5; x >= -2.5; x -= 0.25) for (let y = 3.5; y >= 1; y -= 0.25) if (S.doma.every(d => Math.hypot(d.x - x, d.y - y) >= 1.6) && RB.poslatZ(S, N.P, ego.id, x, y)) return; });
@@ -39,17 +43,7 @@ const naKadr = await p.evaluate(async () => { const N = window.__neon, S = N.S, 
   iskra(1, 0, -0.1); iskra(2, 0, 0.1); // сшибка завязалась; дальше искры влетают в неё по одной, как подмога с обеих сторон
   for (let j = 0; j < 14; j++) { await new Promise(ok => setTimeout(ok, 120)); iskra(j % 3 === 2 ? 2 : 1, (j % 5 - 2) * 0.06, j % 3 === 2 ? 0.35 : -0.35); }
   const hq1 = hq(1); return { zast: (S.zast || []).map(z => `${z.vlad === 1 ? 'игрока' : 'соперника'} ${z.n}`), uzly: S.uzly.map(u => `${u.kto[1].length}:${u.kto[2].length} R ${(u.R || 0).toFixed(2)}`), oplat: (hq1.cz || []).length, hq: hq1 }; });
-// Палец держит свою планету: «−N» у Ядра — цена следующего жеста (main.js → cenaVid). Надпись живёт 1 с, а снимок 390×844 при dpr 2
-// на этом поле идёт 0,6–0,9 с и надпись в него не попадает. Поэтому два файла: out — всё поле при dpr 2; out_minus — то же поле
-// при dpr 1 снимком CDP (0,3 с), пока палец держит Ядро и «−N» на экране.
-const hqXY = await p.evaluate(id => { const N = window.__neon, d = N.S.doma[id]; return N.vPx(d.x, d.y); }, naKadr.hq.id);
 fs.mkdirSync(path.dirname(out), { recursive: true }); await p.screenshot({ path: out });
-await p.waitForTimeout(2200); // окно цены закрылось — палец держит Ядро при базовой цене
-const cdp = await ctx.newCDPSession(p), outM = out.replace(/\.png$/, '_minus.png');
-await p.mouse.move(hqXY[0], hqXY[1]); await p.mouse.down(); await p.mouse.move(hqXY[0] + 6, hqXY[1] - 10); await p.waitForTimeout(80);
-const minus = await p.evaluate(() => (document.querySelector('.vsplyv.vsv') || {}).textContent || ''), t0 = Date.now();
-fs.writeFileSync(outM, Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); const snimokMs = Date.now() - t0;
-const estMinus = await p.evaluate(() => !!document.querySelector('.vsplyv.vsv')); await p.mouse.up();
-const ok = naKadr.zast.length >= 2 && naKadr.uzly.length >= 1 && naKadr.oplat >= 1 && !!minus && estMinus;
-console.log(`ПАСПОРТ кадра «Рубежи»: заказано ${W}×${H}, застава игрока жестом в (${plan.tochka.x}, ${plan.tochka.y}), застава соперника, долгая сшибка; вышло: заставы ${naKadr.zast.join(', ') || 'нет'}; сшибки ${naKadr.uzly.join(', ') || 'нет'}; жестов с ценой в окне ${naKadr.oplat} (Ядро было ${plan.hq0}); у Ядра «${minus.trim() || 'нет'}» (снимок за ${snimokMs} мс, надпись на экране и после снимка: ${estMinus}, файл ${outM}); файл ${out}${osh.length ? '; ОШИБКИ: ' + osh.join(' | ') : ''}`);
+const ok = naKadr.zast.length >= 2 && naKadr.uzly.length >= 1 && naKadr.oplat >= 1 && !!prizrak;
+console.log(`ПАСПОРТ кадра «Рубежи»: заказано ${W}×${H}, застава игрока жестом в (${plan.tochka.x}, ${plan.tochka.y}), застава соперника, долгая сшибка; вышло: заставы ${naKadr.zast.join(', ') || 'нет'}; сшибки ${naKadr.uzly.join(', ') || 'нет'}; жестов с ценой в окне ${naKadr.oplat} (Ядро было ${plan.hq0}); призрак заставы у замершего пальца: число «${prizrak || 'нет'}» (файл ${outP}); файл ${out}${osh.length ? '; ОШИБКИ: ' + osh.join(' | ') : ''}`);
 await b.close(); srv.close(); if (osh.length || !ok) process.exit(1);

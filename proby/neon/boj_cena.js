@@ -31,3 +31,7 @@ export function vidOkna(m, S, D, d, r, cvet, derzhit) {
   m.visible = n > 0 && ost > 0 || derzhit; if (!m.visible) return;
   m.position.set(d.x, d.y, 0); m.scale.setScalar(r * (V.razmer + V.za_shag * n)); m.material.color.copy(cvet); m.material.opacity = Math.min(1, derzhit ? V.derzhit + V.yarche * n : (V.yarko + V.yarche * n) * ost);
 }
+// Вид «Остывание»: тепло искры 0…1 по весу пути (1 — свежая у своей планеты, 0 — остыла до ostyv.min). main.js красит искру: белее и ярче, пока тёплая.
+export const teplo = (D, put) => { const O = D.cena_osada.ostyv; return Math.max(0, Math.min(1, (vesPuti(D, put) - O.min) / (1 - O.min))); };
+// Вид «Голос цены»: щелчки при касании своей планеты — n щелчков (не больше max), каждый ниже прошлого в nizhe раз; в Ядре меньше цены — один глухой net.
+export const zvukCeny = (D, n, est = true) => { const V = D.cena_osada.vid.zvuk; if (!est) return [{ f0: V.net[0], f1: V.net[1], dl: V.net[2], t: 0, net: true }]; return Array.from({ length: Math.min(V.max, Math.max(1, n)) }, (_, i) => ({ f0: V.f0 * V.nizhe ** i, f1: V.f1 * V.nizhe ** i, dl: 0.05, t: i * V.tik_s })); };
