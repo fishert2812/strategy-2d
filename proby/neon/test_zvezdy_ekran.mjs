@@ -1,6 +1,6 @@
 // test_zvezdy_ekran: карта из звёзд в игре (галочка sozv, design/neon_plan_fable/obertka.md; Роман 06.12: «Хороший план!… Реализовать!»).
 // Окно iPhone 390×844. 1) главный экран: карта-холст, внизу «Блок 2 · уровень 3 из 5», твоя точка в окне карты, счёт звёзд из звёзд уровней;
-// 2) касание точки — влёт: меню закрылось, партия идёт; 3) победа — звезда родилась на месте этого уровня, вспышек столько, сколько ★,
+// 2) касание своей точки партию не запускает, «Играть» — влёт: меню закрылось, партия идёт; 3) победа — звезда родилась на месте этого уровня, вспышек столько, сколько ★,
 // «Уровень 3 из 5», «Дальше» видна не позже 0,8 с после появления карты, прогресс записан раньше показа; 4) поражение — фотофиниш: поле не размыто, кнопка «Ещё раз»
 // залита на долю близости, одно касание — тот же уровень снова; 5) «Вся сеть» — Сердце в середине, касание сектора открывает этот сектор, «К моей точке» возвращает;
 // 6) пока идёт партия, карта не тратит кадры. Самопроверка: с выключенной галочкой sozv карты-холста нет — те же замеры дают красное.
@@ -19,8 +19,9 @@ const konec = (p, kto) => p.evaluate(k => { const S = window.__neon.S; S.t = 41;
 // 1–3: дом, влёт, победа
 { const p = await igra(null), d = await dom(p);
   nado(d.holst && d.shir === 390 && d.kn2 === 'Блок 2 · уровень 3 из 5' && d.centr <= 2 && d.tochek === 5 && d.gorit === 2 && d.tek === '2.3' && d.zvezd === 7 && d.vOkne && /15/.test(d.schet) && !d.staraya, 'главный экран: карта-холст во всю ширину, строка блока «Блок 2 · уровень 3 из 5» по центру, точки ●●○○○, горит 7 звёзд, твоя точка 2.3 в окне карты, счёт ★ 15: ' + JSON.stringify(d));
-  await p.touchscreen.tap(d.x, d.y); const t0 = Date.now(); await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S.t > 0.3 && !document.body.classList.contains('vlet'), null, { timeout: 8000 }).catch(() => {}); const vl = await p.evaluate(() => ({ menu: !!document.querySelector('#menu.on'), t: window.__neon.S.t, blk: window.__neon.blk })), dt = Date.now() - t0;
-  nado(!vl.menu && vl.t > 0.3 && dt < 2500, `касание своей точки — влёт в партию: меню закрыто, партия идёт (${vl.t.toFixed(1)} с игры через ${dt} мс)`);
+  await p.touchscreen.tap(d.x, d.y); await p.waitForTimeout(900); const nt = await p.evaluate(() => ({ menu: !!document.querySelector('#menu.on'), t: window.__neon.S.t })); nado(nt.menu && nt.t === 0, 'касание своей точки партию не запускает (находка 154): меню на месте, время ' + nt.t);
+  await p.click('#menu [data-m="dalshe"]'); const t0 = Date.now(); await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S.t > 0.3 && !document.body.classList.contains('vlet'), null, { timeout: 8000 }).catch(() => {}); const vl = await p.evaluate(() => ({ menu: !!document.querySelector('#menu.on'), t: window.__neon.S.t, blk: window.__neon.blk })), dt = Date.now() - t0;
+  nado(!vl.menu && vl.t > 0.3 && dt < 2500, `«Играть» — влёт в партию: меню закрыто, партия идёт (${vl.t.toFixed(1)} с игры через ${dt} мс)`);
   const kadrov = await p.evaluate(() => new Promise(ok => { const cv = document.querySelector('#doroga .sozv canvas'), g = cv.getContext('2d'), c0 = g.clearRect; let n = 0; g.clearRect = function (...a) { n++; return c0.apply(this, a); }; setTimeout(() => ok(n), 600); }));
   nado(kadrov === 0, `пока идёт партия, карта не рисуется: кадров карты за 0,6 с — ${kadrov}`);
   await konec(p, 1); const t1 = Date.now(); await p.waitForSelector('#menu .pob2.sz [data-m="dalshe"]', { timeout: 15000 }); const t2 = Date.now(); const zap = await p.evaluate(() => ({ blk: JSON.parse(localStorage.getItem('neon_blok')), zv: JSON.parse(localStorage.getItem('neon_zv_urovni')) }));
