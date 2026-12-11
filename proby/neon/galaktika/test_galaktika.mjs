@@ -54,7 +54,7 @@ for (let b = 1; b <= 15; b++) { const n = BL.urovnej(b); prov(n === G.urovnej[b 
   for (let i = 0; i < n; i++) { const blk = { blok: b, uroven: i, boss: 0 }, u = UR.uroven(U, blk), k = UR.klyuch(blk); if (!u) { osh.push(`уровень ${k} без поля`); continue; }
     if (imenaVse.has(u.imya)) osh.push(`имя «${u.imya}» у ${k} и ${imenaVse.get(u.imya)}`); imenaVse.set(u.imya, k); 
     if (i && BL.slotIz(i, n) === BL.slotIz(i - 1, n)) { dop.push(k); const o = UR.uroven(U, { ...blk, uroven: i - 1 }), sl = w => w.trim().split(/\s+/).length;
-      prov(!zapret.has(u.imya) && u.dop && G.dop_imena[k] === u.imya && sl(u.imya) >= 2 && sl(u.imya) <= 3, `у лишнего уровня ${k} нет своего имени в 2–3 слова`);
+      prov(!zapret.has(u.imya) && u.lishnij && G.dop_imena[k] === u.imya && sl(u.imya) >= 2 && sl(u.imya) <= 3, `у лишнего уровня ${k} нет своего имени в 2–3 слова`);
       prov(JSON.stringify(u.doma) !== JSON.stringify(o.doma) && u.doma.length === o.doma.length, `лишний уровень ${k} играет то же поле, что ${UR.klyuch({ ...blk, uroven: i - 1 })}`);
       prov(BL.semya(blk) !== BL.semya({ ...blk, uroven: i - 1 }), `у ${k} то же семя`); }
     prov(UR.vSlot(U, blk).uroven === BL.slot(blk), `место кривой ${k}: urovni.js и blok.js расходятся`); } }

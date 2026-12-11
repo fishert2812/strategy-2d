@@ -6,7 +6,7 @@ import { urovnejIz, slotIz } from './blok.js';
 // Лишний уровень (то же место, что у предыдущего) — другое поле: соседний вариант конструктора, отражение слева направо и своё имя.
 export const vSlot = (U, blk) => !blk || blk.boss || !U || !U.urovnej ? blk : { ...blk, uroven: slotIz(blk.uroven, urovnejIz(U.urovnej, blk.blok)) };
 const DOP_V = { myagkij: 'rovnyj', rovnyj: 'tugoj', tugoj: 'rovnyj' }, zerk = d => d.map(q => [-q[0], ...q.slice(1)]);
-function dopUroven(U, blk, s, v) { const w = DOP_V[v || 'rovnyj'], o = { ...s, ...(s.varianty && s.varianty[w] ? { ...s.varianty[w], konstr: true } : {}), dop: true, imya: (U.dop_imena || {})[klyuch(blk)] || s.imya };
+function dopUroven(U, blk, s, v) { const w = DOP_V[v || 'rovnyj'], o = { ...s, ...(s.varianty && s.varianty[w] ? { ...s.varianty[w], konstr: true } : {}), lishnij: true, imya: (U.dop_imena || {})[klyuch(blk)] || s.imya };
   for (const k of ['doma', 'doma2']) if (o[k]) o[k] = zerk(o[k]); if (o.chervo) o.chervo = [-o.chervo[0], ...o.chervo.slice(1)]; return o; }
 export function uroven(U, blk, v) { // blk — состояние блока (blok.js): { blok, uroven, boss }; v — вариант поля конструктора (myagkij | rovnyj | tugoj), без него — тот, что развёрнут в U
   if (!U || !U.bloki || !blk) return null; const var_ = s => s && v && s.varianty && s.varianty[v] ? { ...s, ...s.varianty[v], konstr: true } : s;
