@@ -17,10 +17,13 @@ export function svyazat(S, K) {
     while (och.length) { const a = och.pop(); for (const b of S.doma) if (!b.koren && b.vlad === kto && shagCepi(K, a, b)) { b.koren = true; b.korenOt = a.id; b.korenVes = ves(K, hq, b); sum += b.korenVes; if (!max || b.korenVes > max.korenVes) max = b; och.push(b); } }
     hq.korni = sum; if (max) max.korenMax = true; } }
 
-// Зацепка в sim.shag: пересчёт цепи раз в svyaz_s и рост Ядра от корней.
-export function kornShag(S, D, dt) { const K = D.koren;
+// Зацепка в sim.shag: пересчёт цепи раз в svyaz_s и рост Ядра порциями (АРИЗ Р-1): у каждого корня копилка k × вес × dt;
+// полная копилка (≥ 1) отдаёт Ядру +1 и событие koren (вспышка пути), не чаще раза в vid.vsp_pauza с на сторону. На потолке копилка не выше 1.
+export function kornShag(S, D, dt) { const K = D.koren, pot = D.doma.hq.potolok;
   if (S.t >= (S.svyazT || 0)) { S.svyazT = S.t + K.svyaz_s; svyazat(S, K); }
-  for (const d of S.doma) if (d.tip === 'hq' && d.vlad && d.n < D.doma.hq.potolok) d.n = Math.min(D.doma.hq.potolok, d.n + K.k * (d.korni || 0) * dt); }
+  for (const b of S.doma) { if (!b.koren || b.tip === 'hq' || !b.vlad) { b.nak = 0; continue; } const hq = hqKto(S, b.vlad); if (!hq) continue;
+    b.nak = (b.nak || 0) + K.k * b.korenVes * dt; if (hq.n >= pot) { b.nak = Math.min(b.nak, 1); continue; }
+    if (b.nak >= 1 && S.t >= (hq.korenT || 0)) { b.nak -= 1; hq.n = Math.min(pot, hq.n + 1); hq.korenT = S.t + K.vid.vsp_pauza; S.sob.push({ tip: 'koren', dom: b.id, vlad: b.vlad, ves: b.korenVes }); } } }
 
 // Сумма весов цепи стороны kto, если планета bezId выпала, а sId стала своей (для цены цели).
 function cepPosle(S, K, kto, bezId, sId) { const hq = hqKto(S, kto); if (!hq) return 0; const vis = new Set([hq.id]), och = [hq]; let n = 0;

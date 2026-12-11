@@ -3,7 +3,7 @@
 // (б) с галочкой: вес корня на двух расстояниях, оторванная планета не кормит, рост Ядра = k × сумма весов, планировщик ходит раз в plan_s;
 // (в) в браузере: в уровне похода и у стража режим снят, в случайном «Попкорне» вне похода — стоит и ходит планировщик.
 // Запуск: node proby/neon/test_boj_koren.mjs [--bez_brauzera 1]. Самопроверка: сломанные примеры обязаны дать красное.
-import { readFileSync } from 'node:fs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { execSync } from 'node:child_process'; import os from 'node:os';
 import { novayaPartiya, shag, botHod } from './sim.js';
 import { primenit, vybrat } from './opyty.js';
 import * as KR from './boj_koren.js';
@@ -39,8 +39,18 @@ const ves = (L, K = Pk.koren) => Math.min(K.wmax, Math.max(K.wmin, Math.pow(L / 
   nado(A.koren && B.koren && B.korenOt === A.id && B.korenMax && !A.korenMax, 'B в цепи через A, сияние — у самой дальней (B)');
   nado(!C.koren && C.korenVes === 0 && Math.abs(hq.korni - A.korenVes - B.korenVes) < 1e-9, `оторванная C не в цепи и не кормит: сумма весов ${hq.korni.toFixed(3)} = A + B`);
   nado(Math.abs(KR.ves(Pk.koren, hq, { x: 0, y: 0.3 }) - Pk.koren.wmin) < 1e-9 && KR.ves(Pk.koren, hq, { x: 0, y: 20 }) === Pk.koren.wmax, `вес не меньше wmin ${Pk.koren.wmin} и не больше wmax ${Pk.koren.wmax}`);
-  const n0 = hq.n, dt = 0.1, P = { ...Pk, doma: { ...Pk.doma } }; KR.kornShag(S, P, dt);
-  nado(Math.abs(hq.n - n0 - Pk.koren.k * hq.korni * dt) < 1e-9, `рост Ядра от корней за ${dt} с: ${(hq.n - n0).toFixed(4)} = k ${Pk.koren.k} × ${hq.korni.toFixed(3)} × ${dt}`);
+  // Порции (АРИЗ Р-1): 50 полей по 20 с, копилки с разной начальной долей; средний рост Ядра — как прежний k × сумма × 20 (±5 %); каждая вспышка — ровно +1.
+  const porcii = KRm => { let rost = 0, sovp = true, ot = {}; const DT = 1 / 30; let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 50; i++) { const S1 = pole(); for (const q of S1.doma) q.nak = q.koren && q.tip !== 'hq' ? r() : 0; const h = S1.doma[0], n0 = h.n;
+      for (let t = 0; t < 20 - 1e-9; t += DT) { const b = h.n; S1.t += DT; KRm.kornShag(S1, Pk, DT); const e = S1.sob.filter(q => q.tip === 'koren' && q.vlad === 1); S1.sob.length = 0; if (h.n - b !== e.length) sovp = false; for (const q of e) ot[q.dom] = (ot[q.dom] || 0) + 1; }
+      rost += h.n - n0; } return { rost: rost / 50, sovp, A: ot[2] || 0, B: ot[3] || 0 }; };
+  const was = Pk.koren.k * hq.korni * 20, pr = porcii(KR);
+  nado(Math.abs(pr.rost - was) <= was * 0.05, `порции: средний рост Ядра за 20 с ${pr.rost.toFixed(2)}, прежний ровный рост ${was.toFixed(2)} (допуск ±5 %)`);
+  nado(pr.sovp && pr.B > pr.A * 2, `каждая вспышка koren — ровно +1 на Ядре (${pr.sovp}); дальний корень B вспыхнул ${pr.B} раз, ближний A — ${pr.A}`);
+  { const S1 = pole(), h = S1.doma[0]; h.n = Pk.doma.hq.potolok; let sob = 0; for (let t = 0; t < 10; t += 0.1) { S1.t += 0.1; KR.kornShag(S1, Pk, 0.1); sob += S1.sob.length; S1.sob.length = 0; }
+    nado(!sob && h.n === Pk.doma.hq.potolok && S1.doma[3].nak <= 1, `на потолке Ядра вспышек нет (${sob}), копилка не выше 1 (${S1.doma[3].nak.toFixed(2)})`); }
+  { const kod = readFileSync(new URL('./boj_koren.js', import.meta.url), 'utf8').replace('b.nak -= 1', 'b.nak -= 0').replace("'./sim.js'", JSON.stringify(new URL('./sim.js', import.meta.url).href)), f = path.join(os.tmpdir(), 'slom_koren_' + process.pid + '.mjs'); fs.writeFileSync(f, kod);
+    const sl = porcii(await import(f)); fs.unlinkSync(f); nado(Math.abs(sl.rost - was) > was * 0.05, `самопроверка: копилка без сброса даёт рост ${sl.rost.toFixed(2)} — проверка роста это видит`); }
   const S2 = pole(); S2.doma[4].x = 1; S2.doma[4].y = 1; KR.svyazat(S2, Pk.koren);
   nado(S2.doma[4].koren && S2.doma[0].korni > hq.korni, 'самопроверка: C подвинули к Ядру — вошла в цепь, сумма выросла');
   const Kl = { ...Pk.koren, dal: 1 }, Sl = pole(Kl); nado(Math.abs(Sl.doma[3].korenVes - ves(4.4)) > 0.1, 'самопроверка: сломанная степень dal 1 даёт другой вес — проверка веса это видит'); }
