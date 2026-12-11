@@ -90,14 +90,14 @@ function luchi(ctx, x, y, L, c, a, ug = 0, kos = 0.35) { if (a <= 0) return; ctx
   ctx.restore(); ctx.globalAlpha = 1; }
 function disk(ctx, x, y, R, c, t, krasn) { // звезда крупно: потемнение к краю, грануляция, у красных сверхгигантов — неровный край
   const C = hex(c), g = ctx.createRadialGradient(x - R * 0.18, y - R * 0.2, R * 0.05, x, y, R);
-  g.addColorStop(0, rgba(smes(C, [255, 255, 255], 0.72), 1)); g.addColorStop(0.55, rgba(smes(C, [255, 255, 255], 0.18), 1)); g.addColorStop(0.9, rgba(smes(C, [40, 10, 0], 0.25), 1)); g.addColorStop(1, rgba(smes(C, [20, 0, 0], 0.5), 0.95));
+  g.addColorStop(0, rgba(smes(C, [255, 255, 255], 0.72), 1)); g.addColorStop(0.55, rgba(smes(C, [255, 255, 255], 0.18), 1)); g.addColorStop(0.9, rgba(smes(C, [40, 10, 0], krasn ? 0.25 : 0.1), 1)); g.addColorStop(1, rgba(smes(C, [20, 0, 0], krasn ? 0.5 : 0.22), 0.95)); /* горячие звёзды темнеют к краю слабее */
   ctx.save(); ctx.beginPath(); for (let j = 0; j <= 64; j++) { const a = j / 64 * TAU, rr = R * (1 + (krasn ? 0.018 * Math.sin(3 * a + t * 0.7) + 0.01 * Math.sin(5 * a - t * 1.1) : 0)); j ? ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)) : ctx.moveTo(x + rr, y); }
   ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
   for (let j = 0; j < 9; j++) { const a = j * 2.39 + t * 0.05 * (j % 2 ? 1 : -1), rr = R * (0.25 + 0.55 * ((j * 0.37) % 1)), bx = x + rr * Math.cos(a), by = y + rr * Math.sin(a), br = R * (krasn ? 0.55 : 0.32) * (0.7 + 0.3 * Math.sin(t * 0.9 + j));
     const q = ctx.createRadialGradient(bx, by, 0, bx, by, br); q.addColorStop(0, rgba(smes(C, [255, 255, 255], 0.5), krasn ? 0.22 : 0.13)); q.addColorStop(1, rgba(C, 0)); ctx.fillStyle = q; ctx.fillRect(bx - br, by - br, 2 * br, 2 * br); }
   ctx.globalCompositeOperation = 'source-over'; const rs = mulberry32(4242); for (let j = 0; j < 70; j++) { const a = rs() * TAU + t * 0.03, rr = R * Math.sqrt(rs()) * 0.95, bx = x + rr * Math.cos(a), by = y + rr * Math.sin(a), br = R * (krasn ? 0.17 : 0.11) * (0.7 + 0.6 * rs()) * (1 - 0.4 * rr / R);
     const q = ctx.createRadialGradient(bx, by, 0, bx, by, br); q.addColorStop(0, rgba(smes(C, [30, 5, 0], 0.55), krasn ? 0.2 : 0.12)); q.addColorStop(1, rgba(C, 0)); ctx.fillStyle = q; ctx.fillRect(bx - br, by - br, 2 * br, 2 * br); } /* ячейки грануляции: тёмные промежутки между яркими пятнами */
-  { const e = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 1.01); e.addColorStop(0, rgba(C, 0)); e.addColorStop(0.75, rgba(smes(C, [25, 4, 0], 0.5), 0.35)); e.addColorStop(1, rgba(smes(C, [10, 0, 0], 0.7), 0.8)); ctx.fillStyle = e; ctx.fillRect(x - R * 1.05, y - R * 1.05, R * 2.1, R * 2.1); } /* потемнение к краю диска */
+  { const e = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 1.01); e.addColorStop(0, rgba(C, 0)); e.addColorStop(0.75, rgba(smes(C, [25, 4, 0], 0.5), krasn ? 0.35 : 0.12)); e.addColorStop(1, rgba(smes(C, [10, 0, 0], krasn ? 0.7 : 0.4), krasn ? 0.8 : 0.3)); ctx.fillStyle = e; ctx.fillRect(x - R * 1.05, y - R * 1.05, R * 2.1, R * 2.1); } /* потемнение к краю диска */
   ctx.restore(); ctx.globalCompositeOperation = 'source-over'; }
 // Туманности стражей: тяжёлое рисуется один раз в холст (кэш по виду и размеру), кадр кладёт готовый рисунок. Числа — galaktika.json → tuman.
 let TU = {};
@@ -260,7 +260,7 @@ export function sozdat(G) {
     { const p = vEkran(0, 0), R = Math.min(kam.s * 0.07, 16); svet(ctx, p.x, p.y, R * (3 + 0.2 * Math.sin(t * 1.2)), G.serdce.c, (0.9 - 0.45 * z) * A, 1.4); luchi(ctx, p.x, p.y, R * 3, G.serdce.c, 0.45 * A, 0.1); }
     // стражи и системы
     const px0 = lerp(V.zv_gal_px, V.zv_sek_px, z);
-    for (const m of M.str) { const p = vEkran(m.x, m.y), st = S.straz(m.boss), Ob = oblast(), chuzh = z > 0.3 && vid !== 'gal' && m.sek !== (vid === 'sis' ? uzelPo(sis).sek : sek); if (chuzh && p.y > Ob.y + Ob.h - 24) continue; ctx.globalAlpha = A * (chuzh ? 0.3 : 1); /* чужой страж в секторе тусклый и не залезает на кнопки */ straz(ctx, p.x, p.y, px0 * 1.25, m.Z, t, st, 0); if (st === 'tek') kolco(p.x, p.y, px0 * 2.4, m.Z.c, t, A); }
+    for (const m of M.str) { const p = vEkran(m.x, m.y), st = S.straz(m.boss), Ob = oblast(), chuzh = z > 0.3 && vid !== 'gal' && m.sek !== (vid === 'sis' ? uzelPo(sis).sek : sek); if (chuzh && p.y > Ob.y + Ob.h - 24) continue; ctx.globalAlpha = A * (chuzh ? 0.3 : 1); /* чужой страж в секторе тусклый и не залезает на кнопки */ straz(ctx, p.x, p.y, px0 * (chuzh ? 1.25 : 1.7), m.Z, t, st, 0); if (st === 'tek') kolco(p.x, p.y, px0 * 2.4, m.Z.c, t, A); }
     ctx.globalAlpha = 1;
     const svoj = vid === 'sis' ? uzelPo(sis).sek : sek;
     for (const m of M.sis) { const A0 = A; { const A = A0 * (z > 0.3 && m.sek !== svoj && vid !== 'gal' ? 0.35 : 1); const p = vEkran(m.x, m.y), st = S.sis(m.blok), Z = m.Z, R = px0 * (0.55 + 0.65 * Z.r), tus = st === 'zakr' ? 0.3 : 1, c = Z.c, ch = st === 'zakr' ? vHex(smes(Z.c, [90, 90, 120], 0.2)) : Z.c;
@@ -292,7 +292,7 @@ export function sozdat(G) {
     ctx.globalCompositeOperation = 'lighter'; { const q = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(ox, oy) * 1.25); q.addColorStop(0, rgba(Z.c, 0.16)); q.addColorStop(0.5, rgba(smes(Z.c, hex(sc), 0.5), 0.06)); q.addColorStop(1, rgba(sc, 0)); ctx.fillStyle = q; ctx.fillRect(0, 0, W, H); }
     if (u.boss) { // страж изнутри: один большой объект, два поля — две дуги
       const st = S.straz(u.boss), R = Math.min(ox, oy) * 0.42 * (1 + 0.07 * Math.sin(t * TAU / 3)); svet(ctx, cx, cy, R * 4.2, Z.c, A * 0.45); straz(ctx, cx, cy, R, Z, t, st, 1); /* страж дышит, как переменная звезда; колец вокруг нет */
-      if (st === 'tek') { ctx.globalCompositeOperation = 'lighter'; for (let f = 0; f < 2; f++) { const a = t * 0.35 + f * Math.PI, x = cx + R * 2.15 * Math.cos(a), y = cy + R * 1.05 * Math.sin(a), dn = f < S.faza; svet(ctx, x, y, R * (dn ? 0.9 : 0.6), dn ? '#ffd666' : Z.c, A * (dn ? 0.95 : 0.4), 2); } } // два поля стража — две луны вокруг него: взятое поле горит золотом
+      if (st === 'tek') { ctx.globalCompositeOperation = 'lighter'; for (let f = 0; f < 2; f++) { const a = t * 0.35 + f * Math.PI + u.boss * 1.9, x = cx + R * 2.15 * Math.cos(a), y = cy + R * 1.05 * Math.sin(a), dn = f < S.faza; svet(ctx, x, y, R * (dn ? 0.9 : 0.6), dn ? '#ffd666' : Z.c, A * (dn ? 0.95 : 0.4), 2); } } // два поля стража — две луны вокруг него: взятое поле горит золотом
       sisMesta.push({ k: 'с' + u.boss, x: cx, y: cy, r: R * 2, st });
     } else {
       const b = u.blok, N = S.n(b), orb = orbityUrovnej(V, b, N, ox, oy, t); /* у каждой системы своя раскладка орбит */
@@ -307,7 +307,7 @@ export function sozdat(G) {
       // звезда системы
       const Rc = rC(), ot = S.sis(b) !== 'zakr', tus = ot ? 1 : 0.4, krasn = /^M|^C/.test(Z.klass) && Z.r > 0.8;
       svet(ctx, cx, cy, Rc * (5 + 4 * Z.svet), ot ? Z.c : '#7d7f9e', 0.8 * tus * A);
-      if (Z.luchi && ot) luchi(ctx, cx, cy, Rc * (2.6 + 2.6 * Z.svet), Z.c, 0.5 * A, 0.05); /* лучи короче: не режут уровни и кнопки */
+      if (Z.luchi && ot) luchi(ctx, cx, cy, Rc * (1.7 + 1.2 * Z.svet), Z.c, 0.45 * A, 0.05); /* лучи короче: не режут уровни и кнопки */
       if (ot) { const kc = vHex(smes(Z.c, [255, 255, 255], 0.45)), pu = 0.85 + 0.15 * Math.sin(t * 0.9); svet(ctx, cx, cy, Rc * 2.1 * pu, kc, 0.55 * A); luchi(ctx, cx, cy, Rc * 2.2, kc, 0.3 * A * pu, t * 0.04, 0.12); luchi(ctx, cx, cy, Rc * 1.7, kc, 0.22 * A, -t * 0.03 + 0.4, 0.12); } /* корона: мягкое сияние и медленные стримеры у края */
       ctx.globalAlpha = A * (ot ? 1 : 0.55); ctx.globalCompositeOperation = 'source-over'; disk(ctx, cx, cy, Rc, ot ? Z.c : vHex(smes(Z.c, [100, 100, 140], 0.6)), t, krasn);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A;
