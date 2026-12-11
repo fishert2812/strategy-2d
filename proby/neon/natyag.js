@@ -10,6 +10,7 @@
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
 import { poslat, sila } from './sim.js';
+import * as RB from './boj_rubezhi.js'; // режим «Рубежи»
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -102,6 +103,7 @@ export function shag(N, T, S, D, dt) {
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
+  if (D.rubezhi && RB.bot(S, D, 2, poslat)) return; // «Рубежи»: компьютер кормит свою сшибку и ставит заставу против угрозы Ядру
   if (T.rezhim === 'zhadnyj' && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, T.bezHqDo > S.t); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)

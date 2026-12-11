@@ -14,6 +14,7 @@ const vApp = typeof window.Capacitor !== 'undefined'; /* приложение Ap
 const DN = await import('./dengi.js?v=' + VER), { otkrytPokupku, plashka } = await import('./magazin.js?v=' + VER); /* реклама за награду и покупка «Без рекламы» в приложении App Store; в браузере их нет */
 const { otklik } = await import('./otklik.js?v=' + VER); /* вибрация в приложении App Store; в браузере молчит */
 const { sozdatFon } = await import('./fon.js?v=' + VER);
+const RB = await import('./boj_rubezhi.js?v=' + VER); /* режим «Рубежи»: застава, долгая сшибка (только при P.rubezhi) */
 const { gromkost } = await import('./zvuki.js?v=' + VER);
 const { kartaSvg } = await import('./karta.js?v=' + VER);
 const ZV = await import('./zvezdy.js?v=' + VER); // карта из звёзд (галочка sozv)
@@ -359,12 +360,21 @@ const zovPara = d => d.tip === 'chervo' && d.para != null && !!D.chervo && (drag
 const domPod = (x, y) => { let luch = null, best = 1.25; for (const d of S.doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best) { best = L; luch = d; } } return luch; };
 function otpravit(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
-  for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
-  if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + cel.id, k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
+  for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = P.rubezhi && cel.zast ? RB.poslatZ(S, P, id, cel.x, cel.y) : (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
+  if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + (cel.zast ? 'z' + cel.x.toFixed(1) + ',' + cel.y.toFixed(1) : cel.id), k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
   if (k) { kolco(cel.x, cel.y, BELYJ, 1.8); if (takt) { vsplyv(pervyj.x, pervyj.y + 0.6, TX('pole.v_takt'), 3); vzryv(pervyj.x, pervyj.y, ZOLOTO, 10, 0.9); muz.zvon(12, 0.3, 0.2, 'square'); muz.zvon(14, 0.3, 0.16, 'square', 0.07); vTaktPodryad++; } else { vTaktPodryad = 0; if (!zvukZap('otryad', 0.4)) zvuk('posyl', 400, 900, 0.13, 0.1, 'triangle'); } }
   return k;
 }
 let vTaktPodryad = 0;
+const rbIskry = [], rbMetki = []; // «Рубежи»: застава — кольцо из отдельных искр и число в центре; долгая сшибка — кольцо двух цветов по доле сторон и число у каждой половины
+function rubezhiVid() { const G = P.rubezhi && P.rubezhi.vid; let i = 0, m = 0;
+  const iskra = (x, y, c) => { const s = rbIskry[i] || (rbIskry[i] = list(Tiskra, 11)); i++; s.visible = true; s.position.set(x, y, 0); s.scale.setScalar(0.3); s.material.color.setHex(c).lerp(tmp.setHex(BELYJ), 0.25); s.material.opacity = 0.95; };
+  const chislo = (x, y, n, vlad, mal) => { const e = rbMetki[m] || (rbMetki[m] = metki.appendChild(document.createElement('div'))); m++; const t = String(n); if (e.textContent !== t) e.textContent = t; e.className = 'metka v' + vlad + (mal ? ' mal' : ''); e.style.display = ''; const [px, py] = vPx(x, y); e.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%)`; };
+  if (G) for (const z of S.zast || []) { if (z.n < 1) continue; const k = Math.min(G.iskr_max, z.n); for (let j = 0; j < k; j++) { const f = chas * 0.6 + j / k * 6.283; iskra(z.x + Math.cos(f) * G.r_zast, z.y + Math.sin(f) * G.r_zast, CV[z.vlad]); } chislo(z.x, z.y, z.n, z.vlad); }
+  if (G) for (const u of S.uzly || []) { const a = u.kto[1].length, b = u.kto[2].length, R = (u.R || P.rubezhi.vlet_min) * 0.85, n = G.iskr_sshibka, na = Math.round(n * a / (a + b || 1));
+    for (let j = 0; j < n; j++) { const f = -Math.PI / 2 + (j - (na - 1) / 2) / n * 6.283; iskra(u.x + Math.cos(f) * R, u.y + Math.sin(f) * R, CV[j < na ? 1 : 2]); } // своя половина снизу, чужая сверху
+    chislo(u.x, u.y - G.chislo_dy, a, 1, true); chislo(u.x, u.y + G.chislo_dy, b, 2, true); }
+  for (; i < rbIskry.length; i++) rbIskry[i].visible = false; for (; m < rbMetki.length; m++) rbMetki[m].style.display = 'none'; }
 const cv = $('pole');
 let bezDrozhi = !!hran('neon_bez_drozhi'); // «Дрожь экрана» выключена в настройках
 let tiho = !!hran('neon_tiho'); // звук выключен в окне игрока
@@ -387,7 +397,7 @@ const otpustil = e => {
   for (const id of [...g.ist]) if (S.doma[id].vlad !== 1) g.ist.delete(id);
   if (e.type === 'pointercancel' || S.itog) return;
   if (g.cel) otpravit(g.ist, g.cel);
-  else { const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y); if (d && g.ist.has(d.id)) for (const id of g.ist) vybran.add(id); } // коснулся и отпустил: башня выбрана, следующее касание — цель
+  else { const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y); if (d && g.ist.has(d.id)) for (const id of g.ist) vybran.add(id); else if (P.rubezhi && !d && g.ist.size) otpravit(g.ist, { x, y, zast: true }); } // коснулся и отпустил: башня выбрана, следующее касание — цель
 };
 cv.addEventListener('pointerup', otpustil); cv.addEventListener('pointercancel', otpustil);
 // ---------- меню: дом (при запуске и «В меню»), пауза, как играть. Пока меню открыто, партия стоит.
@@ -635,13 +645,14 @@ function kadr(now) {
   for (const w of S.voiny) {
     zhivye.add(w.id); let m = voinVid.get(w.id);
     if (!m) { m = zapas.pop() || list(Tiskra, 11); m.visible = true; voinVid.set(w.id, m); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), 0.25); }
-    const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); m.scale.set((turbo ? 1.25 : 0.62) * mer * ves, (turbo ? 0.24 : 0.3) * mer * ves * ves, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
+    const c = P.rubezhi && w.z != null ? RB.celZ(S, w.z) : S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); m.scale.set((turbo ? 1.25 : 0.62) * mer * ves, (turbo ? 0.24 : 0.3) * mer * ves * ves, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
   }
   for (const [id, m] of voinVid) if (!zhivye.has(id)) { m.visible = false; zapas.push(m); voinVid.delete(id); }
 
   // узлы сшибок: два света крутятся друг вокруг друга, размер по числу воинов
   let ui = 0; for (const u of S.uzly || []) for (const k of [1, 2]) { const m = uzlyVid[ui] || (uzlyVid[ui] = list(Tsvet, 11)); ui++; const n = u.kto[k].length, f = chas * 14 + k * Math.PI + u.id, r = 0.12 + 0.03 * Math.sqrt(n); m.visible = true; m.position.set(u.x + Math.cos(f) * r, u.y + Math.sin(f) * r, 0); m.scale.setScalar(0.7 + 0.28 * Math.sqrt(n)); m.material.color.setHex(CV[k]).lerp(tmp.setHex(BELYJ), 0.35); m.material.opacity = 0.95; if (Math.random() < 0.25) vzryv(u.x, u.y, CV[k], 1, 0.5); }
   for (; ui < uzlyVid.length; ui++) uzlyVid[ui].visible = false;
+  rubezhiVid(); // «Рубежи»: заставы и долгие сшибки
 
   // луч от пальца, выстрелы, кольца, искры
   let ni = 0;
