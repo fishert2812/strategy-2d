@@ -1,6 +1,7 @@
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
 import * as BC from './boj_cena.js'; // режим боя «Цена и Осада»: каждая зацепка ниже — под D.cena_osada
+import { kornShag } from './boj_koren.js'; // режим «Дальний корень» (галочка koren): цепь и рост Ядра от корней
 
 export function rng(seed) { // mulberry32
   let a = seed >>> 0;
@@ -62,6 +63,7 @@ export function shag(S, D, dt) {
   S.t += dt;
   if (D.cel && S.t >= D.cel.t_s) { if (D.cel.tip === 'derzhis') { S.itog = 1; S.uderzhal = true; S.sob.push({ tip: 'konec', kto: 1, uderzhal: true }); } else { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); } return; } // время цели вышло: «Продержись» — выстоял, «Успей» — не успел
   const V = D.voin;
+  if (D.koren) kornShag(S, D, dt); // «Дальний корень»: цепь раз в svyaz_s, Ядро растёт от корней
   for (const d of S.doma) {
     const T = D.doma[d.tip];
     if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1));
