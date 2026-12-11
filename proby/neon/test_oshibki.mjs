@@ -50,8 +50,8 @@ console.log('З-Э13: на заставке и в паузе нет слова �
 
 console.log('З-Э12 и З-Э15: шторка звезды — заголовок в одну строку, «Ещё раз» без «за ★» при ★★★, строка про третью ★');
 { const p = await igra({ neon_blok: blok(1, 2), neon_zv_urovni: { '1.1': 3, '1.2': 2 } }, SE); await kasKl(p, '1.1');
-  const a = await p.evaluate(() => { const h = document.querySelector('#menu .shtorka h1'), b = document.querySelector('#menu [data-m="perez"]'); return { h: h.innerText.trim(), strok: Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).fontSize) * 1.25)), b: b.innerText.trim(), za3: !!document.querySelector('#menu .za3') }; });
-  nado(a.h === 'Блок 1 · уровень 1' && a.strok === 1, `заголовок «${a.h}» в ${a.strok} строку`); nado(a.b === 'Ещё раз' && !a.za3, '★★★: кнопка «Ещё раз», строки про третью ★ нет (' + a.b + ')');
+  const a = await p.evaluate(() => { const h = document.querySelector('#menu .shtorka h1'), b = document.querySelector('#menu [data-m="perez"]'); return { h: h.innerText.trim(), mesto: (document.querySelector('#menu .shtorka .strokaBl b') || {}).textContent, strok: Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).fontSize) * 1.25)), b: b.innerText.trim(), za3: !!document.querySelector('#menu .za3') }; });
+  nado(a.h && !/Блок/.test(a.h) && a.mesto === 'Блок 1 · уровень 1 из 5' && a.strok === 1, `заголовок «${a.h}» в ${a.strok} строку, место строкой «${a.mesto}» (Неон 154)`); nado(a.b === 'Ещё раз' && !a.za3, '★★★: кнопка «Ещё раз», строки про третью ★ нет (' + a.b + ')');
   await p.click('#menu .shtorka .vtor[data-m="dom"]'); await p.waitForTimeout(400); await kasKl(p, '1.2'); const c = await p.evaluate(() => ({ b: document.querySelector('#menu [data-m="perez"]').innerText.trim(), za3: (document.querySelector('#menu .za3') || {}).innerText || '' }));
   nado(c.b === 'Ещё раз за ★' && /без потерь/.test(c.za3) && /\d+ с/.test(c.za3), 'самопроверка и З-Э15: ★★☆ — «Ещё раз за ★» и «' + c.za3 + '»'); await p.zakryt(); }
 
