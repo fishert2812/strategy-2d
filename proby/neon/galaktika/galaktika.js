@@ -166,7 +166,7 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
     svet(ctx, x, y, R * (glub ? 2.6 : 3.6), c2, 0.9 * tus); if (!glub) luchi(ctx, x, y, R * 3, c2, 0.6 * tus, 0.4, 0.3); /* издали — яркая звезда, спираль пыли едва видна, не значок */ svet(ctx, x, y, R * 0.9, '#ffffff', tus);
   } else if (S.vid === 'eta') { // Эта Киля: двойной пузырь туманности «Гомункул» вокруг звезды — пёстрый, с тёмной пылью и юбкой на экваторе
     tumanNa(ctx, 'eta', S, x, y, R, -0.6 + 0.03 * Math.sin(t * 0.2), A0 * tus * (glub ? 1 : TU.eta.mel), glub ? 1 : 0.55); ctx.globalCompositeOperation = 'lighter';
-    svet(ctx, x, y, R * (glub ? 1.5 : 2.4), c2, 0.95 * tus); luchi(ctx, x, y, R * (glub ? 3.6 : 2.4), c2, 0.7 * tus, 0.3, 0.3);
+    svet(ctx, x, y, R * (glub ? 1.5 : 2.4), c2, 0.95 * tus); luchi(ctx, x, y, R * (glub ? 1.8 : 2.4), c2, 0.6 * tus, 0.3, 0.3);
   } else { // Мира: красный гигант дышит — разгорается и гаснет; вблизи — пыльная оболочка из выброшенных слоёв
     const p = 0.75 + 0.25 * Math.sin(t * 1.3); svet(ctx, x, y, R * 3.4 * p, c, 0.75 * tus);
     if (glub) { tumanNa(ctx, 'mira', S, x, y, R * (0.97 + 0.03 * p), t * TU.mira.vrash, A0 * tus * (0.8 + 0.2 * p)); ctx.globalCompositeOperation = 'lighter'; luchi(ctx, x, y, R * 2.6 * (0.9 + 0.1 * p), c2, 0.25 * tus * p, t * 0.05, 0.2); }
@@ -245,6 +245,7 @@ export function sozdat(G) {
   function risMir(t, dt, A) {
     const z = zoomK(), G0 = gal; ctx.globalAlpha = A; ctx.globalCompositeOperation = 'lighter';
     { const p = vEkran(0, 0), R = kam.s * G0.n / 2 / G0.k; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, ky); ctx.rotate(kam.r || 0); ctx.drawImage(G0.c, -R, -R, 2 * R, 2 * R); ctx.restore(); }
+    if (z < 0.6 && V.zakr_ten) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; AR.forEach((ar, q) => { if (S.sekOtkryt(q + 1)) return; for (const w of [3.2, 2.4, 1.7, 1.1]) { ctx.beginPath(); ar.pts.forEach(p => { if (p.t < 0.22) return; const s2 = vEkran(p.x, p.y); ctx.lineTo(s2.x, s2.y); }); ctx.strokeStyle = `rgba(4,5,13,${V.zakr_ten})`; ctx.globalAlpha = A * (1 - z / 0.6); ctx.lineWidth = ar.R.shir * kam.s * w; ctx.stroke(); } }); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A; } /* закрытые рукава во всей сети приглушены */
     if (z > 0.2) { const q = vid === 'sis' ? uzelPo(sis).sek : sek, ar = AR[q - 1]; if (!maska || maska.width !== cv.width || maska.height !== cv.height) { maska = document.createElement('canvas'); maska.width = cv.width; maska.height = cv.height; } const g = maska.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, maska.width, maska.height); g.fillStyle = 'rgba(4,5,13,1)'; g.fillRect(0, 0, maska.width, maska.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineJoin = 'round';
       for (const [w, a] of TEN_SLOI) { g.beginPath(); ar.pts.forEach((p, j) => { if (p.t < 0.16) return; const s2 = vEkran(p.x, p.y); g.lineTo(s2.x, s2.y); }); g.strokeStyle = `rgba(0,0,0,${a})`; g.lineWidth = ar.R.shir * kam.s * w * 2.2; g.stroke(); }
@@ -261,7 +262,7 @@ export function sozdat(G) {
     { const p = vEkran(0, 0), R = Math.min(kam.s * 0.07, 16); svet(ctx, p.x, p.y, R * (3 + 0.2 * Math.sin(t * 1.2)), G.serdce.c, (0.9 - 0.45 * z) * A, 1.4); luchi(ctx, p.x, p.y, R * 3, G.serdce.c, 0.45 * A, 0.1); }
     // стражи и системы
     const px0 = lerp(V.zv_gal_px, V.zv_sek_px, z);
-    for (const m of M.str) { const p = vEkran(m.x, m.y), st = S.straz(m.boss), Ob = oblast(), chuzh = z > 0.3 && vid !== 'gal' && m.sek !== (vid === 'sis' ? uzelPo(sis).sek : sek); if (chuzh && p.y > Ob.y + Ob.h - 24) continue; ctx.globalAlpha = A * (chuzh ? 0.3 : 1); /* чужой страж в секторе тусклый и не залезает на кнопки */ if (!chuzh && z > 0.3) { ctx.globalCompositeOperation = 'lighter'; svet(ctx, p.x, p.y, px0 * 9 * (0.92 + 0.08 * Math.sin(t * 1.1)), m.Z.c, A * zaj((z - 0.3) / 0.4) * (st === 'zakr' ? 0.4 : 0.6)); } /* свой страж в секторе — главное пятно рукава */ straz(ctx, p.x, p.y, px0 * (chuzh ? 1.25 : lerp(1.7, 2.6, zaj((z - 0.3) / 0.4))), m.Z, t, st === 'zakr' && !chuzh && z > 0.3 ? 'tek0' : st, 0); if (st === 'tek') kolco(p.x, p.y, px0 * 2.4, m.Z.c, t, A); }
+    for (const m of M.str) { const p = vEkran(m.x, m.y), st = S.straz(m.boss), Ob = oblast(), chuzh = z > 0.3 && vid !== 'gal' && m.sek !== (vid === 'sis' ? uzelPo(sis).sek : sek); if (chuzh && p.y > Ob.y + Ob.h - 24) continue; ctx.globalAlpha = A * (chuzh ? 0.3 : 1); /* чужой страж в секторе тусклый и не залезает на кнопки */ if (!chuzh && z > 0.3) { ctx.globalCompositeOperation = 'lighter'; svet(ctx, p.x, p.y, px0 * 13 * (0.92 + 0.08 * Math.sin(t * 1.1)), m.Z.c, A * zaj((z - 0.3) / 0.4) * (st === 'zakr' ? 0.4 : 0.6)); } /* свой страж в секторе — главное пятно рукава */ straz(ctx, p.x, p.y, px0 * (chuzh ? 1.25 : lerp(1.7, 3.4, zaj((z - 0.3) / 0.4))), m.Z, t, st === 'zakr' && !chuzh && z > 0.3 ? 'tek0' : st, 0); if (st === 'tek') kolco(p.x, p.y, px0 * 2.4, m.Z.c, t, A); }
     ctx.globalAlpha = 1;
     const svoj = vid === 'sis' ? uzelPo(sis).sek : sek;
     for (const m of M.sis) { const A0 = A; { const A = A0 * (z > 0.3 && m.sek !== svoj && vid !== 'gal' ? 0.35 : 1); const p = vEkran(m.x, m.y), st = S.sis(m.blok), Z = m.Z, R = px0 * (0.55 + 0.65 * Z.r), tus = st === 'zakr' ? 0.3 : 1, c = Z.c, ch = st === 'zakr' ? vHex(smes(Z.c, [90, 90, 120], 0.2)) : Z.c;
@@ -299,9 +300,9 @@ export function sozdat(G) {
       const b = u.blok, N = S.n(b), orb = orbityUrovnej(V, b, N, ox, oy, t); /* у каждой системы своя раскладка орбит */
       for (let i = 0; i < N; i++) { const st = S.ur(b, i), kp = G.kompanony[(b * 2 + i * 3) % G.kompanony.length], q = orb[i], R = lerp(V.uroven_px[0], V.uroven_px[1], kp.r) * K, k = klyuch(b, i);
         sisMesta.push({ k, x: cx + q.x, y: cy + q.y, r: R, st, kp, i, f: q.f, rx: q.rx, ry: q.ry, cx, cy, nap: q.nap }); }
-      if (V.spiral_shag && N > 1) { ctx.globalCompositeOperation = 'lighter'; const nd = orb[0].nap, c0 = vHex(smes(Z.c, hex(sc), 0.45)), sh = V.spiral_shag; /* пылевой рукав системы: уровни лежат на нём по порядку прохождения */
+      if (V.spiral_shag && N > 1) { ctx.globalCompositeOperation = 'lighter'; const nd = orb[0].nap, c0 = vHex(smes(Z.c, hex(sc), 0.45)), sh = V.spiral_shag; const ti = sisMesta.findIndex(m => m.st === 'tek'), uT = ti < 0 ? (sisMesta.every(m => m.st === 'gorit') ? 2 : -1) : ti / (N - 1); /* пылевой рукав системы: уровни лежат на нём по порядку прохождения */
         const rs = mulberry32(u0seed(sis)); for (let j = 0; j <= 260; j++) { const u = -0.12 + j / 260 * 1.3 + (rs() - 0.5) * 0.01, d = (rs() + rs() - 1) * 0.045, r = lerp(V.orbity[0], V.orbity[1], u) + d, f = orb[0].f + nd * u * (N - 1) * sh, x = cx + ox * r * Math.cos(f), y = cy + oy * r * Math.sin(f), kr = zaj(Math.min((u + 0.12) / 0.3, (1.18 - u) / 0.35));
-          svet(ctx, x, y, (34 + 22 * u) * K * (0.6 + 0.8 * rs()), c0, A * V.spiral_a * kr * (0.7 + 0.3 * Math.sin(j * 0.37 + t * 0.4))); } }
+          svet(ctx, x, y, (34 + 22 * u) * K * (0.6 + 0.8 * rs()), c0, A * V.spiral_a * kr * (u <= uT + 0.02 ? 1.5 : 0.7) * /* пройденная часть спирали светится ярче */ (0.7 + 0.3 * Math.sin(j * 0.37 + t * 0.4))); } }
       // хвосты орбит и нити света от звезды к пройденным уровням
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const m of sisMesta) { if (m.st === 'zakr') continue;
