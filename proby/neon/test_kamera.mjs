@@ -80,6 +80,11 @@ console.log('П12: палец у последней звезды — вбок д
   await g.evaluate(() => window.__neon.sozv.kMoej && window.__neon.sozv.kMoej()); await g.waitForTimeout(900);
   const kt = await zh(1); nado(kt.tyag && kt.sdvig < 3, `протяжка от последней звезды к своей точке: нить тянется (${kt.tyag ? 'да' : 'нет'}), карта стоит (сдвиг ${kt.sdvig.toFixed(0)} pt)`);
   nado(kt.sdvig < 70, `[самопроверка] жест к своей точке карту не двигает (${kt.sdvig.toFixed(0)} pt) — замер «вбок» отличает сдвиг от жеста`);
+  console.log('П13: карту нельзя оставить в пустом углу');
+  { g.cdp = await g.context().newCDPSession(g); const vokne = pole => g.evaluate(pole => { const s = window.__neon.sozv, r = document.querySelector('.kv.sozv canvas').getBoundingClientRect(); return s.M.zv.filter(z => { const e = s.ekran(z.x, z.y); return e.x > pole && e.x < r.width - pole && e.y > pole && e.y < r.height - pole; }).length; }, pole);
+    for (const [x0, y0, dx, dy, imya] of [[60, 560, 34, -40, 'вправо вверх'], [330, 200, -34, 40, 'влево вниз'], [330, 560, -34, -40, 'влево вверх'], [60, 200, 34, 40, 'вправо вниз']]) { for (let n = 0; n < 6; n++) { await tach(g, 'touchStart', [[x0, y0]]); for (let i = 1; i <= 8; i++) await tach(g, 'touchMove', [[x0 + dx * i, y0 + dy * i]]); await g.waitForTimeout(250); await tach(g, 'touchEnd', []); await g.waitForTimeout(100); }
+      await g.waitForTimeout(2500); const n = await vokne(K.pusto_pole - 10); nado(n >= 1, `шесть протяжек ${imya} до упора: через 2,5 с в окне не ближе ${K.pusto_pole - 10} pt к краю звёзд ${n} (нужно ≥ 1)`); }
+    nado(K.pusto_pole > 0, `[самопроверка] число kamera.pusto_pole задано (${K.pusto_pole}) — без него подтяжка выключена и замер не проверял бы ничего`); }
   nado(!g.err.length, 'ошибок скрипта нет ' + g.err.join('; ')); await g.context().close(); } }
 nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join('; '));
 await p.context().close(); await b.close();
