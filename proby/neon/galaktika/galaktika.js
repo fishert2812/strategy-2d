@@ -91,13 +91,13 @@ function luchi(ctx, x, y, L, c, a, ug = 0, kos = 0.35) { if (a <= 0) return; ctx
   ctx.restore(); ctx.globalAlpha = 1; }
 function disk(ctx, x, y, R, c, t, krasn) { // звезда крупно: потемнение к краю, грануляция, у красных сверхгигантов — неровный край
   const C = hex(c), g = ctx.createRadialGradient(x - R * 0.18, y - R * 0.2, R * 0.05, x, y, R);
-  g.addColorStop(0, rgba(smes(C, [255, 255, 255], 0.72), 1)); g.addColorStop(0.55, rgba(smes(C, [255, 255, 255], 0.18), 1)); g.addColorStop(0.9, rgba(smes(C, [40, 10, 0], krasn ? 0.25 : 0.1), 1)); g.addColorStop(1, rgba(smes(C, [20, 0, 0], krasn ? 0.5 : 0.22), 0.95)); /* горячие звёзды темнеют к краю слабее */
+  g.addColorStop(0, rgba(smes(C, [255, 255, 255], krasn ? 0.42 : 0.72), 1)); g.addColorStop(0.55, rgba(smes(C, [255, 255, 255], 0.18), 1)); g.addColorStop(0.9, rgba(smes(C, [40, 10, 0], krasn ? 0.25 : 0.1), 1)); g.addColorStop(1, rgba(smes(C, [20, 0, 0], krasn ? 0.5 : 0.22), 0.95)); /* горячие звёзды темнеют к краю слабее */
   ctx.save(); ctx.beginPath(); for (let j = 0; j <= 64; j++) { const a = j / 64 * TAU, rr = R * (1 + (krasn ? 0.008 * Math.sin(3 * a + t * 0.7) + 0.004 * Math.sin(5 * a - t * 1.1) : 0)); j ? ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)) : ctx.moveTo(x + rr, y); }
   ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
   for (let j = 0; j < 9; j++) { const a = j * 2.39 + t * 0.05 * (j % 2 ? 1 : -1), rr = R * (0.25 + 0.55 * ((j * 0.37) % 1)), bx = x + rr * Math.cos(a), by = y + rr * Math.sin(a), br = R * (krasn ? 0.55 : 0.32) * (0.7 + 0.3 * Math.sin(t * 0.9 + j));
     const q = ctx.createRadialGradient(bx, by, 0, bx, by, br); q.addColorStop(0, rgba(smes(C, [255, 255, 255], 0.5), krasn ? 0.22 : 0.13)); q.addColorStop(1, rgba(C, 0)); ctx.fillStyle = q; ctx.fillRect(bx - br, by - br, 2 * br, 2 * br); }
-  ctx.globalCompositeOperation = 'source-over'; const rs = mulberry32(4242); for (let j = 0; j < 70; j++) { const a = rs() * TAU + t * 0.03, rr = R * Math.sqrt(rs()) * 0.95, bx = x + rr * Math.cos(a), by = y + rr * Math.sin(a), br = R * (krasn ? 0.17 : 0.11) * (0.7 + 0.6 * rs()) * (1 - 0.4 * rr / R);
-    const q = ctx.createRadialGradient(bx, by, 0, bx, by, br); q.addColorStop(0, rgba(smes(C, [30, 5, 0], 0.55), krasn ? 0.2 : 0.12)); q.addColorStop(1, rgba(C, 0)); ctx.fillStyle = q; ctx.fillRect(bx - br, by - br, 2 * br, 2 * br); } /* ячейки грануляции: тёмные промежутки между яркими пятнами */
+  ctx.globalCompositeOperation = 'source-over'; const rs = mulberry32(4242); for (let j = 0; j < 70; j++) { const a = rs() * TAU + t * 0.03, rr = R * Math.sqrt(rs()) * 0.95, bx = x + rr * Math.cos(a), by = y + rr * Math.sin(a), br = R * (krasn ? 0.24 : 0.11) * (0.7 + 0.6 * rs()) * (1 - 0.4 * rr / R);
+    const q = ctx.createRadialGradient(bx, by, 0, bx, by, br); q.addColorStop(0, rgba(smes(C, [30, 5, 0], 0.55), krasn ? 0.28 : 0.12)); q.addColorStop(1, rgba(C, 0)); ctx.fillStyle = q; ctx.fillRect(bx - br, by - br, 2 * br, 2 * br); } /* ячейки грануляции: тёмные промежутки между яркими пятнами */
   { const e = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 1.01); e.addColorStop(0, rgba(C, 0)); e.addColorStop(0.75, rgba(smes(C, [25, 4, 0], 0.5), krasn ? 0.2 : 0.12)); e.addColorStop(1, rgba(smes(C, [10, 0, 0], krasn ? 0.5 : 0.4), krasn ? 0.45 : 0.3)); ctx.fillStyle = e; ctx.fillRect(x - R * 1.05, y - R * 1.05, R * 2.1, R * 2.1); } /* потемнение к краю диска */
   ctx.restore(); ctx.globalCompositeOperation = 'lighter'; svet(ctx, x, y, R * 1.35, vHex(smes(C, [255, 255, 255], 0.2)), krasn ? 0.55 : 0.3); /* мягкий ореол по краю: диск не обрезан, как мяч */ ctx.globalCompositeOperation = 'source-over'; }
 // Туманности стражей: тяжёлое рисуется один раз в холст (кэш по виду и размеру), кадр кладёт готовый рисунок. Числа — galaktika.json → tuman.
@@ -171,7 +171,7 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
     const p = 0.75 + 0.25 * Math.sin(t * 1.3); svet(ctx, x, y, R * 3.4 * p, c, 0.75 * tus);
     if (glub) { tumanNa(ctx, 'mira', S, x, y, R * (0.97 + 0.03 * p), t * TU.mira.vrash, A0 * tus * (0.8 + 0.2 * p)); ctx.globalCompositeOperation = 'lighter'; luchi(ctx, x, y, R * 2.6 * (0.9 + 0.1 * p), c2, 0.25 * tus * p, t * 0.05, 0.2); }
     ctx.globalCompositeOperation = 'source-over'; disk(ctx, x, y, R * 0.95 * (0.95 + 0.05 * p), c, t, true); ctx.globalCompositeOperation = 'lighter';
-    svet(ctx, x, y, R * 1.4, c2, 0.35 * tus * p);
+    svet(ctx, x, y, R * 1.4, c2, (glub ? 0.16 : 0.35) * tus * p); /* вблизи середина диска не пересвечена */
   }
   ctx.restore(); }
 
