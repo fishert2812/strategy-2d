@@ -171,7 +171,7 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
     svet(ctx, x, y, R * (glub ? 2.6 : 3.6), c2, 0.9 * tus); if (!glub) luchi(ctx, x, y, R * 3, c2, 0.6 * tus, 0.4, 0.3); /* издали — яркая звезда, спираль пыли едва видна, не значок */ svet(ctx, x, y, R * 0.9, '#ffffff', tus);
   } else if (S.vid === 'eta') { // Эта Киля: двойной пузырь туманности «Гомункул» вокруг звезды — пёстрый, с тёмной пылью и юбкой на экваторе
     tumanNa(ctx, 'eta', S, x, y, R, -0.6 + 0.03 * Math.sin(t * 0.2), A0 * tus * (glub ? 1 : TU.eta.mel), glub ? 1 : TU.eta.mel_mash, glub ? 'source-over' : 'lighter'); /* издали светится поверх рукава, не заплатка */ ctx.globalCompositeOperation = 'lighter';
-    const [zr, za, lr, la] = glub ? TU.eta.zv : TU.eta.mel_zv; svet(ctx, x, y, R * zr, c2, za * tus); luchi(ctx, x, y, R * lr, c2, la * tus, 0.3, 0.3); svet(ctx, x, y, R * zr * 0.35, '#ffffff', tus); /* издали звезда меньше: доли видны, а не белое пятно */
+    const [zr, za, lr, la] = glub ? TU.eta.zv : TU.eta.mel_zv; svet(ctx, x, y, R * zr, c2, za * tus); luchi(ctx, x, y, R * lr, c2, la * tus, 0.3, 0.3); svet(ctx, x, y, R * zr * 0.4, '#ffffff', tus); /* издали звезда меньше: доли видны, а не белое пятно */
   } else { // Мира: красный гигант дышит — разгорается и гаснет; вблизи — пыльная оболочка из выброшенных слоёв
     const p = 0.75 + 0.25 * Math.sin(t * 1.3); svet(ctx, x, y, R * 3.4 * p, c, 0.75 * tus);
     if (glub) { tumanNa(ctx, 'mira', S, x, y, R * (0.97 + 0.03 * p), t * TU.mira.vrash, A0 * tus * (0.8 + 0.2 * p)); ctx.globalCompositeOperation = 'lighter'; luchi(ctx, x, y, R * 2.6 * (0.9 + 0.1 * p), c2, 0.25 * tus * p, t * 0.05, 0.2); }
