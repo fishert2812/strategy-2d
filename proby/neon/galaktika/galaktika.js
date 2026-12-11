@@ -207,6 +207,7 @@ export function sozdat(G) {
     AR.forEach((ar, q) => { const R = ar.R, cs = o.sektora ? o.sektora[q].c : '#8f7bff', baza = R.cvet ? smes(smes(cs, [205, 215, 255], V.ton), R.cvet, 0.8) : smes(cs, [205, 215, 255], V.ton), nit = R.nitej || 1, yr = R.yark || 1; // у каждого рукава свой тон образца: M51 голубой, NGC 1300 золотой старый, M83 розовый
       const dym = oblako(vHex(baza));
       for (let j = 0; j < V.dym; j++) { const t = Math.pow(r(), 0.8), p = naRukave(ar, t), w = R.shir * (0.5 + 0.9 * t), d = gs() * w * 0.8, [x, y] = P(p.x + p.nx * d, p.y + p.ny * d), s = k * w * (0.9 + r() * 1.0); g.globalAlpha = V.dym_a * yr * (0.6 + 0.8 * r()) * (1.25 - 0.5 * t); g.drawImage(dym, x - s, y - s, 2 * s, 2 * s); } g.globalAlpha = 1;
+      for (let j = 0; j < (V.greben || 0); j++) { const t = Math.pow(r(), 0.9), p = naRukave(ar, t), w = R.shir * (0.45 + 0.9 * t), d = gs() * w * 0.16, [x, y] = P(p.x + p.nx * d, p.y + p.ny * d), s = k * w * (0.3 + 0.3 * r()); g.globalAlpha = V.dym_a * V.greben_k * yr * (1.25 - 0.6 * t); g.drawImage(dym, x - s, y - s, 2 * s, 2 * s); } g.globalAlpha = 1; /* гребень: узкая светлая середина рукава */
       const kl = []; for (let j = 0; j < R.klochya; j++) kl.push(0.18 + r() * 0.8);
       const N = V.chastic_rukava / 5 | 0;
       for (let j = 0; j < N; j++) { let t = Math.pow(r(), 0.85); if (kl.length && r() < 0.55) t = zaj(kl[(r() * kl.length) | 0] + gs() * 0.03);
