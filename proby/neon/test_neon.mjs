@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, botHod } from './sim.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), D = JSON.parse(JSON.stringify(RAW)); for (const o of D.opyty) if (o.zakon) delete D[o.k]; delete D.rozhd; delete D.chervo; // законы стола, рождение звёзд и червоточина — только в своих разделах тестов
 delete D.cena_osada; // режим боя «Цена и Осада» — только по галочке cena (test_boj_cena.mjs), здесь прежние правила
+delete D.rubezhi; // «Рубежи» — только с галочками cena + rubezhi (test_boj_rubezhi.mjs): без цены режима нет, сырой раздел не должен менять сшибки
 let ploho = 0; const ok = (u, t) => { if (!u) { ploho++; console.log('  ПРОВАЛ: ' + t); } };
 const partiya = (seed, ur, igrok) => { // igrok: период хода нашего бота в секундах, 0 — стоим
   const S = novayaPartiya(D, seed, ur); let tI = 2;

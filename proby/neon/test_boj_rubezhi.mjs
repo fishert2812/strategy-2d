@@ -1,9 +1,10 @@
 // test_boj_rubezhi: режим боя «Рубежи» (design/neon_rezhimy/rezhimy.md §1.2, А3.3; галочка rubezhi, числа neon.json → rubezhi).
 // Роман 11.12: «придумать новые механики именно столкновения… с точки зрения защиты… ядро, оставленное без присмотра, тоже погибает».
 // (а) Без галочки игра та же: 50 партий ботов на тех же сидах дают тот же итог, время, захваты и сшибки, что до режима (эталон снят до правки).
-// (б) С P.rubezhi: долгая сшибка живёт, пока в неё влетают, не дольше max_s; застава встаёт дальше min_ot_planety, ловит ближе r_lov,
-//     тает 1 искра за taet_s, третья стирает старую, бой у заставы один на один. (в) Компьютер ставит заставу, когда к его Ядру летят чужие искры.
-// «Цены и Осады» в этой ветке нет, поэтому P.rubezhi ставим руками (P.rubezhi = D.rubezhi). Самопроверка: сломанные числа обязаны дать красное.
+// (б) С галочками cena + rubezhi: долгая сшибка живёт, пока в неё влетают, не дольше max_s; застава встаёт дальше min_ot_planety, ловит ближе r_lov,
+//     тает 1 искра за taet_s, третья стирает старую, бой у заставы один на один; под ценой сила стороны — сумма весов, застава помнит средний вес искр.
+// (в) Компьютер ставит заставу, когда к его Ядру летят чужие искры, и платит за неё цену. «Рубежи» без «Цены» — режима нет.
+// Числа партии — из галочек (opyty.js → primenit); для самопроверки раздел rubezhi или cena_osada подменяем сломанным. Сломанные числа обязаны дать красное.
 // Запуск: node proby/neon/test_boj_rubezhi.mjs
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, botHod } from './sim.js';
@@ -38,10 +39,11 @@ const zastava = (S, P, vlad, x, y, n) => { const z = { id: (S.zastId = (S.zastId
 const idti = (S, P, sek, kazhdyj) => { const sob = []; for (let t = 0; t < sek - 1e-9; t += DT) { if (kazhdyj) kazhdyj(S); shag(S, P, DT); for (const e of S.sob) sob.push({ ...e, t: S.t }); S.sob.length = 0; } return sob; };
 
 // Числа документа (rezhimy.md А3.3), с которыми сверяем игру: числа neon.json поправили — тест краснеет, пока документ и тест не сверены.
-const ZHDEM = { tishina_s: 1.0, max_s: 6, min_ot_planety: 1.0, r_lov: 0.8, taet_s: 3, max: 2 };
+const ZHDEM = { tishina_s: 1.0, max_s: 6, min_ot_planety: 1.0, r_lov: 0.8, taet_s: 3, max: 2, cena: 1 }; // cena — rezhimy.md А3.1
 // Правила (б), (в) на числах G. Вернёт список нарушенных правил (пустой — всё держится).
-function pravila(G) {
-  const P = primenit(D, vybrat(D.opyty, {})); P.rubezhi = G; delete P.rozhd; const Q = G.zastava, n = [];
+const PG = primenit(D, vybrat(D.opyty, { cena: 'vkl', rubezhi: 'vkl' }));
+function pravila(G, C = PG.cena_osada) {
+  const P = primenit(D, vybrat(D.opyty, { cena: 'vkl', rubezhi: 'vkl' })); P.rubezhi = G; P.cena_osada = C; delete P.rozhd; const Q = G.zastava, n = [];
   n.vse = []; const ok = (uslovie, imya) => { n.vse.push([!!uslovie, imya]); if (!uslovie) n.push(imya); };
   // Б1. Подкидывают раз в 0,5 с — сшибка живёт дольше tishina_s; бросили — гаснет через tishina_s.
   { const S = pole(P); iskra(S, P, 1, 0, 0, 1); iskra(S, P, 2, 0, 0.1, 0); let t = 0, posl = 0;
@@ -66,16 +68,23 @@ function pravila(G) {
   { const S = pole(P); const z = zastava(S, P, 1, 0, 0, 5); for (const dx of [-0.05, 0, 0.05]) iskra(S, P, 2, dx, 0.7, 0); idti(S, P, G.tishina_s + 0.5);
     const S2 = pole(P); zastava(S2, P, 1, 0, 0, 3); for (const dx of [-0.1, -0.05, 0, 0.05, 0.1]) iskra(S2, P, 2, dx, 0.7, 0); idti(S2, P, G.tishina_s + 0.5);
     const chuzhie = S2.voiny.filter(w => w.vlad === 2).length; ok(z.n === 2 && chuzhie === 2 && !RB.zast(S2).length, `Б7 застава 5 против 3: осталось ${z.n} (ждём 2); застава 3 против 5: прошло ${chuzhie} (ждём 2), застава пала`); }
+  // Б8. Под ценой сила — веса: 5 искр прошли 15,5 клетки (вес 0,5) и вошли в заставу — застава помнит вес 0,5; против 3 полных искр (3,0 > 2,5) проходит 1.
+  { const S = pole(P), z = zastava(S, P, 1, 0, 0, 0); for (let i = 0; i < 5; i++) RB.prishelZ(S, P, { z: z.id, put: 15.5 }); const ves = z.ves;
+    for (const dx of [-0.05, 0, 0.05]) iskra(S, P, 2, dx, 0.7, 0); idti(S, P, G.tishina_s + 0.5); const chuzhie = S.voiny.filter(w => w.vlad === 2).length;
+    ok(Math.abs(ves - 0.5) < 1e-9 && chuzhie === 1 && !RB.zast(S).length, `Б8 застава из 5 дальних искр помнит вес ${ves.toFixed(2)} (ждём 0,50); против 3 полных прошла ${chuzhie} (ждём 1), застава пала`); }
   // В. Компьютер: 4 чужие искры летят в его Ядро — ставит заставу на их пути (встроенный бот и «Натяжение»). 2 искры — не ставит.
   const ugroza = (k, kak) => { const S = pole(P, [[1.5, 4.4, 'korzina', 2, 20]]); for (let i = 0; i < k; i++) iskra(S, P, 1, i * 0.1, -0.5, 1);
     if (kak === 'bot') botHod(S, P, 2, 0); else { const T = NT.nachalo(NJ, S, P, 0.6); T.hodT = 0; NT.shag(NJ, T, S, P, DT); }
     return RB.zast(S).filter(z => z.vlad === 2).length; };
+  { const S = pole(P, [[1.5, 4.4, 'korzina', 2, 20]]); for (let i = 0; i < 4; i++) iskra(S, P, 1, i * 0.1, -0.5, 1); botHod(S, P, 2, 0); const hq = S.doma[1];
+    ok(RB.zast(S).length === 1 && hq.n === 15 - ZHDEM.cena && (hq.cz || []).length === 1, `В застава компьютера платит цену жеста: Ядро 15 → ${hq.n} (ждём ${15 - ZHDEM.cena}), оплат в окне ${(hq.cz || []).length}`); }
   ok(ugroza(4, 'bot') === 1 && ugroza(4, 'natyag') === 1 && ugroza(2, 'bot') === 0, `В компьютер ставит заставу против 4 искр к Ядру (бот ${ugroza(4, 'bot')}, «Натяжение» ${ugroza(4, 'natyag')}), против 2 — нет (${ugroza(2, 'bot')})`);
   { const S = pole(P, [[1.5, 4.4, 'korzina', 2, 20]]); for (let i = 0; i < 4; i++) iskra(S, P, 1, i * 0.1, -0.5, 1); idti(S, P, 0.1, S => { if (S.t < DT) botHod(S, P, 2, 0); }); const sob = idti(S, P, 6);
     ok(sob.some(e => e.tip === 'sshibka' && e.zast), 'В застава компьютера встречает чужой отряд боем'); }
   return n;
 }
-console.log('(б, в) С P.rubezhi: долгая сшибка, застава, компьютер');
+console.log('(б, в) С галочками cena + rubezhi: долгая сшибка, застава, вес искр, компьютер');
+nado(!!PG.rubezhi && !!PG.cena_osada, 'галочки cena + rubezhi: в числах партии есть разделы cena_osada и rubezhi');
 const n0 = pravila(D.rubezhi);
 for (const [uslovie, imya] of n0.vse) nado(uslovie, imya);
 
@@ -88,7 +97,9 @@ console.log('Самопроверка: сломанные числа и чужо
   slom('taet_s 1', { ...G, zastava: { ...Z, taet_s: 1 } }, 'Б5');
   slom('max 3', { ...G, zastava: { ...Z, max: 3 } }, 'Б6');
   slom('ugroza 9', { ...G, komp: { ...G.komp, ugroza: 9 } }, 'В');
+  { const C = PG.cena_osada, n1 = pravila(G, { ...C, ostyv: { ...C.ostyv, shag: 0 } }), n2 = pravila(G, { ...C, cena: 0 });
+    nado(n1.some(q => q.startsWith('Б8')), `вес искры всегда 1 (ostyv.shag 0) — красное по Б8 (${n1.length} нарушений)`); nado(n2.some(q => q.startsWith('В застава компьютера платит')), `цена жеста 0 — красное по «застава платит цену» (${n2.length} нарушений)`); }
   const chuzhoj = partii(P0, 7001); nado(chuzhoj !== ETALON, 'эталон на других сидах не совпадает — сверка различает партии'); }
 
-console.log(`ПАСПОРТ test_boj_rubezhi: заказано 50 партий без галочки против эталона, 8 правил «Рубежей» и 8 самопроверок; вышло замеров ${zamerov}, провалов ${plokho.length}`);
+console.log(`ПАСПОРТ test_boj_rubezhi: заказано 50 партий без галочки против эталона, галочки cena + rubezhi, 10 правил «Рубежей» под ценой и 10 самопроверок; вышло замеров ${zamerov}, провалов ${plokho.length}`);
 process.exit(plokho.length ? 1 : 0);
