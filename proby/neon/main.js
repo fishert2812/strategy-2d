@@ -645,7 +645,7 @@ $('ozhur').addEventListener('click', () => vKlipbord(zhurnalTekst(hran('neon_zhu
 $('sop').addEventListener('pointerdown', () => { if (predst > 0) predst = 0.001; });
 
 // ---------- кадр
-let proshl = performance.now(), botIgrok = 1, chas = 0, medlenno = 0, veterVid = 0;
+let predstMax = 0, proshl = performance.now(), botIgrok = 1, chas = 0, medlenno = 0, veterVid = 0;
 const cvet = new THREE.Color(), tmp = new THREE.Color();
 let sonT = 0, sonGluh = false, sonGluhT = -1e9, sonN = 0; window.addEventListener('resize', () => { sonT = 0; sonGluhT = -1e9; }); renderer.domElement.addEventListener('webglcontextrestored', () => { sonT = 0; sonGluhT = -1e9; }); /* поворот экрана и вернувшийся контекст видеочипа будят поле */
 function poleSpit(now) { // поле WebGL не рисуется: 1) под непрозрачным меню (карта, итог победы) — сразу; 2) на паузе под полупрозрачной шторкой — через risovanie.son_ms, когда искры и лучи догорели
@@ -662,7 +662,7 @@ function kadr(now) {
     if (Q.get('bot') && !S.itog) { botIgrok -= dt; if (botIgrok <= 0) { botIgrok = 1.5; botHod(S, P, 1, 0); } }
     if (!pauza && predst <= 0) { shag(S, P, dt); if (nt && nt.dz) DZ.shag(DJ, MJ, NJm, nt, S, P, dt); else if (nt) NT.shag(nt.mk ? NJm : NJ, nt, S, P, dt); } sobytiya();
   }
-  if (predst > 0 && !pauza) { predst -= dtR; if (predst <= 0) { $('sop').classList.remove('on'); replika('vzyal', true); skazat('', (zakon && stolTxt == null ? TX('pole.segodnya', { imya: zakon.imya }) : '') + (sop ? sop.imya + '!' : '')); } }
+  if (predst > 0 && !pauza) { predstMax = Math.max(predstMax, predst); predst -= dtR; $('sop').style.setProperty('--pd', Math.max(0, predst / predstMax).toFixed(3)); /* заставка честно показывает отсчёт: кнопка «Начать» пустеет, бой стартует сам или по касанию (блок 3, 3.6) */ if (predst <= 0) { predstMax = 0; $('sop').classList.remove('on'); replika('vzyal', true); skazat('', (zakon && stolTxt == null ? TX('pole.segodnya', { imya: zakon.imya }) : '') + (sop ? sop.imya + '!' : '')); } }
   if (konecT > 0) { konecT -= dtR; if (konecT <= 0) pokazatKonec(); }
   if (!S.poslano && !S.itog && S.t > 12 && $('podskazka').textContent && !podskazkaT && !$('podskazka').dataset.zov) { $('podskazka').dataset.zov = 1; $('podskazka').textContent = TX('pole.podsk_zov'); }
   if (S.poslano && $('podskazka').textContent && !podskazkaT) { $('podskazka').textContent = P.urok ? P.urok.slovo : P.takt ? TX('pole.podsk_takt') : TX('pole.podsk_yadro'); podskazkaT = chas + 9; }
