@@ -39,10 +39,17 @@ export const zapasPosle = (zapas, est) => zapas.filter(z => !est.includes(z[1].t
 export function zapasDobavit(zapas, K, trubka, pismo, kogda) { // новое письмо в запас; лишнее по числу и по знакам уходит с начала
   const z = [...zapas, [trubka, pismo, kogda]]; while (z.length > 1 && (z.length > K.hranit || JSON.stringify(z).length > K.hranit_max)) z.shift(); return z; }
 export const zapasPovtor = (zapas, K, seichas) => zapas.filter(z => seichas - z[2] >= K.povtor_min * 60000); // пора слать снова
+// Счётчик кадров для плавности: бой и «вне боя» (карта, итоги, меню) копятся отдельно. Замер боя — ровно одна партия:
+// nachalo() в начале партии стирает бой. Вне боя разрыв дольше razryv_ms (игра свёрнута) не кадр. Смена «бой — не бой» кадром не считается.
+export function schetchikKadrov(razryv_ms) {
+  let boj = [], vne = [], proshl = 0, byl = null;
+  return { tik(now, vBoyu) { if (proshl && now > proshl && vBoyu === byl) { const d = now - proshl, a = vBoyu ? boj : vne; if (a.length < 20000 && (vBoyu || d < razryv_ms)) a.push(d); } proshl = now; byl = vBoyu; },
+    nachalo() { boj = []; }, zabrat() { const r = { boj, vne }; boj = []; vne = []; return r; } };
+}
 export function sozdatPosylku(c) { // c: { D, Q, OT }
   const K = c.D.posylka, q = c.Q.get('posylka'), mozhno = !!(K && K.vkl && !c.Q.get('bot') && q !== 'net' && (q === 'test' || !navigator.webdriver)); // роботы проверки и ?bot не пишут; ?posylka=test — в учебную трубку
   const id = igrok(), ochered = []; let s = null, gotov = false, zakrytT = 0, oshibokPoslano = 0;
-  let dt = [], proshl = 0; const tik = (now, boj) => { if (boj && proshl && now > proshl && dt.length < 20000) dt.push(now - proshl); proshl = boj ? now : 0; }; // зовётся каждый кадр: boj — идёт бой (не пауза, не меню)
+  const SK = schetchikKadrov(K ? K.vne_razryv_ms : 1000), tik = SK.tik; // зовётся каждый кадр: boj — идёт бой (не пауза, не меню)
   const tr = (t, k) => `${TRUBKA}${q === 'test' ? '_test' : ''}/${id}/${t}${k ? '/' + k : ''}`, trOk = `${TRUBKA}_ok${q === 'test' ? '_test' : ''}/${id}`, ls = localStorage;
   const zapas = () => { try { return JSON.parse(ls.getItem('neon_logi')) || []; } catch (_) { return []; } }, zapasV = z => { try { ls.setItem('neon_logi', JSON.stringify(z)); } catch (_) { try { ls.setItem('neon_logi', JSON.stringify(z.slice(-3))); } catch (_) {} } };
   const poluchil = m => { if (m && Array.isArray(m.est)) { const z = zapas(), z2 = zapasPosle(z, m.est); if (z2.length !== z.length) zapasV(z2); } }; // сборщик ответил: эти письма у него
@@ -54,7 +61,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
     if (!mozhno) return null; const t = Date.now(), p = pismo(K, { ...o, t, id, v: c.D.versiya, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) });
-    p.plavn = plavnost(dt); dt = []; ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
+    { const k = SK.zabrat(); p.plavn = plavnost(k.boj); p.plavn_vne = plavnost(k.vne); } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
     otpravit(); return p;
   }
   function oshibka(holst) { // ошибка скрипта вне конца партии: события и снимок сразу, не больше oshibok_max за запуск
@@ -71,5 +78,5 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   // Запуск игры: письма, на которые сборщик не ответил дольше povtor_min минут, уходят снова (сначала слушаем ответ, он лежит в ящике с хранением).
   function povtor() { const z = zapasPovtor(zapas(), K, Date.now()); if (!z.length) return 0; const t = Date.now(); for (const x of z) ochered.push([x[0], x[1]]); zapasV(zapas().map(x => z.some(y => y[1].t === x[1].t) ? [x[0], x[1], t] : x)); otpravit(); return z.length; }
   if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
-  return { partiya, oshibka, otchet, tik, id, mozhno, povtor, zapas };
+  return { partiya, oshibka, otchet, tik, nachalo: SK.nachalo, id, mozhno, povtor, zapas };
 }

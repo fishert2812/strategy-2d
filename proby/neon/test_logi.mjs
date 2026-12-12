@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'; i
 import { novayaPartiya, shag, botHod } from './sim.js';
 import { primenit, vybrat } from './opyty.js';
 import { sozdatLog, razobrat, sily } from './logi.js';
-import { pismo, zapasDobavit, zapasPosle, zapasPovtor } from './posylka.js';
+import { pismo, zapasDobavit, zapasPosle, zapasPovtor, schetchikKadrov, plavnost } from './posylka.js';
 import { godno, estVPapke } from './logi_sbor.mjs';
 import { prochitat, svodka, hod, csv, gruppa } from './logi_razbor.mjs';
 const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), K = D.logi, KP = D.posylka, main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
@@ -33,7 +33,7 @@ for (const z of zakony) for (const sd of [3, 11]) { const { S, log, hodov, zahv 
 { const P = primenit(D, { ...vybrat(D.opyty, {}), logi: false }), LG = sozdatLog(), S = novayaPartiya(P, 3, 2); LG.nachat(P.logi ? S : null, P.logi, {}); LG.kadr(S);
   nado(!P.logi && !LG.idet() && LG.konec(S, {}) === null && !!vybrat(D.opyty, {}).logi, 'галочка «Логи партий»: включена по умолчанию; выключена — лога нет, игра идёт'); }
 console.log('Л2: игра зовёт самописец');
-nado(/S\.kasaniy = 0; pokazatSop\(\); LG\.nachat\(P\.logi \? S : null, P\.logi,/.test(main) && /function sobytiya\(\) \{\n  LG\.kadr\(S\);/.test(main) && /log: logKonec\(false\)/.test(main) && /brosil: true, log: logKonec\(true\)/.test(main),
+nado(/S\.kasaniy = 0; pokazatSop\(\); PS\.nachalo\(\); LG\.nachat\(P\.logi \? S : null, P\.logi,/.test(main) && /function sobytiya\(\) \{\n  LG\.kadr\(S\);/.test(main) && /log: logKonec\(false\)/.test(main) && /brosil: true, log: logKonec\(true\)/.test(main),
   'main.js: начало партии, каждый кадр, конец и «сдался» отдают лог в письмо партии');
 { const log = partiya(3, '').log, p = pismo(KP, { t: 1e12, id: 'abcdefgh', v: D.versiya, ur: '4.2', itog: 1, dlit: 30, kasaniy: 9, L: [[1e12, 'партия', '']], oshibok: 0, ua: '', log }), bez = pismo(KP, { t: 1, L: [] });
   nado(p.log === log && !('log' in bez), 'письмо партии несёт лог; письмо без лога — прежнее'); }
@@ -45,6 +45,14 @@ console.log('Л3: телефон хранит письма, пока сборщ�
   const T = 1e9, pov = zapasPovtor([['a', { t: 1 }, T - KP.povtor_min * 60000], ['b', { t: 2 }, T - 1000]], KP, T);
   nado(pov.length === 1 && pov[0][1].t === 1, `повтор: без ответа ${KP.povtor_min} мин — письмо уходит снова, свежее ждёт`);
   nado(zapasPosle(z, []).length === z.length, 'самопроверка: без ответа сборщика запас не тает'); }
+console.log('Л3а: плавность — бой ровно одной партии, отдельно карта и итоги');
+{ const SK = schetchikKadrov(KP.vne_razryv_ms); let now = 1000; const kadry = (n, ms, boj) => { for (let i = 0; i < n; i++) { now += ms; SK.tik(now, boj); } };
+  kadry(30, 16, true); /* хвост прошлой партии без письма */ kadry(60, 20, false); now += 60000; SK.tik(now, false); /* игра была свёрнута */ kadry(10, 20, false);
+  SK.nachalo(); kadry(100, 16, true); kadry(5, 40, false); /* пауза */ kadry(50, 16, true); const k = SK.zabrat(), pb = plavnost(k.boj), pv = plavnost(k.vne), posle = SK.zabrat();
+  nado(k.boj.length === 148 && pb.ser_ms === 16 && k.vne.length === 59 + 10 + 4 && Math.max(...k.vne) === 40 && pv.ser_ms === 20 && posle.boj.length === 0 && posle.vne.length === 0,
+    `бой: кадров ${k.boj.length} (нужно 148: 150 кадров партии без двух стыков), середина ${pb.ser_ms} мс; вне боя ${k.vne.length} кадров, самый долгий ${Math.max(...k.vne)} мс (минута в свёрнутой игре не кадр)`);
+  const bez = schetchikKadrov(KP.vne_razryv_ms); now = 1000; const kd = (n, ms, boj) => { for (let i = 0; i < n; i++) { now += ms; bez.tik(now, boj); } }; kd(30, 16, true); kd(100, 16, true);
+  nado(bez.zabrat().boj.length === 129, 'самопроверка: без nachalo() в замер партии попадают кадры прошлого боя (129 вместо 99)'); }
 console.log('Л4: сборщик и разбор');
 { nado(godno('abcdefgh', '1765500000000', { t: 1 }, 100) && !godno('../x', '1765500000000', {}, 10) && !godno('abcdefgh', 'x', {}, 10) && !godno('abcdefgh', '1765500000000', {}, 1e7) && !godno('abcdefgh', '1765500000000', null, 4), 'сборщик берёт письмо игры и бракует чужое имя, не время, толстое и пустое');
   const dir = mkdtempSync(join(tmpdir(), 'logi-')), t0 = 1765500000000; mkdirSync(join(dir, 'abcdefgh')); mkdirSync(join(dir, 'zzzzzzzz'));

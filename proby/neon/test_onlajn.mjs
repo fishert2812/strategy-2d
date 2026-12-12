@@ -113,9 +113,13 @@ await A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { t
   await B.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
   const ok = await A.waitForFunction(t => window.__onlajn.sost().tc > t + 45, t2, { timeout: 10000 }).then(() => true, () => false);
   const zhA = await sost(A, () => (localStorage.getItem('neon_otlov') || '').includes('друг развернул игру')); await B.waitForTimeout(300);
-  const pr2 = await A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: 25000 }).then(() => true, () => false);
+  // прямую связь ждём столько, сколько игра сама даёт на попытки (neon.json → onlajn.pryamo: popytok × zhdat_s) и 10 с запаса: жёсткие 25 с = почти ровно 3 × 8 с, и на загруженной машине CI (12.12) последняя попытка не успевала
+  const PR = await sost(A, () => window.__neon.D.onlajn.pryamo), srokPr = (PR.popytok * PR.zhdat_s + 10) * 1000, zhdatPr = ms => A.waitForFunction(() => window.__onlajn.sost().put === 'pryamo', null, { timeout: ms }).then(() => true, () => false);
+  const tPr = Date.now(), pr2 = await zhdatPr(srokPr), prS = ((Date.now() - tPr) / 1000).toFixed(1);
+  const prSlom = await A.waitForFunction(() => window.__onlajn.sost().put === 'nikuda', null, { timeout: 1500 }).then(() => true, () => false); // самопроверка мерки: дорога, которой нет, не «возвращается»
+  nado(!prSlom, 'самопроверка ожидания прямой связи: несуществующая дорога не засчитана');
   const p0 = await sost(A, () => window.__onlajn.sost().prinyato[2]); await palec(B); const hod = await A.waitForFunction(p => window.__onlajn.sost().prinyato[2] > p, p0, { timeout: 8000 }).then(() => true, () => false);
-  nado(t2 - t1 <= 3 && ok && pr2 && hod, `test_svernul_razvernul: друг свернул (дороги умерли) — у хозяина пауза (такт ${t1} → ${t2}); развернул — партия пошла за 10 с, прямая связь снова есть, ход друга дошёл: ${JSON.stringify({ ok, zhA, pr2, hod })}`); }
+  nado(t2 - t1 <= 3 && ok && pr2 && hod, `test_svernul_razvernul: друг свернул (дороги умерли) — у хозяина пауза (такт ${t1} → ${t2}); развернул — партия пошла за 10 с, прямая связь снова есть (за ${prS} с, срок ${srokPr / 1000} с), ход друга дошёл: ${JSON.stringify({ ok, zhA, pr2, hod })}`); }
 
 // быстрые смайлы (Роман 05.12 12:21: «добавить удобные быстрые смайлы… чтобы можно было общаться хотябы смайлами»): одно касание —
 // у друга смайл всплывает у Ядра того, кто послал; кнопки 44 пт внизу по краям и не закрывают ни одной планеты
