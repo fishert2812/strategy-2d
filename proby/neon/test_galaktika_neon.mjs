@@ -53,6 +53,14 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
   await p.addInitScript(z => { for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: { blok: 16, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: Z, neon_lestnica: { stupen: 80, podryad: 0, shchit: false, rekord: 80 }, neon_opyty: { galaktika: 'vkl' } });
   await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); const q = await p.evaluate(() => window.__neon.gk && window.__neon.gk.ty());
   prov('самопроверка знака: поход пройден, своего места нет — тот же замер знака не находит', q === null, JSON.stringify(q)); await ctx.close(); }
+// П12 (блок 2, Роман 12.12: «куча лагов»): картина рукавов строится один раз за запуск. Раньше итог партии строил её заново — кадр 0,7 с сразу после победы.
+for (const slom of [false, true]) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await ctx.newPage();
+  if (slom) await p.route('**/galaktika.js*', async r => { const o = await r.fetch(), t = await o.text(); await r.fulfill({ response: o, body: t.replace('gal.sek = o.sektora ? 1 : 0;', '') }); }); // самопроверка: без метки картина строится дважды
+  await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: BLK, neon_zv_urovni: ZV });
+  await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk && window.__neon.gk.kartin() > 0, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(700);
+  await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 500); await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 1, null, { timeout: 20000 }).catch(() => {});
+  await p.evaluate(() => window.__neon.konec(1, 3)); await p.waitForSelector('#menu.on.itog', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500); const n = await p.evaluate(() => ({ n: window.__neon.gk.kartin(), itog: !!document.querySelector('#menu.on.itog') }));
+  prov(slom ? 'самопроверка П12: без метки картина строится заново' : 'П12 после победы картина рукавов не строится заново', n.itog && (slom ? n.n >= 2 : n.n === 1), JSON.stringify(n)); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 11 проверок и 3 самопроверки на 390×844; вышло проверок 14, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 12 проверок и 4 самопроверки на 390×844; вышло проверок 16, провалов ${bed}`);
 process.exit(bed ? 1 : 0);
