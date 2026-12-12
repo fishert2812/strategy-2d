@@ -6,6 +6,7 @@
 import * as NT from './natyag.js';
 import * as MK from './merka.js';
 import { poslat, sila, vesVoina } from './sim.js';
+import * as BC from './boj_cena.js'; // «Цена и Осада»: рывок и вылазка — жесты, платят цену
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // o: { x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
 export function nachalo(J, M, T, S, D, o) {
@@ -23,7 +24,7 @@ export function ryvok(J, S, D, ost) {
   const svoi = hq.ochered.reduce((a, q) => a + q.ost, 0), mozhno = (Math.min(hq.n - svoi - ost, (hq.n - svoi) * V.dolya - 1)) * br - letit, ist = []; let n = 0; // игрок может тут же услать половину Ядра — рывок и тогда его не берёт
   for (const d of S.doma.filter(d => d.vlad === 2 && d.n >= V.min).sort((a, b) => (a === moe ? -1 : b === moe ? 1 : mezhdu(a, hq) - mezhdu(b, hq)))) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya) * ves; if (n + k <= mozhno) { ist.push(d); n += k; } }
   if (n < V.minUdar * hq.n * br) return 0; // слабый тычок не страшен и не тратит бота
-  for (const d of ist) poslat(S, D, d.id, hq.id); S.sob.push({ tip: 'volosok', n }); return n;
+  if (!BC.zhest(S, D, 2, () => ist.reduce((k, d) => k + poslat(S, D, d.id, hq.id), 0)) && D.cena_osada) return 0; S.sob.push({ tip: 'volosok', n }); return n; // под ценой: в Ядре нет искр на цену — рывка нет
 }
 // Зовётся после каждого sim.shag вместо natyag.shag.
 export function shag(J, M, NJ, T, S, D, dt) {
@@ -49,7 +50,7 @@ export function shag(J, M, NJ, T, S, D, dt) {
 function vylazka(J, Z, S, D) {
   const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || hq.n < J.otch.min * D.doma.hq.potolok) return;
   const c = S.doma.filter(d => d.vlad === 1 && d.tip !== 'hq').sort((a, b) => mezhdu(a, hq) - mezhdu(b, hq))[0]; if (!c) return;
-  Z.otchT = S.t; if (poslat(S, D, hq.id, c.id)) S.sob.push({ tip: 'vylazka', dom: c.id });
+  Z.otchT = S.t; if (BC.zhest(S, D, 2, () => poslat(S, D, hq.id, c.id))) S.sob.push({ tip: 'vylazka', dom: c.id });
 }
 // После партии: мера идёт туда, где партия нашла равновесие. p — как у merka.posle; T — состояние бота этой партии.
 export function posle(J, M, sost, p, S, T) {

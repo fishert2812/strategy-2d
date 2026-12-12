@@ -10,6 +10,8 @@
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
 import { poslat, sila } from './sim.js';
+import * as BC from './boj_cena.js'; // «Цена и Осада»: каждый посыл бота — жест и платит цену (без галочки zhest просто шлёт)
+import * as RB from './boj_rubezhi.js'; // режим «Рубежи»
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -74,11 +76,11 @@ export function hody(S, D, kto, ruk = 0, bezHq = false) { // ruk — с каки
     if (c.vlad === kto || bezHq && c.tip === 'hq') continue;
     const blizh = moi.slice().sort((a, b) => mezhdu(a, c) - mezhdu(b, c)).slice(0, ruk || B.istochnikov);
     const put = mezhdu(blizh[0], c) / D.voin.skorost;
-    const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) + B.zapas - (vPuti[c.id] || 0);
+    const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) / (D.cena_osada ? BC.vesPuti(D, mezhdu(blizh[0], c)) : 1) + B.zapas - (vPuti[c.id] || 0);
     if (nado <= 0) continue;
-    let si = 0; const ist = [];
-    for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); si += k; if (si >= nado) break; }
-    if (si < nado) continue;
+    let si = 0; const ist = [], need = BC.botNado(D, nado);
+    for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); si += k; if (si >= need) break; }
+    if (si < need) continue;
     out.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) / (nado + put * 2) });
   }
   return out.sort((a, b) => b.ves - a.ves);
@@ -87,7 +89,7 @@ export function hody(S, D, kto, ruk = 0, bezHq = false) { // ruk — с каки
 // Жадность: из всех своих башен (где больше zhad_ostavit) — в Трон игрока.
 function zhadnichat(S, D, V) {
   const tron = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (!tron) return false;
-  let poslal = 0; for (const d of S.doma) if (d.vlad === 2 && d.n > V.zhad_ostavit + 1) poslal += poslat(S, D, d.id, tron.id);
+  const poslal = BC.zhest(S, D, 2, () => { let k = 0; for (const d of S.doma) if (d.vlad === 2 && d.n > V.zhad_ostavit + 1) k += poslat(S, D, d.id, tron.id); return k; });
   if (poslal) S.sob.push({ tip: 'zhadnost', n: poslal });
   return poslal > 0;
 }
@@ -101,7 +103,9 @@ export function shag(N, T, S, D, dt) {
   T.hodT -= dt / (T.rezhim === 'sobran' && !(D.urok && D.urok.temp_k) ? V.sobran_k : 1); // на уроке 1 темп задаёт игрок, «собранный» соперник не ускоряется
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
+  if (BC.botZhdet(S, D, 2)) return; // под ценой: ждёт, пока жест не подешевеет
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
+  if (D.rubezhi && RB.bot(S, D, 2, poslat)) return; // «Рубежи»: компьютер кормит свою сшибку и ставит заставу против угрозы Ядру
   if (T.rezhim === 'zhadnyj' && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, T.bezHqDo > S.t); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
@@ -109,7 +113,7 @@ export function shag(N, T, S, D, dt) {
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
-  for (const x of h[i].ist) poslat(S, D, x.id, h[i].c.id);
+  BC.zhest(S, D, 2, () => h[i].ist.reduce((k, x) => k + poslat(S, D, x.id, h[i].c.id), 0));
 }
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
@@ -120,7 +124,7 @@ function vLob(S, D, V) {
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
   const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
-  let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += poslat(S, D, x.id, cel.id); }
+  const n = BC.zhest(S, D, 2, () => { let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += poslat(S, D, x.id, cel.id); } return n; });
   if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });
   return n > 0;
 }
@@ -129,5 +133,5 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const moi = S.doma.filter(d => d.vlad === 2), vrag = S.doma.find(d => d.tip === 'hq' && d.vlad === 1);
   if (!vrag || moi.length < 2) return;
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
-  if (tyl.n >= 6) poslat(S, D, tyl.id, po[0].id);
+  if (tyl.n >= 6) BC.zhest(S, D, 2, () => poslat(S, D, tyl.id, po[0].id));
 }

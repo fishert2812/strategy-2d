@@ -1,5 +1,7 @@
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
+import * as BC from './boj_cena.js'; // режим боя «Цена и Осада»: каждая зацепка ниже — под D.cena_osada
+import { kornShag } from './boj_koren.js'; // режим «Дальний корень» (галочка koren): цепь и рост Ядра от корней
 
 export function rng(seed) { // mulberry32
   let a = seed >>> 0;
@@ -7,6 +9,7 @@ export function rng(seed) { // mulberry32
 }
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+import * as RB from './boj_rubezhi.js'; // режим «Рубежи»: всё за P.rubezhi
 
 // Поле зеркальное через середину: расклад каждый раз новый, но честный.
 export function novayaPartiya(D, seed, uroven = 0) {
@@ -61,6 +64,7 @@ export function shag(S, D, dt) {
   S.t += dt;
   if (D.cel && S.t >= D.cel.t_s) { if (D.cel.tip === 'derzhis') { S.itog = 1; S.uderzhal = true; S.sob.push({ tip: 'konec', kto: 1, uderzhal: true }); } else { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); } return; } // время цели вышло: «Продержись» — выстоял, «Успей» — не успел
   const V = D.voin;
+  if (D.koren) kornShag(S, D, dt); // «Дальний корень»: цепь раз в svyaz_s, Ядро растёт от корней
   for (const d of S.doma) {
     const T = D.doma[d.tip];
     if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1));
@@ -73,9 +77,10 @@ export function shag(S, D, dt) {
       o.t -= dt;
       while (o.t <= 0 && (o.ost > 0 && d.n >= 1 || o.dar > 0)) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
-        const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
+        const c = D.rubezhi && o.z != null ? RB.celZ(S, o.z) : S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
         const skok = d.tip === 'chervo' && d.para === o.v && D.chervo ? 1 - D.chervo.vyhod / L : 0; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad });
         S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b + (c.x - d.x) * skok, y: d.y + py * b + (c.y - d.y) * skok, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        if (D.rubezhi && o.z != null) S.voiny[S.voiny.length - 1].z = o.z; // искра заставы
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
@@ -94,10 +99,11 @@ export function shag(S, D, dt) {
   if (D.obmen) obmen(S, D, dt);
   for (const w of S.voiny) {
     if (w.ubit) continue;
-    const c = S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
-    if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
+    const c = D.rubezhi && w.z != null ? RB.celZ(S, w.z) : S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
+    if (L <= V.doshel) { w.ubit = true; if (D.rubezhi && w.z != null) RB.prishelZ(S, D, w); else prishel(S, D, w, c); continue; }
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
+  if (D.rubezhi) RB.zastavy(S, D, dt);
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
@@ -127,7 +133,7 @@ function podarok(S, Z) {
 }
 
 // Смена владельца: общая для штурма и для волны цепной реакции. glub — звено цепи (0 — обычный штурм).
-export const vesVoina = (D, w) => D.kom && (!D.kom.tolko || w.vlad === D.kom.tolko) ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1; // снежный ком: дальний путь — тяжёлый удар
+export const vesVoina = (D, w) => (D.kom && (!D.kom.tolko || w.vlad === D.kom.tolko) ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1) * (D.cena_osada ? BC.vesPuti(D, w.put || 0) : 1); // снежный ком: дальний путь — тяжёлый удар
 // Великий обмен: кто долго давит, тот меняется числами с соперником — зеркальные башни обмениваются гарнизонами. Воины в пути остаются.
 function obmen(S, D, dt) {
   const O = D.obmen; if (S.obmenByl) return;
@@ -191,13 +197,15 @@ export function pochki(S, D, dt) { const C = D.pochka; let rod = null; // поч
   for (const d of S.doma) { if (!d.vlad || d.n < C.ot) { d.polnT = 0; continue; } d.polnT = (d.polnT || 0) + dt; if (d.polnT < C.derzhit_s || rod) continue; d.polnT = 0; const f = Math.atan2(-d.y, -d.x) + (S.r() - 0.5) * C.razbros, q = posadit(S, D, d.x + Math.cos(f) * C.ryadom, d.y + Math.sin(f) * C.ryadom, C.garnizon); if (q) { d.n -= Math.round(d.n * C.cena); S.sob[S.sob.length - 1].ot = { x: d.x, y: d.y }; rod = q; } }
   return rod; }
 function sshibki(S, D, dt) {
+  if (D.rubezhi) return RB.sshibki(S, D, dt, rodit); // «Рубежи»: долгая сшибка и застава
   const Z = D.sshibka, zh = S.voiny.filter(w => !w.ubit);
   for (const w of zh) for (const u of S.uzly) if (Math.hypot(w.x - u.x, w.y - u.y) <= Z.vlet) { w.ubit = true; u.kto[w.vlad].push(w); u.tish = 0; break; }
   const A = zh.filter(w => !w.ubit && w.vlad === 1), B = zh.filter(w => !w.ubit && w.vlad === 2);
   for (const a of A) for (const b of B) { if (a.ubit) break; if (b.ubit || Math.hypot(a.x - b.x, a.y - b.y) > Z.radius) continue;
     a.ubit = b.ubit = true; const u = { id: S.sled++, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, kto: [null, [a], [b]], tish: 0 }; S.uzly.push(u); S.sob.push({ tip: 'uzel', x: u.x, y: u.y }); }
   for (const u of S.uzly) { u.tish += dt; if (u.tish < Z.tishina) continue; u.vse = true;
-    const a = u.kto[1].length, b = u.kto[2].length, pob = a > b ? 1 : b > a ? 2 : 0, k = pob ? Math.round(Math.sqrt(Math.abs(a * a - b * b))) : 0;
+    const a = u.kto[1].length, b = u.kto[2].length; let pob = a > b ? 1 : b > a ? 2 : 0, k = pob ? Math.round(Math.sqrt(Math.abs(a * a - b * b))) : 0;
+    if (D.cena_osada) ({ pob, k } = BC.ishodSshibki(D, u.kto[1], u.kto[2])); // «Осада»: в сшибке бьют суммы весов
     if (pob) u.kto[pob].slice(0, k).forEach((w, i) => { const f = i * 2.4, r = Math.min(0.45, 0.08 * Math.sqrt(i)); w.ubit = false; w.x = u.x + Math.cos(f) * r; w.y = u.y + Math.sin(f) * r; S.voiny.push(w); });
     S.sshibok = (S.sshibok || 0) + 1; S.sob.push({ tip: 'sshibka', x: u.x, y: u.y, a, b, vlad: pob, proshlo: k, bolshaya: a + b > Z.bolshoj }); if (D.rozhd && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, u.x, u.y, a + b); }
   if (S.uzly.some(u => u.vse)) S.uzly = S.uzly.filter(u => !u.vse);
@@ -206,13 +214,14 @@ function sshibki(S, D, dt) {
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
   c.n -= vesVoina(D, w) / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
-  if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
+  if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push(D.cena_osada ? { tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n, ves: vesVoina(D, w) } : { tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n }); // ves — только для вида удара (main.js), счёт не трогает
 }
 
 // Ход бота: самая выгодная цель, на которую хватает половин гарнизонов из ближних домов.
 export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «зевает» — берёт только ничьи постройки, игрока не трогает
   const B = D.bot, moi = S.doma.filter(d => d.vlad === kto);
   if (!moi.length) return false;
+  if (D.rubezhi && RB.bot(S, D, kto, poslat)) return true; // «Рубежи»: кормит свою сшибку, ставит заставу против угрозы Ядру
   const vPuti = {}; for (const w of S.voiny) if (w.vlad === kto) vPuti[w.v] = (vPuti[w.v] || 0) + 1;
   for (const d of moi) for (const o of d.ochered) vPuti[o.v] = (vPuti[o.v] || 0) + o.ost;
   const hody = [];
@@ -220,11 +229,11 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
     if (c.vlad === kto || mir && c.vlad !== 0) continue;
     const blizh = moi.slice().sort((a, b) => mezhdu(a, c) - mezhdu(b, c)).slice(0, B.istochnikov);
     const put = mezhdu(blizh[0], c) / D.voin.skorost;
-    const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) + B.zapas - (vPuti[c.id] || 0);
+    const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) / (D.cena_osada ? BC.vesPuti(D, mezhdu(blizh[0], c)) : 1) + B.zapas - (vPuti[c.id] || 0);
     if (nado <= 0) continue;
-    let sila = 0; const ist = [];
-    for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); sila += k; if (sila >= nado) break; }
-    if (sila < nado) continue;
+    let sila = 0; const ist = [], need = BC.botNado(D, nado); // под ценой отряд не меньше bot_min
+    for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); sila += k; if (sila >= need) break; }
+    if (sila < need) continue;
     hody.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) / (nado + put * 2) });
   }
   if (!hody.length && mir) return false;
@@ -232,11 +241,12 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
     const vrag = S.doma.find(d => d.tip === 'hq' && d.vlad !== kto); if (!vrag || moi.length < 2) return false;
     const po = moi.slice().sort((a, b) => mezhdu(a, vrag) - mezhdu(b, vrag)), tyl = po[po.length - 1];
     if (tyl.n < 6) return false;
-    poslat(S, D, tyl.id, po[0].id); return true;
+    BC.zhest(S, D, kto, () => poslat(S, D, tyl.id, po[0].id)); return true;
   }
+  if (BC.botZhdet(S, D, kto)) return false; // под ценой: ждёт, пока жест не подешевеет
   hody.sort((a, b) => b.ves - a.ves);
   const h = S.r() < oshibka ? hody[Math.floor(S.r() * hody.length)] : hody[0];
-  for (const d of h.ist) poslat(S, D, d.id, h.c.id);
+  BC.zhest(S, D, kto, () => h.ist.reduce((k, d) => k + poslat(S, D, d.id, h.c.id), 0));
   return true;
 }
 

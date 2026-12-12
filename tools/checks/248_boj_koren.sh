@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# boj_koren (test_boj_koren): режим боя «Дальний корень» «Неона» (галочка koren, design/neon_rezhimy/rezhimy.md А3.4) — без галочки
+# 50 партий «Попкорна» совпадают с эталоном до режима; вес корня, оторванная планета, рост Ядра, пауза планировщика; в походе режима нет.
+set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
+command -v node >/dev/null || { echo "  нет node — проверить «Дальний корень» нечем"; exit 1; }
+PW=${PW:-}
+g=$(npm root -g 2>/dev/null)/playwright/index.mjs; [ -z "$PW" ] && [ -f "$g" ] && PW=$g
+if [ -z "$PW" ]; then
+  W=~/.webcheck; mkdir -p "$W"
+  [ -d "$W/node_modules/playwright" ] || (cd "$W" && timeout 300 npm i --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1)
+  PW=$W/node_modules/playwright/index.mjs
+fi
+[ -f "$PW" ] || { echo "  нет playwright — «Дальний корень» в браузере проверить нечем"; exit 1; }
+if [ -z "${CHROME:-}" ] && ! ls -d /opt/pw-browsers/chromium* ~/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
+  for c in /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do [ -x "$c" ] && CHROME=$c && break; done
+fi
+PW=$PW CHROME=${CHROME:-} timeout 240 node proby/neon/test_boj_koren.mjs
