@@ -9,7 +9,7 @@ import { razobrat } from './logi.js';
 const okr = (x, n = 1) => x == null || !isFinite(x) ? null : Math.round(x * 10 ** n) / 10 ** n, sr = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null, pc = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
 const vr = ms => new Date(ms + 8 * 36e5).toISOString().replace('T', ' ').slice(5, 16); // время Романа, UTC+8
 const telefon = ua => /iPhone|iPad/.test(ua || '') ? 'iPhone' : /Android/.test(ua || '') ? 'Android' : 'другое';
-// Письма до логов (Неон ≤ 165) после победы называли уже следующий уровень: возвращаем тот, на котором играли.
+// Письма до логов (Неон ≤ 166) после победы называли уже следующий уровень: возвращаем тот, на котором играли.
 // Страж на двух полях и переигровка этим не чинятся — у писем с логом уровень точный (log.meta.ur).
 export function urDo(u) { const m = /^(\d+)\.(\d+)$/.exec(u), c = /^с(\d)$/.exec(u); if (c) return (3 * c[1]) + '.5'; if (!m) return u; const b = +m[1], n = +m[2];
   return n > 1 ? `${b}.${n - 1}` : b > 1 && (b - 1) % 3 === 0 ? 'с' + (b - 1) / 3 : b > 1 ? `${b - 1}.5` : u; }
