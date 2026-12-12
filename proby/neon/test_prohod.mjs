@@ -10,7 +10,7 @@ const URL0 = (process.argv[2] || 'http://127.0.0.1:8765/neon/') + '?skorost=2';
 const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const okno = async (w, h, zapis, sem = '') => { const ctx = await b.newContext(), p = await ctx.newPage(); await p.setViewportSize({ width: w, height: h }); p.oshibki = [];
-  p.on('pageerror', e => p.oshibki.push(e.message)); if (zapis) await p.addInitScript(z => { if (!sessionStorage.getItem('proba')) { sessionStorage.setItem('proba', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); } }, zapis);
+  p.on('pageerror', e => p.oshibki.push(e.message)); if (zapis) await p.addInitScript(z => { if (!sessionStorage.getItem('proba')) { sessionStorage.setItem('proba', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }  { const og = JSON.parse(localStorage.getItem('neon_opyty') || '{}'); if (!og.galaktika) { og.galaktika = 'vykl'; localStorage.setItem('neon_opyty', JSON.stringify(og)); } } /* тест карты из звёзд: галактику (карта по умолчанию) выключаем */ }, zapis);
   await p.goto(URL0 + sem); await p.waitForFunction(() => window.__neon && window.__otlov && document.querySelector('#menu.on'), null, { timeout: 20000 }); return p; };
 const zhurnal = p => p.evaluate(() => window.__otlov.spisok().map(e => e[1] + ' ' + e[2]));
 const est = async (p, re) => (await zhurnal(p)).some(l => re.test(l));
