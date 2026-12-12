@@ -4,8 +4,7 @@
 // Модуль рисует на своём холсте поверх окна карты и сам не трогает прогресс: играть и переигрывать просит main.js
 // через o.naIgrat() и o.naVybor(ключ). Числа и слова — galaktika.json. Партию модуль не трогает.
 
-import { urovnejIz } from './blok.js';
-import { uroven } from './urovni.js';
+const urovnejIz = (T, b) => T && T[b - 1] || 5; // уровней в системе b; модуль не тянет другие файлы игры: имя уровня даёт main.js через o.imyaUr(блок, уровень)
 const TAU = Math.PI * 2;
 const hex = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
 const rgba = (c, a) => { const [r, g, b] = Array.isArray(c) ? c : hex(c); return `rgba(${r | 0},${g | 0},${b | 0},${a})`; };
@@ -427,7 +426,7 @@ export function sozdat(G) {
     ctx.font = '500 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(205,210,245,0.6)'; ctx.fillText(u.boss ? Z.imya : Z.tip, Ar.w / 2, Ar.y + 29); if (!u.boss) { const sm = summa(u.blok); if (sm[0]) { ctx.font = '700 13px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(tx(G.tekst.srednee, { n: sm[0] + '/' + sm[1] }), Ar.w / 2, Ar.y + 47); } } /* средняя ★ системы — как на карте сектора */
     for (const m of sisMesta) { if (m.k[0] === 'с') { if (S.faza && m.st === 'tek') { ctx.font = '600 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#ffd666'; ctx.fillText(G.tekst.faza, Ar.w / 2, Ar.y + Ar.h - 6); } continue; }
       }
-    { const m = sisMesta.find(q => q.k === vybor) || sisMesta.find(q => q.st === 'tek'); if (m && m.kp) { const ur = uroven(o.U, { blok: u.blok, uroven: m.i, boss: 0 }), im = ur ? ur.imya : ''; ctx.font = '700 15px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = rgba(smes(m.kp.c, [255, 255, 255], 0.55), 1); ctx.shadowColor = rgba(m.kp.c, 0.9); ctx.shadowBlur = 12; ctx.fillText(im, Ar.w / 2, Ar.y + Ar.h - 4); ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; } } /* имя уровня, который запустит «Играть», — одной строкой над кнопкой, светится его цветом */
+    { const m = sisMesta.find(q => q.k === vybor) || sisMesta.find(q => q.st === 'tek'); if (m && m.kp) { const im = o.imyaUr ? o.imyaUr(u.blok, m.i) : ''; ctx.font = '700 15px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = rgba(smes(m.kp.c, [255, 255, 255], 0.55), 1); ctx.shadowColor = rgba(m.kp.c, 0.9); ctx.shadowBlur = 12; ctx.fillText(im, Ar.w / 2, Ar.y + Ar.h - 4); ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; } } /* имя уровня, который запустит «Играть», — одной строкой над кнопкой, светится его цветом */
     ctx.shadowBlur = 0; ctx.restore(); }
 
   // ── Касания, щипок, протяжка ──
