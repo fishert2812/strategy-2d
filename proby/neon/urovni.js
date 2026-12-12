@@ -32,3 +32,5 @@ export const imya = (U, blk) => { const u = uroven(U, blk); return u ? { imya: u
 export const klyuch = blk => blk.boss ? 'с' + blk.boss : blk.blok + '.' + (blk.uroven + 1);
 export const normaZvezd = (Z, u) => u && u.norma_s ? { ...Z, norma_s: [u.norma_s] } : Z;
 export const srednyaya = (zv, blok) => Math.round([1, 2, 3, 4, 5].reduce((s, j) => s + (zv[blok + '.' + j] || 0), 0) / 5 * 10) / 10;
+// Проба «поле растёт» (галочка etalon, design/kniga_dovodki/01_put_po_bloku.md): уровни из urovni_et.json ложатся поверх своих мест в блоке. Поле одно на все варианты Режиссёра; en — английские имена.
+export function nalozhitEt(U, E, en = false) { if (!U || !U.bloki || !E) return U; for (const [b, ur] of Object.entries(E.bloki || {})) { const B = U.bloki[b - 1]; if (B) B.urovni = B.urovni.map((u, i) => { if (!ur[i]) return u; const { varianty, pasport, ...o } = u; return { ...o, ...ur[i], imya: en && ur[i].imya_en || ur[i].imya, konstr: true, et: true }; }); } return U; }

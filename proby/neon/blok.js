@@ -14,13 +14,13 @@ export const konec = s => !s.boss && s.blok > BLOKOV; // поход пройде
 // 'faza' — страж побит на первом поле и отступил на второе (звезда не рождается); 'boss' — босс побеждён на втором поле; 'povtor' — проиграл, играешь этот уровень снова (назад по карте не падаешь).
 export function posle(s, pobeda) {
   const n = { ...s };
-  if (!pobeda) { n.proigr++; n.vBloke++; return { sost: n, chto: 'povtor' }; }
-  n.proigr = 0;
+  if (!pobeda) { n.proigr++; n.vBloke++; if (n.podryad != null) n.podryad = 0; return { sost: n, chto: 'povtor' }; }
+  n.proigr = 0; if (n.podryad != null) n.podryad++; // podryad — побед подряд в этом блоке (проба блока: нить теплеет); поле есть только у того, кому его завели (main.js), прежние состояния не меняются
   if (s.boss && !s.faza) { n.faza = 1; return { sost: n, chto: 'faza' }; } // поражение на втором поле оставляет faza: 1 — назад на первое не возвращаем
   if (s.boss) { n.boss = 0; n.faza = 0; return { sost: n, chto: 'boss' }; }
   n.uroven++;
   if (n.uroven < UROVNEJ) return { sost: n, chto: n.uroven === 3 ? 'uzel' : 'uroven' };
-  n.uroven = 0; n.vBloke = 0; if (s.blok % 3 === 0) n.boss = sektorBloka(s.blok); n.blok++;
+  n.uroven = 0; n.vBloke = 0; if (n.podryad != null) n.podryad = 0; if (s.blok % 3 === 0) n.boss = sektorBloka(s.blok); n.blok++;
   return { sost: n, chto: 'blok', bezPoter: s.vBloke === 0 };
 }
 // Две вкладки (игрок 08, 11.12): место в походе одним числом, растёт по ходу похода — блок, его уровни, страж (поле 1, поле 2), следующий блок.
