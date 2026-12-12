@@ -60,10 +60,10 @@ export function sozdatMuzyku(M) {
       shum = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = shum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const faza = ((performance.now() / 1000 - t0) / dolyaS) % 1; t0 = AC.currentTime - faza * dolyaS; // часы такта не прыгают при включении звука
       shag = 0; sledT = t0 + Math.ceil((AC.currentTime + 0.05 - t0) / dolyaS) * dolyaS; shag = Math.round((sledT - t0) / shagS) % 64;
-      taimer = setInterval(planirovat, 25);
+      const tik = () => { planirovat(); taimer = setTimeout(tik, sost.tiho ? M.tiho_ms || 500 : M.takt_ms || 25); }; taimer = setTimeout(tik, 25); /* песня выключена — часы такта сверяем редко (muz.tiho_ms), телефон не будим 40 раз в секунду */
     },
     oflajn(ac, shagov) { // проверка звука без колонок: вся песня сразу в OfflineAudioContext (tools: замер уровня)
-      this.zapusk(ac); clearInterval(taimer); shag = 0; sledT = 0.05; for (let i = 0; i < shagov; i++) { sygrat(shag, sledT); shag++; sledT += shagS; }
+      this.zapusk(ac); clearTimeout(taimer); shag = 0; sledT = 0.05; for (let i = 0; i < shagov; i++) { sygrat(shag, sledT); shag++; sledT += shagS; }
     },
     get AC() { return AC; }, get vhod() { return eho; }, get suho() { return filtr; },
     faza() { return (((seichas() - t0) / dolyaS) % 1 + 1) % 1; }, // 0 — ровно в долю
