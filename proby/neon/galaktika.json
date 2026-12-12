@@ -353,8 +353,8 @@
   "15.7": "Ком через поле"
  },
  "vid": {
-  "otstup_verh": 64,
-  "otstup_niz": 122,
+  "otstup_verh": 64, "otstup_pod_schet": 26,
+  "otstup_niz": 148,
   "otstup_niz_itog": 330,
   "gal_pole": 1.05,
   "sek_pole": 0.86,
