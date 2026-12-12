@@ -1,0 +1,63 @@
+// test_logi: лог каждой партии для разбора (Роман 12.12: «логи игры!! Чтобы каждую Партию - чтобы массив данных можно было проанализировать»).
+// Без браузера: партия по sim.js с самописцем logi.js, запас писем телефона (posylka.js), сборщик и разбор.
+// Запуск: node proby/neon/test_logi.mjs. Самопроверки: самописец без кадров, запас без ответа и подмена лидера обязаны покраснеть.
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+import { novayaPartiya, shag, botHod } from './sim.js';
+import { primenit, vybrat } from './opyty.js';
+import { sozdatLog, razobrat, sily } from './logi.js';
+import { pismo, zapasDobavit, zapasPosle, zapasPovtor } from './posylka.js';
+import { godno, estVPapke } from './logi_sbor.mjs';
+import { prochitat, svodka, hod, csv, gruppa } from './logi_razbor.mjs';
+const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), K = D.logi, KP = D.posylka, main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+let zamerov = 0; const plokho = [], nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+// Партия роботов с самописцем: игрок ходит раз в 2 с, соперника ведёт sim. bezKadrov — самописец не зовут (для самопроверки).
+function partiya(sd, zakon, bezKadrov = false) {
+  const P = primenit(D, vybrat(D.opyty, {}, zakon)), S = novayaPartiya(P, sd, 2), LG = sozdatLog(); let t = 2, hodov = [0, 0, 0], zahv = 0;
+  LG.nachat(P.logi ? S : null, P.logi, { ur: 'проба', semya: sd, zakon });
+  while (!S.itog && S.t < 400) { const bylo = S.doma.map(d => d.ochered.length); shag(S, P, 1 / 30); t -= 1 / 30; if (t <= 0) { t = 2; botHod(S, P, 1, 0.1); }
+    S.doma.forEach((d, i) => { if (d.vlad && d.ochered.length > (bylo[i] || 0)) hodov[d.vlad]++; }); zahv += S.sob.filter(e => e.tip === 'zahvat').length;
+    if (!bezKadrov) LG.kadr(S); S.sob.length = 0; }
+  return { S, P, log: LG.konec(S, { itog: S.itog, dlit: +S.t.toFixed(1) }), hodov, zahv, LG };
+}
+console.log('Л1: самописец на партии роботов');
+const zakony = ['', 'popkorn', 'veter', 'kom', 'kipyatok']; let partij = 0, maxZn = 0, vsegoHodov = 0;
+for (const z of zakony) for (const sd of [3, 11]) { const { S, log, hodov, zahv } = partiya(sd, z), zn = JSON.stringify(log).length, lh = [1, 2].map(v => log.hody.filter(h => h[1] === v).length), lz = log.sob.filter(e => e[1] === 'zahvat').length, kon = log.sob.find(e => e[1] === 'konec');
+  partij++; maxZn = Math.max(maxZn, zn); vsegoHodov += log.hody.length;
+  nado(S.itog && log.f === 1 && log.itog.itog === S.itog && log.pole.length >= S.doma.length && Math.abs(lh[0] - hodov[1]) <= 1 && lh[0] >= 3 && lh[1] >= 1 && lz === zahv && lz >= 2 && !!kon && log.obrezano === 0
+    && Math.abs(log.sily.length - (S.t / K.shag_s + 2)) <= 2 && log.snimki.length >= 2 && log.snimki[0].length === 1 + log.pole.filter(d => d[7] == null).length && zn < 60000,
+    `закон «${z || 'нет'}», расклад ${sd}: итог ${S.itog} за ${S.t.toFixed(0)} с; посылов игрока ${lh[0]} (в игре ${hodov[1]}), соперника ${lh[1]}; захватов ${lz} (в игре ${zahv}); замеров сил ${log.sily.length}; снимков ${log.snimki.length}; знаков ${zn}`); }
+{ const { S, log } = partiya(3, ''), s0 = log.sily[0], s1 = log.sily[log.sily.length - 1], [a, b, pa, pb] = sily(S);
+  nado(s0[1] === D.doma.hq.start && s0[3] === 1 && s0[4] === 1 && s1[1] === a && s1[2] === b && s1[3] === pa && s1[4] === pb && log.hody.every(h => h[0] >= 0 && h[0] <= S.t + 0.1 && h[4] >= 1 && log.pole.some(d => d[0] === h[2]) && log.pole.some(d => d[0] === h[3])),
+    `силы: старт игрока ${s0[1]} искр на ${s0[3]} планете (Ядро ${D.doma.hq.start}); конец ${s1.slice(1)} = поле ${[a, b, pa, pb]}; каждый посыл — между планетами поля`); }
+{ const x = partiya(3, '', true); nado(x.log.hody.length === 0 && x.log.sob.length === 0, `самопроверка: самописец без кадров пуст (посылов ${x.log.hody.length}) — такой лог замеры Л1 бракуют`); nado(x.LG.konec(x.S, {}) === null, 'лог отдаётся один раз: вторая отдача — пусто'); }
+{ const P = primenit(D, { ...vybrat(D.opyty, {}), logi: false }), LG = sozdatLog(), S = novayaPartiya(P, 3, 2); LG.nachat(P.logi ? S : null, P.logi, {}); LG.kadr(S);
+  nado(!P.logi && !LG.idet() && LG.konec(S, {}) === null && !!vybrat(D.opyty, {}).logi, 'галочка «Логи партий»: включена по умолчанию; выключена — лога нет, игра идёт'); }
+console.log('Л2: игра зовёт самописец');
+nado(/S\.kasaniy = 0; pokazatSop\(\); LG\.nachat\(P\.logi \? S : null, P\.logi,/.test(main) && /function sobytiya\(\) \{\n  LG\.kadr\(S\);/.test(main) && /log: logKonec\(false\)/.test(main) && /brosil: true, log: logKonec\(true\)/.test(main),
+  'main.js: начало партии, каждый кадр, конец и «сдался» отдают лог в письмо партии');
+{ const log = partiya(3, '').log, p = pismo(KP, { t: 1e12, id: 'abcdefgh', v: D.versiya, ur: '4.2', itog: 1, dlit: 30, kasaniy: 9, L: [[1e12, 'партия', '']], oshibok: 0, ua: '', log }), bez = pismo(KP, { t: 1, L: [] });
+  nado(p.log === log && !('log' in bez), 'письмо партии несёт лог; письмо без лога — прежнее'); }
+console.log('Л3: телефон хранит письма, пока сборщик не ответил');
+{ const pis = t => ({ t, log: { x: 'я'.repeat(100) } }); let z = []; for (let i = 1; i <= KP.hranit + 5; i++) z = zapasDobavit(z, KP, 'tr/' + i, pis(i), 1000 * i);
+  const posle = zapasPosle(z, [KP.hranit + 5, KP.hranit + 4, 999]), tolstye = zapasDobavit(zapasDobavit([], KP, 'a', { t: 1, x: 'я'.repeat(KP.hranit_max) }, 0), KP, 'b', { t: 2 }, 0);
+  nado(z.length === KP.hranit && z[0][1].t === 6 && posle.length === KP.hranit - 2 && !posle.some(x => x[1].t > KP.hranit + 3) && tolstye.length === 1 && tolstye[0][1].t === 2,
+    `запас: из ${KP.hranit + 5} писем остались последние ${z.length}; ответ на 2 письма убрал 2; письмо толще ${KP.hranit_max} знаков уступает место новому`);
+  const T = 1e9, pov = zapasPovtor([['a', { t: 1 }, T - KP.povtor_min * 60000], ['b', { t: 2 }, T - 1000]], KP, T);
+  nado(pov.length === 1 && pov[0][1].t === 1, `повтор: без ответа ${KP.povtor_min} мин — письмо уходит снова, свежее ждёт`);
+  nado(zapasPosle(z, []).length === z.length, 'самопроверка: без ответа сборщика запас не тает'); }
+console.log('Л4: сборщик и разбор');
+{ nado(godno('abcdefgh', '1765500000000', { t: 1 }, 100) && !godno('../x', '1765500000000', {}, 10) && !godno('abcdefgh', 'x', {}, 10) && !godno('abcdefgh', '1765500000000', {}, 1e7) && !godno('abcdefgh', '1765500000000', null, 4), 'сборщик берёт письмо игры и бракует чужое имя, не время, толстое и пустое');
+  const dir = mkdtempSync(join(tmpdir(), 'logi-')), t0 = 1765500000000; mkdirSync(join(dir, 'abcdefgh')); mkdirSync(join(dir, 'zzzzzzzz'));
+  const kl = (id, i, ur, itog, log, dop = {}) => writeFileSync(join(dir, id, (t0 + i * 60000) + '.json'), JSON.stringify({ v: D.versiya, id, t: t0 + i * 60000, ur, itog, dlit: 30 + i, kasaniy: 10, zakon: '', brosil: false, oshibok: 0, ua: 'iPhone', sob: [], ...(log ? { log } : {}), ...dop }));
+  const lg = partiya(3, '').log; lg.meta.ur = '4.5'; kl('abcdefgh', 0, '4.5', 2, lg); kl('abcdefgh', 1, '4.5', 2, lg); kl('abcdefgh', 2, '4.5', 2, null); kl('abcdefgh', 3, '5.1', 1, lg); kl('zzzzzzzz', 4, '1.1', 1, null, { brosil: true }); kl('zzzzzzzz', 5, 'с1', 1, null); /* победа: старое письмо зовёт следующий уровень, лог знает свой */
+  const vse = prochitat(dir), sv = svodka(vse), g = gruppa(vse.filter(p => p.m.ur === '4.5')), tb = csv(vse).trim().split('\n');
+  nado(vse.length === 6 && vse[5].m.ur === '3.5' && g.partij === 4 && g.pobed === 1 && g.porazh === 3 && g.sLogom === 3 && /партий 6 \(с подробным логом 3\), игроков 2/.test(sv) && /4\.5 .*попыток +4 · побед +25 %.*ТЯЖЁЛЫЙ/.test(sv) && /сдался 1/.test(sv) && tb.length === 7 && tb[0].split(';').length === tb[1].split(';').length,
+    `сводка: 6 писем двух игроков (победа на 4.5 с логом названа «5.1», старое письмо победы «с1» — это 3.5) — уровень 4.5: попыток ${g.partij}, побед ${g.pobed}, с логом ${g.sLogom}, пометка «ТЯЖЁЛЫЙ»; таблица ${tb.length - 1} строк`);
+  const h = hod(vse[0]); nado(/игрок шлёт \d+ искр/.test(h) && /соперник шлёт/.test(h) && /событие zahvat/.test(h) && /силы: игрок/.test(h) && /Итог:/.test(h), 'ход партии: в ленте посылы обоих, захваты, силы и итог');
+  nado(JSON.stringify(estVPapke(join(dir, 'abcdefgh'))) === JSON.stringify([0, 1, 2, 3].map(i => t0 + i * 60000)), 'ответ «получил» — времена писем игрока в папке');
+  const r = razobrat({ sily: [[0, 10, 10, 1, 1], [2, 14, 10, 2, 1], [4, 9, 12, 1, 2], [6, 20, 5, 3, 1]], hody: [[1, 1, 0, 2, 5], [3, 2, 1, 2, 6]], sob: [[3.5, 'zahvat', 2, 2, { byl: 1 }], [5, 'zahvat', 2, 1, { byl: 2 }]], schet: {} });
+  nado(r.smenLidera === 2 && r.dolMin === 0.43 && r.dolMax === 0.8 && r.hodov === 1 && r.hodovSop === 1 && r.pervyjHod === 1 && r.poteryano === 1 && r.zahvatov === 1, `разбор лога: перевес игрок → соперник → игрок = смен лидера ${r.smenLidera}; доля ${r.dolMin}–${r.dolMax}; потеряно планет ${r.poteryano}`);
+  nado(razobrat({ sily: [[0, 10, 10, 1, 1], [2, 14, 10, 2, 1], [6, 20, 5, 3, 1]], hody: [], sob: [], schet: {} }).smenLidera === 0, 'самопроверка: без перехода перевеса смен лидера 0'); }
+console.log(`ПАСПОРТ: заказано — лог каждой партии, запас до ответа сборщика, сборщик, разбор; вышло — партий с самописцем ${partij}, посылов в логах ${vsegoHodov}, самый длинный лог ${maxZn} знаков, замеров ${zamerov}, провалов ${plokho.length}`);
+if (!partij || !vsegoHodov || plokho.length) { console.log('ИТОГ: КРАСНЫЙ'); process.exit(1); }
+console.log('ИТОГ: ЗЕЛЁНЫЙ');
