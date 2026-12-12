@@ -463,7 +463,7 @@ export function sozdat(G) {
       let best = 0, bd = 1e9; AR.forEach((ar, q) => { for (const p of ar.pts) { if (p.t < 0.1) continue; const s = vEkran(p.x, p.y), d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = q + 1; } } }); if (bd < 60) kSektoru(best); return; }
     if (vid === 'sek') { const m = blizh(x, y, [...M.sis, ...M.str].filter(q => q.sek === sek)); if (m) { vniz(m.k); return; } const s0 = vEkran(0, 0); gdeYa(); return; }
     const m = blizh(x, y, sisMesta.map(q => ({ ...q, sx: q.x, sy: q.y })));
-    if (!m) { if (vybor) { vybor = ''; if (o.naVybor) o.naVybor(null); } return; }
+    if (!m) { if (vybor) { vybor = ''; if (o.naVybor) o.naVybor(null); } if (o.naPusto) o.naPusto(); /* касание пустого неба (проба блока: после победы оно ведёт дальше, как на карте из звёзд) */ return; }
     if (m.st === 'tek') { if (vybor) { vybor = ''; if (o.naVybor) o.naVybor(null); } zov = { t0: performance.now() }; tyZov = performance.now(); return; } /* касание своей планеты только выбирает её (волна от знака «ты здесь»): бой начинает главная кнопка — планеты движутся, случайное касание не должно запускать партию (блок 4.4) */
     if (m.st === 'gorit') { if (vybor !== m.k) { vybor = m.k; if (o.naVybor) o.naVybor(m.k); } return; } /* пройденная: выбрана для «Ещё раз», повторное касание боя не начинает */
     const u = uzelPo(sis); if (u.boss) { skazat(S.sis(3 * u.boss) === 'gorit' ? G.tekst.straz_budet : G.tekst.straz_budet); return; }
