@@ -18,7 +18,7 @@ const BUKVA = /[A-Za-zА-Яа-яЁё]/;
 const slova = j => [...j.dom, ...j.holst].flatMap(t => t.split(/\s+/)).filter(w => BUKVA.test(w));
 function snyat(imya, arg, nemoe) {
   const f = `out/bez_slov/${imya}${nemoe ? '' : '_vykl'}`;
-  return new Promise(ok => execFile('node', [path.join(DIR, 'kadr.mjs'), '--url', URL0, '--dpr', '1', '--out', f + '.png', '--slova', f + '.json', '--opyty', JSON.stringify({ nemoe: nemoe ? 'vkl' : 'vykl' }), ...arg],
+  return new Promise(ok => execFile('node', [path.join(DIR, 'kadr.mjs'), '--url', URL0, '--dpr', '1', '--out', f + '.png', '--slova', f + '.json', '--opyty', JSON.stringify({ nemoe: nemoe ? 'vkl' : 'vykl', ...(imya === 'shtorka' || imya === 'set' ? { galaktika: 'vykl' } : {}) }), ...arg] /* шторка звезды и «Вся сеть» — экраны карты из звёзд: для них галактику выключаем; остальные экраны считаются с галактикой, картой по умолчанию */,
     { timeout: 120000, env: process.env }, (e, out, err) => { let j = null; try { j = JSON.parse(fs.readFileSync(f + '.json', 'utf8')); } catch (_) {}
       const pasp = (out.match(/ПАСПОРТ[^\n]*/) || [''])[0]; ok({ imya, j, pasp, osh: e ? (err || e.message).split('\n').slice(-3).join(' ') : '' }); }));
 }
