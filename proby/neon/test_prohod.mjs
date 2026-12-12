@@ -40,9 +40,18 @@ await Promise.all([A, B].map(p => p.click('[data-m="dalshe"]')));
 
 const iphone = (async () => {
   nado(await igrat(A, () => est(A, /^захват .* цвет 1/), 60), 'iPhone: робот захватил планету — «захват» в журнале');
-  await igrat(A, async () => await est(A, /^сшибка/) || await itog(A), 240, async p => await vstrecha(p) || await hod(p)); // сшибка ловится всю партию; чужой отряд на дороге — палец шлёт навстречу
-  const ss = await A.evaluate(() => ({ t: window.__neon.S.t, itog: window.__neon.S.itog, n: window.__neon.S.sshibok || 0 }));
-  nado(await est(A, /^сшибка/), 'iPhone: сшибка на дороге' + (await est(A, /^сшибка/) ? '' : ` — нет в журнале (партия ${ss.t.toFixed(1)} с, итог ${ss.itog || 'нет'}, сшибок в симуляции ${ss.n})`));
+  // сшибка ловится до SSH_PARTIJ партий подряд: быстрый робот иногда выигрывает раньше, чем чужой отряд выйдет на дорогу (CI 12.12: победа за 37 с, сшибок 0) —
+  // тогда это не поломка, а гонка; ловим в следующей партии. Пока ищем сшибку, робот ходит через раз: партия длиннее, соперник чаще выходит навстречу.
+  const SSH_PARTIJ = 3, sshPopytki = []; let tik = 0;
+  for (let k = 0; k < SSH_PARTIJ; k++) {
+    await igrat(A, async () => await est(A, /^сшибка/) || await itog(A), 240, async p => await vstrecha(p) || (tik++ % 2 ? false : await hod(p)));
+    const ss = await A.evaluate(() => ({ t: window.__neon.S.t, itog: window.__neon.S.itog || 0, n: window.__neon.S.sshibok || 0 })), ok = await est(A, /^сшибка/);
+    sshPopytki.push({ ...ss, ok }); if (ok) break;
+    await igrat(A, () => itog(A), 240); await dalshe(A); if (await A.evaluate(() => !!document.querySelector('#menu.on [data-m="dalshe"]'))) await A.click('#menu [data-m="dalshe"]');
+    await igrat(A, () => A.evaluate(() => !window.__neon.S.itog && window.__neon.S.t > 1), 30); }
+  const sshVyvod = pp => pp.some(q => q.ok), sshTxt = pp => pp.map((q, i) => `партия ${i + 1}: ${q.t.toFixed(1)} с, итог ${q.itog || 'нет'}, сшибок в симуляции ${q.n}`).join('; ');
+  nado(sshVyvod(sshPopytki), 'iPhone: сшибка на дороге' + (sshVyvod(sshPopytki) ? ` (партия ${sshPopytki.length} из ${SSH_PARTIJ})` : ` — нет в журнале ни в одной из ${SSH_PARTIJ} партий (${sshTxt(sshPopytki)})`));
+  nado(!sshVyvod([{ ok: false }, { ok: false }, { ok: false }]) && sshVyvod([{ ok: false }, { ok: true }]), 'самопроверка сшибки: три партии без сшибки — провал, сшибка во второй — зачёт');
   nado(await igrat(A, () => itog(A), 240), 'iPhone: партия дошла до конца, экран итога');
   nado(await est(A, /^конец (победа|поражение)/), 'iPhone: конец партии в журнале');
   const kn = await dalshe(A); if (await A.evaluate(() => !!document.querySelector('#menu.on [data-m="dalshe"]'))) await A.click('#menu [data-m="dalshe"]');

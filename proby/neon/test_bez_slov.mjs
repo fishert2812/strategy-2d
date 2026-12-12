@@ -76,14 +76,20 @@ async function pauza(nemoe) { // пачка 4: пауза значками; пе
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(800); await p.mouse.click(195, 500); await p.waitForFunction(() => window.__neon.S.t > 6, null, { timeout: 30000 }); await p.click('#pz'); await p.waitForTimeout(800);
     const slova = await p.evaluate(() => (document.querySelector('#menu .shtorka') || {}).innerText || ''), t0 = await p.evaluate(() => window.__neon.S.t);
+    const pustye = () => p.evaluate(() => [...document.querySelectorAll('#menu.on button')].filter(b => b.offsetWidth && !b.innerText.trim() && !b.querySelector('img, svg, canvas')).filter(b => { const a = getComputedStyle(b, '::after'), px = v => parseFloat(v) || 0; return a.content === 'none' || a.content === 'normal' || a.display === 'none' || (px(a.width) + px(a.borderLeftWidth) + px(a.borderTopWidth) === 0) || (a.backgroundColor === 'rgba(0, 0, 0, 0)' && a.borderStyle === 'none' && !px(a.borderLeftWidth)); }).map(b => b.dataset.m || b.className)); // Неон 162 у Романа: CSS значков потерялся при слиянии — кнопки пустые
+    const pust = await pustye(); let pustSlom = [];
+    if (nemoe) { await p.addStyleTag({ content: '#menu button::after { content: none !important; }' }); pustSlom = await pustye(); await p.evaluate(() => document.querySelectorAll('style').forEach(s => { if (s.textContent.includes('content: none !important')) s.remove(); })); }
     await p.click('#menu [data-m="novaya"]'); await p.waitForTimeout(300);
     const r = await p.evaluate(() => ({ t: window.__neon.S.t, tochno: !!document.querySelector('#menu [data-m="novaya"].tochno'), menu: !!document.querySelector('#menu.on') }));
-    return { slova: slova.split(/\s+/).filter(w => /[A-Za-zА-Яа-яЁё]/.test(w)), t0, ...r };
+    return { slova: slova.split(/\s+/).filter(w => /[A-Za-zА-Яа-яЁё]/.test(w)), t0, pust, pustSlom, ...r };
   } finally { await b.close(); }
 }
 { const a = await pauza(true), z = await pauza(false), mesto = ['Блок', 'уровень', 'из'];
   console.log(`  паспорт паузы: заказана пауза на 6 с партии, касание «заново»; вышло: с «Без слов» слов ${a.slova.length} (${a.slova.join(' ')}), кнопка розовая ${a.tochno}, партия та же ${Math.abs(a.t - a.t0) < 0.5}; без галочки слов ${z.slova.length}`);
   nado(a.slova.every(w => mesto.includes(w)) && a.tochno && a.menu && Math.abs(a.t - a.t0) < 0.5, 'пауза: только строка места словами; первое касание ↻ заливает кнопку розовым и партию не сбрасывает');
+  console.log(`  паспорт значков паузы: с «Без слов» пустых кнопок (ни слова, ни значка) ${a.pust.length} ${a.pust.join(' ')}; самопроверка — со снятыми значками пустых ${a.pustSlom.length}`);
+  nado(!a.pust.length, 'пауза: у каждой кнопки без слова есть значок' + (a.pust.length ? ' — пустые: ' + a.pust.join(', ') : ''));
+  nado(a.pustSlom.length >= 3, 'самопроверка значков: со снятыми значками мерка видит пустые кнопки (' + a.pustSlom.length + ')');
   nado(z.slova.includes('Пауза') || z.slova.includes('Продолжить'), 'самопроверка паузы: без «Без слов» слова «Пауза»/«Продолжить» есть — мерка их видит'); }
 { const a = await porazh(true), z = await porazh(false);
   console.log(`  паспорт поражения: заказано поражение (твоё Ядро взято), 390×844; вышло: с «Без слов» Ядро ${a.vlad === 2 ? 'розовое' : 'не розовое'}, центр Ядра y=${a.yadroY}, кнопка ↻ y=${a.knopkaY}, кольцо y=${a.kolcoY}, заголовок «${a.slovo}»; без галочки центр Ядра y=${z.yadroY}, кнопка y=${z.knopkaY}`);
