@@ -455,7 +455,8 @@ function soobBl(e, tx) { const n = e.querySelector('.kn2.blk span:last-child'); 
 let GK = null, GJ = null, gkA = null, gkGruz = null;
 const gkNado = () => ruchnye.galaktika !== 'vykl' && !Q.get('bot'); /* галактика — единственная карта игрока (Роман 12.12: «убери старую карту ото всюду»); галочки в лаборатории нет, выключатель остался только для сторожей карты из звёзд */
 function gkStart(e, v, velk) {
-  if (!gkNado() || !velk || !sozvV || !UJ || (v !== 'dom' && v !== 'itog')) { if (!gkNado() || v === 'dom' || v === 'itog') { document.body.classList.remove('gk'); if (gkA && gkA.cv.isConnected && !gkNado()) gkA.cv.remove(); } return; }
+  if (!gkNado()) { document.body.classList.remove('gk'); if (gkA && gkA.cv.isConnected) gkA.cv.remove(); return; } if (v !== 'dom' && v !== 'itog') return;
+  document.body.classList.add('gk'); /* галактика — единственная карта: пока грузятся она и уровни, карта из звёзд не мелькает (Роман 12.12: «на секунду всплывает старая карта») */ if (!velk || !sozvV || !UJ) return;
   if (!GK) { gkGruz = gkGruz || Promise.all([import('./galaktika.js?v=' + VER), fetch('galaktika.json?v=' + VER).then(r => r.json())]).then(([m, j]) => { GK = m; GJ = j; GJ.urovnej = Array(15).fill(BL.UROVNEJ); /* в основной игре в блоке 5 уровней */ if (menuVid === 'dom' || menuVid === 'itog') menu(menuVid); }); return; }
   document.body.classList.add('gk'); if (!gkA) gkA = GK.sozdat(GJ); if (gkA.cv.parentNode !== e) e.prepend(gkA.cv); /* холст живёт между перерисовками меню: вид и камера не сбрасываются */
   const knIgr = () => e.querySelector('button[data-m="dalshe"], button[data-m="perez"]'), knIgrTx = knIgr() ? knIgr().innerHTML : '';
