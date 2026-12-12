@@ -193,7 +193,7 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
 export function sozdat(G) {
   const cv = document.createElement('canvas'); cv.className = 'gk'; cv.setAttribute('aria-label', G.tekst.karta || '');
   TU = G.tuman || {}; const ctx = cv.getContext('2d'), V = G.vid, AR = rukava(G), M = mesta(G, AR), all = [...M.sis, ...M.str];
-  let cvKn = '', maska = null, o = {}, S = sost(null, {}, G.urovnej), W = 0, H = 0, dpr = 1, fon = null, gal = null, vid = 'sis', sek = 1, sis = 'b1', kam = { x: 0, y: 0, s: 1 }, perehod = null, fonG = 2, tolchok = null, zov = null, vybor = '', podsk = null, rozhd = null, vspyshka = null, vlet = null, idet = false, t0 = performance.now(), shagT = 0;
+  let cvKn = '', maska = null, o = {}, S = sost(null, {}, G.urovnej), W = 0, H = 0, dpr = 1, fon = null, gal = null, vid = 'sis', sek = 1, sis = 'b1', kam = { x: 0, y: 0, s: 1 }, perehod = null, fonG = 2, tolchok = null, zov = null, tyZov = 0, tyXY = null, vybor = '', podsk = null, rozhd = null, vspyshka = null, vlet = null, idet = false, t0 = performance.now(), shagT = 0;
   const ogni = []; { const r = mulberry32(1111); for (let i = 0; i < V.ognej; i++) ogni.push({ a: i % 5, t: r(), v: V.ogon_skorost * (0.6 + 0.8 * r()), off: (r() + r() + r() - 1.5) * 0.9, b: 0.5 + 0.5 * r() }); }
   const oblast = () => { const verh = V.otstup_verh, nz = o.niz ? o.niz() : null, niz = nz != null ? nz : o.itog ? V.otstup_niz_itog : V.otstup_niz; return { x: 0, y: verh, w: W, h: Math.max(120, H - verh - niz) }; };
   const ky = V.naklon || 1, kamGal = () => { const A = oblast(); return { x: 0, y: 0, s: Math.min(A.w / 2, A.h / 2 / ky) * V.gal_pole }; };
@@ -296,6 +296,7 @@ export function sozdat(G) {
     if (mir > 0) risMir(t, dt, mir, obj);
     if (sisA > 0) risSis(t, sisA, sisK, sisC, sisU, sisP);
     { const m = sisMesta.find(q => q.k === vybor) || sisMesta.find(q => q.st === 'tek'), vS = vid === 'sis' ? !(perehod && perehod.tip === 'vniz' && sisU < 0.5) : !!(perehod && perehod.tip === 'vverh' && sisU > 0.5), c = vS && m ? (m.kp ? m.kp.c : uzelPo(sis).Z.c) : (uzelPo(sisTek()) || { Z: { c: '#19e3ff' } }).Z.c; if (c !== cvKn) { cvKn = c; document.body.style.setProperty('--gk-c', c); } } // «Играть» светится цветом звезды, которую запустит
+    risTy(t, now, mir > 0 ? obj : 0, sisA > 0 ? sisP : 0);
     if (vsp > 0) { ctx.globalCompositeOperation = 'lighter'; const u = uzelPo(perehod ? perehod.sis : sis), A = oblast(), C = sisC || { x: A.w / 2, y: A.y + A.h / 2 }; svet(ctx, C.x, C.y, Math.max(W, H) * 0.95, u.Z.c, vsp, 2); ctx.globalCompositeOperation = 'source-over'; } // свет звезды заливает экран в середине полёта: растворение
     if (vlet) { const e = zaj((now - vlet.t0) / V.vlet_ms); ctx.globalCompositeOperation = 'lighter'; svet(ctx, vlet.x, vlet.y, 30 + e * Math.max(W, H) * 1.6, vlet.c, Math.min(1, e * 1.4), 2); ctx.globalCompositeOperation = 'source-over'; if (e >= 1 && !vlet.gotovo) { vlet.gotovo = 1; const f = vlet.f; setTimeout(() => { vlet = null; }, 400); f(); } }
     if (podsk) { const e = (now - podsk.t0) / V.podskazka_ms; if (e > 1) podsk = null; else { const A = oblast(); ctx.globalAlpha = Math.min(1, (1 - e) * 4, e * 8); ctx.font = '600 14px Inter, -apple-system, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(8,8,24,0.65)'; const w = ctx.measureText(podsk.tx).width + 28; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(A.w / 2 - w / 2, A.y + A.h - 18, w, 30, 15) : ctx.rect(A.w / 2 - w / 2, A.y + A.h - 18, w, 30); ctx.fill(); ctx.fillStyle = '#e8ecff'; ctx.fillText(podsk.tx, A.w / 2, A.y + A.h + 2); ctx.globalAlpha = 1; } }
@@ -359,6 +360,19 @@ export function sozdat(G) {
     svet(ctx, x, y, R * (1.5 + 0.35 * d), c2, A * (0.5 + 0.25 * d)); for (let j = 0; j < 2; j++) { const e = ((t * 0.45 + j * 0.5) % 1); svet(ctx, x, y, R * (0.6 + e * 1.9), c2, A * 0.55 * (1 - e) * (1 - e), 2); }
     luchi(ctx, x, y, R * (1.9 + 0.3 * d), c2, A * 0.5, t * 0.12 + i, 0.5);
     for (let j = 0; j < 3; j++) { const a = t * 1.3 + j * TAU / 3 + i, rr = R * (0.95 + 0.08 * Math.sin(t * 2 + j)); svet(ctx, x + rr * Math.cos(a), y + rr * 0.8 * Math.sin(a), Math.max(3, R * 0.22), '#ffffff', A * 0.9, 2); } }
+  // Знак «ты здесь» (Роман 12.12: «не могу понять где я на карте галактики… индикатор красивый эргономичный где - ты»): метка-капля над своим местом качается, от места идут волны. Один и тот же знак на всех трёх глубинах. Числа — vid.ty.
+  function znakTy(x, y, r, t, A, sila = 0) { const T = V.ty; if (!T || A <= 0.01) return; const c = T.cvet, kach = Math.sin(t * T.kach[1]) * T.kach[0], w = T.metka[0], h = T.metka[1], yy = y - r - T.otstup - kach, tx = o.ty || '';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < T.voln; j++) { const e = (t / T.volna_s + j / T.voln) % 1, R = r + T.volna_r[0] + e * (T.volna_r[1] + sila * T.volna_r[1]); ctx.globalAlpha = A * (1 - e) * (1 - e) * T.volna_a; ctx.lineWidth = lerp(T.volna_w, 0.6, e); ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.stroke(); }
+    ctx.globalAlpha = 1; svet(ctx, x, yy - h / 2, w * 1.5, c, A * T.svet, 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A;
+    const pw = tx ? Math.max(w, (ctx.font = `800 ${T.shrift}px Inter, -apple-system, system-ui, sans-serif`, ctx.measureText(tx).width) + 14) : w, x0 = x - pw / 2, y0 = yy - h - T.nos, rr = h / 2; /* капля: плашка с носиком вниз, носик смотрит на своё место */
+    ctx.beginPath(); ctx.moveTo(x0 + rr, y0); ctx.lineTo(x0 + pw - rr, y0); ctx.arc(x0 + pw - rr, y0 + rr, rr, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x + T.nos * 0.8, y0 + h); ctx.lineTo(x, y0 + h + T.nos); ctx.lineTo(x - T.nos * 0.8, y0 + h); ctx.lineTo(x0 + rr, y0 + h); ctx.arc(x0 + rr, y0 + rr, rr, Math.PI / 2, Math.PI * 1.5); ctx.closePath();
+    { const g = ctx.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c); g.addColorStop(1, c); ctx.fillStyle = g; } ctx.shadowColor = c; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(4,5,13,0.55)'; ctx.stroke();
+    if (tx) { ctx.fillStyle = T.tekst; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tx, x, y0 + h / 2 + 0.5); ctx.textBaseline = 'alphabetic'; } else { ctx.fillStyle = T.tekst; ctx.beginPath(); ctx.arc(x, y0 + h / 2, h * 0.2, 0, TAU); ctx.fill(); }
+    ctx.restore(); tyXY = { x, y: y0 + h / 2, mx: x, my: y }; }
+  function risTy(t, now, obj, sisP) { tyXY = null; if (!V.ty || !S.tek || o.itog) return; const sT = sisTek(), u = uzelPo(sT); if (!u) return; const sila = tyZov ? 1 - zaj((now - tyZov) / V.ty.zov_ms) : 0; if (tyZov && sila <= 0) tyZov = 0;
+    const vSis = vid === 'sis' || (perehod && perehod.tip !== 'kam'), svoya = (perehod && perehod.sis ? perehod.sis : sis) === sT;
+    if (vSis && svoya && sisP > 0.02) { const m = sisMesta.find(q => q.k === S.tek) || sisMesta.find(q => q.st === 'tek'); if (m) znakTy(m.x, m.y, Math.max(V.ty.r[2], (m.r || 0) * (m.kp ? 1.15 : 0.55)), t, sisP, sila); }
+    if (obj > 0.02 && (vid !== 'sis' || perehod)) { const p = vEkran(u.x, u.y), z = vid === 'gal' && !perehod ? 0 : 1; znakTy(p.x, p.y, V.ty.r[z], t, obj, sila); } }
   function kolco(x, y, R, c, t, A) { ctx.globalCompositeOperation = 'lighter'; const c2 = vHex(smes(c, [255, 255, 255], 0.35)); svet(ctx, x, y, R * 0.75, c2, A * (0.45 + 0.15 * Math.sin(t * 3))); for (let j = 0; j < 2; j++) { const e = ((t * 0.5 + j * 0.5) % 1); svet(ctx, x, y, R * (0.5 + e * 1.1), c2, A * 0.5 * (1 - e) * (1 - e), 2); } } // «ты здесь»: мягкий маяк — свет расходится волнами, без колец-обводок
 
   // ── Система изнутри ──
@@ -438,18 +452,19 @@ export function sozdat(G) {
   const konec = e => { pal.delete(e.pointerId); if (pal.size < 2) shch = 0; if (!nach || e.type === 'pointercancel') { nach = null; return; } const n = nach; nach = null; if (n.dvig || performance.now() - n.t > 600) return; kasanie(e.clientX, e.clientY); };
   cv.addEventListener('pointerup', konec); cv.addEventListener('pointercancel', konec);
   function blizh(x, y, spisok) { let best = null, bd = V.kasanie_px; for (const m of spisok) { const p = m.sx != null ? { x: m.sx, y: m.sy } : vEkran(m.x, m.y), d = Math.hypot(p.x - x, p.y - y) - (m.r || 0) * 0.5; if (d < bd) { bd = d; best = m; } } return best; }
+  function gdeYa() { tyZov = performance.now(); if (!S.tek) return; const u = uzelPo(sisTek()); if (vid === 'sek' && u && u.sek !== sek) kSektoru(u.sek); } /* касание пустого места или закрытого: слов нет, знак «ты здесь» даёт большую волну; своё место в другом секторе — камера летит туда */
   function skazat(s) { podsk = { tx: s, t0: performance.now() }; }
   function kasanie(x, y) {
     if (perehod || vlet) return; const r = cv.getBoundingClientRect(); x -= r.left; y -= r.top; if (o.zvuk) o.zvuk();
-    if (vid === 'gal') { const s0 = vEkran(0, 0); if (Math.hypot(s0.x - x, s0.y - y) < 26) { skazat(G.tekst.serdce); return; }
+    if (vid === 'gal') { const s0 = vEkran(0, 0); if (Math.hypot(s0.x - x, s0.y - y) < 26) { gdeYa(); return; }
       let best = 0, bd = 1e9; AR.forEach((ar, q) => { for (const p of ar.pts) { if (p.t < 0.1) continue; const s = vEkran(p.x, p.y), d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = q + 1; } } }); if (bd < 60) kSektoru(best); return; }
-    if (vid === 'sek') { const m = blizh(x, y, [...M.sis, ...M.str].filter(q => q.sek === sek)); if (m) { vniz(m.k); return; } const s0 = vEkran(0, 0); if (Math.hypot(s0.x - x, s0.y - y) < 30) skazat(G.tekst.serdce); return; }
+    if (vid === 'sek') { const m = blizh(x, y, [...M.sis, ...M.str].filter(q => q.sek === sek)); if (m) { vniz(m.k); return; } const s0 = vEkran(0, 0); gdeYa(); return; }
     const m = blizh(x, y, sisMesta.map(q => ({ ...q, sx: q.x, sy: q.y })));
     if (!m) { if (vybor) { vybor = ''; if (o.naVybor) o.naVybor(null); } return; }
     if (m.st === 'tek') { vletV(m); return; }
     if (m.st === 'gorit') { if (vybor === m.k) { if (o.naPere) o.naPere(m.k); return; } vybor = m.k; if (o.naVybor) o.naVybor(m.k); return; }
     const u = uzelPo(sis); if (u.boss) { skazat(S.sis(3 * u.boss) === 'gorit' ? G.tekst.straz_budet : G.tekst.straz_budet); return; }
-    tolchok = { k: m.k, t0: performance.now() }; if (S.sis(u.blok) === 'tek') zov = { t0: performance.now() }; else if (0) { const b = izKlyucha(S.tek || '15.5'), im = b.boss ? null : (uzelPo('b' + b.blok) || {}).Z; skazat(tx(b.boss ? G.tekst.zakryt_sek : G.tekst.zakryt_sis, { s: b.boss ? (o.sektora ? o.sektora[b.boss - 1].imya : '') : im ? im.imya : '' })); }
+    tolchok = { k: m.k, t0: performance.now() }; tyZov = performance.now(); if (S.sis(u.blok) === 'tek') zov = { t0: performance.now() }; else if (0) { const b = izKlyucha(S.tek || '15.5'), im = b.boss ? null : (uzelPo('b' + b.blok) || {}).Z; skazat(tx(b.boss ? G.tekst.zakryt_sek : G.tekst.zakryt_sis, { s: b.boss ? (o.sektora ? o.sektora[b.boss - 1].imya : '') : im ? im.imya : '' })); }
   }
   function vletV(m) { if (!o.naIgrat) return; vybor = ''; if (o.naVybor) o.naVybor(null); vlet = { x: m.x, y: m.y, c: m.kp ? m.kp.c : uzelPo(sis).Z.c, t0: performance.now(), f: () => o.naIgrat() }; }
   function glubzhe(x, y) { const r = cv.getBoundingClientRect(); x -= r.left; y -= r.top; if (vid === 'gal') { let best = 1, bd = 1e9; AR.forEach((ar, q) => { for (const p of ar.pts) { const s = vEkran(p.x, p.y), d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = q + 1; } } }); kSektoru(best); } else if (vid === 'sek') { const m = blizh(x, y, all.filter(q => q.sek === sek)) || all.filter(q => q.sek === sek).sort((a, b) => Math.hypot(vEkran(a.x, a.y).x - x, vEkran(a.x, a.y).y - y) - Math.hypot(vEkran(b.x, b.y).x - x, vEkran(b.x, b.y).y - y))[0]; vniz(m.k); } }
@@ -471,5 +486,5 @@ export function sozdat(G) {
     else if (pervyj || o.domoj) domoj();
     pervyj = false; if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } naVid(); if (gal) gal.sek = 1; }
   return { cv, obnovit, vverh, metka, vid: () => vid, vybor: () => vybor, tochka: k => { const m = sisMesta.find(q => q.k === k); if (m) return { x: m.x, y: m.y }; const u = uzelPo(k); if (u) return vEkran(u.x, u.y); return null; },
-    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S };
+    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY };
 }
