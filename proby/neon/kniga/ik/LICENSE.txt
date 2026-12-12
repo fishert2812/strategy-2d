@@ -1,0 +1,22 @@
+Значки в этой папке — из набора game-icons.net (авторы Lorc, Delapouite и другие; копия набора — npm @iconify-json/game-icons 1.2.4).
+Лицензия: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ . Изменено: заливка белым (цвет и свечение задаёт игра).
+Файлы:
+asteroid.svg
+black-hole-bolas.svg
+boiling-bubbles.svg
+cycle.svg
+popcorn.svg
+present.svg
+snowman.svg
+sparkles.svg
+speedometer.svg
+star-prominences.svg
+wind-hole.svg
+wind-slap.svg
+padlock.svg
+stopwatch.svg
+shield.svg
+round-star.svg
+galaxy.svg
+magnifying-glass.svg
+linked-rings.svg
