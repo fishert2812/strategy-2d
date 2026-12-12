@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="160"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="162"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -378,19 +378,12 @@ body.ramka .strokaBl.mesto b { font: 600 15px 'Inter', system-ui, sans-serif; co
 body.ramka .strokaBl.mesto .ur5 { display: flex; justify-content: flex-start; gap: 7px; margin: 0; } body.ramka .strokaBl.mesto .ur5 i { width: 11px; height: 11px; } body.ramka .strokaBl.mesto .ur5 i.tut { width: 13px; height: 13px; box-shadow: inset 0 0 0 2.5px #25d9f5, 0 0 10px rgba(37, 217, 245, 0.7); }
 body.ffpod :is(#pole, #metki) { transform: translateY(calc(-1 * var(--ffdy, 0px))); transition: transform 0.4s cubic-bezier(.2, .7, .3, 1); } /* «Без слов»: поражение — поле поднимается, твоё Ядро над панелью */
 #konec.nemoe .ffpol, #konec.nemoe .ffpod, #konec.nemoe .mesto { display: none; } #konec.nemoe #esche:empty::after, #konec.nemoe #vmenu:empty::after { content: ''; display: block; width: 30px; height: 30px; margin: auto; background: currentColor; -webkit-mask: url(ik/cycle.svg) center / contain no-repeat; mask: url(ik/cycle.svg) center / contain no-repeat; } #konec.nemoe #vmenu:empty::after { width: 26px; height: 26px; -webkit-mask-image: url(ik/galaxy.svg); mask-image: url(ik/galaxy.svg); }
+body.nemoe .strokaBl:not(.straz) b { display: none; } /* «Без слов», K1: где ты в блоке — пять кружков, без «Блок N · уровень U из 5» */
 /* «Без слов», пачка 5: победа — звёзды-условия, время под третьей, кнопки значками */
 .pob2.nemoe .zv3 .slot { position: relative; } .pob2.nemoe .zv3 .slot.net { animation: zvnet 0.5s ease-in-out 1.6s 2; } @keyframes zvnet { 25% { transform: translateX(-4px) rotate(-6deg); } 75% { transform: translateX(4px) rotate(6deg); } }
 .pob2.nemoe .zv3 .slot.net::before { background: rgba(255, 61, 139, 0.35); } .pob2.nemoe .zvt { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); margin-top: 2px; font-size: 17px; font-weight: 800; color: #ffe08a; white-space: nowrap; letter-spacing: 0.02em; } .pob2.nemoe .zvt.cel { color: rgba(255, 255, 255, 0.55); }
 .pob2.nemoe .zv3 i.nov::after { content: '★'; position: absolute; inset: 0; color: #ffd75a; animation: zvvzlet 0.9s cubic-bezier(.5, 0, .7, 1) both; animation-delay: calc(var(--zd, 0s) + 0.5s); } @keyframes zvvzlet { 0% { transform: none; opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--vx, 0), var(--vy, -60vh)) scale(0.4); opacity: 0; } }
 .pob2.nemoe .zv3 { margin-bottom: 30px; } .pob2.nemoe button:empty::after { content: ''; display: block; width: 28px; height: 28px; margin: auto; background: currentColor; -webkit-mask: url(ik/galaxy.svg) center / contain no-repeat; mask: url(ik/galaxy.svg) center / contain no-repeat; } .pob2.nemoe button.gl:empty::after { -webkit-mask: none; mask: none; background: none; width: 0; height: 0; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent currentColor; }
-.schet.nol { visibility: hidden; } /* «Без слов», пачка 1 (K8): при нуле звёзд счёта нет, первая звезда его рождает */
-body.nemoe .dokk.pr small, body.nemoe.drugbyl .dokk.lv small { display: none; } /* «Без слов», пачка 2 (K5, K6): «Вдвоём» подписано до первого касания, «Вся сеть» — значком */
-.shtz { margin: 0 auto 4px; } .shtz .zv3 { font-size: 40px; margin-bottom: 26px; } button.gl[data-m="perez"]:empty::after { content: ''; display: block; width: 28px; height: 28px; margin: auto; background: currentColor; -webkit-mask: url(ik/cycle.svg) center / contain no-repeat; mask: url(ik/cycle.svg) center / contain no-repeat; }
-body.nemoe #menu button.gl:empty::after { content: ''; display: block; width: 0; height: 0; margin: auto; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent currentColor; } /* «Без слов», пачка 4: пауза значками */
-body.nemoe #menu button.vtor:empty::after { content: ''; display: block; width: 26px; height: 26px; margin: auto; background: currentColor; -webkit-mask: url(ik/galaxy.svg) center / contain no-repeat; mask: url(ik/galaxy.svg) center / contain no-repeat; } body.nemoe #menu button.vtor[data-m="novaya"]:empty::after { -webkit-mask-image: url(ik/cycle.svg); mask-image: url(ik/cycle.svg); }
-body.nemoe #menu button[data-m="novaya"].tochno { background: rgba(255, 61, 139, 0.55) !important; border-color: #ff3d8b !important; color: #fff !important; animation: tochno 0.8s ease-in-out infinite alternate; } @keyframes tochno { to { box-shadow: 0 0 22px rgba(255, 61, 139, 0.8); } } .shtorka.nemoe .zvz { font-size: 26px !important; }
-#podskazka.cel2.nemoe .tkol { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; } #podskazka.cel2.nemoe .tkol::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(255, 255, 255, 0.92) calc(var(--d, 1) * 360deg), rgba(255, 255, 255, 0.12) 0); -webkit-mask: radial-gradient(circle, transparent 16px, #000 17px); mask: radial-gradient(circle, transparent 16px, #000 17px); }
-#podskazka.cel2.nemoe { display: inline-flex; align-items: center; gap: 10px; } #podskazka.cel2.nemoe.srochno .tkol::before { background: conic-gradient(#ff3d8b calc(var(--d, 1) * 360deg), rgba(255, 61, 139, 0.15) 0); } #podskazka.cel2.nemoe b { animation: celprg 0.35s ease-out; } @keyframes celprg { 40% { transform: scale(1.35); } }
 </style>
 </head>
 <body>
