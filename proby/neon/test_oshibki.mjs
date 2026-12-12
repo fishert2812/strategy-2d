@@ -6,7 +6,7 @@ const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 let zamerov = 0; const plokho = [], nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 async function igra(zapis, okno = { width: 390, height: 844 }) { const c = await b.newContext({ viewport: okno, hasTouch: true, isMobile: true, locale: 'ru-RU' }), p = await c.newPage(); p.err = []; p.on('pageerror', e => p.err.push(e.message));
-  await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zapis);
+  await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k]));  { const og = JSON.parse(localStorage.getItem('neon_opyty') || '{}'); if (!og.galaktika) { og.galaktika = 'vykl'; localStorage.setItem('neon_opyty', JSON.stringify(og)); } } /* тест карты из звёзд: галактику (карта по умолчанию) выключаем */ }, zapis);
   await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 }); await p.waitForTimeout(600); p.zakryt = () => c.close(); return p; }
 const knopki = p => p.evaluate(() => [...document.querySelectorAll('#menu button')].filter(e => e.getBoundingClientRect().width > 0).map(e => ({ m: e.dataset.m, t: e.textContent.trim() })));
 const blok = (bl, ur, boss = 0, dop = {}) => ({ blok: bl, uroven: ur, proigr: 0, vBloke: 0, boss, ...dop });
@@ -207,7 +207,7 @@ console.log('Пачка F3_pole (игроки 11.12): плашка цели не
 
 console.log('F4: две вкладки одной партии (игрок 08, 11.12) — место в походе не уходит назад, пауза не затирает снимок');
 { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), err = [];
-  await c.addInitScript(z => { if (localStorage.getItem('neon_blok')) return; for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_blok: blok(2, 1) });
+  await c.addInitScript(z => { if (localStorage.getItem('neon_blok')) return; for (const k in z) localStorage.setItem(k, JSON.stringify(z[k]));  { const og = JSON.parse(localStorage.getItem('neon_opyty') || '{}'); if (!og.galaktika) { og.galaktika = 'vykl'; localStorage.setItem('neon_opyty', JSON.stringify(og)); } } /* тест карты из звёзд: галактику (карта по умолчанию) выключаем */ }, { neon_blok: blok(2, 1) });
   const otkr = async () => { const p = await c.newPage(); p.on('pageerror', e => err.push(e.message)); await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 }); await p.waitForTimeout(600); return p; };
   const mesto = p => p.evaluate(() => { const x = JSON.parse(localStorage.getItem('neon_blok') || 'null'); return x ? x.blok + '.' + (x.uroven + 1) : ''; }), stroka = p => tekst(p, '#menu .strokaBl');
   const C = await otkr(), doS = await stroka(C); /* третья вкладка стоит на карте, партия в ней не начата */

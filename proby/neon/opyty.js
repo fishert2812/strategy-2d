@@ -27,6 +27,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.domUgol || !vkl.lab) delete P.domUgol; // дом в один экран: ⚙ в углу
   if (!vkl.otlozh || !vkl.sohr) delete P.otlozh; // партия похода ждёт вызова дня и переигровки
   if (!vkl.zhurnal) delete P.zhurnal; // журнал партий для живой проверки
+  if (!vkl.logi) delete P.logi; // подробный лог партии для разбора
   if (!vkl.uroki || !vkl.put) delete P.uroki; // узлы-уроки 1–3
   if (!vkl.uchitsya || !vkl.put || !vkl.sektora) delete P.uchitsya; // после узла 30 сеть учится на игроке
   if ((!vkl.fin || !vkl.karta) && P.karta) delete P.karta.fin; // финал волной по карте
