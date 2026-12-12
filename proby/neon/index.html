@@ -402,6 +402,7 @@ body.nemoe .strokaBl:not(.straz) b { display: none; } /* «Без слов», K1
 <div id="onl"></div>
 <div id="oshibka"></div>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
+<script src="proba.js"></script><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
