@@ -48,6 +48,20 @@ async function porazh(nemoe) {
       return { vlad: J.vlad, yadroY: Math.round(y - dy), knopkaY: Math.round(e.top), kolcoY: Math.round(fy), ff: k.classList.contains('ff'), slovo: document.querySelector('#ktitul').textContent }; });
   } finally { await b.close(); }
 }
+async function pobeda(nemoe) { // пачка 5: победа — звезда-условие «время» несёт под собой время, «+N ★» и строки «Блок…» нет
+  const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
+  const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+  try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
+    await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+    await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(1, 1)); await p.waitForTimeout(2500);
+    return await p.evaluate(() => { const q = s => document.querySelector('#menu ' + s); return { zvt: q('.pob2 .zv3 .slot.vr .zvt') ? q('.pob2 .zv3 .slot.vr .zvt').textContent : '', net: document.querySelectorAll('#menu .pob2 .zv3 .slot.net').length, zvlet: !!q('.zvlet'), tih: !!q('.pob2 .tih') }; });
+  } finally { await b.close(); }
+}
+{ const a = await pobeda(true), z = await pobeda(false);
+  console.log(`  паспорт победы: заказана победа на 1 ★ (время не взято), 390×844; вышло: с «Без слов» под третьей звездой «${a.zvt}», недобранных звёзд ${a.net}, «+N ★» ${a.zvlet ? 'есть' : 'нет'}, строка времени ${a.tih ? 'есть' : 'нет'}; без галочки под звездой «${z.zvt}», «+N ★» ${z.zvlet ? 'есть' : 'нет'}`);
+  nado(/^\d+:\d\d$/.test(a.zvt) && a.net === 2 && !a.zvlet && !a.tih, 'победа: третья звезда несёт время, которое надо побить; две недобранные вздрагивают; «+N ★» и строки времени нет');
+  nado(!z.zvt && z.tih, 'самопроверка победы: без «Без слов» времени под звездой нет — мерка видит разницу'); }
 { const a = await porazh(true), z = await porazh(false);
   console.log(`  паспорт поражения: заказано поражение (твоё Ядро взято), 390×844; вышло: с «Без слов» Ядро ${a.vlad === 2 ? 'розовое' : 'не розовое'}, центр Ядра y=${a.yadroY}, кнопка ↻ y=${a.knopkaY}, кольцо y=${a.kolcoY}, заголовок «${a.slovo}»; без галочки центр Ядра y=${z.yadroY}, кнопка y=${z.knopkaY}`);
   nado(a.ff && a.vlad === 2, 'поражение: твоё Ядро взято соперником (розовое), фотофиниш есть');
