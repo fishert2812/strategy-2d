@@ -22,6 +22,10 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
   prov('П2 с галочкой галактика вместо карты из звёзд, игрок в своей системе', est(v) && v.sost === '8.4', JSON.stringify(v));
   const shag = async () => { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(1700); return (await vid(p)).vid; }, put = [await shag(), await shag()]; put.push(await shag()); await p.waitForTimeout(1600); put.push((await vid(p)).vid);
   prov('П3 кнопка глубины: система → сектор → вся сеть → обратно в свою систему', put[0] === 'sek' && put[1] === 'gal' && put[3] === 'sis', put.join(' → '));
+  // П11 (блок 4.4): касание своей планеты и пройденной боя не начинает; пройденная меняет кнопку на «Ещё раз», пустое место возвращает «Играть».
+  { const kn = () => p.evaluate(() => { const b = document.querySelector('#menu [data-m="dalshe"], #menu [data-m="perez"]'); return { m: b && b.dataset.m, menu: !!document.querySelector('#menu.on') && !document.querySelector('#sop.on'), vyb: window.__neon.gk.vybor() }; }), kas = async k => { const r = await p.evaluate(k => { const c = document.querySelector('canvas.gk').getBoundingClientRect(), q = window.__neon.gk.tochka(k); return { x: c.left + q.x, y: c.top + q.y }; }, k); await p.mouse.click(r.x, r.y); await p.waitForTimeout(900); return kn(); };
+    const a = await kas('8.4'), g = await kas('8.1'), g2 = await kas('8.1'); await p.mouse.click(30, 420); await p.waitForTimeout(500); const pu = await kn();
+    prov('П11 касание планеты только выбирает, бой начинает главная кнопка', a.menu && a.m === 'dalshe' && g.menu && g.m === 'perez' && g.vyb === '8.1' && g2.menu && pu.menu && pu.m === 'dalshe' && pu.vyb === '', JSON.stringify({ svoya: a, proydennaya: g, povtor: g2, pusto: pu })); }
   await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => !document.querySelector('#menu.on') || document.querySelector('#sop.on'), null, { timeout: 8000 }).catch(() => {});
   const igra = await p.evaluate(() => !document.querySelector('#menu.on') || !!document.querySelector('#sop.on'));
   prov('П4 «Играть» с галактикой запускает партию', igra, igra ? 'меню ушло' : 'меню осталось');
@@ -50,5 +54,5 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
   await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); const q = await p.evaluate(() => window.__neon.gk && window.__neon.gk.ty());
   prov('самопроверка знака: поход пройден, своего места нет — тот же замер знака не находит', q === null, JSON.stringify(q)); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 10 проверок и 3 самопроверки на 390×844; вышло проверок 13, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 11 проверок и 3 самопроверки на 390×844; вышло проверок 14, провалов ${bed}`);
 process.exit(bed ? 1 : 0);
