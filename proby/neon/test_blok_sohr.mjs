@@ -3,6 +3,7 @@
 // повтор после поражения — то же поле и поражение записано; пауза → карта → перезагрузка — «Продолжить» с той же партией и в блоке;
 // победа после «Продолжить» двигает уровень; перезагрузка — тот же уровень и то же поле. Самопроверка: без блоков поле каждый раз новое — сравнение это видит.
 // Запуск: node proby/neon/test_blok_sohr.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
+const { zhdatIgru } = await import('./zhdat.mjs');
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
 const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
@@ -30,9 +31,9 @@ await p.reload(); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeou
 nado(s5.kn2 === 'Блок 1 · уровень 3 из 5' && E === F && E !== A, 'перезагрузка — тот же уровень 3, его поле одно и то же и не как у уровня 2: ' + JSON.stringify({ kn2: s5.kn2, odno: E === F, drugoe: E !== A }));
 nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join('; '));
 // test_bez_zastavki: обычный уровень блока — партия сразу, без заставки (Роман 05.12: «необходимость какая этого?»); страж — заставка, «Коснись» не на круге «ты», без названия погоды.
-const zp = await okno({ neon_blok: { blok: 4, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 7, podryad: 0, shchit: false, rekord: 7 }, neon_vetki: { 2: 's' } }); await zp.click('#menu [data-m="dalshe"]'); await zp.waitForTimeout(1700); // 0,5 с из них — влёт в точку (карта из звёзд)
+const zp = await okno({ neon_blok: { blok: 4, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_lestnica: { stupen: 7, podryad: 0, shchit: false, rekord: 7 }, neon_vetki: { 2: 's' } }); await zp.click('#menu [data-m="dalshe"]'); const doshlo = await zhdatIgru(zp, 0.6, 15000); /* ждём игровое время, а не часы (книга, Г15.1); влёт в точку идёт до старта партии */ nado(await zhdatIgru(zp, 0, 2000) && !(await zhdatIgru(zp, 1e9, 300)), 'самопроверка zhdatIgru: достижимое время дождалось, недостижимое — нет');
 const zast = await zp.evaluate(() => ({ on: !!document.querySelector('#sop.on'), t: window.__neon.S.t, uzel: window.__neon.sop && window.__neon.sop.st })); await zp.context().close();
-nado(!zast.on && zast.t > 0.5, 'обычный уровень блока (блок 4, уровень 2): заставки нет, партия идёт сразу: ' + JSON.stringify(zast));
+nado(doshlo && !zast.on && zast.t > 0.5, 'обычный уровень блока (блок 4, уровень 2): заставки нет, партия идёт сразу: ' + JSON.stringify({ doshlo, ...zast }));
 for (const [w, h] of [[390, 844], [375, 667]]) { const c = await b.newContext({ viewport: { width: w, height: h } }), s = await c.newPage();
   await s.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('neon_blok', JSON.stringify({ blok: 7, uroven: 0, proigr: 0, vBloke: 0, boss: 2 })); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 12, podryad: 0, shchit: false, rekord: 12 })); localStorage.setItem('neon_vetki', '{"2":"s"}'); });
   await s.goto(URL0); await s.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await s.click('#menu [data-m="dalshe"]'); await s.waitForTimeout(400);
