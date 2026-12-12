@@ -1,0 +1,8 @@
+# Браузерные тесты копии для шага 265 (книга, глава 16, правило 4.5.5). Строка: имя теста [bystro].
+# bystro — идёт на каждом PR, который трогает proby/neon/kniga/; остальные — только в режиме full (шаг обязан уложиться в 4 мин).
+test_kadr bystro
+test_blok_sohr bystro
+test_prohod
+test_ramka
+test_slova
+test_zvezdy_ekran
