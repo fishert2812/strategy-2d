@@ -197,7 +197,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     else if (k === 'd_dalshe') c.menu('');
     else if (k === 'd_bag') c.otchet(b);
     else if (k === 'd_pobeda') { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); }
-    else if (k === 'd_sdatsya') { vyjti(); c.menu('dom'); } });
+    else if (k === 'd_sdatsya') { const R = D.sozv && D.sozv.ramka, t0 = +b.dataset.da || 0; if (!t0 || performance.now() - t0 < (R && R.ten_ms || 0)) { if (!t0) { b.dataset.da = performance.now(); b.textContent = tx(D.tekst, 'menu.tochno'); } return; } vyjti(); c.menu('dom'); } }); // «Сдаться» вдвоём, как «Заново» в одиночной паузе: первое касание спрашивает «Точно?», второе (не хвост двойного касания) выходит
   const lovit = (id, f) => document.addEventListener('click', e => { if (rol && e.target.closest('#' + id)) f(e); }, true);
   lovit('esche', e => { e.stopImmediatePropagation(); ya = true; shli({ t: 'esche', ot: moj }); $('esche').textContent = TX(on ? 'nachinaem' : 'zhdem_druga'); if (rol === 'h' && on) novaya(); });
   lovit('vmenu', () => vyjti());
