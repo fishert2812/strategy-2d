@@ -35,7 +35,8 @@ export function svodka(vse) {
   S.push(`СВОДКА ЛОГОВ: партий ${g.partij} (с подробным логом ${g.sLogom}), игроков ${new Set(vse.map(p => p.id)).size}, Неон ${versii.join(', ')}, с ${vr(vse[0].t)} по ${vr(vse[vse.length - 1].t)} (время UTC+8)`);
   S.push(`Итоги: побед ${g.pobed}, поражений ${g.porazh}, сдался ${g.sdalsya}; средняя партия ${g.dlit} с; с ошибкой скрипта ${vse.filter(p => p.m.oshibok).length}`, '', '1. ИГРОКИ (номер устройства случайный, имени нет)');
   for (const [id, ps] of poKlyuchu(vse, p => p.id)) { const q = gruppa(ps), posl = ps[ps.length - 1];
-    S.push(`  ${id} · ${telefon(posl.m.ua)} · партий ${q.partij} · побед ${pc(q.pobed, q.pobed + q.porazh)} · сдался ${q.sdalsya} · партия ${q.dlit} с${q.temp != null ? ` · ходов в минуту ${okr(q.temp)} · первый ход на ${okr(q.pervyjHod)} с` : ''} · последний уровень ${posl.m.ur} (${vr(posl.t)})`); }
+    const ks = k => okr(sr(ps.map(p => p.m[k] && p.m[k].k_s).filter(x => x != null)), 0), d50 = k => okr(sr(ps.map(p => p.m[k] && p.m[k].dolshe50).filter(x => x != null)));
+    S.push(`  ${id} · ${telefon(posl.m.ua)} · партий ${q.partij} · побед ${pc(q.pobed, q.pobed + q.porazh)} · сдался ${q.sdalsya} · партия ${q.dlit} с${q.temp != null ? ` · ходов в минуту ${okr(q.temp)} · первый ход на ${okr(q.pervyjHod)} с` : ''} · последний уровень ${posl.m.ur} (${vr(posl.t)})${ks('plavn') != null ? ` · кадров в секунду: бой ${ks('plavn')} (дольше 50 мс ${d50('plavn')} %)${ks('plavn_vne') != null ? `, карта и итоги ${ks('plavn_vne')} (дольше 50 мс ${d50('plavn_vne')} %)` : ''}` : ''}`); }
   S.push('', '2. УРОВНИ (доля сил игрока: 0,5 — поровну; смен лидера — сколько раз перевес переходил)');
   const ur = [...poKlyuchu(vse, p => String(p.m.ur).replace(' переигровка', ''))].sort((a, b) => urPoryadok(a[0]) - urPoryadok(b[0]));
   for (const [u, ps] of ur) { const q = gruppa(ps), dog = q.pobed + q.porazh, metka = dog >= 3 && q.pobed / dog < 0.4 ? '  ← ТЯЖЁЛЫЙ' : dog >= 3 && q.pobed === dog && q.dolMin != null && q.dolMin >= 0.45 ? '  ← лёгкий: ни разу не отстал' : '';
@@ -61,9 +62,9 @@ export function hod(p) {
   return S.join('\n');
 }
 export function csv(vse) {
-  const pol = ['igrok', 'vremya_ms', 'versiya', 'uroven', 'itog', 'sdalsya', 'dlit_s', 'kasaniy', 'zakon', 'oshibok', 'telefon', 'variant', 'mera_th', 'hodov', 'hodov_sop', 'temp', 'pervyj_hod_s', 'dol_min', 'dol_max', 'smen_lidera', 'zahvatov', 'zahvatov_sop', 'poteryano', 'k_s'];
+  const pol = ['igrok', 'vremya_ms', 'versiya', 'uroven', 'itog', 'sdalsya', 'dlit_s', 'kasaniy', 'zakon', 'oshibok', 'telefon', 'variant', 'mera_th', 'hodov', 'hodov_sop', 'temp', 'pervyj_hod_s', 'dol_min', 'dol_max', 'smen_lidera', 'zahvatov', 'zahvatov_sop', 'poteryano', 'k_s', 'k_s_vne', 'p95_vne_ms'];
   return [pol.join(';'), ...vse.map(p => { const r = p.r || {}, me = p.m.log ? p.m.log.meta : {};
-    return [p.id, p.t, p.m.v, p.m.ur, p.m.itog, p.m.brosil ? 1 : 0, p.m.dlit, p.m.kasaniy, p.m.zakon, p.m.oshibok, telefon(p.m.ua), me.variant, okr(me.th, 2), r.hodov, r.hodovSop, r.temp, r.pervyjHod, r.dolMin, r.dolMax, r.smenLidera, r.zahvatov, r.zahvatovSop, r.poteryano, p.m.plavn ? p.m.plavn.k_s : ''].map(x => x == null ? '' : x).join(';'); })].join('\n') + '\n';
+    return [p.id, p.t, p.m.v, p.m.ur, p.m.itog, p.m.brosil ? 1 : 0, p.m.dlit, p.m.kasaniy, p.m.zakon, p.m.oshibok, telefon(p.m.ua), me.variant, okr(me.th, 2), r.hodov, r.hodovSop, r.temp, r.pervyjHod, r.dolMin, r.dolMax, r.smenLidera, r.zahvatov, r.zahvatovSop, r.poteryano, p.m.plavn ? p.m.plavn.k_s : '', p.m.plavn_vne ? p.m.plavn_vne.k_s : '', p.m.plavn_vne ? p.m.plavn_vne.p95_ms : ''].map(x => x == null ? '' : x).join(';'); })].join('\n') + '\n';
 }
 if (import.meta.url === 'file://' + process.argv[1]) {
   const a = process.argv.slice(2), papka = a[0], op = k => { const i = a.indexOf(k); return i > 0 ? a[i + 1] : null; };
