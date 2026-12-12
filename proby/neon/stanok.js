@@ -7,6 +7,9 @@ export function pole(fig, u) { let doma = fig.slice(0, u.v).flat().map(d => d.sl
   if (u.podmena) { const [j, tip, n] = u.podmena; if (doma[j]) doma[j] = [doma[j][0], doma[j][1], tip, n ?? doma[j][3], doma[j][4], doma[j][5]]; }
   if (u.perevertysh) { const ni = doma.filter(nichya), a = ni.reduce((p, d) => d[3] > p[3] ? d : p, ni[0]), b = ni.reduce((p, d) => d[3] < p[3] ? d : p, ni[0]); if (a && b && a !== b) [a[3], b[3]] = [b[3], a[3]]; }
   if (u.zhir) doma = doma.map(d => [d[0], d[1], d[2], Math.round(d[3] * u.zhir), d[4], d[5]]);
+  if (u.krepost) { let k = 0; const out = []; // крепость против россыпи (Роман 12.12, развилка 4б): у тебя планет много и они малы, у соперника их вдвое меньше и каждая вдвое богаче
+    for (let j = 0; j < doma.length; j++) { const d = doma[j]; if (!d[4] || d[5]) { out.push(d); continue; } const sl = doma.slice(j + 1).find(q => q[4] && !q[5]); out.push([d[0], d[1], d[2], d[3], false, 0]);
+      if (k++ % 2 === 0) out.push([-d[0], -d[1], d[2], d[3] + (sl ? sl[3] : 0), false, 0]); } doma = out; }
   for (const j of u.post || []) { const d = doma[j]; if (!d || !d[4]) continue; doma[j] = [d[0], d[1], d[2], d[3], false, 2]; doma.push([-d[0], -d[1], d[2], d[3], false, 1]); } // обмен постами: поле остаётся честным
   return { doma, ...(u.chervo ? { chervo: u.chervo } : {}), ...(u.dop ? { dop: u.dop } : {}), cel: u.cel || null }; }
 // Система: рецепт rec и прежний блок staraya (от него — урок первого уровня и norma_s) → блок в виде urovni.json.

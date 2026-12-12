@@ -1,5 +1,5 @@
 {
- "_": "Рецепты станка уровней (книга доводки, блок 7; stanok.js, запуск node proby/neon/stanok.mjs пишет urovni_r.json). figury — фигуры поля: список «вещей» по порядку роста, вещь — список планет [x, y, тип, искры, зеркально, хозяин] на твоей половине. sistemy — 15 систем по порядку блоков: lico (имя для нас, игроку не показываем), figura, izyum (изюминка словами), urovni — пять уровней: v — сколько вещей фигуры стоит; zhir — множитель искр; chervo [x, y, искры] — пара Червоточин; dop — закон-гость; cel — ставка; post [номер планеты] — обмен постами: эта планета со старта у соперника, её зеркало — у тебя; podmena [номер планеты, вид, искры]; perevertysh — самая богатая и самая бедная ничьи планеты меняются искрами. Первый уровень системы с уроком станок не трогает.",
+ "_": "Рецепты станка уровней (книга доводки, блок 7; stanok.js, запуск node proby/neon/stanok.mjs пишет urovni_r.json). figury — фигуры поля: список «вещей» по порядку роста, вещь — список планет [x, y, тип, искры, зеркально, хозяин] на твоей половине. sistemy — 15 систем по порядку блоков: lico (имя для нас, игроку не показываем), figura, izyum (изюминка словами), urovni — пять уровней: v — сколько вещей фигуры стоит; zhir — множитель искр; chervo [x, y, искры] — пара Червоточин; dop — закон-гость; cel — ставка; post [номер планеты] — обмен постами: эта планета со старта у соперника, её зеркало — у тебя; podmena [номер планеты, вид, искры]; krepost — крепость против россыпи: твои планеты остаются, у соперника их вдвое меньше и каждая вдвое богаче; perevertysh — самая богатая и самая бедная ничьи планеты меняются искрами. Первый уровень системы с уроком станок не трогает.",
  "figury": {
   "koridor": [[[0,0,"korzina",14,false,0]],[[0,-3.1,"korzina",5,true,0]],[[0,-1.55,"korobok",6,true,0]],[[3.3,-2.4,"korobok",8,true,0]]],
   "dve_dorogi": [[[-3.1,-3.8,"korzina",5,true,0]],[[3.1,-3.8,"korobok",6,true,0]],[[-3.1,-1.3,"korzina",8,true,0]],[[3.1,-1.3,"korobok",8,true,0]],[[-1.2,-2.5,"katushka",8,true,0]]],
@@ -19,19 +19,19 @@
  },
  "sistemy": [
   {"lico":"Коридор","figura":"koridor","izyum":"жирная середина","urovni":[{"v":2},{"v":2},{"v":3},{"v":3,"post":[2]},{"v":4,"zhir":1.5}]},
-  {"lico":"Две дороги","figura":"dve_dorogi","izyum":"Пушка у дороги","urovni":[{"v":2},{"v":2},{"v":4},{"v":5},{"v":5,"zhir":1.5,"perevertysh":true}]},
+  {"lico":"Две дороги","figura":"dve_dorogi","izyum":"Пушка у дороги","urovni":[{"v":2},{"v":2},{"v":4,"krepost":true},{"v":5,"krepost":true},{"v":5,"zhir":1.5,"perevertysh":true,"krepost":true}]},
   {"lico":"Острова","figura":"ostrova","izyum":"прыжок","urovni":[{"v":1},{"v":2,"chervo":[1.3,-4,6]},{"v":3,"chervo":[1.3,-4,6]},{"v":4,"chervo":[0.4,-1.3,8]},{"v":4,"zhir":1.5,"chervo":[0.4,-1.3,8]}]},
   {"lico":"Спираль","figura":"spiral","izyum":"Разгон","urovni":[{"v":1},{"v":2},{"v":3,"dop":["razgon"]},{"v":4,"dop":["razgon"]},{"v":4,"cel":{"tip":"uspej","n":7,"t_s":45}}]},
-  {"lico":"Кольцо","figura":"kolco","izyum":"пустая середина","urovni":[{"v":1},{"v":2},{"v":3},{"v":5},{"v":4,"cel":{"tip":"uspej","n":7,"t_s":45}}]},
+  {"lico":"Кольцо","figura":"kolco","izyum":"пустая середина","urovni":[{"v":1},{"v":2},{"v":3,"krepost":true},{"v":5,"krepost":true},{"v":4,"cel":{"tip":"uspej","n":7,"t_s":45},"krepost":true}]},
   {"lico":"Стена","figura":"stena","izyum":"пролом","urovni":[{"v":2},{"v":3},{"v":4},{"v":5},{"v":4,"podmena":[2,"katushka",3],"cel":{"tip":"derzhis","k":1.6,"t_s":40}}]},
   {"lico":"Лестница","figura":"lestnica","izyum":"Ветер поперёк","urovni":[{"v":2},{"v":2},{"v":3},{"v":4,"podmena":[1,"katushka",8]},{"v":4,"zhir":1.3,"cel":{"tip":"uspej","n":6,"t_s":45}}]},
   {"lico":"Перевал","figura":"pereval","izyum":"Великий обмен","urovni":[{"v":2},{"v":3},{"v":4,"dop":["obmen"]},{"v":4,"dop":["obmen"],"perevertysh":true},{"v":4,"cel":{"tip":"derzhis","k":1.6,"t_s":40}}]},
-  {"lico":"Крест","figura":"krest","izyum":"Пушка в центре","urovni":[{"v":2},{"v":3},{"v":4},{"v":5,"dop":["obmen"]},{"v":5,"zhir":1.4,"post":[3]}]},
+  {"lico":"Крест","figura":"krest","izyum":"Пушка в центре","urovni":[{"v":2},{"v":3},{"v":4,"krepost":true},{"v":5,"dop":["obmen"],"krepost":true},{"v":5,"zhir":1.4,"krepost":true}]},
   {"lico":"Пустыня","figura":"pustynya","izyum":"Снежный ком на длинной дороге","urovni":[{"v":2},{"v":2},{"v":3},{"v":3,"chervo":[-1.6,-3.6,8]},{"v":3,"perevertysh":true}]},
-  {"lico":"Гнёзда","figura":"gnezda","izyum":"поле растёт из гнёзд","urovni":[{"v":2},{"v":3},{"v":4},{"v":4,"dop":["kipyatok"]},{"v":4,"cel":{"tip":"derzhis","k":1.6,"t_s":40}}]},
+  {"lico":"Гнёзда","figura":"gnezda","izyum":"поле растёт из гнёзд","urovni":[{"v":2},{"v":3},{"v":4,"krepost":true},{"v":4,"dop":["kipyatok"],"krepost":true},{"v":4,"cel":{"tip":"derzhis","k":1.6,"t_s":40},"krepost":true}]},
   {"lico":"Песочные часы","figura":"chasy","izyum":"Кипяток в горле","urovni":[{"v":2},{"v":3},{"v":4,"dop":["kipyatok"]},{"v":4,"dop":["kipyatok"],"podmena":[0,"korzina",20]},{"v":4,"zhir":1.4,"dop":["kipyatok"]}]},
   {"lico":"Стена Ферм","figura":"stena_ferm","izyum":"стена кипит","urovni":[{"v":2},{"v":2},{"v":3},{"v":4,"post":[3]},{"v":4,"cel":{"tip":"uspej","n":6,"t_s":45}}]},
-  {"lico":"Мины","figura":"minnoe","izyum":"Турбо в обход","urovni":[{"v":2},{"v":3},{"v":4},{"v":5,"dop":["kom"]},{"v":5,"cel":{"tip":"derzhis","k":1.6,"t_s":40}}]},
+  {"lico":"Мины","figura":"minnoe","izyum":"Турбо в обход","urovni":[{"v":2},{"v":3},{"v":4,"krepost":true},{"v":5,"dop":["kom"],"krepost":true},{"v":5,"cel":{"tip":"derzhis","k":1.6,"t_s":40},"krepost":true}]},
   {"lico":"Косая","figura":"kosaya","izyum":"чужой пост","urovni":[{"v":2},{"v":3},{"v":4,"post":[0]},{"v":4,"post":[0],"perevertysh":true},{"v":4,"zhir":1.5,"chervo":[2.6,-3.6,8]}]}
  ]
 }
