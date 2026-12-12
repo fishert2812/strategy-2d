@@ -193,7 +193,7 @@ function straz(ctx, x, y, R, S, t, sost, glub) { // стражи — необы�
 export function sozdat(G) {
   const cv = document.createElement('canvas'); cv.className = 'gk'; cv.setAttribute('aria-label', G.tekst.karta || '');
   TU = G.tuman || {}; const ctx = cv.getContext('2d'), V = G.vid, AR = rukava(G), M = mesta(G, AR), all = [...M.sis, ...M.str];
-  let cvKn = '', maska = null, o = {}, S = sost(null, {}, G.urovnej), W = 0, H = 0, dpr = 1, fon = null, gal = null, vid = 'sis', sek = 1, sis = 'b1', kam = { x: 0, y: 0, s: 1 }, perehod = null, fonG = 2, tolchok = null, zov = null, tyZov = 0, tyXY = null, vybor = '', podsk = null, rozhd = null, vspyshka = null, vlet = null, idet = false, t0 = performance.now(), shagT = 0;
+  let cvKn = '', maska = null, o = {}, S = sost(null, {}, G.urovnej), W = 0, H = 0, dpr = 1, fon = null, gal = null, vid = 'sis', sek = 1, sis = 'b1', kam = { x: 0, y: 0, s: 1 }, perehod = null, fonG = 2, tolchok = null, zov = null, tyZov = 0, tyXY = null, kadrN = 0, nRis = 0, vybor = '', podsk = null, rozhd = null, vspyshka = null, vlet = null, idet = false, t0 = performance.now(), shagT = 0;
   const ogni = []; { const r = mulberry32(1111); for (let i = 0; i < V.ognej; i++) ogni.push({ a: i % 5, t: r(), v: V.ogon_skorost * (0.6 + 0.8 * r()), off: (r() + r() + r() - 1.5) * 0.9, b: 0.5 + 0.5 * r() }); }
   const oblast = () => { const verh = V.otstup_verh, nz = o.niz ? o.niz() : null, niz = nz != null ? nz : o.itog ? V.otstup_niz_itog : V.otstup_niz; return { x: 0, y: verh, w: W, h: Math.max(120, H - verh - niz) }; };
   const ky = V.naklon || 1, kamGal = () => { const A = oblast(); return { x: 0, y: 0, s: Math.min(A.w / 2, A.h / 2 / ky) * V.gal_pole }; };
@@ -281,7 +281,9 @@ export function sozdat(G) {
 
   // ── Кадр ──
   function kadr(now) {
-    if (!cv.isConnected) { idet = false; return; } requestAnimationFrame(kadr); if (o.spit && o.spit()) { shagT = 0; return; } /* меню скрыто (идёт партия) — карта не рисуется и не греет телефон */ razmer(); if (!gal) gal = risGalaktiku();
+    if (!cv.isConnected) { idet = false; return; } requestAnimationFrame(kadr); if (o.spit && o.spit()) { shagT = 0; return; } /* меню скрыто (идёт партия) — карта не рисуется и не греет телефон */
+    if (!(perehod || vlet || rozhd || vspyshka || zov || pal.size || now - tyZov < 1500 || (tolchok && now - tolchok.t0 < 500)) && (kadrN++ & 1)) return; /* покой: карта дышит медленно, ей хватает 30 кадров в секунду; полёт, касание и события идут на полных 60 (Роман 12.12: «куча лагов из за этой карты») */ razmer(); if (!gal) gal = risGalaktiku();
+    nRis++;
     const t = Math.max(0, now - t0) / 1000, dt = Math.min(0.05, (now - (shagT || now)) / 1000); shagT = now;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#04050d'; ctx.fillRect(0, 0, W, H);
     const Pv = V.proval; let mir = vid === 'sis' ? Pv.fon : 1, obj = vid === 'sis' ? 0 : 1, sisA = vid === 'sis' ? 1 : 0, sisK = 1, sisC = null, sisU = 1, sisP = 1, vsp = 0;
@@ -398,7 +400,7 @@ export function sozdat(G) {
           svet(ctx, x, y, w, c0, A * V.spiral_a * R.a * kr * sv * (1.7 - 0.9 * e) * (0.8 + 0.25 * Math.sin(e * 7 + ki * 3)) * (0.7 + 0.3 * Math.sin(j * 0.37 + t * 0.4))); /* у звезды завиток тугой и яркий, к краю шире, рыхлее и бледнее */
           const pk = zaj(Math.sin(e * 23 + ki * 2.1) * 0.8 + Math.sin(e * 9.7 + ki) * 0.6); if (pk > 0 && e > 0.06 && e < 0.94) pyl.push(gde(R, u, -0.045 * R.sh - 0.012 * rs()).concat(w * 0.3, kr * pk)); /* прожилка по внутренней кромке, клочьями */
           if (e > 0.55 && rs() < Zv.sgustki) sgust.push(gde(R, u, 0.04 * R.sh + 0.03 * rs()).concat(w * 0.22 * (0.6 + rs()), kr, rs())); } }); /* голубые сгустки — по внешнему краю */
-        ctx.globalCompositeOperation = 'source-over'; { const ten = oblako('#05030a'); for (const [x, y, s, kr] of pyl) { ctx.globalAlpha = A * Zv.pyl_a * kr; ctx.drawImage(ten, x - s, y - s, 2 * s, 2 * s); } }
+        ctx.globalCompositeOperation = 'source-over'; if (Zv.pyl_a > 0) { const ten = oblako('#05030a'); for (const [x, y, s, kr] of pyl) { ctx.globalAlpha = A * Zv.pyl_a * kr; ctx.drawImage(ten, x - s, y - s, 2 * s, 2 * s); } }
         ctx.globalCompositeOperation = 'lighter'; for (const [x, y, s, kr, q] of sgust) { svet(ctx, x, y, s * 2.2, '#7fb6ff', A * 0.32 * kr); svet(ctx, x, y, s * 0.6, '#cfe4ff', A * 0.5 * kr * (0.75 + 0.25 * Math.sin(t * 0.8 + q * 9)), 2); } ctx.globalAlpha = A; }
       // хвосты орбит и нити света от звезды к пройденным уровням
       ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -487,5 +489,5 @@ export function sozdat(G) {
     else if (pervyj || o.domoj) domoj();
     pervyj = false; if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } naVid(); if (gal) gal.sek = 1; }
   return { cv, obnovit, vverh, metka, vid: () => vid, vybor: () => vybor, tochka: k => { const m = sisMesta.find(q => q.k === k); if (m) return { x: m.x, y: m.y }; const u = uzelPo(k); if (u) return vEkran(u.x, u.y); return null; },
-    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY };
+    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY, kadrov: () => nRis };
 }

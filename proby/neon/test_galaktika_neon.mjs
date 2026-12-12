@@ -1,5 +1,5 @@
 // Сторож карты-галактики в основном «Неоне» (галочка galaktika, Роман 12.12: «можно включить карту в основную игру после доводки»).
-// Дано: игрок в середине похода. Делаю: открываю главный экран без галочки и с галочкой, жму кнопку глубины и «Играть».
+// Дано: игрок в середине похода. Делаю: открываю главный экран с выключателем сторожей (galaktika: vykl) и без него, жму кнопку глубины и «Играть».
 // Вижу: без галочки галактики нет; с галочкой холст галактики стоит вместо карты из звёзд, три глубины идут по кругу, «Играть» запускает партию, ошибок нет.
 // Самопроверка: та же сверка «галактика есть» на странице без галочки обязана дать красное.
 import path from 'node:path'; import { execSync } from 'node:child_process'; import fs from 'node:fs';
@@ -25,7 +25,12 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
   await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => !document.querySelector('#menu.on') || document.querySelector('#sop.on'), null, { timeout: 8000 }).catch(() => {});
   const igra = await p.evaluate(() => !document.querySelector('#menu.on') || !!document.querySelector('#sop.on'));
   prov('П4 «Играть» с галактикой запускает партию', igra, igra ? 'меню ушло' : 'меню осталось');
-  prov('П5 ошибок страницы нет', !osh.length, osh.join(' | ') || 'чисто'); await ctx.close(); }
+  prov('П5 ошибок страницы нет', !osh.length, osh.join(' | ') || 'чисто');
+  // П10 (Роман 12.12: «куча лагов из за этой карты»): пока идёт партия, галактика не рисует ни кадра; в меню рисует.
+  await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 1, null, { timeout: 20000 }).catch(() => {}); const k0 = await p.evaluate(() => window.__neon.gk.kadrov()); await p.waitForTimeout(1200); const k1 = await p.evaluate(() => window.__neon.gk.kadrov());
+  prov('П10 в партии галактика не рисуется', k1 === k0 && igra, `кадров галактики за 1,2 с партии: ${k1 - k0}`); await ctx.close(); }
+{ const { p, ctx } = await okno(true), k0 = await p.evaluate(() => window.__neon.gk.kadrov()); await p.waitForTimeout(1200); const k1 = await p.evaluate(() => window.__neon.gk.kadrov());
+  prov('самопроверка П10: в меню тот же счёт кадров растёт', k1 - k0 >= 5, `кадров галактики за 1,2 с меню: ${k1 - k0}`); await ctx.close(); }
 // П6 (Роман 12.12, кадр с ошибкой «P.sektora.spisok[q - 1].imya»): дальний игрок у пятого стража, файл галактики грузится медленно — карта из звёзд под ней не должна падать.
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message)); const Z = {}; for (let q = 1; q <= 15; q++) for (let u = 1; u <= 5; u++) Z[q + '.' + u] = 3; for (let q = 1; q <= 4; q++) Z['с' + q] = 3;
   await ctx.route(/galaktika\.js/, async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue(); });
@@ -35,7 +40,7 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
 // П7: строка сектора карты из звёзд не падает, даже если сектор в окне не найден (карта скрыта под галактикой, номер 0) (так упало у Романа: «P.sektora.spisok[q - 1].imya»).
 { const { p, osh, ctx } = await okno(false); await p.evaluate(() => { window.__neon.sozv.sekVid = () => 0; const d = document.querySelector('#doroga'); d.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(500);
   prov('П7 сектор не найден — строка сектора не падает', !osh.length, osh.length ? 'ошибки: ' + [...new Set(osh)].join(' | ') : 'чисто'); await ctx.close(); }
-{ const { p, osh, ctx } = await okno(true), v = await vid(p); prov('П8 галактика с галочкой стоит, ошибок нет', est(v) && !osh.length, JSON.stringify(v) + osh.join(' | '));
+{ const { p, osh, ctx } = await okno(null), v = await vid(p); prov('П8 галактика — карта у всех: в телефоне нет ни одной галочки, карта — галактика', est(v) && !osh.length, JSON.stringify(v) + osh.join(' | '));
   // П9 (Роман 12.12: «не могу понять где я на карте галактики… индикатор… где - ты»): знак «ты здесь» стоит над своим местом на всех трёх глубинах и не уходит за экран.
   const zn = () => p.evaluate(() => { const g = window.__neon.gk, q = g.ty(), S = g.sost(), k = S.tek, b = /^\d/.test(k) ? 'b' + k.split('.')[0] : k, m = g.vid() === 'sis' ? g.tochka(k) : g.tochka(b); return q && m ? { vid: g.vid(), d: Math.round(Math.hypot(q.mx - m.x, q.my - m.y)), nad: Math.round(m.y - q.y), x: Math.round(q.x), y: Math.round(q.y) } : { vid: g.vid(), net: true }; });
   const tri = [await zn()]; for (let i = 0; i < 2; i++) { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(1900); tri.push(await zn()); }
@@ -45,5 +50,5 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
   await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); const q = await p.evaluate(() => window.__neon.gk && window.__neon.gk.ty());
   prov('самопроверка знака: поход пройден, своего места нет — тот же замер знака не находит', q === null, JSON.stringify(q)); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 9 проверок и 2 самопроверки на 390×844; вышло проверок 11, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 10 проверок и 3 самопроверки на 390×844; вышло проверок 13, провалов ${bed}`);
 process.exit(bed ? 1 : 0);
