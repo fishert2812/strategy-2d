@@ -15,9 +15,11 @@ async function okno(galochka) { const ctx = await b.newContext({ viewport: { wid
   if (galochka !== false) await p.waitForFunction(() => window.__neon.gk, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(700); return { p, osh, ctx }; }
 const vid = p => p.evaluate(() => ({ holst: !!document.querySelector('canvas.gk'), klass: document.body.classList.contains('gk'), vid: window.__neon.gk ? window.__neon.gk.vid() : '', doroga: (() => { const d = document.querySelector('#doroga'); return d ? getComputedStyle(d).display : 'нет'; })(), sost: window.__neon.gk ? window.__neon.gk.sost().tek : '' }));
 const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
-{ const { p, osh, ctx } = await okno(false), v = await vid(p);
-  prov('П1 без галочки галактики нет', !v.holst && !v.klass && v.doroga !== 'none' && !osh.length, JSON.stringify(v) + (osh.length ? ' ошибки: ' + osh.join(' | ') : ''));
-  prov('самопроверка: сверка «галактика есть» без галочки красная', !est(v), 'сверка отличает включённую карту от выключенной'); await ctx.close(); }
+// П1 (Роман 12.12: «старую карту из кода вообще уберите»): кода карты из звёзд в сборке нет — файла zvezdy.js нет, игра его не зовёт, в меню нет её холста; выключатель galaktika: vykl ничего не меняет.
+{ const { p, osh, ctx } = await okno(false), v = await vid(p), q = await p.evaluate(async () => ({ fajl: (await fetch('zvezdy.js')).status, main: await (await fetch('main.js')).text(), holst: document.querySelectorAll('#doroga canvas, .kv.sozv').length }));
+  const staraya = (fajl, main, holst) => fajl !== 404 || /zvezdy\.js|ZV\.zapusk|vostScena/.test(main) || holst > 0;
+  prov('П1 кода карты из звёзд в сборке нет, карта одна — галактика', !staraya(q.fajl, q.main, q.holst) && est(v) && !osh.length, JSON.stringify({ fajl: q.fajl, holst: q.holst, ...v }) + (osh.length ? ' ошибки: ' + osh.join(' | ') : ''));
+  prov('самопроверка П1: та же сверка на прежней сборке (файл есть, игра его зовёт) красная', staraya(200, "import('./zvezdy.js?v=')", 0) && staraya(404, '', 1), 'сверка видит файл, вызов и холст'); await ctx.close(); }
 { const { p, osh, ctx } = await okno(true), v = await vid(p);
   prov('П2 с галочкой галактика вместо карты из звёзд, игрок в своей системе', est(v) && v.sost === '8.4', JSON.stringify(v));
   const shag = async () => { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(1700); return (await vid(p)).vid; }, put = [await shag(), await shag()]; put.push(await shag()); await p.waitForTimeout(1600); put.push((await vid(p)).vid);
@@ -41,9 +43,6 @@ const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
   await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: { blok: 16, uroven: 0, proigr: 0, vBloke: 0, boss: 5 }, neon_zv_urovni: Z, neon_lestnica: { stupen: 80, podryad: 0, shchit: false, rekord: 80 }, neon_opyty: { galaktika: 'vkl' } });
   await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1200); const v = await vid(p);
   prov('П6 дальний игрок у пятого стража, галактика грузится 1,5 с — ошибок нет, игрок у стража', !osh.length && v.holst && v.sost === 'с5', JSON.stringify(v) + (osh.length ? ' ошибки: ' + [...new Set(osh)].join(' | ') : '')); await ctx.close(); }
-// П7: строка сектора карты из звёзд не падает, даже если сектор в окне не найден (карта скрыта под галактикой, номер 0) (так упало у Романа: «P.sektora.spisok[q - 1].imya»).
-{ const { p, osh, ctx } = await okno(false); await p.evaluate(() => { window.__neon.sozv.sekVid = () => 0; const d = document.querySelector('#doroga'); d.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(500);
-  prov('П7 сектор не найден — строка сектора не падает', !osh.length, osh.length ? 'ошибки: ' + [...new Set(osh)].join(' | ') : 'чисто'); await ctx.close(); }
 { const { p, osh, ctx } = await okno(null), v = await vid(p); prov('П8 галактика — карта у всех: в телефоне нет ни одной галочки, карта — галактика', est(v) && !osh.length, JSON.stringify(v) + osh.join(' | '));
   // П9 (Роман 12.12: «не могу понять где я на карте галактики… индикатор… где - ты»): знак «ты здесь» стоит над своим местом на всех трёх глубинах и не уходит за экран.
   const zn = () => p.evaluate(() => { const g = window.__neon.gk, q = g.ty(), S = g.sost(), k = S.tek, b = /^\d/.test(k) ? 'b' + k.split('.')[0] : k, m = g.vid() === 'sis' ? g.tochka(k) : g.tochka(b); return q && m ? { vid: g.vid(), d: Math.round(Math.hypot(q.mx - m.x, q.my - m.y)), nad: Math.round(m.y - q.y), x: Math.round(q.x), y: Math.round(q.y) } : { vid: g.vid(), net: true }; });
@@ -94,5 +93,5 @@ for (const slom of [false, true]) { const ctx = await b.newContext({ viewport: {
   const q = await p.evaluate(() => new Promise(r => { const P = CanvasRenderingContext2D.prototype, sl = new Set(), f0 = P.fillText, s0 = P.strokeText, lov = f => function (t, ...a) { if (this.canvas.className === 'gk' && /[A-Za-zА-Яа-яЁё]/.test(String(t))) sl.add(String(t)); return f.call(this, t, ...a); }; P.fillText = lov(f0); P.strokeText = lov(s0); setTimeout(() => { P.fillText = f0; P.strokeText = s0; r({ vid: window.__neon.gk.vid(), slova: [...sl] }); }, 1000); }));
   prov(slom ? 'самопроверка П18: прежняя тень без имени — тот же счёт видит слова на холсте' : 'П18 «Без слов»: у звёзд сектора нет ни имён, ни их теней', q.vid === 'sek' && (slom ? q.slova.length > 0 : q.slova.length === 0), JSON.stringify(q)); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 18 проверок и 9 самопроверок на 390×844; вышло проверок 27, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 17 проверок и 9 самопроверок на 390×844; вышло проверок 26, провалов ${bed}`);
 process.exit(bed ? 1 : 0);
