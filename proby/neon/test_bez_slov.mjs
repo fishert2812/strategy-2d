@@ -12,7 +12,7 @@ const EKRANY = { // экран → параметры kadr.mjs (те же, чт�
   dom: [], pole1: ['--ekran', 'pole', '--sek', '1'], pole8: ['--ekran', 'pole', '--sek', '8'],
   pobeda: ['--ekran', 'pobeda', '--zv', '3'], porazh: ['--ekran', 'porazh'],
   straz: ['--ekran', 'zastavka', '--blok', '{"blok":4,"uroven":0,"proigr":0,"vBloke":0,"boss":1,"faza":0}'],
-  shtorka: ['--blok', B5, '--kasanie_kl', '5.1'], set: ['--blok', B5, '--vid', 'set'], vdvoem: ['--kasanie_tx', 'Вдвоём'] };
+  shtorka: ['--blok', B5, '--kasanie_kl', '5.1'], set: ['--blok', B5, '--vid', 'set'], vdvoem: ['--kasanie_tx', 'Вдвоём'], cel: ['--ekran', 'pole', '--sek', '4', '--blok', '{"blok":4,"uroven":4,"proigr":0,"vBloke":0,"boss":0}'] };
 fs.mkdirSync('out/bez_slov', { recursive: true });
 const BUKVA = /[A-Za-zА-Яа-яЁё]/;
 const slova = j => [...j.dom, ...j.holst].flatMap(t => t.split(/\s+/)).filter(w => BUKVA.test(w));
@@ -37,6 +37,8 @@ for (const k of imena) {
   nado(h.length > 0 && itog.set && itog.set.j && itog.set.j.holst.length === 0, `пачка 1: во всей сети с «Без слов» имена секторов не пишутся (${itog.set && itog.set.j ? itog.set.j.holst.length : '—'}), самопроверка без галочки их видит (${h.length}: ${h.slice(0, 3).join(' ')})`); }
 { const v = await snyat('shtorka', EKRANY.shtorka, false), est = j => j ? j.dom.some(x => x === 'Карта') : null, vr = j => j ? j.dom.some(x => /^\d+:\d\d$/.test(x)) : false;
   nado(itog.shtorka && itog.shtorka.j && !est(itog.shtorka.j) && vr(itog.shtorka.j) && est(v.j) === true, `пачка 2: в шторке звезды с «Без слов» нет «Карта», под третьей звездой время; самопроверка без галочки видит «Карта» (${est(v.j)})`); }
+{ const v = await snyat('cel', EKRANY.cel, false), w = v.j ? slova(v.j) : [];
+  nado(w.length > 0 && itog.cel && itog.cel.j && slova(itog.cel.j).length === 0, `пачка 9: цель «Успей» без слов (время — тающее кольцо), самопроверка без галочки видит слова (${w.join(' ')})`); }
 const s = await snyat('pole1', EKRANY.pole1, false), ws = s.j ? slova(s.j) : [];
 nado(ws.length > 0, `самопроверка: с выключенной «Без слов» на поле в 1 с сторож видит слова (${ws.length}: ${ws.slice(0, 6).join(' ')})`);
 // Пачка 3 (I0–I6): поражение показывает поле. Твоё Ядро взято (розовое), кольцо стоит на нём, Ядро видно над кнопкой ↻.
