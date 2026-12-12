@@ -3,7 +3,7 @@
 // s2d-neon/zh/<игрок>/<время>. В письме: версия, уровень, итог, время, касания, закон и события чёрного ящика этой партии.
 // При поражении и при ошибке скрипта — ещё маленький снимок поля отдельным письмом (…/<время>/kadr), чтобы большой снимок не сорвал текст.
 // Забираем мы: node proby/neon/zabrat_zhurnaly.mjs <папка>. Числа — neon.json → posylka. Игроку ничего нажимать не надо.
-import { svyaz } from './svyaz.js';
+import { svyaz, vkladki } from './svyaz.js';
 import { klyuch } from './urovni.js';
 // Имя уровня в письме: «5.3», «5.1 переигровка», «с2» (страж), «вызов дня», «узел 31».
 export const urImya = (ub, p, sop) => ub ? klyuch(ub) + (p && p.pere ? ' переигровка' : '') : p && p.vyzov ? 'вызов дня' : 'узел ' + (sop ? sop.st : '—');
@@ -16,7 +16,7 @@ export function igrok(ls = localStorage) { let id = ls.getItem('neon_igrok'); if
 export function pismo(K, o) { // o: { v, id, t, ur, itog, dlit, kasaniy, zakon, brosil, L: [[мс, вид, текст]], oshibok, ua }
   let i = o.L.length - 1; while (i > 0 && o.L[i][1] !== 'партия') i--;
   const sob = o.L.slice(Math.max(i, 0)).slice(-K.sob_max).map(e => [e[0] - o.t, e[1], e[2]]);
-  return { v: o.v, id: o.id, t: o.t, ur: o.ur, itog: o.itog, dlit: o.dlit, kasaniy: o.kasaniy, zakon: o.zakon || '', brosil: !!o.brosil, oshibok: o.oshibok, ua: o.ua, sob };
+  return { v: o.v, id: o.id, t: o.t, ur: o.ur, itog: o.itog, dlit: o.dlit, kasaniy: o.kasaniy, zakon: o.zakon || '', brosil: !!o.brosil, oshibok: o.oshibok, ua: o.ua, sob, ...(o.log ? { log: o.log } : {}) };
 }
 // Снимок поля: уменьшенный JPEG; не влез в предел — качество ниже, потом без снимка.
 export function kadr(holst, K) {
@@ -33,20 +33,28 @@ export function plavnost(dt) {
 }
 // Удержание: dni — { игрок: Set(номер дня) }, segodnya — номер сегодняшнего дня. D1/D7: из игроков, чей n-й день уже наступил, сколько играли в этот день.
 export const uderzhanie = (dni, segodnya) => { const r = {}; for (const n of [1, 7]) { const kto = Object.values(dni).filter(s => s.size && Math.min(...s) + n <= segodnya); r['D' + n] = kto.length ? { igrokov: kto.length, vernulos: kto.filter(s => s.has(Math.min(...s) + n)).length } : null; } return r; };
+// Запас неподтверждённых писем партий в телефоне (neon_logi): [[трубка, письмо, когда слали мс]]. Ящик держит письма недолго,
+// поэтому телефон хранит их, пока сборщик не ответил «получил» в трубке zh_ok/<игрок>: { est: [t письма, …] }.
+export const zapasPosle = (zapas, est) => zapas.filter(z => !est.includes(z[1].t)); // убрать полученные
+export function zapasDobavit(zapas, K, trubka, pismo, kogda) { // новое письмо в запас; лишнее по числу и по знакам уходит с начала
+  const z = [...zapas, [trubka, pismo, kogda]]; while (z.length > 1 && (z.length > K.hranit || JSON.stringify(z).length > K.hranit_max)) z.shift(); return z; }
+export const zapasPovtor = (zapas, K, seichas) => zapas.filter(z => seichas - z[2] >= K.povtor_min * 60000); // пора слать снова
 export function sozdatPosylku(c) { // c: { D, Q, OT }
   const K = c.D.posylka, q = c.Q.get('posylka'), mozhno = !!(K && K.vkl && !c.Q.get('bot') && q !== 'net' && (q === 'test' || !navigator.webdriver)); // роботы проверки и ?bot не пишут; ?posylka=test — в учебную трубку
   const id = igrok(), ochered = []; let s = null, gotov = false, zakrytT = 0, oshibokPoslano = 0;
   let dt = [], proshl = 0; const tik = (now, boj) => { if (boj && proshl && now > proshl && dt.length < 20000) dt.push(now - proshl); proshl = boj ? now : 0; }; // зовётся каждый кадр: boj — идёт бой (не пауза, не меню)
-  const tr = (t, k) => `${TRUBKA}${q === 'test' ? '_test' : ''}/${id}/${t}${k ? '/' + k : ''}`;
-  function otpravit() { // связь по требованию: открыли, отдали очередь, закрыли через zhdat_s
-    if (!ochered.length) return; clearTimeout(zakrytT);
-    if (!s) s = svyaz(c.D.onlajn.brokery[K.broker || 0], tr('nikto'), tr('x'), () => {}, st => { gotov = st === 'svyaz'; if (gotov) otpravit(); });
+  const tr = (t, k) => `${TRUBKA}${q === 'test' ? '_test' : ''}/${id}/${t}${k ? '/' + k : ''}`, trOk = `${TRUBKA}_ok${q === 'test' ? '_test' : ''}/${id}`, ls = localStorage;
+  const zapas = () => { try { return JSON.parse(ls.getItem('neon_logi')) || []; } catch (_) { return []; } }, zapasV = z => { try { ls.setItem('neon_logi', JSON.stringify(z)); } catch (_) { try { ls.setItem('neon_logi', JSON.stringify(z.slice(-3))); } catch (_) {} } };
+  const poluchil = m => { if (m && Array.isArray(m.est)) { const z = zapas(), z2 = zapasPosle(z, m.est); if (z2.length !== z.length) zapasV(z2); } }; // сборщик ответил: эти письма у него
+  function otpravit(slushat = false) { // slushat — открыть связь и без писем: забрать ответ сборщика; // связь по требованию: открыли, отдали очередь, закрыли через zhdat_s
+    if (!ochered.length && !slushat) return; clearTimeout(zakrytT);
+    if (!s) s = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[K.broker || 0], trOk, tr('x'), poluchil, st => { gotov = st === 'svyaz'; if (gotov) otpravit(); });
     if (gotov) while (ochered.length) { const [t, m, ushlo] = ochered.shift(); s.poslat(m, t, true); if (ushlo) ushlo(); }
     zakrytT = setTimeout(() => { if (s) s.zakryt(); s = null; gotov = false; }, K.zhdat_s * 1000);
   }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
     if (!mozhno) return null; const t = Date.now(), p = pismo(K, { ...o, t, id, v: c.D.versiya, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) });
-    p.plavn = plavnost(dt); dt = []; ochered.push([tr(t), p]); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
+    p.plavn = plavnost(dt); dt = []; ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
     otpravit(); return p;
   }
   function oshibka(holst) { // ошибка скрипта вне конца партии: события и снимок сразу, не больше oshibok_max за запуск
@@ -60,5 +68,8 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
     if (!mozhno) return Promise.resolve(false); const t = Date.now(), n = K.otchet_max, g = Math.round(n / 5), tx = tekst.length > n ? tekst.slice(0, g) + '\n…\n' + tekst.slice(g - n) : tekst;
     return new Promise(ok => { ochered.push([tr(t, 'otchet'), { v: c.D.versiya, id, t, otchet: tx }, () => ok(true)]); setTimeout(() => ok(false), K.zhdat_s * 1000); otpravit(); });
   }
-  return { partiya, oshibka, otchet, tik, id, mozhno };
+  // Запуск игры: письма, на которые сборщик не ответил дольше povtor_min минут, уходят снова (сначала слушаем ответ, он лежит в ящике с хранением).
+  function povtor() { const z = zapasPovtor(zapas(), K, Date.now()); if (!z.length) return 0; const t = Date.now(); for (const x of z) ochered.push([x[0], x[1]]); zapasV(zapas().map(x => z.some(y => y[1].t === x[1].t) ? [x[0], x[1], t] : x)); otpravit(); return z.length; }
+  if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
+  return { partiya, oshibka, otchet, tik, id, mozhno, povtor, zapas };
 }

@@ -1,0 +1,35 @@
+# Раз в 30 минут: логи партий «Неона» из бесплатного ящика MQTT — в ветку logi (Роман 12.12: «логи игры!! Чтобы каждую Партию -
+# чтобы массив данных можно было проанализировать»). Ящик держит письма недолго; телефон хранит их, пока сборщик не ответил «получил».
+# Забрать и разобрать: git fetch origin logi && git worktree add out/logi FETCH_HEAD && node proby/neon/logi_razbor.mjs out/logi
+name: logi
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: logi
+  cancel-in-progress: false
+jobs:
+  logi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ветка logi
+        run: |
+          git fetch origin logi:logi 2>/dev/null && git worktree add ../logi logi || {
+            git worktree add --detach ../logi && cd ../logi && git checkout --orphan logi && git rm -rfq . && echo "Логи партий «Неона». Разбор: node proby/neon/logi_razbor.mjs <эта папка>" > README.md && git add README.md
+          }
+      - name: Собрать письма
+        run: node proby/neon/logi_sbor.mjs sobrat ../logi 25 || echo "::warning::ящик MQTT не ответил, письма заберём в следующий раз"
+      - name: Сохранить
+        run: |
+          cd ../logi && git add -A && git diff --cached --quiet && { echo "новых писем нет"; exit 0; }
+          git -c user.name=logi -c user.email=logi@users.noreply.github.com commit -qm "логи партий $(date -u +%F\ %H:%M)" && git push origin logi
+      - name: Ответить телефонам «получил»
+        run: node proby/neon/logi_sbor.mjs podtverdit ../logi || echo "::warning::ответ телефонам не ушёл, телефоны пришлют письма снова"
