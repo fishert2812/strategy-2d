@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import * as ST from './stanok.js';
 import { postroit } from './stanok.mjs';
 import { tekst } from './konstruktor.mjs';
-const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url))), D = J('neon.json'), U = J('urovni.json'), R = J('recepty.json'), K = D.konstruktor;
+const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url))), D = J('neon.json'), U = J('urovni.json'), R = J('recepty.json'), PG = J('recepty_podgonka.json'), K = D.konstruktor;
 let zamerov = 0; const plokho = [], nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 // Все нарушения рецептов R: список строк. Пустой список — рецепты годны.
-function narush(R) { const n = [], Z = ST.sobrat(U, R), F = postroit(D, U, R);
+function narush(R) { const n = [], Z = ST.sobrat(U, R), F = postroit(D, U, R, PG);
   if (R.sistemy.length !== 15) n.push(`систем ${R.sistemy.length}, надо 15`);
   n.push(...ST.sitoLica(Z, R, D.stanok.sito_lica, D.pole.shir, D.pole.vys).n);
   R.sistemy.forEach((s, i) => { if (!R.figury[s.figura]) n.push(`система ${i + 1}: нет фигуры ${s.figura}`); else for (let j = 1; j < 5; j++) if (s.urovni[j].v < s.urovni[j - 1].v - 1 || s.urovni[j].v > R.figury[s.figura].length) n.push(`система ${i + 1}, уровень ${j + 1}: вещей ${s.urovni[j].v} — поле не растёт или вещей нет в фигуре`); });
