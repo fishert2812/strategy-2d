@@ -18,7 +18,7 @@ const BUKVA = /[A-Za-zА-Яа-яЁё]/;
 const slova = j => [...j.dom, ...j.holst].flatMap(t => t.split(/\s+/)).filter(w => BUKVA.test(w));
 function snyat(imya, arg, nemoe) {
   const f = `out/bez_slov/${imya}${nemoe ? '' : '_vykl'}`;
-  return new Promise(ok => execFile('node', [path.join(DIR, 'kadr.mjs'), '--url', URL0, '--dpr', '1', '--out', f + '.png', '--slova', f + '.json', '--opyty', JSON.stringify({ nemoe: nemoe ? 'vkl' : 'vykl' }), ...arg],
+  return new Promise(ok => execFile('node', [path.join(DIR, 'kadr.mjs'), '--url', URL0, '--dpr', '1', '--out', f + '.png', '--slova', f + '.json', '--opyty', JSON.stringify({ nemoe: nemoe ? 'vkl' : 'vykl', ...(imya === 'shtorka' || imya === 'set' ? { galaktika: 'vykl' } : {}) }), ...arg] /* шторка звезды и «Вся сеть» — экраны карты из звёзд: для них галактику выключаем; остальные экраны считаются с галактикой, картой по умолчанию */,
     { timeout: 120000, env: process.env }, (e, out, err) => { let j = null; try { j = JSON.parse(fs.readFileSync(f + '.json', 'utf8')); } catch (_) {}
       const pasp = (out.match(/ПАСПОРТ[^\n]*/) || [''])[0]; ok({ imya, j, pasp, osh: e ? (err || e.message).split('\n').slice(-3).join(' ') : '' }); }));
 }
@@ -47,7 +47,7 @@ async function porazh(nemoe) {
   const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
   const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
-    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl', galaktika: 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(2, 0)); await p.waitForTimeout(2500);
     return await p.evaluate(() => { const n = window.__neon, J = n.S.doma[0], k = document.querySelector('#konec'), dy = +(k.dataset.podem || 0), [x, y] = n.vPx(J.x, J.y), e = document.querySelector('#esche').getBoundingClientRect(), fy = parseFloat(k.style.getPropertyValue('--fy'));
@@ -58,7 +58,7 @@ async function pobeda(nemoe) { // пачка 5: победа — звезда-у
   const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
   const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
-    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl', galaktika: 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(1, 1)); await p.waitForTimeout(2500);
     return await p.evaluate(() => { const q = s => document.querySelector('#menu ' + s); return { zvt: q('.pob2 .zv3 .slot.vr .zvt') ? q('.pob2 .zv3 .slot.vr .zvt').textContent : '', net: document.querySelectorAll('#menu .pob2 .zv3 .slot.net').length, zvlet: !!q('.zvlet'), tih: !!q('.pob2 .tih') }; });
@@ -72,7 +72,7 @@ async function pauza(nemoe) { // пачка 4: пауза значками; пе
   const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
   const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' })).newPage();
-    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); localStorage.setItem('neon_yazyk', '"ru"'); }, nemoe);
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl', galaktika: 'vykl' })); localStorage.setItem('neon_prolet', '1'); localStorage.setItem('neon_yazyk', '"ru"'); }, nemoe);
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(800); await p.mouse.click(195, 500); await p.waitForFunction(() => window.__neon.S.t > 6, null, { timeout: 30000 }); await p.click('#pz'); await p.waitForTimeout(800);
     const slova = await p.evaluate(() => (document.querySelector('#menu .shtorka') || {}).innerText || ''), t0 = await p.evaluate(() => window.__neon.S.t);
