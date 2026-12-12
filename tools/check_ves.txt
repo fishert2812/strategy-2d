@@ -109,6 +109,7 @@ kaplya_zony 1
 kasanie 1
 kirpichi 2
 kniga 1
+kniga_kopiya 75
 kniga_panel 9
 kniga_stranicy 22
 konstruktor 1
