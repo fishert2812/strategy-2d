@@ -714,7 +714,7 @@ function kadr(now) {
   for (const w of S.voiny) {
     zhivye.add(w.id); let m = voinVid.get(w.id);
     if (!m) { m = zapas.pop() || list(Tiskra, 11); m.visible = true; voinVid.set(w.id, m); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), 0.25); }
-    const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = zk === 'veter' && w.sk ? Math.atan2((c.y - w.y) * w.sk, (c.x - w.x) * w.sk + P.veter.sila * S.veter * Math.hypot(c.x - w.x, c.y - w.y)) : Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); m.scale.set((turbo ? 1.25 : 0.62) * mer * ves, (turbo ? 0.24 : 0.3) * mer * ves * ves, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
+    const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = zk === 'veter' && w.sk ? Math.atan2((c.y - w.y) * w.sk, (c.x - w.x) * w.sk + P.veter.sila * S.veter * Math.hypot(c.x - w.x, c.y - w.y)) : Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); const iv = D.vid_nit && D.vid_nit.iskra || 1; m.scale.set((turbo ? 1.25 : 0.62) * mer * ves * iv, (turbo ? 0.24 : 0.3) * mer * ves * ves * iv, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
     if (zk === 'kom' && P.kom && ves > 1) { const K = ZV.kom, q = Math.min(1, (w.put || 0) / K.put); m.material.color.lerp(tmp.setHex(BELYJ), q * K.belee); m.scale.multiplyScalar(1 + q * K.rost); if (Math.random() < dt * K.sled * q) iskra(w.x, w.y, 0, 0, K.led, K.sled_s * (0.6 + q), K.sled_zh); } /* ком растёт, белеет и оставляет ледяной след */
     else if (zk === 'veter' && Math.random() < dt * ZV.veter.hvost * Math.abs(veterVid)) iskra(w.x, w.y, veterVid * ZV.veter.hvost_v, 0, zvC.getHex(), ZV.veter.hvost_s, ZV.veter.hvost_zh); /* искры срывает с отряда по ветру */
   }
@@ -728,7 +728,7 @@ function kadr(now) {
   let ni = 0;
   if (!S.poslano && !seriya && !drag && !Q.get('bot')) { // показ жеста до первого посыла
     const A = S.doma[0], B = (S.doma.some(d => d.vlad === 0) ? S.doma.filter(d => d.vlad === 0) : S.doma.filter(d => d.vlad !== 1)).sort((p, q) => Math.hypot(p.x - A.x, p.y - A.y) - Math.hypot(q.x - A.x, q.y - A.y))[0], f = Math.min(1, (chas % 1.8) / 1.1), e = f * f * (3 - 2 * f);
-    if (!B) palec.visible = false; else { const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e; nit(ni++, A.x, A.y, x, y, BELYJ, 0.3, 0.8); palec.visible = true; palec.position.set(x, y, 0); palec.scale.setScalar(D.vid_nit ? D.vid_nit.palec : 0.9); if (D.vid_nit) palec.material.opacity = Math.min(1, (1 - e) * 4); } // капля гаснет до цифры цели
+    if (!B) palec.visible = false; else { const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e; nit(ni++, A.x, A.y, x, y, D.vid_nit && D.vid_nit.zhest ? CV[1] : BELYJ, D.vid_nit && D.vid_nit.zhest ? D.vid_nit.zhest[0] : 0.3, D.vid_nit && D.vid_nit.zhest ? D.vid_nit.zhest[1] : 0.8); palec.visible = true; palec.position.set(x, y, 0); palec.scale.setScalar(D.vid_nit ? D.vid_nit.palec : 0.9); if (D.vid_nit) palec.material.opacity = Math.min(1, (1 - e) * 4); } // капля гаснет до цифры цели
   } else palec.visible = false;
   if (drag) for (const id of drag.ist) { const d = S.doma[id]; if (d === cel) continue; const kx = cel ? cel.x : drag.x, ky = cel ? cel.y : drag.y; nit(ni++, d.x, d.y, kx, ky, cel ? ZOLOTO : CV[1], 0.34 + Math.sin(chas * 12) * 0.05, 0.95); }
   pautina.obnovit(S, P, chas, pauza ? 0 : dt, CV, radius);
