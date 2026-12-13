@@ -51,6 +51,7 @@
 | `index.html` | Вся разметка и CSS (строки 16–299), окна `#menu`, `#konec`, `#opyty`, `#onl`, `#zagruzka`; `<meta name="neon-versiya">` | Стили интерфейса v2 — под классом `body.ui2` |
 | `main.js` (122 КБ) | Экран, палец, меню, карта, шторки, итог, звук-синтез, кадр. Склеивает все модули | Раздел 4 |
 | `um.js` | Ум соперника (Неон 178): прогноз планеты по искрам в полёте и очередях; защита, перехват, удар в пустую. Силу ума `T.um` ведёт «Дирижёр» по мере игрока (`dirizher.json → um`). Разбор — `design/neon_um_bota.md`, тесты — `test_um.mjs` (их зовёт `test_natyag.mjs`) | `potoki`, `prognoz`, `hod`, `sdelat` |
+| `pocherk.js` | Почерк игрока (шаг 1 «Зеркала», `design/neon_zerkalo.md`): на каждом жесте игрока считает вид хода прогнозом из `um.js` (защита, перелив, удар в ослабшую, захват, расчёт, зевок), копит 7 чисел по партиям (`localStorage neon_pocherk`), уровень 0–100. Только смотрит, правил и соперника не меняет. Числа — `neon.json → pocherk`, галочка `pocherk`, строка в лаборатории `tekst.lab.pocherk`, в логе партии `itog.pocherk` и счёт `p_*`. Сторож — `test_pocherk.mjs` (зовёт `test_natyag.mjs`) |
 | `sim.js` | Правила без экрана: поле, рост, отряды, захват, сшибка, законы, бот | `novayaPartiya(D, seed, ur)`, `shag(S, D, dt)`, `poslat`, `botHod`, `sshibki`, `rodit` |
 | `blok.js` | Блок из 5 уровней и боссы | `posle(s, pobeda)` → `{sost, chto}` (`uroven`/`uzel`/`blok`/`boss`/`povtor`), `uzel(s)`, `izStupeni`, `kartaBlokov` |
 | `merka.js` + `merka.json` | Подстройка «Мерка» | `natyag()`, `rychagi()`, `posle()`, `kas()` |
