@@ -15,6 +15,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   const DS = O.doska, DT = 's2d-neon/doska/', doska = {}, naDosku = !!DS && (c.Q.get('svyaz') === 'vkladki' || !navigator.webdriver); let vse = false, obT = 0, bylo = ''; // доска игроков: doska[id] — записка { v, imya, t }; роботы проверки на общую доску не пишут и не читают её (живой игрок в сети удлинял шторку и красил сторож рамки)
   const planObn = () => { if (!obT) obT = setTimeout(() => { obT = 0; const h = igrokiHtml(); if (h !== bylo) c.obnovit(); }, 200); }; // пачка записок — одна перерисовка, и только если список изменился
   const tr = (id, k) => `s2d-neon/u/${id}/${k}`, esc = s => String(s).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]);
+  const svoe = () => !!ya.svoe || !/^\D*\d{4}$/.test(ya.imya); /* блок 5, 5.7: имя «Игрок 1234» игрок не выбирал — в поле зовём «Твоё имя», друг видит прежнее */
   const zapiska = () => { if (!gotov) return; const m = { v: vidno ? 1 : 0, imya: ya.imya, t: Date.now() }; sv.poslat(m, tr(ya.id, 's'), true); if (naDosku) sv.poslat(m, DT + ya.id, true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
     if (sv) sv.zakryt(); gotov = false; if (c.Q.get('bot')) return;
@@ -52,7 +53,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   return {
     ya: () => ({ id: ya.id, imya: ya.imya }), dobavit, vSeti, spisok: () => druzya.map(d => ({ ...d, v: vSeti(d.id) })),
     pozvat(id, kod, b) { return sv && sv.poslat({ ot: { id: ya.id, imya: ya.imya }, kod, b, t: Date.now() }, tr(id, 'zov')); },
-    imya(s) { s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; pisat(KY, ya); zapiska(); },
+    imya(s) { s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; ya.svoe = 1; pisat(KY, ya); zapiska(); },
     vyzovPoslat(den, t) { vyzMoj = { den, t: Math.round(t), imya: ya.imya }; vyzSlat(); }, // своё лучшее время вызова дня — в свою трубку
     vyzovDruga(den) { let r = null; for (const d of druzya) { const m = vyz[d.id]; if (m && m.den === den && (!r || m.t < r.t)) r = { imya: d.imya, t: m.t }; } return r; }, // лучшее время друга за этот день или null
     rekPoslat(r) { rekMoj = { imya: ya.imya, rek: r }; rekSlat(); }, // свои лучшие времена всех уровней — в свою трубку
@@ -62,6 +63,6 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     ssylka: () => `${location.origin}${location.pathname}?drug_id=${ya.id}&imya=${encodeURIComponent(ya.imya)}`,
     html() { const sp = druzya.map(d => ({ ...d, v: vSeti(d.id) })).sort((a, b) => b.v - a.v);
       return `<div id="drsp" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:260px">` + (sp.length ? sp.map(d => `<div class="${d.v ? 'vs' : 'nevs'}" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><span class="drn"><i class="ava" style="--h:${[...String(d.imya)].reduce((a, ch) => a + ch.charCodeAt(0) * 37, 0) % 360}">${esc([...String(d.imya)][0] || '?')}</i><span class="tochka${d.v ? ' v' : ''}" style="display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px;background:${d.v ? '#3dff8a;box-shadow:0 0 8px #3dff8a' : 'rgba(255,255,255,0.25)'}"></span>${esc(d.imya)}</span>${d.v ? `<button class="vtor" style="min-width:0;min-height:44px" data-m="dr_zov" data-id="${esc(d.id)}">${tx(c.D.tekst, 'vdvoem.pozvat_odnogo')}</button>` : `<small style="opacity:0.6">${tx(c.D.tekst, 'vdvoem.ne_v_seti')}</small>`}</div>`).join('') : `<p class="tih">${tx(c.D.tekst, 'vdvoem.pusto')}</p>`) + igrokiHtml()
-        + `</div><p class="tih">${tx(c.D.tekst, 'vdvoem.ty')} <input id="drimya" maxlength="24" value="${esc(ya.imya)}" style="width:150px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font:inherit;text-align:center"></p><button class="vtor" data-m="dr_ssylka">${tx(c.D.tekst, 'vdvoem.dobavit')}</button>`; },
+        + `</div><p class="tih">${tx(c.D.tekst, 'vdvoem.ty')} <input id="drimya" maxlength="24" value="${svoe() ? esc(ya.imya) : ''}" placeholder="${tx(c.D.tekst, 'vdvoem.tvoe_imya')}" style="width:150px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font:inherit;text-align:center"></p><button class="vtor" data-m="dr_ssylka">${tx(c.D.tekst, 'vdvoem.dobavit')}</button>`; },
   };
 }
