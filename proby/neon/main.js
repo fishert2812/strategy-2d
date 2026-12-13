@@ -132,7 +132,8 @@ const zapisZaranee = () => { if (AC && P.zapis) for (const k in P.zapis) if (typ
 const melodiya = (noty, shag = 0.11, vid = 'triangle') => noty.forEach((n, i) => setTimeout(() => zvuk('m' + i + n, n, n * 1.01, 0.22, 0.2, vid), i * shag * 1000));
 
 // ---------- партия
-let luchiM = [], S, vid = [], voinVid = new Map(), zapas = [], nitki = [], kolca = [], luchi = [], iskry = [], iskryZapas = [];
+let voinI = null; const voinKukla = new THREE.Object3D(), voinCvet = new THREE.Color(), voinPachka = n => { if (voinI) { scene.remove(voinI); voinI.material.dispose(); voinI.dispose(); } voinI = new THREE.InstancedMesh(kvadrat, new THREE.MeshBasicMaterial({ map: Tiskra, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }), n); voinI.renderOrder = 11; voinI.frustumCulled = false; voinI.count = 0; scene.add(voinI); }; /* все искры в полёте — одна пачка и один вызов рисования (было: искра = свой лист и свой вызов, 200 искр = 200 вызовов); мест в пачке — risovanie.iskr_v_pachke, не хватило — пачка растёт вдвое */
+let luchiM = [], S, vid = [], nitki = [], kolca = [], luchi = [], iskry = [], iskryZapas = [];
 let seriya = +(localStorage.getItem('neon_seriya') || 0), semya = +(Q.get('seed') || 0) || (Date.now() % 1e9), konecT = -1, podskazkaT = 0;
 const metki = $('metki'), palec = list(D.vid_nit ? Tsvet : Tkolco, 12); palec.visible = false; // показ жеста: светящаяся капля, а не кольцо-указка
 const radius = d => ((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045) * (P.popkorn && d.tip !== 'hq' ? P.popkorn.razmer : 1);
@@ -150,7 +151,7 @@ const rzPosle = pobeda => { if (!blk || tren || !P.rezhisser || !UJ) return; con
 function novaya(pov = null) {
   document.body.classList.remove('ffpod'); // «Без слов»: поле, поднятое на поражении, встаёт на место
   for (const v of vid) { scene.remove(v.oreol, v.disk, v.obod, v.znak, v.kolco, v.zona, v.takt, v.luch); v.metka.remove(); }
-  for (const m of voinVid.values()) { m.visible = false; zapas.push(m); } voinVid.clear();
+  if (voinI) voinI.count = 0;
   const tz = pov ? null : tozhe; tozhe = null; const nomer = +(hran('neon_partij') || 0); nomerPartii = nomer; hran('neon_partij', nomer + 1); const dk = pov ? pov.uzel || 0 : dikTut(), blk0 = blokBudet(pov, dk), svoj = pov ? pov.stol : tz && tz.semya != null ? tz.stol : dk ? KV.dikZakon(D.sektora, dk) : !Q.get('zakon') && stol(D, galki(D.opyty, ruchnye), golosa, sopernik(D.lestnica, D.soperniki.spisok, blk0 ? BL.stupen(blk0) : lest.stupen), uchZ()), zk = pov ? pov.zakon : tz && tz.semya != null ? tz.zakon : svoj || Q.get('zakon') || (blk0 ? null : shlyapa(D.opyty, galki(D.opyty, ruchnye), golosa, nomer, D.zakony, Math.random)); zakon = D.opyty.find(o => o.zakon && o.k === zk) || null; partT = 0; uskor = 1;
   document.body.classList.toggle('ui2', !!galki(D.opyty, ruchnye).ui2); vdvoem = !!(pov && pov.onlajn); vkl = pov && pov.onlajn || karkas(vybrat(D.opyty, ruchnye, zakon && zakon.k)); if (vkl.nemoe) vkl.bezslov = true; document.body.classList.toggle('nemoe', !!vkl.nemoe); document.body.classList.toggle('drugbyl', !!hran('neon_drug_kas')); /* «Без слов» включает и «Захват без слов» */ P = primenit(D, vkl); ramkaPrim(); DN.nachalo(P.dengi); muz.sost.tiho = !vkl.pesnya; zapis = null;
   blk = null; if ((!pov || pov.sohrS && !pov.onlajn && !pov.vyzov && !pov.pere) && !dk && vkl.blok5 && P.lestnica && P.sektora && P.put) { const b = hran('neon_blok') || BL.izStupeni(lest.stupen); if (!BL.konec(b)) { blk = b; if (P.etalon && b.podryad == null) b.podryad = 0; const st = BL.stupen(b); if (lest.stupen !== st) { lest = { ...lest, stupen: st, rekord: Math.max(lest.rekord || 1, st) }; hran('neon_lestnica', lest); } } } // блок: узел карты задаёт уровень блока
@@ -727,15 +728,14 @@ function kadr(now) {
   const sl = $('slovo'); if (cel && P.delom && !S.itog && !nvSonByl) { const T = P.doma[cel.tip], t = T.imya.toUpperCase() + ' · ' + (cel.vlad === 1 && T.delo_svoj || T.delo); if (sl.textContent !== t) sl.textContent = t; sl.style.display = 'block'; sl.className = 'v' + cel.vlad; } else if (sl.style.display !== 'none') sl.style.display = 'none';
 
   // воины — искры с хвостом по ходу
-  const zhivye = new Set();
+  if (!voinI || S.voiny.length > voinI.instanceMatrix.count) voinPachka(Math.max(D.risovanie.iskr_v_pachke, S.voiny.length * 2)); let vi = 0; const m = voinKukla, mc = voinCvet;
   for (const w of S.voiny) {
-    zhivye.add(w.id); let m = voinVid.get(w.id);
-    if (!m) { m = zapas.pop() || list(Tiskra, 11); m.visible = true; voinVid.set(w.id, m); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), 0.25); }
-    const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = zk === 'veter' && w.sk ? Math.atan2((c.y - w.y) * w.sk, (c.x - w.x) * w.sk + P.veter.sila * S.veter * Math.hypot(c.x - w.x, c.y - w.y)) : Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); const iv = D.vid_nit && D.vid_nit.iskra || 1; m.scale.set((turbo ? 1.25 : 0.62) * mer * ves * iv, (turbo ? 0.24 : 0.3) * mer * ves * ves * iv, 1); m.material.color.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
-    if (zk === 'kom' && P.kom && ves > 1) { const K = ZV.kom, q = Math.min(1, (w.put || 0) / K.put); m.material.color.lerp(tmp.setHex(BELYJ), q * K.belee); m.scale.multiplyScalar(1 + q * K.rost); if (Math.random() < dt * K.sled * q) iskra(w.x, w.y, 0, 0, K.led, K.sled_s * (0.6 + q), K.sled_zh); } /* ком растёт, белеет и оставляет ледяной след */
+    const c = S.doma[w.v]; m.position.set(w.x, w.y, 0); m.rotation.z = zk === 'veter' && w.sk ? Math.atan2((c.y - w.y) * w.sk, (c.x - w.x) * w.sk + P.veter.sila * S.veter * Math.hypot(c.x - w.x, c.y - w.y)) : Math.atan2(c.y - w.y, c.x - w.x); const mer = 1 + 0.25 * Math.sin(chas * 18 + w.id), turbo = P.delom && w.iz === 'korobok', ves = vesVoina(P, w); const iv = D.vid_nit && D.vid_nit.iskra || 1; m.scale.set((turbo ? 1.25 : 0.62) * mer * ves * iv, (turbo ? 0.24 : 0.3) * mer * ves * ves * iv, 1); mc.setHex(CV[w.vlad]).lerp(tmp.setHex(BELYJ), turbo ? 0.6 : 0.25);
+    if (zk === 'kom' && P.kom && ves > 1) { const K = ZV.kom, q = Math.min(1, (w.put || 0) / K.put); mc.lerp(tmp.setHex(BELYJ), q * K.belee); m.scale.multiplyScalar(1 + q * K.rost); if (Math.random() < dt * K.sled * q) iskra(w.x, w.y, 0, 0, K.led, K.sled_s * (0.6 + q), K.sled_zh); } /* ком растёт, белеет и оставляет ледяной след */
     else if (zk === 'veter' && Math.random() < dt * ZV.veter.hvost * Math.abs(veterVid)) iskra(w.x, w.y, veterVid * ZV.veter.hvost_v, 0, zvC.getHex(), ZV.veter.hvost_s, ZV.veter.hvost_zh); /* искры срывает с отряда по ветру */
+    m.updateMatrix(); voinI.setMatrixAt(vi, m.matrix); voinI.setColorAt(vi, mc); vi++;
   }
-  for (const [id, m] of voinVid) if (!zhivye.has(id)) { m.visible = false; zapas.push(m); voinVid.delete(id); }
+  voinI.count = vi; voinI.instanceMatrix.needsUpdate = true; if (voinI.instanceColor) voinI.instanceColor.needsUpdate = true;
 
   // узлы сшибок: два света крутятся друг вокруг друга, размер по числу воинов
   let ui = 0; for (const u of S.uzly || []) for (const k of [1, 2]) { const m = uzlyVid[ui] || (uzlyVid[ui] = list(Tsvet, 11)); ui++; const n = u.kto[k].length, f = chas * 14 + k * Math.PI + u.id, r = 0.12 + 0.03 * Math.sqrt(n); m.visible = true; m.position.set(u.x + Math.cos(f) * r, u.y + Math.sin(f) * r, 0); m.scale.setScalar(0.7 + 0.28 * Math.sqrt(n)); m.material.color.setHex(CV[k]).lerp(tmp.setHex(BELYJ), 0.35); m.material.opacity = 0.95; if (Math.random() < 0.25) vzryv(u.x, u.y, CV[k], 1, 0.5); }
