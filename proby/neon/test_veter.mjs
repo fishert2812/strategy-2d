@@ -46,6 +46,31 @@ let zakonov = 0; for (const k of ZAKONY) { const z = await zakonOkno(k); zakonov
   nado(z.vidno, `закон ${k}: на ${z.t.toFixed(1)}-й секунде виден делом — небо в цвете закона ${z.nebo.toFixed(2)}, пыль в цвете закона ${(100 * z.pyl).toFixed(0)} %`);
   nado(z.uPolosy, `закон ${k}: значок закона у полосы сил (низ значка ${z.verh.toFixed(0)} pt), до ближнего Ядра ${z.ot.toFixed(0)} pt (нужно > 90)`); nado(!z.osh.length, `закон ${k}: ошибок скрипта нет ` + z.osh.join(' | ')); }
 { const z = await zakonOkno('veter', true); nado(!z.vidno && !z.uPolosy, `самопроверка: без галочки zakonvid закон делом не виден и значок не у полосы — тест это видит (k «${z.k}», волн ${z.voln})`); }
+// Прогноз хода (документ blok_1_zakony_po_triz.md): нить жеста под Ветром лежит по настоящему пути искр, под Снежным комом толстеет к дальней цели.
+async function prognozOkno(k, bez) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
+  if (bez) await p.addInitScript(() => { if (!sessionStorage.getItem('pr')) { sessionStorage.setItem('pr', 1); localStorage.setItem('neon_opyty', JSON.stringify({ zakonvid: 'vykl' })); } });
+  await p.goto(URL0 + '?seed=3&zakon=' + k); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+  await p.click('[data-m="dalshe"]'); await p.waitForTimeout(300); if (await p.$('#sop.on')) { await p.waitForTimeout(900); await p.mouse.click(195, 500); }
+  await p.waitForFunction(() => window.__neon.S.t > 1.2, null, { timeout: 30000 });
+  const D = await p.evaluate(() => window.__neon.S.doma.map(d => ({ id: d.id, v: d.vlad, x: d.x, y: d.y, px: window.__neon.vPx(d.x, d.y) })));
+  const sv = D.find(d => d.v === 1), dr = D.filter(d => d.v !== 1).sort((a, c) => Math.hypot(a.x - sv.x, a.y - sv.y) - Math.hypot(c.x - sv.x, c.y - sv.y)), bl = dr[0], dal = dr[dr.length - 1];
+  const pr = (c) => p.evaluate(([a, x, y]) => window.__neon.prognoz(a, x, y), [sv.id, c.x, c.y]);
+  const prB = await pr(bl), prD = await pr(dal); let put = [];
+  if (k === 'veter' && !bez) { await p.mouse.move(sv.px[0], sv.px[1]); await p.mouse.down(); await p.mouse.move(dal.px[0], dal.px[1], { steps: 5 }); await p.mouse.up();
+    for (let i = 0; i < 40; i++) { await p.waitForTimeout(90); const w = await p.evaluate(v => window.__neon.S.voiny.filter(w => w.vlad === 1 && w.v === v).map(w => [w.x, w.y]), dal.id); if (!w.length && put.length) break; put.push(...w); } }
+  await ctx.close(); return { sv, bl, dal, prB, prD, put, osh }; }
+const otLom = (q, L) => { let m = 1e9; for (let i = 1; i < L.length; i++) { const a = L[i - 1], c = L[i], dx = c.x - a.x, dy = c.y - a.y, u = Math.max(0, Math.min(1, ((q[0] - a.x) * dx + (q[1] - a.y) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(q[0] - a.x - dx * u, q[1] - a.y - dy * u)); } return m; };
+const mediana = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+{ const z = await prognozOkno('veter'), ot = z.put.map(q => otLom(q, z.prD)), pryamo = z.put.map(q => otLom(q, [z.sv, z.dal])), m = mediana(ot), mp = mediana(pryamo);
+  nado(z.prD && z.prD.length > 10 && z.put.length > 20, `прогноз Ветра: нить — ломаная из ${z.prD ? z.prD.length : 0} точек, замеров пути искр ${z.put.length}`);
+  nado(m <= 0.3, `прогноз Ветра: искры летят по нити жеста (срединное расхождение ${m.toFixed(2)} клетки, нужно не больше 0,3)`);
+  nado(mp > 0.3, `самопроверка: прямая нить при ветре расходится с путём искр (${mp.toFixed(2)} клетки) — тест это видит`); nado(!z.osh.length, 'прогноз Ветра: ошибок скрипта нет ' + z.osh.join(' | ')); }
+{ const z = await prognozOkno('kom'), wB = z.prB[z.prB.length - 1].w, wD = z.prD[z.prD.length - 1].w;
+  nado(wD / wB >= 1.8, `прогноз Снежного кома: конец нити у дальней цели толще, чем у ближней, в ${(wD / wB).toFixed(2)} раза (нужно не меньше 1,8)`);
+  nado(z.prD[1].w < z.prD[z.prD.length - 1].w && z.prD[z.prD.length - 1].b > 0.5, `прогноз Снежного кома: нить толстеет и белеет от планеты к цели (${z.prD[1].w.toFixed(2)} → ${wD.toFixed(2)})`); nado(!z.osh.length, 'прогноз Снежного кома: ошибок скрипта нет ' + z.osh.join(' | ')); }
+{ const z = await prognozOkno('veter', true); nado(z.prD === null, 'самопроверка: без галочки zakonvid нить жеста обычная, прогноза нет — тест это видит'); }
+console.log('паспорт: прогноз хода — заказано 3 партии (Ветер, Снежный ком, самопроверка), сыграно 3');
 console.log(`паспорт: закон виден — заказано законов ${ZAKONY.length} и самопроверка, сыграно ${zakonov} и 1`);
 console.log(`паспорт: заказано 3 партии (узел 13 с ветром, узел 7 без, самопроверка), сыграно 3; провалов ${plokho.length}`);
 await b.close(); if (plokho.length) { console.log('ПРОВАЛ: ' + plokho.length); process.exit(1); }
