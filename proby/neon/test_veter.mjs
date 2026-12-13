@@ -92,7 +92,24 @@ async function zakonStart(k, q = '') { const ctx = await b.newContext({ viewport
   await p.evaluate(() => { const N = window.__neon; for (const o of [N.D, N.P]) if (o.zakon_vid && o.zakon_vid.razgon) o.zakon_vid.razgon = { ...o.zakon_vid.razgon, puls: 0 }; }); await p.waitForTimeout(300);
   const bez = await p.evaluate(() => new Promise(ok => { let mx = 0, n = 0; const h = setInterval(() => { mx = Math.max(mx, window.__neon.razgonPuls().puls); if (++n > 40) { clearInterval(h); ok(mx); } }, 30); }));
   nado(bez < 0.04, `самопроверка: без числа пульса Ядра не бьются (размах ${(100 * bez).toFixed(0)} %) — тест это видит`); await ctx.close(); }
-console.log('паспорт: прогноз хода — заказано 5 партий (Ветер, Снежный ком, самопроверка, Кипяток, Разгон), сыграно 5');
+// Великий обмен: порог виден меткой на полосе сил, отсчёт идёт делом без слов, цель под пальцем показывает будущее число.
+async function obmenOkno(bez) { const { ctx, p, osh } = await zakonStart('obmen');
+  if (bez) await p.evaluate(() => { const N = window.__neon; for (const o of [N.D, N.P]) if (o.zakon_vid) o.zakon_vid.obmen = { ...o.zakon_vid.obmen, porog: 0 }; });
+  await p.waitForTimeout(300); const m0 = await p.evaluate(() => { const N = window.__neon, v = document.querySelector('#verh').getBoundingClientRect(); return { ...N.obmenVid(), gde: [...document.querySelectorAll('#verh .obm')].map(e => (e.getBoundingClientRect().x + 1 - v.x) / v.width), dolya: N.P.obmen.dolya }; });
+  await p.evaluate(() => { const S = window.__neon.S; S.botT = 1e9; S.t = Math.max(S.t, window.__neon.P.obmen.ne_ranshe_s + 1); for (const d of S.doma) if (d.vlad === 1) d.n = 60; });
+  await p.waitForTimeout(2600); const m1 = await p.evaluate(() => window.__neon.obmenVid());
+  await p.waitForFunction(() => window.__neon.S.obOtschet != null, null, { timeout: 15000 }); await p.waitForTimeout(400);
+  const D = await p.evaluate(() => window.__neon.S.doma.map(d => ({ id: d.id, v: d.vlad, x: d.x, y: d.y, n: Math.floor(d.n + 1e-6), px: window.__neon.vPx(d.x, d.y) }))), sv = D.find(d => d.v === 1), zerk = q => D.find(d => d !== q && Math.abs(d.x + q.x) < 1e-6 && Math.abs(d.y + q.y) < 1e-6), c = D.find(d => d.v === 0 && zerk(d)) || D.find(d => d.v === 2), zer = zerk(c);
+  await p.mouse.move(sv.px[0], sv.px[1]); await p.mouse.down(); await p.mouse.move(c.px[0], c.px[1], { steps: 5 }); await p.waitForTimeout(300);
+  const m2 = await p.evaluate(id => { const N = window.__neon, e = N.vid[id].metka, pd = document.querySelector('#podskazka'); return { ...N.obmenVid(), bud: e.dataset.bud, slova: pd.textContent && getComputedStyle(pd).opacity !== '0' ? pd.textContent : '', zerN: 0 }; }, c.id);
+  const zn = await p.evaluate(id => Math.floor(window.__neon.S.doma[id].n + 1e-6), zer.id); await p.mouse.move(sv.px[0], sv.px[1], { steps: 2 }); await p.mouse.up(); await ctx.close(); return { m0, m1, m2, zn, osh }; }
+{ const z = await obmenOkno();
+  nado(z.m0.metok === 2 && Math.abs(z.m0.gde[0] - z.m0.dolya) < 0.02 && Math.abs(z.m0.gde[1] - (1 - z.m0.dolya)) < 0.02, `Обмен: на полосе сил 2 метки порога на долях ${z.m0.gde.map(g => g.toFixed(2)).join(' и ')} (порог правила ${z.m0.dolya})`);
+  nado(z.m0.nal === 0 && z.m1.nal > 0.25 && z.m1.nal < 1, `Обмен: сторона держит перевес — метка наливается (${z.m0.nal.toFixed(2)} → ${z.m1.nal.toFixed(2)} за 2,6 с)`);
+  nado(z.m2.skoro && !z.m2.slova, `Обмен: отсчёт идёт делом, слов отсчёта на поле нет («${z.m2.slova}»)`);
+  nado(z.m2.bud != null && Math.abs(+z.m2.bud - z.zn) <= 1, `Обмен: цель под пальцем показывает будущее число ${z.m2.bud}, у зеркальной планеты сейчас ${z.zn}`); nado(!z.osh.length, 'Обмен: ошибок скрипта нет ' + z.osh.join(' | ')); }
+{ const z = await obmenOkno(true); nado(z.m1.nal === 0 && !!z.m2.slova && z.m2.bud == null, `самопроверка: без числа porog метка не наливается, отсчёт словами («${z.m2.slova.slice(0, 14)}…»), будущего числа нет — тест это видит`); }
+console.log('паспорт: прогноз хода — заказано 7 партий (Ветер, Снежный ком, самопроверка, Кипяток, Разгон, Обмен и его самопроверка), сыграно 7');
 console.log(`паспорт: закон виден — заказано законов ${ZAKONY.length} и самопроверка, сыграно ${zakonov} и 1`);
 console.log(`паспорт: заказано 3 партии (узел 13 с ветром, узел 7 без, самопроверка), сыграно 3; провалов ${plokho.length}`);
 await b.close(); if (plokho.length) { console.log('ПРОВАЛ: ' + plokho.length); process.exit(1); }
