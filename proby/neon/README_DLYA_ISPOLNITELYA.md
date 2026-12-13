@@ -60,7 +60,7 @@
 | `natyag.js` + `natyag.json` | Старая подстройка «Натяжение» и ходы бота | `shag()`, `nachalo()`, `bot()` |
 | `lestnica.js` | 30 узлов: соперник узла, босс, сектор, закон сектора, уроки, цели, звёзды | `sopernik`, `sektor`, `stol`, `urokUzla`, `celUzla`, `chervoUzla`, `zvezdy`, `vyzov` |
 | `cel.js` | Цели «Успей»/«Продержись» по самому полю | `celPolya`, `zvezdyCeli` |
-| `karta.js` / `karta2.js` | Карта-сеть SVG (старая) / большая карта на весь экран с развилками (галочка `velk`) | `kartaSvg`, `kartaSvg2`, `graf`, `otkryt` |
+| `razvilki.js` | Развилки похода: логика без рисования (карта узлов `karta.js`/`karta2.js` удалена; прежние режимы без галактики показывают список ступеней) | `tekushchie`, `dikSt`, `dikZakon`, `otkryt` |
 | `put.js` | Путь похода без рисования (карту рисует `galaktika.js`): ключи уровней и стражей, что горит, что открыто, где игрок | `klyuch`, `klyuchStr`, `izKlyucha`, `model`, `sost`, `rodilas`, `vsegoZvezd` |
 | `opyty.js` | Галочки: что включено, как выключенная галочка вырезает свой раздел чисел | `galki`, `vybrat`, `primenit`, `nabor` |
 | `zakony.js` | Шляпа законов вне похода | `shlyapa` |

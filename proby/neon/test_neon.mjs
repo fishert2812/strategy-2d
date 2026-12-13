@@ -165,13 +165,6 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   S.t += 99; const d = rodit(S, A, 0, 0, 99); set.obnovit(S, A, 4, 1 / 30, CV); const nov = set.rebra().filter(e => e.b === d.id), star = set.rebra().filter(e => e.b !== d.id);
   ok(nov.length > 0 && nov.every(e => e.rost < 0.1) && star.every(e => e.rost === 1), 'нить к рождённой звезде не растёт или старые нити сбросились'); for (let i = 0; i < Math.ceil(U.rost_s * 30) + 2; i++) set.obnovit(S, A, 4, 1 / 30, CV); ok(nov.every(e => e.rost === 1), 'нить к звезде не доросла за rost_s');
   console.log(`ПАСПОРТ: узлы врастают в сеть, отростков на планету ${U.n} (на тесном поле ${U.n_mnogo}), квадратов с ними ${qa}, без них ${qb}; нитей к новой звезде ${nov.length}, растут ${U.rost_s} с`); }
-// 20. карта-сеть: 30 узлов в границах и не слипаются, сеть связна и гуще бус; свои нити горят только между взятыми; нить к только что взятой растёт; галочка возвращает список
-{ const { primenit, vybrat } = await import('./opyty.js'), { mesta, niti, kartaSvg } = await import('./karta.js'), K = RAW.karta, SP = RAW.soperniki.spisok, M = mesta(K, SP.length), E = niti(K, M); let mn = 1e9; for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) mn = Math.min(mn, Math.hypot(M[i].x - M[j].x, M[i].y - M[j].y));
-  ok(M.length === 30 && M.every(p => p.x >= K.r * 2 && p.x <= K.shir - K.r * 2 && p.y >= K.r * 2 && p.y <= K.vys - K.r * 2) && mn >= K.r * 2.6 && M[0].y > M[29].y + K.vys / 2, `узлы карты за краем или слиплись: ближайшие на ${mn.toFixed(1)}`); ok(E.length >= 40 && E.length <= 70 && M.every((_, i) => i === 0 || E.some(e => e[1] === i && e[0] === i - 1)), 'сеть карты не связна или не та по густоте: ' + E.length);
-  const sv = (tr, st, nov) => kartaSvg(K, SP, tr, st, nov, 5), n = (t, re) => (t.match(re) || []).length, t0 = sv([], 1, 0), t7 = sv([1, 2, 3, 4, 5, 6, 7], 8, 7), svoi = E.filter(e => e[1] < 7).length;
-  ok(n(t0, /class="kn s/g) === 0 && n(t0, /class="ku0 tut/g) === 1 && n(t0, /class="ku0 moj/g) === 0, 'пустая карта уже горит'); ok(n(t7, /class="kn s/g) === svoi && n(t7, /class="ku0 moj/g) === 7 && /data-n="8"/.test(t7.match(/<g class="ku0 tut[^>]*>/)[0]) && n(t7, /class="kn s rost"/g) === E.filter(e => e[1] === 6 && e[0] < 7).length && n(sv([1, 2, 3, 4, 5, 6, 7], 8, 0), / rost"/g) === 0, 'свои нити, узлы или растущая нить на карте не те');
-  ok(!/dasharray|stroke-dash/.test(t7), 'на карте пунктир'); ok(n(t0, /<g class="ku0/g) === 1 + K.vidno + 1 && n(t7, /<g class="ku0/g) === 7 + 1 + K.vidno + 1 && n(sv(SP.map((_, i) => i + 1), 31, 0), /<g class="ku0 moj/g) === 30, 'сеть карты не вырастает с победами: узлов видно не столько'); ok(primenit(RAW, vybrat(RAW.opyty, {})).karta && !primenit(RAW, vybrat(RAW.opyty, { karta: 'vykl' })).karta && !primenit(RAW, vybrat(RAW.opyty, { put: 'vykl' })).karta, 'галочка карты не работает');
-  console.log(`ПАСПОРТ: карта-сеть, узлов ${M.length}, нитей ${E.length}, ближайшие узлы на ${mn.toFixed(1)} при радиусе ${K.r}; при 7 взятых горит нитей ${svoi}, растёт ${n(t7, /class="kn s rost"/g)}`); }
 // 21. тема «живая сеть»: в словах, которые видит игрок, нет роя, Гнезда, воинов и «системы»; слова «нейросеть» в игре нет; имена узлов короткие и разные
 { const vid = JSON.stringify(RAW, (k, v) => k === '_' ? undefined : v), m = readFileSync(new URL('./main.js', import.meta.url), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).map(l => l.replace(/\/\/ .*$/, '')).join('\n'), stroki = (m.match(/(['"`])(?:(?!\1)[^\\\n]|\\.)*\1/g) || []).join(' '), plohie = /(^|[^а-яё])(ро[йяюе]м?|гнезд[а-яё]*|воин[а-яё]*|систем[а-яё]*|нейро[а-яё]*)(?![а-яё])/gi;
   const a = vid.match(plohie) || [], b = stroki.match(plohie) || []; ok(a.length === 0 && b.length === 0, 'в игре остались слова старой темы: ' + [...new Set([...a, ...b])].join(', '));
@@ -293,15 +286,8 @@ if (!existsSync(new URL('./natyag.js', import.meta.url))) console.log('ПАСП�
   ok(!('lab' in primenit(RAW, { lab: false })) && primenit(RAW, { lab: true }).lab.derzhat_ms >= 400, 'галочка «Лаборатория отдельно» не выключается или окно открывается от случайного касания'); }
 /* 34. победа на карте: победа в походе уходит на карту, где звёзды падают на только что зажжённый узел; поражение, переигровка и
    вызов дня остаются окном итога. */
-{ const { naKarte } = await import('./itog.js'), { kartaSvg } = await import('./karta.js'), b = { itogk: {}, pobeda: true, sop: { st: 5 }, karta: {} };
-  ok(naKarte(b) && !naKarte({ ...b, pobeda: false }) && !naKarte({ ...b, tren: true }) && !naKarte({ ...b, vyzov: 3 }) && !naKarte({ ...b, itogk: undefined }) && !naKarte({ ...b, karta: undefined }), 'победа на карте показывается не тогда');
-  const svg = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 5, 6, { 5: 2, 4: 3 }); ok(/class="kz nov"[^>]*>★★☆/.test(svg) && (svg.match(/kz nov/g) || []).length === 1, 'звёзды нового узла на карте не падают'); }
-/* 35. узлы карты разведены: любые два узла не ближе karta.razvesti (не меньше 44 точек — палец попадает в нужный), путь идёт снизу вверх,
-   все узлы внутри карты. Раньше узлы 2 и 3 стояли в 15 точках друг от друга. */
-{ const { mesta } = await import('./karta.js'), K = RAW.karta, M = mesta(K, RAW.soperniki.spisok.length); let mn = 1e9;
-  for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) mn = Math.min(mn, Math.hypot(M[i].x - M[j].x, M[i].y - M[j].y));
-  ok(K.razvesti >= 44 && mn >= K.razvesti - 0.5, `узлы карты ближе ${K.razvesti}: ${mn.toFixed(1)}`);
-  ok(M.every((p, i) => i + 3 >= M.length || M[i + 3].y < p.y) && M.every(p => p.x >= K.pole - 0.01 && p.x <= K.shir - K.pole + 0.01 && p.y >= K.pole - 0.01 && p.y <= K.vys - K.pole + 0.01), 'после разведения путь не идёт вверх или узел вылез за карту'); }
+{ const { naKarte } = await import('./itog.js'), b = { itogk: {}, pobeda: true, sop: { st: 5 }, karta: {} };
+  ok(naKarte(b) && !naKarte({ ...b, pobeda: false }) && !naKarte({ ...b, tren: true }) && !naKarte({ ...b, vyzov: 3 }) && !naKarte({ ...b, itogk: undefined }) && !naKarte({ ...b, karta: undefined }), 'победа на карте показывается не тогда'); }
 /* 36. первая партия новичка — победа: с умной подстройкой новый игрок начинает с мягкого соперника (natyag umno.s_start). Робот-новичок
    (ход раз в 8 с, часто ошибается) на узле 1 выигрывает первую партию почти всегда; со старым началом проигрывал 3 из 4. */
 if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await import('./natyag.js'), NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), { primenit, vybrat } = await import('./opyty.js'), { sopernik, nastroit } = await import('./lestnica.js');
@@ -320,10 +306,6 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   const seichas = [8, 11].map(st => igra(st)), bylo = [8, 11].map(st => igra(st, 30));
   console.log(`ПАСПОРТ: «Пояс», «Успей», робот раз в 3 с, побед из 8 на узлах 8 и 11: сейчас ${seichas.join(' и ')}, при 30 с было ${bylo.join(' и ')}`);
   ok(seichas.every(x => x >= 2) && seichas[0] + seichas[1] > bylo[0] + bylo[1], '«Успей» в «Поясе» — стена для неспешного игрока'); }
-/* 38. вызов дня на карте: на узле дня вспыхивает солнце, его можно коснуться (ловится как узел); без вызова солнца нет; галочка выключается. */
-{ const { kartaSvg } = await import('./karta.js'), { primenit } = await import('./opyty.js'), a = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 0, 6, null, 9), b = kartaSvg(RAW.karta, RAW.soperniki.spisok, [1, 2, 3, 4, 5], 6, 0, 6, null, 0);
-  ok((a.match(/class="kvz" data-vz="9"/g) || []).length === 1 && a.includes('☀️') && !b.includes('kvz'), 'солнце вызова дня на карте не там или лишнее');
-  ok(!('vzk' in primenit(RAW, { vzk: false, vyzov: true, karta: true })) && !('vzk' in primenit(RAW, { vzk: true, vyzov: false, karta: true })) && primenit(RAW, { vzk: true, vyzov: true, karta: true, put: true }).vzk.kasanie_px >= 22, 'галочка «Вызов дня на карте» не выключается'); }
 /* 39. Последний узел сектора — без цели «Успей»: там и так сильнейший соперник сектора. Прогон похода роботом «ход раз в 3 с»: узел 12 с «Успей»
    брали с 10-й попытки (другие последние узлы — со 2-й), без неё — со 2–3-й. «Успей» перенесено на узел 10. */
 { const { primenit, vybrat } = await import('./opyty.js'), { celUzla } = await import('./lestnica.js'), Sk = RAW.sektora, NS = RAW.soperniki.spisok.length, L = NS / Sk.spisok.length;
@@ -355,18 +337,10 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   let horosho = 0; const N = 10; for (let k = 0; k < N; k++) if ([1, 2, 3].every(st => igra(st, k * 2 + 1) || igra(st, k * 2 + 2))) horosho++;
   console.log(`ПАСПОРТ: уроки 1–3, робот раз в 3 с без подстройки: все три узла не дольше 2 попыток в ${horosho} сериях из ${N}`);
   ok(horosho >= 9, 'робот-новичок застревает на узлах-уроках'); }
-/* 44. Финал: победа на последнем узле зажигает всю твою сеть волной от Сердца — чем дальше узел, тем позже; без победы на 30 волны нет;
-   после 30 поход идёт дальше (узел 31 — соперник из тех же причуд). Галочка выключается. */
-{ const { kartaSvg } = await import('./karta.js'), { primenit } = await import('./opyty.js'), { sopernik } = await import('./lestnica.js'), N = RAW.soperniki.spisok.length, vse = Array.from({ length: N }, (_, i) => i + 1);
-  const a = kartaSvg(RAW.karta, RAW.soperniki.spisok, vse, N + 1, N), z = [...a.matchAll(/data-n="(\d+)"/g)].length, d = [...a.matchAll(/fin" style="animation-delay:([\d.]+)s" data-n="(\d+)"/g)].map(m => [+m[2], +m[1]]);
-  const dN = d.find(([n]) => n === N), d1 = d.find(([n]) => n === 1);
-  ok(d.length === N && z === N && dN && d1 && dN[1] < d1[1], `финал: узлов с волной ${d.length} из ${N}, Сердце ${dN && dN[1]} с, узел 1 ${d1 && d1[1]} с`);
-  ok(!kartaSvg(RAW.karta, RAW.soperniki.spisok, vse.slice(0, -1), N, N - 1).includes(' fin"') && !kartaSvg(primenit(RAW, { fin: false, karta: true, put: true }).karta, RAW.soperniki.spisok, vse, N + 1, N).includes(' fin"'), 'волна финала без победы на последнем узле или галочка не выключается');
-  const s31 = sopernik(RAW.lestnica, RAW.soperniki.spisok, N + 1); ok(s31.st === N + 1 && s31.imya, 'после последнего узла поход не идёт дальше'); }
 /* 31. экранный код разбирается: main.js тест не загружает, и ошибка синтаксиса в нём (дважды объявленное имя, оборванная строка)
    проходила все проверки и ломала игру целиком. */
 { const { execFileSync } = await import('node:child_process'), { writeFileSync, mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), dir = mkdtempSync(join(tmpdir(), 'neon-'));
-  for (const f of ['main.js', 'karta.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js', 'teksty.js', 'otlov.js', 'druzya.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
+  for (const f of ['main.js', 'razvilki.js', 'itog.js', 'sohran.js', 'zhurnal.js', 'igrok.js', 'onlajn.js', 'set.js', 'muzyka.js', 'svyaz.js', 'fon.js', 'zvuki.js', 'kopiya.js', 'teksty.js', 'otlov.js', 'druzya.js']) { const k = join(dir, f.replace('.js', '.mjs')); writeFileSync(k, readFileSync(new URL('./' + f, import.meta.url)));
     try { execFileSync(process.execPath, ['--check', k], { stdio: 'pipe' }); } catch (e) { ok(false, f + ' не разбирается: ' + String(e.stderr).split('\n').slice(0, 5).join(' ')); } }
   for (const f of ['main.js', 'onlajn.js']) readFileSync(new URL('./' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => { const m = l.match(/ \/\/ [А-ЯЁа-яё«].*$/); // комментарий съел код: после него на той же строке вызов
     if (m && /(\bif \(|\);|\) \{|\bconst |\blet )/.test(m[0])) ok(false, `${f}:${i + 1}: после комментария на той же строке код — он не выполнится: ${m[0].slice(0, 90)}`); }); }
@@ -547,17 +521,12 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const { primenit, vyb
   console.log(`ПАСПОРТ: английский — заказано все строки tekst; вышло строк ${(JSON.stringify(EN.tekst).match(/":"/g) || []).length}, пропусков ${bad.length}, имён уровней и стражей ${im.length}, языки ${YZ.YAZYKI.join('/')}`); }
 /* 52. путь с развилками (галочка velk, karta2.js; Роман 04.12 23:44 «Сделай путь не линейным с развилками»): в секторах 2–5 после входа нить расходится
    на свою и дикую по 4 узла и сходится в боссе; на развилке до выбора твой бой на обоих узлах; дикая нить — свой закон, та же сила; спящая нить пройденного сектора открыта. */
-{ const KV = await import('./karta2.js'), { primenit, galki } = await import('./opyty.js'), P = primenit(RAW, galki(RAW.opyty, {})), Sk = P.sektora, G = KV.graf(P.karta, Sk, 30), dik = G.uz.filter(u => u.dik);
+{ const KV = await import('./razvilki.js'), { primenit, galki } = await import('./opyty.js'), P = primenit(RAW, galki(RAW.opyty, {})), Sk = P.sektora;
   ok(P.karta.velk && !primenit(RAW, { ...galki(RAW.opyty, {}), velk: false }).karta.velk, 'галочка «Карта на весь экран» не выключается');
-  ok(G.uz.length === 46 && dik.length === 16 && dik.every(u => u.st % 6 >= 2 && u.st % 6 <= 5 && u.st > 6), 'дикие нити не там: узлов ' + G.uz.length + ', диких ' + dik.length);
-  const vhod = (a, b) => G.E.some(e => e[0] === a && e[1] === b); ok(vhod(7, 8) && vhod(7, 122) && vhod(125, 12) && vhod(11, 12) && !vhod(6, 122), 'развилка не расходится от входа и не сходится в боссе');
   ok(JSON.stringify(KV.tekushchie(Sk, 8, {})) === '[8,122]' && JSON.stringify(KV.tekushchie(Sk, 9, { 2: 'd' })) === '[123]' && JSON.stringify(KV.tekushchie(Sk, 9, {})) === '[9]' && JSON.stringify(KV.tekushchie(Sk, 3, {})) === '[3]', 'твой бой на развилке не тот');
   ok(KV.dikSt(Sk, 123) === 9 && KV.dikZakon(Sk, 123) === 'razgon' && Sk.spisok.slice(1).every(s => s.dikaya && s.dikaya.zakon !== s.zakon && RAW.opyty.some(o => o.zakon && o.k === s.dikaya.zakon)), 'у дикой нити не своя погода или другая сила');
   ok(!KV.otkryt(Sk, 123, 12) && KV.otkryt(Sk, 123, 13) && KV.otkryt(Sk, 9, 13), 'спящая нить пройденного сектора не открыта для звёзд');
-  const svg = KV.kartaSvg2(P.karta, G, Sk.spisok.map(s => s.imya), { lit: [1, 2, 3, 4, 5, 6, 7], cur: [8, 122] }); ok((svg.match(/class="ku0[^"]*tut[^"]*vyb/g) || []).length === 2 && (svg.match(/data-n="/g) || []).length === 46 && !/dasharray/.test(svg), 'на карте развилка не зовёт выбрать или узлов не 46');
-  const u = id => G.po(id); ok(KV.nevybrana(Sk, u(9), { 2: 'd' }, 9, 9) && !KV.nevybrana(Sk, u(123), { 2: 'd' }, 9, 9) && KV.nevybrana(Sk, u(123), {}, 9, 9) && !KV.nevybrana(Sk, u(123), {}, 8, 8) && !KV.nevybrana(Sk, u(9), { 2: 'd' }, 13, 13), 'невыбранная нить не гаснет или гаснет после босса');
-  const mj = readFileSync(new URL('./main.js', import.meta.url), 'utf8'); ok(/e\.innerHTML = shtorka \? dom\(\) \+ `<button class="ten" data-m="dom"[^`]*<div class="shtorka">/.test(mj) && /const shtorka = [^;]*v === 'uzel'[^;]*v === 'vzk'/.test(mj), 'карточка узла не шторкой поверх карты');
-  console.log(`ПАСПОРТ: путь с развилками — узлов ${G.uz.length} (диких ${dik.length}), нитей ${G.E.length}, звёзд ${G.uz.length * 3}; дикие законы ${Sk.spisok.slice(1).map(s => s.dikaya.zakon).join(', ')}`); }
+  console.log(`ПАСПОРТ: развилки похода — логика без карты; дикие законы ${Sk.spisok.slice(1).map(s => s.dikaya.zakon).join(', ')}`); }
 /* 53. Неон 75: на узлах-уроках поле построено руками — планеты не налезают друг на друга телами (радиус как в main.js, с запасом 0,1 клетки).
    Самопроверка: нарочно сдвинутая планета обязана дать налезание. */
 { const { primenit, vybrat } = await import('./opyty.js'), L = await import('./lestnica.js');
