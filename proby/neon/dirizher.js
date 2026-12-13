@@ -11,7 +11,7 @@ const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hyp
 export function nachalo(J, M, T, S, D, o) {
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
-  T.dz = { th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0 };
+  T.dz = { th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
   return T.dz;
 }
 const temp = (J, Z, S) => cl(Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу
@@ -34,17 +34,30 @@ export function shag(J, M, NJ, T, S, D, dt) {
   const e = d - cel; if (!(spit && e < 0)) Z.x = cl(Z.x + J.ki * e * dt, Z.ot, Z.do); // не играет — помощи нет
   const dno = Z.x <= Z.ot + 0.01; // дирижёр упёрся: помощь паузой и «руками» кончилась — остаются рывки и вылазки
   if (S.t >= J.mera.merit_s) { Z.sx += Z.x * dt; Z.st += dt; }
-  if (!urok) { const tp = temp(J, Z, S), p = cl(tp * cl(Math.exp(-Z.x / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
+  if (!urok) { const tp = temp(J, Z, S); let p = cl(tp * cl(Math.exp(-Z.x / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
     T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x)); T.um = J.um && J.um.pri0 + J.um.naTh * Z.th > 0 ? cl(J.um.pri0 + J.um.naTh * Z.th + J.um.naX * (Z.x - Z.x0), J.um.min, J.um.max) : 0; /* слабому игроку (мера не выше нуля) ум не достаётся совсем */
+    if (Z.zk) { zerkalo(J, Z, T, d, dt, tp); p = T.b.dumaet_s; }
     if (!Z.n && S.t < J.zhdat_s) T.hodT = Math.max(T.hodT, p * 0.5); else if (T.hodT > p * 1.2) T.hodT = p * 1.2; // ждёт первого посыла игрока; пауза стала короче — не досиживает старую
 }
-  if (!urok && Z.faza === 'razv' && d < cel && S.t >= J.vol.ne_ranshe_s && S.t - Z.poslT <= J.vol.aktiv_s && S.t - (Z.volT ?? -99) >= J.vol.kazhdye_s * (dno ? J.vol.naDne : 1) && Z.vol < J.vol.raz && (Z.vol ? Z.x <= Z.x0 - J.vol.xNizhe : Z.ispug || dno)) {
+  if (!urok && !Z.zk && Z.faza === 'razv' && d < cel && S.t >= J.vol.ne_ranshe_s && S.t - Z.poslT <= J.vol.aktiv_s && S.t - (Z.volT ?? -99) >= J.vol.kazhdye_s * (dno ? J.vol.naDne : 1) && Z.vol < J.vol.raz && (Z.vol ? Z.x <= Z.x0 - J.vol.xNizhe : Z.ispug || dno)) {
     const hq = S.doma.find(q => q.tip === 'hq' && q.vlad === 1), n = hq ? ryvok(J, S, D, Z.vol ? Math.max(J.vol.ostatok, hq.n * J.vol.ostDolya) : Math.max(2, J.vol.ostatok * D.doma.hq.potolok / 60)) : 0;
     if (n) { Z.vol++; Z.volT = S.t; T.hodT = J.vol.pauza_s; T.bezHqDo = S.t + J.vol.hq_pauza_s; } }
   if (!urok && Z.faza === 'razv' && d >= Math.max(J.otch.naDne, J.otch.dolya - J.otch.spad * (S.t - Z.razvT)) && Z.x < Z.x0 && S.t - (Z.otchT ?? -99) >= J.otch.pauza_s) vylazka(J, Z, S, D);
   const bylo = T.hodT; NT.shag(NJ, T, S, D, dt);
   if (!urok && T.hodT > bylo) { const tp = temp(J, Z, S); if (J.pauza.strogo) T.hodT = Math.max(T.hodT, tp); if (T.hodT < tp - 1e-9) Z.bystree++; } // бот сходил: следующий ход не раньше живого темпа игрока
 }
+// «Зеркало» (design/neon_zerkalo.md; Роман 13.12: «бот который копирует игру… Чуть хуже тебя… копировать тебя с разной точностью»): темп, «руки», доля умных ходов и ошибки бота
+// берутся из почерка игрока (pocherk.js) и умножаются на точность. Страховка: партия идёт в одни ворота — точность в этой партии сдвигается не больше чем на strah.shir.
+export const zerkVkl = (J, z) => !!(J.zerk && z && z.p && z.p.n >= J.zerk.min_partij && z.ur >= J.zerk.uroven_ot); // зеркало включается, когда почерк накоплен и уровень игрока не ниже порога: слабому игроку копия даёт долгие партии-стены, его ведёт прежний «Дирижёр»
+const mezh = (x, [a, b]) => cl((x - a) / (b - a), 0, 1);
+export const umPocherka = (K, p) => (mezh(p.zashchita, K.um.zashchita) + mezh(p.pereliv, K.um.pereliv) + mezh(p.udar, K.um.udar)) / 3; // какую долю ходов игрок делает «с прогнозом»
+function zerkalo(J, Z, T, d, dt, tp) {
+  const K = J.zerk, q = Z.zk, p = q.p; q.a = cl(q.a + K.strah.ku * (d - K.strah.cel) * dt, -K.strah.shir, K.strah.shir); const acc = cl(q.acc + q.a, K.ot, K.do);
+  T.b = { dumaet_s: cl(Math.max(p.temp, tp * K.temp_zhivoj) / acc, J.pauza.ot, J.pauza.do), oshibka: cl(K.osh_k * (1 - p.raschet) + K.osh_acc * (1 - acc), 0, K.osh_do) };
+  T.ruki = cl(Math.ceil(p.ruki - 0.05), 1, K.ruki_do); T.lider = null; T.um = cl(umPocherka(K, p) * acc, 0, 1); q.accT = acc;
+}
+// После партии: точность копии растёт после победы игрока и падает после поражения (Роман 13.12: «80% - и растет - чтобы чуть сложнее - но ты выигрывал»). ruch — ползунок лаборатории: точность стоит.
+export function zerkPosle(J, sost, pobeda) { const K = J.zerk, s = sost || { acc: K.acc0 }; return s.ruch != null ? s : { ...s, acc: +cl(s.acc + (pobeda ? K.vverh : -K.vniz), K.ot, K.do).toFixed(3) }; }
 // Вылазка отчаяния: проигрывающий бот бросает половину своего Ядра на ближнюю планету игрока — Ядро худеет, и игрок может дожать.
 function vylazka(J, Z, S, D) {
   const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || hq.n < J.otch.min * D.doma.hq.potolok) return;
