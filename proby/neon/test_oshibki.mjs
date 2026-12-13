@@ -89,8 +89,9 @@ console.log('Поход пройден: итог виден сразу, «Дал
 
 console.log('Итог блока: счёт «В блоке N из 15 ★» тот же, что «★ N/15» у звезды блока в галактике (у пройденных уровней без записи звёзд расходились: 3 и 7)');
 { const p = await igra({ neon_blok: blok(1, 4) }); await pobeda(p, 3, 5000);
-  const a = await p.evaluate(() => { const S = window.__neon.gk.sost(); let g = 0; for (let u = 0; u < 5; u++) g += S.zvUr(1, u); const zu = JSON.parse(localStorage.getItem('neon_zv_urovni') || '{}'); let zap = 0; for (let i = 1; i <= 5; i++) zap += zu['1.' + i] || 0; return { g, zap, tx: (document.querySelector('#menu .pob2 .tih') || {}).innerText || '' }; }), m = /В блоке (\d+) из 15/.exec(a.tx);
+  const a = await p.evaluate(() => { const S = window.__neon.gk.sost(); let g = 0; for (let u = 0; u < 5; u++) g += S.zvUr(1, u); const zu = JSON.parse(localStorage.getItem('neon_zv_urovni') || '{}'); let zap = 0; for (let i = 1; i <= 5; i++) zap += zu['1.' + i] || 0; return { g, zap, tx: (document.querySelector('#menu .pob2 .tih') || {}).innerText || '', vs: (document.querySelector('#menu .schet b') || {}).innerText || '' }; }), m = /В блоке (\d+) из 15/.exec(a.tx);
   nado(m && +m[1] === a.g && a.g === 7, `в строке итога «${a.tx}», у звезды блока в галактике ★ ${a.g}/15 — одно число (4 пройденных без записи по 1 ★ и 3 ★ за пятый)`);
+  nado(a.vs.trim() === '★ ' + a.g, `верхняя плашка «${a.vs}» показывает тот же счёт (пройден один блок)`);
   nado(a.zap === 3 && a.zap !== a.g, `самопроверка: прежний счёт только по записям даёт ${a.zap} — расходится с галактикой, замер краснеет`); nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt(); }
 
 console.log('З-Э30: у Ядра соперника на поле «Пояса» значок попкорна файлом, а не эмодзи');
