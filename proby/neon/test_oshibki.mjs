@@ -94,6 +94,12 @@ console.log('Итог блока: счёт «В блоке N из 15 ★» то�
   nado(a.vs.trim() === '★ ' + a.g, `верхняя плашка «${a.vs}» показывает тот же счёт (пройден один блок)`);
   nado(a.zap === 3 && a.zap !== a.g, `самопроверка: прежний счёт только по записям даёт ${a.zap} — расходится с галактикой, замер краснеет`); nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt(); }
 
+console.log('Поражение: у пяти кружков стоит строка места словами (под галактикой слова были скрыты везде, кружки оставались без подписи)');
+{ const p = await igra({ neon_blok: blok(7, 1) }); await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(2, 0)); await p.waitForSelector('#esche', { state: 'visible', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+  const st = () => p.evaluate(() => { const e = document.querySelector('#konec .strokaBl'); return e ? { t: e.innerText.trim().replace(/\s+/g, ' '), kr: e.querySelectorAll('.ur5 i').length } : null; }), a = await st();
+  nado(a && a.kr === 5 && /^Блок 7 · уровень 2 из 5/.test(a.t), 'поражение: кружки подписаны «Блок 7 · уровень 2 из 5»: ' + JSON.stringify(a));
+  await p.addStyleTag({ content: 'body.gk .strokaBl b { display: none !important; }' }); const s0 = await st(); nado(s0 && !/Блок/.test(s0.t), 'самопроверка: с прежним правилом слова скрыты, остаются одни кружки — замер краснеет: ' + JSON.stringify(s0)); nado(!p.err.length, 'ошибок скрипта нет ' + p.err.join(' | ')); await p.zakryt(); }
+
 console.log('З-Э30: у Ядра соперника на поле «Пояса» значок попкорна файлом, а не эмодзи');
 { const emo = t => /\p{Extended_Pictographic}/u.test(t), p = await igra({ neon_blok: blok(4, 1) }); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => document.querySelector('.sv.stol'), null, { timeout: 15000 }).catch(() => {});
   const a = await p.evaluate(() => { const e = document.querySelector('.sv.stol'), v = e && e.querySelector('var.ik'), r = v && v.getBoundingClientRect(); return { t: e ? e.textContent : null, ik: v ? v.style.getPropertyValue('--ik') : '', w: r ? Math.round(r.width) : 0 }; });
