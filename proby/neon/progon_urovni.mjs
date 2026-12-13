@@ -12,7 +12,7 @@ import { sopernik, nastroit, sektor, rostSektora, chervoUzla, urokUzla, celUzla,
 import { celPolya } from './cel.js';
 const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url)));
 const RAW = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), KON = process.env.KONSTR ?? ((RAW.opyty.find(o => o.k === 'konstr') || { vykl: 1 }).vykl ? '0' : '1'), UK = KON === '0' ? null : /[\\/.]/.test(KON) ? JSON.parse(readFileSync(KON)) : J('urovni_k.json'), UJ = UK ? UR.razvernut(UK, /^(myagkij|tugoj)$/.test(KON) ? KON : 'rovnyj') : J('urovni.json'); /* KONSTR=<путь> — другой файл конструктора (out/bez_prep.json: те же уровни без его Пушек) */ export { MJ, UJ }; // поля как в игре: при включённой галочке konstr — конструктора (ровный вариант). KONSTR=0 — заготовки urovni.json, KONSTR=myagkij|tugoj — другой вариант
-if (process.env.ET && UJ) UR.nalozhitEt(UJ, J('urovni_et.json')); // ET=1 — поля пробы «поле растёт» (urovni_et.json)
+if (process.env.ET && UJ) UR.nalozhitEt(UJ, J('urovni_et.json')); if (process.env.NV && UJ) UR.nalozhitEt(UJ, (process.env.NVF ? JSON.parse(readFileSync(process.env.NVF)) : J('urovni_et.json')).novichok); /* NV=1 — поля первых пяти минут; NVF=файл — свой файл полей для подгонки */ // ET=1 — поля пробы «поле растёт» (urovni_et.json)
 if (process.env.RECEPT && MJ.trudnost_ur_r) MJ.trudnost_ur = MJ.trudnost_ur_r; // RECEPT=1 KONSTR=proby/neon/urovni_r.json — поля станка со своей таблицей трудности
 if (process.env.ZMIN) MJ.zMin = +process.env.ZMIN; // проба: запас искр соперника не ниже ZMIN
 if (process.env.RAVNO) { MJ.trudnost = {}; if (!process.env.KALIB) delete MJ.trudnost_ur; MJ.cel = MJ.cel.map(() => 0.5); MJ.celBoss = 0.5; delete MJ.lestnica; } // замер уровней: соперник одной силы на всех уровнях (izmerit_urovni.mjs)
@@ -29,7 +29,7 @@ export function sobrat(blk, th, temp, seed, avtor = true, dir = null, v = null) 
   // robot — [пауза, ошибки, штурм] или функция (S, P) → пауза до следующего хода (роботы «пальцем», roboty.mjs); dir — { DZ, DJ }: «Дирижёр» ведёт партию
   const st = BL.stupen(blk), sop0 = sopernik(RAW.lestnica, RAW.soperniki.spisok, st), u = avtor ? UR.uroven(UJ, blk, v) : null;
   const zk = stol(RAW, { stol: 1, put: 1, lestnica: 1, sektora: 1 }, {}, sop0, {});
-  const vkl = vybrat(RAW.opyty, {}, zk); const P = primenit(RAW, vkl); if (P.rezh) P.rezh.vkl = false;
+  const vkl = vybrat(RAW.opyty, process.env.NV ? { novichok: 'vkl' } : {}, zk); /* NV=1 — первые пять минут: поля блока 1 растут, дорога урока из Ферм */ const P = primenit(RAW, vkl); if (P.rezh) P.rezh.vkl = false;
   const sop = { ...sop0, boss: !!blk.boss }; const ur = nastroit(P, sop); sop.sek = sektor(P.sektora, st); rostSektora(P, sop.sek); chervoUzla(P, st);
   if (!(blk.boss || blk.uroven > 0)) urokUzla(P, st); if (zk && !P.urok) hozyain(P, zk);
   delete P.cel; if (!(blk.boss || blk.uroven < 4)) celUzla(P, P.sektora, st);
