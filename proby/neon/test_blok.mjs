@@ -36,12 +36,12 @@ ok(storozh(seriya(merka)), `5 побед подряд подняли меру н
 ok(!storozh(seriya(staraya)), 'самопроверка: сторож не видит разгона старой подстройки'); // старая: +1,86 силы за 5 побед
 
 // 5. Робот (ход раз в 3 с) на узле 8: на 1-м уровне выигрывает чаще, чем на 5-м.
-{ const dolya = u => { let w = 0; for (let i = 0; i < 24; i++) { const P = primenit(RAW, vybrat(RAW.opyty, {})); for (const o of RAW.opyty) if (o.zakon) delete P[o.k]; if (P.rezh) P.rezh.vkl = false;
+{ const dolya = u => { let w = 0; for (let i = 0; i < 48; i++) { const P = primenit(RAW, vybrat(RAW.opyty, {})); for (const o of RAW.opyty) if (o.zakon) delete P[o.k]; if (P.rezh) P.rezh.vkl = false; /* 48 партий: на 24 разброс ±9 п. давал ложный провал */
     const sop = sopernik(P.lestnica, RAW.soperniki.spisok, 8); sop.boss = false; const ur = nastroit(P, sop); delete P.cel; delete P.urok;
     const x = MK.natyag(M, 0, u, MK.trudnost(M, 8, 'p')), r = MK.rychagi(M, NJ, x, 3); P.sop.start += r.zapas;
     const S = novayaPartiya(P, 100 + i * 13, ur), T = NT.nachalo({ ...NJ, v_partii: { ...NJ.v_partii, sobran_k: 1 } }, S, P, 0, true); T.b = { dumaet_s: r.dumaet_s, oshibka: r.oshibka };
     let t = 2; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); NT.shag({ ...NJ, v_partii: { ...NJ.v_partii, sobran_k: 1 } }, T, S, P, 1 / 30); S.sob.length = 0; t -= 1 / 30; if (t <= 0) { t = 3; botHod(S, P, 1, 0.15); } }
-    w += S.itog === 1; } return w / 24; };
+    w += S.itog === 1; } return w / 48; };
   const d1 = dolya(0), d5 = dolya(4); console.log(`  робот на узле 8: уровень 1 — ${Math.round(d1 * 100)} % побед, уровень 5 — ${Math.round(d5 * 100)} %`);
   ok(d1 > d5 + 0.15, 'разгона в блоке нет'); }
 
