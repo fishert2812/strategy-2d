@@ -53,6 +53,13 @@ console.log('Л3а: плавность — бой ровно одной парт
     `бой: кадров ${k.boj.length} (нужно 148: 150 кадров партии без двух стыков), середина ${pb.ser_ms} мс; вне боя ${k.vne.length} кадров, самый долгий ${Math.max(...k.vne)} мс (минута в свёрнутой игре не кадр)`);
   const bez = schetchikKadrov(KP.vne_razryv_ms); now = 1000; const kd = (n, ms, boj) => { for (let i = 0; i < n; i++) { now += ms; bez.tik(now, boj); } }; kd(30, 16, true); kd(100, 16, true);
   nado(bez.zabrat().boj.length === 129, 'самопроверка: без nachalo() в замер партии попадают кадры прошлого боя (129 вместо 99)'); }
+console.log('Л3б: чей долгий кадр — игры или телефона');
+{ const SK = schetchikKadrov(KP.vne_razryv_ms); let now = 1000; const kadr = (ms, nash, boj = true) => { now += ms; SK.tik(now, boj); SK.nash(nash); };
+  SK.nachalo(); kadr(16, 3); /* первый кадр партии — стык, не в счёт */ for (let i = 0; i < 90; i++) kadr(16, 3); for (let i = 0; i < 8; i++) kadr(50, 4); /* телефон: кадр долгий, наш код короткий */ for (let i = 0; i < 2; i++) kadr(50, 40); /* игра: долгий наш код */ kadr(40, 30, false); /* пауза: не бой */
+  const k = SK.zabrat(), p = plavnost(k.boj, k.nash);
+  nado(k.nash.length === k.boj.length && k.boj.length === 100 && p.nash_ser_ms === 3 && p.dolgih_nash === 20 && p.dolshe34 === 10, `в письме: наш код ${p.nash_ser_ms} мс (середина), долгих кадров ${p.dolshe34} %, из них по вине игры ${p.dolgih_nash} % (нужно 20: 2 из 10)`);
+  for (let i = 0; i < 100; i++) kadr(50, 40); const vse = SK.zabrat(), pv = plavnost(vse.boj, vse.nash); nado(pv.dolgih_nash === 100, `самопроверка: нарочно тяжёлый наш код — ${pv.dolgih_nash} % долгих кадров по вине игры`);
+  nado(plavnost([16, 50], [3]).dolgih_nash === undefined && plavnost([16, 50]).nash_ser_ms === undefined, 'самопроверка: без пары к каждому кадру доля не пишется (старое письмо читается как раньше)'); }
 console.log('Л4: сборщик и разбор');
 { nado(godno('abcdefgh', '1765500000000', { t: 1 }, 100) && !godno('../x', '1765500000000', {}, 10) && !godno('abcdefgh', 'x', {}, 10) && !godno('abcdefgh', '1765500000000', {}, 1e7) && !godno('abcdefgh', '1765500000000', null, 4), 'сборщик берёт письмо игры и бракует чужое имя, не время, толстое и пустое');
   const dir = mkdtempSync(join(tmpdir(), 'logi-')), t0 = 1765500000000; mkdirSync(join(dir, 'abcdefgh')); mkdirSync(join(dir, 'zzzzzzzz'));
