@@ -113,6 +113,15 @@ for (const rezh of ['pobeda', 'slom', 'porazh']) { const ctx = await b.newContex
   const po = await p.evaluate(() => { const g = window.__neon.gk, q = g.tochka('с1'); return { itog: !!document.querySelector('#menu.on.itog'), vid: g.vid(), y: q ? Math.round(q.y) : null, u: g.uhod() }; });
   const ushel = po.itog && po.vid === 'sis' && po.u === 1 && po.y != null && po.y < do_.y - 30 && po.y > 60;
   prov(rezh === 'pobeda' ? 'П20 после первого боя страж уходит вглубь и остаётся виден' : rezh === 'slom' ? 'самопроверка П20: без знака от игры страж стоит на месте, тот же замер даёт красное' : 'П20 после поражения страж не отступает', rezh === 'pobeda' ? ushel && do_.u === -1 : !ushel && po.u === -1, JSON.stringify({ do: do_, po })); await ctx.close(); }
+// П21 (13.12, кадр английского телефона: «Солнце», «жёлтый карлик» по-русски): в английском браузере карта не пишет русских слов ни на одной из трёх глубин.
+for (const slom of [false, true]) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', locale: 'en-US' }), p = await ctx.newPage();
+  if (slom) await p.route('**/en.json*', async r => { const o = await r.fetch(), j = await o.json(); delete j.galaktika; await r.fulfill({ response: o, body: JSON.stringify(j) }); }); // самопроверка: перевода карты нет
+  await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: BLK, neon_zv_urovni: ZV });
+  await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
+  const lov = () => p.evaluate(() => new Promise(r => { const P = CanvasRenderingContext2D.prototype, sl = new Set(), f0 = P.fillText; P.fillText = function (t, ...a) { if (this.canvas.className === 'gk' && String(t).trim()) sl.add(String(t)); return f0.call(this, t, ...a); }; setTimeout(() => { P.fillText = f0; r([...sl]); }, 700); }));
+  const vse = [], vidy = []; for (let i = 0; i < 3; i++) { vidy.push(await p.evaluate(() => window.__neon.gk.vid())); vse.push(...await lov()); await p.evaluate(() => window.__neon.gk.vverh()); await p.waitForTimeout(2500); }
+  const rus = vse.filter(s => /[А-Яа-яЁё]/.test(s));
+  prov(slom ? 'самопроверка П21: без перевода карты тот же замер видит русские слова' : 'П21 английский телефон: на карте нет русских слов (система, сектор, вся галактика)', vidy.join() === 'sis,sek,gal' && vse.length >= 8 && (slom ? rus.length > 0 : rus.length === 0), JSON.stringify({ vidy, slov: vse.length, rus: rus.slice(0, 6) })); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 20 проверок и 11 самопроверок на 390×844; вышло проверок 31, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 21 проверка и 12 самопроверок на 390×844; вышло проверок 33, провалов ${bed}`);
 process.exit(bed ? 1 : 0);
