@@ -1,5 +1,7 @@
-// Проба блока (design/kniga_dovodki/01_put_po_bloku.md, раздел 6): по адресу ?etalon=1 игра ведёт отдельный прогресс —
-// каждый ключ localStorage получает приставку «et_». Основной прогресс игрока не читается и не меняется. Грузится до всех модулей.
-(function () { try { if (!new URLSearchParams(location.search).get('etalon')) return; var P = 'et_', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem, moj = function (x) { return x === window.localStorage; };
+// Пробы (книга доводки): отдельный прогресс по адресу — каждый ключ localStorage получает приставку. Основной прогресс игрока не читается и не меняется. Грузится до всех модулей.
+// ?etalon=1 — проба блока 1 книги, приставка «et_» (01_put_po_bloku.md, раздел 6). ?novichok=1 — проба первого запуска, приставка «nv_» (02_pervye_pyat_minut.md, И1):
+// заход по адресу ?novichok=1 стирает ключи пробы (первый запуск можно смотреть сколько угодно) и меняет адрес на ?novichok=dalshe — перезагрузка страницы пробу уже не стирает.
+(function () { try { var q = new URLSearchParams(location.search), nv = q.get('novichok'), et = q.get('etalon'); if (!nv && !et) return; var P = nv ? 'nv_' : 'et_', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem, moj = function (x) { return x === window.localStorage; };
   S.getItem = function (k) { return g.call(this, moj(this) ? P + k : k); }; S.setItem = function (k, v) { return s.call(this, moj(this) ? P + k : k, v); }; S.removeItem = function (k) { return r.call(this, moj(this) ? P + k : k); };
-  window.__etalon = { osn: function (k) { return g.call(window.localStorage, k); }, steret: function () { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(P) === 0) r.call(localStorage, k); } } }; } catch (_) {} })();
+  var o = { imya: nv ? 'novichok' : 'etalon', osn: function (k) { return g.call(window.localStorage, k); }, steret: function () { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(P) === 0) r.call(localStorage, k); } } }; window.__proba = o; if (!nv) window.__etalon = o;
+  if (nv && nv !== 'dalshe') { o.steret(); try { var u = new URL(location.href); u.searchParams.set('novichok', 'dalshe'); history.replaceState(null, '', u); } catch (_) {} } } catch (_) {} })();
