@@ -630,4 +630,9 @@ if (existsSync(new URL('./natyag.js', import.meta.url))) { const NT = await impo
   performance.now = pn; console.error = ce; Object.assign(G, bylo);
   ok(posle === 0, `свернул на 6,9 с и вернулся — записано «тормозов» ${posle}, нужно 0`); ok(sam === 1, `самопроверка: кадр 600 мс без сворачивания — «тормозов» ${sam}, нужен 1`);
   console.log(`ПАСПОРТ: тормоз — свёрнуто 6900 мс: ${posle} записей; кадр 600 мс в игре: ${sam}`); }
+// Искры соперника не быстрее искр игрока (Роман 13.12: «у него передвигаются быстрее снаряды»): причуда skorost выше потолка soperniki.skorost_do не действует
+{ const { sopernik, nastroit } = await import('./lestnica.js'), { primenit, vybrat } = await import('./opyty.js'); let mx = 0, bez = 0;
+  for (let st = 1; st <= D.soperniki.spisok.length + 20; st++) { const P = primenit(D, vybrat(D.opyty, {})); nastroit(P, sopernik(D.lestnica, D.soperniki.spisok, st)); mx = Math.max(mx, P.sop.skorost); const Q = primenit(D, vybrat(D.opyty, {})); delete Q.soperniki.skorost_do; nastroit(Q, sopernik(D.lestnica, D.soperniki.spisok, st)); bez = Math.max(bez, Q.sop.skorost); }
+  ok(mx <= 1, `искры соперника быстрее искр игрока: скорость до ×${mx}, нужно не больше ×1`); ok(bez > 1, `самопроверка: без потолка скорость ×${bez}, нужно больше 1`);
+  console.log(`ПАСПОРТ: скорость искр соперника — ступени 1–${D.soperniki.spisok.length + 20}: самая большая ×${mx}; без потолка ×${bez}`); }
 process.exit(ploho ? 1 : 0);
