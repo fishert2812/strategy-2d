@@ -3,6 +3,7 @@
 // palec(T, naiv, sluch, r): ход раз в T с (±40 %); naiv — доля ходов «с самой большой своей на ближнюю чужую, не считая»; sluch — доля ходов наугад;
 // остальные — разумные: лучшая цель, которую берёт одна планета; если половин со всех планет хватает на Ядро соперника — тянет к Ядру планету за планетой.
 import { poslat, rng } from './sim.js';
+import * as UM from './um.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pol = (d, P) => Math.ceil(Math.floor(d.n) * P.posyl.dolya);
 export function palec(T, naiv, sluch, seed = 1, spit = 0) { const r = rng(seed);
   return (S, P) => { const moi = S.doma.filter(d => d.vlad === 1 && d.n >= 2), pauza = T * (0.6 + r() * 0.8); if (!moi.length || S.t < spit) return pauza;
@@ -14,6 +15,10 @@ export function palec(T, naiv, sluch, seed = 1, spit = 0) { const r = rng(seed);
       else { let luch = null; for (const c of chuzh) for (const d of moi) { const put = mezhdu(d, c) / P.voin.skorost, nado = (c.n + (c.vlad ? P.doma[c.tip].rost * put : 0)) * (P.doma[c.tip].bronya || 1) + 1; if (pol(d, P) < nado) continue; const ves = (P.doma[c.tip].cena || 1) / (nado + put * 2); if (!luch || ves > luch.ves) luch = { iz: d, v: c, ves }; }
         if (luch) { iz = luch.iz; v = luch.v; } else { iz = moi.slice().sort((a, b) => b.n - a.n)[0]; if (iz.n < 0.9 * P.doma[iz.tip].potolok) return pauza * 0.5; v = chuzh.slice().sort((a, b) => mezhdu(a, iz) - mezhdu(b, iz))[0]; } } } // не на что — ждёт, пока вырастет; выросло до потолка — шлёт на ближнюю, как человек
     if (iz && v) poslat(S, P, iz.id, v.id); return pauza; }; }
+// «Как Роман» (логи 12–13.12: 37 касаний и 59 посылов в минуту, 28 % ходов — перелив на свою планету): касание раз в T с, до ruk планет за жест;
+// с долей umno смотрит, что летит (тот же прогноз, что у ума соперника: защита, перехват, удар в пустую), иначе ходит «пальцем».
+export function roman(T, ruk, umno, seed = 1, UJ = null) { const r = rng(seed + 5), p = palec(T, 0.03, 0.02, seed);
+  return (S, P) => { if (r() < umno) { const h = UM.hod(S, P.um ? P : { ...P, um: UJ }, 1, ruk); if (h && UM.sdelat(S, P, h)) { S.sob.pop(); return T * (0.6 + r() * 0.8); } } return p(S, P); }; }
 // Имя → как сделать робота для партии с семенем seed.
 export const LYUDI = {
   'Соня (ход раз в 7 с, половина ходов не считая)': s => palec(7, 0.5, 0.2, s),

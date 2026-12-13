@@ -7,11 +7,11 @@ import * as NT from './natyag.js';
 import * as MK from './merka.js';
 import { poslat, sila, vesVoina } from './sim.js';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-// o: { x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
+// o: { th — мера игрока (по ней сила ума соперника), x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
 export function nachalo(J, M, T, S, D, o) {
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
-  T.dz = { cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0 };
+  T.dz = { th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0 };
   return T.dz;
 }
 const temp = (J, Z, S) => cl(Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу
@@ -35,7 +35,7 @@ export function shag(J, M, NJ, T, S, D, dt) {
   const dno = Z.x <= Z.ot + 0.01; // дирижёр упёрся: помощь паузой и «руками» кончилась — остаются рывки и вылазки
   if (S.t >= J.mera.merit_s) { Z.sx += Z.x * dt; Z.st += dt; }
   if (!urok) { const tp = temp(J, Z, S), p = cl(tp * cl(Math.exp(-Z.x / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
-    T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x));
+    T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x)); T.um = J.um && J.um.pri0 + J.um.naTh * Z.th > 0 ? cl(J.um.pri0 + J.um.naTh * Z.th + J.um.naX * (Z.x - Z.x0), J.um.min, J.um.max) : 0; /* слабому игроку (мера не выше нуля) ум не достаётся совсем */
     if (!Z.n && S.t < J.zhdat_s) T.hodT = Math.max(T.hodT, p * 0.5); else if (T.hodT > p * 1.2) T.hodT = p * 1.2; // ждёт первого посыла игрока; пауза стала короче — не досиживает старую
 }
   if (!urok && Z.faza === 'razv' && d < cel && S.t >= J.vol.ne_ranshe_s && S.t - Z.poslT <= J.vol.aktiv_s && S.t - (Z.volT ?? -99) >= J.vol.kazhdye_s * (dno ? J.vol.naDne : 1) && Z.vol < J.vol.raz && (Z.vol ? Z.x <= Z.x0 - J.vol.xNizhe : Z.ispug || dno)) {
