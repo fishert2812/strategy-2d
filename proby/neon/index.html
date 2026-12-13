@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="184"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="185"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -254,6 +254,10 @@ body.ui2 #menu.list.drug .shtorka > .tih:has(#drimya) { display: flex; align-ite
 body.ui2 #menu.list.drug #drimya { width: 170px !important; text-align: right !important; background: transparent !important; color: var(--u-tekst) !important; font-size: 16px !important; font-weight: 600; }
 body.ui2 #menu.list.drug [data-m="dr_ssylka"] { width: 100%; max-width: 346px; border-radius: 14px !important; min-height: 48px; font-size: 16px !important; padding: 0 14px !important; }
 body.ui2 #drsp i, body.ui2 #drsp .tochka { box-shadow: none; }
+/* раздел «Игроки» (доска игроков, druzya.js): блок «в сети» подсвечен зелёным и стоит первым, ниже — кто был недавно */
+#drsp .igz { margin: 14px 0 0; font: 700 15px var(--u-zag, inherit); letter-spacing: 0.14em; text-align: center; opacity: 0.62; } #drsp .igp { margin: 2px 0 6px; font-size: 14px; text-align: center; } #drsp .igb { margin: 8px 4px 6px; font: 600 13px inherit; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; opacity: 0.55; } #drsp .igb.vs { color: #3dff8a; opacity: 1; }
+#drsp .igr .drn { min-width: 0; flex: 1 1 auto; } #drsp .ava { flex: 0 0 auto; } #drsp .igim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #drsp .igkn { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; } #drsp .igkn small { opacity: 0.6; white-space: nowrap; } #menu #drsp div .vtor, body.ramka #menu #drsp div .vtor { min-width: 0; width: auto; height: 44px; min-height: 44px; margin: 0; padding: 0 16px; flex: 0 0 auto; } #menu #drsp .igkn .igpl, body.ramka #menu #drsp .igkn .igpl { width: 44px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; } /* кнопка в строке — по своему тексту: правило рамки растягивало «Позвать» у друга на 270 pt за край строки */
+#menu.list.drug #drsp > div.vs, body.ui2 #menu.list.drug #drsp > div.vs { background: rgba(61, 255, 138, 0.1); box-shadow: inset 0 0 0 1px rgba(61, 255, 138, 0.45), 0 0 14px rgba(61, 255, 138, 0.16); } #drsp .vs .ava { box-shadow: 0 0 0 2px #3dff8a, 0 0 10px rgba(61, 255, 138, 0.7) !important; } body.ui2 #drsp .vs .tochka { display: none !important; } #drsp .nevs .drn { opacity: 0.72; } #drsp .nevs .ava { filter: saturate(0.3); } /* один знак «в сети» у друга и у игрока: зелёная рамка строки и кольцо у кружка; у тех, кто не в сети, кружок блёклый */ #drsp .igvse { align-self: center; min-height: 44px; margin-top: 2px; }
 body.ui2 :is(#menu .gl, #esche) { min-height: 60px; background: linear-gradient(180deg, #6ff6ff 0%, #1fc4ea 55%, #12a6d0 100%); color: #fff; font-size: 20px; font-weight: 800; text-shadow: 0 2px 0 rgba(0, 40, 60, 0.45); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #0a6f93, 0 10px 24px rgba(31, 196, 234, 0.35); }
 body.ui2 :is(#menu .gl, #esche):active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 1px 0 #0a6f93, 0 4px 12px rgba(31, 196, 234, 0.3); }
 body.ui2 :is(#menu .vtor:not(.ugol), #konec .vtor) { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); min-height: 52px; }

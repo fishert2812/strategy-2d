@@ -24,14 +24,14 @@ export function svyaz(broker, slushat, pisat, naPismo, naSost, zav = null) {
       else if (tip === 3) { const L = (telo[0] << 8) | telo[1]; try { naPismo(JSON.parse(td.decode(telo.subarray(2 + L))), td.decode(telo.subarray(2, 2 + L))); } catch (_) {} } }
   }
   otkryt(); // poslat: hranit — ящик держит последнее письмо трубки для новых слушателей
-  return { poslat(o, t = pisat, hranit = false) { if (gotov && ws.readyState === 1) ws.send(paket(hranit ? 0x31 : 0x30, str(t), te.encode(JSON.stringify(o)))); return gotov; }, gotov: () => gotov, zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
+  return { poslat(o, t = pisat, hranit = false) { if (gotov && ws.readyState === 1) ws.send(paket(hranit ? 0x31 : 0x30, str(t), te.encode(JSON.stringify(o)))); return gotov; }, steret(t) { if (gotov && ws.readyState === 1) ws.send(paket(0x31, str(t))); /* пустое письмо с хранением стирает записку трубки */ }, gotov: () => gotov, zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
 }
 
 // Та же связь между вкладками одного браузера (BroadcastChannel) — для проверки без сети: ?svyaz=vkladki.
 export function vkladki(_, slushat, pisat, naPismo, naSost, zav = null) {
-  const sl = [].concat(slushat), k = new BroadcastChannel('s2d-neon'), H = 's2d-hran:'; k.onmessage = e => { if (sl.includes(e.data.t)) naPismo(e.data.m, e.data.t); };
-  setTimeout(() => { naSost('svyaz'); for (const t of sl) { const m = localStorage.getItem(H + t); if (m) naPismo(JSON.parse(m), t); } }, 50); // хранимые письма — новому слушателю
+  const sl = [].concat(slushat), k = new BroadcastChannel('s2d-neon'), H = 's2d-hran:', moya = t => sl.some(q => q === t || (q.endsWith('/+') && t.startsWith(q.slice(0, -1)) && !t.slice(q.length - 1).includes('/'))); /* «+» в конце — любая одна ступень, как у ящика */ k.onmessage = e => { if (moya(e.data.t)) naPismo(e.data.m, e.data.t); };
+  setTimeout(() => { naSost('svyaz'); for (const kl of Object.keys(localStorage)) { if (!kl.startsWith(H) || !moya(kl.slice(H.length))) continue; const m = localStorage.getItem(kl); if (m) naPismo(JSON.parse(m), kl.slice(H.length)); } }, 50); // хранимые письма — новому слушателю
   const shli = (o, t, hranit) => { const m = JSON.parse(JSON.stringify(o)); if (hranit) localStorage.setItem(H + t, JSON.stringify(m)); k.postMessage({ t, m }); };
   const umer = () => zav && shli(zav.m, zav.t, true); window.addEventListener('pagehide', umer); // завещание: окно закрыли
-  return { poslat(o, t = pisat, hranit = false) { shli(o, t, hranit); return true; }, gotov: () => true, zakryt() { window.removeEventListener('pagehide', umer); k.close(); } };
+  return { poslat(o, t = pisat, hranit = false) { shli(o, t, hranit); return true; }, steret(t) { localStorage.removeItem(H + t); }, gotov: () => true, zakryt() { window.removeEventListener('pagehide', umer); k.close(); } };
 }
