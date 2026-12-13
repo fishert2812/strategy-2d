@@ -42,7 +42,7 @@ nav{position:sticky;top:0;background:#0b0b18ee;padding:10px 16px;border-bottom:1
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(SRC + '/kadry'):
     if f.endswith('.jpg'): shutil.copy(f'{SRC}/kadry/{f}', f'{OUT}/{f}')
-BLOKI = [('blok2', 'Блок 2', '02_pervye_pyat_minut.md'), ('blok1', 'Блок 1', '01_put_po_bloku.md'), ('blok7', 'Станок', '07_stanok_urovnej.md')]  # первым идёт блок, который ждёт слова Романа
+BLOKI = [('blok3', 'Блок 3', '03_strazhi_i_serdce.md'), ('blok2', 'Блок 2', '02_pervye_pyat_minut.md'), ('blok1', 'Блок 1', '01_put_po_bloku.md'), ('blok7', 'Станок', '07_stanok_urovnej.md')]  # первым идёт блок, который ждёт слова Романа
 vhod = open(f'{SRC}/00_kniga.md').read(); nav, telo = '', ''
 for kl, imya, fajl in BLOKI:
     h = md(open(f'{SRC}/{fajl}').read()); h = re.sub(r'<h2>(\d+\. Развилки[^<]*)</h2>', rf'<h2 id="razv_{kl}">\1</h2>', h, count=1)
