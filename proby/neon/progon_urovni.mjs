@@ -34,7 +34,7 @@ export function sobrat(blk, th, temp, seed, avtor = true, dir = null, v = null) 
   if (!(blk.boss || blk.uroven > 0)) urokUzla(P, st); if (zk && !P.urok) hozyain(P, zk);
   delete P.cel; if (!(blk.boss || blk.uroven < 4)) celUzla(P, P.sektora, st);
   const uu = blk.boss ? 'boss' : blk.uroven, b = MK.trudnost(MJ, st, blk.boss ? 'b' : uu === 0 ? 'u' : uu === 4 ? 'c' : 'p', UR.klyuch(blk)), x = MK.natyag(MJ, th, uu, b, blk.proigr, MK.blokNomer(blk)), r = MK.rychagi(MJ, NJ, x, temp);
-  P.sop.start += r.zapas; if (u) UR.vUroven(P, RAW, UJ, u, blk, r.zapas); const S = novayaPartiya(P, seed, ur); celPolya(P, S); const nt = NT.nachalo(NJ, S, P, 0, true); nt.b = { dumaet_s: r.dumaet_s, oshibka: r.oshibka }; nt.mk = 1; if (dir) dir.DZ.nachalo(dir.DJ, MJ, nt, S, P, { th, x, temp, uroven: uu, proigr: blk.proigr, blok: MK.blokNomer(blk) });
+  const zrk = dir && dir.DZ.zerkVkl && dir.DZ.zerkVkl(dir.DJ, dir.zerk) ? dir.zerk : null, zp = zrk ? 0 : r.zapas; /* «Зеркало»: форы на старте нет */ P.sop.start += zp; if (u) UR.vUroven(P, RAW, UJ, u, blk, zp); const S = novayaPartiya(P, seed, ur); celPolya(P, S); const nt = NT.nachalo(NJ, S, P, 0, true); nt.b = { dumaet_s: r.dumaet_s, oshibka: r.oshibka }; nt.mk = 1; if (dir) dir.DZ.nachalo(dir.DJ, MJ, nt, S, P, { th, x, temp, uroven: uu, proigr: blk.proigr, blok: MK.blokNomer(blk), zerk: zrk });
   return { S, P, nt, x, b, r, u };
 }
 export function partiya(blk, th, temp, robot, seed, avtor = true, dir = null, v = null) { // robot — [пауза, ошибки, штурм] или функция (S, P) → пауза до следующего хода (роботы «пальцем», roboty.mjs); dir — { DZ, DJ }: «Дирижёр» ведёт партию
