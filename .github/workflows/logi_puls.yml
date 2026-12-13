@@ -1,0 +1,36 @@
+# Сторож сборщика логов партий (logi.yml). Сборщик работает цепочкой и раз в час пишет пульс _sbor.txt в ветку logi.
+# Если цепочка оборвалась (пульс старше 90 минут), эта задача сама запускает сборщик снова. Стартует после каждой проверки
+# check (слияния и PR идут весь день) и по расписанию (GitHub задерживает его на часы, это запасной путь).
+# Проверка PR от пульса не краснеет: tools/checks/243_logi_cep.sh даёт только предупреждение.
+name: logi_puls
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: logi_puls
+  cancel-in-progress: true
+jobs:
+  puls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Пульс сборщика
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          puls=$(gh api "repos/$GITHUB_REPOSITORY/contents/_sbor.txt?ref=logi" -H "Accept: application/vnd.github.raw" 2>/dev/null | head -1 || true)
+          case "$puls" in ''|*[!0-9]*) puls=0 ;; esac
+          vozrast=$(( ($(date -u +%s) - puls) / 60 ))
+          idet=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/logi.yml/runs?per_page=10" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          echo "ПАСПОРТ пульса: заказано — пульс сборщика не старше 90 мин или сборщик идёт; вышло — пульс $vozrast мин назад, заданий сборщика в работе $idet"
+          if [ "$vozrast" -gt 90 ] && [ "$idet" = "0" ]; then
+            echo "::warning::сборщик логов молчал $vozrast мин — запускаю снова"
+            gh workflow run logi.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi

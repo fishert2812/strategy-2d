@@ -19,7 +19,7 @@ export function nastroit(P, s) { // причуда — это числа бот�
   if (p.dumaet_k) B.dumaet_s = B.dumaet_s.map(x => x * p.dumaet_k);
   if (p.oshibka != null) B.oshibka = B.oshibka.map(() => p.oshibka);
   if (p.pervyj_s) B.pervyj_hod_s = p.pervyj_s; if (p.zapas) B.zapas = p.zapas;
-  P.sop = { skorost: p.skorost || 1, hq_rost: p.hq_rost || 1, start: (p.start || 0) + (s.boss && P.put ? P.put.boss.start : 0), pushka: p.pushka || 0 };
+  P.sop = { skorost: Math.min(p.skorost || 1, P.soperniki && P.soperniki.skorost_do || 9), hq_rost: p.hq_rost || 1, start: (p.start || 0) + (s.boss && P.put ? P.put.boss.start : 0), pushka: p.pushka || 0 };
   return ur;
 }
 // Своя аномалия: закон, который соперник приносит на партию (или null). g — галочки, golosa — пальцы: закон с 👎 не приносит.
