@@ -176,6 +176,7 @@ console.log('F1 (игроки 11.12): двойное касание ⚙ и ⏸ �
   nado(!pz4, `самопроверка: при ten_ms = 0 двойной ⏸ (${g4} мс) прячет паузу — замер видит прежнюю ошибку`);
   nado(!q.err.length, 'ошибок скрипта нет ' + q.err.join(' | ')); await q.zakryt();
   const s = await igra({ neon_blok: blok(2, 3) }); // пауза вдвоём без второго игрока: та же кнопка d_sdatsya, тот же обработчик onlajn.js
+  await s.waitForFunction(() => !document.body.classList.contains('gk') || document.querySelector('canvas.gk'), null, { timeout: 20000 }); await s.waitForTimeout(300); // карта дорисовала главный экран: позже она меню уже не перестроит
   await s.evaluate(() => { const m = document.querySelector('#menu'); m.className = 'on pauza'; m.innerHTML = '<button class="gl" data-m="d_dalshe">-</button><button class="vtor" data-m="d_sdatsya">Сдаться и выйти</button>'; });
   const sd = '#menu [data-m="d_sdatsya"]'; await s.click(sd); await s.waitForTimeout(300); const t1 = await s.evaluate(() => { const b = document.querySelector('#menu [data-m="d_sdatsya"]'); return b && b.textContent; });
   nado(t1 === D0.tekst.menu.tochno, `«Сдаться» с одного касания не выходит, а спрашивает «${t1}» (готовая строка menu.tochno)`);
