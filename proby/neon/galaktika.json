@@ -354,6 +354,7 @@
  },
  "vid": {
   "otstup_verh": 64, "otstup_pod_schet": 26,
+  "uhod": { "zhdat_ms": 600, "ms": 2600, "udar": 0.14, "vzdutie": 0.22, "mensh": 0.62, "vverh": 0.34, "vbok": 0.3, "tishe": 0.75, "volna": 5, "volna_dolya": 0.45, "iskr": 16, "razlet": 4.5 },
   "otstup_niz": 148,
   "otstup_niz_itog": 330,
   "gal_pole": 1.05,
