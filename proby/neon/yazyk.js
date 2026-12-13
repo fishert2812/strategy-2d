@@ -9,3 +9,5 @@ export function nalozhit(D, E) { sliv(D.tekst, E.tekst); sliv(D, E.dannye); for 
 // имена блоков, уровней и стражей (urovni.json собирает design/neon_urovni/sobrat.py, перевод лежит отдельно: en.json → urovni)
 export function nalozhitUrovni(UJ, U) { if (!UJ || !U) return UJ; const im = (o, s) => { if (o && typeof s === 'string') o.imya = s; };
   (U.bloki || []).forEach((b, i) => { const q = UJ.bloki[i]; if (!q) return; im(q, b.imya); (b.urovni || []).forEach((s, j) => im(q.urovni[j], s)); }); (U.strazhi || []).forEach((s, i) => im(UJ.strazhi[i], s)); return UJ; }
+// слова карты-галактики (galaktika.json): имена и виды звёзд, стражей, спутников, подписи, имена лишних уровней — en.json → galaktika, тем же путём
+export function nalozhitGal(GJ, G) { if (GJ && G) sliv(GJ, G); return GJ; }
