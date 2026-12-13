@@ -1,0 +1,13 @@
+baza|{}
+baza par34|{"pole": {"shir": 9, "vys": 15.5, "hq_y": 5.6, "kraj_x": 3.3, "niz_y": [1.2, 3.9], "mezhdu": 2.35, "par": [3, 4], "seredina": [0, 1, 2]}}
+z4 sh3 sp1|{"nit": {"zhivet_s": 4, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z4 sh3 sp1 par34|{"nit": {"zhivet_s": 4, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}, "pole": {"shir": 9, "vys": 15.5, "hq_y": 5.6, "kraj_x": 3.3, "niz_y": [1.2, 3.9], "mezhdu": 2.35, "par": [3, 4], "seredina": [0, 1, 2]}}
+z5 sh3 sp1|{"nit": {"zhivet_s": 5, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z5 sh3 sp1 par34|{"nit": {"zhivet_s": 5, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}, "pole": {"shir": 9, "vys": 15.5, "hq_y": 5.6, "kraj_x": 3.3, "niz_y": [1.2, 3.9], "mezhdu": 2.35, "par": [3, 4], "seredina": [0, 1, 2]}}
+z6 sh3 sp1|{"nit": {"zhivet_s": 6, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z6 sh3 sp1 par34|{"nit": {"zhivet_s": 6, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}, "pole": {"shir": 9, "vys": 15.5, "hq_y": 5.6, "kraj_x": 3.3, "niz_y": [1.2, 3.9], "mezhdu": 2.35, "par": [3, 4], "seredina": [0, 1, 2]}}
+z6 sh3 sp1 c0.5|{"nit": {"zhivet_s": 6, "dolya": 1}, "lico": {"cos0": 0.5, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z6 sh2.5 sp1|{"nit": {"zhivet_s": 6, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 2.5, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z6 sh4 sp1|{"nit": {"zhivet_s": 6, "dolya": 1}, "lico": {"cos0": 0, "cosB": 0, "shchit": 4, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z6 sh3 sp1 d0.7|{"nit": {"zhivet_s": 6, "dolya": 0.7}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}}
+z5 sh3 sp1 d0.7 par34|{"nit": {"zhivet_s": 5, "dolya": 0.7}, "lico": {"cos0": 0, "cosB": 0, "shchit": 3, "spina": 1, "svoi": true, "zahvat": "net", "hq": false, "nit": true}, "pole": {"shir": 9, "vys": 15.5, "hq_y": 5.6, "kraj_x": 3.3, "niz_y": [1.2, 3.9], "mezhdu": 2.35, "par": [3, 4], "seredina": [0, 1, 2]}}
