@@ -48,6 +48,7 @@ const { celUzla, zvezdy: zvezdyZa, zvStroka, sektor, rostSektora, chervoUzla, ur
 let lest = null, sop = null, lestChto = '', lestRek = 1, predst = 0, replT = -99; // лестница соперников
 let P = D, vkl = {}, zapis = null, konecKogda = 0, pauza = false; // P — числа этой партии (с выключенными опытами)
 const hran = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
+let nomerPartii = 0; const probaImya = Q.get('etalon') ? 'etalon' : ''; PS.zapusk({ partij: +(hran('neon_partij') || 0), urovnej: Object.keys(hran('neon_zv_urovni') || {}).length, yazyk: yaz, proba: probaImya }); // счёт новичков (posylka.js): письмо «запуск» уходит до первой партии
 const KP = sozdatKopiyu({ D, Q }); // прогресс не пропадает: ссылка-перенос ?kopiya=<код> на пустом телефоне возвращает узлы до первого чтения
 if (Q.get('kopiya') && KP.pusto()) { await new Promise(r => KP.zabrat(Q.get('kopiya'), r)); history.replaceState(null, '', location.pathname); }
 lest = hran('neon_lestnica') || { stupen: 1, podryad: 0, shchit: false, rekord: 1 };
@@ -149,7 +150,7 @@ function novaya(pov = null) {
   document.body.classList.remove('ffpod'); // «Без слов»: поле, поднятое на поражении, встаёт на место
   for (const v of vid) { scene.remove(v.oreol, v.disk, v.obod, v.znak, v.kolco, v.zona, v.takt, v.luch); v.metka.remove(); }
   for (const m of voinVid.values()) { m.visible = false; zapas.push(m); } voinVid.clear();
-  const tz = pov ? null : tozhe; tozhe = null; const nomer = +(hran('neon_partij') || 0); hran('neon_partij', nomer + 1); const dk = pov ? pov.uzel || 0 : dikTut(), blk0 = blokBudet(pov, dk), svoj = pov ? pov.stol : tz && tz.semya != null ? tz.stol : dk ? KV.dikZakon(D.sektora, dk) : !Q.get('zakon') && stol(D, galki(D.opyty, ruchnye), golosa, sopernik(D.lestnica, D.soperniki.spisok, blk0 ? BL.stupen(blk0) : lest.stupen), uchZ()), zk = pov ? pov.zakon : tz && tz.semya != null ? tz.zakon : svoj || Q.get('zakon') || (blk0 ? null : shlyapa(D.opyty, galki(D.opyty, ruchnye), golosa, nomer, D.zakony, Math.random)); zakon = D.opyty.find(o => o.zakon && o.k === zk) || null; partT = 0; uskor = 1;
+  const tz = pov ? null : tozhe; tozhe = null; const nomer = +(hran('neon_partij') || 0); nomerPartii = nomer; hran('neon_partij', nomer + 1); const dk = pov ? pov.uzel || 0 : dikTut(), blk0 = blokBudet(pov, dk), svoj = pov ? pov.stol : tz && tz.semya != null ? tz.stol : dk ? KV.dikZakon(D.sektora, dk) : !Q.get('zakon') && stol(D, galki(D.opyty, ruchnye), golosa, sopernik(D.lestnica, D.soperniki.spisok, blk0 ? BL.stupen(blk0) : lest.stupen), uchZ()), zk = pov ? pov.zakon : tz && tz.semya != null ? tz.zakon : svoj || Q.get('zakon') || (blk0 ? null : shlyapa(D.opyty, galki(D.opyty, ruchnye), golosa, nomer, D.zakony, Math.random)); zakon = D.opyty.find(o => o.zakon && o.k === zk) || null; partT = 0; uskor = 1;
   document.body.classList.toggle('ui2', !!galki(D.opyty, ruchnye).ui2); vdvoem = !!(pov && pov.onlajn); vkl = pov && pov.onlajn || karkas(vybrat(D.opyty, ruchnye, zakon && zakon.k)); if (vkl.nemoe) vkl.bezslov = true; document.body.classList.toggle('nemoe', !!vkl.nemoe); document.body.classList.toggle('drugbyl', !!hran('neon_drug_kas')); /* «Без слов» включает и «Захват без слов» */ P = primenit(D, vkl); ramkaPrim(); DN.nachalo(P.dengi); muz.sost.tiho = !vkl.pesnya; zapis = null;
   blk = null; if ((!pov || pov.sohrS && !pov.onlajn && !pov.vyzov && !pov.pere) && !dk && vkl.blok5 && P.lestnica && P.sektora && P.put) { const b = hran('neon_blok') || BL.izStupeni(lest.stupen); if (!BL.konec(b)) { blk = b; if (P.etalon && b.podryad == null) b.podryad = 0; const st = BL.stupen(b); if (lest.stupen !== st) { lest = { ...lest, stupen: st, rekord: Math.max(lest.rekord || 1, st) }; hran('neon_lestnica', lest); } } } // блок: узел карты задаёт уровень блока
   const ub = blk || pov && pov.urBlk || null; // уровень блока этой партии: свой по походу или переигровка звезды (карта из звёзд)
@@ -326,7 +327,7 @@ function zapisat(brosil) { // строка журнала опытов: что �
   if (pcZ) { const p = PC.itog(pcZ, P.pocherk); pcZ = null; if (p) { pcPart = { ...p, uroven: PC.uroven(p, P.pocherk) }; for (const k in pcPart) pcPart[k] = +pcPart[k].toFixed(2); if (!tren) hran('neon_pocherk', PC.nakopit(hran('neon_pocherk'), p, P.pocherk)); } } /* почерк партии — в лог, накопленный — в память телефона */
   const zh = hran('neon_zhurnal') || []; zapis = { kogda: Date.now() / 1000, vkl, itog: S.itog, dlit: Math.round(S.t), zahvatov: S.zahvatov || 0, kasaniy: S.kasaniy, temp: S.t > 5 ? +(S.kasaniy / (S.t / 60)).toFixed(1) : 0, esche: null, brosil: !!brosil, stupen: sop ? sop.st : 0, ...(P.zhurnal ? polya(S, nt) : {}) };
   zh.push(zapis); while (zh.length > (P.zhurnal ? P.zhurnal.strok : 300)) zh.shift(); hran('neon_zhurnal', zh); konecKogda = performance.now();
-  if (brosil && LG.idet()) PS.partiya({ ur: urImya(partiya && (partiya.urBlk || partiya.ub) || blk, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', brosil: true, log: logKonec(true) }, null); /* сдался или вышел: лог уходит тоже */
+  if (brosil && LG.idet()) PS.partiya({ n: nomerPartii + 1, ur: urImya(partiya && (partiya.urBlk || partiya.ub) || blk, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', brosil: true, log: logKonec(true) }, null); /* сдался или вышел: лог уходит тоже */
 }
 function dopisatEsche() { if (!zapis || zapis.brosil) return; const zh = hran('neon_zhurnal') || []; if (zh.length) { zh[zh.length - 1].esche = +((performance.now() - konecKogda) / 1000).toFixed(1); hran('neon_zhurnal', zh); } }
 const fmt = (x, ed = '') => x == null ? '—' : (Math.round(x * 10) / 10) + ed;
@@ -351,7 +352,7 @@ function porazhDelom(slova) { /* slova — обычный вид: слова и�
 }
 function pokazatKonec() {
   $('propusk').style.display = 'none'; if (ON.idet()) return ON.konec(S); /* в игре вдвоём пропуска нет: кнопка от прошлой партии не остаётся */
-  zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy); { const ub = partiya && (partiya.urBlk || partiya.ub) || blk; /* уровень, на котором играли: blk после победы уже следующий */ renderer.render(scene, cam); PS.partiya({ ur: urImya(ub, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', log: logKonec(false) }, renderer.domElement); }
+  zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy); { const ub = partiya && (partiya.urBlk || partiya.ub) || blk; /* уровень, на котором играли: blk после победы уже следующий */ renderer.render(scene, cam); PS.partiya({ n: nomerPartii + 1, ur: urImya(ub, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', log: logKonec(false) }, renderer.domElement); }
   const pobeda = S.itog === 1, m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('ktitul').textContent = pobeda ? TX(S.uderzhal ? 'itog.vystoyal' : P.cel && P.cel.tip === 'uspej' && S.zahvatov >= P.cel.n ? 'itog.uspel' : 'itog.pobeda') : TX(S.neUspel ? 'itog.ne_uspel' : 'itog.pogaslo'); $('konec').className = 'on ' + (pobeda ? 'pobeda' : 'porazh') + (P.itog1 ? ' odna' : '');
   const rek = JSON.parse(localStorage.getItem('neon_rekordy') || '{}'), novye = [];
@@ -404,6 +405,7 @@ function otpravit(ist, cel) {
   const takt = !!P.takt && muz.vTakt(); let k = 0, pervyj = null;
   for (const id of ist) if (id !== cel.id && S.doma[id].vlad === 1) { const n = (ON.idet() ? ON.poslat : poslat)(S, P, id, cel.id, takt); if (n) { kolco(S.doma[id].x, S.doma[id].y, takt ? ZOLOTO : CV[1], takt ? 2.4 : 1.6); pervyj = pervyj || S.doma[id]; } k += n; }
   if (!ON.idet()) OT.z('ход', [...ist].join('+') + '→' + cel.id, k ? 'ушло ' + k : 'не ушло', 'партия ' + S.t.toFixed(1) + ' с');
+  if (k && !nomerPartii && !ON.idet()) PS.hod1({ sek: S.t, proba: probaImya }); // первый посыл самой первой партии телефона (письмо уходит один раз)
   if (k) { kolco(cel.x, cel.y, BELYJ, 1.8); if (takt) { vsplyv(pervyj.x, pervyj.y + 0.6, TX('pole.v_takt'), 3); vzryv(pervyj.x, pervyj.y, ZOLOTO, 10, 0.9); muz.zvon(12, 0.3, 0.2, 'square'); muz.zvon(14, 0.3, 0.16, 'square', 0.07); vTaktPodryad++; } else { vTaktPodryad = 0; if (!zvukZap('otryad', 0.4)) zvuk('posyl', 400, 900, 0.13, 0.1, 'triangle'); } }
   return k;
 }

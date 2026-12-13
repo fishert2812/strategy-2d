@@ -16,7 +16,7 @@ export function igrok(ls = localStorage) { let id = ls.getItem('neon_igrok'); if
 export function pismo(K, o) { // o: { v, id, t, ur, itog, dlit, kasaniy, zakon, brosil, L: [[мс, вид, текст]], oshibok, ua }
   let i = o.L.length - 1; while (i > 0 && o.L[i][1] !== 'партия') i--;
   const sob = o.L.slice(Math.max(i, 0)).slice(-K.sob_max).map(e => [e[0] - o.t, e[1], e[2]]);
-  return { v: o.v, id: o.id, t: o.t, ur: o.ur, itog: o.itog, dlit: o.dlit, kasaniy: o.kasaniy, zakon: o.zakon || '', brosil: !!o.brosil, oshibok: o.oshibok, ua: o.ua, sob, ...(o.log ? { log: o.log } : {}) };
+  return { v: o.v, id: o.id, t: o.t, ...(o.n != null ? { n: o.n } : {}), ur: o.ur, itog: o.itog, dlit: o.dlit, kasaniy: o.kasaniy, zakon: o.zakon || '', brosil: !!o.brosil, oshibok: o.oshibok, ua: o.ua, sob, ...(o.log ? { log: o.log } : {}) };
 }
 // Снимок поля: уменьшенный JPEG; не влез в предел — качество ниже, потом без снимка.
 export function kadr(holst, K) {
@@ -33,6 +33,25 @@ export function plavnost(dt) {
 }
 // Удержание: dni — { игрок: Set(номер дня) }, segodnya — номер сегодняшнего дня. D1/D7: из игроков, чей n-й день уже наступил, сколько играли в этот день.
 export const uderzhanie = (dni, segodnya) => { const r = {}; for (const n of [1, 7]) { const kto = Object.values(dni).filter(s => s.size && Math.min(...s) + n <= segodnya); r['D' + n] = kto.length ? { igrokov: kto.length, vernulos: kto.filter(s => s.has(Math.min(...s) + n)).length } : null; } return r; };
+// Счёт новичков (книга доводки, блок 2, задание Б2.0). Письмо «запуск» уходит при открытии игры, до первой партии: без него
+// человек, который открыл игру и ушёл с первого экрана, для нас невидим. Письмо «первый ход» — первый посыл самой первой партии телефона.
+// Имён и адресов в письмах нет: случайный номер телефона, версия, номер захода, сколько партий сыграно, сколько уровней взято, язык.
+export const zapuskPismo = o => ({ v: o.v, id: o.id, t: o.t, vid: 'zapusk', n: o.n | 0, partij: o.partij | 0, urovnej: o.urovnej | 0, yazyk: String(o.yazyk || '').slice(0, 5), proba: String(o.proba || '').slice(0, 12), ua: o.ua });
+export const hod1Pismo = o => ({ v: o.v, id: o.id, t: o.t, vid: 'hod1', sek: Math.round(o.sek * 10) / 10, proba: String(o.proba || '').slice(0, 12) });
+// Воронка новичков. zapuski — письма «запуск» и «первый ход» [{ id, t, m }], partii — письма партий [{ id, t, m }] (m.itog 1 — победа).
+// Новичок — телефон, у которого есть письмо «запуск» с partij 0. День — сутки по времени Романа (UTC+8).
+// Ступени: открыл → первый ход → первая победа → pobed_n побед; вернулся — открыл игру или сыграл в другой день (только у тех, чей следующий день уже наступил).
+export function voronka(zapuski, partii, seichas, pobedN = 5) {
+  const den = t => Math.floor((t + 8 * 36e5) / 864e5), nov = new Map();
+  for (const z of zapuski) if (z.m.vid === 'zapusk' && !z.m.partij && (!nov.has(z.id) || z.t < nov.get(z.id))) nov.set(z.id, z.t);
+  const r = { otkryli: nov.size, hod: 0, pobeda: 0, pobedN: 0, pobed_n: pobedN, zhdali: 0, vernulis: 0, doHoda: [], ushliSrazu: 0 };
+  for (const [id, t0] of nov) {
+    const moi = partii.filter(x => x.id === id && x.t >= t0), h = zapuski.filter(x => x.id === id && x.m.vid === 'hod1'), pob = moi.filter(x => x.m.itog === 1).length;
+    if (h.length || moi.length) r.hod++; else r.ushliSrazu++; if (h.length) r.doHoda.push(h[0].m.sek); if (pob) r.pobeda++; if (pob >= pobedN) r.pobedN++;
+    if (den(seichas) > den(t0)) { r.zhdali++; if ([...zapuski.filter(x => x.id === id && x.m.vid === 'zapusk'), ...moi].some(x => den(x.t) > den(t0))) r.vernulis++; }
+  }
+  r.doHoda.sort((a, b) => a - b); r.doHodaSer = r.doHoda.length ? r.doHoda[Math.floor(r.doHoda.length / 2)] : null; return r;
+}
 // Запас неподтверждённых писем партий в телефоне (neon_logi): [[трубка, письмо, когда слали мс]]. Ящик держит письма недолго,
 // поэтому телефон хранит их, пока сборщик не ответил «получил» в трубке zh_ok/<игрок>: { est: [t письма, …] }.
 export const zapasPosle = (zapas, est) => zapas.filter(z => !est.includes(z[1].t)); // убрать полученные
@@ -77,6 +96,16 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   }
   // Запуск игры: письма, на которые сборщик не ответил дольше povtor_min минут, уходят снова (сначала слушаем ответ, он лежит в ящике с хранением).
   function povtor() { const z = zapasPovtor(zapas(), K, Date.now()); if (!z.length) return 0; const t = Date.now(); for (const x of z) ochered.push([x[0], x[1]]); zapasV(zapas().map(x => z.some(y => y[1].t === x[1].t) ? [x[0], x[1], t] : x)); otpravit(); return z.length; }
+  // Счёт новичков: «запуск» — один раз на открытие вкладки (перезагрузка той же вкладки не в счёт), «первый ход» — один раз на телефон.
+  function zapusk(o) { // o: { partij, urovnej, yazyk, proba }
+    if (!mozhno || !K.zapusk) return null; let n = 1;
+    try { if (sessionStorage.getItem('neon_zapusk')) return null; sessionStorage.setItem('neon_zapusk', '1'); n = (+ls.getItem('neon_zahodov') || 0) + 1; ls.setItem('neon_zahodov', String(n)); } catch (_) {}
+    const t = Date.now(), m = zapuskPismo({ ...o, v: c.D.versiya, id, t, n, ua: navigator.userAgent.slice(0, 140) }); setTimeout(() => { ochered.push([tr(t, 'zapusk'), m]); otpravit(); }, K.zapusk_s * 1000); return m;
+  }
+  function hod1(o) { // o: { sek, proba } — первый посыл самой первой партии
+    if (!mozhno || !K.zapusk) return null; try { if (ls.getItem('neon_hod1')) return null; ls.setItem('neon_hod1', '1'); } catch (_) {}
+    const t = Date.now(), m = hod1Pismo({ ...o, v: c.D.versiya, id, t }); ochered.push([tr(t, 'hod1'), m]); otpravit(); return m;
+  }
   if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
-  return { partiya, oshibka, otchet, tik, nachalo: SK.nachalo, id, mozhno, povtor, zapas };
+  return { partiya, oshibka, otchet, tik, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1 };
 }
