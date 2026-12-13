@@ -12,13 +12,13 @@ const EKRANY = { // экран → параметры kadr.mjs (те же, чт�
   dom: [], pole1: ['--ekran', 'pole', '--sek', '1'], pole8: ['--ekran', 'pole', '--sek', '8'],
   pobeda: ['--ekran', 'pobeda', '--zv', '3'], porazh: ['--ekran', 'porazh'],
   straz: ['--ekran', 'zastavka', '--blok', '{"blok":4,"uroven":0,"proigr":0,"vBloke":0,"boss":1,"faza":0}'],
-  shtorka: ['--blok', B5, '--kasanie_kl', '5.1'], set: ['--blok', B5, '--vid', 'set'], vdvoem: ['--kasanie_tx', 'Вдвоём'], cel: ['--ekran', 'pole', '--sek', '4', '--blok', '{"blok":4,"uroven":4,"proigr":0,"vBloke":0,"boss":0}'] };
+  shtorka: ['--blok', B5, '--kasanie_kl', '5.1'] /* касание пройденного уровня в галактике */, set: ['--blok', B5, '--vid', 'set'], vdvoem: ['--kasanie_tx', 'Вдвоём'], cel: ['--ekran', 'pole', '--sek', '4', '--blok', '{"blok":4,"uroven":4,"proigr":0,"vBloke":0,"boss":0}'] };
 fs.mkdirSync('out/bez_slov', { recursive: true });
 const BUKVA = /[A-Za-zА-Яа-яЁё]/;
 const slova = j => [...j.dom, ...j.holst].flatMap(t => t.split(/\s+/)).filter(w => BUKVA.test(w));
 function snyat(imya, arg, nemoe) {
   const f = `out/bez_slov/${imya}${nemoe ? '' : '_vykl'}`;
-  return new Promise(ok => execFile('node', [path.join(DIR, 'kadr.mjs'), '--url', URL0, '--dpr', '1', '--out', f + '.png', '--slova', f + '.json', '--opyty', JSON.stringify({ nemoe: nemoe ? 'vkl' : 'vykl', ...(imya === 'shtorka' || imya === 'set' ? { galaktika: 'vykl' } : {}) }), ...arg] /* шторка звезды и «Вся сеть» — экраны карты из звёзд: для них галактику выключаем; остальные экраны считаются с галактикой, картой по умолчанию */,
+  return new Promise(ok => execFile('node', [path.join(DIR, 'kadr.mjs'), '--url', URL0, '--dpr', '1', '--out', f + '.png', '--slova', f + '.json', '--opyty', JSON.stringify({ nemoe: nemoe ? 'vkl' : 'vykl'}), ...arg],
     { timeout: 120000, env: process.env }, (e, out, err) => { let j = null; try { j = JSON.parse(fs.readFileSync(f + '.json', 'utf8')); } catch (_) {}
       const pasp = (out.match(/ПАСПОРТ[^\n]*/) || [''])[0]; ok({ imya, j, pasp, osh: e ? (err || e.message).split('\n').slice(-3).join(' ') : '' }); }));
 }
@@ -33,10 +33,10 @@ for (const k of imena) {
   if (r.osh) nado(false, `экран ${k}: kadr.mjs кончился ошибкой — ${r.osh}`);
   nado(p != null && w.length <= p, `экран ${k}: слов ${w.length} при пороге ${p ?? '—'}${p == null || w.length > p ? ' — ' + w.join(' ') : ''}`);
 }
-{ const v = await snyat('set', EKRANY.set, false), h = v.j ? v.j.holst.filter(t => BUKVA.test(t)) : [];
-  nado(h.length > 0 && itog.set && itog.set.j && itog.set.j.holst.length === 0, `пачка 1: во всей сети с «Без слов» имена секторов не пишутся (${itog.set && itog.set.j ? itog.set.j.holst.length : '—'}), самопроверка без галочки их видит (${h.length}: ${h.slice(0, 3).join(' ')})`); }
-{ const v = await snyat('shtorka', EKRANY.shtorka, false), est = j => j ? j.dom.some(x => x === 'Карта') : null, vr = j => j ? j.dom.some(x => /^\d+:\d\d$/.test(x)) : false;
-  nado(itog.shtorka && itog.shtorka.j && !est(itog.shtorka.j) && vr(itog.shtorka.j) && est(v.j) === true, `пачка 2: в шторке звезды с «Без слов» нет «Карта», под третьей звездой время; самопроверка без галочки видит «Карта» (${est(v.j)})`); }
+{ const v = await snyat('set', EKRANY.set, false), bukv = j => j ? j.holst.filter(t => BUKVA.test(t)) : null, h = bukv(v.j) || [], a = itog.set && bukv(itog.set.j);
+  nado(h.length > 0 && a && a.length === 0, `пачка 1: во всей галактике с «Без слов» имена секторов не пишутся (${a ? a.length : '—'}), самопроверка без галочки их видит (${h.length}: ${h.slice(0, 3).join(' ')})`); }
+{ const v = await snyat('shtorka', EKRANY.shtorka, false), est = j => j ? j.dom.some(x => /Ещё раз/.test(x)) : null, zn = j => j ? j.dom.some(x => x === '↻ ★') : false;
+  nado(itog.shtorka && itog.shtorka.j && !est(itog.shtorka.j) && zn(itog.shtorka.j) && est(v.j) === true, `пачка 2: пройденный уровень в галактике с «Без слов» зовёт повторить знаком «↻ ★», без «Ещё раз»; самопроверка без галочки видит «Ещё раз» (${est(v.j)})`); }
 { const v = await snyat('cel', EKRANY.cel, false), w = v.j ? slova(v.j) : [];
   nado(w.length > 0 && itog.cel && itog.cel.j && slova(itog.cel.j).length === 0, `пачка 9: цель «Успей» без слов (время — тающее кольцо), самопроверка без галочки видит слова (${w.join(' ')})`); }
 const s = await snyat('pole1', EKRANY.pole1, false), ws = s.j ? slova(s.j) : [];
@@ -47,7 +47,7 @@ async function porazh(nemoe) {
   const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
   const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
-    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl', galaktika: 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(2, 0)); await p.waitForTimeout(2500);
     return await p.evaluate(() => { const n = window.__neon, J = n.S.doma[0], k = document.querySelector('#konec'), dy = +(k.dataset.podem || 0), [x, y] = n.vPx(J.x, J.y), e = document.querySelector('#esche').getBoundingClientRect(), fy = parseFloat(k.style.getPropertyValue('--fy'));
@@ -58,7 +58,7 @@ async function pobeda(nemoe) { // пачка 5: победа — звезда-у
   const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
   const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
-    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl', galaktika: 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); }, nemoe);
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(1, 1)); await p.waitForTimeout(2500);
     return await p.evaluate(() => { const q = s => document.querySelector('#menu ' + s); return { zvt: q('.pob2 .zv3 .slot.vr .zvt') ? q('.pob2 .zv3 .slot.vr .zvt').textContent : '', net: document.querySelectorAll('#menu .pob2 .zv3 .slot.net').length, zvlet: !!q('.zvlet'), tih: !!q('.pob2 .tih') }; });
@@ -72,7 +72,7 @@ async function pauza(nemoe) { // пачка 4: пауза значками; пе
   const pwPut = process.env.PW || path.join((await import('node:child_process')).execSync('npm root -g').toString().trim(), 'playwright/index.mjs');
   const pw = await import(pwPut).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   try { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' })).newPage();
-    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl', galaktika: 'vykl' })); localStorage.setItem('neon_prolet', '1'); localStorage.setItem('neon_yazyk', '"ru"'); }, nemoe);
+    await p.addInitScript(n => { if (sessionStorage.getItem('bs')) return; sessionStorage.setItem('bs', 1); localStorage.setItem('neon_opyty', JSON.stringify({ nemoe: n ? 'vkl' : 'vykl' })); localStorage.setItem('neon_prolet', '1'); localStorage.setItem('neon_yazyk', '"ru"'); }, nemoe);
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(800); await p.mouse.click(195, 500); await p.waitForFunction(() => window.__neon.S.t > 6, null, { timeout: 30000 }); await p.click('#pz'); await p.waitForTimeout(800);
     const slova = await p.evaluate(() => (document.querySelector('#menu .shtorka') || {}).innerText || ''), t0 = await p.evaluate(() => window.__neon.S.t);
