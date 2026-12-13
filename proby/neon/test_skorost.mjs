@@ -34,7 +34,7 @@ nado(med <= POROG_MS, `наш код на кадр ${med.toFixed(2)} мс при
 nado(info.calls > 0 && info.calls <= VYZOVOV, `вызовов рисования ${info.calls} — не больше ${VYZOVOV}`);
 // самопроверка: кадр с лишней работой в целый порог мерка обязана увидеть (полпорога давало красное через раз:
 // лишнее ждёт по настоящим часам, замедление процессора его не растягивает, и 8 мс + быстрый кадр облака не дотягивали до 16)
-await tyazhko(); await p.evaluate(ms => { const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; requestAnimationFrame(f); }, POROG_MS);
+await tyazhko(); await p.evaluate(ms => { const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; requestAnimationFrame(f); }, POROG_MS * 1.5); // полтора порога: ровно порог на быстрой машине облака мерился как 15,8 мс и не краснел (13.12, PR 1752, два прогона из трёх)
 const lishnee = await nashKod(); console.log((lishnee > POROG_MS ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочно тяжёлый кадр — ${lishnee.toFixed(2)} мс, мерка краснеет`); if (lishnee <= POROG_MS) plokho.push('самопроверка скорости');
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 
