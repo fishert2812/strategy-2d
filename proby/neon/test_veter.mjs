@@ -70,7 +70,26 @@ const mediana = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
   nado(wD / wB >= 1.8, `прогноз Снежного кома: конец нити у дальней цели толще, чем у ближней, в ${(wD / wB).toFixed(2)} раза (нужно не меньше 1,8)`);
   nado(z.prD[1].w < z.prD[z.prD.length - 1].w && z.prD[z.prD.length - 1].b > 0.5, `прогноз Снежного кома: нить толстеет и белеет от планеты к цели (${z.prD[1].w.toFixed(2)} → ${wD.toFixed(2)})`); nado(!z.osh.length, 'прогноз Снежного кома: ошибок скрипта нет ' + z.osh.join(' | ')); }
 { const z = await prognozOkno('veter', true); nado(z.prD === null, 'самопроверка: без галочки zakonvid нить жеста обычная, прогноза нет — тест это видит'); }
-console.log('паспорт: прогноз хода — заказано 3 партии (Ветер, Снежный ком, самопроверка), сыграно 3');
+// Кипяток: пузыри по нитям сети идут к той планете, куда потом летят искры самострела. Разгон: Ядра бьются пульсом, частота растёт со скоростью времени.
+async function zakonStart(k, q = '') { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
+  await p.goto(URL0 + '?seed=3&zakon=' + k + q); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
+  await p.click('[data-m="dalshe"]'); await p.waitForTimeout(300); if (await p.$('#sop.on')) { await p.waitForTimeout(900); await p.mouse.click(195, 500); }
+  await p.waitForFunction(() => window.__neon.S.t > 0.7, null, { timeout: 30000 }); return { ctx, p, osh }; }
+{ const { ctx, p, osh } = await zakonStart('kipyatok', '&skorost=3');
+  const z = await p.evaluate(() => new Promise(ok => { const N = window.__neon, cel = {}, t0 = performance.now(); let pz = 0; const h = setInterval(() => { const S = N.S;
+    for (const u of N.puzSeti()) { cel[u.ot] = u.k; pz++; }
+    for (const d of S.doma) if (d.kipT != null && cel[d.id] != null && S.t - d.kipT < 0.6) { const w = S.voiny.filter(w => w.vlad === d.vlad).sort((a, c) => c.id - a.id)[0]; if (w) { clearInterval(h); ok({ pz, ot: d.id, puz: cel[d.id], iskry: w.v, t: S.t }); return; } }
+    if (performance.now() - t0 > 60000) { clearInterval(h); ok({ pz, net: 1 }); } }, 40); }));
+  nado(z.pz > 3 && !z.net, `Кипяток: по нитям сети идут пузыри (замеров ${z.pz}), самострел случился на ${z.t ? z.t.toFixed(1) : '—'}-й секунде`);
+  nado(!z.net && z.puz === z.iskry, `Кипяток: пузыри шли к планете ${z.puz}, искры самострела полетели к планете ${z.iskry} — одна и та же`);
+  nado(!z.net && z.puz !== z.ot, `самопроверка: цель пузырей (${z.puz}) не сама кипящая планета (${z.ot}) — сверка целей не пустая`); nado(!osh.length, 'Кипяток: ошибок скрипта нет ' + osh.join(' | ')); await ctx.close(); }
+{ const { ctx, p, osh } = await zakonStart('razgon'); const hz = async () => { const f = () => p.evaluate(() => { const z = window.__neon.razgonPuls(); return [performance.now(), z.faza, z.uskor, z.pred]; }); let a = await f(); while (a[3]) { await p.waitForTimeout(300); a = await f(); } await p.waitForTimeout(1500); const c = await f(); return { hz: (c[1] - a[1]) / 6.2832 / ((c[0] - a[0]) / 1000), u: c[2], pred: c[3] || a[2] !== c[2] }; };
+  const r = []; for (const u of [1, 1.2, 1.44]) { await p.waitForFunction(v => Math.abs(window.__neon.razgonPuls().uskor - v) < 0.01, u, { timeout: 40000 }); let m = await hz(); if (m.pred) m = await hz(); r.push(m); }
+  const k1 = r[1].hz / r[0].hz, k2 = r[2].hz / r[1].hz, puls = await p.evaluate(() => new Promise(ok => { let mx = 0, n = 0; const h = setInterval(() => { mx = Math.max(mx, window.__neon.razgonPuls().puls); if (++n > 40) { clearInterval(h); ok(mx); } }, 30); }));
+  nado(puls > 0.04, `Разгон: Ядра бьются пульсом (размах ${(100 * puls).toFixed(0)} % радиуса)`);
+  nado(Math.abs(k1 - 1.2) < 0.12 && Math.abs(k2 - 1.2) < 0.12, `Разгон: пульс ${r.map(x => x.hz.toFixed(2)).join(' → ')} ударов в секунду на скоростях ×1, ×1,2, ×1,44: рост в ${k1.toFixed(2)} и ${k2.toFixed(2)} раза (нужно 1,2)`);
+  nado(Math.abs(r[0].hz / r[0].hz - 1.2) > 0.12, 'самопроверка: пульс без роста (отношение 1,00) тест посчитал бы провалом'); nado(!osh.length, 'Разгон: ошибок скрипта нет ' + osh.join(' | ')); await ctx.close(); }
+console.log('паспорт: прогноз хода — заказано 5 партий (Ветер, Снежный ком, самопроверка, Кипяток, Разгон), сыграно 5');
 console.log(`паспорт: закон виден — заказано законов ${ZAKONY.length} и самопроверка, сыграно ${zakonov} и 1`);
 console.log(`паспорт: заказано 3 партии (узел 13 с ветром, узел 7 без, самопроверка), сыграно 3; провалов ${plokho.length}`);
 await b.close(); if (plokho.length) { console.log('ПРОВАЛ: ' + plokho.length); process.exit(1); }
