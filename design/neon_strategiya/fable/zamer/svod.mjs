@@ -1,0 +1,5 @@
+import { readFileSync } from 'node:fs';
+const G = {}; for (const f of process.argv.slice(2)) for (const l of readFileSync(f, 'utf8').split('\n')) { if (!l) continue; const o = JSON.parse(l), k = o.cfg + ' | ' + o.a + '-' + o.b; (G[k] || (G[k] = [])).push(o); }
+const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+for (const k in G) { const g = G[k], n = g.length, och = g.reduce((s, o) => s + (o.pob === 'a' ? 1 : o.pob === 0 ? 0.5 : 0), 0);
+  console.log(k.padEnd(34), 'n', n, 'A', (100 * och / n).toFixed(0).padStart(3) + '%', 'мед', med(g.map(o => o.t)).toFixed(0).padStart(3) + 'с', '>180с', (100 * g.filter(o => o.t > 180).length / n).toFixed(0) + '%', 'смен', (g.reduce((s, o) => s + o.smen, 0) / n).toFixed(2), 'дноПоб', (g.reduce((s, o) => s + o.minPob, 0) / n).toFixed(2), 'жест/мин A', (60 * g.reduce((s, o) => s + o.zhA / o.t, 0) / n).toFixed(0), 'B', (60 * g.reduce((s, o) => s + o.zhB / o.t, 0) / n).toFixed(0), 'эт', (g.reduce((s, o) => s + o.et, 0) / n).toFixed(1)); }

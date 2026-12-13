@@ -3,7 +3,7 @@
 // переносит их в папку (в GitHub Actions — ветка logi, раз в 30 минут) и отвечает телефону «получил»: телефон чистит свой запас.
 //   node proby/neon/logi_sbor.mjs sobrat <папка> [секунд слушать, 20] [test]   — письма из ящика в папку
 //   node proby/neon/logi_sbor.mjs podtverdit <папка> [test]                    — ответ «получил» по каждому игроку папки
-// Папка: <игрок>/<время мс>.json — письмо как есть (с логом log), рядом .jpg — снимок поля, _otchet.txt — «Сообщить об ошибке».
+// Папка: <игрок>/<время мс>.json — письмо как есть (с логом log), рядом .jpg — снимок поля, _otchet.txt — «Сообщить об ошибке», _zapusk.json и _hod1.json — счёт новичков (открыл игру, первый ход).
 // Разбор: node proby/neon/logi_razbor.mjs <папка>.
 import fs from 'node:fs'; import path from 'node:path';
 import { svyaz } from './svyaz.js';
@@ -21,16 +21,17 @@ async function sobrat() {
   const pis = new Map(); let svyazBylo = false;
   const s = svyaz(B, TR + '/#', TR + '/nikto', (m, t) => pis.set(t.slice(TR.length + 1), m), st => { if (st === 'svyaz') svyazBylo = true; });
   await zhdat(sek * 1000); s.zakryt();
-  let novyh = 0, sLogom = 0, snimkov = 0, otchetov = 0, brak = 0; const igroki = new Set();
+  let novyh = 0, sLogom = 0, snimkov = 0, otchetov = 0, brak = 0, zapuskov = 0; const igroki = new Set();
   for (const [k, m] of pis) {
     const [id, t, vid] = k.split('/'), dlina = JSON.stringify(m).length;
     if (!godno(id, t, m, dlina)) { if (t !== 'x' && t !== 'nikto') brak++; continue; }
     const dir = path.join(papka, id), f = path.join(dir, t); fs.mkdirSync(dir, { recursive: true });
     if (vid === 'kadr') { if (m.kadr && !fs.existsSync(f + '.jpg')) { fs.writeFileSync(f + '.jpg', Buffer.from(String(m.kadr).split(',')[1] || '', 'base64')); snimkov++; } }
     else if (vid === 'otchet') { if (m.otchet && !fs.existsSync(f + '_otchet.txt')) { fs.writeFileSync(f + '_otchet.txt', String(m.otchet) + '\n'); otchetov++; } }
+    else if (vid === 'zapusk' || vid === 'hod1') { if (m.vid === vid && !fs.existsSync(`${f}_${vid}.json`)) { fs.writeFileSync(`${f}_${vid}.json`, JSON.stringify(m) + '\n'); zapuskov++; } } // счёт новичков: открыл игру, первый ход
     else if (!vid) { igroki.add(id); if (!fs.existsSync(f + '.json')) { fs.writeFileSync(f + '.json', JSON.stringify(m) + '\n'); novyh++; if (m.log) sLogom++; } }
   }
-  console.log(`ПАСПОРТ сбора: заказано — письма трубки ${TR} за ${sek} с; вышло — связь ${svyazBylo ? 'есть' : 'НЕТ'}, писем в ящике ${pis.size}, игроков ${igroki.size}, новых партий ${novyh} (с подробным логом ${sLogom}), снимков ${snimkov}, отчётов ${otchetov}, брак ${brak}; папка ${papka}`);
+  console.log(`ПАСПОРТ сбора: заказано — письма трубки ${TR} за ${sek} с; вышло — связь ${svyazBylo ? 'есть' : 'НЕТ'}, писем в ящике ${pis.size}, игроков ${igroki.size}, новых партий ${novyh} (с подробным логом ${sLogom}), снимков ${snimkov}, отчётов ${otchetov}, писем «запуск» и «первый ход» ${zapuskov}, брак ${brak}; папка ${papka}`);
   return svyazBylo ? 0 : 1; // нет связи — красное: пустой ящик и молчащий ящик не одно и то же
 }
 async function podtverdit() {

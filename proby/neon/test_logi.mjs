@@ -1,11 +1,11 @@
 // test_logi: лог каждой партии для разбора (Роман 12.12: «логи игры!! Чтобы каждую Партию - чтобы массив данных можно было проанализировать»).
 // Без браузера: партия по sim.js с самописцем logi.js, запас писем телефона (posylka.js), сборщик и разбор.
 // Запуск: node proby/neon/test_logi.mjs. Самопроверки: самописец без кадров, запас без ответа и подмена лидера обязаны покраснеть.
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 import { novayaPartiya, shag, botHod } from './sim.js';
 import { primenit, vybrat } from './opyty.js';
 import { sozdatLog, razobrat, sily } from './logi.js';
-import { pismo, zapasDobavit, zapasPosle, zapasPovtor, schetchikKadrov, plavnost } from './posylka.js';
+import { pismo, zapasDobavit, zapasPosle, zapasPovtor, schetchikKadrov, plavnost, zapuskPismo, hod1Pismo, voronka } from './posylka.js';
 import { godno, estVPapke } from './logi_sbor.mjs';
 import { prochitat, svodka, hod, csv, gruppa } from './logi_razbor.mjs';
 const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), K = D.logi, KP = D.posylka, main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
@@ -53,6 +53,13 @@ console.log('Л3а: плавность — бой ровно одной парт
     `бой: кадров ${k.boj.length} (нужно 148: 150 кадров партии без двух стыков), середина ${pb.ser_ms} мс; вне боя ${k.vne.length} кадров, самый долгий ${Math.max(...k.vne)} мс (минута в свёрнутой игре не кадр)`);
   const bez = schetchikKadrov(KP.vne_razryv_ms); now = 1000; const kd = (n, ms, boj) => { for (let i = 0; i < n; i++) { now += ms; bez.tik(now, boj); } }; kd(30, 16, true); kd(100, 16, true);
   nado(bez.zabrat().boj.length === 129, 'самопроверка: без nachalo() в замер партии попадают кадры прошлого боя (129 вместо 99)'); }
+console.log('Л3б: чей долгий кадр — игры или телефона');
+{ const SK = schetchikKadrov(KP.vne_razryv_ms); let now = 1000; const kadr = (ms, nash, boj = true) => { now += ms; SK.tik(now, boj); SK.nash(nash); };
+  SK.nachalo(); kadr(16, 3); /* первый кадр партии — стык, не в счёт */ for (let i = 0; i < 90; i++) kadr(16, 3); for (let i = 0; i < 8; i++) kadr(50, 4); /* телефон: кадр долгий, наш код короткий */ for (let i = 0; i < 2; i++) kadr(50, 40); /* игра: долгий наш код */ kadr(40, 30, false); /* пауза: не бой */
+  const k = SK.zabrat(), p = plavnost(k.boj, k.nash);
+  nado(k.nash.length === k.boj.length && k.boj.length === 100 && p.nash_ser_ms === 3 && p.dolgih_nash === 20 && p.dolshe34 === 10, `в письме: наш код ${p.nash_ser_ms} мс (середина), долгих кадров ${p.dolshe34} %, из них по вине игры ${p.dolgih_nash} % (нужно 20: 2 из 10)`);
+  for (let i = 0; i < 100; i++) kadr(50, 40); const vse = SK.zabrat(), pv = plavnost(vse.boj, vse.nash); nado(pv.dolgih_nash === 100, `самопроверка: нарочно тяжёлый наш код — ${pv.dolgih_nash} % долгих кадров по вине игры`);
+  nado(plavnost([16, 50], [3]).dolgih_nash === undefined && plavnost([16, 50]).nash_ser_ms === undefined, 'самопроверка: без пары к каждому кадру доля не пишется (старое письмо читается как раньше)'); }
 console.log('Л4: сборщик и разбор');
 { nado(godno('abcdefgh', '1765500000000', { t: 1 }, 100) && !godno('../x', '1765500000000', {}, 10) && !godno('abcdefgh', 'x', {}, 10) && !godno('abcdefgh', '1765500000000', {}, 1e7) && !godno('abcdefgh', '1765500000000', null, 4), 'сборщик берёт письмо игры и бракует чужое имя, не время, толстое и пустое');
   const dir = mkdtempSync(join(tmpdir(), 'logi-')), t0 = 1765500000000; mkdirSync(join(dir, 'abcdefgh')); mkdirSync(join(dir, 'zzzzzzzz'));
@@ -66,6 +73,22 @@ console.log('Л4: сборщик и разбор');
   const r = razobrat({ sily: [[0, 10, 10, 1, 1], [2, 14, 10, 2, 1], [4, 9, 12, 1, 2], [6, 20, 5, 3, 1]], hody: [[1, 1, 0, 2, 5], [3, 2, 1, 2, 6]], sob: [[3.5, 'zahvat', 2, 2, { byl: 1 }], [5, 'zahvat', 2, 1, { byl: 2 }]], schet: {} });
   nado(r.smenLidera === 2 && r.dolMin === 0.43 && r.dolMax === 0.8 && r.hodov === 1 && r.hodovSop === 1 && r.pervyjHod === 1 && r.poteryano === 1 && r.zahvatov === 1, `разбор лога: перевес игрок → соперник → игрок = смен лидера ${r.smenLidera}; доля ${r.dolMin}–${r.dolMax}; потеряно планет ${r.poteryano}`);
   nado(razobrat({ sily: [[0, 10, 10, 1, 1], [2, 14, 10, 2, 1], [6, 20, 5, 3, 1]], hody: [], sob: [], schet: {} }).smenLidera === 0, 'самопроверка: без перехода перевеса смен лидера 0'); }
+console.log('Л7: счёт новичков — открыл, первый ход, первая победа, вернулся (книга доводки, блок 2)');
+{ const DEN = 864e5, T = 1797000000000 - (1797000000000 + 8 * 36e5) % DEN + 3 * 36e5, z = (id, t, partij, n = 1) => ({ id, t, m: zapuskPismo({ v: 182, id, t, n, partij, urovnej: 0, yazyk: 'ru', ua: 'iPhone' }) }), h = (id, t, sek) => ({ id, t, m: hod1Pismo({ v: 182, id, t, sek }) }), pa = (id, t, itog) => ({ id, t, m: { itog, dlit: 20, ur: '1.1' } });
+  // пятеро открыли впервые: А ушёл сразу; Б сделал ход и бросил; В победил раз; Г победил 5 раз и вернулся завтра; Д открыл только что (следующий день не наступил). Е — старый игрок (partij 40), в счёт не идёт.
+  const zap = [z('aaaaaaaa', T, 0), z('bbbbbbbb', T, 0), h('bbbbbbbb', T + 4000, 3.96), z('cccccccc', T, 0), h('cccccccc', T + 2000, 1.2), z('dddddddd', T, 0), h('dddddddd', T + 9000, 8.04), z('dddddddd', T + DEN, 6, 2), z('eeeeeeee', T + DEN + 1000, 0), z('ffffffff', T, 40, 9)];
+  const par = [pa('cccccccc', T + 30000, 1), ...[1, 2, 3, 4, 5].map(i => pa('dddddddd', T + i * 40000, 1)), pa('dddddddd', T + 250000, 2), pa('ffffffff', T + 5000, 1)];
+  const v = voronka(zap, par, T + DEN + 2000), m = zap[0].m;
+  nado(v.otkryli === 5 && v.hod === 3 && v.ushliSrazu === 2 && v.pobeda === 2 && v.pobedN === 1 && v.zhdali === 4 && v.vernulis === 1 && v.doHodaSer === 4,
+    `воронка: открыли ${v.otkryli}, первый ход ${v.hod}, ушли сразу ${v.ushliSrazu}, первая победа ${v.pobeda}, 5 побед ${v.pobedN}, вернулись ${v.vernulis} из ${v.zhdali}, до хода ${v.doHodaSer} с`);
+  nado(m.vid === 'zapusk' && m.n === 1 && m.partij === 0 && !('imya' in m) && Object.keys(m).join() === 'v,id,t,vid,n,partij,urovnej,yazyk,proba,ua', 'письмо «запуск»: версия, номер телефона, номер захода, партий, уровней, язык — имён и адресов нет');
+  nado(voronka(zap.filter(x => x.m.vid !== 'hod1'), [], T + DEN + 2000).hod === 0 && voronka([], par, T).otkryli === 0, 'самопроверка: без писем «первый ход» и партий ход не засчитан; без писем «запуск» новичков нет');
+  nado(KP.zapusk === true && KP.zapusk_s > 0 && /PS\.zapusk\(\{ partij: /.test(main) && /if \(k && !nomerPartii && !ON\.idet\(\)\) PS\.hod1\(/.test(main) && /PS\.partiya\(\{ n: nomerPartii \+ 1,/.test(main), 'main.js: «запуск» уходит при открытии, «первый ход» — в первой партии, письмо партии несёт её номер');
+  const pn = pismo(KP, { t: 5, n: 3, L: [] }); nado(pn.n === 3 && !('n' in pismo(KP, { t: 5, L: [] })), 'письмо партии: номер партии на телефоне есть, старое письмо без номера — прежнее');
+  const tmp = mkdtempSync(join(tmpdir(), 'nov')); mkdirSync(join(tmp, 'dddddddd')); for (const x of zap.filter(q => q.id === 'dddddddd')) writeFileSync(join(tmp, 'dddddddd', `${x.t}_${x.m.vid}.json`), JSON.stringify(x.m)); for (const x of par.filter(q => q.id === 'dddddddd')) writeFileSync(join(tmp, 'dddddddd', `${x.t}.json`), JSON.stringify(x.m));
+  const RZ = await import('./logi_razbor.mjs'), zz = RZ.prochitatZapuski(tmp), pp = RZ.prochitat(tmp), tx = RZ.novichki(pp, zz, T + DEN + 2000);
+  nado(zz.length === 3 && pp.length === 6 && /Открыли игру впервые: 1 · сделали первый ход: 1 \(100 %\)/.test(tx) && /вернулись в другой день: 1 из 1/.test(tx) && /первое поражение: 1\.1, партия 6/.test(tx), 'разбор папки: письма «запуск» не путаются с партиями; раздел «Новички» печатает воронку и первое поражение');
+  rmSync(tmp, { recursive: true, force: true }); }
 console.log(`ПАСПОРТ: заказано — лог каждой партии, запас до ответа сборщика, сборщик, разбор; вышло — партий с самописцем ${partij}, посылов в логах ${vsegoHodov}, самый длинный лог ${maxZn} знаков, замеров ${zamerov}, провалов ${plokho.length}`);
 if (!partij || !vsegoHodov || plokho.length) { console.log('ИТОГ: КРАСНЫЙ'); process.exit(1); }
 console.log('ИТОГ: ЗЕЛЁНЫЙ');

@@ -6,6 +6,7 @@
 // Формат лога — в шапке logi.js. Письма без подробного лога (до Неона с логами) идут в сводку итогом и временем.
 import fs from 'node:fs'; import path from 'node:path';
 import { razobrat } from './logi.js';
+import { voronka } from './posylka.js';
 const okr = (x, n = 1) => x == null || !isFinite(x) ? null : Math.round(x * 10 ** n) / 10 ** n, sr = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null, pc = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
 const vr = ms => new Date(ms + 8 * 36e5).toISOString().replace('T', ' ').slice(5, 16); // время Романа, UTC+8
 const telefon = ua => /iPhone|iPad/.test(ua || '') ? 'iPhone' : /Android/.test(ua || '') ? 'Android' : 'другое';
@@ -20,6 +21,25 @@ export function prochitat(papka) {
     for (const f of fs.readdirSync(d)) { if (!/^\d{13}\.json$/.test(f)) continue; let m; try { m = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); } catch (_) { continue; }
       if (m.ur === 'ошибка') continue; m.ur = m.log && m.log.meta && m.log.meta.ur || (m.itog === 1 && !m.brosil ? urDo(String(m.ur)) : m.ur); let r = null; try { r = m.log ? razobrat(m.log) : null; } catch (_) {} vse.push({ id, t: +f.slice(0, 13), m, r }); } }
   return vse.sort((a, b) => a.t - b.t);
+}
+// Письма счёта новичков: «запуск» и «первый ход» [{ id, t, m }].
+export function prochitatZapuski(papka) {
+  const vse = []; if (!fs.existsSync(papka)) return vse;
+  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (!fs.statSync(d).isDirectory()) continue;
+    for (const f of fs.readdirSync(d)) { if (!/^\d{13}_(zapusk|hod1)\.json$/.test(f)) continue; try { vse.push({ id, t: +f.slice(0, 13), m: JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }); } catch (_) {} } }
+  return vse.sort((a, b) => a.t - b.t);
+}
+// Раздел сводки «Новички»: воронка и первые партии каждого новичка. Новичок по письмам «запуск»; если их ещё нет — по первой партии 1.1.
+export function novichki(vse, zap, seichas = Date.now()) {
+  const S = ['', '4. НОВИЧКИ (книга доводки, блок 2: открыл → первый ход → первая победа → вернулся)'], v = voronka(zap, vse, seichas);
+  if (!v.otkryli) S.push('  Писем «запуск» от новых телефонов пока нет: они идут с версии игры со счётом новичков.');
+  else { S.push(`  Открыли игру впервые: ${v.otkryli} · сделали первый ход: ${v.hod} (${pc(v.hod, v.otkryli)}) · взяли первую победу: ${v.pobeda} (${pc(v.pobeda, v.otkryli)}) · взяли ${v.pobed_n} побед: ${v.pobedN} (${pc(v.pobedN, v.otkryli)})`,
+    `  Ушли, не сделав хода: ${v.ushliSrazu} (${pc(v.ushliSrazu, v.otkryli)}) · до первого хода, с (середина): ${v.doHodaSer ?? '—'} · вернулись в другой день: ${v.vernulis} из ${v.zhdali}, у кого следующий день уже наступил (${pc(v.vernulis, v.zhdali)})`); }
+  const pervye = [...poKlyuchu(vse, p => p.id)].filter(([, ps]) => String(ps[0].m.ur).startsWith('1.1'));
+  for (const [id, ps] of pervye) { const t0 = ps[0].t - ps[0].m.dlit * 1000, por = ps.find(p => p.m.itog === 2), iP = por ? ps.indexOf(por) : -1, sled = iP >= 0 ? ps[iP + 1] : null, za5 = ps.filter(p => p.t <= t0 + 300000).length, posl = ps[ps.length - 1];
+    S.push(`  ${id} · первая партия ${vr(ps[0].t)}, ${ps[0].m.itog === 1 ? 'победа' : 'поражение'} за ${ps[0].m.dlit} с · партий за первые 5 минут ${za5} · первое поражение: ${por ? `${por.m.ur}, партия ${iP + 1}${sled ? `, до следующей партии ${Math.max(0, Math.round((sled.t - por.t) / 1000 - sled.m.dlit))} с` : ', больше не играл'}` : 'нет'} · всего партий ${ps.length}, последняя ${posl.m.ur}`); }
+  if (!pervye.length) S.push('  Телефонов, начавших с уровня 1.1, в папке нет.');
+  return S.join('\n');
 }
 // Сводка по группе партий: попыток, побед, сдался, средние из подробных логов.
 export function gruppa(ps) {
@@ -71,5 +91,5 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   if (!papka) { console.log('Как звать: node proby/neon/logi_razbor.mjs <папка> [--igrok id] [--partiya id/время] [--csv файл]'); process.exit(2); }
   let vse = prochitat(papka); if (op('--igrok')) vse = vse.filter(p => p.id === op('--igrok'));
   if (op('--partiya')) { const [id, t] = op('--partiya').split('/'), p = vse.find(x => x.id === id && String(x.t) === t); console.log(p ? hod(p) : 'Нет такой партии в папке: ' + op('--partiya')); process.exit(p ? 0 : 1); }
-  console.log(svodka(vse)); if (op('--csv')) { fs.writeFileSync(op('--csv'), csv(vse)); console.log(`Таблица: ${op('--csv')}, строк ${vse.length}`); }
+  console.log(svodka(vse)); if (!op('--igrok')) console.log(novichki(vse, prochitatZapuski(papka))); if (op('--csv')) { fs.writeFileSync(op('--csv'), csv(vse)); console.log(`Таблица: ${op('--csv')}, строк ${vse.length}`); }
 }
