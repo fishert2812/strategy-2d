@@ -330,7 +330,7 @@ function zapisat(brosil) { // строка журнала опытов: что �
   if (pcZ) { const p = PC.itog(pcZ, P.pocherk); pcZ = null; if (p) { pcPart = { ...p, uroven: PC.uroven(p, P.pocherk) }; for (const k in pcPart) pcPart[k] = +pcPart[k].toFixed(2); if (!tren) hran('neon_pocherk', PC.nakopit(hran('neon_pocherk'), p, P.pocherk)); } } /* почерк партии — в лог, накопленный — в память телефона */
   const zh = hran('neon_zhurnal') || []; zapis = { kogda: Date.now() / 1000, vkl, itog: S.itog, dlit: Math.round(S.t), zahvatov: S.zahvatov || 0, kasaniy: S.kasaniy, temp: S.t > 5 ? +(S.kasaniy / (S.t / 60)).toFixed(1) : 0, esche: null, brosil: !!brosil, stupen: sop ? sop.st : 0, ...(P.zhurnal ? polya(S, nt) : {}) };
   zh.push(zapis); while (zh.length > (P.zhurnal ? P.zhurnal.strok : 300)) zh.shift(); hran('neon_zhurnal', zh); konecKogda = performance.now();
-  if (brosil && LG.idet()) PS.partiya({ n: nomerPartii + 1, ur: urImya(partiya && (partiya.urBlk || partiya.ub) || blk, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', brosil: true, log: logKonec(true) }, null); /* сдался или вышел: лог уходит тоже */
+  if (brosil && LG.idet()) PS.partiya({ n: nomerPartii + 1, sost: sostTel(), ur: urImya(partiya && (partiya.urBlk || partiya.ub) || blk, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', brosil: true, log: logKonec(true) }, null); /* сдался или вышел: лог уходит тоже */
 }
 function dopisatEsche() { if (!zapis || zapis.brosil) return; const zh = hran('neon_zhurnal') || []; if (zh.length) { zh[zh.length - 1].esche = +((performance.now() - konecKogda) / 1000).toFixed(1); hran('neon_zhurnal', zh); } }
 const fmt = (x, ed = '') => x == null ? '—' : (Math.round(x * 10) / 10) + ed;
@@ -356,7 +356,7 @@ function porazhDelom(slova) { /* slova — обычный вид: слова и�
 }
 function pokazatKonec() {
   $('propusk').style.display = 'none'; if (ON.idet()) return ON.konec(S); /* в игре вдвоём пропуска нет: кнопка от прошлой партии не остаётся */
-  zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy); { const ub = partiya && (partiya.urBlk || partiya.ub) || blk; /* уровень, на котором играли: blk после победы уже следующий */ renderer.render(scene, cam); PS.partiya({ n: nomerPartii + 1, ur: urImya(ub, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', log: logKonec(false) }, renderer.domElement); }
+  zapisat(false); OT.z('конец', S.itog === 1 ? 'победа' : 'поражение', Math.round(S.t) + ' с', 'касаний ' + S.kasaniy); { const ub = partiya && (partiya.urBlk || partiya.ub) || blk; /* уровень, на котором играли: blk после победы уже следующий */ renderer.render(scene, cam); PS.partiya({ n: nomerPartii + 1, sost: sostTel(), ur: urImya(ub, partiya, sop), itog: S.itog, dlit: Math.round(S.t), kasaniy: S.kasaniy, zakon: zakon ? zakon.k : '', log: logKonec(false) }, renderer.domElement); }
   const pobeda = S.itog === 1, m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('ktitul').textContent = pobeda ? TX(S.uderzhal ? 'itog.vystoyal' : P.cel && P.cel.tip === 'uspej' && S.zahvatov >= P.cel.n ? 'itog.uspel' : 'itog.pobeda') : TX(S.neUspel ? 'itog.ne_uspel' : 'itog.pogaslo'); $('konec').className = 'on ' + (pobeda ? 'pobeda' : 'porazh') + (P.itog1 ? ' odna' : '');
   const rek = JSON.parse(localStorage.getItem('neon_rekordy') || '{}'), novye = [];
@@ -659,7 +659,10 @@ function poleSpit(now) { // поле WebGL не рисуется: 1) под не
   const m = $('menu'), b = document.body.classList, R = D.risovanie; if (!pauza || R.son_ms == null || ON.idet() /* вдвоём партия идёт и на паузе одного */ || b.contains('vlet') || b.contains('szhat')) { sonT = 0; sonGluhT = -1e9; return false; }
   if (!sonT) sonT = now; if (m.classList.contains('on')) { if (now - sonGluhT > R.son_shag_ms) { sonGluhT = now; sonGluh = /^rgb\(/.test(getComputedStyle(m).backgroundColor) || !!(gkA && gkA.cv.isConnected && gkA.cv.getClientRects().length); /* галактика — непрозрачный холст на весь экран */ } } else sonGluh = false;
   const spit = (sonGluh && now - sonT > R.son_gluh_ms) || now - sonT > R.son_ms; if (spit) sonN++; return spit; }
-function kadr(now) {
+let vernT = 0, vernN = 0, chipN = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden) { vernT = performance.now(); vernN++; } }); renderer.domElement.addEventListener('webglcontextlost', () => { chipN++; });
+const sostTel = () => ({ zvuk: AC ? AC.state : '', vern: vernN, vern_s: vernN ? Math.round((performance.now() - vernT) / 1000) : null, chip: chipN, plashka: !!$('novver') }); /* состояние телефона в письме партии: звук, сколько раз игру сворачивали и сколько секунд назад вернулись, потери видеочипа, плашка новой версии (жалоба Романа 13.12: рывки начались после возврата в игру) */
+function kadr(now) { const k0 = performance.now(); kadrIgry(now); PS.nash(performance.now() - k0); } /* наш код на кадр — в письмо партии: видно, чей долгий кадр, игры или телефона */
+function kadrIgry(now) {
   requestAnimationFrame(kadr); OT.kadr(); PS.tik(now, !pauza && !S.itog && !$('menu').classList.contains('on'));
   const dtR = Math.min(0.05, (now - proshl) / 1000); proshl = now; chas += dtR; medlenno = Math.max(0, medlenno - dtR);
   if (!pauza && predst <= 0 && !S.itog) partT += dtR; if (P.razgon) { const u = razgon(P.razgon, partT); if (u !== uskor) { uskor = u; if (!P.zakon_vid) { const e4 = $('slava'); e4.innerHTML = `<b>⏩ ×${u.toFixed(1)}</b>`; e4.classList.remove('on'); void e4.offsetWidth; e4.classList.add('on'); } zvuk('razgon', 400, 1200, 0.25, 0.12, 'sawtooth'); if (P.zakon_vid && zakon) { const c = zvC.set(zakon.z[1]).getHex(); volna(0, 0, c); blesk(c, P.zakon_vid.razgon.blesk); tryaska = Math.max(tryaska, P.zakon_vid.razgon.tolchok); } } }
