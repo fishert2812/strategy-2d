@@ -51,7 +51,7 @@ async function porazh(nemoe) {
     await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 20000 });
     await p.click('#menu [data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(() => window.__neon.konec(2, 0)); await p.waitForTimeout(2500);
     return await p.evaluate(() => { const n = window.__neon, J = n.S.doma[0], k = document.querySelector('#konec'), dy = +(k.dataset.podem || 0), [x, y] = n.vPx(J.x, J.y), e = document.querySelector('#esche').getBoundingClientRect(), fy = parseFloat(k.style.getPropertyValue('--fy'));
-      return { vlad: J.vlad, yadroY: Math.round(y - dy), knopkaY: Math.round(e.top), kolcoY: Math.round(fy), ff: k.classList.contains('ff'), slovo: document.querySelector('#ktitul').textContent }; });
+      return { vlad: J.vlad, bezPodema: Math.round(y), yadroY: Math.round(y - dy), knopkaY: Math.round(e.top), kolcoY: Math.round(fy), ff: k.classList.contains('ff'), slovo: document.querySelector('#ktitul').textContent }; });
   } finally { await b.close(); }
 }
 async function pobeda(nemoe) { // пачка 5: победа — звезда-условие «время» несёт под собой время, «+N ★» и строки «Блок…» нет
@@ -96,7 +96,8 @@ async function pauza(nemoe) { // пачка 4: пауза значками; пе
   nado(a.ff && a.vlad === 2, 'поражение: твоё Ядро взято соперником (розовое), фотофиниш есть');
   nado(Math.abs(a.kolcoY - a.yadroY) <= 6, `поражение: кольцо на твоём Ядре (кольцо y=${a.kolcoY}, Ядро y=${a.yadroY})`);
   nado(a.yadroY + 45 <= a.knopkaY, `поражение: твоё Ядро видно над кнопкой ↻ (Ядро y=${a.yadroY}, кнопка y=${a.knopkaY})`);
-  nado(z.yadroY + 45 > z.knopkaY, `самопроверка поражения: без «Без слов» Ядро закрыто панелью, мерка это видит (Ядро y=${z.yadroY}, кнопка y=${z.knopkaY})`); }
+  nado(z.yadroY + 45 <= z.knopkaY, `поражение со словами (блок 3 проверки 12.12, задание 3.3): твоё Ядро тоже поднято над панелью (Ядро y=${z.yadroY}, кнопка y=${z.knopkaY})`);
+  nado(a.bezPodema + 45 > a.knopkaY && z.bezPodema + 45 > z.knopkaY, `самопроверка поражения: без подъёма поля Ядро закрыто панелью, мерка это видит (Ядро без подъёма y=${a.bezPodema} и y=${z.bezPodema}, кнопки y=${a.knopkaY} и y=${z.knopkaY})`); }
 if (process.env.ZAPISAT) console.log('новые пороги: ' + JSON.stringify(novye));
 console.log(`паспорт: заказано экранов ${imena.length} с «Без слов» + 1 самопроверка; снято ${Object.values(itog).filter(r => r.j).length}; слов всего ${Object.values(novye).reduce((a, b) => a + b, 0)}; провалов ${plokho.length}`);
 process.exit(plokho.length ? 1 : 0);
