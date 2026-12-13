@@ -52,5 +52,6 @@ console.log(`ПАСПОРТ умной подстройки: монетка тр
 
 console.log(`ПАСПОРТ натяжения: игрок-монетка трёх умений, побед ${doliM.join('/')} % при цели ${N.mezhdu.cel * 100} %; робот «медленный», ${s1.n} партий: побед ${(s1.pob * 100).toFixed(0)} %, вытащил ${(s1.vyt * 100).toFixed(0)} % (без подстройки в партии ${(s0.vyt * 100).toFixed(0)} %), ударов соперника в минуту ${s1.udary.toFixed(0)} (первая версия ${orig.udary.toFixed(0)}), партия ${s1.t.toFixed(0)} с`);
 ploho += (await import('./test_um.mjs')).proverit(); // ум соперника: приёмы с прогнозом (um.js)
+ploho += (await import('./test_pocherk.mjs')).proverit(); // почерк игрока: 7 чисел и уровень (pocherk.js)
 console.log(ploho ? `ИТОГ натяжения: провалов ${ploho}` : 'ИТОГ натяжения: всё зелёное');
 process.exit(ploho ? 1 : 0);
