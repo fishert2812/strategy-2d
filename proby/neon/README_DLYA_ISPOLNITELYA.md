@@ -50,6 +50,7 @@
 |---|---|---|
 | `index.html` | Вся разметка и CSS (строки 16–299), окна `#menu`, `#konec`, `#opyty`, `#onl`, `#zagruzka`; `<meta name="neon-versiya">` | Стили интерфейса v2 — под классом `body.ui2` |
 | `main.js` (122 КБ) | Экран, палец, меню, карта, шторки, итог, звук-синтез, кадр. Склеивает все модули | Раздел 4 |
+| `um.js` | Ум соперника (Неон 178): прогноз планеты по искрам в полёте и очередях; защита, перехват, удар в пустую. Силу ума `T.um` ведёт «Дирижёр» по мере игрока (`dirizher.json → um`). Разбор — `design/neon_um_bota.md`, тесты — `test_um.mjs` (их зовёт `test_natyag.mjs`) | `potoki`, `prognoz`, `hod`, `sdelat` |
 | `sim.js` | Правила без экрана: поле, рост, отряды, захват, сшибка, законы, бот | `novayaPartiya(D, seed, ur)`, `shag(S, D, dt)`, `poslat`, `botHod`, `sshibki`, `rodit` |
 | `blok.js` | Блок из 5 уровней и боссы | `posle(s, pobeda)` → `{sost, chto}` (`uroven`/`uzel`/`blok`/`boss`/`povtor`), `uzel(s)`, `izStupeni`, `kartaBlokov` |
 | `merka.js` + `merka.json` | Подстройка «Мерка» | `natyag()`, `rychagi()`, `posle()`, `kas()` |
