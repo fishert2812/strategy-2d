@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="182"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="183"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -165,6 +165,7 @@ body:has(#slovo[style*="block"]) #podskazka { visibility: hidden; } #slovo.v0 { 
 #slava b { font-size: 38px; font-weight: 900; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff; }
 #slava.on { animation: slava 2.2s cubic-bezier(.2, 1.4, .4, 1) forwards; }
 @keyframes slava { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; transform: scale(1.12); } 22% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+#ozerk { margin: 6px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; } #ozerk button { min-width: 44px; min-height: 44px; margin: 0; } #ozt { flex: 1; min-width: 150px; }
 #oitog { margin: 4px 0; font-size: 14px; opacity: 0.8; max-width: 420px; line-height: 1.35; }
 #ozakr { position: sticky; top: 0; z-index: 1; box-shadow: 0 6px 18px #07061a; min-width: 220px; min-height: 52px; border: 0; border-radius: 26px; background: linear-gradient(90deg, #19e3ff, #7b6cff); color: #04122a; font: inherit; font-size: 20px; font-weight: 900; flex: none; }
 #oshibka { position: fixed; left: 8px; right: 8px; top: 60px; font-size: 13px; color: #ffd0c0; white-space: pre-wrap; pointer-events: none; }
@@ -425,7 +426,7 @@ body.nemoe #menu button[data-m="novaya"].tochno { background: rgba(255, 61, 139,
 <div id="sop"></div><div id="slovo"></div><div id="slava"></div>
 <div id="konec"><h1 id="ktitul"></h1><p id="ktext"></p><button id="esche" data-tx="menu.esche_raz"></button><button id="propusk" class="vtor" style="display: none"></button><div class="ryad"><button id="povtor" class="vtor" data-tx="menu.povtorit"></button><button id="vmenu" class="vtor" data-tx="menu.v_menu"></button></div><button id="ostat2" class="vtor" data-tx="nastr.zagolovok"></button></div>
 <div id="menu"></div>
-<div id="opyty"><button id="ozakr" data-tx="lab.zakryt"></button><h2 data-tx="lab.zagolovok"></h2><p id="oitog"></p><div id="onov"></div><button id="oslat" data-tx="lab.golosa"></button><button id="ozhur" class="vtor" data-tx="lab.zhurnal"></button><p id="ostatus"></p><p id="opismo"></p><button id="osbros" class="vtor"></button></div>
+<div id="opyty"><button id="ozakr" data-tx="lab.zakryt"></button><h2 data-tx="lab.zagolovok"></h2><p id="oitog"></p><p id="ozerk"><button id="ozm" class="vtor">−</button><span id="ozt"></span><button id="ozp" class="vtor">+</button><button id="oza" class="vtor" data-tx="lab.zerk_avto"></button></p><div id="onov"></div><button id="oslat" data-tx="lab.golosa"></button><button id="ozhur" class="vtor" data-tx="lab.zhurnal"></button><p id="ostatus"></p><p id="opismo"></p><button id="osbros" class="vtor"></button></div>
 <div id="ver"></div>
 <div id="onl"></div>
 <div id="oshibka"></div>
