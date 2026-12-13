@@ -49,7 +49,7 @@ if (ekran === 'pole') {
 }
 if (ekran === 'pole' || ekran === 'zastavka') { /* серия кадров --kadry — ниже, для остальных экранов */ } else if (A.kadry) { // --kadry "100,500,1200": несколько кадров через столько мс после того, как карта встала (out_100.png …)
   await p.waitForFunction(() => window.__neon.gk, null, { polling: 'raf' }); const t0 = Date.now(); for (const ms of A.kadry.split(',').map(Number)) { await p.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await p.screenshot({ path: out.replace(/\.png$/, '_' + ms + '.png') }); }
-} else if (ekran === 'dom') await p.waitForTimeout(1500);
+} else if (ekran === 'dom') { await p.waitForFunction(() => !document.body.classList.contains('gk') || (window.__neon.gk && document.querySelector('canvas.gk')), null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500); } // на медленной машине галактика встаёт позже меню: ждём её холст, потом касаемся
 const kanva = () => p.evaluate(() => { const r = document.querySelector('canvas.gk').getBoundingClientRect(); return { x: r.left, y: r.top }; });
 if (A.vid === 'set' || A.sektor) { for (let i = 0; i < 3 && await p.evaluate(() => { const g = window.__neon.gk; if (!g || g.vid() === 'gal') return false; g.vverh(); return true; }); i++) await p.waitForTimeout(1100); await p.waitForTimeout(400); } // --vid set — вся галактика
 if (A.sektor) { const r = await kanva(), q = await p.evaluate(n => window.__neon.gk.tochka('с' + n), +A.sektor); if (!q) osh.push('сектора ' + A.sektor + ' в галактике нет'); else { await p.mouse.click(r.x + q.x, r.y + q.y); await p.waitForTimeout(1500); } } // --sektor K — касание стража сектора K во всей галактике: вид сектора

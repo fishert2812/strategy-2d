@@ -490,5 +490,6 @@ export function sozdat(G) {
     else if (pervyj || o.domoj) domoj();
     pervyj = false; if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } naVid(); if (gal) gal.sek = 1; }
   return { cv, obnovit, vverh, metka, vid: () => vid, vybor: () => vybor, tochka: k => { const m = sisMesta.find(q => q.k === k); if (m) return { x: m.x, y: m.y }; const u = uzelPo(k); if (u) return vEkran(u.x, u.y); return null; },
-    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY, kadrov: () => nRis, kartin: () => nGal, oblast: () => oblast() };
+    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY, kadrov: () => nRis, kartin: () => nGal, oblast: () => oblast(),
+    mesto: () => { const v = verhPx; verhNov(); if (v !== verhPx) { if (!perehod) kam = vid === 'gal' ? kamGal() : vid === 'sek' ? kamSek(sek) : kamSis(sis); if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } } } /* верх занят по-новому (вышла плашка «Вышел Неон N»): заголовок и карта встают под неё */ };
 }
