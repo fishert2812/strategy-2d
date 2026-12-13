@@ -18,7 +18,7 @@ export function sozdatSet(THREE, scene, Tnit, V) {
   const BEL = [1, 1, 1], fon = []; // дальние нити космической паутины: тёплые и холодные, еле видны
   for (let i = 0; i < V.fon.n; i++) { const x = (Math.random() * 2 - 1) * 5.2, y = (Math.random() * 2 - 1) * 9, f = Math.random() * 6.283, L = V.fon.dlina[0] + Math.random() * (V.fon.dlina[1] - V.fon.dlina[0]);
     fon.push({ x0: x - Math.cos(f) * L / 2, y0: y - Math.sin(f) * L / 2, x1: x + Math.cos(f) * L / 2, y1: y + Math.sin(f) * L / 2, k: (Math.random() * 2 - 1) * 0.35, f: Math.random() * 7, c: rgb(V.fon.cveta[i % V.fon.cveta.length]) }); }
-  let rebra = [], bylS = null, bylN = 0; const vozr = new WeakMap();
+  let rebra = [], bylS = null, bylN = 0, zov = null, zovDoshel = false; const vozr = new WeakMap(); /* zov — волна света по нитям от узла к узлу (блок 5, 5.8) */
   const tochka = (ax, ay, bx, by, k, s) => { const mx = (ax + bx) / 2 - (by - ay) * k, my = (ay + by) / 2 + (bx - ax) * k, u = 1 - s; return [u * u * ax + 2 * u * s * mx + s * s * bx, u * u * ay + 2 * u * s * my + s * s * by]; };
   function sobrat(S) { // у каждого узла нити к ближайшим соседям; старые нити остаются, новые проявляются
     const byli = new Map(rebra.map(e => [e.a + '_' + e.b, e])), nov = [], est = new Set();
@@ -26,7 +26,12 @@ export function sozdatSet(THREE, scene, Tnit, V) {
       for (const [L, q] of sos) { if (L > V.daleko) continue; const a = Math.min(d.id, q.id), b = Math.max(d.id, q.id), kl = a + '_' + b; if (est.has(kl)) continue; est.add(kl);
         nov.push(byli.get(kl) || { a, b, k: ((a * 7 + b * 13) % 4 - 1.5) / 1.5 * V.izgib, f: (a * 3 + b * 5) % 7, al: 0, rost: bylN > 0 && b >= bylN ? 0 : 1, pulsT: Math.random() * 3 + (V.puls.tiho_s || 0), puls: null }); } }
     rebra = nov; bylN = S.doma.length; }
-  return { obnovit(S, P, chas, dt, CV, rad = () => 0.8) {
+  function put(S, ot, k) { const D = new Map([[ot, 0]]), iz = new Map(), ost = new Set(S.doma.map(d => d.id)); // кратчайший путь по нитям (Дейкстра по длине нитей)
+    while (ost.size) { let u = -1, m = Infinity; for (const id of ost) if ((D.get(id) ?? Infinity) < m) { m = D.get(id); u = id; } if (u < 0 || u === k) break; ost.delete(u);
+      for (const e of rebra) { const v = e.a === u ? e.b : e.b === u ? e.a : -1; if (v < 0 || !ost.has(v) || !S.doma[v]) continue; const L = m + Math.hypot(S.doma[v].x - S.doma[u].x, S.doma[v].y - S.doma[u].y); if (L < (D.get(v) ?? Infinity)) { D.set(v, L); iz.set(v, u); } } }
+    if (!iz.has(k)) return null; const p = [k]; while (p[0] !== ot) p.unshift(iz.get(p[0])); return p; }
+  return { zov(S, ot, k) { if (!V.zov || !rebra.length) return false; const p = put(S, ot, k); if (!p || p.length < 2) return false; zov = { put: p, i: 0, s: 0 }; zovDoshel = false; return true; }, zovIdet: () => !!zov, zovStoj() { zov = null; zovDoshel = false; }, zovDoshel() { const d = zovDoshel; zovDoshel = false; return d; }, zovPut: () => zov ? zov.put.slice() : null,
+    obnovit(S, P, chas, dt, CV, rad = () => 0.8) {
     nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true;
     if (S !== bylS) { rebra = []; bylS = S; bylN = -1; } if (S.doma.length !== bylN) sobrat(S);
     const C = CV.map(rgb), n = V.segmentov, U = P.set.usiki, U0 = U;
@@ -40,6 +45,11 @@ export function sozdatSet(THREE, scene, Tnit, V) {
       if (e.puls) { const u = e.puls; u.s += dt * V.puls.skorost / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)); if (u.s >= 1 + V.puls.dlina) e.puls = null; else { const s1 = Math.min(1, u.s), s0 = Math.max(0, u.s - V.puls.dlina), q0 = T(u.obr ? 1 - s0 : s0), q1 = T(u.obr ? 1 - s1 : s1), bl = V.puls.belee ?? 1, c = svoya ? sm(ca, BEL, 0.5 * bl) : sm(sm(ca, cb, u.obr ? 1 - s1 : s1), BEL, bl), cs = sm(c, BEL, bl), y = (svoya ? V.puls.yarko : V.puls.yarko_nichej) * e.al;
           quad(q0[0], q0[1], q1[0], q1[1], V.puls.oreol, c, 0, c, y * 0.5); quad(q0[0], q0[1], q1[0], q1[1], V.puls.tolsh, cs, 0, cs, y); } } /* сигнал цветом нити (belee — доля белого): украшение тише отрядов */
       else if ((e.pulsT -= dt) <= 0) { const R = svoya ? V.puls.pauza_svoya : V.puls.pauza_nichya; e.pulsT = R[0] + Math.random() * (R[1] - R[0]); e.puls = { s: 0, obr: svoya ? B.n > A.n : Math.random() < 0.5 }; } } // по своей нити сигнал идёт от полного узла к пустому
+    if (zov && V.zov) { const Z = V.zov, a = zov.put[zov.i], b = zov.put[zov.i + 1], e = rebra.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)), A = e && S.doma[e.a], B = e && S.doma[e.b];
+      if (!e || !A || !B) zov = null; else { const obr = e.a !== a, k = e.k + Math.sin(chas * 0.6 + e.f) * V.kachanie, T = s => tochka(A.x, A.y, B.x, B.y, k, obr ? 1 - s : s), c = sm(C[1], BEL, Z.belee), m = 4;
+        zov.s += dt * Z.skorost / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)); const s1 = Math.min(1, zov.s), s0 = Math.max(0, zov.s - Z.dlina); let p = T(s0);
+        for (let i = 1; i <= m; i++) { const u = s0 + (s1 - s0) * i / m, z = T(u), y0 = (i - 1) / m, y1 = i / m; quad(p[0], p[1], z[0], z[1], Z.oreol, c, y0 * Z.yarko * 0.5, c, y1 * Z.yarko * 0.5); quad(p[0], p[1], z[0], z[1], Z.tolsh, sm(c, BEL, 0.5), y0 * y0 * Z.yarko, sm(c, BEL, 0.5), y1 * y1 * Z.yarko); p = z; }
+        if (zov.s >= 1) { zov.i++; zov.s = 0; if (zov.i >= zov.put.length - 1) { zov = null; zovDoshel = true; } } } } /* волна зова: яркая капля света проходит нить за нитью по кратчайшему пути — живая сеть ведёт к цели, без стрелок */
     if (V.most) for (const A of S.doma) { if (A.tip !== 'chervo' || !(A.para > A.id)) continue; const B = S.doma[A.para], M = V.most, ca = C[A.vlad], cb = C[B.vlad], m = M.segmentov, L = Math.hypot(B.x - A.x, B.y - A.y) || 1, nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L; // мост червоточины: две жилы вьются друг вокруг друга через всё поле, по ним бегут огни
       if (A.mostK == null || A.mostN !== S.doma.length) { let luch = -1; for (const k of M.izgiby) { let mn = 9; for (let i = 1; i < 12; i++) { const z = tochka(A.x, A.y, B.x, B.y, k, i / 12); for (const d of S.doma) if (d !== A && d !== B) mn = Math.min(mn, Math.hypot(d.x - z[0], d.y - z[1])); } if (Math.abs(tochka(A.x, A.y, B.x, B.y, k, 0.5)[0]) <= M.kraj && mn > luch + 1e-6) { luch = mn; A.mostK = k; } } A.mostN = S.doma.length; } // изгиб выбран так, чтобы нить шла подальше от чужих планет и не уходила за край
       const zhivaya = A.vlad || B.vlad ? 1 : M.nichej, tA = A.skT == null ? -9 : A.skT, tB = B.skT == null ? -9 : B.skT, pr = M.pryzhok_s ? (chas - Math.max(tA, tB)) / M.pryzhok_s : 9, vsp = pr >= 0 && pr < 1 ? 1 - pr : 0, fr = tA >= tB ? pr : 1 - pr, bl = M.belee ?? 0.5; /* в покое связь тихая; в миг прыжка по ней от входа к выходу бежит яркий свет */ for (let zh = 0; zh < 2; zh++) { let p = null; for (let i = 0; i <= m; i++) { const s = i / m, z = tochka(A.x, A.y, B.x, B.y, A.mostK, s), okno = Math.sin(Math.PI * s), vit = Math.sin(s * M.vitkov * 6.283 + chas * 0.7 + zh * Math.PI) * M.razlet * okno, q = [z[0] + nx * vit, z[1] + ny * vit, s];
