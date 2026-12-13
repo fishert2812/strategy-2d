@@ -1,21 +1,23 @@
 // test_skorost: ровно на старом телефоне (Ш15 плана выпуска). Три мерки на тяжёлом поле (20 планет, 200 искр),
 // процессор замедлен вчетверо, как у старого телефона:
 // 1) наш код на кадр (без работы видеокарты: в облаке она программная и о телефоне не говорит) — укладывается в кадр 60 Гц;
-// 2) вызовов рисования на кадр — не больше потолка (видеокарта телефона упирается в их число);
+// 2) вызовов рисования на кадр — не больше потолка (видеокарта телефона упирается в их число). Число читается в первую секунду после сборки поля,
+//    пока все 200 искр в полёте: середина кадров, три замера, середина замеров и их разброс (шум). Потолок обязан быть выше середины на шум;
 // 3) 30 партий подряд — память и элементы страницы не растут (нет утечек).
-// Самопроверки: нарочно тяжёлый кадр и нарочная утечка обязаны дать красное.
+// Самопроверки: нарочно тяжёлый кадр, нарочно лишние искры и нарочная утечка обязаны дать красное.
 // Запуск: node proby/neon/test_skorost.mjs <адрес /neon/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
-const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/', ZAMED = 4, POROG_MS = 16, VYZOVOV = 380, /* было 300 со сшибкой: 174–200 вызовов; без сшибки (Роман 13.12) все 200 искр долетают до планет, вспышек ударов больше: 273–329 в пяти прогонах. У Романа на iPhone без сшибки 60 кадров/с, дольше 50 мс 0 % (логи 12–13.12, 69 партий) */ KUCHA_MB = 3, UZLOV_DOM = 20;
+const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/', ZAMED = 4, POROG_MS = 16, VYZOVOV = 440, LISHNIH = 70, /* каждая искра в полёте — один вызов рисования: поле 20 планет и 200 искр даёт около 405 (три замера 404–405, внутри секунды 385–405). Прежний потолок 380 мерка читала один раз через 16 с после сборки поля, когда долетело уже от 60 до 180 искр: число гуляло 200–390 и сторож краснел без причины (387 на коммите без правок вида, 13.12). У Романа на iPhone 60 кадров/с, дольше 50 мс 0 % (логи 12–13.12, 69 партий) */ KUCHA_MB = 3, UZLOV_DOM = 20;
 const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const ctx = await b.newContext({ viewport: { width: 390, height: 664 } }), p = await ctx.newPage(), oshibki = []; p.on('pageerror', e => oshibki.push(String(e)));
 await p.goto(URL0 + '?bot=1'); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.info, null, { timeout: 20000 });
 const cdp = await ctx.newCDPSession(p);
-const tyazhko = () => p.evaluate(() => { // тяжёлое поле: копия партии, догруженная до 20 планет и 200 искр, ставится как сохранённая
-  const N = window.__neon, S = JSON.parse(JSON.stringify({ ...N.S, r: 0 })), sl = (a, c) => a + Math.random() * (c - a); S.r = N.S.r;
+const tyazhko = (iskr = 200) => p.evaluate(iskr => { // тяжёлое поле: копия партии, догруженная до 20 планет и 200 искр, ставится как сохранённая. Поле каждый раз одно и то же (свой счётчик случайных чисел)
+  let zerno = 12345; const sluch = () => (zerno = (zerno * 1103515245 + 12345) % 2147483648) / 2147483648; const N = window.__neon, S = JSON.parse(JSON.stringify({ ...N.S, r: 0 })), sl = (a, c) => a + sluch() * (c - a); S.r = N.S.r;
   while (S.doma.length < 20) S.doma.push({ id: S.doma.length, x: sl(-3.5, 3.5), y: sl(-6, 6), tip: ['korzina', 'korobok', 'katushka'][S.doma.length % 3], vlad: S.doma.length % 3, n: 20, ochered: [], strel: 0, udar: 0 });
-  while (S.voiny.length < 200) { const v = Math.floor(Math.random() * 20), d = S.doma[(v + 7) % 20]; S.voiny.push({ id: S.sled++, vlad: 1 + S.voiny.length % 2, x: d.x, y: d.y, v, bok: 0, iz: d.tip, sk: 0.3 }); }
-  N.novaya({ semya: 1, stupen: 0, zakon: '', stol: '', ur: 0, sohrS: S }); return [window.__neon.S.doma.length, window.__neon.S.voiny.length]; });
+  while (S.voiny.length < iskr) { const v = Math.floor(sluch() * 20), d = S.doma[(v + 7) % 20]; S.voiny.push({ id: S.sled++, vlad: 1 + S.voiny.length % 2, x: d.x, y: d.y, v, bok: 0, iz: d.tip, sk: 0.3 }); }
+  N.novaya({ semya: 1, stupen: 0, zakon: '', stol: '', ur: 0, sohrS: S }); return [window.__neon.S.doma.length, window.__neon.S.voiny.length]; }, iskr);
+const vyzovy = async iskr => { await tyazhko(iskr); return p.evaluate(() => new Promise(r => { const a = [], t0 = performance.now(), f = () => { a.push(window.__neon.info.render.calls); if (performance.now() - t0 < 1000) requestAnimationFrame(f); else r(a.sort((x, y) => x - y)[a.length >> 1]); }; requestAnimationFrame(f); })); }; // вызовов рисования на кадр: середина кадров первой секунды, пока искры в полёте
 const kadrov = ms => p.evaluate(ms => new Promise(r => { let n = 0; const t0 = performance.now(), f = () => { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else r(n); }; requestAnimationFrame(f); }), ms);
 async function nashKod() { // мс нашего кода на кадр: выборка профилировщика без «(program)» и «(idle)» — это ожидание видеокарты и простой
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
@@ -26,15 +28,17 @@ await cdp.send('Performance.enable');
 // 1–2. скорость на тяжёлом поле
 const pole = await tyazhko(); await cdp.send('Emulation.setCPUThrottlingRate', { rate: ZAMED }); await kadrov(1000);
 const zamery = []; for (let i = 0; i < 5; i++) zamery.push(await nashKod()); zamery.sort((a, c) => a - c); // пять мерок: середина и разброс средних трёх (крайние — помехи соседей по машине)
-const med = zamery[2], shum = zamery[3] - zamery[1], info = await p.evaluate(() => ({ ...window.__neon.info.render }));
-console.log(`ПАСПОРТ: заказано поле 20 планет и 200 искр, процессор ×${ZAMED}; на деле планет ${pole[0]}, искр ${pole[1]}; наш код на кадр ${zamery.map(z => z.toFixed(2)).join(' / ')} мс (середина ${med.toFixed(2)}, шум ${shum.toFixed(2)}), вызовов рисования ${info.calls}, треугольников ${info.triangles}`);
+const med = zamery[2], shum = zamery[3] - zamery[1], vz = []; for (let i = 0; i < 3; i++) vz.push(await vyzovy()); vz.sort((a, c) => a - c); const vMed = vz[1], vShum = vz[2] - vz[0], info = await p.evaluate(() => ({ ...window.__neon.info.render }));
+console.log(`ПАСПОРТ: заказано поле 20 планет и 200 искр, процессор ×${ZAMED}; на деле планет ${pole[0]}, искр ${pole[1]}; наш код на кадр ${zamery.map(z => z.toFixed(2)).join(' / ')} мс (середина ${med.toFixed(2)}, шум ${shum.toFixed(2)}), вызовов рисования ${vz.join(' / ')} (середина ${vMed}, шум ${vShum}), треугольников ${info.triangles}`);
 nado(pole[0] >= 20 && pole[1] >= 150, 'тяжёлое поле собралось');
 nado(POROG_MS > shum, `порог ${POROG_MS} мс больше шума мерки ${shum.toFixed(2)} мс`);
 nado(med <= POROG_MS, `наш код на кадр ${med.toFixed(2)} мс при замедлении ×${ZAMED} — укладывается в кадр 60 Гц (${POROG_MS} мс)`);
-nado(info.calls > 0 && info.calls <= VYZOVOV, `вызовов рисования ${info.calls} — не больше ${VYZOVOV}`);
-// самопроверка: кадр с лишней работой в целый порог мерка обязана увидеть (полпорога давало красное через раз:
-// лишнее ждёт по настоящим часам, замедление процессора его не растягивает, и 8 мс + быстрый кадр облака не дотягивали до 16)
-await tyazhko(); await p.evaluate(ms => { const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; requestAnimationFrame(f); }, POROG_MS);
+nado(vMed > 0 && vMed + vShum <= VYZOVOV, `вызовов рисования ${vMed} и шум ${vShum} — вместе не больше ${VYZOVOV}`);
+{ const mnogo = await vyzovy(200 + LISHNIH); console.log((mnogo > VYZOVOV ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочно ${200 + LISHNIH} искр — вызовов ${mnogo}, мерка краснеет`); if (mnogo <= VYZOVOV) plokho.push('самопроверка вызовов рисования'); }
+// самопроверка: кадр с лишней работой в полтора порога мерка обязана увидеть (полпорога давало красное через раз:
+// лишнее ждёт по настоящим часам, замедление процессора его не растягивает, и 8 мс + быстрый кадр облака не дотягивали до 16;
+// целый порог на быстрой машине GitHub дал 15,97 мс при пороге 16 — тоже через раз, 13.12)
+await tyazhko(); await p.evaluate(ms => { const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; requestAnimationFrame(f); }, POROG_MS * 1.5);
 const lishnee = await nashKod(); console.log((lishnee > POROG_MS ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочно тяжёлый кадр — ${lishnee.toFixed(2)} мс, мерка краснеет`); if (lishnee <= POROG_MS) plokho.push('самопроверка скорости');
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 
