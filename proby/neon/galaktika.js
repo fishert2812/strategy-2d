@@ -385,9 +385,15 @@ export function sozdat(G) {
     const mal = Ar.h < 500 ? 0.9 : 1, ox = (Ar.w / 2 - 34) * K * mal, oy = (Ar.h / 2 - 30) * K * V.orbita_y * mal; sisMesta.length = 0; ctx.save(); A *= o.itog ? 0.72 : 1; ctx.globalAlpha = A; /* на итоге система тише звёзд награды */ const rC = () => lerp(V.centr_px[0], V.centr_px[1], Z.r) * K * Math.min(1, Ar.h / 560 + 0.2);
     ctx.globalCompositeOperation = 'lighter'; { const q = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(ox, oy) * 1.25); q.addColorStop(0, rgba(Z.c, u.boss ? 0.16 : 0.12)); q.addColorStop(0.5, rgba(smes(Z.c, hex(sc), 0.5), u.boss ? 0.06 : 0.035)); /* у системы ореол тише: рисунок дают завитки, а не круглое пятно */ q.addColorStop(1, rgba(sc, 0)); ctx.fillStyle = q; ctx.fillRect(0, 0, W, H); }
     if (u.boss) { // страж изнутри: один большой объект, два поля — две дуги
-      const st = S.straz(u.boss), R = Math.min(ox, oy) * 0.42 * (1 + 0.07 * Math.sin(t * TAU / 3)); svet(ctx, cx, cy, R * 4.2, Z.c, A * 0.45); straz(ctx, cx, cy, R, Z, t, st, 1); /* страж дышит, как переменная звезда; колец вокруг нет */
-      if (st === 'tek') { ctx.globalCompositeOperation = 'lighter'; for (let f = 0; f < 2; f++) { const a = t * 0.35 + f * Math.PI + u.boss * 1.9, x = cx + R * 2.15 * Math.cos(a), y = cy + R * 1.05 * Math.sin(a), dn = f < S.faza; svet(ctx, x, y, R * (dn ? 0.9 : 0.6), dn ? '#ffd666' : Z.c, A * (dn ? 0.95 : 0.4), 2); } } // два поля стража — две луны вокруг него: взятое поле горит золотом
-      sisMesta.push({ k: 'с' + u.boss, x: cx, y: cy, r: R * 2, st });
+      const st = S.straz(u.boss), R0 = Math.min(ox, oy) * 0.42 * (1 + 0.07 * Math.sin(t * TAU / 3)), x0 = cx, y0 = cy, Uh = V.uhod, ue = uhod && Uh ? Math.max(0, Math.min(1, (performance.now() - uhod.t0) / Uh.ms)) : -1, uk = ue < 0 ? 0 : (q => q * q * (3 - 2 * q))(zaj((ue - Uh.udar) / (1 - Uh.udar))), A0 = A;
+      /* страж отступает после первого боя (замечание блока 3: «он уходит, а не гибнет»): вспышка удара, волна и осколки от него, потом он уходит вглубь — меньше, дальше, тише — и остаётся жив */
+      const R = R0 * (ue >= 0 && ue < Uh.udar ? 1 + Uh.vzdutie * Math.sin(ue / Uh.udar * Math.PI) : lerp(1, Uh.mensh, uk)); let sx = cx, sy = cy; if (uk > 0) { sx += ox * Uh.vbok * uk; sy -= oy * Uh.vverh * uk; A *= lerp(1, Uh.tishe, uk); }
+      if (ue >= 0 && ue < 1) { ctx.globalCompositeOperation = 'lighter'; const w = zaj(ue / Uh.volna_dolya); if (w < 1) { ctx.save(); ctx.globalAlpha = A * (1 - w) * 0.2; ctx.strokeStyle = '#ffe9c0'; ctx.shadowColor = '#ffd9a0'; ctx.shadowBlur = 22; ctx.lineWidth = lerp(16, 6, w); /* волна — мягкий свет, не линия */ ctx.beginPath(); ctx.ellipse(x0, y0, R0 * lerp(1, Uh.volna, w), R0 * lerp(1, Uh.volna, w) * 0.62, 0, 0, TAU); ctx.stroke(); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; svet(ctx, x0, y0, R0 * lerp(2, 5, w), '#ffffff', A * (1 - w) * 0.6); }
+        for (let i = 0; i < Uh.iskr; i++) { const a = i * 2.39996 + u.boss, v = 0.55 + 0.45 * ((i * 7) % 5) / 4, d = R0 * (1 + Uh.razlet * v * (1 - (1 - ue) * (1 - ue))); svet(ctx, x0 + d * Math.cos(a), y0 + d * 0.7 * Math.sin(a), R0 * 0.16 * (1 - ue * 0.6), i % 3 ? Z.c : '#ffd666', A * (1 - ue) * 0.9, 2); } /* осколки летят от места удара и гаснут */
+        for (let i = 1; i <= 3; i++) { const q = uk * (1 - i * 0.22); if (q > 0 && uk < 1) svet(ctx, x0 + ox * Uh.vbok * q, y0 - oy * Uh.vverh * q, R0 * 2.2, Z.c, A * 0.16 * (1 - uk)); } /* след ухода */ }
+      svet(ctx, sx, sy, R * 4.2, Z.c, A * 0.45); straz(ctx, sx, sy, R, Z, t, st, 1); /* страж дышит, как переменная звезда; колец вокруг нет */
+      if (st === 'tek') { ctx.globalCompositeOperation = 'lighter'; for (let f = 0; f < 2; f++) { const a = t * 0.35 + f * Math.PI + u.boss * 1.9, x = sx + R * 2.15 * Math.cos(a), y = sy + R * 1.05 * Math.sin(a), dn = f < S.faza; svet(ctx, x, y, R * (dn ? 0.9 : 0.6), dn ? '#ffd666' : Z.c, A * (dn ? 0.95 : 0.4), 2); } } // два поля стража — две луны вокруг него: взятое поле горит золотом
+      sisMesta.push({ k: 'с' + u.boss, x: sx, y: sy, r: R * 2, st }); A = A0;
     } else {
       const b = u.blok, N = S.n(b), orb = orbityUrovnej(V, b, N, ox, oy, t); /* у каждой системы своя раскладка орбит */
       for (let i = 0; i < N; i++) { const st = S.ur(b, i), kp = G.kompanony[(b * 2 + i * 3) % G.kompanony.length], q = orb[i], R = lerp(V.uroven_px[0], V.uroven_px[1], kp.r) * K, k = klyuch(b, i);
@@ -482,14 +488,14 @@ export function sozdat(G) {
     naVid(); }
   function metka() { return vid === 'sis' ? G.tekst.sektor : vid === 'sek' ? G.tekst.set : G.tekst.moya; }
   function domoj() { const k = sisTek(), u = uzelPo(k); sis = k; sek = u.sek; vid = 'sis'; perehod = null; kam = kamSis(k); naVid(); }
-  let pervyj = true;
-  function obnovit(no) { o = no; S = sost(o.blk, o.zv, G.urovnej); verhNov(); razmer(); if (gal && o.sektora && !gal.sek) { gal = null; }
+  let pervyj = true, uhod = null;
+  function obnovit(no) { o = no; S = sost(o.blk, o.zv, G.urovnej); if (!o.otstup) uhod = null; else if (!uhod) uhod = { t0: performance.now() + ((V.uhod || {}).zhdat_ms || 0) }; verhNov(); razmer(); if (gal && o.sektora && !gal.sek) { gal = null; }
     if (o.rozhd && o.rozhd.k) { const b = izKlyucha(o.rozhd.k), k = b.boss ? 'с' + b.boss : 'b' + b.blok; sis = k; sek = uzelPo(k).sek; vid = 'sis'; perehod = null; kam = kamSis(k); rozhd = { k: o.rozhd.k, t0: performance.now() + 250 };
       if (o.rozhd.chto === 'blok' || o.rozhd.chto === 'boss') setTimeout(() => { if (cv.isConnected && vid === 'sis' && !perehod) vverh(); }, V.blok_vverh_posle_ms); }
     else if (pervyj && o.vstuplenie) { vid = 'gal'; kam = kamGal(); const k = sisTek(), u = uzelPo(k); setTimeout(() => { if (vid === 'gal' && !perehod) kSektoru(u.sek); }, 700); setTimeout(() => { if (vid === 'sek' && !perehod && sek === u.sek) vniz(k); }, 700 + V.kam_ms + 500); }
     else if (pervyj || o.domoj) domoj();
     pervyj = false; if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } naVid(); if (gal) gal.sek = 1; }
   return { cv, obnovit, vverh, metka, vid: () => vid, vybor: () => vybor, tochka: k => { const m = sisMesta.find(q => q.k === k); if (m) return { x: m.x, y: m.y }; const u = uzelPo(k); if (u) return vEkran(u.x, u.y); return null; },
-    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY, kadrov: () => nRis, kartin: () => nGal, oblast: () => oblast(),
+    pusk: () => { if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } }, kSektoru, vniz, sost: () => S, ty: () => tyXY, kadrov: () => nRis, kartin: () => nGal, uhod: () => uhod && V.uhod ? Math.max(0, Math.min(1, (performance.now() - uhod.t0) / V.uhod.ms)) : -1, oblast: () => oblast(),
     mesto: () => { const v = verhPx; verhNov(); if (v !== verhPx) { if (!perehod) kam = vid === 'gal' ? kamGal() : vid === 'sek' ? kamSek(sek) : kamSis(sis); if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } } } /* верх занят по-новому (вышла плашка «Вышел Неон N»): заголовок и карта встают под неё */ };
 }

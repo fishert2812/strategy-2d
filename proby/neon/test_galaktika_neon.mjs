@@ -102,6 +102,17 @@ for (const slom of [false, true]) { const ctx = await b.newContext({ viewport: {
     P.fillText = function (t, x, y, ...a) { if (this.canvas.className === 'gk' && String(t).trim() && this.globalAlpha > 0.05) { const m = this.getTransform(), X = (m.a * x + m.c * y + m.e) / k, Y = (m.b * x + m.d * y + m.f) / k; if (Y < 300) vse.add(String(t)); if (Y > R.top - 14 && Y < R.bottom + 6 && X > R.left - 20 && X < R.right + 20) pod.add(String(t) + '@' + Math.round(Y)); } return f0.call(this, t, x, y, ...a); };
     setTimeout(() => { P.fillText = f0; r({ vid: window.__neon.gk.vid(), niz: Math.round(R.bottom), obl: Math.round(window.__neon.gk.oblast().y), pod: [...pod], verh: vse.size }); }, 800); }));
   prov(slom ? 'самопроверка П19: прежний верх карты — заголовок под плашкой «Вышел Неон N», тот же замер даёт красное' : 'П19 плашка «Вышел Неон N» не лежит на заголовке блока', !q.net && q.verh > 0 && (slom ? q.pod.length > 0 : q.pod.length === 0 && q.obl >= q.niz), JSON.stringify(q)); await ctx.close(); }
+// П20 (замечание блока 3: сцена после первого боя стража «он уходит, а не гибнет»): взято первое поле стража — страж на итоге уходит вглубь: меньше и выше, и остаётся виден. После поражения сцены нет.
+for (const rezh of ['pobeda', 'slom', 'porazh']) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await ctx.newPage();
+  if (rezh === 'slom') await p.route('**/main.js*', async r => { const o = await r.fetch(), t = await o.text(); await r.fulfill({ response: o, body: t.replace("otstup: v === 'itog' && !!sozvV.otstup,", '') }); }); // самопроверка: игра не говорит карте об отступлении
+  await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 1, faza: 0 }, neon_zv_urovni: ZV });
+  await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
+  const do_ = await p.evaluate(() => { const g = window.__neon.gk; return { vid: g.vid(), y: Math.round(g.tochka('с1').y), u: g.uhod() }; });
+  await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1000); await p.evaluate(k => window.__neon.konec(k, 3), rezh === 'porazh' ? 2 : 1);
+  await p.waitForFunction(() => document.querySelector('#menu.on.itog') && window.__neon.gk.uhod() >= 1, null, { timeout: 12000 }).catch(() => {}); await p.waitForTimeout(400);
+  const po = await p.evaluate(() => { const g = window.__neon.gk, q = g.tochka('с1'); return { itog: !!document.querySelector('#menu.on.itog'), vid: g.vid(), y: q ? Math.round(q.y) : null, u: g.uhod() }; });
+  const ushel = po.itog && po.vid === 'sis' && po.u === 1 && po.y != null && po.y < do_.y - 30 && po.y > 60;
+  prov(rezh === 'pobeda' ? 'П20 после первого боя страж уходит вглубь и остаётся виден' : rezh === 'slom' ? 'самопроверка П20: без знака от игры страж стоит на месте, тот же замер даёт красное' : 'П20 после поражения страж не отступает', rezh === 'pobeda' ? ushel && do_.u === -1 : !ushel && po.u === -1, JSON.stringify({ do: do_, po })); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 18 проверок и 10 самопроверок на 390×844; вышло проверок 28, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 20 проверок и 11 самопроверок на 390×844; вышло проверок 31, провалов ${bed}`);
 process.exit(bed ? 1 : 0);
