@@ -1,5 +1,5 @@
 // test_melochi: блок 5 проверки Opus «Мелочи удобства» (design/neon_problemy_1212/blok_5_melochi.md; Роман 12.12 18:33: «Все проверяйте плавность удобство!! Понимание происходящего!!! Интуитивность!»).
-// 5.1 «Как играть»: «Понятно» целиком на экране 390×844 и 375×667, слова «узел» нет. 5.2 подсказка жеста гаснет за 1 с после первого посыла.
+// 5.1 «Как играть»: «Понятно» целиком на экране 390×844 и 375×667, слова «узел» нет. 5.2 подсказка жеста уходит за 1 с после первого посыла, вместо неё — цель словами на несколько секунд.
 // 5.3 число у полосы сил = сумма чисел на планетах стороны и её искр в полёте. 5.4 касание чужой планеты — планета качается.
 // 5.5 пятая цифра кода — вход без кнопки. 5.6 кода нет — через 6 с ясные слова и снова поле кода. 5.8 после первого посыла новичка у Ядра соперника идут кольца (счёт вызовов не меряем — меряем флаг первых партий).
 // Самопроверка: без закрепления кнопка «Понятно» на 375×667 за краем — замер краснеет; касание СВОЕЙ планеты не качает — замер качания это видит.
@@ -27,7 +27,7 @@ for (const okno of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
   nado(k1 >= 8, `5.4 касание чужой планеты: метка качается на ${k1.toFixed(1)} px (нужно ≥ 8)`); nado(k0 < 2, `самопроверка 5.4: своя планета не качается (${k0.toFixed(1)} px) — замер различает`);
   const pd0 = await p.evaluate(() => document.querySelector('#podskazka').textContent); await p.evaluate(() => window.__neon.vybran && window.__neon.vybran.clear && window.__neon.vybran.clear());
   await p.mouse.move(svoya.px[0], svoya.px[1]); await p.mouse.down(); await p.mouse.move(ser.px[0], ser.px[1], { steps: 6 }); await p.mouse.up(); await p.waitForFunction(() => window.__neon.S.poslano > 0, null, { timeout: 5000 }); await p.waitForTimeout(1000);
-  const pd = await p.evaluate(() => { const e = document.querySelector('#podskazka'); return { t: e.textContent, op: +getComputedStyle(e).opacity }; }); nado(!!pd0 && (pd.op < 0.05 || !pd.t), `5.2 подсказка «${pd0}» через 1 с после первого посыла погасла (прозрачность ${pd.op})`);
+  const pd = await p.evaluate(() => { const e = document.querySelector('#podskazka'); return { t: e.textContent, op: +getComputedStyle(e).opacity }; }); nado(!!pd0 && pd.t !== pd0 && !/Тяни/.test(pd.t), `5.2 подсказка жеста «${pd0}» через 1 с после первого посыла ушла; вместо неё цель: «${pd.t}»`);
   const s = await p.evaluate(() => { const S = window.__neon.S, f = k => S.doma.reduce((q, d) => q + (d.vlad === k ? Math.floor(d.n + 1e-6) : 0), 0) + S.voiny.filter(w => w.vlad === k).length; return { a: [f(1), f(2)], b: [+document.querySelector('#silA').textContent, +document.querySelector('#silB').textContent] }; });
   nado(Math.abs(s.a[0] - s.b[0]) <= 1 && Math.abs(s.a[1] - s.b[1]) <= 1, `5.3 числа у полосы ${s.b.join(' и ')} = суммы чисел на планетах и искр в полёте ${s.a.join(' и ')} (допуск 1 на кадр между замерами)`);
   await p.context().close(); }
