@@ -27,9 +27,15 @@ export function kadr(holst, K) {
 
 // Плавность партии на телефоне игрока (пункт 6 списка 08.12): интервалы кадров, пока идёт бой. Как у Google для игр:
 // доля кадров дольше 34 и 50 мс, середина и 95-я доля. Пустой список — null.
-export function plavnost(dt) {
+// nash — мс нашего кода в тех же кадрах (пара к dt): nash_ser_ms и nash_p95_ms — середина и 95-я доля, dolgih_nash — в какой доле долгих кадров
+// (дольше 34 мс) наш код занял больше NASH_MS. Долгий кадр при коротком нашем коде — время ушло в браузере или телефоне, не в игре.
+export const NASH_MS = 16;
+export function plavnost(dt, nash) {
   if (!dt.length) return null; const b = dt.slice().sort((x, y) => x - y), q = k => Math.round(b[Math.min(b.length - 1, Math.floor(k * b.length))] * 10) / 10, dolya = m => Math.round(dt.filter(x => x > m).length / dt.length * 1000) / 10;
-  return { kadrov: dt.length, k_s: Math.round(dt.length / (dt.reduce((x, y) => x + y, 0) / 1000)), ser_ms: q(0.5), p95_ms: q(0.95), dolshe34: dolya(34), dolshe50: dolya(50) };
+  const r = { kadrov: dt.length, k_s: Math.round(dt.length / (dt.reduce((x, y) => x + y, 0) / 1000)), ser_ms: q(0.5), p95_ms: q(0.95), dolshe34: dolya(34), dolshe50: dolya(50) };
+  if (nash && nash.length === dt.length) { const n = nash.slice().sort((x, y) => x - y), qn = k => Math.round(n[Math.min(n.length - 1, Math.floor(k * n.length))] * 10) / 10; let dolgih = 0, nashih = 0; dt.forEach((d, i) => { if (d > 34) { dolgih++; if (nash[i] > NASH_MS) nashih++; } });
+    r.nash_ser_ms = qn(0.5); r.nash_p95_ms = qn(0.95); r.dolgih_nash = dolgih ? Math.round(nashih / dolgih * 1000) / 10 : 0; }
+  return r;
 }
 // Удержание: dni — { игрок: Set(номер дня) }, segodnya — номер сегодняшнего дня. D1/D7: из игроков, чей n-й день уже наступил, сколько играли в этот день.
 export const uderzhanie = (dni, segodnya) => { const r = {}; for (const n of [1, 7]) { const kto = Object.values(dni).filter(s => s.size && Math.min(...s) + n <= segodnya); r['D' + n] = kto.length ? { igrokov: kto.length, vernulos: kto.filter(s => s.has(Math.min(...s) + n)).length } : null; } return r; };
@@ -61,14 +67,15 @@ export const zapasPovtor = (zapas, K, seichas) => zapas.filter(z => seichas - z[
 // Счётчик кадров для плавности: бой и «вне боя» (карта, итоги, меню) копятся отдельно. Замер боя — ровно одна партия:
 // nachalo() в начале партии стирает бой. Вне боя разрыв дольше razryv_ms (игра свёрнута) не кадр. Смена «бой — не бой» кадром не считается.
 export function schetchikKadrov(razryv_ms) {
-  let boj = [], vne = [], proshl = 0, byl = null;
-  return { tik(now, vBoyu) { if (proshl && now > proshl && vBoyu === byl) { const d = now - proshl, a = vBoyu ? boj : vne; if (a.length < 20000 && (vBoyu || d < razryv_ms)) a.push(d); } proshl = now; byl = vBoyu; },
-    nachalo() { boj = []; }, zabrat() { const r = { boj, vne }; boj = []; vne = []; return r; } };
+  let boj = [], vne = [], nash = [], proshl = 0, byl = null, zhdet = false;
+  return { tik(now, vBoyu) { zhdet = false; if (proshl && now > proshl && vBoyu === byl) { const d = now - proshl, a = vBoyu ? boj : vne; if (a.length < 20000 && (vBoyu || d < razryv_ms)) { a.push(d); zhdet = vBoyu; } } proshl = now; byl = vBoyu; },
+    nash(ms) { if (zhdet) { nash.push(ms); zhdet = false; } }, // зовётся в конце кадра: сколько мс занял наш код в этом кадре боя (пара к интервалу кадра)
+    nachalo() { boj = []; nash = []; zhdet = false; }, zabrat() { const r = { boj, vne, nash }; boj = []; vne = []; nash = []; zhdet = false; return r; } };
 }
 export function sozdatPosylku(c) { // c: { D, Q, OT }
   const K = c.D.posylka, q = c.Q.get('posylka'), mozhno = !!(K && K.vkl && !c.Q.get('bot') && q !== 'net' && (q === 'test' || !navigator.webdriver)); // роботы проверки и ?bot не пишут; ?posylka=test — в учебную трубку
   const id = igrok(), ochered = []; let s = null, gotov = false, zakrytT = 0, oshibokPoslano = 0;
-  const SK = schetchikKadrov(K ? K.vne_razryv_ms : 1000), tik = SK.tik; // зовётся каждый кадр: boj — идёт бой (не пауза, не меню)
+  const SK = schetchikKadrov(K ? K.vne_razryv_ms : 1000), tik = SK.tik, nash = SK.nash; // зовётся каждый кадр: boj — идёт бой (не пауза, не меню)
   const tr = (t, k) => `${TRUBKA}${q === 'test' ? '_test' : ''}/${id}/${t}${k ? '/' + k : ''}`, trOk = `${TRUBKA}_ok${q === 'test' ? '_test' : ''}/${id}`, ls = localStorage;
   const zapas = () => { try { return JSON.parse(ls.getItem('neon_logi')) || []; } catch (_) { return []; } }, zapasV = z => { try { ls.setItem('neon_logi', JSON.stringify(z)); } catch (_) { try { ls.setItem('neon_logi', JSON.stringify(z.slice(-3))); } catch (_) {} } };
   const poluchil = m => { if (m && Array.isArray(m.est)) { const z = zapas(), z2 = zapasPosle(z, m.est); if (z2.length !== z.length) zapasV(z2); } }; // сборщик ответил: эти письма у него
@@ -80,7 +87,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
     if (!mozhno) return null; const t = Date.now(), p = pismo(K, { ...o, t, id, v: c.D.versiya, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) });
-    { const k = SK.zabrat(); p.plavn = plavnost(k.boj); p.plavn_vne = plavnost(k.vne); } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
+    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash); p.plavn_vne = plavnost(k.vne); if (o.sost) p.sost = o.sost; /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
     otpravit(); return p;
   }
   function oshibka(holst) { // ошибка скрипта вне конца партии: события и снимок сразу, не больше oshibok_max за запуск
@@ -107,5 +114,5 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
     const t = Date.now(), m = hod1Pismo({ ...o, v: c.D.versiya, id, t }); ochered.push([tr(t, 'hod1'), m]); otpravit(); return m;
   }
   if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
-  return { partiya, oshibka, otchet, tik, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1 };
+  return { partiya, oshibka, otchet, tik, nash, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1 };
 }
