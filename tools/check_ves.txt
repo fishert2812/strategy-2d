@@ -148,3 +148,4 @@ zaplyv_vid 1
 zhgutiki 2
 zhizn 46
 zony 1
+strategiya_kopiya 5
