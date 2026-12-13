@@ -42,7 +42,7 @@ export function proverit() { let ploho = 0; const ok = (u, t) => { if (!u) { plo
   ok(!m0.zk && (f0[0] > f1[0] || f0[1] > f1[1]) && f1[1] === 1, `фора подстройки: без зеркала Ядро бота +${f0[0]} искр и рост ×${f0[1]}, с зеркалом +${f1[0]} и ×${f1[1]} (нужно меньше и рост ×1)`);
   // 8. Точность после партии: победа игрока — растёт, поражение — падает; ползунок лаборатории её держит.
   const zp = DZ.zerkPosle(DJ, { acc: 0.8 }, true), zm = DZ.zerkPosle(DJ, { acc: 0.8 }, false), zr = DZ.zerkPosle(DJ, { acc: 0.8, ruch: 0.6 }, true);
-  ok(Math.abs(zp.acc - 0.8 - KZ.vverh) < 1e-9 && Math.abs(zm.acc - 0.8 + KZ.vniz) < 1e-9 && zr.acc === 0.8 && zr.ruch === 0.6 && DZ.zerkPosle(DJ, null, true).acc === KZ.acc0 + KZ.vverh, `точность после партии: победа ${zp.acc}, поражение ${zm.acc}, ручная ${zr.acc}`);
+  ok(Math.abs(zp.acc - 0.8 - KZ.vverh) < 1e-9 && Math.abs(zm.acc - 0.8 + KZ.vniz) < 1e-9 && zr.acc === 0.8 && zr.ruch === 0.6 && Math.abs(DZ.zerkPosle(DJ, null, true).acc - KZ.acc0 - KZ.vverh) < 1e-9, `точность после партии: победа ${zp.acc}, поражение ${zm.acc}, ручная ${zr.acc}`);
   // 9. Ручка работает: против точной копии «как Роман» побеждает реже, чем против неточной.
   const seriya = acc => { let w = 0, n = 0; for (let b = 1; b <= 15; b += 2) for (let u = 1; u < 5; u++) { const seed = 13 + b * 31 + u; w += PU.partiya({ blok: b, uroven: u, proigr: 0, vBloke: 0, boss: 0 }, 3, 1.6, roman(1.6, 3, 0.8, seed, UMJ), seed, true, { DZ, DJ, zerk: { p: silnyj, acc, ur: urS } }).win; n++; } return Math.round(100 * w / n); };
   const wT = seriya(1.15), wN = seriya(0.55); ok(wN >= wT + 10, `ручка точности не работает: побед «как Роман» при точности 0,55 — ${wN} %, при 1,15 — ${wT} % (нужна разница от 10)`);
