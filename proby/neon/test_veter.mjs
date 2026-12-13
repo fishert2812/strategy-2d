@@ -88,7 +88,10 @@ async function zakonStart(k, q = '') { const ctx = await b.newContext({ viewport
   const k1 = r[1].hz / r[0].hz, k2 = r[2].hz / r[1].hz, puls = await p.evaluate(() => new Promise(ok => { let mx = 0, n = 0; const h = setInterval(() => { mx = Math.max(mx, window.__neon.razgonPuls().puls); if (++n > 40) { clearInterval(h); ok(mx); } }, 30); }));
   nado(puls > 0.04, `Разгон: Ядра бьются пульсом (размах ${(100 * puls).toFixed(0)} % радиуса)`);
   nado(Math.abs(k1 - 1.2) < 0.12 && Math.abs(k2 - 1.2) < 0.12, `Разгон: пульс ${r.map(x => x.hz.toFixed(2)).join(' → ')} ударов в секунду на скоростях ×1, ×1,2, ×1,44: рост в ${k1.toFixed(2)} и ${k2.toFixed(2)} раза (нужно 1,2)`);
-  nado(Math.abs(r[0].hz / r[0].hz - 1.2) > 0.12, 'самопроверка: пульс без роста (отношение 1,00) тест посчитал бы провалом'); nado(!osh.length, 'Разгон: ошибок скрипта нет ' + osh.join(' | ')); await ctx.close(); }
+  nado(!osh.length, 'Разгон: ошибок скрипта нет ' + osh.join(' | '));
+  await p.evaluate(() => { const N = window.__neon; for (const o of [N.D, N.P]) if (o.zakon_vid && o.zakon_vid.razgon) o.zakon_vid.razgon = { ...o.zakon_vid.razgon, puls: 0 }; }); await p.waitForTimeout(300);
+  const bez = await p.evaluate(() => new Promise(ok => { let mx = 0, n = 0; const h = setInterval(() => { mx = Math.max(mx, window.__neon.razgonPuls().puls); if (++n > 40) { clearInterval(h); ok(mx); } }, 30); }));
+  nado(bez < 0.04, `самопроверка: без числа пульса Ядра не бьются (размах ${(100 * bez).toFixed(0)} %) — тест это видит`); await ctx.close(); }
 console.log('паспорт: прогноз хода — заказано 5 партий (Ветер, Снежный ком, самопроверка, Кипяток, Разгон), сыграно 5');
 console.log(`паспорт: закон виден — заказано законов ${ZAKONY.length} и самопроверка, сыграно ${zakonov} и 1`);
 console.log(`паспорт: заказано 3 партии (узел 13 с ветром, узел 7 без, самопроверка), сыграно 3; провалов ${plokho.length}`);
