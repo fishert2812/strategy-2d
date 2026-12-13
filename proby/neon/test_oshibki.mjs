@@ -51,7 +51,7 @@ console.log('З-Э12 и З-Э15: пройденный уровень в гала
 console.log('З-Э7: строка стража без шестиугольника, один заголовок (с рамкой К8а — «Страж Течений»)');
 { const p = await igra({ neon_blok: blok(10, 0, 3), neon_zv_urovni: { 'с1': 2, 'с2': 3 } }), a = await p.evaluate(() => ({ nom: !!document.querySelector('#menu .kn2.straz .nom'), t: document.querySelector('#menu .kn2.straz').innerText.trim() }));
   nado(!a.nom && /^Страж Течений$/.test(a.t), 'внизу «' + a.t.replace(/\s+/g, ' ') + '»: имя сектора из шапки не повторено, шестиугольника нет'); await p.zakryt();
-  const s = await igra({ neon_blok: blok(10, 0, 3), neon_opyty: { sozv: 'vykl' } }), b = await s.evaluate(() => !!document.querySelector('#menu .kn2.straz .nom')); nado(b, 'самопроверка: на прежней карте шестиугольник есть — замер его видит'); await s.zakryt(); }
+  const s = await igra({ neon_blok: blok(10, 0, 3), neon_zv_urovni: { 'с1': 2, 'с2': 3 } }), b = await s.evaluate(() => { document.querySelector('#menu .kn2.straz').insertAdjacentHTML('afterbegin', '<i class="nom">3</i>'); return !!document.querySelector('#menu .kn2.straz .nom'); }); nado(b, 'самопроверка: шестиугольник, подложенный в строку стража, — замер его видит'); await s.zakryt(); }
 
 console.log('З-Э6, З-Э14, З-Э15, З-Э8: итог победы');
 { const p = await igra({ neon_blok: blok(1, 4), neon_zv_urovni: { '1.1': 3, '1.2': 3, '1.3': 3, '1.4': 3 } }); await pobeda(p, 1, 3500); // 3+3+3+3+1 = 13 из 15: больших звёзд 1, как за сам уровень и как «+1 ★» (блок 3 проверки 12.12, задание 3.1: раньше горело 2 — целая часть средней 2,6 — и спорило с наградой)
