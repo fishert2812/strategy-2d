@@ -36,6 +36,8 @@ nado(POROG_MS > shum, `порог ${POROG_MS} мс больше шума мер�
 nado(med <= POROG_MS, `наш код на кадр ${med.toFixed(2)} мс при замедлении ×${ZAMED} — укладывается в кадр 60 Гц (${POROG_MS} мс)`);
 nado(vMin > 0 && vMin <= VYZOVOV, `вызовов рисования ${vMin} (наименьший из трёх замеров, шум ${vShum}) — не больше ${VYZOVOV}`);
 { const bolshe = await vyzovy(200 + LISHNIH); nado(bolshe - vMin <= LISHNIH / 2, `лишние ${LISHNIH} искр вызовов не прибавляют: ${vMin} и ${bolshe}`); }
+{ await tyazhko(); await kadrov(300); const pk = await p.evaluate(() => ({ p: window.__neon.pachka(), proba: window.__neon.pachkaProba() })); nado(pk.p && pk.p.dinam && pk.p.vidna && pk.p.mest >= 200, `пачка искр помечена видеочипу как меняющаяся каждый кадр (мест ${pk.p && pk.p.mest}): iPhone не заводит новую копию данных на каждый кадр`);
+  console.log((!pk.proba.dinam ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: пачка без пометки — мерка краснеет'); if (pk.proba.dinam) plokho.push('самопроверка пометки пачки'); }
 { const mnogo = await vyzovy(200, PLANET_MNOGO); console.log((mnogo > VYZOVOV ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочно ${PLANET_MNOGO} планет — вызовов ${mnogo}, мерка краснеет`); if (mnogo <= VYZOVOV) plokho.push('самопроверка вызовов рисования'); }
 // самопроверка: кадр с лишней работой в полтора порога мерка обязана увидеть (полпорога давало красное через раз:
 // лишнее ждёт по настоящим часам, замедление процессора его не растягивает, и 8 мс + быстрый кадр облака не дотягивали до 16;
