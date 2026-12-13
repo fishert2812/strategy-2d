@@ -46,9 +46,10 @@ BLOKI = [('blok2', 'Блок 2', '02_pervye_pyat_minut.md'), ('blok1', 'Блок
 vhod = open(f'{SRC}/00_kniga.md').read(); nav, telo = '', ''
 for kl, imya, fajl in BLOKI:
     h = md(open(f'{SRC}/{fajl}').read()); h = re.sub(r'<h2>(\d+\. Развилки[^<]*)</h2>', rf'<h2 id="razv_{kl}">\1</h2>', h, count=1)
+    if kl == BLOKI[0][0]: h = h.replace('<h2>Для Романа</h2>', '<h2 id="dlya_romana">Для Романа</h2>')
     nav += f'<a href="#{kl}">{imya}</a>'; telo += f'<section id="{kl}">{h}</section><hr>'
 page = f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Книга доводки «Неона»</title><style>{CSS}</style></head><body>
-<nav>{nav}<a href="#razv_{BLOKI[0][0]}">Развилки</a><a href="#vhod">О книге</a></nav><main>
+<nav>{nav}<a href="#dlya_romana">Для Романа</a><a href="#vhod">О книге</a></nav><main>
 {telo}<section id="vhod" class="kn">{md(vhod)}</section></main></body></html>'''
 open(f'{OUT}/index.html', 'w').write(page)
 print('страница:', OUT + '/index.html', len(page), 'знаков, блоков', len(BLOKI))
