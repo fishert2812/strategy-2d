@@ -5,8 +5,8 @@
 // Забираем мы: node proby/neon/zabrat_zhurnaly.mjs <папка>. Числа — neon.json → posylka. Игроку ничего нажимать не надо.
 import { svyaz, vkladki } from './svyaz.js';
 import { klyuch } from './urovni.js';
-// Имя уровня в письме: «5.3», «5.1 переигровка», «с2» (страж), «вызов дня», «узел 31».
-export const urImya = (ub, p, sop) => ub ? klyuch(ub) + (p && p.pere ? ' переигровка' : '') : p && p.vyzov ? 'вызов дня' : 'узел ' + (sop ? sop.st : '—');
+// Имя уровня в письме: «5.3», «5.1 переигровка», «с2» (страж), «вызов дня», «вдвоём», «узел 31».
+export const urImya = (ub, p, sop) => ub ? klyuch(ub) + (p && p.pere ? ' переигровка' : '') : p && p.vyzov ? 'вызов дня' : p && p.onlajn ? 'вдвоём' : 'узел ' + (sop ? sop.st : '—');
 
 export const TRUBKA = 's2d-neon/zh';
 const novyjId = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
