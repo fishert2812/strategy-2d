@@ -33,7 +33,7 @@ const sv2 = (Sm, id) => Sm.doma[id];
 
 // ── Чисто: камни и порталы не задевают планеты, друг друга и край ──
 export function chisto(F, pl) { if (F.portaly.length > 2 * O.par_portalov) return false; // пар порталов не больше, чем цветов (neon.json → svob.vid.portal)
-  if (![...F.kamni.flatMap(k => [k.cx, k.cy, k.r, k.R || 0, k.f || 0, k.w || 0]), ...F.portaly.flatMap(p => [p.x, p.y])].every(Number.isFinite)) return false; const Wx = 4.5 - O.kraj, Wy = 7.75 - O.kraj, pr = O.portal_r, z = O.zapas_planeta;
+  if (![...F.kamni.flatMap(k => [k.cx, k.cy, k.r, k.R || 0, k.f || 0, k.w || 0]), ...F.portaly.flatMap(p => [p.x, p.y])].every(Number.isFinite)) return false; const Wx = 4.5 - O.kraj, Wy = 7.75 - O.kraj, pr = O.portal_r, z = O.zazor_kamen_planeta, zp = O.zazor_portal_planeta; // зазоры до видимого края планеты (rPop) — числа в recepty_sv.json
   const do_ = (k, x, y) => k.R ? Math.abs(hyp(x, y, k.cx, k.cy) - k.R) : hyp(x, y, k.cx, k.cy);
   for (const k of F.kamni) { if (k.R ? Math.abs(k.cx) + k.R > Wx || Math.abs(k.cy) + k.R > Wy : Math.abs(k.cx) + k.r > Wx || Math.abs(k.cy) + k.r > Wy) return false;
     for (const p of pl) if (do_(k, p.x, p.y) < p.r + k.r + z - 1e-9) return false; }
@@ -44,12 +44,13 @@ export function chisto(F, pl) { if (F.portaly.length > 2 * O.par_portalov) retur
     if (a.w === b.w) { const vx = a.R * Math.cos(a.f) - b.R * Math.cos(b.f), vy = a.R * Math.sin(a.f) - b.R * Math.sin(b.f); if (Math.abs(d - Math.hypot(vx, vy)) < nado) return false; continue; } // ходят вместе: расстояние между ними на круге не меняется
     if (!(d >= a.R + b.R + nado || d <= Math.abs(a.R - b.R) - nado)) return false; }
   for (const p of F.portaly) { if (Math.abs(p.x) + pr > Wx || Math.abs(p.y) + pr > Wy) return false;
-    for (const q of pl) if (hyp(p.x, p.y, q.x, q.y) < q.r + pr + z - 1e-9) return false;
+    for (const q of pl) if (hyp(p.x, p.y, q.x, q.y) < q.r + pr + zp - 1e-9) return false;
     for (const k of F.kamni) if (do_(k, p.x, p.y) < k.r + pr + O.zazor_portal) return false; }
   for (let i = 0; i < F.portaly.length; i++) for (let j = i + 1; j < F.portaly.length; j++) if (hyp(F.portaly[i].x, F.portaly[i].y, F.portaly[j].x, F.portaly[j].y) < 2 * pr + O.zazor_portal) return false;
   return true; }
 
 // ── Проходимо: Ядро берёт первую планету прямо; Ядро соперника достижимо хоть одним путём (прямо, отскоком, порталом); то же за соперника ──
+const osOtkryta = (c, F) => F.kamni.every(k => doOtrezka(k.cx, k.cy, c.H1, c.H2)[0] - (k.R || 0) >= k.r + O.os_zazor) && F.portaly.every(p => doOtrezka(p.x, p.y, c.H1, c.H2)[0] >= O.portal_r + O.os_zazor); // круг камня — по ближней точке круга
 export function prohod(c, F) { const { start, svoi, vrag } = c.M; for (const m of [start, svoi, vrag]) postavit(m, F);
   const pervaya = (Ya) => start.doma.some(d => d.vlad === 0 && O.vremena.some(t => pryamo(c, start, sv2(start, Ya.id), d, t)));
   if (!pervaya(c.H1) || !pervaya(c.H2)) return false;
@@ -58,13 +59,14 @@ export function prohod(c, F) { const { start, svoi, vrag } = c.M; for (const m o
     for (const s of src) if (veer(c, Sm, s, cel.id, 0)) return true; return false; };
   if (!dostup(svoi, 1, c.H2) || !dostup(vrag, 2, c.H1)) return false;
   for (const t of [0, 3]) if (veer(c, start, sv2(start, c.H1.id), c.H2.id, t, portalom)) return false; // нет пути «Ядро → портал → Ядро»
+  if (c.os && !osOtkryta(c, F)) return false; // os_yader: линия «Ядро — Ядро» открыта с запасом os_zazor (Пояс: крошка копит 8 искр, штурм Ядра идёт из Ядра)
   return true; }
 
 // ── Мотивы: кандидаты (половина поля) по порядку предпочтения и проверка смысла ──
 // Места ищем по сетке свободных точек уровня (svobodnye): мотив задаёт не точку, а дело — что камень или портал должен сделать на этом поле.
 const K = (cx, cy, r, o = {}) => ({ cx: r2(cx), cy: r2(cy), r, ...o });
-function svobodnye(c, r) { const kl = 'sv' + r; if (c[kl]) return c[kl]; const out = [], s = O.setka;
-  for (let x = -4.4 + r; x <= 4.4 - r + 1e-9; x += s) for (let y = -6.4; y <= 6.4 + 1e-9; y += s) { const X = r2(x), Y = r2(y); if (c.pl.every(p => hyp(p.x, p.y, X, Y) >= p.r + r + O.zapas_planeta) && c.pl.every(p => hyp(p.x, p.y, -X, -Y) >= p.r + r + O.zapas_planeta)) out.push([X, Y]); }
+function svobodnye(c, r, z = r === O.portal_r ? O.zazor_portal_planeta : O.zazor_kamen_planeta) { const kl = 'sv' + r + '_' + z; if (c[kl]) return c[kl]; const out = [], s = O.setka;
+  for (let x = -4.4 + r; x <= 4.4 - r + 1e-9; x += s) for (let y = -6.4; y <= 6.4 + 1e-9; y += s) { const X = r2(x), Y = r2(y); if (c.pl.every(p => hyp(p.x, p.y, X, Y) >= p.r + r + z) && c.pl.every(p => hyp(p.x, p.y, -X, -Y) >= p.r + r + z)) out.push([X, Y]); }
   return (c[kl] = out); }
 const doOtrezka = (x, y, a, b) => { const ax = b.x - a.x, ay = b.y - a.y, L2 = ax * ax + ay * ay || 1, k = Math.max(0, Math.min(1, ((x - a.x) * ax + (y - a.y) * ay) / L2)); return [hyp(x, y, a.x + ax * k, a.y + ay * k), k]; };
 const smenaVremya = (c, Sm, src, tg) => { let da = false, net = false; for (const t of O.vremena) { if (pryamo(c, Sm, src, tg, t)) da = true; else net = true; if (da && net) return true; } return false; };
@@ -99,15 +101,15 @@ export const MOTIVY = {
   chasovoj: { *kand(c, p) { const t = svobodnye(c, 0.1).filter(([x, y]) => y >= p.y[0] && y <= p.y[1]).sort((a, b) => hyp(a[0], a[1], 0, p.y0) - hyp(b[0], b[1], 0, p.y0)); yield* krugi(c, p, t); },
     smysl(c, p, F) { const S = c.M.svoi; postavit(S, F); return S.doma.filter(d => d.vlad === 1).some(s => smenaVremya(c, S, s, sv2(S, c.H2.id))); } },
   // карусель: два круга камней ходят навстречу; окна двух кругов сходятся редко
-  karusel: { *kand(c, p) { for (const [a, b] of p.R2) yield { kamni: [K(0, 0, p.r, { R: a, f: p.f[0], w: p.w[0] }), K(0, 0, p.r, { R: b, f: p.f[1], w: p.w[1] })] };
-      const A = [], q = { ...R.motivy.okno, r: p.r, r_min: p.r }; for (const { kamni: [k] } of MOTIVY.okno.kand(c, q)) { if (chisto(svAvtor({ kamni: [k] }), c.pl)) A.push(k); if (A.length >= p.krugov) break; }
-      for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) yield { kamni: [{ ...A[i], f: p.f[0], w: p.w[0] }, { ...A[j], f: p.f[1], w: p.w[1] }] }; },
+  karusel: { *kand(c, p) { for (const r of [p.r, p.r_min]) { for (const [a, b] of p.R2) yield { kamni: [K(0, 0, r, { R: a, f: p.f[0], w: p.w[0] }), K(0, 0, r, { R: b, f: p.f[1], w: p.w[1] })] };
+      const A = [], q = { ...R.motivy.okno, r, r_min: r }; for (const { kamni: [k] } of MOTIVY.okno.kand(c, q)) { if (chisto(svAvtor({ kamni: [k] }), c.pl)) A.push(k); if (A.length >= p.krugov) break; }
+      for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const kand = { kamni: [{ ...A[i], f: p.f[0], w: p.w[0] }, { ...A[j], f: p.f[1], w: p.w[1] }] }; if (chisto(svAvtor(kand), c.pl)) yield kand; } } }, // r_min — малый камень для тесного поля; пары кругов, что сталкиваются, отсеиваем сразу (иначе лимит kandidatov кончается на них)
     smysl: (c, p, F) => okno(c, F) },
   // сейф: камни кольцом у богатой ничьей планеты; вход в неё — одна линия
   seif: { celi(c, p) { if (p.cel === 'yadro') return [c.H2]; return c.S.doma.filter(d => d.vlad === 0).sort((a, b) => (Math.abs(a.y) > 3.2) - (Math.abs(b.y) > 3.2) || b.n - a.n || Math.abs(a.y) - Math.abs(b.y)).slice(0, 4); },
     *kand(c, p) { const u = []; for (let a = p.ugly[0]; a <= p.ugly[1]; a += p.ugly[2]) u.push(a); u.sort((a, b) => Math.abs(a - p.ugly[3]) - Math.abs(b - p.ugly[3]));
       const nabor = p.kamnej === 1 ? u.map(a => [a]) : u.flatMap((a, i) => u.slice(i + 1).filter(b => Math.abs(b - a) >= 30 && Math.abs(b - a) <= 120).map(b => [a, b]));
-      for (const T of this.celi(c, p)) for (const r of [p.r, p.r_min]) { const rho = rPop(c.P, T) + r + O.zapas_planeta + 0.05; for (const dr of [0, 0.2, 0.4]) for (const n of nabor) yield { kamni: n.map(a => K(T.x + (rho + dr) * Math.cos(a * DEG), T.y + (rho + dr) * Math.sin(a * DEG), r)), _t: T.id }; } },
+      for (const T of this.celi(c, p)) for (const r of [p.r, p.r_min]) { const rho = rPop(c.P, T) + r + O.zazor_kamen_planeta + 0.05; for (const dr of [0, 0.2, 0.4]) for (const n of nabor) yield { kamni: n.map(a => K(T.x + (rho + dr) * Math.cos(a * DEG), T.y + (rho + dr) * Math.sin(a * DEG), r)), _t: T.id }; } },
     smysl(c, p, F, kand, F0) { const S = p.cel === 'yadro' ? c.M.svoi : c.M.pol, T = sv2(S, kand._t), s = vidyat(c, S, T, F), b = vidyat(c, S, T, F0); return s >= 1 && s < b; } },
   // бастион: тот же сейф вокруг Ядра соперника
   bastion: { *kand(c, p) { yield* MOTIVY.seif.kand.call(MOTIVY.seif, c, { ...p, cel: 'yadro' }); }, smysl(c, p, F, kand, F0) { return MOTIVY.seif.smysl(c, { ...p, cel: 'yadro' }, F, kand, F0); } },
@@ -140,7 +142,8 @@ export const MOTIVY = {
 
 // ── Сборка уровня ──
 const slit = (a, b) => ({ kamni: [...a.kamni, ...(b.kamni || [])], portaly: [...a.portaly, ...(b.portaly || [])] });
-export function uroven(blk, recept) { const c = kontekst(blk); let el = { kamni: [], portaly: [] }; const stalo = [], zameny = [];
+export const osYader = blk => (O.os_yader || []).some(k => klyuch(blk) === k || (!blk.boss && String(blk.blok) === k));
+export function uroven(blk, recept) { const c = kontekst(blk); c.os = osYader(blk); let el = { kamni: [], portaly: [] }; const stalo = [], zameny = [];
   for (const [im0, prav] of recept) { let ok = false; // мотив не встал — пробуем запасные по порядку (recepty_sv.json → zapas)
     for (const im of [im0, ...(R.zapas[im0] || [])]) { const m = MOTIVY[im], p = { ...R.motivy[im], ...(im === im0 ? prav : {}) }, F0 = svAvtor(el); let n = 0;
       for (const kand of m.kand(c, p)) { if (++n > O.kandidatov) break; const nov = slit(el, kand), F = svAvtor(nov);

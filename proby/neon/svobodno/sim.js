@@ -112,7 +112,7 @@ function svVyhod(S, D, d, o, T) {
   const V = D.voin, L = Math.hypot(o.tx - d.x, o.ty - d.y) || 1, ux = (o.tx - d.x) / L, uy = (o.ty - d.y) / L, b = (S.r() * 2 - 1) * D.svob.razbros, c = S.doma[o.v];
   const skok = d.tip === 'chervo' && c && d.para === c.id && D.chervo; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad }); // Червоточина: искра выходит сразу у парной планеты
   const x0 = skok ? c.x - ux * D.chervo.vyhod : d.x, y0 = skok ? c.y - uy * D.chervo.vyhod : d.y;
-  S.voiny.push({ id: S.sled++, vlad: d.vlad, x: x0 - uy * b, y: y0 + ux * b, v: o.v, bok: b, iz: d.tip, sv: true, ux, uy, izId: d.id, cel: o.cel, vysh: !!skok, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
+  S.voiny.push({ id: S.sled++, vlad: d.vlad, x: x0 - uy * b, y: y0 + ux * b, v: o.v, bok: b, iz: d.tip, sv: true, ux, uy, izId: d.id, cel: o.cel >= 0 ? o.cel : o.v /* планету, куда луч прицела пришёл, искра берёт и после её захвата этим же залпом: хвост залпа не пролетает мимо цели */, vysh: !!skok, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
 }
 
 // Послать долю гарнизона из дома в дом. Воины выходят по одному, гарнизон тает на глазах.

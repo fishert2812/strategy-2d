@@ -8,8 +8,10 @@ import { shag } from '../../../proby/neon/svobodno/sim.js';
 import * as NT from '../../../proby/neon/svobodno/natyag.js';
 import * as MK from '../../../proby/neon/svobodno/merka.js';
 import { ROB } from '../zamer/rob.mjs';
+import * as UR from '../../../proby/neon/svobodno/urovni.js';
 import { J, NJ, MJ, MESTA, klyuch, sobrat } from './pole_ur.mjs';
-const [N = 10, IM = 'Z12', OT = 0, DO = 80, OUT] = process.argv.slice(2), UJ = J('urovni.json');
+// KONSTR=rovnyj (myagkij, tugoj) — поля конструктора urovni_k.json этого варианта (их игра берёт при галочке konstr, она включена по умолчанию); без KONSTR — urovni.json.
+const [N = 10, IM = 'Z12', OT = 0, DO = 80, OUT] = process.argv.slice(2), UJ = process.env.KONSTR ? UR.razvernut(J('urovni_k.json'), process.env.KONSTR) : J('urovni.json');
 if (process.env.SLUCH) for (const u of [...UJ.bloki.flatMap(b => b.urovni), ...UJ.strazhi]) delete u.sv;
 export function partiya(blk, seed, robot) { const { S, P, nt } = sobrat(UJ, blk, seed), rb = ROB[robot](seed * 3 + 1), sch = { vyhod: 0, otskok: 0, portal: 0, kamen: 0, mimo: 0 };
   let t = 1; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30); for (const e of S.sob) if (e.vlad === 1 && e.tip in sch) sch[e.tip]++; S.sob.length = 0; if (S.itog) break;
@@ -24,9 +26,9 @@ if (process.argv[2] === 'svod') { const z = readFileSync(process.argv[3], 'utf8'
   for (const [m, g] of Object.entries(gr).sort((a, b) => b[1].n - a[1].n)) console.log(`${m.padEnd(12)} партий ${String(g.n).padStart(4)}  отскок ${pr(g.o, g.v).padStart(6)}  портал ${pr(g.p, g.v).padStart(6)}  о камень ${pr(g.k, g.v).padStart(6)}`);
   process.exit(0); }
 if ((process.argv[1] || '').endsWith('progon_sv.mjs')) {
-  console.log(`робот ${IM}, партий на уровень ${N}, поля ${process.env.SLUCH ? 'случайные (без sv)' : 'авторские (sv)'}`);
+  console.log(`робот ${IM}, партий на уровень ${N}, поля ${process.env.SLUCH ? 'случайные (без sv)' : 'авторские (sv)'}, планеты ${process.env.KONSTR ? 'urovni_k.json, ' + process.env.KONSTR : 'urovni.json'}`);
   console.log('уровень\tмотивы\tпобед\tмедиана, с\tотскок\tпортал\tо камень\tмимо');
   for (const blk of MESTA.slice(+OT, +DO)) { const u = blk.boss ? UJ.strazhi[blk.boss - 1] : UJ.bloki[blk.blok - 1].urovni[blk.uroven], z = [];
-    for (let i = 0; i < +N; i++) { const q = partiya(blk, 9000 + i * 101, IM); z.push(q); if (OUT) appendFileSync(OUT, JSON.stringify({ kl: klyuch(blk), rob: IM, sl: !!process.env.SLUCH, motivy: u.sv ? u.sv.motivy : [], ...q }) + '\n'); }
+    for (let i = 0; i < +N; i++) { const q = partiya(blk, 9000 + i * 101, IM); z.push(q); if (OUT) appendFileSync(OUT, JSON.stringify({ kl: klyuch(blk), rob: IM, sl: !!process.env.SLUCH, k: process.env.KONSTR || '', motivy: u.sv ? u.sv.motivy : [], ...q }) + '\n'); }
     const s = k => z.reduce((a, q) => a + q[k], 0), v = s('vyhod');
     console.log(`${klyuch(blk)}\t${u.sv ? u.sv.motivy.join('+') : '—'}\t${Math.round(z.filter(q => q.win).length / z.length * 100)}%\t${Math.round(med(z.map(q => q.t)))}\t${pr(s('otskok'), v)}\t${pr(s('portal'), v)}\t${pr(s('kamen'), v)}\t${pr(s('mimo'), v)}`); } }
