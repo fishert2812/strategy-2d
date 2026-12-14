@@ -150,3 +150,4 @@ zhgutiki 2
 zhizn 46
 zony 1
 strategiya_kopiya 5
+svobodno_kopiya 8

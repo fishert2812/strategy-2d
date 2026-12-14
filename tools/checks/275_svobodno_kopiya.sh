@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# svobodno_kopiya: копия «Неона» для пробы «Свободный выстрел» (proby/neon/svobodno/, адрес /neon/svobodno/).
+# Искра летит по прямой в точку пальца и входит в первую планету на пути; камни, порталы, отскок от бокового края, ветер сносит мимо.
+# Без галочки svob партия копии идёт шаг в шаг с основной игрой. Самопроверка внутри теста: на сломанных числах он обязан дать красное.
+set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
+command -v node >/dev/null || { echo "  нет node — копию проверить нечем"; exit 1; }
+timeout 120 node proby/neon/svobodno/test_svobodno.mjs
