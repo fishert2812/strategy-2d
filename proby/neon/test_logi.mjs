@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'nod
 import { novayaPartiya, shag, botHod } from './sim.js';
 import { primenit, vybrat } from './opyty.js';
 import { sozdatLog, razobrat, sily } from './logi.js';
-import { pismo, zapasDobavit, zapasPosle, zapasPovtor, schetchikKadrov, plavnost, zapuskPismo, hod1Pismo, voronka } from './posylka.js';
+import { pismo, zapasDobavit, zapasPosle, zapasPovtor, schetchikKadrov, plavnost, volnaReshit, zapuskPismo, hod1Pismo, voronka } from './posylka.js';
 import { godno, estVPapke } from './logi_sbor.mjs';
 import { prochitat, svodka, hod, csv, gruppa } from './logi_razbor.mjs';
 const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), K = D.logi, KP = D.posylka, main = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
@@ -58,8 +58,18 @@ console.log('Л3б: чей долгий кадр — игры или телеф�
   SK.nachalo(); kadr(16, 3); /* первый кадр партии — стык, не в счёт */ for (let i = 0; i < 90; i++) kadr(16, 3); for (let i = 0; i < 8; i++) kadr(50, 4); /* телефон: кадр долгий, наш код короткий */ for (let i = 0; i < 2; i++) kadr(50, 40); /* игра: долгий наш код */ kadr(40, 30, false); /* пауза: не бой */
   const k = SK.zabrat(), p = plavnost(k.boj, k.nash);
   nado(k.nash.length === k.boj.length && k.boj.length === 100 && p.nash_ser_ms === 3 && p.dolgih_nash === 20 && p.dolshe34 === 10, `в письме: наш код ${p.nash_ser_ms} мс (середина), долгих кадров ${p.dolshe34} %, из них по вине игры ${p.dolgih_nash} % (нужно 20: 2 из 10)`);
-  for (let i = 0; i < 100; i++) kadr(50, 40); const vse = SK.zabrat(), pv = plavnost(vse.boj, vse.nash); nado(pv.dolgih_nash === 100, `самопроверка: нарочно тяжёлый наш код — ${pv.dolgih_nash} % долгих кадров по вине игры`);
+  nado(k.dolgie.length === 10 && k.dolgie[0][1] === 50 && k.dolgie[0][2] === 4 && k.dolgie[9][2] === 40, `в письме первые долгие кадры: ${k.dolgie.length} штук, кадр ${k.dolgie[0][1]} мс, наш код ${k.dolgie[0][2]} и ${k.dolgie[9][2]} мс`);
+  for (let i = 0; i < 100; i++) kadr(50, 40); const vse = SK.zabrat(), pv = plavnost(vse.boj, vse.nash); nado(vse.dolgie.length === 60, `самопроверка: долгих кадров 100 — в письмо идут первые ${vse.dolgie.length}`); nado(pv.dolgih_nash === 100, `самопроверка: нарочно тяжёлый наш код — ${pv.dolgih_nash} % долгих кадров по вине игры`);
+  { const S2 = schetchikKadrov(KP.vne_razryv_ms); let t = 1000; const kd = (ms, nash, hv, zat) => { t += ms; S2.tik(t, true); S2.nash(nash, 0, 0, 0, zat); if (hv != null) S2.hvost(hv); }; S2.nachalo(); kd(16, 2, 1, 0); for (let i = 0; i < 80; i++) kd(16, 2, 1, 4); kd(16, 2, 30, 4); /* хвост 30 мс лёг в следующий интервал */ for (let i = 0; i < 9; i++) kd(45, 2, 30, 5); kd(45, 2, null, 5); kd(45, 2, 1, 44); /* свободного мига не было: хвост −1, затор на весь интервал */
+    const k2 = S2.zabrat(), p2 = plavnost(k2.boj, k2.nash, k2.hvost, k2.zator, k2.pred), d0 = k2.dolgie[0], dz = k2.dolgie[k2.dolgie.length - 1];
+    nado(p2.dolg_hvost_ms === 30 && p2.dolg_zator_ms === 5 && p2.dolg_nash_ms === 2 && p2.hvost_p95_ms === 30 && d0.length === 8 && d0[6] === 30 && d0[7] === 5 && dz[6] === -1 && dz[7] === 44, `куда ушёл долгий кадр: в письме хвост браузера ${p2.dolg_hvost_ms} мс и затор потока ${p2.dolg_zator_ms} мс по долгим кадрам (нужно 30 и 5), запись кадра — ${d0.length} чисел, кадр без свободного мига: хвост ${dz[6]}, затор ${dz[7]}`);
+    const V = D.risovanie.volna, okno = (n, ms, nash) => [...Array(V.okno - n).fill([16, 2]), ...Array(n).fill([ms, nash])];
+    nado(V && volnaReshit(okno(V.dolgih, 45, 2), V) === true, `волна рывков: ${V.dolgih} долгих кадров из ${V.okno} при коротком нашем коде — чёткость поля падает до ×${V.mnozh}`);
+    nado(volnaReshit(okno(V.dolgih - 1, 45, 2), V) === false && volnaReshit(okno(V.dolgih, 45, 40), V) === false && volnaReshit(okno(V.dolgih, 45, 2).slice(1), V) === false && plavnost([16, 50], [3, 3], [1, 1]).dolg_hvost_ms === undefined, 'самопроверка: долгих на один меньше, долгие по вине нашего кода, неполное окно — чёткость не трогаем; без полной пары хвост не пишется'); }
   nado(plavnost([16, 50], [3]).dolgih_nash === undefined && plavnost([16, 50]).nash_ser_ms === undefined, 'самопроверка: без пары к каждому кадру доля не пишется (старое письмо читается как раньше)'); }
+{ const { urImya } = await import('./posylka.js'), mj = main;
+  nado(urImya(null, { onlajn: true }, null) === 'вдвоём' && (() => { const k = mj.slice(mj.indexOf('function pokazatKonec')), i = k.indexOf('PS.partiya('), j = k.indexOf('return ON.konec(S)'); return i > 0 && j > i && j < 2500; })(), 'игра вдвоём шлёт письмо партии: имя «вдвоём», плавность и связь');
+  nado(urImya(null, {}, { st: 7 }) === 'узел 7', 'самопроверка: партия без пометки «вдвоём» называется по-старому'); }
 console.log('Л4: сборщик и разбор');
 { nado(godno('abcdefgh', '1765500000000', { t: 1 }, 100) && !godno('../x', '1765500000000', {}, 10) && !godno('abcdefgh', 'x', {}, 10) && !godno('abcdefgh', '1765500000000', {}, 1e7) && !godno('abcdefgh', '1765500000000', null, 4), 'сборщик берёт письмо игры и бракует чужое имя, не время, толстое и пустое');
   const dir = mkdtempSync(join(tmpdir(), 'logi-')), t0 = 1765500000000; mkdirSync(join(dir, 'abcdefgh')); mkdirSync(join(dir, 'zzzzzzzz'));

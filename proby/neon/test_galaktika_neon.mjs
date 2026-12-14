@@ -16,10 +16,12 @@ async function okno(galochka) { const ctx = await b.newContext({ viewport: { wid
 const vid = p => p.evaluate(() => ({ holst: !!document.querySelector('canvas.gk'), klass: document.body.classList.contains('gk'), vid: window.__neon.gk ? window.__neon.gk.vid() : '', doroga: (() => { const d = document.querySelector('#doroga'); return d ? getComputedStyle(d).display : 'нет'; })(), sost: window.__neon.gk ? window.__neon.gk.sost().tek : '' }));
 const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
 // П1 (Роман 12.12: «старую карту из кода вообще уберите»): кода карты из звёзд в сборке нет — файла zvezdy.js нет, игра его не зовёт, в меню нет её холста; выключатель galaktika: vykl ничего не меняет.
-{ const { p, osh, ctx } = await okno(false), v = await vid(p), q = await p.evaluate(async () => ({ fajl: (await fetch('zvezdy.js')).status, main: await (await fetch('main.js')).text(), holst: document.querySelectorAll('#doroga canvas, .kv.sozv').length }));
-  const staraya = (fajl, main, holst) => fajl !== 404 || /zvezdy\.js|ZV\.zapusk|vostScena/.test(main) || holst > 0;
+{ const { p, osh, ctx } = await okno(false), v = await vid(p), q = await p.evaluate(async () => ({ fajl: (await fetch('zvezdy.js')).status, uzly: [(await fetch('karta.js')).status, (await fetch('karta2.js')).status], main: await (await fetch('main.js')).text(), holst: document.querySelectorAll('#doroga canvas, .kv.sozv').length }));
+  const staraya = (fajl, main, holst) => fajl !== 404 || /zvezdy\.js|ZV\.zapusk|vostScena/.test(main) || holst > 0, uzlov = (st, main) => st.some(s => s !== 404) || /karta2?\.js|kartaSvg|volokna\(/.test(main);
   prov('П1 кода карты из звёзд в сборке нет, карта одна — галактика', !staraya(q.fajl, q.main, q.holst) && est(v) && !osh.length, JSON.stringify({ fajl: q.fajl, holst: q.holst, ...v }) + (osh.length ? ' ошибки: ' + osh.join(' | ') : ''));
-  prov('самопроверка П1: та же сверка на прежней сборке (файл есть, игра его зовёт) красная', staraya(200, "import('./zvezdy.js?v=')", 0) && staraya(404, '', 1), 'сверка видит файл, вызов и холст'); await ctx.close(); }
+  prov('самопроверка П1: та же сверка на прежней сборке (файл есть, игра его зовёт) красная', staraya(200, "import('./zvezdy.js?v=')", 0) && staraya(404, '', 1), 'сверка видит файл, вызов и холст');
+  prov('П1б кода карты узлов в сборке нет: файлов karta.js и karta2.js нет, игра не зовёт их рисование', !uzlov(q.uzly, q.main), JSON.stringify(q.uzly));
+  prov('самопроверка П1б: та же сверка на прежней сборке красная', uzlov([200, 404], '') && uzlov([404, 404], 'KV.kartaSvg2(K, G') && uzlov([404, 404], "import('./karta.js?v=')"), 'сверка видит файл и вызов'); await ctx.close(); }
 { const { p, osh, ctx } = await okno(true), v = await vid(p);
   prov('П2 с галочкой галактика вместо карты из звёзд, игрок в своей системе', est(v) && v.sost === '8.4', JSON.stringify(v));
   const shag = async () => { await p.click('#menu [data-m="obzor"]'); await p.waitForTimeout(1700); return (await vid(p)).vid; }, put = [await shag(), await shag()]; put.push(await shag()); await p.waitForTimeout(1600); put.push((await vid(p)).vid);
@@ -123,5 +125,5 @@ for (const slom of [false, true]) { const ctx = await b.newContext({ viewport: {
   const rus = vse.filter(s => /[А-Яа-яЁё]/.test(s));
   prov(slom ? 'самопроверка П21: без перевода карты тот же замер видит русские слова' : 'П21 английский телефон: на карте нет русских слов (система, сектор, вся галактика)', vidy.join() === 'sis,sek,gal' && vse.length >= 8 && (slom ? rus.length > 0 : rus.length === 0), JSON.stringify({ vidy, slov: vse.length, rus: rus.slice(0, 6) })); await ctx.close(); }
 await b.close();
-console.log(`ПАСПОРТ test_galaktika_neon: заказано 21 проверка и 12 самопроверок на 390×844; вышло проверок 33, провалов ${bed}`);
+console.log(`ПАСПОРТ test_galaktika_neon: заказано 22 проверки и 13 самопроверок на 390×844; вышло проверок 35, провалов ${bed}`);
 process.exit(bed ? 1 : 0);

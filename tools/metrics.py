@@ -27,8 +27,38 @@ def when(s):
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def pages(path, limit=50):
+    """Все страницы списка. 14.12: без этого скрипт видел только первые 100 записей и каждый день заводил те же черновики."""
+    out = []
+    for n in range(1, limit + 1):
+        part = api("%s%sper_page=100&page=%d" % (path, "&" if "?" in path else "?", n))
+        out += part
+        if len(part) < 100:
+            break
+    return out
+
+
 def issues(label, state="all"):
-    return [i for i in api("issues?labels=%s&state=%s&per_page=100" % (label, state)) if "pull_request" not in i]
+    return [i for i in pages("issues?labels=%s&state=%s" % (label, state)) if "pull_request" not in i]
+
+
+def green(checks):
+    """Проверка PR зелёная: есть пачки check (в CI они зовутся «check (1)»…«check (10)») и ни одна не красная.
+    14.12: скрипт искал имя «check» и писал «слит без зелёной проверки» про каждый PR."""
+    mine = [c for c in checks if c["name"] == "check" or c["name"].startswith("check (")]
+    return bool(mine) and all(c["conclusion"] in ("success", "skipped") for c in mine)
+
+
+if "--selftest" in sys.argv:  # test_metrics_zelenyj: самопроверка судьи «зелёная ли проверка PR» на сломанных примерах
+    ok = lambda n: {"name": n, "conclusion": "success"}
+    cases = [("десять зелёных пачек", [ok("check (%d)" % i) for i in range(1, 11)] + [ok("simulyator")], True),
+             ("старое имя check", [ok("check")], True),
+             ("одна пачка красная", [ok("check (1)"), {"name": "check (2)", "conclusion": "failure"}], False),
+             ("пачка ещё идёт", [ok("check (1)"), {"name": "check (2)", "conclusion": None}], False),
+             ("проверки не было", [ok("simulyator")], False)]
+    bad = [n for n, c, want in cases if green(c) != want]
+    print("  ПРОВАЛ test_metrics_zelenyj: " + ", ".join(bad) if bad else "  ок test_metrics_zelenyj: %d примеров, красная и пропавшая проверка дают «не зелёная»" % len(cases))
+    sys.exit(1 if bad else 0)
 
 
 def ensure(label, key, title, body):
@@ -55,12 +85,13 @@ for c in commits:
         found.append(("revert-" + c["commit"]["committer"]["date"][:10], "Откат в main: " + first[:80], "Коммит %s откатывает слитое." % c["sha"][:7]))
 for r in runs:
     if r["name"] == "check" and r["conclusion"] == "failure" and when(r["created_at"]) >= START:
-        found.append(("redmain-" + r["head_sha"][:7], "Красный main на %s" % r["head_sha"][:7], r["html_url"]))
+        # один черновик на день, а не на каждый красный прогон (за 11–14.12 их было 39)
+        found.append(("redmain-" + r["created_at"][:10], "Красный main %s" % r["created_at"][:10], r["html_url"]))
 for p in pulls:
     if not p.get("merged_at") or when(p["merged_at"]) < max(since, START):
         continue
     checks = api("commits/%s/check-runs?per_page=100" % p["head"]["sha"])["check_runs"]
-    if not any(c["name"] == "check" and c["conclusion"] == "success" for c in checks):
+    if not green(checks):
         found.append(("nogreen-%d" % p["number"], "Слит без зелёной проверки: PR #%d" % p["number"], p["html_url"]))
 drafts = issues("lesson-draft")
 for b in issues("roman-bug", "open"):
@@ -115,7 +146,7 @@ page = "Обновляет tools/metrics.py раз в день, руками н�
 page += "\n".join("| %s | %s |" % r for r in rows)
 print(page)
 if not DRY:
-    old = [i for i in api("issues?state=open&per_page=100") if i["title"] == "Мерила"]
+    old = [i for i in pages("issues?state=open") if i["title"] == "Мерила" and "pull_request" not in i]
     if old:
         api("issues/%d" % old[0]["number"], "PATCH", {"body": page})
     else:
