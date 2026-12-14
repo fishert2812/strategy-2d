@@ -1,0 +1,6 @@
+// node svod.mjs out.jsonl … — сводка замера: доля побед A, длина, смены лидера, куда делись искры
+import { readFileSync } from 'node:fs';
+const G = {}; for (const f of process.argv.slice(2)) for (const l of readFileSync(f, 'utf8').split('\n')) { if (!l) continue; const o = JSON.parse(l), k = o.cfg + ' | ' + o.a + '-' + o.b; (G[k] || (G[k] = [])).push(o); }
+const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)], sr = (g, k) => g.reduce((s, o) => s + o[k], 0) / g.length;
+for (const k in G) { const g = G[k], n = g.length, och = g.reduce((s, o) => s + (o.pob === 'a' ? 1 : o.pob === 0 ? 0.5 : 0), 0), vyh = sr(g, 'vyhod') || 1;
+  console.log(k.padEnd(30), 'n', n, 'A', (100 * och / n).toFixed(0).padStart(3) + '%', 'мед', med(g.map(o => o.t)).toFixed(0).padStart(3) + 'с', '>120с', (100 * g.filter(o => o.t > 120).length / n).toFixed(0).padStart(2) + '%', 'ничьих', (100 * g.filter(o => !o.pob).length / n).toFixed(0) + '%', 'смен', sr(g, 'smen').toFixed(2), 'мимо', (100 * sr(g, 'mimo') / vyh).toFixed(1) + '%', 'камень', (100 * sr(g, 'kamen') / vyh).toFixed(1) + '%', 'портал', (100 * sr(g, 'portal') / vyh).toFixed(1) + '%', 'отскок', (100 * sr(g, 'otskok') / vyh).toFixed(1) + '%'); }
