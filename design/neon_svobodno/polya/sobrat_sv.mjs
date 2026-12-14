@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { luch, svAvtor, rPop } from '../../../proby/neon/svobodno/sim.js';
 import * as UR from '../../../proby/neon/svobodno/urovni.js';
-import { J, KOP, MESTA, klyuch, sobrat, planety } from './pole_ur.mjs';
+import { J, KOP, MESTA, klyuch, sobrat, planety, RAW } from './pole_ur.mjs';
 const R = JSON.parse(readFileSync(new URL('./recepty_sv.json', import.meta.url))), O = R.obshchee;
 const r2 = v => Math.round(v * 100) / 100, hyp = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by), DEG = Math.PI / 180;
 const UJ = J('urovni.json'), UK = J('urovni_k.json'), UKr = UR.razvernut(UK, 'rovnyj');
@@ -24,7 +24,7 @@ export function kontekst(blk) { // у стража два поля: blk.faza з�
 }
 
 // ── Лучи ──
-const postavit = (Sm, F) => { Sm.kamni = F.kamni; Sm.portaly = F.portaly; };
+const postavit = (Sm, F) => { Sm.kamni = F.kamni; Sm.portaly = F.portaly; Sm.zerkala = F.zerkala || []; }; // зеркала краёв: без них край искру гасит
 const ray = (c, Sm, src, x, y, t) => { Sm.t = t; return luch(Sm, c.P, src, x, y); };
 const portalom = q => q.tochki.some(p => p.razryv);
 const pryamo = (c, Sm, src, tg, t = 0) => ray(c, Sm, src, tg.x, tg.y, t).dom === tg.id;
@@ -78,12 +78,26 @@ const okno = (c, F) => { for (const [Sm, s, tg] of linii(c)) { if (!kasaetsya(c,
 const vidyat = (c, Sm, tg, F, t = 0) => { postavit(Sm, F); return Sm.doma.filter(d => d.vlad === 1 && d.id !== tg.id && pryamo(c, Sm, d, tg, t)).length; };
 function* krugi(c, p, centry) { for (const r of [p.r, p.r_min]) for (const [cx, cy] of centry) for (const Rr of p.R) yield { kamni: [K(cx, cy, r, { R: Rr, f: p.f, w: p.w })] }; }
 function portalVTyl(c, F) { const S = c.M.pol; postavit(S, F); for (const s of S.doma.filter(d => d.vlad === 1)) for (const tg of S.doma.filter(d => d.vlad !== 1 && d.y > 0.5)) if (veer(c, S, s, tg.id, 0, portalom)) return true; return false; }
+// ── Зеркала (neon.json → svob.zerkala): край отражает искру только на зеркале. Зеркало ставим коротко (recepty_sv.json → obshchee.zerkalo) ровно там, где задуманный обходной путь бьёт в край ──
+// Путь «src → край s → цель T»: прицел в отражённую точку (s·shir − T.x, T.y), как pricel компьютера. Вернёт зеркало половины поля и путь (put: откуда, куда, режим владения) или null.
+const REZH = { start: 'start', svoi: 'svoi', pol: 'pol' };
+function zerkaloPuti(c, Sm, rezh, F, src, T, s) { const Z = O.zerkalo, W = c.P.pole.shir, V = c.P.pole.vys / 2, tx = s * W - T.x, k = (s * W / 2 - src.x) / (tx - src.x); if (!(k > 0 && k < 1)) return null;
+  const yh = src.y + (T.y - src.y) * k; if (Math.abs(yh) > V - Z.zapas) return null; const y0 = Math.max(-V, Math.min(V - Z.dl, yh - Z.dl / 2)), z = { s, y0: r2(y0), y1: r2(y0 + Z.dl), put: { iz: [src.x, src.y], v: [T.x, T.y], m: REZH[rezh] } };
+  const F2 = { ...F, zerkala: [...(F.zerkala || []), { s: z.s, y0: z.y0, y1: z.y1 }, { s: -z.s, y0: -z.y1, y1: -z.y0 }] }; postavit(Sm, F2);
+  const q = ray(c, Sm, src, tx, T.y, 0); return q.dom === T.id && q.usil > 1 && !portalom(q) ? z : null; }
+// Все задуманные пути зеркал поля ещё живы (новый камень не встал на путь)
+function putiCely(c, nov, F) { for (const z of nov.zerkala || []) { const Sm = c.M[z.put.m], d = xy => Sm.doma.find(q => hyp(q.x, q.y, xy[0], xy[1]) < 1e-6), src = d(z.put.iz), T = d(z.put.v); if (!src || !T) return false; postavit(Sm, F);
+    const q = ray(c, Sm, src, z.s * c.P.pole.shir - T.x, T.y, 0); if (!(q.dom === T.id && q.usil > 1)) return false; } return true; }
+// Обходной путь к цели T отскоком: свои планеты режима rezh, с которых T прямо не видна; сторона края — p.s, иначе ближняя к цели
+function otskokK(c, rezh, F, T, p, srcs) { const Sm = c.M[rezh]; postavit(Sm, F); const sp = srcs || Sm.doma.filter(d => d.vlad === 1 && d.id !== T.id && !pryamo(c, Sm, d, T)); const storony = p.s ? [p.s] : (T.x >= 0 ? [1, -1] : [-1, 1]);
+  for (const src of sp) for (const s of storony) { const z = zerkaloPuti(c, Sm, rezh, F, src, T, s); if (z) return { zerkala: [z] }; } return null; }
 export const MOTIVY = {
   // валун: камень на прямой «моё Ядро — ничья планета»: эту планету бери с другой своей или обходом
   valun: { *kand(c, p) { const spisok = [c.nej[p.kakoj], ...c.nej.filter((_, i) => i !== p.kakoj)].filter(Boolean);
       for (const Kp of spisok) for (const r of [p.r, p.r_min]) { const t = svobodnye(c, r).map(([x, y]) => [x, y, ...doOtrezka(x, y, c.H1, Kp)]).filter(q => q[2] < r - 0.08 && q[3] > p.dolya[0] && q[3] < p.dolya[1]).sort((a, b) => Math.abs(a[3] - 0.5) - Math.abs(b[3] - 0.5));
         for (const [x, y] of t) yield { kamni: [K(x, y, r)], _t: Kp.id }; } },
-    smysl(c, p, F, kand) { const Kp = c.S.doma[kand._t]; postavit(c.M.start, F); return ray(c, c.M.start, sv2(c.M.start, c.H1.id), Kp.x, Kp.y, 0).konec === 'kamen'; } },
+    smysl(c, p, F, kand) { const Kp = c.S.doma[kand._t]; postavit(c.M.start, F); if (ray(c, c.M.start, sv2(c.M.start, c.H1.id), Kp.x, Kp.y, 0).konec !== 'kamen') return false;
+      return otskokK(c, 'start', F, sv2(c.M.start, Kp.id), p, [sv2(c.M.start, c.H1.id)]); } }, // камень закрыл прямую — зеркало на краю даёт обход отскоком от Ядра
   // щит: камень перед Ядром соперника закрывает прямые удары с части планет
   shchit: { *kand(c, p) { for (const r of [p.r, p.r_min]) { const os = ([x, y]) => p.na_osi && doOtrezka(x, y, c.H1, c.H2)[0] < r ? 0 : 1, t = svobodnye(c, r).filter(([x, y]) => y > 0.6 && hyp(x, y, c.H2.x, c.H2.y) >= (p.ot || O.ot_yadra)).sort((a, b) => os(a) - os(b) || Math.abs(hyp(a[0], a[1], c.H2.x, c.H2.y) - (p.dal || 0)) - Math.abs(hyp(b[0], b[1], c.H2.x, c.H2.y) - (p.dal || 0)) || Math.abs(a[0]) - Math.abs(b[0])); // щит — на оси «Ядро — Ядро» (na_osi), ближе всего к dal клеток от Ядра соперника и не ближе ot_yadra: закрывает прямую в середине, не душит выход (зеркальный камень стоит так же у твоего Ядра)
       for (const [x, y] of t) { if (!p.shir) { yield { kamni: [K(x, y, r)] }; continue; } const L = hyp(x, y, c.H2.x, c.H2.y) || 1, nx = -(c.H2.y - y) / L, ny = (c.H2.x - x) / L;
@@ -94,7 +108,11 @@ export const MOTIVY = {
   rikoshet: { *kand(c, p) { for (const r of [p.r, p.r_min]) { const t = svobodnye(c, r).filter(([x, y]) => y > 1 && hyp(x, y, c.H2.x, c.H2.y) <= p.daleko && hyp(x, y, c.H2.x, c.H2.y) >= (p.ot || O.ot_yadra)).sort((a, b) => hyp(a[0], a[1], c.H2.x, c.H2.y) - hyp(b[0], b[1], c.H2.x, c.H2.y)).slice(0, p.tochek);
       for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const d = hyp(t[i][0], t[i][1], t[j][0], t[j][1]); if (d >= p.mezhdu[0] && d <= p.mezhdu[1]) yield { kamni: [K(t[i][0], t[i][1], r), K(t[j][0], t[j][1], r)] }; } } },
     smysl(c, p, F, kand, F0) { const S = c.M.svoi, H = sv2(S, c.H2.id); if (vidyat(c, S, H, F) >= vidyat(c, S, H, F0)) return false; postavit(S, F);
-      return S.doma.some(s => s.vlad === 1 && !pryamo(c, S, s, H) && veer(c, S, s, H.id, 0, q => q.usil > 1 && !portalom(q))); } },
+      return otskokK(c, 'svoi', F, H, p); } }, // путь к Ядру есть отскоком: короткое зеркало там, где путь бьёт в край
+  // зеркало: короткое зеркало на краю даёт путь в тыл к планете на половине соперника, которую прямо не видно; симметрия даёт сопернику такой же путь к твоей
+  zerkalo: { *kand(c, p) { yield { kamni: [] }; },
+    smysl(c, p, F) { const S = c.M.pol; postavit(S, F); const celi = S.doma.filter(d => d.vlad !== 1 && d.y >= p.y_min && d.tip !== 'hq').sort((a, b) => b.y - a.y || b.n - a.n);
+      for (const T of celi) { const z = otskokK(c, 'pol', F, T, p); if (z) return z; } return null; } },
   // окно: пара камней ходит по кругу и то открывает, то закрывает линию — лови момент
   okno: { *kand(c, p) { const t = [[0, 0], ...svobodnye(c, 0.1).filter(([x, y]) => Math.abs(y) <= p.poyas && (x || y)).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))]; yield* krugi(c, p, t); }, smysl: (c, p, F) => okno(c, F) },
   // часовой: камень ходит по кругу перед Ядром соперника: Ядро открыто на миг
@@ -102,8 +120,8 @@ export const MOTIVY = {
     smysl(c, p, F) { const S = c.M.svoi; postavit(S, F); return S.doma.filter(d => d.vlad === 1).some(s => smenaVremya(c, S, s, sv2(S, c.H2.id))); } },
   // карусель: два круга камней ходят навстречу; окна двух кругов сходятся редко
   karusel: { *kand(c, p) { for (const r of [p.r, p.r_min]) { for (const [a, b] of p.R2) yield { kamni: [K(0, 0, r, { R: a, f: p.f[0], w: p.w[0] }), K(0, 0, r, { R: b, f: p.f[1], w: p.w[1] })] };
-      const A = [], q = { ...R.motivy.okno, r, r_min: r }; for (const { kamni: [k] } of MOTIVY.okno.kand(c, q)) { if (chisto(svAvtor({ kamni: [k] }), c.pl)) A.push(k); if (A.length >= p.krugov) break; }
-      for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const kand = { kamni: [{ ...A[i], f: p.f[0], w: p.w[0] }, { ...A[j], f: p.f[1], w: p.w[1] }] }; if (chisto(svAvtor(kand), c.pl)) yield kand; } } }, // r_min — малый камень для тесного поля; пары кругов, что сталкиваются, отсеиваем сразу (иначе лимит kandidatov кончается на них)
+      const A = [], q = { ...R.motivy.okno, r, r_min: r }; for (const { kamni: [k] } of MOTIVY.okno.kand(c, q)) { if (chisto(svAvtor({ kamni: [k] }, c.P), c.pl)) A.push(k); if (A.length >= p.krugov) break; }
+      for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const kand = { kamni: [{ ...A[i], f: p.f[0], w: p.w[0] }, { ...A[j], f: p.f[1], w: p.w[1] }] }; if (chisto(svAvtor(kand, c.P), c.pl)) yield kand; } } }, // r_min — малый камень для тесного поля; пары кругов, что сталкиваются, отсеиваем сразу (иначе лимит kandidatov кончается на них)
     smysl: (c, p, F) => okno(c, F) },
   // сейф: камни кольцом у богатой ничьей планеты; вход в неё — одна линия
   seif: { celi(c, p) { if (p.cel === 'yadro') return [c.H2]; return c.S.doma.filter(d => d.vlad === 0).sort((a, b) => (Math.abs(a.y) > 3.2) - (Math.abs(b.y) > 3.2) || b.n - a.n || Math.abs(a.y) - Math.abs(b.y)).slice(0, 4); },
@@ -141,17 +159,18 @@ export const MOTIVY = {
 };
 
 // ── Сборка уровня ──
-const slit = (a, b) => ({ kamni: [...a.kamni, ...(b.kamni || [])], portaly: [...a.portaly, ...(b.portaly || [])] });
+const slit = (a, b) => ({ kamni: [...a.kamni, ...(b.kamni || [])], portaly: [...a.portaly, ...(b.portaly || [])], zerkala: [...(a.zerkala || []), ...(b.zerkala || [])] });
 export const osYader = blk => (O.os_yader || []).some(k => klyuch(blk) === k || (!blk.boss && String(blk.blok) === k));
-export function uroven(blk, recept) { const c = kontekst(blk); c.os = osYader(blk); let el = { kamni: [], portaly: [] }; const stalo = [], zameny = [];
+export function uroven(blk, recept) { const c = kontekst(blk); c.os = osYader(blk); let el = { kamni: [], portaly: [], zerkala: [] }; const stalo = [], zameny = [];
   for (const [im0, prav] of recept) { let ok = false; // мотив не встал — пробуем запасные по порядку (recepty_sv.json → zapas)
-    for (const im of [im0, ...(R.zapas[im0] || [])]) { const m = MOTIVY[im], p = { ...R.motivy[im], ...(im === im0 ? prav : {}) }, F0 = svAvtor(el); let n = 0;
-      for (const kand of m.kand(c, p)) { if (++n > O.kandidatov) break; const nov = slit(el, kand), F = svAvtor(nov);
-        if (!chisto(F, c.pl) || !m.smysl(c, p, F, kand, F0) || !prohod(c, F)) continue; el = nov; ok = true; break; }
+    for (const im of [im0, ...(R.zapas[im0] || [])]) { const m = MOTIVY[im], p = { ...R.motivy[im], ...(im === im0 ? prav : {}) }, F0 = svAvtor(el, c.P); let n = 0;
+      for (const kand of m.kand(c, p)) { if (++n > O.kandidatov) break; let nov = slit(el, kand), F = svAvtor(nov, c.P); if (!chisto(F, c.pl)) continue;
+        const sm = m.smysl(c, p, F, kand, F0); if (!sm) continue; if (sm.zerkala) { nov = slit(nov, sm); F = svAvtor(nov, c.P); } // smysl мотива с отскоком ставит зеркало
+        if (!putiCely(c, nov, F) || !prohod(c, F)) continue; el = nov; ok = true; break; }
       if (ok) { stalo.push(im); if (im !== im0) zameny.push(im0 + '→' + im); break; } }
     if (!ok) zameny.push(im0 + '→нет'); }
-  const sv = el.kamni.length || el.portaly.length ? { motivy: stalo, kamni: el.kamni, portaly: el.portaly } : recept.length ? { motivy: [], kamni: [], portaly: [], pochemu: R.pusto } : null; // мотив заказан, но места нет: поле пустое, причина записана
-  const F = svAvtor(sv), F0 = svAvtor(null), H = sv2(c.M.svoi, c.H2.id), vid = Fx => vidyat(c, c.M.svoi, H, Fx);
+  const sv = el.kamni.length || el.portaly.length || el.zerkala.length ? { motivy: stalo, kamni: el.kamni, portaly: el.portaly, zerkala: el.zerkala } : recept.length ? { motivy: [], kamni: [], portaly: [], zerkala: [], pochemu: R.pusto } : null; // zerkala пишем всегда (пустой список — зеркал нет): заглушка «оба края целиком» не включается // мотив заказан, но места нет: поле пустое, причина записана
+  const F = svAvtor(sv, c.P), F0 = svAvtor(null, c.P), H = sv2(c.M.svoi, c.H2.id), vid = Fx => vidyat(c, c.M.svoi, H, Fx);
   return { sv, stalo, zameny, pryamo_bylo: vid(F0), pryamo_stalo: vid(F), planet: c.S.doma.length }; }
 
 if ((process.argv[1] || '').endsWith('sobrat_sv.mjs')) {
@@ -160,8 +179,8 @@ if ((process.argv[1] || '').endsWith('sobrat_sv.mjs')) {
   const pasport = {}; let zamen = 0, tekstK = readFileSync(new URL('urovni_k.json', KOP), 'utf8'); // urovni_k.json: уровень — строка; меняем только строки уровней, вид файла тот же
   for (const blk of MESTA.flatMap(b => b.boss ? [{ ...b, faza: 0 }, { ...b, faza: 1 }] : [b])) { const b = blk.boss ? 15 : blk.blok - 1, l = blk.boss ? blk.boss - 1 : blk.uroven, recept = R.bloki[b].urovni[l], q = TOLKO && !TOLKO.includes(klyuch(blk)) ? staroe(blk) : uroven(blk, recept), kl = klyuch(blk) + (blk.faza ? 'б' : ''), pole = blk.faza ? 'sv2' : 'sv'; // sv2 — второе поле стража
     for (const U of [UJ, UK]) { const u = mestoU(U, blk), s0 = JSON.stringify(u); u[pole] = q.sv; if (U === UK) { const s1 = JSON.stringify(u); if (tekstK.includes(s0)) tekstK = tekstK.replace(s0, () => s1); else tekstK = null; } }
-    zamen += q.zameny.length; pasport[kl] = { zakaz: recept.map(r => r[0]), stalo: q.stalo, zameny: q.zameny, kamnej: q.sv ? svAvtor(q.sv).kamni.length : 0, portalov: q.sv ? svAvtor(q.sv).portaly.length : 0, pryamo_v_yadro: [q.pryamo_bylo, q.pryamo_stalo] };
-    console.log(kl.padEnd(4), (R.bloki[b].motiv || '').slice(0, 22).padEnd(23), 'заказ', recept.map(r => r[0]).join('+').padEnd(28), 'вышло', (q.stalo.join('+') || '—').padEnd(28), 'камней', pasport[kl].kamnej, 'порталов', pasport[kl].portalov, 'прямо в Ядро', q.pryamo_bylo + '→' + q.pryamo_stalo, q.zameny.length ? 'замена ' + q.zameny.join(',') : ''); }
+    zamen += q.zameny.length; pasport[kl] = { zakaz: recept.map(r => r[0]), stalo: q.stalo, zameny: q.zameny, kamnej: q.sv ? svAvtor(q.sv, RAW).kamni.length : 0, portalov: q.sv ? svAvtor(q.sv, RAW).portaly.length : 0, zerkal: q.sv ? svAvtor(q.sv, RAW).zerkala.length : 0, pryamo_v_yadro: [q.pryamo_bylo, q.pryamo_stalo] };
+    console.log(kl.padEnd(4), (R.bloki[b].motiv || '').slice(0, 22).padEnd(23), 'заказ', recept.map(r => r[0]).join('+').padEnd(28), 'вышло', (q.stalo.join('+') || '—').padEnd(28), 'камней', pasport[kl].kamnej, 'порталов', pasport[kl].portalov, 'зеркал', pasport[kl].zerkal, 'прямо в Ядро', q.pryamo_bylo + '→' + q.pryamo_stalo, q.zameny.length ? 'замена ' + q.zameny.join(',') : ''); }
   writeFileSync(new URL('urovni.json', KOP), JSON.stringify(UJ)); writeFileSync(new URL('urovni_k.json', KOP), tekstK && JSON.stringify(JSON.parse(tekstK)) === JSON.stringify(UK) ? tekstK : JSON.stringify(UK, null, 1));
   writeFileSync(new URL('./pasport_sv.json', import.meta.url), JSON.stringify(pasport, null, 1));
   console.log(`ПАСПОРТ: заказано мотивов ${Object.values(pasport).reduce((a, q) => a + q.zakaz.length, 0)}; встало ${Object.values(pasport).reduce((a, q) => a + q.stalo.length, 0)}; замен ${zamen}`); }

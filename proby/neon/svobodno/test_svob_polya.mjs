@@ -3,7 +3,7 @@
 // Проверки: у всех 80 уровней есть sv (блок 1 — можно явное sv: null); камни и порталы в партии — те, что задал автор; не задевают планеты (зазоры recepty_sv.json от видимого края) и друг друга;
 // поле зеркально (x, y) → (−x, −y); реванш даёт то же поле; первая планета берётся прямо; свободная игра — по-прежнему случай. Ни один камень (и круг камня) не ближе ot_yadra (recepty_sv.json) к центру Ядра. Самопроверка: камень на планете, камень в 1 клетке от Ядра и сломанное зеркало дают красное.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, svAvtor, rPop, vidno } from './sim.js';
+import { novayaPartiya, svAvtor, rPop, vidno, luch } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as BL from './blok.js';
 import * as UR from './urovni.js';
@@ -34,7 +34,18 @@ export function zerkalno(S) { const K = S.kamni || [], T = S.portaly || [], bliz
   const kz = k => K.some(m => blizko(m.cx, -k.cx) && blizko(m.cy, -k.cy) && blizko(m.r, k.r) && (!k.R ? !m.R : blizko(m.R, k.R) && blizko(m.w, k.w) && ug(m.f, k.f + Math.PI)));
   const iz = p => T.findIndex(q => blizko(q.x, -p.x) && blizko(q.y, -p.y));
   return K.every(kz) && T.every(p => { const i = iz(p); return i >= 0 && iz(T[p.para]) === T[i].para; }); }
-const sled = S => JSON.stringify({ k: S.kamni || [], p: S.portaly || [] });
+const sled = S => JSON.stringify({ k: S.kamni || [], p: S.portaly || [], z: S.zerkala || [] });
+// Зеркала краёв (neon.json → svob.zerkala): внутри поля по y, y0 < y1, длина не меньше 1,5 клетки; у каждого есть пара (s, y) → (−s, −y). Вернёт список бед.
+const OTSKOK = ['valun', 'rikoshet', 'zerkalo']; // мотивы, чей путь идёт отскоком от зеркала
+export function zerkalaBedy(Z, V) { const out = [], bl = (a, b) => Math.abs(a - b) < 1e-6;
+  for (const z of Z) { if (!(Math.abs(z.y0) <= V + 1e-6 && Math.abs(z.y1) <= V + 1e-6)) out.push(`зеркало вне поля (${z.y0}; ${z.y1})`); if (!(z.y0 < z.y1)) out.push(`зеркало: y0 не меньше y1 (${z.y0}; ${z.y1})`); else if (z.y1 - z.y0 < 1.5) out.push(`зеркало короче 1,5 клетки (${z.y0}; ${z.y1})`);
+    if (!(z.s === 1 || z.s === -1)) out.push('зеркало: s не ±1'); if (!Z.some(q => q.s === -z.s && bl(q.y0, -z.y1) && bl(q.y1, -z.y0))) out.push(`у зеркала (${z.s}; ${z.y0}; ${z.y1}) нет пары по симметрии`); }
+  return out; }
+// Задуманный путь зеркала (sv.zerkala[].put: откуда, куда, режим владения как у генератора): луч в отражённую точку приходит в цель отскоком, с усилением.
+function putZerkala(S, P, z) { const H1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), H2 = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), m = z.put.m;
+  const doma = S.doma.map(d => ({ ...d, ochered: [], vlad: d === H2 ? 2 : d === H1 ? 1 : m === 'start' ? d.vlad : m === 'svoi' ? 1 : d.y <= 0 ? 1 : 0 })), S2 = { ...S, doma, t: 0 }, naj = xy => doma.find(d => Math.hypot(d.x - xy[0], d.y - xy[1]) < 1e-6);
+  const src = naj(z.put.iz), T = naj(z.put.v); if (!src || !T) return false; const q = luch(S2, P, src, z.s * P.pole.shir - T.x, T.y); return q.dom === T.id && q.usil > 1; }
+let zerkal = 0, sZerk = 0;
 const UJ = J('urovni.json'), UK = UR.razvernut(J('urovni_k.json'), 'rovnyj'); let sSv = 0, sNull = 0, pustyh = 0, kamnej = 0, portalov = 0, polej = 0;
 for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK, ['myagkij', 'rovnyj', 'tugoj']]]) for (const blk of MESTA) {
   const u = UR.uroven(U, blk), k = `${imya} ${kl(blk)}`; if (!ok(u && 'sv' in u, `${k}: нет sv`)) continue; if (!ok(u.sv !== null || blk.blok === 1 && !blk.boss, `${k}: sv: null вне блока 1`)) continue;
@@ -42,7 +53,12 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
   if (blk.boss) ok('sv2' in u, `${k}: у второго поля стража нет sv2`);
   if (u.sv && !u.sv.kamni.length && !u.sv.portaly.length) ok(!!u.sv.pochemu, `${k}: пустое sv без причины`);
   for (const v of vary) for (const faza of blk.boss ? [0, 1] : [0]) { const b = { ...blk, faza }, { S, P } = partiya(U, b, v), m = `${k}${v ? ' ' + v : ''}${faza ? ' поле 2' : ''}`, uf = UR.uroven(U, b, v); polej++;
-    ok(sled(S) === sled(svAvtor(uf.sv)), `${m}: в партии не поле автора`);
+    ok(sled(S) === sled(svAvtor(uf.sv, P)), `${m}: в партии не поле автора`);
+    const ZB = zerkalaBedy(S.zerkala || [], P.pole.vys / 2); ok(!ZB.length, `${m}: ${ZB[0]}`); const mot = uf.sv ? uf.sv.motivy || [] : [];
+    if (uf.sv) ok(Array.isArray(uf.sv.zerkala), `${m}: нет явного sv.zerkala (заглушка «оба края целиком»)`);
+    ok(mot.some(q => OTSKOK.includes(q)) || !(S.zerkala || []).length, `${m}: зеркала без мотива отскока`);
+    if (U === UJ && mot.some(q => OTSKOK.includes(q))) { ok((uf.sv.zerkala || []).length > 0, `${m}: мотив отскока без зеркала`); if (!faza) { sZerk++; zerkal += S.zerkala.length; }
+      for (const z of uf.sv.zerkala || []) ok(z.put && putZerkala(S, P, z), `${m}: задуманный путь через зеркало (${z.s}; ${z.y0}; ${z.y1}) не приходит в цель`); }
     const B = bedy(S, P); ok(!B.length, `${m}: ${B[0]}`);
     ok(zerkalno(S), `${m}: поле не зеркально`);
     ok(sled(partiya(U, b, v).S) === sled(S) && sled(partiya(U, b, v, 12345).S) === sled(S), `${m}: реванш даёт другое поле`);
@@ -55,8 +71,14 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
   const dx = d.x >= 0 ? 1 : -1, S1b = { ...S, kamni: [...S.kamni, { cx: d.x + dx * (rPop(P, d) + 0.3 + ZK / 2), cy: d.y, r: 0.3 }] }; ok(bedy(S1b, P).some(b => b.startsWith('камень у планеты')), 'самопроверка: камень ближе зазора к краю планеты не дал красного');
   const H = S.doma.find(q => q.tip === 'hq' && q.vlad === 1), S1c = { ...S, kamni: [...S.kamni, { cx: H.x, cy: H.y + 1, r: 0.4 }] }; ok(bedy(S1c, P).some(b => b.startsWith('камень перед Ядром')), 'самопроверка: камень в 1 клетке от Ядра не дал красного');
   const S1d = { ...S, kamni: [...S.kamni, { cx: H.x, cy: H.y + 3, r: 0.3, R: 2, f: 0, w: 0.5 }] }; ok(bedy(S1d, P).some(b => b.startsWith('камень перед Ядром')), 'самопроверка: круг камня в 1 клетке от Ядра не дал красного');
-  const S2 = { ...S, kamni: S.kamni.map((k, i) => i ? k : { ...k, cx: k.cx + 0.3 }) }; ok(S.kamni.length > 0 && !zerkalno(S2), 'самопроверка: сломанное зеркало не дало красного');
+  const V = P.pole.vys / 2; ok(zerkalaBedy([{ s: 1, y0: 2, y1: -1 }, { s: -1, y0: 1, y1: -2 }], V).length > 0, 'самопроверка: зеркало с y0 > y1 не дало красного');
+  ok(zerkalaBedy([{ s: 1, y0: -1, y1: 1.5 }, { s: -1, y0: -1, y1: 1.5 }], V).length > 0, 'самопроверка: несимметричные зеркала не дали красного');
+  ok(zerkalaBedy([{ s: 1, y0: 6.5, y1: 9 }, { s: -1, y0: -9, y1: -6.5 }], V).length > 0, 'самопроверка: зеркало за краем поля не дало красного');
+  ok(!zerkalaBedy([{ s: 1, y0: -1, y1: 1.5 }, { s: -1, y0: -1.5, y1: 1 }], V).length, 'самопроверка: верные зеркала дали красное');
+  const S2 = { ...S, kamni: S.kamni.map((k, i) => i ? k : { ...k, cx: k.cx + 0.3 }) };
+  { const b14 = MESTA[3], u14 = UR.uroven(UJ, b14), z = u14.sv && (u14.sv.zerkala || [])[0]; if (ok(!!z, 'самопроверка: у 1.4 нет зеркала')) { const sdv = { ...u14.sv, zerkala: [{ ...z, y0: z.y0 + 4, y1: z.y1 + 4 }] }, Q = partiya({ ...UJ, bloki: UJ.bloki.map((bl, i) => i ? bl : { ...bl, urovni: bl.urovni.map((x, j) => j === 3 ? { ...x, sv: sdv } : x) }) }, b14, null);
+    ok(putZerkala(partiya(UJ, b14, null).S, Q.P, z) && !putZerkala(Q.S, Q.P, sdv.zerkala[0]), 'самопроверка: зеркало 1.4 не на пути — путь не дал красного'); } } ok(S.kamni.length > 0 && !zerkalno(S2), 'самопроверка: сломанное зеркало не дало красного');
   const S3 = { ...S, portaly: [...S.portaly, { x: S.portaly.length ? S.portaly[0].x : 0, y: 0.01, para: 0, cv: 0 }] }; ok(!zerkalno(S3) || bedy(S3, P).length > 0, 'самопроверка: лишний портал не дал красного'); void u; }
-console.log(`ПАСПОРТ: заказано 80 уровней × 2 файла (urovni.json; urovni_k.json — 3 варианта поля), у стражей оба поля; вышло: полей проверено ${polej}, уровней с sv ${sSv} (из них пустых — места нет: ${pustyh}), sv: null ${sNull}, камней ${kamnej}, порталов ${portalov} (urovni.json)`);
+console.log(`ПАСПОРТ: заказано 80 уровней × 2 файла (urovni.json; urovni_k.json — 3 варианта поля), у стражей оба поля; вышло: полей проверено ${polej}, уровней с sv ${sSv} (из них пустых — места нет: ${pustyh}), sv: null ${sNull}, камней ${kamnej}, порталов ${portalov}, уровней с зеркалами ${sZerk}, зеркал ${zerkal} (urovni.json)`);
 if (oshibok) { console.log(`svob_polya: ПРОВАЛ ${oshibok} из ${shagov}`); process.exit(1); }
 console.log(`svob_polya: ок, проверок ${shagov}`);
