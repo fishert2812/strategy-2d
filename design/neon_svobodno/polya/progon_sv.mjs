@@ -12,6 +12,7 @@ import * as UR from '../../../proby/neon/svobodno/urovni.js';
 import { J, NJ, MJ, MESTA, klyuch, sobrat } from './pole_ur.mjs';
 // KONSTR=rovnyj (myagkij, tugoj) — поля конструктора urovni_k.json этого варианта (их игра берёт при галочке konstr, она включена по умолчанию); без KONSTR — urovni.json.
 const [N = 10, IM = 'Z12', OT = 0, DO = 80, OUT] = process.argv.slice(2), UJ = process.env.KONSTR ? UR.razvernut(J('urovni_k.json'), process.env.KONSTR) : J('urovni.json');
+if (process.env.BEZ) for (const u of [...UJ.bloki.flatMap(b => b.urovni), ...UJ.strazhi]) { u.sv = null; if ('sv2' in u) u.sv2 = null; } // BEZ=1 — поля без камней и порталов (sv: null): мерить планеты уровня отдельно от мотива
 if (process.env.SLUCH) for (const u of [...UJ.bloki.flatMap(b => b.urovni), ...UJ.strazhi]) delete u.sv;
 export function partiya(blk, seed, robot) { const { S, P, nt } = sobrat(UJ, blk, seed), rb = ROB[robot](seed * 3 + 1), sch = { vyhod: 0, otskok: 0, portal: 0, kamen: 0, mimo: 0 };
   let t = 1; while (!S.itog && S.t < 300) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30); for (const e of S.sob) if (e.vlad === 1 && e.tip in sch) sch[e.tip]++; S.sob.length = 0; if (S.itog) break;

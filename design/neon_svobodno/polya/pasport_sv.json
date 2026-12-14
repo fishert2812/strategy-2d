@@ -76,7 +76,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    5,
-   4
+   3
   ]
  },
  "2.2": {
@@ -91,24 +91,22 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   9
+   10
   ]
  },
  "2.3": {
   "zakaz": [
-   "shchit",
-   "valun"
+   "shchit"
   ],
   "stalo": [
-   "shchit",
-   "valun"
+   "shchit"
   ],
   "zameny": [],
-  "kamnej": 4,
+  "kamnej": 2,
   "portalov": 0,
   "pryamo_v_yadro": [
    9,
-   7
+   8
   ]
  },
  "2.4": {
@@ -123,7 +121,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    8,
-   7
+   5
   ]
  },
  "2.5": {
@@ -474,7 +472,7 @@
   "portalov": 2,
   "pryamo_v_yadro": [
    23,
-   18
+   20
   ]
  },
  "7.1": {
@@ -489,7 +487,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    9,
-   6
+   5
   ]
  },
  "7.2": {
@@ -497,14 +495,16 @@
    "rikoshet"
   ],
   "stalo": [
-   "rikoshet"
+   "shchit"
   ],
-  "zameny": [],
-  "kamnej": 4,
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 2,
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   10
+   9
   ]
  },
  "7.3": {
@@ -521,7 +521,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    8,
-   7
+   6
   ]
  },
  "7.4": {
@@ -536,7 +536,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    9,
-   8
+   7
   ]
  },
  "7.5": {
@@ -545,11 +545,13 @@
    "koridor"
   ],
   "stalo": [
-   "rikoshet",
+   "shchit",
    "koridor"
   ],
-  "zameny": [],
-  "kamnej": 8,
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 6,
   "portalov": 0,
   "pryamo_v_yadro": [
    13,
@@ -585,7 +587,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   10
+   9
   ]
  },
  "8.3": {
@@ -617,7 +619,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    9,
-   8
+   7
   ]
  },
  "8.5": {
@@ -627,10 +629,12 @@
   ],
   "stalo": [
    "okno",
-   "rikoshet"
+   "shchit"
   ],
-  "zameny": [],
-  "kamnej": 6,
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 4,
   "portalov": 0,
   "pryamo_v_yadro": [
    9,
@@ -707,10 +711,12 @@
    "rikoshet"
   ],
   "stalo": [
-   "chasovoj",
+   "okno",
    "rikoshet"
   ],
-  "zameny": [],
+  "zameny": [
+   "chasovoj→okno"
+  ],
   "kamnej": 6,
   "portalov": 0,
   "pryamo_v_yadro": [
@@ -892,7 +898,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    7,
-   4
+   6
   ]
  },
  "12.2": {
@@ -924,7 +930,7 @@
   "portalov": 4,
   "pryamo_v_yadro": [
    9,
-   5
+   6
   ]
  },
  "12.4": {
@@ -961,7 +967,7 @@
   "portalov": 4,
   "pryamo_v_yadro": [
    11,
-   4
+   7
   ]
  },
  "13.1": {
@@ -995,7 +1001,7 @@
   "portalov": 4,
   "pryamo_v_yadro": [
    7,
-   5
+   4
   ]
  },
  "13.3": {
@@ -1031,7 +1037,7 @@
   "portalov": 2,
   "pryamo_v_yadro": [
    11,
-   10
+   9
   ]
  },
  "13.5": {
@@ -1041,19 +1047,18 @@
    "vrata"
   ],
   "stalo": [
-   "bastion",
-   "shchit"
+   "bastion"
   ],
   "zameny": [
    "seif→bastion",
-   "okno→shchit",
+   "okno→нет",
    "vrata→нет"
   ],
-  "kamnej": 6,
+  "kamnej": 4,
   "portalov": 0,
   "pryamo_v_yadro": [
    13,
-   7
+   8
   ]
  },
  "14.1": {
@@ -1087,7 +1092,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    9,
-   7
+   5
   ]
  },
  "14.3": {
@@ -1202,7 +1207,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   9
+   7
   ]
  },
  "15.4": {
@@ -1222,7 +1227,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   10
+   9
   ]
  },
  "15.5": {
@@ -1266,7 +1271,7 @@
   "portalov": 2,
   "pryamo_v_yadro": [
    10,
-   6
+   5
   ]
  },
  "с1б": {
@@ -1287,7 +1292,7 @@
   "portalov": 4,
   "pryamo_v_yadro": [
    10,
-   6
+   8
   ]
  },
  "с2": {
@@ -1338,12 +1343,14 @@
    "chasovoj"
   ],
   "stalo": [
-   "rikoshet",
+   "shchit",
    "okno",
    "chasovoj"
   ],
-  "zameny": [],
-  "kamnej": 8,
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 6,
   "portalov": 0,
   "pryamo_v_yadro": [
    10,
@@ -1387,7 +1394,7 @@
   "portalov": 0,
   "pryamo_v_yadro": [
    10,
-   6
+   7
   ]
  },
  "с4б": {
@@ -1397,10 +1404,12 @@
   ],
   "stalo": [
    "seif",
-   "bastion"
+   "shchit"
   ],
-  "zameny": [],
-  "kamnej": 6,
+  "zameny": [
+   "bastion→shchit"
+  ],
+  "kamnej": 4,
   "portalov": 0,
   "pryamo_v_yadro": [
    10,
@@ -1415,20 +1424,20 @@
    "koridor"
   ],
   "stalo": [
-   "bastion",
-   "okno",
-   "kamen"
+   "shchit",
+   "okno"
   ],
   "zameny": [
+   "bastion→shchit",
    "karusel→okno",
-   "vrata→kamen",
+   "vrata→нет",
    "koridor→нет"
   ],
-  "kamnej": 8,
+  "kamnej": 4,
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   8
+   9
   ]
  },
  "с5б": {
@@ -1439,21 +1448,22 @@
    "koridor"
   ],
   "stalo": [
-   "bastion",
+   "shchit",
    "okno",
    "kamen",
    "kamen"
   ],
   "zameny": [
+   "bastion→shchit",
    "karusel→okno",
    "vrata→kamen",
    "koridor→kamen"
   ],
-  "kamnej": 10,
+  "kamnej": 8,
   "portalov": 0,
   "pryamo_v_yadro": [
    11,
-   5
+   7
   ]
  }
 }

@@ -1,7 +1,7 @@
 // Сторож авторских полей похода «Свободный выстрел» (urovni.json и urovni_k.json → sv; собирает design/neon_svobodno/polya/sobrat_sv.mjs).
 // node proby/neon/svobodno/test_svob_polya.mjs — без браузера, секунды. Партия уровня собирается как в main.js: закон сектора, узел-урок, vUroven, novayaPartiya.
 // Проверки: у всех 80 уровней есть sv (блок 1 — можно явное sv: null); камни и порталы в партии — те, что задал автор; не задевают планеты (зазоры recepty_sv.json от видимого края) и друг друга;
-// поле зеркально (x, y) → (−x, −y); реванш даёт то же поле; первая планета берётся прямо; свободная игра — по-прежнему случай. Самопроверка: камень на планете и сломанное зеркало дают красное.
+// поле зеркально (x, y) → (−x, −y); реванш даёт то же поле; первая планета берётся прямо; свободная игра — по-прежнему случай. Ни один камень (и круг камня) не ближе ot_yadra (recepty_sv.json) к центру Ядра. Самопроверка: камень на планете, камень в 1 клетке от Ядра и сломанное зеркало дают красное.
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, svAvtor, rPop, vidno } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
@@ -10,8 +10,8 @@ import * as UR from './urovni.js';
 import { sopernik, nastroit, sektor, rostSektora, chervoUzla, urokUzla, hozyain, stol } from './lestnica.js';
 const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url))), RAW = J('neon.json'), PR = RAW.svob.portal.r;
 // Зазоры от видимого края планеты (rPop) до края камня и портала — те же числа, что у генератора (recepty_sv.json → obshchee). Ноль и меньше — красное: камень не прячется под планетой и не касается её края.
-const OB = JSON.parse(readFileSync(new URL('../../../design/neon_svobodno/polya/recepty_sv.json', import.meta.url))).obshchee, ZK = OB.zazor_kamen_planeta, ZP = OB.zazor_portal_planeta, ZAZOR = OB.zazor_kamni;
-if (!(ZK > 0 && ZP > 0 && ZAZOR > 0)) { console.log('svob_polya: ПРОВАЛ — в recepty_sv.json нет положительных зазоров (zazor_kamen_planeta, zazor_portal_planeta, zazor_kamni)'); process.exit(1); }
+const OB = JSON.parse(readFileSync(new URL('../../../design/neon_svobodno/polya/recepty_sv.json', import.meta.url))).obshchee, ZK = OB.zazor_kamen_planeta, ZP = OB.zazor_portal_planeta, ZAZOR = OB.zazor_kamni, OY = OB.ot_yadra;
+if (!(ZK > 0 && ZP > 0 && ZAZOR > 0 && OY >= 2)) { console.log('svob_polya: ПРОВАЛ — в recepty_sv.json нет положительных зазоров (zazor_kamen_planeta, zazor_portal_planeta, zazor_kamni) или ot_yadra < 2'); process.exit(1); }
 const MESTA = [...Array.from({ length: 75 }, (_, i) => ({ blok: Math.floor(i / 5) + 1, uroven: i % 5, proigr: 0, vBloke: 0, boss: 0 })), ...[1, 2, 3, 4, 5].map(b => ({ blok: 3 * b + 1, uroven: 0, proigr: 0, vBloke: 0, boss: b }))];
 const kl = b => b.boss ? 'с' + b.boss : b.blok + '.' + (b.uroven + 1);
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; if (oshibok < 25) console.log('  ПРОВАЛ: ' + chto); } return usl; };
@@ -22,6 +22,7 @@ function partiya(U, blk, v, seed = BL.semya(blk)) { const st = BL.stupen(blk), s
 // Красное, если камень или портал задевает планету или другой камень / портал. Вернёт список бед.
 export function bedy(S, P) { const out = [], do_ = (k, x, y) => k.R ? Math.abs(Math.hypot(x - k.cx, y - k.cy) - k.R) : Math.hypot(x - k.cx, y - k.cy), K = S.kamni || [], T = S.portaly || [];
   for (const k of K) for (const d of S.doma) if (do_(k, d.x, d.y) < rPop(P, d) + k.r + ZK - 1e-6) out.push(`камень у планеты ${d.tip} (${d.x}, ${d.y})`);
+  for (const k of K) for (const d of S.doma) if (d.tip === 'hq' && do_(k, d.x, d.y) < OY - 1e-6) out.push(`камень перед Ядром (${d.x}, ${d.y}): ближе ${OY} клетки`); // ot_yadra: камень (и его круг) перед своим Ядром гасит первые залпы
   for (const p of T) for (const d of S.doma) if (Math.hypot(p.x - d.x, p.y - d.y) < rPop(P, d) + PR + ZP - 1e-6) out.push(`портал у планеты ${d.tip} (${d.x}, ${d.y})`);
   for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = K[i], b = K[j]; if (!a.R && !b.R ? Math.hypot(a.cx - b.cx, a.cy - b.cy) < a.r + b.r + ZAZOR : !a.R || !b.R ? do_(a.R ? a : b, (a.R ? b : a).cx, (a.R ? b : a).cy) < a.r + b.r + ZAZOR : false) out.push('камни задевают друг друга'); }
   for (let t = 0; t < 30; t += 0.25) for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = K[i], b = K[j]; if (!a.R || !b.R) continue; const pa = [a.cx + a.R * Math.cos(a.f + a.w * t), a.cy + a.R * Math.sin(a.f + a.w * t)], pb = [b.cx + b.R * Math.cos(b.f + b.w * t), b.cy + b.R * Math.sin(b.f + b.w * t)]; if (Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) < a.r + b.r) { out.push('камни на кругах сталкиваются'); t = 99; break; } }
@@ -52,6 +53,8 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
 { const blk = MESTA.find(b => { const u = UR.uroven(UJ, b); return u && u.sv && u.sv.kamni.length && u.sv.portaly.length; }), u = UR.uroven(UJ, blk), { S, P } = partiya(UJ, blk, null), d = S.doma.find(q => q.tip !== 'hq');
   const S1 = { ...S, kamni: [...S.kamni, { cx: d.x, cy: d.y, r: 0.5 }, { cx: -d.x, cy: -d.y, r: 0.5 }] }; ok(bedy(S1, P).length > 0, 'самопроверка: камень на планете не дал красного');
   const dx = d.x >= 0 ? 1 : -1, S1b = { ...S, kamni: [...S.kamni, { cx: d.x + dx * (rPop(P, d) + 0.3 + ZK / 2), cy: d.y, r: 0.3 }] }; ok(bedy(S1b, P).some(b => b.startsWith('камень у планеты')), 'самопроверка: камень ближе зазора к краю планеты не дал красного');
+  const H = S.doma.find(q => q.tip === 'hq' && q.vlad === 1), S1c = { ...S, kamni: [...S.kamni, { cx: H.x, cy: H.y + 1, r: 0.4 }] }; ok(bedy(S1c, P).some(b => b.startsWith('камень перед Ядром')), 'самопроверка: камень в 1 клетке от Ядра не дал красного');
+  const S1d = { ...S, kamni: [...S.kamni, { cx: H.x, cy: H.y + 3, r: 0.3, R: 2, f: 0, w: 0.5 }] }; ok(bedy(S1d, P).some(b => b.startsWith('камень перед Ядром')), 'самопроверка: круг камня в 1 клетке от Ядра не дал красного');
   const S2 = { ...S, kamni: S.kamni.map((k, i) => i ? k : { ...k, cx: k.cx + 0.3 }) }; ok(S.kamni.length > 0 && !zerkalno(S2), 'самопроверка: сломанное зеркало не дало красного');
   const S3 = { ...S, portaly: [...S.portaly, { x: S.portaly.length ? S.portaly[0].x : 0, y: 0.01, para: 0, cv: 0 }] }; ok(!zerkalno(S3) || bedy(S3, P).length > 0, 'самопроверка: лишний портал не дал красного'); void u; }
 console.log(`ПАСПОРТ: заказано 80 уровней × 2 файла (urovni.json; urovni_k.json — 3 варианта поля), у стражей оба поля; вышло: полей проверено ${polej}, уровней с sv ${sSv} (из них пустых — места нет: ${pustyh}), sv: null ${sNull}, камней ${kamnej}, порталов ${portalov} (urovni.json)`);

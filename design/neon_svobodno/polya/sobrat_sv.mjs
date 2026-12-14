@@ -36,7 +36,7 @@ export function chisto(F, pl) { if (F.portaly.length > 2 * O.par_portalov) retur
   if (![...F.kamni.flatMap(k => [k.cx, k.cy, k.r, k.R || 0, k.f || 0, k.w || 0]), ...F.portaly.flatMap(p => [p.x, p.y])].every(Number.isFinite)) return false; const Wx = 4.5 - O.kraj, Wy = 7.75 - O.kraj, pr = O.portal_r, z = O.zazor_kamen_planeta, zp = O.zazor_portal_planeta; // зазоры до видимого края планеты (rPop) — числа в recepty_sv.json
   const do_ = (k, x, y) => k.R ? Math.abs(hyp(x, y, k.cx, k.cy) - k.R) : hyp(x, y, k.cx, k.cy);
   for (const k of F.kamni) { if (k.R ? Math.abs(k.cx) + k.R > Wx || Math.abs(k.cy) + k.R > Wy : Math.abs(k.cx) + k.r > Wx || Math.abs(k.cy) + k.r > Wy) return false;
-    for (const p of pl) if (do_(k, p.x, p.y) < p.r + k.r + z - 1e-9) return false; }
+    for (const p of pl) if (do_(k, p.x, p.y) < p.r + k.r + z - 1e-9 || p.tip === 'hq' && do_(k, p.x, p.y) < O.ot_yadra - 1e-9) return false; } // ot_yadra: камень (и его орбита) не стоит перед самым Ядром — первые залпы не гаснут
   for (let i = 0; i < F.kamni.length; i++) for (let j = i + 1; j < F.kamni.length; j++) { const a = F.kamni[i], b = F.kamni[j], nado = a.r + b.r + O.zazor_kamni;
     if (!a.R && !b.R) { if (hyp(a.cx, a.cy, b.cx, b.cy) < nado) return false; continue; }
     if (!a.R || !b.R) { const [s, k] = a.R ? [b, a] : [a, b]; if (do_(k, s.cx, s.cy) < nado) return false; continue; }
@@ -85,13 +85,13 @@ export const MOTIVY = {
         for (const [x, y] of t) yield { kamni: [K(x, y, r)], _t: Kp.id }; } },
     smysl(c, p, F, kand) { const Kp = c.S.doma[kand._t]; postavit(c.M.start, F); return ray(c, c.M.start, sv2(c.M.start, c.H1.id), Kp.x, Kp.y, 0).konec === 'kamen'; } },
   // щит: камень перед Ядром соперника закрывает прямые удары с части планет
-  shchit: { *kand(c, p) { for (const r of [p.r, p.r_min]) { const t = svobodnye(c, r).filter(([x, y]) => y > 0.6).sort((a, b) => hyp(a[0], a[1], c.H2.x, c.H2.y) - hyp(b[0], b[1], c.H2.x, c.H2.y) || Math.abs(a[0]) - Math.abs(b[0]));
+  shchit: { *kand(c, p) { for (const r of [p.r, p.r_min]) { const os = ([x, y]) => p.na_osi && doOtrezka(x, y, c.H1, c.H2)[0] < r ? 0 : 1, t = svobodnye(c, r).filter(([x, y]) => y > 0.6 && hyp(x, y, c.H2.x, c.H2.y) >= (p.ot || O.ot_yadra)).sort((a, b) => os(a) - os(b) || Math.abs(hyp(a[0], a[1], c.H2.x, c.H2.y) - (p.dal || 0)) - Math.abs(hyp(b[0], b[1], c.H2.x, c.H2.y) - (p.dal || 0)) || Math.abs(a[0]) - Math.abs(b[0])); // щит — на оси «Ядро — Ядро» (na_osi), ближе всего к dal клеток от Ядра соперника и не ближе ot_yadra: закрывает прямую в середине, не душит выход (зеркальный камень стоит так же у твоего Ядра)
       for (const [x, y] of t) { if (!p.shir) { yield { kamni: [K(x, y, r)] }; continue; } const L = hyp(x, y, c.H2.x, c.H2.y) || 1, nx = -(c.H2.y - y) / L, ny = (c.H2.x - x) / L;
         yield { kamni: [K(x, y, r), K(x - nx * p.bok, y - ny * p.bok, r), K(x + nx * p.bok, y + ny * p.bok, r)] }; } }
       if (p.shir) yield* this.kand(c, { ...p, shir: 0 }); }, // широкий щит не встал — встаёт простой
     smysl(c, p, F, kand, F0) { const S = c.M.svoi, H = sv2(S, c.H2.id); return vidyat(c, S, H, F) < vidyat(c, S, H, F0); } },
   // рикошет: два камня у Ядра соперника; прямо его видно реже, путь есть отскоком от края
-  rikoshet: { *kand(c, p) { for (const r of [p.r, p.r_min]) { const t = svobodnye(c, r).filter(([x, y]) => y > 1 && hyp(x, y, c.H2.x, c.H2.y) <= p.daleko).sort((a, b) => hyp(a[0], a[1], c.H2.x, c.H2.y) - hyp(b[0], b[1], c.H2.x, c.H2.y)).slice(0, p.tochek);
+  rikoshet: { *kand(c, p) { for (const r of [p.r, p.r_min]) { const t = svobodnye(c, r).filter(([x, y]) => y > 1 && hyp(x, y, c.H2.x, c.H2.y) <= p.daleko && hyp(x, y, c.H2.x, c.H2.y) >= (p.ot || O.ot_yadra)).sort((a, b) => hyp(a[0], a[1], c.H2.x, c.H2.y) - hyp(b[0], b[1], c.H2.x, c.H2.y)).slice(0, p.tochek);
       for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const d = hyp(t[i][0], t[i][1], t[j][0], t[j][1]); if (d >= p.mezhdu[0] && d <= p.mezhdu[1]) yield { kamni: [K(t[i][0], t[i][1], r), K(t[j][0], t[j][1], r)] }; } } },
     smysl(c, p, F, kand, F0) { const S = c.M.svoi, H = sv2(S, c.H2.id); if (vidyat(c, S, H, F) >= vidyat(c, S, H, F0)) return false; postavit(S, F);
       return S.doma.some(s => s.vlad === 1 && !pryamo(c, S, s, H) && veer(c, S, s, H.id, 0, q => q.usil > 1 && !portalom(q))); } },
@@ -109,7 +109,7 @@ export const MOTIVY = {
   seif: { celi(c, p) { if (p.cel === 'yadro') return [c.H2]; return c.S.doma.filter(d => d.vlad === 0).sort((a, b) => (Math.abs(a.y) > 3.2) - (Math.abs(b.y) > 3.2) || b.n - a.n || Math.abs(a.y) - Math.abs(b.y)).slice(0, 4); },
     *kand(c, p) { const u = []; for (let a = p.ugly[0]; a <= p.ugly[1]; a += p.ugly[2]) u.push(a); u.sort((a, b) => Math.abs(a - p.ugly[3]) - Math.abs(b - p.ugly[3]));
       const nabor = p.kamnej === 1 ? u.map(a => [a]) : u.flatMap((a, i) => u.slice(i + 1).filter(b => Math.abs(b - a) >= 30 && Math.abs(b - a) <= 120).map(b => [a, b]));
-      for (const T of this.celi(c, p)) for (const r of [p.r, p.r_min]) { const rho = rPop(c.P, T) + r + O.zazor_kamen_planeta + 0.05; for (const dr of [0, 0.2, 0.4]) for (const n of nabor) yield { kamni: n.map(a => K(T.x + (rho + dr) * Math.cos(a * DEG), T.y + (rho + dr) * Math.sin(a * DEG), r)), _t: T.id }; } },
+      for (const T of this.celi(c, p)) for (const r of [p.r, p.r_min]) { const rho = Math.max(rPop(c.P, T) + r + O.zazor_kamen_planeta + 0.05, T.tip === 'hq' ? O.ot_yadra + 0.01 : 0); for (const dr of [0, 0.2, 0.4]) for (const n of nabor) yield { kamni: n.map(a => K(T.x + (rho + dr) * Math.cos(a * DEG), T.y + (rho + dr) * Math.sin(a * DEG), r)), _t: T.id }; } },
     smysl(c, p, F, kand, F0) { const S = p.cel === 'yadro' ? c.M.svoi : c.M.pol, T = sv2(S, kand._t), s = vidyat(c, S, T, F), b = vidyat(c, S, T, F0); return s >= 1 && s < b; } },
   // бастион: тот же сейф вокруг Ядра соперника
   bastion: { *kand(c, p) { yield* MOTIVY.seif.kand.call(MOTIVY.seif, c, { ...p, cel: 'yadro' }); }, smysl(c, p, F, kand, F0) { return MOTIVY.seif.smysl(c, { ...p, cel: 'yadro' }, F, kand, F0); } },
