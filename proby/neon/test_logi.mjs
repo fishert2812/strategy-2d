@@ -61,6 +61,9 @@ console.log('Л3б: чей долгий кадр — игры или телеф�
   nado(k.dolgie.length === 10 && k.dolgie[0][1] === 50 && k.dolgie[0][2] === 4 && k.dolgie[9][2] === 40, `в письме первые долгие кадры: ${k.dolgie.length} штук, кадр ${k.dolgie[0][1]} мс, наш код ${k.dolgie[0][2]} и ${k.dolgie[9][2]} мс`);
   for (let i = 0; i < 100; i++) kadr(50, 40); const vse = SK.zabrat(), pv = plavnost(vse.boj, vse.nash); nado(vse.dolgie.length === 60, `самопроверка: долгих кадров 100 — в письмо идут первые ${vse.dolgie.length}`); nado(pv.dolgih_nash === 100, `самопроверка: нарочно тяжёлый наш код — ${pv.dolgih_nash} % долгих кадров по вине игры`);
   nado(plavnost([16, 50], [3]).dolgih_nash === undefined && plavnost([16, 50]).nash_ser_ms === undefined, 'самопроверка: без пары к каждому кадру доля не пишется (старое письмо читается как раньше)'); }
+{ const { urImya } = await import('./posylka.js'), mj = main;
+  nado(urImya(null, { onlajn: true }, null) === 'вдвоём' && (() => { const k = mj.slice(mj.indexOf('function pokazatKonec')), i = k.indexOf('PS.partiya('), j = k.indexOf('return ON.konec(S)'); return i > 0 && j > i && j < 2500; })(), 'игра вдвоём шлёт письмо партии: имя «вдвоём», плавность и связь');
+  nado(urImya(null, {}, { st: 7 }) === 'узел 7', 'самопроверка: партия без пометки «вдвоём» называется по-старому'); }
 console.log('Л4: сборщик и разбор');
 { nado(godno('abcdefgh', '1765500000000', { t: 1 }, 100) && !godno('../x', '1765500000000', {}, 10) && !godno('abcdefgh', 'x', {}, 10) && !godno('abcdefgh', '1765500000000', {}, 1e7) && !godno('abcdefgh', '1765500000000', null, 4), 'сборщик берёт письмо игры и бракует чужое имя, не время, толстое и пустое');
   const dir = mkdtempSync(join(tmpdir(), 'logi-')), t0 = 1765500000000; mkdirSync(join(dir, 'abcdefgh')); mkdirSync(join(dir, 'zzzzzzzz'));
