@@ -1,0 +1,1544 @@
+{
+ "1.1": {
+  "zakaz": [],
+  "stalo": [],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   4,
+   4
+  ]
+ },
+ "1.2": {
+  "zakaz": [],
+  "stalo": [],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   9
+  ]
+ },
+ "1.3": {
+  "zakaz": [],
+  "stalo": [],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   8
+  ]
+ },
+ "1.4": {
+  "zakaz": [
+   "valun"
+  ],
+  "stalo": [
+   "valun"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   8,
+   5
+  ]
+ },
+ "1.5": {
+  "zakaz": [
+   "valun",
+   "valun"
+  ],
+  "stalo": [
+   "valun",
+   "valun"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 4,
+  "pryamo_v_yadro": [
+   8,
+   6
+  ]
+ },
+ "2.1": {
+  "zakaz": [
+   "lift"
+  ],
+  "stalo": [
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   5,
+   5
+  ]
+ },
+ "2.2": {
+  "zakaz": [
+   "shchit"
+  ],
+  "stalo": [
+   "shchit"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   10
+  ]
+ },
+ "2.3": {
+  "zakaz": [
+   "shchit"
+  ],
+  "stalo": [
+   "shchit"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "2.4": {
+  "zakaz": [
+   "shchit"
+  ],
+  "stalo": [
+   "shchit"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   5
+  ]
+ },
+ "2.5": {
+  "zakaz": [
+   "shchit",
+   "lift"
+  ],
+  "stalo": [
+   "shchit",
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   7
+  ]
+ },
+ "3.1": {
+  "zakaz": [
+   "vrata"
+  ],
+  "stalo": [
+   "vrata"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   5,
+   5
+  ]
+ },
+ "3.2": {
+  "zakaz": [
+   "vrata"
+  ],
+  "stalo": [
+   "vrata"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   9
+  ]
+ },
+ "3.3": {
+  "zakaz": [
+   "vrata",
+   "valun"
+  ],
+  "stalo": [
+   "vrata",
+   "kamen"
+  ],
+  "zameny": [
+   "valun→kamen"
+  ],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   6
+  ]
+ },
+ "3.4": {
+  "zakaz": [
+   "vrata"
+  ],
+  "stalo": [
+   "vrata"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "3.5": {
+  "zakaz": [
+   "vrata",
+   "shchit"
+  ],
+  "stalo": [
+   "vrata",
+   "shchit"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   6
+  ]
+ },
+ "4.1": {
+  "zakaz": [
+   "lift"
+  ],
+  "stalo": [
+   "perekrestok"
+  ],
+  "zameny": [
+   "lift→perekrestok"
+  ],
+  "kamnej": 0,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   10
+  ]
+ },
+ "4.2": {
+  "zakaz": [
+   "lift"
+  ],
+  "stalo": [
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   15,
+   15
+  ]
+ },
+ "4.3": {
+  "zakaz": [
+   "lift",
+   "kamen"
+  ],
+  "stalo": [
+   "lift",
+   "kamen"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   19,
+   16
+  ]
+ },
+ "4.4": {
+  "zakaz": [
+   "lift",
+   "shchit"
+  ],
+  "stalo": [
+   "lift",
+   "kamen"
+  ],
+  "zameny": [
+   "shchit→kamen"
+  ],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   17,
+   15
+  ]
+ },
+ "4.5": {
+  "zakaz": [
+   "lift",
+   "perekrestok"
+  ],
+  "stalo": [
+   "lift",
+   "kamen"
+  ],
+  "zameny": [
+   "perekrestok→kamen"
+  ],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   27,
+   26
+  ]
+ },
+ "5.1": {
+  "zakaz": [
+   "perekrestok"
+  ],
+  "stalo": [
+   "lift"
+  ],
+  "zameny": [
+   "perekrestok→lift"
+  ],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   6,
+   6
+  ]
+ },
+ "5.2": {
+  "zakaz": [
+   "perekrestok"
+  ],
+  "stalo": [
+   "perekrestok"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   21,
+   21
+  ]
+ },
+ "5.3": {
+  "zakaz": [
+   "perekrestok"
+  ],
+  "stalo": [
+   "perekrestok"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   19,
+   14
+  ]
+ },
+ "5.4": {
+  "zakaz": [
+   "perekrestok"
+  ],
+  "stalo": [
+   "perekrestok"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   10
+  ]
+ },
+ "5.5": {
+  "zakaz": [
+   "perekrestok",
+   "vrata"
+  ],
+  "stalo": [
+   "perekrestok",
+   "perekrestok"
+  ],
+  "zameny": [
+   "vrata→perekrestok"
+  ],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "6.1": {
+  "zakaz": [
+   "koridor"
+  ],
+  "stalo": [
+   "valun"
+  ],
+  "zameny": [
+   "koridor→valun"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   21,
+   20
+  ]
+ },
+ "6.2": {
+  "zakaz": [
+   "koridor"
+  ],
+  "stalo": [
+   "koridor"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   13,
+   9
+  ]
+ },
+ "6.3": {
+  "zakaz": [
+   "koridor",
+   "lift"
+  ],
+  "stalo": [
+   "koridor",
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   17,
+   11
+  ]
+ },
+ "6.4": {
+  "zakaz": [
+   "koridor"
+  ],
+  "stalo": [
+   "koridor"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   14,
+   13
+  ]
+ },
+ "6.5": {
+  "zakaz": [
+   "koridor",
+   "perekrestok"
+  ],
+  "stalo": [
+   "valun",
+   "perekrestok"
+  ],
+  "zameny": [
+   "koridor→valun"
+  ],
+  "kamnej": 2,
+  "portalov": 2,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   23,
+   20
+  ]
+ },
+ "7.1": {
+  "zakaz": [
+   "rikoshet"
+  ],
+  "stalo": [
+   "rikoshet"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   5
+  ]
+ },
+ "7.2": {
+  "zakaz": [
+   "rikoshet"
+  ],
+  "stalo": [
+   "shchit"
+  ],
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   9
+  ]
+ },
+ "7.3": {
+  "zakaz": [
+   "rikoshet",
+   "valun"
+  ],
+  "stalo": [
+   "rikoshet",
+   "valun"
+  ],
+  "zameny": [],
+  "kamnej": 6,
+  "portalov": 0,
+  "zerkal": 4,
+  "pryamo_v_yadro": [
+   8,
+   6
+  ]
+ },
+ "7.4": {
+  "zakaz": [
+   "rikoshet"
+  ],
+  "stalo": [
+   "rikoshet"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "7.5": {
+  "zakaz": [
+   "rikoshet",
+   "koridor"
+  ],
+  "stalo": [
+   "shchit",
+   "koridor"
+  ],
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 6,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   13,
+   11
+  ]
+ },
+ "8.1": {
+  "zakaz": [
+   "okno"
+  ],
+  "stalo": [
+   "okno"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   7
+  ]
+ },
+ "8.2": {
+  "zakaz": [
+   "okno"
+  ],
+  "stalo": [
+   "shchit"
+  ],
+  "zameny": [
+   "okno→shchit"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   9
+  ]
+ },
+ "8.3": {
+  "zakaz": [
+   "okno",
+   "shchit"
+  ],
+  "stalo": [
+   "okno",
+   "shchit"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   7
+  ]
+ },
+ "8.4": {
+  "zakaz": [
+   "okno"
+  ],
+  "stalo": [
+   "okno"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "8.5": {
+  "zakaz": [
+   "okno",
+   "rikoshet"
+  ],
+  "stalo": [
+   "okno",
+   "shchit"
+  ],
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   6
+  ]
+ },
+ "9.1": {
+  "zakaz": [
+   "chasovoj"
+  ],
+  "stalo": [
+   "okno"
+  ],
+  "zameny": [
+   "chasovoj→okno"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   7,
+   6
+  ]
+ },
+ "9.2": {
+  "zakaz": [
+   "chasovoj"
+  ],
+  "stalo": [
+   "chasovoj"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   9
+  ]
+ },
+ "9.3": {
+  "zakaz": [
+   "lift"
+  ],
+  "stalo": [
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 0,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   8
+  ]
+ },
+ "9.4": {
+  "zakaz": [
+   "chasovoj"
+  ],
+  "stalo": [
+   "okno"
+  ],
+  "zameny": [
+   "chasovoj→okno"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "9.5": {
+  "zakaz": [
+   "chasovoj",
+   "rikoshet"
+  ],
+  "stalo": [
+   "okno",
+   "rikoshet"
+  ],
+  "zameny": [
+   "chasovoj→okno"
+  ],
+  "kamnej": 6,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "10.1": {
+  "zakaz": [
+   "seif"
+  ],
+  "stalo": [
+   "seif"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   6,
+   6
+  ]
+ },
+ "10.2": {
+  "zakaz": [
+   "seif"
+  ],
+  "stalo": [
+   "seif"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "10.3": {
+  "zakaz": [
+   "seif"
+  ],
+  "stalo": [
+   "seif"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   4
+  ]
+ },
+ "10.4": {
+  "zakaz": [
+   "seif"
+  ],
+  "stalo": [
+   "seif"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   8,
+   8
+  ]
+ },
+ "10.5": {
+  "zakaz": [
+   "seif",
+   "vrata"
+  ],
+  "stalo": [
+   "seif",
+   "vrata"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   6
+  ]
+ },
+ "11.1": {
+  "zakaz": [
+   "karusel"
+  ],
+  "stalo": [
+   "karusel"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   7,
+   5
+  ]
+ },
+ "11.2": {
+  "zakaz": [
+   "karusel"
+  ],
+  "stalo": [
+   "okno"
+  ],
+  "zameny": [
+   "karusel→okno"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "11.3": {
+  "zakaz": [
+   "karusel",
+   "valun"
+  ],
+  "stalo": [
+   "chasovoj",
+   "valun"
+  ],
+  "zameny": [
+   "karusel→chasovoj"
+  ],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   8,
+   6
+  ]
+ },
+ "11.4": {
+  "zakaz": [
+   "karusel"
+  ],
+  "stalo": [
+   "karusel"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "11.5": {
+  "zakaz": [
+   "karusel",
+   "lift"
+  ],
+  "stalo": [
+   "karusel",
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   9
+  ]
+ },
+ "12.1": {
+  "zakaz": [
+   "bastion"
+  ],
+  "stalo": [
+   "bastion"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   7,
+   6
+  ]
+ },
+ "12.2": {
+  "zakaz": [
+   "bastion"
+  ],
+  "stalo": [
+   "bastion"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "12.3": {
+  "zakaz": [
+   "bastion",
+   "lift"
+  ],
+  "stalo": [
+   "bastion",
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   9,
+   6
+  ]
+ },
+ "12.4": {
+  "zakaz": [
+   "bastion",
+   "zerkalo"
+  ],
+  "stalo": [
+   "shchit",
+   "zerkalo"
+  ],
+  "zameny": [
+   "bastion→shchit"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "12.5": {
+  "zakaz": [
+   "bastion",
+   "perekrestok"
+  ],
+  "stalo": [
+   "bastion",
+   "perekrestok"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   6
+  ]
+ },
+ "13.1": {
+  "zakaz": [
+   "seif",
+   "okno"
+  ],
+  "stalo": [
+   "seif",
+   "okno"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   6,
+   4
+  ]
+ },
+ "13.2": {
+  "zakaz": [
+   "vrata",
+   "valun"
+  ],
+  "stalo": [
+   "vrata",
+   "valun"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 4,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   7,
+   6
+  ]
+ },
+ "13.3": {
+  "zakaz": [
+   "seif",
+   "chasovoj"
+  ],
+  "stalo": [
+   "seif",
+   "chasovoj"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   8
+  ]
+ },
+ "13.4": {
+  "zakaz": [
+   "vrata",
+   "okno"
+  ],
+  "stalo": [
+   "vrata",
+   "shchit"
+  ],
+  "zameny": [
+   "okno→shchit"
+  ],
+  "kamnej": 2,
+  "portalov": 2,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   9
+  ]
+ },
+ "13.5": {
+  "zakaz": [
+   "seif",
+   "okno",
+   "vrata"
+  ],
+  "stalo": [
+   "bastion",
+   "lift"
+  ],
+  "zameny": [
+   "seif→bastion",
+   "okno→lift",
+   "vrata→нет"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   13,
+   8
+  ]
+ },
+ "14.1": {
+  "zakaz": [
+   "koridor",
+   "lift"
+  ],
+  "stalo": [
+   "koridor",
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   8
+  ]
+ },
+ "14.2": {
+  "zakaz": [
+   "rikoshet",
+   "valun"
+  ],
+  "stalo": [
+   "rikoshet",
+   "kamen"
+  ],
+  "zameny": [
+   "valun→kamen"
+  ],
+  "kamnej": 6,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   7
+  ]
+ },
+ "14.3": {
+  "zakaz": [
+   "koridor",
+   "zerkalo"
+  ],
+  "stalo": [
+   "koridor",
+   "zerkalo"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   10,
+   8
+  ]
+ },
+ "14.4": {
+  "zakaz": [
+   "rikoshet",
+   "perekrestok"
+  ],
+  "stalo": [
+   "rikoshet",
+   "perekrestok"
+  ],
+  "zameny": [],
+  "kamnej": 4,
+  "portalov": 2,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   8
+  ]
+ },
+ "14.5": {
+  "zakaz": [
+   "koridor",
+   "rikoshet",
+   "lift"
+  ],
+  "stalo": [
+   "koridor",
+   "rikoshet",
+   "perekrestok"
+  ],
+  "zameny": [
+   "lift→perekrestok"
+  ],
+  "kamnej": 8,
+  "portalov": 2,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   9,
+   6
+  ]
+ },
+ "15.1": {
+  "zakaz": [
+   "bastion",
+   "valun"
+  ],
+  "stalo": [
+   "shchit",
+   "valun"
+  ],
+  "zameny": [
+   "bastion→shchit"
+  ],
+  "kamnej": 4,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   10,
+   4
+  ]
+ },
+ "15.2": {
+  "zakaz": [
+   "karusel",
+   "perekrestok"
+  ],
+  "stalo": [
+   "karusel",
+   "lift"
+  ],
+  "zameny": [
+   "perekrestok→lift"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   11
+  ]
+ },
+ "15.3": {
+  "zakaz": [
+   "bastion",
+   "zerkalo"
+  ],
+  "stalo": [
+   "shchit",
+   "zerkalo"
+  ],
+  "zameny": [
+   "bastion→shchit"
+  ],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   11,
+   9
+  ]
+ },
+ "15.4": {
+  "zakaz": [
+   "shchit",
+   "karusel",
+   "lift"
+  ],
+  "stalo": [
+   "shchit",
+   "karusel",
+   "lift"
+  ],
+  "zameny": [],
+  "kamnej": 6,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   9
+  ]
+ },
+ "15.5": {
+  "zakaz": [
+   "bastion",
+   "karusel",
+   "perekrestok"
+  ],
+  "stalo": [
+   "shchit",
+   "okno",
+   "lift"
+  ],
+  "zameny": [
+   "bastion→shchit",
+   "karusel→okno",
+   "perekrestok→lift"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   13,
+   12
+  ]
+ },
+ "с1": {
+  "zakaz": [
+   "shchit",
+   "vrata",
+   "valun"
+  ],
+  "stalo": [
+   "shchit",
+   "vrata",
+   "kamen"
+  ],
+  "zameny": [
+   "valun→kamen"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   5
+  ]
+ },
+ "с1б": {
+  "zakaz": [
+   "shchit",
+   "vrata",
+   "valun"
+  ],
+  "stalo": [
+   "shchit",
+   "vrata",
+   "kamen"
+  ],
+  "zameny": [
+   "valun→kamen"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   8
+  ]
+ },
+ "с2": {
+  "zakaz": [
+   "koridor",
+   "lift",
+   "perekrestok"
+  ],
+  "stalo": [
+   "koridor",
+   "lift"
+  ],
+  "zameny": [
+   "perekrestok→нет"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   15,
+   9
+  ]
+ },
+ "с2б": {
+  "zakaz": [
+   "koridor",
+   "lift",
+   "perekrestok"
+  ],
+  "stalo": [
+   "koridor",
+   "lift"
+  ],
+  "zameny": [
+   "perekrestok→нет"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   17,
+   15
+  ]
+ },
+ "с3": {
+  "zakaz": [
+   "rikoshet",
+   "okno",
+   "chasovoj"
+  ],
+  "stalo": [
+   "shchit",
+   "okno",
+   "chasovoj"
+  ],
+  "zameny": [
+   "rikoshet→shchit"
+  ],
+  "kamnej": 6,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   7
+  ]
+ },
+ "с3б": {
+  "zakaz": [
+   "rikoshet",
+   "okno",
+   "chasovoj"
+  ],
+  "stalo": [
+   "shchit",
+   "shchit",
+   "kamen"
+  ],
+  "zameny": [
+   "rikoshet→shchit",
+   "okno→shchit",
+   "chasovoj→kamen"
+  ],
+  "kamnej": 6,
+  "portalov": 0,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   10,
+   5
+  ]
+ },
+ "с4": {
+  "zakaz": [
+   "seif",
+   "zerkalo"
+  ],
+  "stalo": [
+   "seif",
+   "zerkalo"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   10,
+   10
+  ]
+ },
+ "с4б": {
+  "zakaz": [
+   "seif",
+   "zerkalo"
+  ],
+  "stalo": [
+   "seif",
+   "zerkalo"
+  ],
+  "zameny": [],
+  "kamnej": 2,
+  "portalov": 0,
+  "zerkal": 2,
+  "pryamo_v_yadro": [
+   10,
+   6
+  ]
+ },
+ "с5": {
+  "zakaz": [
+   "bastion",
+   "karusel",
+   "vrata",
+   "koridor"
+  ],
+  "stalo": [
+   "shchit",
+   "okno",
+   "vrata"
+  ],
+  "zameny": [
+   "bastion→shchit",
+   "karusel→okno",
+   "koridor→нет"
+  ],
+  "kamnej": 4,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   9
+  ]
+ },
+ "с5б": {
+  "zakaz": [
+   "bastion",
+   "karusel",
+   "vrata",
+   "koridor"
+  ],
+  "stalo": [
+   "shchit",
+   "okno",
+   "vrata",
+   "kamen"
+  ],
+  "zameny": [
+   "bastion→shchit",
+   "karusel→okno",
+   "koridor→kamen"
+  ],
+  "kamnej": 6,
+  "portalov": 4,
+  "zerkal": 0,
+  "pryamo_v_yadro": [
+   11,
+   7
+  ]
+ }
+}
