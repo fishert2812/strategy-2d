@@ -41,7 +41,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
   if (D.cel && D.cel.tip === 'derzhis') doma[1].n = Math.round(doma[1].n * D.cel.k); // «Продержись»: у соперника в Ядре в k раз больше
   const sv = D.svob ? svobPole(D, seed, doma) : null; // свободный выстрел: камни и портал ставит свой счётчик случая, планеты те же, что без пробы
-  return { ...(sv || {}), t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
+  return { ...(sv || {}), t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.urok && D.urok.son_s != null ? D.urok.son_s : Math.max(D.bot.pervyj_hod_s, D.svob && D.svob.bot ? D.svob.bot.start_s : 0), uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
 }
 
 // ── Свободный выстрел (проба /neon/svobodno/, числа — neon.json → svob; разбор — design/neon_svobodno/svobodnyj_vystrel.md) ──
@@ -87,7 +87,7 @@ export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
   for (const d of S.doma) { const L = Math.hypot(d.x - w.x, d.y - w.y), R = rPop(D, d); if (d.id === w.izId && !w.vysh) { if (L > R + 0.05) w.vysh = true; continue; } if (L < R && (!C.svoi_propuskayut || d.vlad !== w.vlad || d.id === w.cel)) return { dom: d }; } // свои планеты искру пропускают; принимает та, в которую целил палец (w.cel)
   return 0;
 }
-const svSkor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
+const svSkor = (D, d) => { const T = D.doma[d.tip]; return (D.svob.skorost_k || 1) * D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 // Луч прицела: куда придёт искра с планеты d, если целить в точку (tx, ty) сейчас. Вернёт { tochki: [{ x, y, razryv }], dom: id | −1, konec: 'dom' | 'kamen' | 'mimo', t }.
 export function luch(S, D, d, tx, ty, cel = -1) { // cel — своя планета, в которую целит палец (она искру примет), иначе −1
   const L = Math.hypot(tx - d.x, ty - d.y) || 1, w = { x: d.x, y: d.y, ux: (tx - d.x) / L, uy: (ty - d.y) / L, sk: svSkor(D, d), izId: d.id, vlad: d.vlad, cel }, vet = D.veter ? D.veter.sila * (S.veter || 1) : 0, dt = D.svob.luch_shag / w.sk, tochki = [{ x: w.x, y: w.y }];
@@ -118,11 +118,12 @@ function svVyhod(S, D, d, o, T) {
 // Послать долю гарнизона из дома в дом. Воины выходят по одному, гарнизон тает на глазах.
 export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt: посыл точно в долю — сверху идут дарёные воины, гарнизон за них не платит. tochka { x, y } — свободный выстрел: куда целит палец
   const iz = S.doma[izId], v = S.doma[vId];
-  if (D.svob) { if (!iz || iz.vlad === 0 || S.itog || !tochka && (!v || iz === v)) return 0; tochka = tochka || pricel(S, D, iz, v); if (!tochka || Math.hypot(tochka.x - iz.x, tochka.y - iz.y) < 0.2) return 0; }
+  if (D.svob) { if (!iz || iz.vlad === 0 || S.itog || !tochka && (!v || iz === v)) return 0; if (!tochka) { tochka = pricel(S, D, iz, v); const B = D.svob.bot; if (tochka && B && iz.vlad === 2 && S.botT < 1e9) { const k = (S.r() * 2 - 1) * B.razbros, dx = tochka.x - iz.x, dy = tochka.y - iz.y; tochka = { x: tochka.x - dy * k, y: tochka.y + dx * k, cel: tochka.cel }; } } /* компьютер целит не идеально: рука дрожит на razbros (доля расстояния вбок) */ if (!tochka || Math.hypot(tochka.x - iz.x, tochka.y - iz.y) < 0.2) return 0; if (D.svob.perezaryad && S.t - (iz.vystT == null ? -99 : iz.vystT) < D.svob.perezaryad) { iz.plan = { x: tochka.x, y: tochka.y, cel: tochka.cel == null ? -1 : tochka.cel, vl: iz.vlad }; return 0; } /* планета после залпа перезаряжается (частый палец не сильнее меткого); новый приказ ждёт: выстрел уйдёт сам, как планета зарядится */ }
   else if (!iz || !v || iz === v || iz.vlad === 0 || S.itog) return 0;
   const zanyato = iz.ochered.reduce((s, o) => s + o.ost, 0);
   const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
   if (k < 1) return 0;
+  if (D.svob) iz.vystT = S.t;
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
   if (D.svob) { const cel = tochka.cel == null ? -1 : tochka.cel, L = luch(S, D, iz, tochka.x, tochka.y, cel); iz.ochered.push({ v: L.dom, ost: k, t: 0, dar, tx: tochka.x, ty: tochka.y, cel }); if (D.rozhd && D.rost === 'posev' && D.posev && L.dom >= 0) poseyat(S, D, iz, S.doma[L.dom], k); } // v — планета, в которую луч придёт по прогнозу (−1 — мимо): её читают ум и почерк
   else { iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k); }
@@ -133,6 +134,7 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
 export function shag(S, D, dt) {
   if (S.itog) return;
   S.t += dt;
+  if (D.svob && D.svob.perezaryad) for (const d of S.doma) if (d.plan) { if (d.plan.vl !== d.vlad) d.plan = null; else if (S.t - (d.vystT == null ? -99 : d.vystT) >= D.svob.perezaryad) { const q = d.plan; d.plan = null; poslat(S, D, d.id, -1, false, q); } }
   if (D.cel && S.t >= D.cel.t_s) { if (D.cel.tip === 'derzhis') { S.itog = 1; S.uderzhal = true; S.sob.push({ tip: 'konec', kto: 1, uderzhal: true }); } else { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); } return; } // время цели вышло: «Продержись» — выстоял, «Успей» — не успел
   const V = D.voin;
   for (const d of S.doma) {
@@ -215,7 +217,7 @@ function obmen(S, D, dt) {
   if (S.obDerzh >= O.derzhat_s) { S.obOtschet = O.otschet_s; S.sob.push({ tip: 'obmen_skoro' }); }
 }
 function zahvatit(S, D, c, vlad, glub) {
-  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.strel = 0.4;
+  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.plan = null; c.strel = 0.4;
   S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
   if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
     if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
