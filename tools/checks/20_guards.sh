@@ -61,6 +61,11 @@ mo() { printf '%s\n' "$@" | mode_of_files; }
 [ "$(mo proby/neon/main.js proby/bashni/index.html docs/spravochnik.md)" = neon ] || bad "правка только неона не в режиме neon"
 [ "$(mo proby/neon/main.js proby/zaplyv/main.js)" = fast ] || bad "правка неона и «Заплыва» попала в режим neon"
 [ "$(mo proby/neon/main.js tools/check_mode.sh)" = fast ] || bad "правка неона и проверки попала в режим neon"
+pm() { printf '%s\n' "$@" | push_mode; }
+[ "$(pm proby/neon/main.js proby/neon/neon.json)" = neon ] || bad "коммит в main с одним неоном не в режиме neon"
+[ "$(pm proby/neon/main.js proby/zaplyv/sim.js)" = fast ] || bad "коммит в main с «Заплывом» попал в режим neon"
+[ "$(pm design/plan.md)" = fast ] || bad "коммит в main с одним документом не в режиме fast"
+[ "$(pm proby/neon/main.js tools/check_mode.sh)" = fast ] || bad "коммит в main с правкой проверки попал в режим neon"
 pauza_shag tools/checks/50_zaplyv.sh && pauza_shag tools/checks/200_kaplya_dovodka.sh || bad "шаги «Заплыва» и «Капли» не считаются паузой"
 ! pauza_shag tools/checks/211_neon.sh && ! pauza_shag tools/checks/213_onlajn.sh && ! pauza_shag tools/checks/30_tests.sh || bad "шаг неона или общий шаг считается паузой — его бы пропустили"
 

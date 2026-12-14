@@ -30,11 +30,18 @@ mode_of_files() {
 }
 # Шаги 50–209 — «Заплыв» и «Капля», на паузе с 01.12.
 pauza_shag() { local n; n=$(basename "$1"); n=${n%%_*}; [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 50 ] && [ "$n" -le 209 ]; }
+# Режим коммита в main по списку его файлов (stdin): только neon или fast.
+push_mode() { [ "$(mode_of_files)" = neon ] && echo neon || echo fast; }
 check_mode() {
   [ "${CHECK_FULL:-}" = 1 ] && { echo full; return; }
   [ -n "${CHECK_MODE:-}" ] && { echo "$CHECK_MODE"; return; }
-  # Книжный режим только для PR (или у автора до PR); коммит в main проверяется как fast.
-  [ "${CI:-}" = true ] && [ -z "${GITHUB_BASE_REF:-}" ] && { echo fast; return; }
+  # Книжный режим только для PR (или у автора до PR). Коммит в main: fast, кроме правки одного неона — она идёт
+  # в режиме neon, как шла в своём PR (14.12: за 11–14.12 main красный 39 раз из 79, две трети провалов — шаткие
+  # шаги «Капли» и «Заплыва» на паузе, которых правка неона не касалась). Полная проверка — full.yml.
+  if [ "${CI:-}" = true ] && [ -z "${GITHUB_BASE_REF:-}" ]; then
+    git rev-parse -q --verify HEAD^1 >/dev/null || { echo fast; return; }
+    git diff --name-only HEAD^1 HEAD | push_mode; return
+  fi
   local base=origin/${GITHUB_BASE_REF:-main}
   git rev-parse -q --verify "$base" >/dev/null || { echo fast; return; }
   git diff --name-only "$base"...HEAD | mode_of_files
