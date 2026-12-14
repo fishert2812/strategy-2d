@@ -1,0 +1,1107 @@
+{
+  "_": "Рецепты полей похода под свободный выстрел (читает sobrat_sv.mjs). obshchee — зазоры и поиск места. motivy — числа мотивов: каждый учит одному приёму (polya.md). bloki — 16 блоков (16-й — стражи 1–5): у каждого уровня список мотивов [имя, правка чисел]; пустой список — поле без камней и порталов (sv: null). zapas — запасные мотивы по порядку: встают, если мотив уровня не нашёл места.",
+  "obshchee": {
+    "zapas_planeta": 0.75,
+    "zazor_kamni": 0.3,
+    "zazor_portal": 0.4,
+    "kraj": 0.1,
+    "shag_sdviga": 0.2,
+    "max_sdvig": 1.0,
+    "veer": 96,
+    "vremena": [
+      0,
+      1.5,
+      3,
+      4.5,
+      6,
+      7.5,
+      9,
+      10.5
+    ],
+    "portal_r": 0.55,
+    "setka": 0.2,
+    "kandidatov": 2500,
+    "par_portalov": 2
+  },
+  "motivy": {
+    "valun": {
+      "r": 0.5,
+      "r_min": 0.4,
+      "dolya": [
+        0.25,
+        0.8
+      ],
+      "kakoj": 0
+    },
+    "shchit": {
+      "r": 0.5,
+      "r_min": 0.4,
+      "shir": 0,
+      "bok": 1.05
+    },
+    "vrata": {
+      "dB": [
+        1.8,
+        2.2,
+        2.6,
+        3.0,
+        3.4
+      ],
+      "dA": [
+        1.8,
+        2.2,
+        2.6,
+        3.0,
+        3.4,
+        3.8
+      ],
+      "ugol_shag": 15,
+      "cel": "tyl",
+      "min_skachok": 3.0
+    },
+    "okno": {
+      "r": 0.45,
+      "r_min": 0.4,
+      "R": [
+        1.7,
+        2.0,
+        1.4,
+        2.3,
+        1.1,
+        2.6,
+        0.9,
+        2.9,
+        0.7,
+        0.55
+      ],
+      "w": 0.45,
+      "f": 0.6,
+      "poyas": 2.4
+    },
+    "seif": {
+      "r": 0.48,
+      "r_min": 0.4,
+      "kamnej": 1,
+      "cel": "bogataya",
+      "ugly": [
+        0,
+        345,
+        15,
+        90
+      ]
+    },
+    "koridor": {
+      "r": 0.45,
+      "r_min": 0.4,
+      "y": [
+        -2.6,
+        2.6,
+        1.0
+      ],
+      "n": [
+        2
+      ],
+      "shag": [
+        1.2,
+        1.4,
+        1.0,
+        1.6
+      ],
+      "dolya": [
+        0.15,
+        0.85
+      ]
+    },
+    "rikoshet": {
+      "r": 0.45,
+      "r_min": 0.4,
+      "daleko": 3.8,
+      "tochek": 30,
+      "mezhdu": [
+        1.1,
+        2.8
+      ]
+    },
+    "perekrestok": {
+      "min_skachok": 3.0,
+      "dlina": 3.2,
+      "tochek": 400
+    },
+    "chasovoj": {
+      "r": 0.42,
+      "r_min": 0.4,
+      "R": [
+        0.9,
+        1.1,
+        0.75,
+        1.3,
+        0.6,
+        0.5
+      ],
+      "w": 0.7,
+      "f": 0.0,
+      "y": [
+        1.6,
+        4.8
+      ],
+      "y0": 3.4
+    },
+    "karusel": {
+      "r": 0.42,
+      "R2": [
+        [
+          1.4,
+          2.6
+        ],
+        [
+          1.6,
+          2.9
+        ],
+        [
+          1.3,
+          2.3
+        ],
+        [
+          1.8,
+          3.1
+        ],
+        [
+          2.0,
+          3.3
+        ],
+        [
+          1.1,
+          2.2
+        ]
+      ],
+      "w": [
+        0.4,
+        -0.55
+      ],
+      "f": [
+        0.3,
+        1.9
+      ],
+      "krugov": 40
+    },
+    "lift": {
+      "x_min": 1.2,
+      "kos": 0.6,
+      "vys": 3.5,
+      "dlina": 5.0,
+      "tochek": 600
+    },
+    "bastion": {
+      "r": 0.46,
+      "r_min": 0.4,
+      "kamnej": 2,
+      "cel": "yadro",
+      "ugly": [
+        180,
+        360,
+        15,
+        270
+      ]
+    },
+    "kamen": {
+      "r": 0.45,
+      "shag": 0.4,
+      "y0": 1.2
+    }
+  },
+  "bloki": [
+    {
+      "sektor": "Окраина",
+      "motiv": "прицел и тень → валун",
+      "urovni": [
+        [],
+        [],
+        [],
+        [
+          [
+            "valun",
+            {
+              "kakoj": 1
+            }
+          ]
+        ],
+        [
+          [
+            "valun",
+            {}
+          ],
+          [
+            "valun",
+            {
+              "kakoj": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Окраина",
+      "motiv": "щит",
+      "urovni": [
+        [
+          [
+            "shchit",
+            {}
+          ]
+        ],
+        [
+          [
+            "shchit",
+            {}
+          ]
+        ],
+        [
+          [
+            "shchit",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "shchit",
+            {
+              "shir": 1
+            }
+          ]
+        ],
+        [
+          [
+            "shchit",
+            {
+              "r": 0.4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Окраина",
+      "motiv": "врата",
+      "urovni": [
+        [
+          [
+            "vrata",
+            {}
+          ]
+        ],
+        [
+          [
+            "vrata",
+            {}
+          ]
+        ],
+        [
+          [
+            "vrata",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "vrata",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "vrata",
+            {
+              "cel": "yadro"
+            }
+          ],
+          [
+            "shchit",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Пояс",
+      "motiv": "лифт",
+      "urovni": [
+        [
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "lift",
+            {}
+          ],
+          [
+            "kamen",
+            {}
+          ]
+        ],
+        [
+          [
+            "lift",
+            {}
+          ],
+          [
+            "shchit",
+            {}
+          ]
+        ],
+        [
+          [
+            "lift",
+            {}
+          ],
+          [
+            "perekrestok",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Пояс",
+      "motiv": "перекрёсток",
+      "urovni": [
+        [
+          [
+            "perekrestok",
+            {}
+          ]
+        ],
+        [
+          [
+            "perekrestok",
+            {}
+          ]
+        ],
+        [
+          [
+            "perekrestok",
+            {}
+          ],
+          [
+            "shchit",
+            {}
+          ]
+        ],
+        [
+          [
+            "perekrestok",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "perekrestok",
+            {}
+          ],
+          [
+            "vrata",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Пояс",
+      "motiv": "коридор",
+      "urovni": [
+        [
+          [
+            "koridor",
+            {}
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {}
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {
+              "n": [
+                3,
+                2
+              ]
+            }
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {}
+          ],
+          [
+            "perekrestok",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Течения",
+      "motiv": "рикошет",
+      "urovni": [
+        [
+          [
+            "rikoshet",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ],
+          [
+            "koridor",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Течения",
+      "motiv": "окно",
+      "urovni": [
+        [
+          [
+            "okno",
+            {
+              "w": 0.35
+            }
+          ]
+        ],
+        [
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "okno",
+            {}
+          ],
+          [
+            "shchit",
+            {}
+          ]
+        ],
+        [
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "okno",
+            {
+              "w": 0.6
+            }
+          ],
+          [
+            "rikoshet",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Течения",
+      "motiv": "часовой",
+      "urovni": [
+        [
+          [
+            "chasovoj",
+            {
+              "w": 0.5
+            }
+          ]
+        ],
+        [
+          [
+            "chasovoj",
+            {}
+          ]
+        ],
+        [
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "chasovoj",
+            {
+              "w": 1.0
+            }
+          ]
+        ],
+        [
+          [
+            "chasovoj",
+            {}
+          ],
+          [
+            "rikoshet",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Тяготение",
+      "motiv": "сейф",
+      "urovni": [
+        [
+          [
+            "seif",
+            {}
+          ]
+        ],
+        [
+          [
+            "seif",
+            {}
+          ]
+        ],
+        [
+          [
+            "seif",
+            {}
+          ],
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "seif",
+            {
+              "kamnej": 2
+            }
+          ]
+        ],
+        [
+          [
+            "seif",
+            {
+              "kamnej": 2
+            }
+          ],
+          [
+            "vrata",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Тяготение",
+      "motiv": "карусель",
+      "urovni": [
+        [
+          [
+            "karusel",
+            {}
+          ]
+        ],
+        [
+          [
+            "karusel",
+            {}
+          ]
+        ],
+        [
+          [
+            "karusel",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "karusel",
+            {
+              "w": [
+                0.55,
+                -0.75
+              ]
+            }
+          ]
+        ],
+        [
+          [
+            "karusel",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Тяготение",
+      "motiv": "бастион",
+      "urovni": [
+        [
+          [
+            "bastion",
+            {
+              "kamnej": 1
+            }
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {}
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {}
+          ],
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {
+              "kamnej": 1
+            }
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Жар",
+      "motiv": "сплав: сейф, окно, врата",
+      "urovni": [
+        [
+          [
+            "seif",
+            {}
+          ],
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "vrata",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "seif",
+            {}
+          ],
+          [
+            "chasovoj",
+            {}
+          ]
+        ],
+        [
+          [
+            "vrata",
+            {}
+          ],
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "seif",
+            {
+              "kamnej": 2
+            }
+          ],
+          [
+            "okno",
+            {}
+          ],
+          [
+            "vrata",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Жар",
+      "motiv": "сплав: коридор, рикошет, лифт",
+      "urovni": [
+        [
+          [
+            "koridor",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {}
+          ],
+          [
+            "chasovoj",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ],
+          [
+            "perekrestok",
+            {}
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {}
+          ],
+          [
+            "rikoshet",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Жар",
+      "motiv": "сплав: бастион, карусель, перекрёсток",
+      "urovni": [
+        [
+          [
+            "bastion",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "karusel",
+            {}
+          ],
+          [
+            "perekrestok",
+            {}
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {}
+          ],
+          [
+            "okno",
+            {}
+          ]
+        ],
+        [
+          [
+            "shchit",
+            {
+              "shir": 1
+            }
+          ],
+          [
+            "karusel",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {}
+          ],
+          [
+            "karusel",
+            {}
+          ],
+          [
+            "perekrestok",
+            {}
+          ]
+        ]
+      ]
+    },
+    {
+      "sektor": "Стражи",
+      "motiv": "экзамен сектора",
+      "urovni": [
+        [
+          [
+            "shchit",
+            {
+              "shir": 1
+            }
+          ],
+          [
+            "vrata",
+            {}
+          ],
+          [
+            "valun",
+            {}
+          ]
+        ],
+        [
+          [
+            "koridor",
+            {}
+          ],
+          [
+            "lift",
+            {}
+          ],
+          [
+            "perekrestok",
+            {}
+          ]
+        ],
+        [
+          [
+            "rikoshet",
+            {}
+          ],
+          [
+            "okno",
+            {}
+          ],
+          [
+            "chasovoj",
+            {}
+          ]
+        ],
+        [
+          [
+            "seif",
+            {}
+          ],
+          [
+            "bastion",
+            {}
+          ]
+        ],
+        [
+          [
+            "bastion",
+            {}
+          ],
+          [
+            "karusel",
+            {}
+          ],
+          [
+            "vrata",
+            {}
+          ],
+          [
+            "koridor",
+            {}
+          ]
+        ]
+      ]
+    }
+  ],
+  "zapas": {
+    "okno": [
+      "chasovoj",
+      "shchit",
+      "valun",
+      "kamen",
+      "lift"
+    ],
+    "chasovoj": [
+      "okno",
+      "shchit",
+      "valun",
+      "kamen",
+      "lift"
+    ],
+    "karusel": [
+      "okno",
+      "chasovoj",
+      "koridor",
+      "kamen",
+      "lift"
+    ],
+    "seif": [
+      "bastion",
+      "valun",
+      "kamen",
+      "lift"
+    ],
+    "bastion": [
+      "rikoshet",
+      "shchit",
+      "kamen",
+      "lift"
+    ],
+    "rikoshet": [
+      "shchit",
+      "valun",
+      "kamen",
+      "lift"
+    ],
+    "shchit": [
+      "valun",
+      "kamen",
+      "lift"
+    ],
+    "valun": [
+      "kamen",
+      "lift"
+    ],
+    "koridor": [
+      "valun",
+      "kamen",
+      "lift"
+    ],
+    "vrata": [
+      "lift",
+      "perekrestok",
+      "kamen"
+    ],
+    "lift": [
+      "perekrestok",
+      "vrata",
+      "kamen"
+    ],
+    "perekrestok": [
+      "lift",
+      "vrata",
+      "kamen"
+    ],
+    "kamen": [
+      "lift"
+    ]
+  },
+  "pusto": "ни одному мотиву нет места: камень и портал задевали бы планеты (поле тесное или не зеркальное)"
+}

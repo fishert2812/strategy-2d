@@ -3,7 +3,7 @@
 // Поле — список планет как у узлов-уроков: [x, y, тип, гарнизон, зеркально, хозяин]. Механику игры уровни не меняют: только поле, закон из тех, что есть, и цель.
 export function uroven(U, blk, v) { // blk — состояние блока (blok.js): { blok, uroven, boss }; v — вариант поля конструктора (myagkij | rovnyj | tugoj), без него — тот, что развёрнут в U
   if (!U || !U.bloki || !blk) return null; const var_ = s => s && v && s.varianty && s.varianty[v] ? { ...s, ...s.varianty[v], konstr: true } : s;
-  if (blk.boss) { const s = var_(U.strazhi && U.strazhi[blk.boss - 1] || null); return s && blk.faza && s.doma2 ? { ...s, doma: s.doma2, norma_s: s.norma2_s || s.norma_s } : s; } // второе поле стража: он отступил, Ядро и закон те же
+  if (blk.boss) { const s = var_(U.strazhi && U.strazhi[blk.boss - 1] || null); return s && blk.faza && s.doma2 ? { ...s, doma: s.doma2, norma_s: s.norma2_s || s.norma_s, ...('sv2' in s ? { sv: s.sv2 } : {}) } : s; } // sv2 — камни и порталы второго поля (свободный выстрел) // второе поле стража: он отступил, Ядро и закон те же
   const b = U.bloki[blk.blok - 1]; return var_(b && b.urovni[blk.uroven] || null);
 }
 // Файл конструктора (urovni_k.json: у уровня varianty и pasport) → тот же вид, что urovni.json: doma и doma2 варианта v лежат прямо в уровне. Все, кто читает u.doma (партия, малое поле в звезде), работают как раньше.
@@ -13,6 +13,7 @@ export function razvernut(U, v = 'rovnyj') { const r = s => s.varianty && s.vari
 export function vUroven(P, D, U, u, blk, zapas = 0) {
   if (!u) return P;
   if (u.doma) P.ur = { doma: u.doma, chervo: u.chervo || null }; else delete P.ur;
+  if ('sv' in u) P.svUr = u.sv; else delete P.svUr; // свободный выстрел: камни и порталы уровня ставит автор (sv, design/neon_svobodno/polya/polya.md); sv: null — поле чистое
   for (const k of u.dop || []) if (k !== 'popkorn' && D[k] && !P[k]) P[k] = JSON.parse(JSON.stringify(D[k]));
   if ('cel' in u) { delete P.cel; const c = u.cel; if (c && P[c.tip]) { const { _, ...o } = P[c.tip]; P.cel = { ...o, ...c }; if (c.tip === 'uspej' && blk && U.uspej_myagche) P.cel.n = Math.max(U.uspej_myagche.min, c.n - Math.floor((blk.proigr || 0) / U.uspej_myagche.kazhdye)); } } // «Успей»: после каждых двух поражений подряд — на планету меньше
   if (u.konstr && P.sop) P.sop = { ...P.sop, hq_rost: 1, ...(u.pasport && u.pasport.prep ? { pushka: 0 } : {}) }; // поле задаёт конструктор: причуды «быстрое Ядро» и «Пушка с начала» тут не действуют — Пушки на пути ставит сам конструктор (pasport.prep, tehdok.md 4.5)

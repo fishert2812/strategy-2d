@@ -5,4 +5,4 @@
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — копию проверить нечем"; exit 1; }
-timeout 120 node proby/neon/svobodno/test_svobodno.mjs
+timeout 120 node proby/neon/svobodno/test_svobodno.mjs && timeout 60 node proby/neon/svobodno/test_svob_set.mjs && timeout 120 node proby/neon/svobodno/test_svob_polya.mjs
