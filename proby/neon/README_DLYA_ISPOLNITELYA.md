@@ -305,6 +305,7 @@ node proby/neon/kadr.mjs --stupen 10 --opyty '{"bezslov":"vykl"}' --w 375 --h 66
 - Кнопка `obzor` при галактике ведёт на глубину выше (`gk.vverh()`); «Играть» и переигровку галактика просит у меню через `naIgrat`, `naPere`, `naVybor`.
 - Окно для тестов: `window.__neon.gk` (`vid()` — `sis` / `sek` / `gal`, `vniz(ключ)`, `vverh()`, `tochka(ключ)`, `sost()`). Кадр: `node proby/neon/kadr.mjs --opyty '{"galaktika":"vkl"}'`.
 - Проверка: `CHECK_MODE=neon bash tools/checks/246_galaktika_neon.sh` (`test_galaktika_neon.mjs`, с самопроверкой). Числа и геометрию карты сторожит `245_galaktika.sh` на копии `proby/neon/galaktika/` — правишь `galaktika.js` в одном месте, перенеси в другое.
+- Движок Safari: `proby/neon/safari_karta.mjs` (три глубины касаниями, мерка картины, начало партии). После каждого слияния его запускает workflow web в WebKit (`tools/web/check_neon.sh`, кадры — файл `neon-safari` прогона); на PR тот же прогон идёт в Chromium (шаг `274_safari_karta`).
 - Ловушка: строку сектора `sozvStart → f` под галактикой не считать (карта из звёзд скрыта, `sekVid()` даёт номер без сектора).
 
 **Комета дня и небо комет сняты (Неон 166, 12.12, слово Романа).** Галочек `kometa`, `nebo`, `nebocel` в `neon.json` → `opyty` нет, поэтому `opyty.js` всегда убирает `sozv.kometa` и `sozv.nebo`. Код в `zvezdy.js` и `main.js` остался и спит; ключ `--kometa` у `kadr.mjs` больше не работает. Не возвращать без слова Романа.
