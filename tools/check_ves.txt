@@ -125,6 +125,7 @@ parse 14
 pesochnica 1
 pole 34
 povedenie 1
+metrics 1
 povtory 1
 pravila 1
 pravila_zon 1
