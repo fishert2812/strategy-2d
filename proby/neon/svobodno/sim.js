@@ -65,7 +65,7 @@ function svobPole(D, seed, doma) {
     if (r() < K.krug) for (let j = 0; j < 12 && !ok; j++) { const R = K.krug_R[0] + r() * (K.krug_R[1] - K.krug_R[0]), f = r() * 6.283, w = (r() < 0.5 ? -1 : 1) * K.krug_w; // пара камней кружит вокруг середины: ворота, которые ходят
       let chisto = kamni.every(k => !k.R || Math.abs(k.R - R) > k.r + rk + 0.3); for (let a = 0; a < 24 && chisto; a++) chisto = daleko(R * Math.cos(a * 0.2618), R * Math.sin(a * 0.2618), rk + K.ot_planety);
       if (chisto) { kamni.push({ cx: 0, cy: 0, R, f, w, r: rk }, { cx: 0, cy: 0, R, f: f + Math.PI, w, r: rk }); ok = true; } }
-    for (let j = 0; j < 40 && !ok; j++) { const x = (r() * 2 - 1) * (P.shir / 2 - rk), y = -(K.y[0] + r() * (K.y[1] - K.y[0])); if (!daleko(x, y, rk + K.ot_planety) || kamni.some(k => !k.R && Math.hypot(k.cx - x, k.cy - y) < k.r + rk + 0.6)) continue; kamni.push({ cx: x, cy: y, r: rk }, { cx: -x, cy: -y, r: rk }); ok = true; } }
+    for (let j = 0; j < 40 && !ok; j++) { const x = (r() * 2 - 1) * (P.shir / 2 - rk), y = -(K.y[0] + r() * (K.y[1] - K.y[0])); if (!daleko(x, y, rk + K.ot_planety) || doma.some(d => d.tip === 'hq' && Math.hypot(d.x - x, d.y - y) < (K.ot_yadra || 0)) /* камень не стоит перед самым Ядром: первые выстрелы не гаснут */ || kamni.some(k => !k.R && Math.hypot(k.cx - x, k.cy - y) < k.r + rk + 0.6)) continue; kamni.push({ cx: x, cy: y, r: rk }, { cx: -x, cy: -y, r: rk }); ok = true; } }
   const T = C.portal; if (r() < T.shans) for (let j = 0; j < 60; j++) { const x = (r() * 2 - 1) * (P.shir / 2 - T.r - 0.3), y = -(T.y[0] + r() * (T.y[1] - T.y[0]));
 
     const chisto = (x, y) => daleko(x, y, T.r + T.ot_planety) && !kamni.some(k => { const L = Math.hypot(k.cx - x, k.cy - y) - (k.R || 0); return Math.abs(L) < k.r + T.r + 0.4; });
@@ -78,7 +78,7 @@ const svUsil = (C, w, k) => { if (C.usil) w.usil = Math.min(C.usil.max, (w.usil 
 // Броня Ядра в свободном выстреле тает со временем партии (svob.bronya_spad: [с какой секунды, до какой, до какого числа]): затяжная осада кончается сама.
 export const bronya = (S, D, c) => { const b = D.doma[c.tip].bronya || 1, T = c.tip === 'hq' && D.svob && D.svob.bronya_spad; if (!T || S.t <= T[0]) return b; return b + (Math.min(b, T[2]) - b) * Math.min(1, (S.t - T[0]) / (T[1] - T[0])); };
 export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
-  const C = D.svob, P = D.pole; w.x += w.ux * w.sk * dt + vet * dt; w.y += w.uy * w.sk * dt; w.put = (w.put || 0) + w.sk * dt;
+  const C = D.svob, P = D.pole, sk = w.sk * (C.ryvok && (w.put || 0) < C.ryvok.put ? C.ryvok.k : 1); /* рывок: первые клетки залп летит быстрее — от пальца до удара меньше ждать */ w.x += w.ux * sk * dt + vet * dt; w.y += w.uy * sk * dt; w.put = (w.put || 0) + sk * dt;
   if (Math.abs(w.x) > P.shir / 2) { if ((w.otsk || 0) >= C.otskok) return 'mimo'; w.otsk = (w.otsk || 0) + 1; svUsil(C, w, 'otskok'); w.ux = -w.ux; w.x = Math.sign(w.x) * P.shir - w.x; w.ugol = true; if (zhivaya) S.sob.push({ tip: 'otskok', x: w.x, y: w.y, vlad: w.vlad }); }
   if (Math.abs(w.y) > P.vys / 2) return 'mimo';
   for (const k of S.kamni || []) { const p = kamenXY(k, t); if (Math.hypot(p.x - w.x, p.y - w.y) < k.r) return 'kamen'; }
@@ -283,7 +283,7 @@ function sshibki(S, D, dt) {
 
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
-  c.n -= vesVoina(D, w) / bronya(S, D, c); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
+  c.n -= vesVoina(D, w) * (c.tip === 'hq' && (w.usil || 1) > 1 && D.svob && D.svob.usil.hq || 1) / bronya(S, D, c); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
   const chej = c.vlad; if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
   if (chej && !D.sshibka && D.rozhd && D.rozhd.boj && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, c.x, c.y, D.rozhd.boj); // без сшибки на дороге вселенную греет бой у планеты: каждая искра, ударившая в чужую планету, даёт boj тепла
 }
