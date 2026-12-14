@@ -29,7 +29,7 @@ export function kadr(holst, K) {
 // доля кадров дольше 34 и 50 мс, середина и 95-я доля. Пустой список — null.
 // nash — мс нашего кода в тех же кадрах (пара к dt): nash_ser_ms и nash_p95_ms — середина и 95-я доля, dolgih_nash — в какой доле долгих кадров
 // (дольше 34 мс) наш код занял больше NASH_MS. Долгий кадр при коротком нашем коде — время ушло в браузере или телефоне, не в игре.
-export const NASH_MS = 16;
+export const NASH_MS = 16, DOLGIJ_MS = 34, DOLGIH_MAX = 60; // dolgie в письме: первые DOLGIH_MAX долгих кадров боя — [секунда партии, мс кадра, мс нашего кода, мс задержки начала, искр в полёте]: видно, идут ли рывки ровным шагом, пачкой или вместе с искрами
 export function plavnost(dt, nash) {
   if (!dt.length) return null; const b = dt.slice().sort((x, y) => x - y), q = k => Math.round(b[Math.min(b.length - 1, Math.floor(k * b.length))] * 10) / 10, dolya = m => Math.round(dt.filter(x => x > m).length / dt.length * 1000) / 10;
   const r = { kadrov: dt.length, k_s: Math.round(dt.length / (dt.reduce((x, y) => x + y, 0) / 1000)), ser_ms: q(0.5), p95_ms: q(0.95), dolshe34: dolya(34), dolshe50: dolya(50) };
@@ -67,10 +67,10 @@ export const zapasPovtor = (zapas, K, seichas) => zapas.filter(z => seichas - z[
 // Счётчик кадров для плавности: бой и «вне боя» (карта, итоги, меню) копятся отдельно. Замер боя — ровно одна партия:
 // nachalo() в начале партии стирает бой. Вне боя разрыв дольше razryv_ms (игра свёрнута) не кадр. Смена «бой — не бой» кадром не считается.
 export function schetchikKadrov(razryv_ms) {
-  let boj = [], vne = [], nash = [], proshl = 0, byl = null, zhdet = false;
+  let boj = [], vne = [], nash = [], dolgie = [], proshl = 0, byl = null, zhdet = false;
   return { tik(now, vBoyu) { zhdet = false; if (proshl && now > proshl && vBoyu === byl) { const d = now - proshl, a = vBoyu ? boj : vne; if (a.length < 20000 && (vBoyu || d < razryv_ms)) { a.push(d); zhdet = vBoyu; } } proshl = now; byl = vBoyu; },
-    nash(ms) { if (zhdet) { nash.push(ms); zhdet = false; } }, // зовётся в конце кадра: сколько мс занял наш код в этом кадре боя (пара к интервалу кадра)
-    nachalo() { boj = []; nash = []; zhdet = false; }, zabrat() { const r = { boj, vne, nash }; boj = []; vne = []; nash = []; zhdet = false; return r; } };
+    nash(ms, zad = 0, iskr = 0, t = 0) { if (!zhdet) return; nash.push(ms); zhdet = false; const d = boj[boj.length - 1]; if (d > DOLGIJ_MS && dolgie.length < DOLGIH_MAX) dolgie.push([Math.round(t * 10) / 10, Math.round(d), Math.round(ms), Math.round(zad), iskr]); }, // зовётся в конце кадра: сколько мс занял наш код в этом кадре боя (пара к интервалу кадра); zad — на сколько мс кадр начался позже своего срока (до нас работал другой код страницы), iskr — искр в полёте, t — секунда партии
+    nachalo() { boj = []; nash = []; dolgie = []; zhdet = false; }, zabrat() { const r = { boj, vne, nash, dolgie }; boj = []; vne = []; nash = []; dolgie = []; zhdet = false; return r; } };
 }
 export function sozdatPosylku(c) { // c: { D, Q, OT }
   const K = c.D.posylka, q = c.Q.get('posylka'), mozhno = !!(K && K.vkl && !c.Q.get('bot') && q !== 'net' && (q === 'test' || !navigator.webdriver)); // роботы проверки и ?bot не пишут; ?posylka=test — в учебную трубку
@@ -87,7 +87,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
     if (!mozhno) return null; const t = Date.now(), p = pismo(K, { ...o, t, id, v: c.D.versiya, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) });
-    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash); p.plavn_vne = plavnost(k.vne); if (o.sost) p.sost = o.sost; /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
+    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash); p.plavn_vne = plavnost(k.vne); if (k.dolgie.length) p.dolgie = k.dolgie; if (o.sost) p.sost = o.sost; /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
     otpravit(); return p;
   }
   function oshibka(holst) { // ошибка скрипта вне конца партии: события и снимок сразу, не больше oshibok_max за запуск
