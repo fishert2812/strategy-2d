@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="neon-versiya" content="197"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
+<meta name="neon-versiya" content="198"><!-- = versiya в neon.json: старая страница из кэша Safari/ярлыка видит, что отстала, и перезагружается (test_svezhaya_stranica) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -432,6 +432,7 @@ body.nemoe #menu button.vtor:empty::after { content: ''; display: block; width: 
 body.nemoe #menu button[data-m="novaya"].tochno { background: rgba(255, 61, 139, 0.55) !important; border-color: #ff3d8b !important; color: #fff !important; animation: tochno 0.8s ease-in-out infinite alternate; } @keyframes tochno { to { box-shadow: 0 0 22px rgba(255, 61, 139, 0.8); } } .shtorka.nemoe .zvz { font-size: 26px !important; }
 #podskazka.cel2.nemoe .tkol { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; } #podskazka.cel2.nemoe .tkol::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(255, 255, 255, 0.92) calc(var(--d, 1) * 360deg), rgba(255, 255, 255, 0.12) 0); -webkit-mask: radial-gradient(circle, transparent 16px, #000 17px); mask: radial-gradient(circle, transparent 16px, #000 17px); }
 #podskazka.cel2.nemoe { display: inline-flex; align-items: center; gap: 10px; } #podskazka.cel2.nemoe.srochno .tkol::before { background: conic-gradient(#ff3d8b calc(var(--d, 1) * 360deg), rgba(255, 61, 139, 0.15) 0); } #podskazka.cel2.nemoe b { animation: celprg 0.35s ease-out; } @keyframes celprg { 40% { transform: scale(1.35); } }
+body.bezblur * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } /* проба на волне рывков (main.js, chRezhim): без размытия поля под кнопками */
 </style>
 </head>
 <body>
