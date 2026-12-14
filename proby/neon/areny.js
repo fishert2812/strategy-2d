@@ -1,5 +1,5 @@
 // Арены игры вдвоём (design/neon_vdvoem/areny_po_ariz.md; Роман 14.12: «над стратегий уровней поработать там до сих пор старые вещи», «бой так и будет линейным»).
-// Арена = поле-фигура + закон поля + правило «Нить». Поле честное: каждая планета стоит с зеркальной копией или в самой середине.
+// Арена = поле-фигура + закон поля. Поле честное: каждая планета стоит с зеркальной копией или в самой середине.
 // Хозяин выбирает арену партии и шлёт её ключ другу: оба считают одну партию. Числа — neon.json → areny. Чистые функции без экрана.
 import { rng } from './sim.js';
 // Порядок арен серии: все арены по одному разу в случайном порядке от semya, потом круг повторяется.
@@ -7,7 +7,7 @@ export function poryadok(n, semya) { const r = rng(semya >>> 0), p = [...Array(n
 export const vybrat = (A, semya, raund) => { const p = poryadok(A.spisok.length, semya); return A.spisok[p[raund % p.length]]; };
 export const najti = (A, k) => A && A.spisok.find(a => a.k === k) || null;
 // Что арена даёт партии: закон, поле и список включённого (baza — то, что включено во «Вдвоём» всегда).
-export function sobrat(A, ar, baza) { const vkl = Object.fromEntries(baza.map(k => [k, true])); for (const k of A.vid || []) vkl[k] = true; if (ar.zakon) vkl[ar.zakon] = true; if (ar.chervo) vkl.chervo = true; if (A.nit && !ar.bez_niti) vkl.nit = true;
+export function sobrat(A, ar, baza) { const vkl = Object.fromEntries(baza.map(k => [k, true])); for (const k of A.vid || []) vkl[k] = true; if (ar.zakon) vkl[ar.zakon] = true; if (ar.chervo) vkl.chervo = true;
   return { k: ar.k, zakon: ar.zakon || '', pole: ar.doma ? { doma: ar.doma, chervo: ar.chervo || null } : null, vkl }; }
 // Честность поля: список нарушений (пустой — поле честное). Планета без зеркала стоит только в середине и ничья; хозяев на старте нет.
 // С числами A (areny) и hq_y — ещё и теснота: планеты и их зеркала не ближе A.mezhdu друг к другу и A.mezhdu_hq к Ядру, не дальше A.kraj_x от оси.

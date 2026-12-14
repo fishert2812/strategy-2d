@@ -1,6 +1,6 @@
 // Замер арен игры вдвоём роботами (design/neon_vdvoem/areny_po_ariz.md). Двое роботов играют одну партию по sim.js, как два телефона.
-// node proby/neon/progon_areny.mjs [партий на пару, 400] [--json файл] [--bez_niti — ещё строка: те же арены без правила «Нить»]
-// Строки: «сейчас» (обычный «Вдвоём»: поле по случаю, без закона), «нить» (то же поле с правилом «Нить»), каждая арена и «арены» (все арены поровну).
+// node proby/neon/progon_areny.mjs [партий на пару, 400] [--json файл]
+// Строки: «сейчас» (обычный «Вдвоём»: поле по случаю, без закона), каждая арена и «арены» (все арены поровну).
 // Мерила: рука — доля побед быстрого (ход раз в 0,6 с) над медленным (1,8 с), оба думают одинаково; ум — думающий медленный против торопливого быстрого;
 // знание — робот, чей прогноз знает правило арены, против робота с прогнозом обычной игры; смены лидера; возврат — доля партий, где победитель падал ниже 40 % сил;
 // длина и доля партий короче 25 с (в партиях Романа с Давидом 14.12 таких была треть: /mnt/project-files/neon/logi/vdvoem_1412/); ничьи по времени; сторона — доля побед нижнего при равных роботах (поле честное — около 50 %).
@@ -11,11 +11,11 @@ import * as UM from './um.js';
 import { palec } from './roboty.mjs';
 import { sobrat } from './areny.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
-export function konfig(ar, nit = null) { const a = ar ? sobrat(RAW.areny, ar, RAW.onlajn.vkl) : { vkl: Object.fromEntries(RAW.onlajn.vkl.map(k => [k, true])), pole: null }; if (nit != null) a.vkl.nit = nit;
+export function konfig(ar) { const a = ar ? sobrat(RAW.areny, ar, RAW.onlajn.vkl) : { vkl: Object.fromEntries(RAW.onlajn.vkl.map(k => [k, true])), pole: null };
   const P = primenit(RAW, a.vkl); P.um = RAW.um; if (a.pole) P.ur = a.pole; return P; }
-// робот: T — ход раз в T с; umno — доля ходов по прогнозу; ruk — планет за жест; slep — прогноз не знает правил арены (нить, закон)
+// робот: T — ход раз в T с; umno — доля ходов по прогнозу; ruk — планет за жест; slep — прогноз не знает правил арены (закон)
 const robot = (T, umno, ruk, slep) => seed => { const r = rng(seed + 5), p = palec(T, 0.03, 0.02, seed); let P0 = null, Pz = null;
-  return (S, P) => { if (P0 !== P) { P0 = P; Pz = slep ? { ...P, nit: undefined, kom: undefined } : P; }
+  return (S, P) => { if (P0 !== P) { P0 = P; Pz = slep ? { ...P, kom: undefined, veter: undefined, kipyatok: undefined } : P; }
     if (r() < umno) { const h = UM.hod(S, Pz, 1, ruk); if (h) { let n = 0; for (const d of h.ist) n += poslat(S, P, d.id, h.c.id); if (n) return T * (0.6 + r() * 0.8); } } return p(S, P); }; };
 export const ROB = { b06: robot(0.6, 0.8, 1), m18: robot(1.8, 0.8, 1), dum18: robot(1.8, 1, 1), tor06: robot(0.6, 0.3, 1), zn: robot(1.6, 0.8, 3), slep: robot(1.6, 0.8, 3, true), r12: robot(1.2, 0.8, 1) };
 export const PARY = { ruka: ['b06', 'm18'], um: ['dum18', 'tor06'], znanie: ['zn', 'slep'], storona: ['r12', 'r12'] };
@@ -34,8 +34,7 @@ export function zamer(P, n, pary = Object.keys(PARY)) { const o = {}, vse = [];
 if ((process.argv[1] || '').endsWith('progon_areny.mjs')) { const n = +(process.argv[2] || 400), ji = process.argv.indexOf('--json'), itog = {};
   const pc = x => String(Math.round(x * 100)).padStart(3) + ' %', stroka = (im, z) => { itog[im] = z; console.log(im.padEnd(12), 'рука', pc(z.ruka), ' ум', pc(z.um), ' знание', pc(z.znanie), ' смен', z.smen.toFixed(2), ' возврат', pc(z.vozvrat), ' из рук в руки', z.perehod.toFixed(1).padStart(4), ' длина', z.dlina.toFixed(0).padStart(3), 'с  короче 25 с', pc(z.korotkih), ' ничьих', pc(z.nichya), ' сторона', pc(z.storona)); };
   console.log(`ПАСПОРТ: замер арен вдвоём — заказано ${n} партий на пару, пар ${Object.keys(PARY).length}, арен ${RAW.areny.spisok.length}`);
-  stroka('сейчас', zamer(konfig(null), n)); stroka('нить', zamer(konfig(null, true), n));
+  stroka('сейчас', zamer(konfig(null), n));
   const ar = RAW.areny.spisok.map(a => [a.k, zamer(konfig(a), n)]); for (const [k, z] of ar) stroka(k, z);
   const sred = q => { const o = {}; for (const m of Object.keys(q[0])) o[m] = q.reduce((s, z) => s + z[m], 0) / q.length; return o; }; stroka('арены', sred(ar.map(q => q[1])));
-  if (process.argv.includes('--bez_niti')) stroka('без нити', sred(RAW.areny.spisok.map(a => zamer(konfig(a, false), n))));
   if (ji > 0) writeFileSync(process.argv[ji + 1], JSON.stringify(itog, null, 1)); }

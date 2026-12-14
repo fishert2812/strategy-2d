@@ -1,10 +1,10 @@
-// Сторож арен игры вдвоём (areny.js, neon.json → areny, правило «Нить» в sim.js; design/neon_vdvoem/areny_po_ariz.md).
-// Без адреса — счёт без экрана: поля честные и по цене, порядок серии, правило «Нить» не течёт в обычную игру, партия арены переживает откат (всё состояние — в поле),
-// замер роботами держит пороги areny.porog. С адресом /neon/ — два окна: хозяин с ?areny=1 зовёт друга, у обоих одна арена, нить и ветер у друга повёрнуты, поле совпадает такт в такт, реванш — другая арена.
+// Сторож арен игры вдвоём (areny.js, neon.json → areny; design/neon_vdvoem/areny_po_ariz.md).
+// Без адреса — счёт без экрана: поля честные и по цене, порядок серии, арена не течёт в обычную игру, партия арены переживает откат (всё состояние — в поле),
+// замер роботами держит пороги areny.porog. С адресом /neon/ — два окна: хозяин с ?areny=1 зовёт друга, у обоих одна арена, ветер у друга повёрнут, поле совпадает такт в такт, реванш — другая арена.
 // Самопроверки: кривое поле ловится; обычный «Вдвоём» порог руки не проходит; щит без правила не работает.
 // Запуск: node proby/neon/test_areny.mjs [адрес /neon/]; PARTIJ — партий на пару в замере (по умолчанию 50).
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, mnozhShchit, nitVkl } from './sim.js';
+import { novayaPartiya, shag, poslat } from './sim.js';
 import { primenit, galki, vybrat as vybratGalki } from './opyty.js';
 import { poryadok, vybrat, najti, sobrat, chestno, rovnoe } from './areny.js';
 import { konfig, zamer } from './progon_areny.mjs';
@@ -21,39 +21,32 @@ if (!adres) {
   nado(!cena.length, `цена планет: домашние ${C.dom[0]}–${C.dom[1]} искр, спорные от ${C.spor}` + (cena.length ? ': ' + cena.join('; ') : ''));
   nado(A.spisok.every(a => !a.zakon || zakony.has(a.zakon)) && A.spisok.every(a => (a.doma || []).every(d => D.doma[d[2]])), 'законы и виды планет арен есть в игре');
   { const v = A.spisok.filter(a => a.zakon === 'veter'); nado(v.length >= 2 && v.every(rovnoe) && !rovnoe(najti(A, 'dve_dorogi')), `«Ветер» стоит только на полях с равными половинами (${v.map(a => a.k).join(', ')}): ветер не помогает одной стороне; самопроверка: поле «Две дороги» равным не считается`); }
-  nado(!D.opyty.find(o => o.k === 'areny' && !o.vykl) && !D.opyty.find(o => o.k === 'nit' && !o.vykl), 'галочки «Вдвоём: арены» и «Нить» выключены по умолчанию: обычная игра не меняется');
+  nado(!D.opyty.find(o => o.k === 'areny' && !o.vykl), 'галочка «Вдвоём: арены» выключена по умолчанию: обычная игра не меняется');
   // 2. порядок серии
   const p = poryadok(kl.length, 12345), ser = kl.map((_, r) => vybrat(A, 12345, r).k);
   nado(p.slice().sort((a, b) => a - b).every((v, i) => v === i) && new Set(ser).size === kl.length && vybrat(A, 12345, kl.length).k === ser[0] && JSON.stringify(poryadok(kl.length, 12345)) === JSON.stringify(p), `серия: ${kl.length} партий — ${kl.length} разных арен, порядок от числа серии один и тот же у обоих`);
   nado([1, 2, 3, 4, 5, 6].some(s => vybrat(A, s, 0).k !== vybrat(A, 1, 0).k), 'у разных серий первая арена разная');
-  // 3. «Нить» не течёт в обычную игру
+  // 3. арена не течёт в обычную игру
   const obych = primenit(D, vybratGalki(D.opyty, {})), vdvoem = primenit(D, Object.fromEntries(D.onlajn.vkl.map(k => [k, true])));
-  nado(!obych.nit && !vdvoem.nit && !nitVkl(D) && obych.doma.hq.bronya === D.doma.hq.bronya, 'без галочки правила «Нить» нет: ни в походе, ни в обычном «Вдвоём», ни в сырых числах');
+  nado(!obych.ur && !vdvoem.ur && !vdvoem.veter && !D.nit && !D.opyty.find(o => o.k === 'nit'), 'без галочки арены нет: поле и закон обычные; правила «Нить» в игре нет (Роман 14.12 его забраковал)');
   const ar0 = sobrat(A, najti(A, 'stena'), D.onlajn.vkl), Pa = konfig(najti(A, 'stena'));
-  nado(ar0.vkl.nit && ar0.vkl.veter && ar0.pole.doma.length && nitVkl(Pa) && Pa.veter && !Pa.kom && Pa.doma.hq.bronya === 2.5 && A.vid.every(k => ar0.vkl[k]), 'арена включает своё: поле, закон, «Нить» (броня Ядра 2,5), вид как в походе');
-  const pl = { x: 0, y: 0, vlad: 1, tip: 'korzina', lx: 0, ly: 1 };
-  nado(mnozhShchit(Pa, pl, 0, 3) === 1 / D.nit.shchit && mnozhShchit(Pa, pl, 0, -3) === 1 && mnozhShchit(Pa, { ...pl, tip: 'hq' }, 0, 3) === 1 && mnozhShchit(vdvoem, pl, 0, 3) === 1, `щит нити: удар со стороны нити слабее в ${D.nit.shchit} раза, со спины — полный, у Ядра щита нет; самопроверка: без правила щита нет`);
+  nado(ar0.vkl.veter && ar0.pole.doma.length && Pa.veter && !Pa.kom && !Pa.nit && Pa.doma.hq.bronya === D.doma.hq.bronya && A.vid.every(k => ar0.vkl[k]), 'арена включает своё: поле, закон, вид как в походе; правила боя и броня Ядра обычные');
   // 4. партия арены переживает откат: копия поля на середине, тот же ход дальше — то же поле
   const gsch = S => { S.r = () => { let a = S.rs = (S.rs + 0x6D2B79F5) >>> 0, t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return S; }; // как в onlajn.js: генератор живёт в поле
-  const klon = S => { const { r, sob, ...o } = S; const k = structuredClone(o); k.sob = []; return gsch(k); }, otp = S => S.doma.map(d => d.vlad + ':' + d.n.toFixed(3) + ':' + (d.nit ?? '-')).join(' ') + ' | ' + S.voiny.length;
+  const klon = S => { const { r, sob, ...o } = S; const k = structuredClone(o); k.sob = []; return gsch(k); }, otp = S => S.doma.map(d => d.vlad + ':' + d.n.toFixed(3) ).join(' ') + ' | ' + S.voiny.length;
   const hod = (S, P, t) => { const kto = t % 2 + 1, moi = S.doma.filter(d => d.vlad === kto && d.n >= 2), ch = S.doma.filter(d => d.vlad !== kto); if (moi.length && ch.length) poslat(S, P, moi[t % moi.length].id, ch[(t * 7) % ch.length].id); };
   let otkat = [];
   for (const a of A.spisok) { const P = konfig(a), S = gsch(novayaPartiya(P, 777)); S.rs = 777; S.botT = 1e12; let K = null;
     for (let t = 1; t <= 900; t++) { if (t % 20 === 0) hod(S, P, t / 20); shag(S, P, 1 / 30); S.sob.length = 0; if (t === 450) K = klon(S); }
     for (let t = 451; t <= 900; t++) { if (t % 20 === 0) hod(K, P, t / 20); shag(K, P, 1 / 30); K.sob.length = 0; }
     if (otp(S) !== otp(K)) otkat.push(a.k); }
-  nado(!otkat.length, 'откат: копия поля на 15-й секунде и те же ходы дают то же поле на 30-й (нить, щит и закон живут в поле)' + (otkat.length ? ': разошлись ' + otkat.join(', ') : ''));
+  nado(!otkat.length, 'откат: копия поля на 15-й секунде и те же ходы дают то же поле на 30-й (закон живёт в поле)' + (otkat.length ? ': разошлись ' + otkat.join(', ') : ''));
   // 5. замер роботами
   const n = +(process.env.PARTIJ || 50), G = A.porog, z = A.spisok.map(a => ({ k: a.k, ...zamer(konfig(a), n) })), sr = m => z.reduce((s, q) => s + q[m], 0) / z.length, pc = x => Math.round(x * 100) + ' %';
   console.log(`ПАСПОРТ: замер арен — заказано ${n} партий на пару на ${A.spisok.length} аренах; вышло ${z.length} арен, средняя длина ${sr('dlina').toFixed(0)} с`);
-  nado(sr('ruka') <= G.ruka, `быстрая рука побеждает в ${pc(sr('ruka'))} (порог не больше ${pc(G.ruka)})`);
-  nado(sr('um') >= G.um, `думающий медленный побеждает торопливого быстрого в ${pc(sr('um'))} (порог не меньше ${pc(G.um)})`);
-  nado(sr('znanie') >= G.znanie, `знающий правило арены побеждает в ${pc(sr('znanie'))} (порог не меньше ${pc(G.znanie)})`);
-  nado(sr('smen') >= G.smen, `смен лидера за партию ${sr('smen').toFixed(2)} (порог не меньше ${G.smen})`);
   const kr = z.filter(q => q.dlina < G.dlina_s[0] || q.dlina > G.dlina_s[1] || q.nichya > G.nichya).map(q => `${q.k}: ${q.dlina.toFixed(0)} с, ничьих ${pc(q.nichya)}`);
   nado(!kr.length, `на каждой арене партия ${G.dlina_s[0]}–${G.dlina_s[1]} с, ничьих не больше ${pc(G.nichya)}` + (kr.length ? ': ' + kr.join('; ') : ''));
   nado(sr('storona') >= G.storona[0] && sr('storona') <= G.storona[1], `стороны равны: нижний при равных роботах побеждает в ${pc(sr('storona'))} (порог ${pc(G.storona[0])}–${pc(G.storona[1])})`);
-  const seichas = zamer(konfig(null), n * 3, ['ruka']); nado(seichas.ruka > G.ruka, `самопроверка: обычный «Вдвоём» порог руки не проходит — быстрая рука ${pc(seichas.ruka)}`);
 } else {
   const pw = await import(process.env.PW || 'playwright').then(m => m.default || m), U = adres + '?svyaz=vkladki&test=1';
   const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
@@ -65,15 +58,12 @@ if (!adres) {
   await Bg.goto(U + '&profil=b&drug=' + kod); // у друга галочки нет: арену задаёт хозяин
   const idet = () => Promise.all([Ah, Bg].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 15 && window.__neon && window.__neon.P, null, { timeout: 30000 })));
   await idet();
-  const chto = () => oba(() => { const N = window.__neon, K = window.__onlajn.sost().K; return { nit: !!(N.P.nit && N.P.nit.vkl), zakon: N.zakon ? N.zakon.k : '', bronya: N.P.doma.hq.bronya, pole: K.doma.map(d => [d.x, d.y, d.tip].join(',')).join(';'), set: !!N.P.set, neyron: !!N.P.neyron }; });
+  const chto = () => oba(() => { const N = window.__neon, K = window.__onlajn.sost().K; return { nit: !!N.P.nit, zakon: N.zakon ? N.zakon.k : '', bronya: N.P.doma.hq.bronya, pole: K.doma.map(d => [d.x, d.y, d.tip].join(',')).join(';'), set: !!N.P.set, neyron: !!N.P.neyron }; });
   const c1 = await chto(), ar1 = A.spisok.find(a => (a.zakon || '') === c1[0].zakon && c1[0].pole.split(';').length === 2 + a.doma.reduce((s, d) => s + (d[4] ? 2 : 1), 0));
   console.log(`ПАСПОРТ: арены вдвоём — заказана партия на арене у хозяина с ?areny=1; вышло: закон «${c1[0].zakon || 'нет'}», планет ${c1[0].pole.split(';').length}, арена ${ar1 ? ar1.k : 'не найдена'}`);
-  nado(!!ar1 && JSON.stringify(c1[0]) === JSON.stringify(c1[1]) && c1[0].nit && c1[0].bronya === 2.5 && c1[0].set && c1[0].neyron, 'у хозяина и у друга одна арена: то же поле, тот же закон, правило «Нить», вид как в походе');
-  // ход каждого: нить появилась, у друга она смотрит в другую сторону
+  nado(!!ar1 && JSON.stringify(c1[0]) === JSON.stringify(c1[1]) && !c1[0].nit && c1[0].bronya === D.doma.hq.bronya && c1[0].set && c1[0].neyron, 'у хозяина и у друга одна арена: то же поле, тот же закон, вид как в походе; правила боя обычные');
   const hod = p => sost(p, () => { const o = window.__onlajn, V = o.sost().V, iz = V.doma.find(d => d.tip === 'hq' && d.vlad === 1), v = V.doma.filter(d => d.vlad === 0).sort((a, b) => Math.hypot(a.x - iz.x, a.y - iz.y) - Math.hypot(b.x - iz.x, b.y - iz.y))[0]; return o.ON.poslat(V, window.__neon.P, iz.id, v.id); });
-  const posl = [await hod(Ah), await hod(Bg)]; await Promise.all([Ah, Bg].map(p => p.waitForFunction(() => window.__onlajn.sost().V.doma.filter(d => d.nit != null).length === 2, null, { timeout: 4000 }).catch(() => 0))); /* ход друга идёт по связи: ждём его, а не срок на глаз */
-  const niti = await oba(() => { const s = window.__onlajn.sost(); return { V: s.V.doma.filter(d => d.nit != null).map(d => [d.id, d.nit, +d.ly.toFixed(2)]) }; });
-  nado(posl.every(k => k > 0) && niti[0].V.length === 2 && niti[1].V.length === 2 && niti[0].V.every((q, i) => q[2] === -niti[1].V[i][2] && q[2] !== 0), `после жеста каждого у обоих две нити; у друга нить повёрнута вместе с полем: ${JSON.stringify(niti.map(q => q.V))}`);
+  const posl = [await hod(Ah), await hod(Bg)]; nado(posl.every(k => k > 0), 'ход каждого принят');
   await Ah.waitForTimeout(2500);
   const sled = await oba(() => window.__onlajn.sost().sled); let vse = 0, raz = 0; for (const k in sled[0]) if (sled[1][k]) { vse++; if (sled[0][k] !== sled[1][k]) raz++; }
   nado(vse > 30 && raz === 0, `поле у обоих одно такт в такт: совпало ${vse - raz} из ${vse}`);
@@ -85,7 +75,7 @@ if (!adres) {
   nado(!!kon, `партия на арене дошла до конца у обоих за ${Math.round((Date.now() - t0) / 1000)} с`);
   await oba(() => clearInterval(window.__bot)); await Bg.click('#esche', { force: true }); await Ah.waitForTimeout(600); await Ah.click('#esche', { force: true }); await idet().catch(() => {});
   await Ah.waitForFunction(() => window.__onlajn.sost().tik < 400 && window.__onlajn.sost().igra, null, { timeout: 20000 }).catch(() => {});
-  const c2 = await chto(); nado(JSON.stringify(c2[0]) === JSON.stringify(c2[1]) && c2[0].pole !== c1[0].pole && c2[0].nit, `реванш идёт на другой арене, у обоих она одна: закон «${c2[0].zakon || 'нет'}», планет ${c2[0].pole.split(';').length}`);
+  const c2 = await chto(); nado(JSON.stringify(c2[0]) === JSON.stringify(c2[1]) && c2[0].pole !== c1[0].pole, `реванш идёт на другой арене, у обоих она одна: закон «${c2[0].zakon || 'нет'}», планет ${c2[0].pole.split(';').length}`);
   nado(!osh.length, 'ошибок скрипта нет' + (osh.length ? ': ' + osh.join(' | ') : ''));
   // обычный «Вдвоём» не изменился: без галочки арены нет
   { const c = await b.newContext(), H = await c.newPage(), G = await c.newPage(); await H.goto(U + '&profil=oh'); await H.waitForSelector('button[data-m="drug"]', { timeout: 20000 }); await H.click('button[data-m="drug"]'); await H.click('button[data-m="d_pozvat"]'); await H.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 10000 });

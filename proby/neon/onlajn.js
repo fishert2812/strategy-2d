@@ -70,7 +70,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function vid(sob) { // что видит игрок: поле «сейчас»; у друга повёрнуто на пол-оборота, свои и чужие поменялись цветами
     const g = rol === 'g', f = g ? sw : v => v, m = g ? -1 : 1;
     for (const k in K) if (!['doma', 'voiny', 'uzly', 'sob', 'r', 'rs', 'itog', 'poslano', 'poslT', 'kasaniy', 'zahvatov'].includes(k)) V[k] = K[k];
-    V.itog = f(itog); V.doma = K.doma.map((a, i) => Object.assign(V.doma[i] || {}, a, { x: m * a.x, y: m * a.y, vlad: f(a.vlad) }, a.lx != null ? { lx: m * a.lx, ly: m * a.ly } : null)); if (g && K.veter) V.veter = -K.veter; /* у друга поле повёрнуто: щит нити и ветер смотрят в другую сторону */
+    V.itog = f(itog); V.doma = K.doma.map((a, i) => Object.assign(V.doma[i] || {}, a, { x: m * a.x, y: m * a.y, vlad: f(a.vlad) })); if (g && K.veter) V.veter = -K.veter; /* у друга поле повёрнуто: ветер на экране дует в другую сторону */
     V.voiny = K.voiny.map(w => ({ ...w, vlad: f(w.vlad), x: m * w.x, y: m * w.y })); V.uzly = K.uzly.map(u => ({ id: u.id, x: m * u.x, y: m * u.y, kto: g ? [null, u.kto[2], u.kto[1]] : u.kto }));
     for (const e of sob) { const q = { ...e }; if (g) { for (const k of ['vlad', 'kto', 'byl']) if (k in q) q[k] = sw(q[k]); if (q.x != null) { q.x = -q.x; q.y = -q.y; } if (q.tip === 'sshibka') { q.a = e.b; q.b = e.a; } } if (q.tip === 'zahvat' && q.vlad === 1) V.zahvatov++; V.sob.push(q); }
   }
