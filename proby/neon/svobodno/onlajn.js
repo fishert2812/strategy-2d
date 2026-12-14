@@ -65,7 +65,8 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (nazadT || !rol) return; try { history.pushState({ neon: 1 }, ''); nazadT = 1; } catch (_) {} }
   function vid(sob) { // что видит игрок: поле «сейчас»; у друга повёрнуто на пол-оборота, свои и чужие поменялись цветами
     const g = rol === 'g', f = g ? sw : v => v, m = g ? -1 : 1;
-    for (const k in K) if (!['doma', 'voiny', 'uzly', 'sob', 'r', 'rs', 'itog', 'poslano', 'poslT', 'kasaniy', 'zahvatov', 'kamni', 'portaly', 'veter'].includes(k)) V[k] = K[k];
+    for (const k in K) if (!['doma', 'voiny', 'uzly', 'sob', 'r', 'rs', 'itog', 'poslano', 'poslT', 'kasaniy', 'zahvatov', 'kamni', 'portaly', 'zerkala', 'veter'].includes(k)) V[k] = K[k];
+    if (K.zerkala) V.zerkala = K.zerkala.map(z => g ? { s: -z.s, y0: -z.y1, y1: -z.y0 } : z); // зеркала краёв у друга повёрнуты вместе с полем
     if ('veter' in K) V.veter = g && P.svob && K.veter ? -K.veter : K.veter; // свободный выстрел: у друга ветер дует в повёрнутую сторону, луч прицела честен
     for (const n of ['kamni', 'portaly']) if (K[n]) { V[n] = V[n] || []; V[n].length = K[n].length; K[n].forEach((a, i) => Object.assign(V[n][i] || (V[n][i] = {}), a, n === 'kamni' ? { cx: m * a.cx, cy: m * a.cy, f: g && a.R ? a.f + Math.PI : a.f } : { x: m * a.x, y: m * a.y })); } // свои объекты V: на них держится картинка
     V.itog = f(itog); V.doma = K.doma.map((a, i) => Object.assign(V.doma[i] || {}, a, { x: m * a.x, y: m * a.y, vlad: f(a.vlad), plan: a.plan ? { ...a.plan, x: m * a.plan.x, y: m * a.plan.y, vl: f(a.plan.vl) } : null })); // plan — приказ, ждущий зарядки: у друга его нить в повёрнутых координатах
