@@ -7,6 +7,7 @@ export function rng(seed) { // mulberry32
 }
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export const nitVkl = D => !!(D.nit && D.nit.vkl); // правило «Нить» идёт только в партии, где его включила галочка или арена (opyty.js → primenit ставит nit.vkl)
 
 // Поле зеркальное через середину: расклад каждый раз новый, но честный.
 export function novayaPartiya(D, seed, uroven = 0) {
@@ -51,6 +52,7 @@ export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл т
   const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
   if (k < 1) return 0;
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
+  if (nitVkl(D)) { const l = mezhdu(iz, v) || 1; iz.nit = vId; iz.nitDo = S.t + D.nit.zhivet_s; iz.nak = 0; iz.lx = (v.x - iz.x) / l; iz.ly = (v.y - iz.y) / l; } // «Нить»: жест оставляет нить к цели; со стороны нити планета закрыта щитом
   iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k);
   if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; }
   return k + dar;
@@ -63,6 +65,8 @@ export function shag(S, D, dt) {
   const V = D.voin;
   for (const d of S.doma) {
     const T = D.doma[d.tip];
+    if (nitVkl(D) && d.nit != null) { if (!d.vlad || S.t > d.nitDo) { d.nit = null; d.lx = d.ly = null; } // нить погасла — щит погас
+      else { d.nak = (d.nak || 0) + T.rost * D.nit.dolya * dt; if (d.nak >= 1 && d.n >= 2 && !d.ochered.length) { const k = Math.min(Math.floor(d.nak), Math.floor(d.n) - 1); d.nak -= k; d.ochered.push({ v: d.nit, ost: k, t: 0, dar: 0, nit: 1 }); S.poNiti = (S.poNiti || 0) + k; } } } // пока нить жива, рост планеты сам уходит по ней
     if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1));
     if (d.udar > 0) d.udar -= dt;
     if (D.kipyatok && d.vlad && (!D.kipyatok.tolko || d.vlad === D.kipyatok.tolko) && d.n >= Math.min(T.potolok, D.kipyatok.potolok) - 0.01) { d.n = Math.min(d.n, Math.max(Math.min(T.potolok, D.kipyatok.potolok), d.n - dt * 3)); // кипяток: полная башня сама шлёт половину в ближайшую чужую
@@ -75,7 +79,7 @@ export function shag(S, D, dt) {
         o.t += V.vyhod_s; if (o.ost > 0 && d.n >= 1) { o.ost--; d.n -= 1; } else o.dar--;
         const c = S.doma[o.v], L = mezhdu(d, c) || 1, px = -(c.y - d.y) / L, py = (c.x - d.x) / L, b = (S.r() * 2 - 1) * V.razbros;
         const skok = d.tip === 'chervo' && d.para === o.v && D.chervo ? 1 - D.chervo.vyhod / L : 0; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad });
-        S.voiny.push({ id: S.sled++, vlad: d.vlad, x: d.x + px * b + (c.x - d.x) * skok, y: d.y + py * b + (c.y - d.y) * skok, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
+        S.voiny.push({ ox: d.x + (c.x - d.x) * skok, oy: d.y + (c.y - d.y) * skok, id: S.sled++, vlad: d.vlad, x: d.x + px * b + (c.x - d.x) * skok, y: d.y + py * b + (c.y - d.y) * skok, v: o.v, bok: b, iz: d.tip, sk: V.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1) * (0.92 + S.r() * 0.16) });
         S.sob.push({ tip: 'vyhod', dom: d.id, vlad: d.vlad });
       }
       if ((o.ost <= 0 || d.n < 1) && !(o.dar > 0)) d.ochered.shift();
@@ -139,7 +143,7 @@ function obmen(S, D, dt) {
   if (S.obDerzh >= O.derzhat_s) { S.obOtschet = O.otschet_s; S.sob.push({ tip: 'obmen_skoro' }); }
 }
 function zahvatit(S, D, c, vlad, glub) {
-  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.strel = 0.4;
+  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.strel = 0.4; c.nit = null; c.lx = c.ly = null; /* захват рвёт нить и снимает щит */
   S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
   if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
     if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
@@ -205,7 +209,8 @@ function sshibki(S, D, dt) {
 
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
-  c.n -= vesVoina(D, w) / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
+  const mn = mnozhShchit(D, c, w.ox ?? w.x, w.oy ?? w.y); if (mn < 1) S.sob.push({ tip: 'shchit', dom: c.id, x: w.x, y: w.y, vlad: w.vlad });
+  c.n -= vesVoina(D, w) * mn / (D.doma[c.tip].bronya || 1); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
   const chej = c.vlad; if (c.n < 0) zahvatit(S, D, c, w.vlad, 0); else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
   if (chej && !D.sshibka && D.rozhd && D.rozhd.boj && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, c.x, c.y, D.rozhd.boj); // без сшибки на дороге вселенную греет бой у планеты: каждая искра, ударившая в чужую планету, даёт boj тепла
 }
@@ -242,3 +247,7 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
 }
 
 export const sila = (S, kto) => S.doma.reduce((s, d) => s + (d.vlad === kto ? d.n : 0), 0) + S.voiny.reduce((s, w) => s + (w.vlad === kto ? 1 : 0), 0);
+
+// Правило «Нить» (design/neon_strategiya/fable/strategiya_fable.md, design/neon_vdvoem/areny_po_ariz.md). Числа — neon.json → nit; без раздела правила нет.
+// Щит нити: искра, что вышла со стороны нити (полукруг), бьёт в shchit раз слабее. У Ядра щита нет. lx, ly — куда смотрит нить (можно дать пробные).
+export function mnozhShchit(D, c, ox, oy, lx = c.lx, ly = c.ly) { const N = D.nit; if (!N || !N.vkl || !N.shchit || !c.vlad || lx == null || c.tip === 'hq') return 1; return (ox - c.x) * lx + (oy - c.y) * ly >= 0 ? 1 / N.shchit : 1; }
