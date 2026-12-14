@@ -71,7 +71,7 @@ if (!adres) {
   nado(!!ar1 && JSON.stringify(c1[0]) === JSON.stringify(c1[1]) && c1[0].nit && c1[0].bronya === 2.5 && c1[0].set && c1[0].neyron, 'у хозяина и у друга одна арена: то же поле, тот же закон, правило «Нить», вид как в походе');
   // ход каждого: нить появилась, у друга она смотрит в другую сторону
   const hod = p => sost(p, () => { const o = window.__onlajn, V = o.sost().V, iz = V.doma.find(d => d.tip === 'hq' && d.vlad === 1), v = V.doma.filter(d => d.vlad === 0).sort((a, b) => Math.hypot(a.x - iz.x, a.y - iz.y) - Math.hypot(b.x - iz.x, b.y - iz.y))[0]; return o.ON.poslat(V, window.__neon.P, iz.id, v.id); });
-  const posl = [await hod(Ah), await hod(Bg)]; await Ah.waitForTimeout(1500);
+  const posl = [await hod(Ah), await hod(Bg)]; await Promise.all([Ah, Bg].map(p => p.waitForFunction(() => window.__onlajn.sost().V.doma.filter(d => d.nit != null).length === 2, null, { timeout: 4000 }).catch(() => 0))); /* ход друга идёт по связи: ждём его, а не срок на глаз */
   const niti = await oba(() => { const s = window.__onlajn.sost(); return { V: s.V.doma.filter(d => d.nit != null).map(d => [d.id, d.nit, +d.ly.toFixed(2)]) }; });
   nado(posl.every(k => k > 0) && niti[0].V.length === 2 && niti[1].V.length === 2 && niti[0].V.every((q, i) => q[2] === -niti[1].V[i][2] && q[2] !== 0), `после жеста каждого у обоих две нити; у друга нить повёрнута вместе с полем: ${JSON.stringify(niti.map(q => q.V))}`);
   await Ah.waitForTimeout(2500);
