@@ -675,7 +675,7 @@ function poleSpit(now) { // поле WebGL не рисуется: 1) под не
   const spit = (sonGluh && now - sonT > R.son_gluh_ms) || now - sonT > R.son_ms; if (spit) sonN++; return spit; }
 let vernT = 0, vernN = 0, chipN = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden) { vernT = performance.now(); vernN++; } }); renderer.domElement.addEventListener('webglcontextlost', () => { chipN++; });
 const sostTel = () => ({ zvuk: AC ? AC.state : '', vern: vernN, vern_s: vernN ? Math.round((performance.now() - vernT) / 1000) : null, chip: chipN, plashka: !!$('novver') }); /* состояние телефона в письме партии: звук, сколько раз игру сворачивали и сколько секунд назад вернулись, потери видеочипа, плашка новой версии (жалоба Романа 13.12: рывки начались после возврата в игру) */
-function kadr(now) { const k0 = performance.now(); kadrIgry(now); PS.nash(performance.now() - k0); } /* наш код на кадр — в письмо партии: видно, чей долгий кадр, игры или телефона */
+function kadr(now) { const k0 = performance.now(); kadrIgry(now); PS.nash(performance.now() - k0, k0 - now, S ? S.voiny.length : 0, S ? S.t : 0); } /* наш код на кадр — в письмо партии: видно, чей долгий кадр, игры или телефона */
 function kadrIgry(now) {
   requestAnimationFrame(kadr); OT.kadr(); PS.tik(now, !pauza && !S.itog && !$('menu').classList.contains('on'));
   const dtR = Math.min(0.05, (now - proshl) / 1000); proshl = now; chas += dtR; medlenno = Math.max(0, medlenno - dtR);
