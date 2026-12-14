@@ -24,6 +24,20 @@ nado(RZ.bVar(R, 'myagkij') < 0 && RZ.bVar(R, 'rovnyj') === 0 && RZ.bVar(R, 'tugo
 { const vkl = Object.fromEntries(D.opyty.map(o => [o.k, !o.vykl])), P1 = primenit(D, vkl), P2 = primenit(D, { ...vkl, konstr: false }), P3 = primenit(D, { ...vkl, rezhisser: false });
   nado(!!P1.rezhisser && !P2.rezhisser && !P2.konstruktor && !P3.rezhisser && !!P3.konstruktor, 'галочки: rezhisser включена по умолчанию; без konstr Режиссёр не действует (primenit убирает P.rezhisser)'); }
 { const sl = JSON.stringify(D.tekst) + JSON.stringify(J('en.json')); nado(!/"rezhisser"/.test(sl), 'в neon.json → tekst и en.json нет ключа rezhisser'); }
+// test_novichok_pustoe_yadro (журнал 14.12: новичок тычет из пустого Ядра раз в полсекунды, 1.2 три поражения подряд и ушёл).
+// П5: на 1.2–1.3 мягкий вариант новичку труднее ровного — Режиссёр даёт ровный; на 1.4 мягкий остаётся.
+nado(RZ.vybrat(R, blk(1, 1, 2), [proigr, proigr], 'pohod', G) === 'rovnyj' && RZ.vybrat(R, blk(1, 2), [proigr, proigr, proigr, proigr, proigr], 'pohod', G) === 'rovnyj' && RZ.vybrat(R, blk(1, 3, 2), [], 'pohod', G) === 'myagkij', 'П5: 2 поражения на 1.2 и серия поражений на 1.3 — ровный (мягкий там труднее), на 1.4 — мягкий');
+nado(RZ.vybrat({ ...R, bez_myagkogo: [] }, blk(1, 1, 2), [], 'pohod', G) === 'myagkij', 'самопроверка П5: без списка bez_myagkogo на 1.2 мягкий');
+// Капли: робот-новичок как в журнале (тянет из Ядра раз в 0,45–0,75 с, чаще всего каплю в 1 искру) на 1.2. Капля темпом не считается — соперник не разгоняется.
+{ const PU = await import('./progon_urovni.mjs'), DZ = await import('./dirizher.js'), { poslat } = await import('./sim.js'), N = 80;
+  const sliv = seed => { let k = seed; const r = () => ((k = (k * 1103515245 + 12345) % 2147483648) / 2147483648); return (S, P) => {
+    const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (hq) { const c = S.doma.filter(d => d.vlad !== 1).sort((a, b) => Math.hypot(a.x - hq.x, a.y - hq.y) - Math.hypot(b.x - hq.x, b.y - hq.y)), t = c[r() < 0.7 ? 0 : Math.min(c.length - 1, 1 + Math.floor(r() * 2))];
+      if (t) { if (r() < 0.25) for (const d of S.doma.filter(d => d.vlad === 1)) poslat(S, P, d.id, t.id); else poslat(S, P, hq.id, t.id); } } return 0.45 + r() * 0.3; }; };
+  const dola = (dj, robot) => { let w = 0; for (let i = 0; i < N; i++) { const seed = 7919 * i + 13; w += PU.partiya({ blok: 1, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, robot === 'sliv' ? 0 : 0.5, robot === 'sliv' ? 2.3 : 1.2, robot === 'sliv' ? sliv(seed) : [1.5, 0.15], seed, true, { DZ, DJ: dj }, 'rovnyj').win; } return Math.round(100 * w / N); };
+  const bez = { ...DJ, temp: { ...DJ.temp, min_iskr: 1 } }, s1 = dola(DJ, 'sliv'), s0 = dola(bez, 'sliv'), b1 = dola(DJ, 'b'), b0 = dola(bez, 'b');
+  nado(DJ.temp.min_iskr >= 2 && s1 >= 15 && Math.abs(b1 - b0) <= 5, `капли: новичок, что тычет из пустого Ядра, берёт 1.2 в ${s1} % (нужно ≥ 15); быстрый робот ${b1} % (без правила ${b0} %, разница ≤ 5)`);
+  nado(s0 <= 8, `самопроверка капель: без правила (min_iskr 1) новичок берёт 1.2 в ${s0} % — соперник разгоняется от тычков`);
+  console.log(`ПАСПОРТ капель: заказано 1.2, ${N} партий на робота; вышло новичок ${s0} → ${s1} %, быстрый ${b0} → ${b1} %`); }
 console.log('Самопроверки');
 { const bez2 = (R, blk, ist, ist2, g) => RZ.vybrat(R, blk, ist, 'pohod', g); nado(bez2(R, blk(3, 1), [legko, legko, legko, legko, legko], 'pobej', G) !== 'rovnyj', 'без правила 2 (ссылка считается походом) — П2 красное: вышел не ровный');
   nado(RZ.vybrat({ ...R, proigr_myagkij: 99 }, blk(3, 1, 2), [legko, legko, legko, legko, legko], 'pohod', G) !== 'myagkij', 'без правила 3 (порог поражений 99) — П1 красное: вышел не мягкий'); }

@@ -52,7 +52,7 @@ export function poslat(S, D, izId, vId, vTakt = false) { // vTakt: посыл т
   if (k < 1) return 0;
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
   iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k);
-  if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; }
+  if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; S.poslK = k; } // poslK — сколько искр ушло последним посылом игрока («Дирижёр» не считает капли из пустой планеты темпом)
   return k + dar;
 }
 

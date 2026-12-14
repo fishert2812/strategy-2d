@@ -10,9 +10,10 @@ export const summa = (R, ist) => (ist || []).slice(-R.n).reduce((s, z) => s + oc
 export function vybrat(R, blk, ist, istochnik, galki) {
   if (!R || !galki || !galki.rezhisser || !galki.konstr) return 'rovnyj'; // 1: без Режиссёра или без конструктора — ровный
   if (istochnik && istochnik !== 'pohod') return 'rovnyj'; // 2: вызов друга, комета, «Побей моё время» — у всех одно поле, иначе времена не сравнить
-  if (blk && (blk.proigr || 0) >= R.proigr_myagkij) return 'myagkij'; // 3: застрял на уровне — мягче
+  const bezM = blk && R.bez_myagkogo && R.bez_myagkogo.includes(blk.blok + '.' + (blk.uroven + 1)); // 0: уровни, где мягкий вариант новичку труднее ровного (замер 14.12) — вместо мягкого ровный
+  if (blk && (blk.proigr || 0) >= R.proigr_myagkij) return bezM ? 'rovnyj' : 'myagkij'; // 3: застрял на уровне — мягче
   const s = summa(R, ist); // 4: по очкам последних n партий
-  return s >= R.tuzhe ? 'tugoj' : s <= R.myagche ? 'myagkij' : 'rovnyj'; // 5: иначе ровный
+  return s >= R.tuzhe ? 'tugoj' : s <= R.myagche ? (bezM ? 'rovnyj' : 'myagkij') : 'rovnyj'; // 5: иначе ровный
 }
 // Запись после партии: новая история (последние 20). Без Режиссёра и вне похода история не пишется (правило 1).
 export function zapisat(R, ist, z, istochnik, galki) { if (!R || !galki || !galki.rezhisser || !galki.konstr || (istochnik && istochnik !== 'pohod')) return ist || [];

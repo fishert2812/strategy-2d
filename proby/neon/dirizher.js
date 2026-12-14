@@ -28,7 +28,7 @@ export function ryvok(J, S, D, ost) {
 // Зовётся после каждого sim.shag вместо natyag.shag.
 export function shag(J, M, NJ, T, S, D, dt) {
   if (S.itog) return; const Z = T.dz, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1), urok = D.urok && D.urok.temp_k;
-  if (S.poslano !== Z.posl) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.posl = S.poslano; Z.poslT = S.poslT; }
+  if (S.poslano !== Z.posl) { if ((S.poslK ?? Infinity) >= (J.temp.min_iskr || 1)) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.poslT = S.poslT; } Z.posl = S.poslano; } // капля меньше temp.min_iskr искр (тычок в пустое Ядро) — не ход: темп не ускоряет, для бота это молчание (журнал новичка 14.12)
   if (Z.faza === 'davit' && (d <= J.strah || S.t >= J.davit_s)) { Z.faza = 'razv'; Z.razvT = S.t; Z.ispug = d <= J.strah; }
   const cel = Z.faza === 'davit' ? J.dDavit : Z.ispug ? Math.min(J.dMax, Z.dRazv + J.dRost * (S.t - Z.razvT)) : Math.min(J.dMax, J.dRovno + J.dRost * Math.max(0, S.t - J.dolgo_s)), spit = S.t - Z.poslT > J.spit_s;
   const e = d - cel; if (!(spit && e < 0)) Z.x = cl(Z.x + J.ki * e * dt, Z.ot, Z.do); // не играет — помощи нет
