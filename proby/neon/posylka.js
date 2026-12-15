@@ -15,7 +15,7 @@ export function igrok(ls = localStorage) { let id = ls.getItem('neon_igrok'); if
 // Письмо партии из событий чёрного ящика: только события с начала этой партии, не больше sob_max.
 export function pismo(K, o) { // o: { v, id, t, ur, itog, dlit, kasaniy, zakon, brosil, L: [[мс, вид, текст]], oshibok, ua }
   let i = o.L.length - 1; while (i > 0 && o.L[i][1] !== 'партия') i--;
-  const sob = o.L.slice(Math.max(i, 0)).slice(-K.sob_max).map(e => [e[0] - o.t, e[1], e[2]]);
+  const mx = o.sost && o.sost.set && K.sob_max_vdvoem || K.sob_max, /* игра вдвоём: ходы обоих — партию переигрывают по письму, обрезанное начало это ломало (разбор 14.12: 3 партии из 35) */ sob = o.L.slice(Math.max(i, 0)).slice(-mx).map(e => [e[0] - o.t, e[1], e[2]]);
   return { v: o.v, id: o.id, t: o.t, ...(o.n != null ? { n: o.n } : {}), ur: o.ur, itog: o.itog, dlit: o.dlit, kasaniy: o.kasaniy, zakon: o.zakon || '', brosil: !!o.brosil, oshibok: o.oshibok, ua: o.ua, sob, ...(o.log ? { log: o.log } : {}) };
 }
 // Снимок поля: уменьшенный JPEG; не влез в предел — качество ниже, потом без снимка.
