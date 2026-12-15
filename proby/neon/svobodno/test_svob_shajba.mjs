@@ -5,7 +5,7 @@ import { novayaPartiya, shag, poslat } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
-const cfg = (pravka = null) => { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (pravka) pravka(P); return P; };
+const cfg = (pravka = null) => { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (P.svob && P.svob.shajba) P.svob.shajba.vkl = true; /* 16.12 Шайба выключена в игре (критики: размен невыгоден, ломает поля); правило держим включённым в тесте */ if (pravka) pravka(P); return P; };
 // id: 0 своё Ядро (0, −5.6), 1 Ядро соперника (0, 5.6), 2 ничья (0, 0) n 10, 3 своя (−2, −3), 4 ничья (−2, 2)
 const POLE = { doma: [[0, 0, 'korzina', 10, 0, 0], [-2, -3, 'korzina', 20, 0, 1], [-2, 2, 'korzina', 5, 0, 0]] };
 const pole = (P, kamni) => { const S = novayaPartiya({ ...P, ur: POLE }, 1); S.botT = 1e9; S.kamni = kamni; S.portaly = []; S.zerkala = []; return S; };
@@ -32,7 +32,7 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   { const k = { cx: 3.5, cy: 0.5, r: 0.5, vx: 0, vy: 1.5 }, S = pole(P, [k]); idti(S, P, 3); nado(!k.vx && !k.vy && k.cy > 0.9, `камень не тормозит или не едет: v ${Math.hypot(k.vx, k.vy).toFixed(2)}, y ${k.cy.toFixed(2)}`); }
   return { bed, c, kr }; }
 
-{ const P = cfg(); ok(!!(P.svob && P.svob.shajba && P.svob.shajba.vkl), 'в neon.json нет svob.shajba с vkl: true'); const { bed, c, kr } = pravilo(P); for (const b of bed) ok(false, b);
+{ const P = cfg(); ok(!!(P.svob && P.svob.shajba), 'в neon.json нет svob.shajba'); const { bed, c, kr } = pravilo(P); for (const b of bed) ok(false, b);
   console.log(`  залп иглой: в центр камень уехал на ${c.sdvig.toFixed(2)} клетки (искр в камне ${c.kamen} из ${c.n}); в край — на ${kr.sdvig.toFixed(2)}, вбок ${(-kr.poperek).toFixed(2)}`);
   // Без галочки камни стоят как раньше
   const P0 = cfg(Q => { Q.svob.shajba.vkl = false; }), z = zalp(P0); ok(z.kamen > 0 && z.sdvig === 0, 'при vkl: false камень сдвинулся на ' + z.sdvig.toFixed(2));
