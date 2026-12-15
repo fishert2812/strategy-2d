@@ -2,7 +2,7 @@
 // свои планеты её пропускают; боковой край отражает один раз; камень гасит; портал переносит; ветер сносит мимо. Без галочки svob партия идёт как в основной игре.
 // node proby/neon/svobodno/test_svobodno.mjs — без браузера, секунды. Самопроверка: на нарочно сломанных числах проверки обязаны дать красное.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, botHod, luch, pricel, veer } from './sim.js';
+import { novayaPartiya, shag, poslat, botHod, luch, pricel, veer, dogon } from './sim.js';
 import * as OSN from '../sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
@@ -23,7 +23,7 @@ let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { o
 // Проверки правила на числах P: вернут список провалов (пустой — всё верно). На сломанных числах список обязан быть не пуст.
 function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); };
   // 2. Первая планета на пути принимает искры: из Ядра прямо в Ядро соперника — всё входит в ничью посередине
-  { const S = pole(P), n = poslat(S, P, 0, -1, false, { x: 0, y: 5.6 }), bylo = S.doma[1].n; const s = idti(S, P, 6); nado(n > 0 && (s.udar || 0) + (s.zahvat || 0) > 0 && S.doma[2].n < 10 + 0.01 && Math.abs(S.doma[1].n - bylo - 6 * P.doma.hq.rost) < 0.5, 'искры прошли сквозь планету на пути'); }
+  { const S = pole(P), n = poslat(S, P, 0, -1, false, { x: 0, y: 5.6 }), bylo = S.doma[1].n; const s = idti(S, P, 6); nado(n > 0 && (s.udar || 0) + (s.zahvat || 0) > 0 && S.doma[2].n < 10 + 0.01 && Math.abs(S.doma[1].n - bylo - 6 * P.doma.hq.rost * dogon(S, P, S.doma[1].vlad)) < 0.5, 'искры прошли сквозь планету на пути'); }
   // 3. Мимо: выстрел в пустой угол вверх — искры уходят за край, ни одна планета их не получила
   { const S = pole(P), n = poslat(S, P, 0, -1, false, { x: 2.2, y: 7 }); const s = idti(S, P, 8); nado(n > 0 && (s.mimo || 0) === n && !(s.udar || s.podmoga || s.zahvat), 'выстрел в пустоту не ушёл за край: мимо ' + (s.mimo || 0) + ' из ' + n); }
   // 4. Свои пропускают: из Ядра сквозь свою планету 3 в ничью 4 — приходит в 4; целишь в свою — она принимает

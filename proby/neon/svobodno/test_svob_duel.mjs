@@ -4,10 +4,12 @@
 // 3. Коридор — решение: вес ves только у ответа, что ударил в саму стрелявшую планету.
 // 4. Ум видит, что броня Ядра тает (svob.bronya_spad): прогноз на 100-й секунде слабее брони, чем на 10-й.
 // 5. Случайное поле не ставит стоящий камень на прямую между Ядрами (одинокое Ядро не прячется вечно).
+// 6. Ответ в тени (svob.koridor.otvet_bez_sleda): залп назад по чужому открытому коридору сам коридора не открывает; залп мимо следа — открывает.
+// 7. Ядро догоняет (svob.dogon): у кого меньше планет, у того Ядро растёт быстрее; поровну — как обычно.
 // node proby/neon/svobodno/test_svob_duel.mjs — без браузера, секунды. Самопроверка: на сломанных числах (игла = веер, igla_k 0, v_strelka false, ot_osi нет) проверки обязаны дать красное.
 // Замер дуэлей (пары стратегий робот против робота): design/neon_svobodno/duel/zamer.sh.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zaryad, vesVoina } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zaryad, vesVoina, dogon } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
@@ -41,13 +43,22 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
       for (const k of S.kamni || []) { if (k.R) continue; vsego++; const ax = h[1].x - h[0].x, ay = h[1].y - h[0].y, L2 = ax * ax + ay * ay, u = Math.max(0, Math.min(1, ((k.cx - h[0].x) * ax + (k.cy - h[0].y) * ay) / L2));
         if (Math.hypot(k.cx - h[0].x - ax * u, k.cy - h[0].y - ay * u) < k.r + (K.ot_osi ?? 0.6) - 1e-9) blizko++; } }
     pas.kamnej = vsego; pas.naOsi = blizko; nado(vsego > 20 && blizko === 0, `камни на прямой между Ядрами: ${blizko} из ${vsego}`); }
+  // 6. Ответ в тени: 4 бьёт в 3 — коридор открыт; 3 отвечает по следу — свой коридор не открывает; 3 бьёт мимо следа — открывает
+  { const S = pole(P); S.botT = 1e9; poslat(S, P, 4, -1, false, { x: -2, y: -3, cel: -1, rb: F.igla }); const k4 = !!S.doma[4].kor; poslat(S, P, 3, -1, false, { x: -2, y: 2, cel: -1, rb: F.veer }); pas.tenOtvet = !!S.doma[3].kor;
+    const S2 = pole(P); S2.botT = 1e9; poslat(S2, P, 4, -1, false, { x: -2, y: -3, cel: -1, rb: F.igla }); poslat(S2, P, 3, -1, false, { x: 2, y: -3, cel: -1, rb: F.veer }); pas.tenMimo = !!S2.doma[3].kor;
+    nado(k4 && !pas.tenOtvet, `ответ по чужому коридору открыл свой коридор (коридор стрелка ${k4})`); nado(pas.tenMimo, 'залп мимо чужого следа не открыл коридор'); }
+  // 7. Ядро догоняет: у игрока на одну планету меньше — его Ядро растёт быстрее, у соперника — как обычно
+  { const S = pole(P); S.botT = 1e9; S.doma[2].vlad = 2; S.doma[2].n = 5; const a0 = S.doma[0].n = 10, b0 = S.doma[1].n = 10; for (let i = 0; i < 30; i++) shag(S, P, 1 / 30);
+    pas.dogonIgrok = Math.round((S.doma[0].n - a0) * 100) / 100; pas.dogonSop = Math.round((S.doma[1].n - b0) * 100) / 100;
+    nado(dogon(S, P, 1) > 1 && dogon(S, P, 2) === 1 && pas.dogonIgrok > pas.dogonSop * 1.2, `Ядро отстающего не растёт быстрее: ${pas.dogonIgrok} против ${pas.dogonSop} за 1 с`); }
   return { bed, pas }; }
 
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; console.log('  ПРОВАЛ: ' + chto); } };
 const R = pravilo(cfg()); for (const b of R.bed) ok(false, b); ok(R.bed.length === 0, 'правило дуэли');
 // Самопроверка: каждая порча обязана дать красное
-const porchi = { 'игла = веер': P => { P.svob.perezaryad_igla = P.svob.perezaryad_veer; }, 'igla_k 0': P => { P.svob.bot.igla_k = 0; }, 'v_strelka false': P => { P.svob.koridor.v_strelka = false; }, 'ot_osi нет': P => { delete P.svob.kamni.ot_osi; } };
+const porchi = { 'игла = веер': P => { P.svob.perezaryad_igla = P.svob.perezaryad_veer; }, 'igla_k 0': P => { P.svob.bot.igla_k = 0; }, 'v_strelka false': P => { P.svob.koridor.v_strelka = false; }, 'ot_osi нет': P => { delete P.svob.kamni.ot_osi; }, 'ответ в тени выключен': P => { P.svob.koridor.otvet_bez_sleda = false; }, 'догон выключен': P => { P.svob.dogon.vkl = false; } };
 const sp = Object.entries(porchi).map(([im, f]) => [im, pravilo(cfg(f)).bed.length]); for (const [im, n] of sp) ok(n > 0, `самопроверка: порча «${im}» не дала красного`);
 const p = R.pas;
+console.log(`ПАСПОРТ+: ответ в тени — коридор у отвечающего ${p.tenOtvet}, мимо следа ${p.tenMimo}; Ядро за 1 с: отстающее +${p.dogonIgrok}, ведущее +${p.dogonSop}`);
 console.log(`ПАСПОРТ: заказано: перезарядка широкого / среднего / иглы, удержание компьютера, вес коридора в стрелка и мимо, прогноз брони Ядра на 10-й и в конце спада, камни 150 случайных полей; вышло: перезарядка ${p.veer.toFixed(2)} / ${p.sred.toFixed(2)} / ${p.igla.toFixed(2)} с, компьютер держит ${(p.botDerzhit || 0).toFixed(2)} с (ширина ${(p.botRb || 0).toFixed(3)}), вес коридора ${p.vesV} в стрелка и ${p.vesDrug} мимо, Ядро в прогнозе ${p.prRan} → ${p.prPozd}, камней ${p.kamnej}, на оси ${p.naOsi}; самопроверка ${sp.map(([im, n]) => im + ' ' + n).join(', ')}`);
 console.log(oshibok ? `svob_duel: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_duel: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);

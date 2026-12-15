@@ -53,7 +53,7 @@ export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false) {
     if (!itog && otv && U.otvet_ranit) itog = { n: 0, ranit: U.otvet_ranit }; const Db = U.dobivanie; if (!itog && Db && c.tip === 'hq' && c.vlad && c.vlad !== kto && posl && posl.vlad === c.vlad && bylo.n - posl.n >= Db.dolya * bylo.n) itog = { n: 0, ranit: Db.ves, dobiv: true }; /* Ядро одним залпом не взять, но серия его добьёт: залп снимает не меньше доли dolya — бить, пока броня тает (svob.bronya_spad) */ if (!itog) continue; // ответ по коридору ценен и без захвата: искры там тяжелее, стрелок пуст и заряжается
     const nado = Math.max(1, poslano - itog.n + B.zapas), vid = moya ? 'zashchita' : itog.dobiv ? 'dobivanie' : otv ? 'otvet' : c.vlad === 0 && (P[c.id] || []).some(e => e.vlad !== kto) ? 'perehvat' : c.vlad && bylo.n < c.n * U.pustaya ? 'pustaya' : 'zahvat';
     if (tolkoSvoi && !moya && c.tip !== 'hq') continue;
-    const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (itog.ranit || 1) / (nado + tPosl * 2);
+    const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (vid === 'otvet' && D.svob.koridor.otvet_bez_sleda ? U.ves.ten || 1 : 1) /* ответ в тени: свой коридор он не откроет, отвечать ещё выгоднее */ * (itog.ranit || 1) / (nado + tPosl * 2);
     if (!luch || ves > luch.ves) luch = { c, ist, vid, ves };
   }
   return luch;

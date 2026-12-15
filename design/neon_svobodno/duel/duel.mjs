@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 const B=new URL('../../../proby/neon/svobodno/', import.meta.url).pathname;
-const { novayaPartiya, shag, poslat, pricel, luch, rPop, kamenXY, vidno, gotova, botFokus } = await import(B+'sim.js');
+export const SIM = await import(B+'sim.js'); const { novayaPartiya, shag, poslat, pricel, luch, rPop, kamenXY, vidno, gotova, botFokus } = await import(B+'sim.js');
 const { vybrat, primenit } = await import(B+'opyty.js');
 const UM = await import(B+'um.js');
 const RAW = JSON.parse(readFileSync(B+'neon.json'));
@@ -21,7 +21,7 @@ export const STRAT = {
   bot:     { rb:'bot', kor:true, gest:0 },
   passiv:  { rb:'adapt', kor:true, tolkoSvoi:true },
 };
-const GEST=0.35, JIT=0.02;
+const GEST=+(process.env.GEST||0.35), JIT=0.02;
 function rbFor(P,st,d,tx,ty){ const F=P.svob.fokus; if(st.rb==='veer')return [F.veer,0]; if(st.rb==='igla')return [F.igla,F.s]; if(st.rb==='bot'){ const f=botFokus(P,d,{x:tx,y:ty}); return [f.rb??0,f.derzhat]; }
   const L=hyp(tx-d.x,ty-d.y)||1, need=Math.max(F.igla,Math.min(F.veer,0.55/L)); return [need, F.s*(F.veer-need)/(F.veer-F.igla)]; }
 const ready=(S,P,d)=>gotova(S,P,d)&&!d.plan;
@@ -45,16 +45,17 @@ function proshMove(S,P,kto,moi){ let best=null; const G=P.svob.proshivka.garnizo
   return best&&best.val>=+(process.env.PV||1.6)?best:null; }
 export function play(seed,s1,s2,P,Tmax=+(process.env.TMAX||240)){ const S=novayaPartiya(P,seed); S.botT=1e9; const st={1:STRAT[s1],2:STRAT[s2]}, busy={1:0.3,2:0.3}, r={1:rg(seed*7+1),2:rg(seed*13+2)};
   const Pnk=cfg(Q=>{Q.svob.koridor.vkl=false;}); const stats={1:{},2:{}}; const ev={1:{},2:{}}; const posl=new Map(); const korHit={1:0,2:0}, hits={1:0,2:0};
-  const dt=1/30; OTL.length=0; while(!S.itog&&S.t<Tmax){ shag(S,P,dt); for(let i=OTL.length-1;i>=0;i--){ const o=OTL[i]; if(o.S!==S||o.at>S.t)continue; OTL.splice(i,1); if(o.d.vlad&&!S.itog){ const n=poslat(S,P,o.d.id,-1,false,o.q); if(n||o.d.plan)o.stats[o.kind]=(o.stats[o.kind]||0)+1; } }
+  const dt=1/30; OTL.length=0; while(!S.itog&&S.t<Tmax){ shag(S,P,dt); if(!S.snap)S.snap={}; for(const tt of [10,20,30]) if(S.snap[tt]==null&&S.t>=tt) S.snap[tt]=[1,2].map(k=>S.doma.filter(d=>d.vlad===k).reduce((a,d)=>a+d.n,0)+S.voiny.filter(w=>w.vlad===k).length); for(let i=OTL.length-1;i>=0;i--){ const o=OTL[i]; if(o.S!==S||o.at>S.t)continue; OTL.splice(i,1); if(o.d.vlad&&!S.itog){ const n=poslat(S,P,o.d.id,-1,false,o.q); if(n||o.d.plan)o.stats[o.kind]=(o.stats[o.kind]||0)+1; } }
     for(const e of S.sob){ const v=e.vlad; if(v&&ev[v]){ev[v][e.tip]=(ev[v][e.tip]||0)+1;} } S.sob.length=0;
     // track corridor-boosted sparks
     const zh=new Set(); for(const w of S.voiny){ zh.add(w.id); posl.set(w.id,[w.kor,w.vlad]); } for(const [id,[k,v]] of posl) if(!zh.has(id)){ if(k>=0)korHit[v]++; posl.delete(id);} 
     for(const kto of [1,2]){ busy[kto]-=dt; if(busy[kto]>0||S.itog)continue; const s=st[kto]; const moi=S.doma.filter(d=>d.vlad===kto); let hold=null;
       if(s.prosh){ const m=proshMove(S,P,kto,moi); if(m){ hold=fire(S,P,s,r[kto],m.d,m.e.x,m.e.y,-1,stats[kto],'prosh'); } }
+      if(hold==null&&s.custom){ const m=s.custom(S,P,kto,moi,ready,UM); if(m&&m.length){ let mh=0; for(const [d,c,kind] of m){ if(!ready(S,P,d))continue; const t=pricel(S,P,d,c); if(!t)continue; mh=Math.max(mh,fire(S,P,s,r[kto],d,t.x,t.y,t.cel,stats[kto],kind||'custom')); } hold=mh; } else if(s.only) hold=-0.0001; } if(hold===-0.0001){ busy[kto]=0.2; continue; }
       if(hold==null&&s.shajba){ const m=shajbaMove(S,P,kto,moi); if(m){ hold=fire(S,P,s,r[kto],m.d,m.ka.cx,m.ka.cy,-1,stats[kto],'shajba'); } }
       if(hold==null){ const Dv=s.kor?P:Pnk; let h=UM.hod(S,Dv,kto,s.ruk||8,false,!!s.tolkoSvoi); if(!h&&!s.tolkoSvoi){ const hq=S.doma.find(d=>d.tip==='hq'&&d.vlad&&d.vlad!==kto); const ist=moi.filter(d=>ready(S,P,d)&&d.n>=12&&vidno(S,P,d,hq)); const sum=ist.reduce((a,d)=>a+UM.polovina(P,d),0); if(ist.length&&sum>hq.n*1.2) h={c:hq,ist,vid:'dobiv'}; } if(h){ let mh=0; for(const d of h.ist){ if(!ready(S,P,d))continue; const t=pricel(S,P,d,h.c); if(!t)continue; mh=Math.max(mh,fire(S,P,s,r[kto],d,t.x,t.y,t.cel,stats[kto],'um_'+h.vid)); } hold=mh; } }
       busy[kto]=hold==null?0.2:(s.gest??GEST)+hold; }
   }
   if(process.env.DBG){ const kto=S.doma.filter(d=>d.vlad===1).length>2?1:2; console.log("t",S.t.toFixed(0),"doma",JSON.stringify(S.doma.map(d=>[d.id,d.tip[0],d.vlad,Math.round(d.n),+d.x.toFixed(1),+d.y.toFixed(1)]))); console.log("kamni",JSON.stringify(S.kamni.map(k=>[+k.cx.toFixed(1),+k.cy.toFixed(1),k.R?+k.R.toFixed(1):0,+k.r.toFixed(2)]))); console.log("hod",JSON.stringify((h=>h&&{c:h.c.id,vid:h.vid,ist:h.ist.map(d=>d.id)})(UM.hod(S,P,kto,3)))); console.log("ev", JSON.stringify(ev)); }
-  return { itog:S.itog, t:S.t, stats, ev, korHit, sila:[1,2].map(k=>S.doma.filter(d=>d.vlad===k).reduce((a,d)=>a+d.n,0)), pl:[1,2].map(k=>S.doma.filter(d=>d.vlad===k).length) };
+  return { snap:S.snap, itog:S.itog, t:S.t, stats, ev, korHit, sila:[1,2].map(k=>S.doma.filter(d=>d.vlad===k).reduce((a,d)=>a+d.n,0)), pl:[1,2].map(k=>S.doma.filter(d=>d.vlad===k).length) };
 }
