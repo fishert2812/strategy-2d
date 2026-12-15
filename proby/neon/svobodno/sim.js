@@ -216,7 +216,7 @@ export function shag(S, D, dt) {
       if (d.strel <= 0) {
         let cel = null, best = T.radius;
         for (const w of S.voiny) { if (w.vlad === d.vlad || w.ubit) continue; const L = Math.hypot(w.x - d.x, w.y - d.y); if (L < best) { best = L; cel = w; } }
-        if (cel) { cel.ubit = true; d.strel = T.pauza; S.sob.push({ tip: 'vystrel', dom: d.id, x: cel.x, y: cel.y, vlad: d.vlad }); } else d.strel = 0;
+        if (cel) { cel.ubit = true; d.strel = T.pauza; S.sob.push({ tip: 'vystrel', dom: d.id, x: cel.x, y: cel.y, vlad: d.vlad, kto: cel.vlad }); } else d.strel = 0;
       }
     }
   }
