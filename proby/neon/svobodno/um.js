@@ -27,7 +27,7 @@ export function potoki(S, D) {
 // Вернёт { vlad, n, pal } — pal: секунда, когда нынешний хозяин её потеряет (или -1).
 // S (если дан) — партия: броня Ядра берётся из sim.js → bronya на миг удара (svob.bronya_spad: броня тает со временем партии).
 export function prognoz(D, c, sob, T, minus = 0, S = null) {
-  const R = D.doma[c.tip], br0 = R.bronya || 1, br = t => S ? bronya({ t: S.t + t }, D, c) : br0; let vlad = c.vlad, n = c.n - minus, t = 0, pal = -1;
+  const R = D.doma[c.tip], br0 = R.bronya || 1, br = t => S ? bronya({ t: S.t + t, osada: S.osada }, D, c) : br0; let vlad = c.vlad, n = c.n - minus, t = 0, pal = -1;
   for (const e of (sob || []).slice().sort((a, b) => a.t - b.t)) { if (e.t > T) break;
     if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (e.t - t)); t = e.t;
     if (e.vlad === vlad) n += e.k; else { n -= e.k / br(e.t); if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; } } }
