@@ -3,7 +3,7 @@
 // Игла через два центра берёт ряд; при vkl: false — только первую. Правило одно для обеих сторон. Ядро — конец пути.
 // node proby/neon/svobodno/test_svob_proshivka.mjs — без браузера, секунды. Самопроверка: на сломанных числах проверки обязаны покраснеть.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat } from './sim.js';
+import { novayaPartiya, shag, poslat, luch, prodolzh, zalp } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg = (pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; P.svob.proshivka = { ...P.svob.proshivka, ...pr }; return P; };
@@ -15,12 +15,16 @@ let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { o
 const vystrel = (P, rb, kto = 1) => { const S = pole(P, kto), m = kto === 1 ? 1 : -1, n = poslat(S, P, 0, -1, false, { x: 0.01 * m, y: 3 * m, cel: -1, rb }); let pod = 0, prosh = 0, vb = 0;
   for (let i = 0; i < 240; i++) { shag(S, P, 1 / 30); for (const e of S.sob) { if (e.tip === 'podmoga' && e.dom === 2) pod++; if (e.tip === 'proshil') prosh++; if (e.dom === 3 && ['udar', 'zahvat', 'podmoga'].includes(e.tip)) vb++; } S.sob.length = 0; }
   return { n, pod, prosh, a: S.doma[2].vlad, b: S.doma[3].vlad, vb }; };
-function pravilo(P, Pv) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); }, F = P.svob.fokus, igla = F ? F.igla : 0, shir = F ? F.veer : 0.3;
+// Прогноз прицела (sim.js → prodolzh): тот же залп до выстрела — продолжится ли луч за первую планету и куда. Должен совпасть с тем, что сделает правило.
+const prognoz = (P, rb, kto = 1) => { const S = pole(P, kto), m = kto === 1 ? 1 : -1, d = S.doma[0], L = luch(S, P, d, 0.01 * m, 3 * m, -1), q = prodolzh(S, P, d, L, zalp(P, d)); return { pervaya: L.dom, dalshe: q ? q.dom : null }; };
+function pravilo(P, Pv) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); }, F = P.svob.fokus, igla = F ? F.igla : 0, shir = F ? F.veer * 2 : 0.3 /* ширина веера с запасом: при garnizon 2 полный веер veer ещё почти весь входит во вторую планету в 2,4 клетки за первой, разница с иглой — одна искра */;
   const r = vystrel(P, igla); nado(r.n > 0 && r.a === 1 && r.b === 1 && r.prosh >= 1, `игла через два центра не взяла ряд: первая ${r.a}, вторая ${r.b}, прошивок ${r.prosh}`);
   nado(r.a !== 1 || r.pod === P.svob.proshivka.garnizon, `в первую планету после захвата вошло ${r.pod} искр, а не garnizon`);
   const r2 = vystrel(P, igla, 2); nado(r2.a === 2 && r2.b === 2, `соперник иглой не прошил ряд: ${r2.a}, ${r2.b} — правило не одно для обеих сторон`);
   const v = vystrel(Pv, igla); nado(v.a === 1 && v.b === 0 && v.prosh === 0, `при vkl: false залп взял не одну планету: ${v.a}, ${v.b}, прошивок ${v.prosh}`);
   const w = vystrel(P, shir); nado(w.a === 1 && w.vb < r.vb, `широкий залп за первой целью не разлетелся: во вторую вошло ${w.vb} искр, иглой ${r.vb}`);
+  for (const [Px, rx, kto, imya] of [[P, r, 1, 'игла'], [P, r2, 2, 'игла соперника'], [Pv, v, 1, 'vkl:false']]) { const g = prognoz(Px, igla, kto), proshla = rx.prosh > 0 && rx.vb > 0;
+    nado(g.pervaya === 2 && (g.dalshe === 3) === proshla && (g.dalshe === null) === !proshla, `${imya}: прицел обещал ${g.dalshe === null ? 'конец луча на первой планете' : 'продолжение в планету ' + g.dalshe}, а правило ${proshla ? 'прошило в планету 3' : 'не прошило'}`); }
   return { bed, r, v, w }; }
 const P = cfg(), Pv = cfg({ vkl: false }); ok(P.svob.proshivka && P.svob.proshivka.vkl === true && P.svob.proshivka.garnizon >= 1, 'в neon.json нет svob.proshivka { vkl: true, garnizon }');
 const { bed, r, v, w } = pravilo(P, Pv); for (const b of bed) ok(false, b);

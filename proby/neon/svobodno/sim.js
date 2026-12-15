@@ -117,17 +117,24 @@ export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
 }
 const svSkor = (D, d) => { const T = D.doma[d.tip]; return (D.svob.skorost_k || 1) * D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 // Луч прицела: куда придёт искра с планеты d, если целить в точку (tx, ty) сейчас. Вернёт { tochki: [{ x, y, razryv }], dom: id | −1, konec: 'dom' | 'kamen' | 'mimo', t }.
-export function luch(S, D, d, tx, ty, cel = -1) { // cel — своя планета, в которую целит палец (она искру примет), иначе −1
-  const L = Math.hypot(tx - d.x, ty - d.y) || 1, w = { x: d.x, y: d.y, ux: (tx - d.x) / L, uy: (ty - d.y) / L, sk: svSkor(D, d), izId: d.id, vlad: d.vlad, cel }, vet = D.veter ? D.veter.sila * (S.veter || 1) : 0, dt = D.svob.luch_shag / w.sk, tochki = [{ x: w.x, y: w.y }];
-  for (let i = 0; i < 900; i++) { const bx = w.x, by = w.y; w.ugol = false; const q = svShag(S, D, w, dt, S.t + i * dt, vet);
+export function luch(S, D, d, tx, ty, cel = -1, w0 = null, t0 = 0) { // cel — своя планета, в которую целит палец (она искру примет), иначе −1; w0, t0 — продолжить полёт пробной искры с её места (прошивка, prodolzh)
+  const L = Math.hypot(tx - d.x, ty - d.y) || 1, w = w0 || { x: d.x, y: d.y, ux: (tx - d.x) / L, uy: (ty - d.y) / L, sk: svSkor(D, d), izId: d.id, vlad: d.vlad, cel }, vet = D.veter ? D.veter.sila * (S.veter || 1) : 0, dt = D.svob.luch_shag / w.sk, tochki = [{ x: w.x, y: w.y }];
+  for (let i = 0; i < 900; i++) { const bx = w.x, by = w.y; w.ugol = false; const q = svShag(S, D, w, dt, S.t + t0 + i * dt, vet);
     if (w.ugol) { if (Math.hypot(w.x - bx, w.y - by) > 1) tochki.push({ x: bx, y: by }, { x: w.x, y: w.y, razryv: true }); else tochki.push({ x: w.x, y: w.y }); } else if (vet && i % 4 === 3) tochki.push({ x: w.x, y: w.y });
-    if (q) { tochki.push({ x: w.x, y: w.y }); return { tochki, dom: q.dom ? q.dom.id : -1, konec: q.dom ? 'dom' : q, t: i * dt, usil: q.dom && D.svob.usil && D.svob.usil.tolko_obhod && !zaslon(S, D, d, q.dom) ? 1 : w.usil || 1 }; } }
-  return { tochki, dom: -1, konec: 'mimo', t: 900 * dt };
+    if (q) { tochki.push({ x: w.x, y: w.y }); return { tochki, dom: q.dom ? q.dom.id : -1, konec: q.dom ? 'dom' : q, t: t0 + i * dt, usil: q.dom && D.svob.usil && D.svob.usil.tolko_obhod && !zaslon(S, D, d, q.dom) ? 1 : w.usil || 1, w }; } }
+  return { tochki, dom: -1, konec: 'mimo', t: t0 + 900 * dt, w };
 }
 // Веер залпа (фокус): n лучей по ширине w (доля расстояния вбок, как o.rb у залпа). Вернёт лучи и долю, пришедшую туда же, куда средний луч. Тот же расчёт рисует веер прицела (main.js) — показ честный.
 export function veer(S, D, d, tx, ty, cel, w, n = 7) { const L = Math.hypot(tx - d.x, ty - d.y) || 1, ux0 = (tx - d.x) / L, uy0 = (ty - d.y) / L, c0 = luch(S, D, d, tx, ty, cel).dom, luchi = []; let pop = 0;
   for (let j = 0; j < n; j++) { const ug = w * (n > 1 ? 2 * j / (n - 1) - 1 : 0), un = Math.hypot(1, ug), ux = (ux0 - uy0 * ug) / un, uy = (uy0 + ux0 * ug) / un, q = luch(S, D, d, d.x + ux * L, d.y + uy * L, cel); q.v = c0 >= 0 && q.dom === c0; if (q.v) pop++; luchi.push(q); }
   return { luchi, dom: c0, pop: c0 >= 0 ? pop / n : 0 }; }
+// Сколько искр уйдёт залпом с планеты d сейчас (poslat шлёт ровно столько).
+export const zalp = (D, d) => Math.ceil((Math.floor(d.n) - d.ochered.reduce((s, o) => s + o.ost, 0)) * D.posyl.dolya);
+// Прошивка в прицеле (svob.proshivka): луч L с планеты d входит в чужую планету c (не Ядро). Если k искр залпа хватает на захват и сверх гарнизона garnizon ещё остаются — хвост летит дальше по той же прямой.
+// Вернёт луч продолжения (как luch, плюс ost — сколько искр пролетит, cherez — id взятой планеты) или null. Считает тот же svShag, что ведёт искру в бою: прогноз и правило одно (сторож — test_svob_proshivka). Не наводит: прямая та же, куда показал палец.
+export function prodolzh(S, D, d, L, k) { const Pr = D.svob && D.svob.proshivka, c = L && L.konec === 'dom' && L.w ? S.doma[L.dom] : null; if (!Pr || !Pr.vkl || !c || c.tip === 'hq' || c.vlad === d.vlad) return null;
+  const ost = k - (Math.floor(Math.max(0, c.n) * bronya(S, D, c) / vesVoina(D, L.w)) + 1) - Pr.garnizon; if (ost < 1) return null; // захват — когда гарнизон уйдёт ниже нуля; garnizon искр после захвата остаются в планете
+  const L2 = luch(S, D, d, 0, 0, -1, { ...L.w, skvoz: c.id, cel: -1 }, L.t); L2.ost = ost; L2.cherez = c.id; return L2; }
 // Куда целить с планеты d, чтобы попасть в планету c (ход компьютера и «Кипяток»): прямо в неё, с поправкой на ветер. null — прямого пути нет.
 export function pricel(S, D, d, c) {
   if (d.tip === 'chervo' && d.para === c.id && D.chervo) return { x: c.x, y: c.y, cel: c.id };
@@ -153,8 +160,7 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
   const iz = S.doma[izId], v = S.doma[vId];
   if (D.svob) { if (!iz || iz.vlad === 0 || S.itog || !tochka && (!v || iz === v)) return 0; if (!tochka) { tochka = pricel(S, D, iz, v); const B = D.svob.bot; if (tochka && B && iz.vlad === 2 && S.botT < 1e9) { const k = (S.r() * 2 - 1) * B.razbros, dx = tochka.x - iz.x, dy = tochka.y - iz.y; tochka = { x: tochka.x - dy * k, y: tochka.y + dx * k, cel: tochka.cel }; } } /* компьютер целит не идеально: рука дрожит на razbros (доля расстояния вбок) */ if (!tochka || Math.hypot(tochka.x - iz.x, tochka.y - iz.y) < 0.2) return 0; if (D.svob.perezaryad && S.t - (iz.vystT == null ? -99 : iz.vystT) < D.svob.perezaryad) { iz.plan = { x: tochka.x, y: tochka.y, cel: tochka.cel == null ? -1 : tochka.cel, vl: iz.vlad, rb: tochka.rb }; return 0; } /* планета после залпа перезаряжается (частый палец не сильнее меткого); новый приказ ждёт: выстрел уйдёт сам, как планета зарядится */ }
   else if (!iz || !v || iz === v || iz.vlad === 0 || S.itog) return 0;
-  const zanyato = iz.ochered.reduce((s, o) => s + o.ost, 0);
-  const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
+  const k = zalp(D, iz);
   if (k < 1) return 0;
   if (D.svob) { iz.vystT = S.t; if (D.svob.koridor && D.svob.koridor.vkl && D.svob.perezaryad) iz.kor = { x0: iz.x, y0: iz.y, tx: tochka.x, ty: tochka.y, rb: tochka.rb == null ? 0 : tochka.rb, do: S.t + D.svob.perezaryad }; } // след залпа — открытый коридор к планете до конца перезарядки
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
@@ -317,8 +323,8 @@ function sshibki(S, D, dt) {
 
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; if (c.prosh && c.prosh.z === w.z) c.prosh.ost--; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
-  c.n -= vesVoina(D, w) * (c.tip === 'hq' && (w.usil || 1) > 1 && D.svob && D.svob.usil.hq || 1) / bronya(S, D, c); c.udar = 1.2; // главную башню пробить труднее: один её защитник стоит нескольких нападающих
-  const chej = c.vlad, Pr = D.svob && D.svob.proshivka; if (c.n < 0) { zahvatit(S, D, c, w.vlad, 0); if (Pr && Pr.vkl && w.z != null && c.tip !== 'hq') c.prosh = { z: w.z, ost: Pr.garnizon }; } /* прошивка (neon.json → svob.proshivka): взявший залп оставляет garnizon искр, остальные летят дальше; Ядро — конец пути */ else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n });
+  const n0 = c.n; c.n -= vesVoina(D, w) * (c.tip === 'hq' && (w.usil || 1) > 1 && D.svob && D.svob.usil.hq || 1) / bronya(S, D, c); c.udar = 1.2; const ur = n0 - c.n; // ur — сколько снял этот удар (экран складывает урон залпа в одну цифру) // главную башню пробить труднее: один её защитник стоит нескольких нападающих
+  const chej = c.vlad, Pr = D.svob && D.svob.proshivka; if (c.n < 0) { const ie = S.sob.length; zahvatit(S, D, c, w.vlad, 0); if (S.sob[ie]) S.sob[ie].ur = ur; if (Pr && Pr.vkl && w.z != null && c.tip !== 'hq') c.prosh = { z: w.z, ost: Pr.garnizon }; } /* прошивка (neon.json → svob.proshivka): взявший залп оставляет garnizon искр, остальные летят дальше; Ядро — конец пути */ else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n, ur });
   if (chej && !D.sshibka && D.rozhd && D.rozhd.boj && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, c.x, c.y, D.rozhd.boj); // без сшибки на дороге вселенную греет бой у планеты: каждая искра, ударившая в чужую планету, даёт boj тепла
 }
 
