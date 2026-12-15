@@ -65,12 +65,17 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
 { const NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), U = RAW.uroki.uzly['1'];
   const urok = (zh, zalp) => { const P = cfg({}); P.urok = { ...U }; if (zh == null) delete P.urok.zhdat_zalpa; const S = novayaPartiya(P, 5), T = NT.nachalo(NJ, S, P, NT.novoe(NJ));
     let pervyj = -1; const hod = () => { if (pervyj < 0 && S.voiny.some(v => v.vlad === 2)) pervyj = S.t; };
-    for (let i = 0; i < 30 * 20; i++) { if (zalp != null && !S.poslano && S.t >= zalp) poslat(S, P, 0, -1, false, { x: 0, y: -3.4 }); shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); S.sob.length = 0; hod(); }
+    for (let i = 0; i < 30 * 20; i++) { if (zalp != null && !S.poslano && S.t >= zalp) poslat(S, P, 0, -1, false, { x: U.doma[0][0], y: U.doma[0][1] }); shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); S.sob.length = 0; hod(); }
     return pervyj; };
   ok(U.zhdat_zalpa > 0 && U.ruka, 'урок 1.1: нет чисел zhdat_zalpa / ruka');
   const zhdal = urok(U.zhdat_zalpa, null), posle = urok(U.zhdat_zalpa, 12), sam = urok(null, null);
   ok(zhdal < 0, 'урок 1.1: соперник пошёл до первого залпа игрока (на ' + zhdal.toFixed(1) + ' с)');
   ok(posle >= 12 + U.zhdat_zalpa - 0.1 && posle < 12 + U.zhdat_zalpa + 3, 'урок 1.1: после залпа на 12 с соперник пошёл на ' + posle.toFixed(1) + ' с, ждали ~' + (12 + U.zhdat_zalpa));
   ok(sam >= 0 && sam < 12, 'самопроверка: без zhdat_zalpa соперник урока не пошёл сам (' + sam + ')'); }
+
+// 11. Поле урока 1.1 разнесено (критик-новичок круга 2: колонка в 70 точек, палец закрывал соседей): от Ядра до каждой цели прямая не задевает другую (зазор ≥ 2 радиусов планеты), поле шире 3 клеток. Самопроверка: прежняя колонка — красная
+{ const pr = (doma, hy) => { const r = RAW.svob.r_pop; let min = 9; for (const a of doma) for (const b of doma) if (a !== b) { const dx = a[0], dy = a[1] + hy, L2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, (b[0] * dx + (b[1] + hy) * dy) / L2)); min = Math.min(min, Math.hypot(b[0] - t * dx, b[1] + hy - t * dy)); } const xs = doma.map(d => d[0]); return min >= 2 * r && Math.max(...xs) - Math.min(...xs) > 3; };
+  ok(pr(RAW.uroki.uzly['1'].doma, RAW.pole.hq_y), 'урок 1.1: цели на одной прямой от Ядра или поле узкое');
+  ok(!pr([[0, -3.4], [0, -1.2], [0, 1.0]], RAW.pole.hq_y), 'самопроверка: колонка урока 1.1 прошла проверку разнесённости'); }
 
 console.log(oshibok ? `svobodno: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svobodno: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
