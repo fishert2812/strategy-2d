@@ -16,6 +16,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   let Kc = null, tc = 0, K = null, tik = 0, V = null, vvod = {}, chuzhK = -1, gryaz = false, nakop = 0, zhivT = 0, slyshal = 0, znaet = false, z = 0;
   let itog = 0, itogK = 0, fin = null, konecT = 0, poslK = 0, poslT = 0, rtt = 0, rtty = [], pingE = 0, pingT = 0, chasy = [], snimki = {}, sled = {}, otkatov = 0;
   let ya = false, on = false, schet = [0, 0], statT = 0, zhdal = false, zhdetOtlov = null, svR = false; // svR — свободный выстрел в партии: решает галочка хозяина, друг берёт из «старта»
+  let chuzhP = null, prSl = 0, prBylo = false; // чужой прицел (ТРИЗ «Прицел виден»): пока друг держит палец, его точка и ширина приходят раз в svob.vid.chuzhoj.shag_s — только вид, в партию не входит
   let hodN = Math.floor(Math.random() * 1e9), vidal = new Set(), zametka = '', obnT = 0, obnBylo = 0, ozhilZhdet = false, smT = 0; // vidal — номера ходов друга: письмо могло прийти двумя дорогами; zametka — строка вместо «жду» на экране входа
   // Kc — точно известное поле на такте tc; K — поле «сейчас» на такте tik (со своими ходами и тем, что уже знаем о ходах друга);
   // V — то, что видит игрок (у друга повёрнуто); vvod[такт] — ходы обоих [кто, откуда, куда]; chuzhK — до какого такта друг сказал все ходы
@@ -47,7 +48,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     sv = (new URLSearchParams(location.search).get('svyaz') === 'vkladki' ? vkladki : svyaz)(br, `s2d-neon/${kod}/${rol === 'h' ? 'g' : 'h'}`, `s2d-neon/${kod}/${rol}`, pismo, s => { OT.z('сеть', 'ящик ' + brI, s); if (s === 'svyaz') clearTimeout(t); if (s === 'svyaz' && rol === my && my === 'h') mayakSlat(); if (s === 'svyaz' && rol === my && my === 'g' && !K && O.mayak) { gSv = true; if (mayak === -2) { mayak = 0; gProb = 1; } if (mayak === 0) { clearTimeout(mayT); mayT = setTimeout(netMayaka, O.mayak.zhdu_s * 1000); } } if (s === 'svyaz' && ozhilZhdet && rol === my) { ozhilZhdet = false; sv.poslat({ t: 'ozhil', ot: moj, komu: rol === 'h' ? gost : undefined }); if (igra) otchet(true); } if (rol === my && !K) ekran(); }, rol === 'h' && O.mayak ? { t: hT(), m: { t: 'mayak', net: 1, ot: moj } } : null);
   }
   function start(semya) { // новая партия у обоих: одни и те же числа, расклад по semya
-    igra = true; z = semya; tc = tik = 0; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
+    igra = true; z = semya; tc = tik = 0; chuzhP = null; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
     chasy = []; snimki = {}; sled = {}; prinyato = { 1: 0, 2: 0 }; ya = on = false; slyshal = performance.now(); vidal = new Set(); zametka = '';
     c.novaya({ semya, ur: 0, zakon: '', stol: '', onlajn: { ...Object.fromEntries(O.vkl.map(k => [k, true])), ...(svR ? { svob: true } : {}) } }); P = c.P();
     V = c.S(); V.botT = 1e12; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
@@ -108,6 +109,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }
     if (m.t === 'ozhil') { OT.z(MZ.set, MZ.drug_razvernul); if (pr) pr.zakryt(); rtcN = 0; rtcT = 0; if (igra) otchet(true); return; } // его прямая дорога умерла в фоне: наша тоже уже никуда не ведёт
+    if (m.t === 'pricel') { if (igra && m.z === z) { const g = rol === 'g' ? -1 : 1, q = m.p; chuzhP = q ? { ist: q[0], cel: q[1], x: g * q[2], y: g * q[3], rb: q[4], s: q[5], t } : null; } return; } // прицел друга: точка на поле хозяина, у друга повёрнута
     if (m.t === 'smajl') { if (O.smajly.spisok.includes(m.e)) smajl(m.e, false); return; }
     if (rol === 'h' && m.t === 'privet' && !igra && !gost && !m.v && m.ver && m.ver !== D.versiya) { // версии разошлись: старшая не начинает, младшая обновляется сама и входит снова
       OT.z(MZ.vd, MZ.versiya + ' ' + m.ver, MZ.moya + ' ' + D.versiya); if (m.ver > D.versiya) { sv.poslat({ t: 'obnovlyayus', ot: moj, komu: m.ot }); obnovitsya(); } else { sv.poslat({ t: 'staraya', ot: moj, komu: m.ot, ver: D.versiya }); if (!zametka) { zametka = TX('drug_obnovlyaet'); ekran(); } } return; }
@@ -232,6 +234,9 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     konec(S) { const pob = S.itog === 1; igra = false; zabyt(); schet[pob ? 0 : 1]++; ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
       $('ktitul').textContent = tx(D.tekst, pob ? 'itog.pobeda' : 'itog.pogaslo'); $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = TX('revansh');
       $('ktext').innerHTML = `<small>${TX(m ? 'itog_min' : 'itog', { m, s, n: S.zahvatov || 0 })}</small><br>${TX('schet', { a: schet[0], b: schet[1] })}<br><span class="drzh"></span>`; },
+    pricel(q, shag) { if (!igra || !sv || itog) return; const t = performance.now(); if (!q) { if (prBylo) { prBylo = false; shli({ t: 'pricel', ot: moj, z }); } return; } if (t - prSl < shag * 1000) return; prSl = t; prBylo = true; const g = rol === 'g' ? -1 : 1;
+      shli({ t: 'pricel', ot: moj, z, p: [q.ist, q.cel, +(g * q.x).toFixed(3), +(g * q.y).toFixed(3), +q.rb.toFixed(4), +q.s.toFixed(2)] }); }, // свой прицел другу, пока держу палец; отпустил — одно письмо без точки
+    chuzhoj(zhivet) { const q = chuzhP, t = performance.now(); return q && t - q.t < zhivet * 1000 ? { ist: q.ist, cel: q.cel, x: q.x, y: q.y, rb: q.rb, s: q.s + (t - q.t) / 1000 } : null; }, // прицел друга на моём (повёрнутом) поле; письмо давно не шло — гаснет
     menu: () => ekran(''), voiti, vernutsya, zapis, posleObnov,
     shapka: () => rol ? [`Вдвоём: ${rol === 'h' ? 'я хозяин' : 'я друг'}, код ${kod}, связь ${put === 'pryamo' ? 'прямая' : 'через ящик ' + brI}, дорога ${Math.round(rtt)} мс, такт ${tik}, точно известно до ${tc}, друг сказал до ${chuzhK}, откатов ${otkatov}`] : [],
     zhurnalDruga: () => !rol || !sv || !znaet ? Promise.resolve(null) : new Promise(ok => { const t = setTimeout(() => { zhdetOtlov = null; ok(null); }, D.otlov.drug_s * 1000); zhdetOtlov = q => { clearTimeout(t); zhdetOtlov = null; ok(q); }; shli({ t: 'otlov?', ot: moj, e: Date.now() }); }), // журнал друга для отчёта: его часы сверяем по середине дороги
