@@ -5,14 +5,14 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno } from './sim.js';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya } from './sim.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
 const uhodit = d => Math.min(Math.max(0, Math.floor(d.n)), d.ochered.reduce((s, o) => s + o.ost, 0)); // искры, что уже стоят в очереди на выход: на планете их, считай, нет
 // Ответ по коридору (svob.koridor): чужая планета c только что дала залп и перезаряжается; путь от моей d к ней идёт по следу залпа — искры там быстрее и тяжелее.
 // Открытый коридор есть — бот отвечает с планет, что стоят в нём (не с ближних). Бот не наводится: бьёт в середину планеты, как всегда; коридор узкий (игла) — его прямой путь в него просто не входит.
-const vKor = (S, D, d, c) => { const K = D.svob && D.svob.koridor; if (!K || !c.vlad || c.vlad === d.vlad || !korOtkryt(D, c, S.t) || S.t - (d.vystT == null ? -99 : d.vystT) < D.svob.perezaryad) return null; const L = mezhdu(d, c) || 1, ux = (c.x - d.x) / L, uy = (c.y - d.y) / L;
+const vKor = (S, D, d, c) => { const K = D.svob && D.svob.koridor; if (!K || !c.vlad || c.vlad === d.vlad || !korOtkryt(D, c, S.t) || !gotova(S, D, d)) return null; const L = mezhdu(d, c) || 1, ux = (c.x - d.x) / L, uy = (c.y - d.y) / L;
   return [0, Math.max(0, L - K.vhod - 0.2)].some(a => vKoridore(D, c, d.x + ux * a, d.y + uy * a, ux, uy) >= K.vhod) ? K : null; };
 export const polovina = (D, d) => Math.ceil((Math.floor(d.n) - d.ochered.reduce((s, o) => s + o.ost, 0)) * D.posyl.dolya);
 
@@ -25,11 +25,12 @@ export function potoki(S, D) {
 }
 // Прогноз планеты c: её хозяин и искры через T секунд. sob — что к ней идёт (potoki + пробные посылы), minus — сколько искр с неё сейчас уйдёт.
 // Вернёт { vlad, n, pal } — pal: секунда, когда нынешний хозяин её потеряет (или -1).
-export function prognoz(D, c, sob, T, minus = 0) {
-  const R = D.doma[c.tip], br = R.bronya || 1; let vlad = c.vlad, n = c.n - minus, t = 0, pal = -1;
+// S (если дан) — партия: броня Ядра берётся из sim.js → bronya на миг удара (svob.bronya_spad: броня тает со временем партии).
+export function prognoz(D, c, sob, T, minus = 0, S = null) {
+  const R = D.doma[c.tip], br0 = R.bronya || 1, br = t => S ? bronya({ t: S.t + t }, D, c) : br0; let vlad = c.vlad, n = c.n - minus, t = 0, pal = -1;
   for (const e of (sob || []).slice().sort((a, b) => a.t - b.t)) { if (e.t > T) break;
     if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (e.t - t)); t = e.t;
-    if (e.vlad === vlad) n += e.k; else { n -= e.k / br; if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; } } }
+    if (e.vlad === vlad) n += e.k; else { n -= e.k / br(e.t); if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; } } }
   if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (T - t));
   return { vlad, n, pal };
 }
@@ -38,19 +39,19 @@ export function prognoz(D, c, sob, T, minus = 0) {
 export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false) {
   const B = D.bot, U = D.um, moi = S.doma.filter(d => d.vlad === kto); if (!moi.length || !U) return null;
   const P = potoki(S, D), svob = new Map(); // сколько искр планета может отдать, не погибнув: вся половина, если ей ничто не грозит или её уже не спасти
-  for (const d of moi) { const k = polovina(D, d); if (k < 2) continue; const tak = prognoz(D, d, P[d.id], U.vidit_s, uhodit(d)), bez = prognoz(D, d, P[d.id], U.vidit_s, uhodit(d) + k); svob.set(d.id, tak.vlad !== kto ? { k, uvod: true } : bez.vlad === kto ? { k } : null); }
+  for (const d of moi) { const k = polovina(D, d); if (k < 2) continue; const tak = prognoz(D, d, P[d.id], U.vidit_s, uhodit(d), S), bez = prognoz(D, d, P[d.id], U.vidit_s, uhodit(d) + k, S); svob.set(d.id, tak.vlad !== kto ? { k, uvod: true } : bez.vlad === kto ? { k } : null); }
   let luch = null;
   for (const c of S.doma) {
     if (bezHq && c.tip === 'hq' && c.vlad !== kto) continue;
-    const ist = [], proba = (P[c.id] || []).slice(); let tPosl = 0, poslano = 0, itog = null, otv = false;
+    const ist = [], proba = (P[c.id] || []).slice(); let tPosl = 0, poslano = 0, itog = null, otv = false, posl = null;
     const vKorid = D.svob && korOtkryt(D, c, S.t) ? moi.filter(d => d !== c && svob.get(d.id) && vKor(S, D, d, c) && vidno(S, D, d, c)).sort((a, b) => put(D, a, c) - put(D, b, c)) : [], blizh = vKorid.length ? vKorid.slice(0, ruk || B.istochnikov) : D.svob ? blizhVidnye(S, D, moi.filter(d => d !== c && svob.get(d.id)), c, ruk || B.istochnikov) : moi.filter(d => d !== c && svob.get(d.id)).sort((a, b) => put(D, a, c) - put(D, b, c)).slice(0, ruk || B.istochnikov); if (!blizh.length) continue;
-    const moya = c.vlad === kto, t0 = moya ? U.vidit_s : put(D, blizh[0], c) + U.zapas_s, bylo = prognoz(D, c, P[c.id], t0, uhodit(c));
+    const moya = c.vlad === kto, t0 = moya ? U.vidit_s : put(D, blizh[0], c) + U.zapas_s, bylo = prognoz(D, c, P[c.id], t0, uhodit(c), S);
     if (bylo.vlad === kto && bylo.pal < 0) continue; // и так моя (или уже берётся тем, что летит)
     for (const d of blizh) { const K = vKor(S, D, d, c), p = put(D, d, c) / (K ? K.skor : 1), k = svob.get(d.id).k, t = k * D.voin.vyhod_s + p; if (c.vlad === kto && bylo.pal >= 0 && t > bylo.pal + U.otbit_s) continue; // подмога, что опоздает надолго, — не подмога
       ist.push(d); poslano += k; otv = otv || !!K; tPosl = Math.max(tPosl, t); for (let i = 0; i < k; i++) proba.push({ t: i * D.voin.vyhod_s + p, vlad: kto, k: K ? K.ves : 1 });
-      const q = prognoz(D, c, proba, (moya ? Math.max(tPosl, U.vidit_s) : tPosl) + U.zapas_s, uhodit(c)); if (q.vlad === kto && q.n >= B.zapas && (!moya || q.pal < 0 || U.otbit_s > 0)) { itog = q; break; } }
-    if (!itog && otv && U.otvet_ranit) itog = { n: 0, ranit: U.otvet_ranit }; if (!itog) continue; // ответ по коридору ценен и без захвата: искры там тяжелее, стрелок пуст и заряжается
-    const nado = Math.max(1, poslano - itog.n + B.zapas), vid = moya ? 'zashchita' : otv ? 'otvet' : c.vlad === 0 && (P[c.id] || []).some(e => e.vlad !== kto) ? 'perehvat' : c.vlad && bylo.n < c.n * U.pustaya ? 'pustaya' : 'zahvat';
+      const q = posl = prognoz(D, c, proba, (moya ? Math.max(tPosl, U.vidit_s) : tPosl) + U.zapas_s, uhodit(c), S); if (q.vlad === kto && q.n >= B.zapas && (!moya || q.pal < 0 || U.otbit_s > 0)) { itog = q; break; } }
+    if (!itog && otv && U.otvet_ranit) itog = { n: 0, ranit: U.otvet_ranit }; const Db = U.dobivanie; if (!itog && Db && c.tip === 'hq' && c.vlad && c.vlad !== kto && posl && posl.vlad === c.vlad && bylo.n - posl.n >= Db.dolya * bylo.n) itog = { n: 0, ranit: Db.ves, dobiv: true }; /* Ядро одним залпом не взять, но серия его добьёт: залп снимает не меньше доли dolya — бить, пока броня тает (svob.bronya_spad) */ if (!itog) continue; // ответ по коридору ценен и без захвата: искры там тяжелее, стрелок пуст и заряжается
+    const nado = Math.max(1, poslano - itog.n + B.zapas), vid = moya ? 'zashchita' : itog.dobiv ? 'dobivanie' : otv ? 'otvet' : c.vlad === 0 && (P[c.id] || []).some(e => e.vlad !== kto) ? 'perehvat' : c.vlad && bylo.n < c.n * U.pustaya ? 'pustaya' : 'zahvat';
     if (tolkoSvoi && !moya && c.tip !== 'hq') continue;
     const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (itog.ranit || 1) / (nado + tPosl * 2);
     if (!luch || ves > luch.ves) luch = { c, ist, vid, ves };
