@@ -80,11 +80,23 @@ function svobPole(D, seed, doma) {
 const svUsil = (S, D, w, k) => { const C = D.svob; if (!C.usil) return; if (C.usil.tolko_obhod && w.v >= 0 && S.doma[w.izId] && !zaslon(S, D, S.doma[w.izId], S.doma[w.v])) return; /* усиление — награда за обход преграды: если цель видна с планеты прямо, отскок и портал веса не дают («бей в стену» не выгодно само по себе) */ w.usil = Math.min(C.usil.max, (w.usil || 1) * C.usil[k]); };
 // Броня Ядра в свободном выстреле тает со временем партии (svob.bronya_spad: [с какой секунды, до какой, до какого числа]): затяжная осада кончается сама.
 export const bronya = (S, D, c) => { const b = D.doma[c.tip].bronya || 1, T = c.tip === 'hq' && D.svob && D.svob.bronya_spad; if (!T || S.t <= T[0]) return b; return b + (Math.min(b, T[2]) - b) * Math.min(1, (S.t - T[0]) / (T[1] - T[0])); };
+// Шайба (svob.shajba): искра, погасшая в камне, толкает его по линии «точка удара → центр». В центр — вся сила вперёд, по краю — вбок и слабее (доля — косинус угла между полётом искры и этой линией). Кружащий камень (k.R) стоит на своём круге, если не krug.
+const svTolk = (D, k, w, p) => { const H = D.svob.shajba; if (!H || !H.vkl || k.R && !H.krug) return; if (k.R) { k.cx = p.x; k.cy = p.y; k.R = 0; } const nx = p.x - w.x, ny = p.y - w.y, L = Math.hypot(nx, ny) || 1, c = Math.max(0, (w.ux * nx + w.uy * ny) / L) * H.imp; k.vx = (k.vx || 0) + nx / L * c; k.vy = (k.vy || 0) + ny / L * c; k.kto = w.vlad; };
+// Едущий камень: трение; боковой край отражает там же, где искру (зеркало), иначе — и сверху, снизу — камень встаёт; к Ядру ближе svob.kamni.ot_yadra не подъезжает (вечной пробки нет); въехал в планету — гасит её искры (taran_k за единицу скорости, не больше taran_max) и встаёт; камни бьются друг о друга, как шары.
+function svKamni(S, D, dt) { const H = D.svob.shajba, P = D.pole, K = S.kamni; if (!H || !H.vkl || !K) return; const tr = Math.exp(-H.trenie * dt), OY = D.svob.kamni.ot_yadra || 0, stop = k => { k.vx = k.vy = 0; };
+  for (const k of K) { if (k.R || !k.vx && !k.vy) continue; k.vx *= tr; k.vy *= tr; if (Math.hypot(k.vx, k.vy) < H.v_stop) { stop(k); continue; }
+    const bx = k.cx, by = k.cy, kr = P.shir / 2 - k.r, ky = P.vys / 2 - k.r; k.cx += k.vx * dt; k.cy += k.vy * dt;
+    if (Math.abs(k.cx) > kr) { const sd = Math.sign(k.cx); if (!S.zerkala || S.zerkala.some(z => z.s === sd && k.cy >= z.y0 && k.cy <= z.y1)) { k.cx = sd * 2 * kr - k.cx; k.vx = -k.vx; S.sob.push({ tip: 'otskok', x: sd * P.shir / 2, y: k.cy, vlad: k.kto || 0 }); } else { k.cx = sd * kr; stop(k); } }
+    if (Math.abs(k.cy) > ky) { k.cy = Math.sign(k.cy) * ky; stop(k); }
+    if (S.doma.some(d => d.tip === 'hq' && Math.hypot(d.x - k.cx, d.y - k.cy) < Math.max(OY, rPop(D, d) + k.r) && Math.hypot(d.x - k.cx, d.y - k.cy) < Math.hypot(d.x - bx, d.y - by))) { k.cx = bx; k.cy = by; stop(k); continue; }
+    for (const d of S.doma) { const L = Math.hypot(k.cx - d.x, k.cy - d.y), R = rPop(D, d) + k.r; if (L >= R) continue; const n = Math.min(d.n, H.taran_max, Math.ceil(Math.hypot(k.vx, k.vy) * H.taran_k)); d.n -= n; d.udar = 0.3; k.cx = d.x + (k.cx - d.x) / (L || 1) * R; k.cy = d.y + (k.cy - d.y) / (L || 1) * R; stop(k); S.sob.push({ tip: 'taran', dom: d.id, n: Math.round(n), x: k.cx, y: k.cy, vlad: k.kto || 0 }); break; }
+    for (const q of K) { if (q === k) continue; const p = kamenXY(q, S.t), dx = k.cx - p.x, dy = k.cy - p.y, L = Math.hypot(dx, dy) || 1, R = k.r + q.r; if (L >= R) continue; const nx = dx / L, ny = dy / L, vn = k.vx * nx + k.vy * ny - (q.R ? 0 : (q.vx || 0) * nx + (q.vy || 0) * ny); k.cx = p.x + nx * R; k.cy = p.y + ny * R; if (vn >= 0) continue;
+      if (q.R) { k.vx -= 2 * vn * nx; k.vy -= 2 * vn * ny; } else { k.vx -= vn * nx; k.vy -= vn * ny; q.vx = (q.vx || 0) + vn * nx; q.vy = (q.vy || 0) + vn * ny; q.kto = k.kto; } S.sob.push({ tip: 'kamen', x: p.x + nx * q.r, y: p.y + ny * q.r, vlad: k.kto || 0 }); } } } // кружащий камень — стенка, свободный принимает удар (равные массы)
 export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
   const C = D.svob, P = D.pole, sk = w.sk * (C.ryvok && (w.put || 0) < C.ryvok.put ? C.ryvok.k : 1); /* рывок: первые клетки залп летит быстрее — от пальца до удара меньше ждать */ w.x += w.ux * sk * dt + vet * dt; w.y += w.uy * sk * dt; w.put = (w.put || 0) + sk * dt;
   if (Math.abs(w.x) > P.shir / 2) { if ((w.otsk || 0) >= C.otskok || S.zerkala && !S.zerkala.some(z => z.s === Math.sign(w.x) && w.y >= z.y0 && w.y <= z.y1)) return 'mimo'; /* край отражает только там, где стоит зеркало */ w.otsk = (w.otsk || 0) + 1; svUsil(S, D, w, 'otskok'); w.ux = -w.ux; w.x = Math.sign(w.x) * P.shir - w.x; w.ugol = true; if (zhivaya) S.sob.push({ tip: 'otskok', x: w.x, y: w.y, vlad: w.vlad }); }
   if (Math.abs(w.y) > P.vys / 2) return 'mimo';
-  for (const k of S.kamni || []) { const p = kamenXY(k, t); if (Math.hypot(p.x - w.x, p.y - w.y) < k.r) return 'kamen'; }
+  for (const k of S.kamni || []) { const p = kamenXY(k, t); if (Math.hypot(p.x - w.x, p.y - w.y) < k.r) { if (zhivaya) svTolk(D, k, w, p); return 'kamen'; } }
   const pt = S.portaly || []; for (let i = 0; i < pt.length; i++) { const L = Math.hypot(pt[i].x - w.x, pt[i].y - w.y);
     if (w.port === i) { if (L > C.portal.r + 0.15) w.port = -1; } else if (L < C.portal.r && w.port == null) { const q = pt[pt[i].para]; if (zhivaya) S.sob.push({ tip: 'portal', x: pt[i].x, y: pt[i].y, x2: q.x, y2: q.y, vlad: w.vlad }); w.x += q.x - pt[i].x; w.y += q.y - pt[i].y; w.port = pt[i].para; w.ugol = true; svUsil(S, D, w, 'portal'); break; } } // портал берёт искру один раз за полёт
   for (const d of S.doma) { const L = Math.hypot(d.x - w.x, d.y - w.y), R = rPop(D, d); if (d.id === w.izId && !w.vysh) { if (L > R + 0.05) w.vysh = true; continue; } if (L >= R || d.id === w.skvoz) continue;
@@ -187,6 +199,7 @@ export function shag(S, D, dt) {
     if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
+  if (D.svob) svKamni(S, D, dt); // шайба: камни едут после искр, что их толкнули
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
