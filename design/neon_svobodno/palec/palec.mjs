@@ -4,7 +4,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process';
 const pw = await import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
 const SC = JSON.parse(process.argv[2] || '{}'), OUT = process.argv[3] || '/tmp/palec', W = +(process.argv[4] || 390), H = +(process.argv[5] || 844);
-const PROBY = path.resolve('/home/user/strategy-2d/proby');
+const PROBY = path.resolve(new URL('../../../proby', import.meta.url).pathname); // своя копия репозитория (worktree тоже)
 const TIP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 const srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
