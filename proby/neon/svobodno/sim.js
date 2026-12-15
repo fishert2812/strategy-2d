@@ -81,7 +81,10 @@ function svobPole(D, seed, doma) {
 // Обходной удар тяжелее прямого: отскок от края и портал умножают вес искры (svob.usil), не выше max. Так хитрый путь стоит прицела.
 const svUsil = (S, D, w, k) => { const C = D.svob; if (!C.usil) return; if (C.usil.tolko_obhod && w.v >= 0 && S.doma[w.izId] && !zaslon(S, D, S.doma[w.izId], S.doma[w.v])) return; /* усиление — награда за обход преграды: если цель видна с планеты прямо, отскок и портал веса не дают («бей в стену» не выгодно само по себе) */ w.usil = Math.min(C.usil.max, (w.usil || 1) * C.usil[k]); };
 // Броня Ядра в свободном выстреле тает со временем партии (svob.bronya_spad: [с какой секунды, до какой, до какого числа]): затяжная осада кончается сама.
-export const bronya = (S, D, c) => { const b = D.doma[c.tip].bronya || 1, T = c.tip === 'hq' && D.svob && D.svob.bronya_spad; if (!T || S.t <= T[0]) return b; return b + (Math.min(b, T[2]) - b) * Math.min(1, (S.t - T[0]) / (T[1] - T[0])); };
+export const bronya = (S, D, c) => { const b0 = D.doma[c.tip].bronya || 1, T = c.tip === 'hq' && D.svob && D.svob.bronya_spad, b = !T || S.t <= T[0] ? b0 : b0 + (Math.min(b0, T[2]) - b0) * Math.min(1, (S.t - T[0]) / (T[1] - T[0])), o = c.tip === 'hq' && S.osada ? S.osada[c.vlad] || 0 : 0; return b + (Math.min(b, 1) - b) * o; };
+// Осада (svob.osada): чьи силы (искры на планетах) меньше dolya сил соперника, у того Ядро гаснет — за s секунд броня тает до 1, рост Ядра падает до rost; силы вернулись — Ядро разгорается так же. Ядро держит бой, пока он равный, и падает, когда исход ясен.
+export function osada(S, D, dt) { const O = D.svob && D.svob.osada; if (!O || !O.vkl) return; const s = [0, 0, 0]; for (const d of S.doma) if (d.vlad) s[d.vlad] += Math.max(0, d.n); const o = S.osada || (S.osada = [0, 0, 0]); for (const k of [1, 2]) o[k] = Math.max(0, Math.min(1, o[k] + (s[k] < O.dolya * s[3 - k] ? dt : -dt) / O.s)); }
+const osadaRost = (S, D, d) => { const O = D.svob && D.svob.osada, o = d.tip === 'hq' && S.osada ? S.osada[d.vlad] || 0 : 0; return o && O ? 1 - o * (1 - O.rost) : 1; };
 // Шайба (svob.shajba): искра, погасшая в камне, толкает его по линии «точка удара → центр». В центр — вся сила вперёд, по краю — вбок и слабее (доля — косинус угла между полётом искры и этой линией). Кружащий камень (k.R) стоит на своём круге, если не krug.
 const svTolk = (D, k, w, p) => { const H = D.svob.shajba; if (!H || !H.vkl || k.R && !H.krug) return; if (k.R) { k.cx = p.x; k.cy = p.y; k.R = 0; } const nx = p.x - w.x, ny = p.y - w.y, L = Math.hypot(nx, ny) || 1, c = Math.max(0, (w.ux * nx + w.uy * ny) / L) * H.imp; k.vx = (k.vx || 0) + nx / L * c; k.vy = (k.vy || 0) + ny / L * c; k.kto = w.vlad; };
 // Едущий камень: трение; боковой край отражает там же, где искру (зеркало), иначе — и сверху, снизу — камень встаёт; к Ядру ближе svob.kamni.ot_yadra не подъезжает (вечной пробки нет); въехал в планету — гасит её искры (taran_k за единицу скорости, не больше taran_max) и встаёт; камни бьются друг о друга, как шары.
@@ -186,13 +189,13 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
 
 export function shag(S, D, dt) {
   if (S.itog) return;
-  S.t += dt;
+  S.t += dt; osada(S, D, dt);
   if (perezaryadVkl(D)) for (const d of S.doma) if (d.plan) { if (d.plan.vl !== d.vlad) d.plan = null; else if (gotova(S, D, d) && !(d.plan.pora > S.t)) { const q = d.plan; d.plan = null; poslat(S, D, d.id, -1, false, q); } }
   if (D.cel && S.t >= D.cel.t_s) { if (D.cel.tip === 'derzhis') { S.itog = 1; S.uderzhal = true; S.sob.push({ tip: 'konec', kto: 1, uderzhal: true }); } else { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); } return; } // время цели вышло: «Продержись» — выстоял, «Успей» — не успел
   const V = D.voin;
   for (const d of S.doma) {
     const T = D.doma[d.tip];
-    if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1) * (d.tip === 'hq' && D.svob && D.svob.dogon ? dogon(S, D, d.vlad) : 1));
+    if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1) * (d.tip === 'hq' && D.svob && D.svob.dogon ? dogon(S, D, d.vlad) : 1) * osadaRost(S, D, d));
     if (d.udar > 0) d.udar -= dt;
     if (D.kipyatok && d.vlad && (!D.kipyatok.tolko || d.vlad === D.kipyatok.tolko) && d.n >= Math.min(T.potolok, D.kipyatok.potolok) - 0.01) { d.n = Math.min(d.n, Math.max(Math.min(T.potolok, D.kipyatok.potolok), d.n - dt * 3)); // кипяток: полная башня сама шлёт половину в ближайшую чужую
       if (!d.ochered.length && S.t - (d.kipT == null ? -99 : d.kipT) >= D.kipyatok.pauza_s) { const c = S.doma.filter(x => x.vlad !== d.vlad).sort((p, q) => mezhdu(p, d) - mezhdu(q, d))[0]; if (c) { d.kipT = S.t; const bylo = S.poslano; poslat(S, D, d.id, c.id); S.poslano = bylo; S.sob.push({ tip: 'kipit', dom: d.id, vlad: d.vlad }); } } }
@@ -337,6 +340,7 @@ function sshibki(S, D, dt) {
 
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; if (c.prosh && c.prosh.z === w.z) c.prosh.ost--; S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
+  if (w.otsk) S.otskUdach = (S.otskUdach || 0) + 1; // удачный отскок: искра от края дошла до чужой планеты (урок 1.4 держит подсказку до него)
   const n0 = c.n; c.n -= vesVoina(D, w, c) * (c.tip === 'hq' && (w.usil || 1) > 1 && D.svob && D.svob.usil.hq || 1) / bronya(S, D, c); c.udar = 1.2; const ur = n0 - c.n; // ur — сколько снял этот удар (экран складывает урон залпа в одну цифру) // главную башню пробить труднее: один её защитник стоит нескольких нападающих
   const chej = c.vlad, Pr = D.svob && D.svob.proshivka; if (c.n < 0) { const ie = S.sob.length; zahvatit(S, D, c, w.vlad, 0); if (S.sob[ie]) S.sob[ie].ur = ur; if (Pr && Pr.vkl && w.z != null && c.tip !== 'hq') c.prosh = { z: w.z, ost: Pr.garnizon }; } /* прошивка (neon.json → svob.proshivka): взявший залп оставляет garnizon искр, остальные летят дальше; Ядро — конец пути */ else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n, ur });
   if (chej && !D.sshibka && D.rozhd && D.rozhd.boj && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, c.x, c.y, D.rozhd.boj); // без сшибки на дороге вселенную греет бой у планеты: каждая искра, ударившая в чужую планету, даёт boj тепла
