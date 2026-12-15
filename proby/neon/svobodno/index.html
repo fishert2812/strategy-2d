@@ -444,6 +444,19 @@ body.ui2 #silA::after { content: '✦'; margin-left: 3px; font-size: 11px; verti
 .svzn { position: absolute; padding: 3px 8px; border-radius: 10px; background: rgba(10, 9, 30, 0.78); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; } /* подпись значка у планеты в первый раз */ /* одна строка: чем режимы отличаются */
 #strat button { min-width: 88px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: transparent; color: rgba(255, 255, 255, 0.62); font: inherit; font-size: 15px; font-weight: 700; }
 #strat button.on { background: rgba(120, 220, 255, 0.92); color: #06121c; }
+
+/* круг 4 (svobodno): подписи звёзд победы — строкой из трёх колонок под звёздами, не наезжают и не мельчают; «сгорело N» у Пушки; лучший залп на поражении; полоса сверху на поражении не проступает */
+.pob2 .zv3.usl3, body.ui2 .pob2.sz .zv3.usl3, .pob2 .zv3.usl3:has(.dv), body.ui2 .pob2.sz .zv3.usl3:has(.dv) { margin-bottom: 0 !important; }
+.pob2 .uslr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(352px, 94vw); margin: 4px auto 12px; }
+.pob2 .uslr p { margin: 0; display: flex; justify-content: center; }
+.pob2 .uslr .usl { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 15px; font-weight: 800; line-height: 1.15; text-align: center; color: rgba(255, 255, 255, 0.85); }
+.pob2 .uslr .usl small { font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, 0.7); } .pob2 .uslr .usl.da small { color: #ffe08a !important; } .pob2 .uslr .usl.pot small { color: #ff8db8 !important; } .pob2 .uslr .usl.da:not(.dv) { color: #ffe08a; } .pob2 .uslr .usl .ik { display: none; }
+.vsplyv.vsu.sgor { font-size: 16px !important; font-weight: 800; color: #bfefff !important; text-shadow: 0 0 6px #19e3ff, 0 2px 3px #000 !important; padding: 1px 7px; border-radius: 9px; background: rgba(8, 10, 30, 0.72); white-space: nowrap; }
+#konec.velk.ff::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(rgba(5, 4, 20, 0.97), rgba(5, 4, 20, 0.8) 40%, rgba(5, 4, 20, 0)); pointer-events: none; }
+body:has(#konec.on.velk.ff) :is(#verh, .sil, .svzn, .kormetka) { visibility: hidden; }
+#ktext .svmom { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0 4px; }
+#ktext .svmom img { width: 120px; height: 85px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255, 214, 102, 0.75), 0 0 18px rgba(255, 184, 0, 0.35); }
+body #konec #ktext .svmom small { display: block; margin: 0; font-size: 17px; font-weight: 800; color: #ffe08a; opacity: 1; }
 </style>
 </head>
 <body>
