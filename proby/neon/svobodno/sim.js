@@ -99,6 +99,10 @@ export function luch(S, D, d, tx, ty, cel = -1) { // cel — своя плане
     if (q) { tochki.push({ x: w.x, y: w.y }); return { tochki, dom: q.dom ? q.dom.id : -1, konec: q.dom ? 'dom' : q, t: i * dt, usil: q.dom && D.svob.usil && D.svob.usil.tolko_obhod && !zaslon(S, D, d, q.dom) ? 1 : w.usil || 1 }; } }
   return { tochki, dom: -1, konec: 'mimo', t: 900 * dt };
 }
+// Веер залпа (фокус): n лучей по ширине w (доля расстояния вбок, как o.rb у залпа). Вернёт лучи и долю, пришедшую туда же, куда средний луч. Тот же расчёт рисует веер прицела (main.js) — показ честный.
+export function veer(S, D, d, tx, ty, cel, w, n = 7) { const L = Math.hypot(tx - d.x, ty - d.y) || 1, ux0 = (tx - d.x) / L, uy0 = (ty - d.y) / L, c0 = luch(S, D, d, tx, ty, cel).dom, luchi = []; let pop = 0;
+  for (let j = 0; j < n; j++) { const ug = w * (n > 1 ? 2 * j / (n - 1) - 1 : 0), un = Math.hypot(1, ug), ux = (ux0 - uy0 * ug) / un, uy = (uy0 + ux0 * ug) / un, q = luch(S, D, d, d.x + ux * L, d.y + uy * L, cel); q.v = c0 >= 0 && q.dom === c0; if (q.v) pop++; luchi.push(q); }
+  return { luchi, dom: c0, pop: c0 >= 0 ? pop / n : 0 }; }
 // Куда целить с планеты d, чтобы попасть в планету c (ход компьютера и «Кипяток»): прямо в неё, с поправкой на ветер. null — прямого пути нет.
 export function pricel(S, D, d, c) {
   if (d.tip === 'chervo' && d.para === c.id && D.chervo) return { x: c.x, y: c.y, cel: c.id };

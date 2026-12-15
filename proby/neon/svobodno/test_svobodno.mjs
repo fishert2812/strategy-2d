@@ -2,7 +2,7 @@
 // свои планеты её пропускают; боковой край отражает один раз; камень гасит; портал переносит; ветер сносит мимо. Без галочки svob партия идёт как в основной игре.
 // node proby/neon/svobodno/test_svobodno.mjs — без браузера, секунды. Самопроверка: на нарочно сломанных числах проверки обязаны дать красное.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, botHod, luch, pricel } from './sim.js';
+import { novayaPartiya, shag, poslat, botHod, luch, pricel, veer } from './sim.js';
 import * as OSN from '../sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
@@ -35,6 +35,14 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     const S2 = pole(P, [], [{ x: 3, y: -3, para: 1 }, { x: -2 - 1.5, y: 2 - 1.3, para: 0 }]); S2.doma[3].x = -3.5; S2.doma[3].y = -5; const c = luch(S2, P, S2.doma[0], 3, -3); nado(c.dom === 4 && c.tochki.some(p => p.razryv), 'портал не перенёс луч в планету за парным порталом: ' + c.dom + ' ' + c.konec); }
   // 7. Прогноз честен: куда показал луч, туда и пришли искры
   { const S = pole(P), L = luch(S, P, S.doma[0], -2.4, 2.9); const n = poslat(S, P, 0, -1, false, { x: -2.4, y: 2.9 }), bylo = S.doma[4].n; idti(S, P, 7); nado(L.dom === 4 && n > 0 && (S.doma[4].vlad === 1 || S.doma[4].n < bylo), 'луч показал планету ' + L.dom + ', а искры в неё не пришли'); }
+    // 2а. Фокус и честный веер (ночь 15–16.12): дальний выстрел веером теряет искры, иглой — нет; веер прицела предсказывает долю пришедших искр
+  { const F = P.svob.fokus; if (F) { const prishlo = rb => { const S = pole(P); S.doma[2].x = 2.6; S.doma[2].y = 4; const pred = veer(S, P, S.doma[0], 2.6, 4, -1, rb, 41), n = poslat(S, P, 0, -1, false, { x: 2.6, y: 4, rb }), b = S.doma[2].n; const s = idti(S, P, 6); return { n, dolya: ((s.udar || 0) + (s.zahvat || 0) + (s.podmoga || 0)) / Math.max(1, n), pred }; };
+    const sh = prishlo(F.veer), ig = prishlo(F.igla);
+    nado(sh.dolya < ig.dolya - 0.15, `фокус не решает: веером пришло ${Math.round(sh.dolya * 100)} %, иглой ${Math.round(ig.dolya * 100)} %`);
+    nado(ig.dolya > 0.9, `игла мажет по неподвижной цели: ${Math.round(ig.dolya * 100)} %`);
+    nado(sh.dolya > 0.05, 'веер вообще не попадает: промах не наказание, а запрет');
+    nado(Math.abs(sh.pred.pop - sh.dolya) < 0.2 && Math.abs(ig.pred.pop - ig.dolya) < 0.1, `веер прицела врёт: обещал ${Math.round(sh.pred.pop * 100)} и ${Math.round(ig.pred.pop * 100)} %, пришло ${Math.round(sh.dolya * 100)} и ${Math.round(ig.dolya * 100)} %`);
+    console.log(`  фокус: дальний выстрел 9,9 клетки — веером пришло ${Math.round(sh.dolya * 100)} % (веер прицела обещал ${Math.round(sh.pred.pop * 100)} %), иглой ${Math.round(ig.dolya * 100)} % (обещал ${Math.round(ig.pred.pop * 100)} %)`); } }
   return bed; }
 { const P = cfg({}); ok(!!P.svob && P.doma.hq.bronya === P.svob.bronya_hq, 'с галочкой нет раздела svob или броня Ядра не из него'); for (const b of pravilo(P)) ok(false, b);
   // самопроверка: радиус попадания 0 и без отскока — проверки обязаны покраснеть
