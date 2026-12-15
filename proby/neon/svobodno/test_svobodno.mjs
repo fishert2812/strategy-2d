@@ -52,4 +52,12 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   ok(konec >= 9, 'партии компьютеров не кончаются: ' + konec + ' из 12'); ok(slep === 0, 'ум шлёт туда, куда пути нет: ' + slep); ok(vyh > 0 && mimo / vyh < 0.05, 'компьютер без ветра мажет: ' + mimo + ' из ' + vyh);
   console.log(`ПАСПОРТ: заказано 12 партий компьютеров со свободным выстрелом; вышло: кончилось ${konec}, искр ${vyh}, мимо ${mimo}`); }
 
+// Фокус (15.12, слова Романа: «Задача чтобы мы промахивались… не промахиваться можно было научится»): веер теряет искры на дальней цели, игла — нет; автоприцел выключен.
+{ const P = cfg({}), F = P.svob.fokus, mimoPri = rb => { const S = pole(P); let m = 0, v = 0; poslat(S, P, 0, -1, false, { x: -2, y: 2, cel: -1, rb }); for (let t = 0; t < 8; t += 1 / 30) { shag(S, P, 1 / 30); for (const e of S.sob) if (e.vlad === 1) { if (e.tip === 'mimo') m++; if (e.tip === 'vyhod') v++; } S.sob.length = 0; } return { m, v }; };
+  const veer = mimoPri(F.veer), igla = mimoPri(F.igla), samo = mimoPri(F.igla);
+  ok(P.svob.avtopricel === false, 'автоприцел включён: игра целится за игрока'); ok(F.veer > F.igla * 4, 'веер не шире иглы: ' + F.veer + ' и ' + F.igla);
+  ok(veer.v > 3 && veer.m > 0, 'веер по дальней цели не теряет искр: мимо ' + veer.m + ' из ' + veer.v); ok(igla.v > 3 && igla.m === 0, 'игла по дальней цели мажет: мимо ' + igla.m + ' из ' + igla.v);
+  ok(!(samo.m > 0), 'самопроверка: при веере шириной с иглу проверка «веер теряет искры» обязана быть красной');
+  console.log(`ПАСПОРТ: заказано 2 залпа по цели на расстоянии 7,9 (веер ${F.veer}, игла ${F.igla}); вышло: веер мимо ${veer.m} из ${veer.v}, игла мимо ${igla.m} из ${igla.v}`); }
+
 console.log(oshibok ? `svobodno: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svobodno: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
