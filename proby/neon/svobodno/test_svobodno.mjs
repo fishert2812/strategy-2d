@@ -6,6 +6,7 @@ import { novayaPartiya, shag, poslat, botHod, luch, pricel, veer } from './sim.j
 import * as OSN from '../sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
+import * as NT from './natyag.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), OSNJ = JSON.parse(readFileSync(new URL('../neon.json', import.meta.url)));
 const cfg = (r, J = RAW, zakon = null) => { const P = primenit(J, vybrat(J.opyty, r, zakon)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; return P; };
 // id: 0 своё Ядро (0, −5.6), 1 Ядро соперника (0, 5.6), 2 ничья на пути между Ядрами, 3 своя левее, 4 ничья слева вверху
@@ -59,5 +60,17 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     if (S.itog) konec++; }
   ok(konec >= 9, 'партии компьютеров не кончаются: ' + konec + ' из 12'); ok(slep === 0, 'ум шлёт туда, куда пути нет: ' + slep); ok(vyh > 0 && mimo / vyh < 0.05, 'компьютер без ветра мажет: ' + mimo + ' из ' + vyh);
   console.log(`ПАСПОРТ: заказано 12 партий компьютеров со свободным выстрелом; вышло: кончилось ${konec}, искр ${vyh}, мимо ${mimo}`); }
+
+// 10. Урок 1.1 (критик-новичок 15.12): соперник ждёт первого залпа игрока, потом ходит через zhdat_zalpa секунд; без числа — ходит сам (самопроверка)
+{ const NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), U = RAW.uroki.uzly['1'];
+  const urok = (zh, zalp) => { const P = cfg({}); P.urok = { ...U }; if (zh == null) delete P.urok.zhdat_zalpa; const S = novayaPartiya(P, 5), T = NT.nachalo(NJ, S, P, NT.novoe(NJ));
+    let pervyj = -1; const hod = () => { if (pervyj < 0 && S.voiny.some(v => v.vlad === 2)) pervyj = S.t; };
+    for (let i = 0; i < 30 * 20; i++) { if (zalp != null && !S.poslano && S.t >= zalp) poslat(S, P, 0, -1, false, { x: 0, y: -3.4 }); shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); S.sob.length = 0; hod(); }
+    return pervyj; };
+  ok(U.zhdat_zalpa > 0 && U.ruka, 'урок 1.1: нет чисел zhdat_zalpa / ruka');
+  const zhdal = urok(U.zhdat_zalpa, null), posle = urok(U.zhdat_zalpa, 12), sam = urok(null, null);
+  ok(zhdal < 0, 'урок 1.1: соперник пошёл до первого залпа игрока (на ' + zhdal.toFixed(1) + ' с)');
+  ok(posle >= 12 + U.zhdat_zalpa - 0.1 && posle < 12 + U.zhdat_zalpa + 3, 'урок 1.1: после залпа на 12 с соперник пошёл на ' + posle.toFixed(1) + ' с, ждали ~' + (12 + U.zhdat_zalpa));
+  ok(sam >= 0 && sam < 12, 'самопроверка: без zhdat_zalpa соперник урока не пошёл сам (' + sam + ')'); }
 
 console.log(oshibok ? `svobodno: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svobodno: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
