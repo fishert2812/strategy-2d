@@ -2,10 +2,11 @@
 // свои планеты её пропускают; боковой край отражает один раз; камень гасит; портал переносит; ветер сносит мимо. Без галочки svob партия идёт как в основной игре.
 // node proby/neon/svobodno/test_svobodno.mjs — без браузера, секунды. Самопроверка: на нарочно сломанных числах проверки обязаны дать красное.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, botHod, luch, pricel, veer } from './sim.js';
+import { novayaPartiya, shag, poslat, botHod, luch, pricel, veer, dogon } from './sim.js';
 import * as OSN from '../sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
+import * as NT from './natyag.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), OSNJ = JSON.parse(readFileSync(new URL('../neon.json', import.meta.url)));
 const cfg = (r, J = RAW, zakon = null) => { const P = primenit(J, vybrat(J.opyty, r, zakon)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; return P; };
 // id: 0 своё Ядро (0, −5.6), 1 Ядро соперника (0, 5.6), 2 ничья на пути между Ядрами, 3 своя левее, 4 ничья слева вверху
@@ -22,7 +23,7 @@ let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { o
 // Проверки правила на числах P: вернут список провалов (пустой — всё верно). На сломанных числах список обязан быть не пуст.
 function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); };
   // 2. Первая планета на пути принимает искры: из Ядра прямо в Ядро соперника — всё входит в ничью посередине
-  { const S = pole(P), n = poslat(S, P, 0, -1, false, { x: 0, y: 5.6 }), bylo = S.doma[1].n; const s = idti(S, P, 6); nado(n > 0 && (s.udar || 0) + (s.zahvat || 0) > 0 && S.doma[2].n < 10 + 0.01 && Math.abs(S.doma[1].n - bylo - 6 * P.doma.hq.rost) < 0.5, 'искры прошли сквозь планету на пути'); }
+  { const S = pole(P), n = poslat(S, P, 0, -1, false, { x: 0, y: 5.6 }), bylo = S.doma[1].n; const s = idti(S, P, 6); nado(n > 0 && (s.udar || 0) + (s.zahvat || 0) > 0 && S.doma[2].n < 10 + 0.01 && Math.abs(S.doma[1].n - bylo - 6 * P.doma.hq.rost * dogon(S, P, S.doma[1].vlad)) < 0.5, 'искры прошли сквозь планету на пути'); }
   // 3. Мимо: выстрел в пустой угол вверх — искры уходят за край, ни одна планета их не получила
   { const S = pole(P), n = poslat(S, P, 0, -1, false, { x: 2.2, y: 7 }); const s = idti(S, P, 8); nado(n > 0 && (s.mimo || 0) === n && !(s.udar || s.podmoga || s.zahvat), 'выстрел в пустоту не ушёл за край: мимо ' + (s.mimo || 0) + ' из ' + n); }
   // 4. Свои пропускают: из Ядра сквозь свою планету 3 в ничью 4 — приходит в 4; целишь в свою — она принимает
@@ -59,5 +60,22 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     if (S.itog) konec++; }
   ok(konec >= 9, 'партии компьютеров не кончаются: ' + konec + ' из 12'); ok(slep === 0, 'ум шлёт туда, куда пути нет: ' + slep); ok(vyh > 0 && mimo / vyh < 0.05, 'компьютер без ветра мажет: ' + mimo + ' из ' + vyh);
   console.log(`ПАСПОРТ: заказано 12 партий компьютеров со свободным выстрелом; вышло: кончилось ${konec}, искр ${vyh}, мимо ${mimo}`); }
+
+// 10. Урок 1.1 (критик-новичок 15.12): соперник ждёт первого залпа игрока, потом ходит через zhdat_zalpa секунд; без числа — ходит сам (самопроверка)
+{ const NJ = JSON.parse(readFileSync(new URL('./natyag.json', import.meta.url))), U = RAW.uroki.uzly['1'];
+  const urok = (zh, zalp) => { const P = cfg({}); P.urok = { ...U }; if (zh == null) delete P.urok.zhdat_zalpa; const S = novayaPartiya(P, 5), T = NT.nachalo(NJ, S, P, NT.novoe(NJ));
+    let pervyj = -1; const hod = () => { if (pervyj < 0 && S.voiny.some(v => v.vlad === 2)) pervyj = S.t; };
+    for (let i = 0; i < 30 * 20; i++) { if (zalp != null && !S.poslano && S.t >= zalp) poslat(S, P, 0, -1, false, { x: U.doma[0][0], y: U.doma[0][1] }); shag(S, P, 1 / 30); NT.shag(NJ, T, S, P, 1 / 30); S.sob.length = 0; hod(); }
+    return pervyj; };
+  ok(U.zhdat_zalpa > 0 && U.ruka, 'урок 1.1: нет чисел zhdat_zalpa / ruka');
+  const zhdal = urok(U.zhdat_zalpa, null), posle = urok(U.zhdat_zalpa, 12), sam = urok(null, null);
+  ok(zhdal < 0, 'урок 1.1: соперник пошёл до первого залпа игрока (на ' + zhdal.toFixed(1) + ' с)');
+  ok(posle >= 12 + U.zhdat_zalpa - 0.1 && posle < 12 + U.zhdat_zalpa + 3, 'урок 1.1: после залпа на 12 с соперник пошёл на ' + posle.toFixed(1) + ' с, ждали ~' + (12 + U.zhdat_zalpa));
+  ok(sam >= 0 && sam < 12, 'самопроверка: без zhdat_zalpa соперник урока не пошёл сам (' + sam + ')'); }
+
+// 11. Поле урока 1.1 разнесено (критик-новичок круга 2: колонка в 70 точек, палец закрывал соседей): от Ядра до каждой цели прямая не задевает другую (зазор ≥ 2 радиусов планеты), поле шире 3 клеток. Самопроверка: прежняя колонка — красная
+{ const pr = (doma, hy) => { const r = RAW.svob.r_pop; let min = 9; for (const a of doma) for (const b of doma) if (a !== b) { const dx = a[0], dy = a[1] + hy, L2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, (b[0] * dx + (b[1] + hy) * dy) / L2)); min = Math.min(min, Math.hypot(b[0] - t * dx, b[1] + hy - t * dy)); } const xs = doma.map(d => d[0]); return min >= 2 * r && Math.max(...xs) - Math.min(...xs) > 3; };
+  ok(pr(RAW.uroki.uzly['1'].doma, RAW.pole.hq_y), 'урок 1.1: цели на одной прямой от Ядра или поле узкое');
+  ok(!pr([[0, -3.4], [0, -1.2], [0, 1.0]], RAW.pole.hq_y), 'самопроверка: колонка урока 1.1 прошла проверку разнесённости'); }
 
 console.log(oshibok ? `svobodno: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svobodno: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);

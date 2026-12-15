@@ -18,7 +18,7 @@ export function sozdatSet(THREE, scene, Tnit, V) {
   const BEL = [1, 1, 1], fon = []; // дальние нити космической паутины: тёплые и холодные, еле видны
   for (let i = 0; i < V.fon.n; i++) { const x = (Math.random() * 2 - 1) * 5.2, y = (Math.random() * 2 - 1) * 9, f = Math.random() * 6.283, L = V.fon.dlina[0] + Math.random() * (V.fon.dlina[1] - V.fon.dlina[0]);
     fon.push({ x0: x - Math.cos(f) * L / 2, y0: y - Math.sin(f) * L / 2, x1: x + Math.cos(f) * L / 2, y1: y + Math.sin(f) * L / 2, k: (Math.random() * 2 - 1) * 0.35, f: Math.random() * 7, c: rgb(V.fon.cveta[i % V.fon.cveta.length]) }); }
-  let rebra = [], bylS = null, bylN = 0, zov = null, zovDoshel = false; const vozr = new WeakMap(); /* zov — волна света по нитям от узла к узлу (блок 5, 5.8) */
+  let bezDorog = false, rebra = [], bylS = null, bylN = 0, zov = null, zovDoshel = false; const vozr = new WeakMap(); /* zov — волна света по нитям от узла к узлу (блок 5, 5.8) */
   const tochka = (ax, ay, bx, by, k, s) => { const mx = (ax + bx) / 2 - (by - ay) * k, my = (ay + by) / 2 + (bx - ax) * k, u = 1 - s; return [u * u * ax + 2 * u * s * mx + s * s * bx, u * u * ay + 2 * u * s * my + s * s * by]; };
   function sobrat(S) { // у каждого узла нити к ближайшим соседям; старые нити остаются, новые проявляются
     const byli = new Map(rebra.map(e => [e.a + '_' + e.b, e])), nov = [], est = new Set();
@@ -26,17 +26,17 @@ export function sozdatSet(THREE, scene, Tnit, V) {
       for (const [L, q] of sos) { if (L > V.daleko) continue; const a = Math.min(d.id, q.id), b = Math.max(d.id, q.id), kl = a + '_' + b; if (est.has(kl)) continue; est.add(kl);
         nov.push(byli.get(kl) || { a, b, k: ((a * 7 + b * 13) % 4 - 1.5) / 1.5 * V.izgib, f: (a * 3 + b * 5) % 7, al: 0, rost: bylN > 0 && b >= bylN ? 0 : 1, pulsT: Math.random() * 3 + (V.puls.tiho_s || 0), puls: null }); } }
     rebra = nov; bylN = S.doma.length; }
-  function put(S, ot, k) { const D = new Map([[ot, 0]]), iz = new Map(), ost = new Set(S.doma.map(d => d.id)); // кратчайший путь по нитям (Дейкстра по длине нитей)
+  function put(S, ot, k) { if (bezDorog) return [ot, k]; /* свободный выстрел: дорог нет — путь прямой */ const D = new Map([[ot, 0]]), iz = new Map(), ost = new Set(S.doma.map(d => d.id)); // кратчайший путь по нитям (Дейкстра по длине нитей)
     while (ost.size) { let u = -1, m = Infinity; for (const id of ost) if ((D.get(id) ?? Infinity) < m) { m = D.get(id); u = id; } if (u < 0 || u === k) break; ost.delete(u);
       for (const e of rebra) { const v = e.a === u ? e.b : e.b === u ? e.a : -1; if (v < 0 || !ost.has(v) || !S.doma[v]) continue; const L = m + Math.hypot(S.doma[v].x - S.doma[u].x, S.doma[v].y - S.doma[u].y); if (L < (D.get(v) ?? Infinity)) { D.set(v, L); iz.set(v, u); } } }
     if (!iz.has(k)) return null; const p = [k]; while (p[0] !== ot) p.unshift(iz.get(p[0])); return p; }
   return { zov(S, ot, k) { if (!V.zov || !rebra.length) return false; const p = put(S, ot, k); if (!p || p.length < 2) return false; zov = { put: p, i: 0, s: 0 }; zovDoshel = false; return true; }, putPo: (S, ot, k) => rebra.length ? put(S, ot, k) : null, /* путь по нитям от узла к узлу, без волны (пузыри Кипятка) */ zovIdet: () => !!zov, zovStoj() { zov = null; zovDoshel = false; }, zovDoshel() { const d = zovDoshel; zovDoshel = false; return d; }, zovPut: () => zov ? zov.put.slice() : null, zovGde: () => zov && zov.gde ? zov.gde : null,
     obnovit(S, P, chas, dt, CV, rad = () => 0.8) {
-    nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true;
+    nq = 0; if (!S || !P.set) { mesh.visible = false; return; } mesh.visible = true; bezDorog = !!(P.svob && P.svob.vid.dorogi === 0); /* свободный выстрел: нитей-дорог не рисуем — выстрел не по ним */
     if (S !== bylS) { rebra = []; bylS = S; bylN = -1; } if (S.doma.length !== bylN) sobrat(S);
     const C = CV.map(rgb), n = V.segmentov, U = P.set.usiki, U0 = U;
     if (!P.pautina) for (const q of fon) { const k = q.k + Math.sin(chas * 0.23 + q.f) * 0.05; let p = [q.x0, q.y0]; for (let i = 1, m = V.fon.segmentov; i <= m; i++) { const z = tochka(q.x0, q.y0, q.x1, q.y1, k, i / m), ya = V.fon.yarko * Math.sin(Math.PI * (i - 1) / m), yb = V.fon.yarko * Math.sin(Math.PI * i / m); quad(p[0], p[1], z[0], z[1], V.fon.tolsh, q.c, ya, q.c, yb); p = z; } }
-    for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s); if (!U) e.rost = 1; else if (e.rost < 1) { e.rost = Math.min(1, e.rost + dt / U.rost_s); e.al = 1; }
+    for (const e of rebra) { const A = S.doma[e.a], B = S.doma[e.b]; if (!A || !B) continue; e.al = Math.min(1, e.al + dt / V.proyavlenie_s); if (bezDorog) continue; if (!U) e.rost = 1; else if (e.rost < 1) { e.rost = Math.min(1, e.rost + dt / U.rost_s); e.al = 1; }
       const svoya = A.vlad && A.vlad === B.vlad, ks = P.svob && P.svob.vid.dorogi != null ? P.svob.vid.dorogi : 1 /* свободный выстрел: дорог нет, нити сети — только тихий фон */, ka = (svoya ? V.yarko : A.vlad ? V.svoj_konec : V.tusklo) * e.al * ks, kb = (svoya ? V.yarko : B.vlad ? V.svoj_konec : V.tusklo) * e.al * ks, ca = C[A.vlad], cb = C[B.vlad];
       const k = e.k + Math.sin(chas * 0.6 + e.f) * V.kachanie, T = s => tochka(A.x, A.y, B.x, B.y, k, s); let p = T(0);
       for (let i = 1; i <= n; i++) { const s0 = (i - 1) / n; if (s0 >= e.rost) break; const s1 = Math.min(i / n, e.rost), z = T(s1), c0 = sm(ca, cb, s0), c1 = sm(ca, cb, s1), y0 = ka + (kb - ka) * s0, y1 = ka + (kb - ka) * s1;
@@ -45,7 +45,7 @@ export function sozdatSet(THREE, scene, Tnit, V) {
       if (e.puls) { const u = e.puls; u.s += dt * V.puls.skorost / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)); if (u.s >= 1 + V.puls.dlina) e.puls = null; else { const s1 = Math.min(1, u.s), s0 = Math.max(0, u.s - V.puls.dlina), q0 = T(u.obr ? 1 - s0 : s0), q1 = T(u.obr ? 1 - s1 : s1), bl = V.puls.belee ?? 1, c = svoya ? sm(ca, BEL, 0.5 * bl) : sm(sm(ca, cb, u.obr ? 1 - s1 : s1), BEL, bl), cs = sm(c, BEL, bl), y = (svoya ? V.puls.yarko : V.puls.yarko_nichej) * e.al;
           quad(q0[0], q0[1], q1[0], q1[1], V.puls.oreol, c, 0, c, y * 0.5); quad(q0[0], q0[1], q1[0], q1[1], V.puls.tolsh, cs, 0, cs, y); } } /* сигнал цветом нити (belee — доля белого): украшение тише отрядов */
       else if ((e.pulsT -= dt) <= 0) { const R = svoya ? V.puls.pauza_svoya : V.puls.pauza_nichya; e.pulsT = R[0] + Math.random() * (R[1] - R[0]); e.puls = { s: 0, obr: svoya ? B.n > A.n : Math.random() < 0.5 }; } } // по своей нити сигнал идёт от полного узла к пустому
-    if (zov && V.zov) { const Z = V.zov, a = zov.put[zov.i], b = zov.put[zov.i + 1], e = rebra.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)), A = e && S.doma[e.a], B = e && S.doma[e.b];
+    if (zov && V.zov) { const Z = V.zov, a = zov.put[zov.i], b = zov.put[zov.i + 1], e = rebra.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)) || (bezDorog ? { a, b, k: 0, f: 0 } : null), A = e && S.doma[e.a], B = e && S.doma[e.b];
       if (!e || !A || !B) zov = null; else { const obr = e.a !== a, k = e.k + Math.sin(chas * 0.6 + e.f) * V.kachanie, T = s => tochka(A.x, A.y, B.x, B.y, k, obr ? 1 - s : s), c = sm(C[1], BEL, Z.belee), m = 4; /* belee 1 — белый свет подсказки */
         zov.s += dt * Z.skorost / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)); const s1 = Math.min(1, zov.s), s0 = Math.max(0, zov.s - Z.dlina); let p = T(s0); zov.gde = T(s1);
         for (let i = 1; i <= m; i++) { const u = s0 + (s1 - s0) * i / m, z = T(u), y0 = (i - 1) / m, y1 = i / m; quad(p[0], p[1], z[0], z[1], Z.oreol, c, y0 * Z.yarko * 0.5, c, y1 * Z.yarko * 0.5); quad(p[0], p[1], z[0], z[1], Z.tolsh, sm(c, BEL, 0.5), y0 * y0 * Z.yarko, sm(c, BEL, 0.5), y1 * y1 * Z.yarko); p = z; }

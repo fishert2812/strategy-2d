@@ -64,7 +64,7 @@ function partiya({ bez = false, staryj = false, lomSnimok = false, semya = 1 } =
       const s = X.sost(), V = s.V, P = X.P(), moi = V.doma.filter(d => d.vlad === 1 && Math.floor(d.n) >= 2).sort((p, q) => q.n - p.n); if (!moi.length) continue; const iz = moi[0];
       const pust = !bez && popyt[kto]++ % 3 === 2, ch = V.doma.filter(d => d.vlad !== 1).sort((p, q) => Math.hypot(p.x - iz.x, p.y - iz.y) - Math.hypot(q.x - iz.x, q.y - iz.y))[0];
       if (bez) { if (ch && X.ON.poslat(V, P, iz.id, ch.id)) vystr[kto].push({ iz: iz.id, tk: null, pust }); continue; }
-      const tk = pust ? pustoe(V, P, iz) : ch && { x: ch.x, y: ch.y, cel: -1, dom: ch }; if (!tk) continue;
+      const tk = pust ? pustoe(V, P, iz) : ch && { x: ch.x, y: ch.y, cel: -1, dom: ch }; if (!tk) continue; tk.rb = P.svob.fokus.veer; /* широкий залп: перезарядка короче шага выстрелов (svob.perezaryad_veer) */
       const L = luch(V, P, iz, tk.x, tk.y, tk.cel), Lk = luch(s.Ks, P, s.Ks.doma[iz.id], M[kto] * tk.x, M[kto] * tk.y, tk.cel); zerkVse++; if (L.dom === Lk.dom && L.konec === Lk.konec) zerk++; // луч, что видит игрок, = путь на поле партии
       const n = staryj ? (tk.dom ? X.ON.poslat(V, P, iz.id, tk.dom.id) : 0) : X.ON.poslat(V, P, iz.id, -1, false, tk);
       if (n) vystr[kto].push({ iz: iz.id, tk: [(M[kto] * tk.x) || 0, (M[kto] * tk.y) || 0, tk.cel], pust, dom: L.dom }); }
