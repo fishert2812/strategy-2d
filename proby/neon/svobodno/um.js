@@ -5,7 +5,7 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya } from './sim.js';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl } from './sim.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -28,9 +28,11 @@ export function potoki(S, D) {
 // S (если дан) — партия: броня Ядра берётся из sim.js → bronya на миг удара (svob.bronya_spad: броня тает со временем партии).
 export function prognoz(D, c, sob, T, minus = 0, S = null) {
   const R = D.doma[c.tip], br0 = R.bronya || 1, br = t => S ? bronya({ t: S.t + t, osada: S.osada }, D, c) : br0; let vlad = c.vlad, n = c.n - minus, t = 0, pal = -1;
+  const Z = zasadaVkl(D) && D.svob.zasada; let zb = Z && S && c.zas ? c.zas.map(e => ({ t: e.t - S.t, k: e.k })) : []; // засада: свежая подмога гасит удар первой
   for (const e of (sob || []).slice().sort((a, b) => a.t - b.t)) { if (e.t > T) break;
     if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (e.t - t)); t = e.t;
-    if (e.vlad === vlad) n += e.k; else { n -= e.k / br(e.t); if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; } } }
+    if (e.vlad === vlad) { n += e.k; if (Z) zb.push({ t: e.t, k: e.k * (Z.ves - 1) }); } else { let u = e.k / br(e.t); if (Z) for (const z of zb) { if (u <= 0) break; if (e.t - z.t >= Z.okno_s || z.k <= 0) continue; const m = Math.min(u, z.k); z.k -= m; u -= m; }
+      n -= u; if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; zb = []; } } }
   if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (T - t));
   return { vlad, n, pal };
 }
@@ -58,7 +60,9 @@ export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit =
   }
   return luch;
 }
-export function sdelat(S, D, h) { let n = 0; for (const d of h.ist) n += poslat(S, D, d.id, h.c.id); if (n) S.sob.push({ tip: 'um_' + h.vid, dom: h.c.id, n, vlad: h.ist[0].vlad }); return n; } // событие um_<приём> идёт счётом в лог партии (neon.json → logi.schitat)
+// Финт (um.fint): сильный ум (sila ≥ fint.sila_ot) с шансом shans держит прицел на чужой планете и отпускает без залпа (sim.js: plan.fint) — читающий тратит время на подмогу.
+export function sdelat(S, D, h, sila = 0) { const Fn = D.um && D.um.fint; if (Fn && Fn.vkl && sila >= Fn.sila_ot && h.c.vlad && h.c.vlad !== h.ist[0].vlad && S.r() < Fn.shans) { let f = 0; for (const d of h.ist) { poslat(S, D, d.id, h.c.id); if (d.plan && d.plan.pora > S.t) { d.plan.fint = true; f++; } } if (f) { S.sob.push({ tip: 'um_fint', dom: h.c.id, n: f, vlad: h.ist[0].vlad }); return f; } }
+  let n = 0; for (const d of h.ist) n += poslat(S, D, d.id, h.c.id); if (n) S.sob.push({ tip: 'um_' + h.vid, dom: h.c.id, n, vlad: h.ist[0].vlad }); return n; } // событие um_<приём> идёт счётом в лог партии (neon.json → logi.schitat)
 
 // Телеграф (ТРИЗ «Прицел виден»): пока соперник держит палец, его прицел виден — S.teleg[кто] = { ist: [id], cel, x, y, rb, s } — то же, что рисует экран
 // (у человека — палец, у компьютера — botTeleg, у друга — письмо по сети). Будущего ум не знает: только куда смотрит игла сейчас.
