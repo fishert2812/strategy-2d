@@ -1,10 +1,16 @@
 // Роботы замера «Свободный выстрел». Все пишутся за сторону 1 (zamer меняет владельцев местами для стороны 2).
 // N — не знает правила: целит прямо в середину планеты, что бы ни стояло на пути. Z — знает: шлёт только туда, куда есть путь (ум соперника из копии).
 // ZB — знает ещё отскок и портал: ищет луч в Ядро соперника в обход заслона.
-import { poslat, rng, luch, vidno } from '../../../proby/neon/svobodno/sim.js';
+import { poslat, rng, luch, vidno, pricel } from '../../../proby/neon/svobodno/sim.js';
 import * as UM from '../../../proby/neon/svobodno/um.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pol = (d, P) => Math.ceil(Math.floor(d.n) * P.posyl.dolya);
 const strel = (S, P, iz, v, znaet) => P.svob && !znaet ? poslat(S, P, iz.id, -1, false, { x: v.x, y: v.y }) : poslat(S, P, iz.id, v.id);
+// Рука человека (ночь 15–16.12, design/neon_svobodno/ruka/ruka.mjs): палец в RUKA.g px от планеты, дрожь RUKA.drozh px, держит RUKA.h с (случайно в пределах); ширина залпа — фокус игры за это время.
+export const RUKA = { on: !!process.env.RUKA, g: 120, drozh: 5, h: [0.2, 0.7] };
+const gaussR = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(2 * Math.PI * Math.random());
+function strelRukoj(S, P, iz, v0) { const v = pricel(S, P, iz, v0) || v0, F = P.svob.fokus, PX = 390 / P.pole.shir, L = Math.hypot(v.x - iz.x, v.y - iz.y), /* целит туда же, куда знающий робот (с отскоком и поправкой на ветер), но рукой */ g = Math.min(RUKA.g, L * PX), a = Math.atan(gaussR() * RUKA.drozh / g), u = Math.atan2(v.y - iz.y, v.x - iz.x) + a, h = RUKA.h[0] + Math.random() * (RUKA.h[1] - RUKA.h[0]), rb = F.veer + (F.igla - F.veer) * Math.min(1, h / F.s);
+  return poslat(S, P, iz.id, -1, false, { x: iz.x + Math.cos(u) * L, y: iz.y + Math.sin(u) * L, cel: -1, rb }); }
+
 export function palec(T, naiv, sluch, seed = 1, znaet = false) { const r = rng(seed);
   return (S, P) => { const moi = S.doma.filter(d => d.vlad === 1 && d.n >= 2), pauza = T * (0.6 + r() * 0.8); if (!moi.length) return pauza;
     const vid = (d, c) => !znaet || vidno(S, P, d, c), chuzh = S.doma.filter(d => d.vlad !== 1), q = r(); let iz, v;
@@ -14,7 +20,7 @@ export function palec(T, naiv, sluch, seed = 1, znaet = false) { const r = rng(s
       if (hq && moi.reduce((a, d) => a + pol(d, P), 0) >= nadoHq * 1.15 && vid(bol, hq)) { iz = bol; v = hq; }
       else { let l = null; for (const c of chuzh) for (const d of moi) { const put = mezhdu(d, c) / P.voin.skorost, nado = (c.n + (c.vlad ? P.doma[c.tip].rost * put : 0)) * (P.doma[c.tip].bronya || 1) + 1; if (pol(d, P) < nado) continue; const ves = (P.doma[c.tip].cena || 1) / (nado + put * 2); if ((!l || ves > l.ves) && vid(d, c)) l = { iz: d, v: c, ves }; }
         if (l) { iz = l.iz; v = l.v; } else { iz = bol; if (iz.n < 0.9 * P.doma[iz.tip].potolok) return pauza * 0.5; v = chuzh.filter(c => vid(iz, c)).sort((a, b) => mezhdu(a, iz) - mezhdu(b, iz))[0]; } } }
-    if (iz && v) strel(S, P, iz, v, znaet); return pauza; }; }
+    if (iz && v) { if (RUKA.on && P.svob && v.vlad !== 1) strelRukoj(S, P, iz, v); else strel(S, P, iz, v, znaet); } return pauza; }; }
 // Обход: с самой полной планеты перебираем лучи веером; берём тот, что приходит в Ядро соперника (отскок, портал), если половины хватает его взять.
 function obhod(S, P) { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || !P.svob) return 0;
   for (const d of S.doma.filter(d => d.vlad === 1 && !d.ochered.length).sort((a, b) => b.n - a.n).slice(0, 2)) { if (pol(d, P) < (hq.n + 2) * (P.doma.hq.bronya || 1)) continue;
@@ -22,7 +28,7 @@ function obhod(S, P) { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 
   return 0; }
 export function umnyj(T, ruk, umno, seed, znaet = true, bank = false) { const r = rng(seed + 5), p = palec(T, 0.03, 0.02, seed, znaet);
   return (S, P) => { if (bank && obhod(S, P)) return T * (0.6 + r() * 0.8);
-    if (znaet && r() < umno) { const h = UM.hod(S, P, 1, ruk); if (h && UM.sdelat(S, P, h)) { S.sob.pop(); return T * (0.6 + r() * 0.8); } } return p(S, P); }; }
+    if (znaet && r() < umno) { const h = UM.hod(S, P, 1, ruk); if (h && RUKA.on && P.svob && h.c.vlad !== 1) { let n = 0; for (const d of h.ist) n += strelRukoj(S, P, d, h.c); if (n) return T * (0.6 + r() * 0.8); } else if (h && UM.sdelat(S, P, h)) { S.sob.pop(); return T * (0.6 + r() * 0.8); } } return p(S, P); }; }
 export const ROB = {};
 for (const [im, T] of [['06', 0.6], ['12', 1.2], ['18', 1.8]]) { ROB['Z' + im] = s => umnyj(T, 1, 0.8, s); ROB['N' + im] = s => umnyj(T, 1, 0.8, s, false); ROB['B' + im] = s => umnyj(T, 1, 0.8, s, true, true); }
 ROB.R = s => umnyj(1.6, 3, 0.8, s); ROB.RN = s => umnyj(1.6, 3, 0.8, s, false); ROB.RB = s => umnyj(1.6, 3, 0.8, s, true, true); // «как Роман»: касание раз в 1,6 с, до 3 планет за жест
