@@ -92,11 +92,21 @@ function svKamni(S, D, dt) { const H = D.svob.shajba, P = D.pole, K = S.kamni; i
     for (const d of S.doma) { const L = Math.hypot(k.cx - d.x, k.cy - d.y), R = rPop(D, d) + k.r; if (L >= R) continue; const n = Math.min(d.n, H.taran_max, Math.ceil(Math.hypot(k.vx, k.vy) * H.taran_k)); d.n -= n; d.udar = 0.3; k.cx = d.x + (k.cx - d.x) / (L || 1) * R; k.cy = d.y + (k.cy - d.y) / (L || 1) * R; stop(k); S.sob.push({ tip: 'taran', dom: d.id, n: Math.round(n), x: k.cx, y: k.cy, vlad: k.kto || 0 }); break; }
     for (const q of K) { if (q === k) continue; const p = kamenXY(q, S.t), dx = k.cx - p.x, dy = k.cy - p.y, L = Math.hypot(dx, dy) || 1, R = k.r + q.r; if (L >= R) continue; const nx = dx / L, ny = dy / L, vn = k.vx * nx + k.vy * ny - (q.R ? 0 : (q.vx || 0) * nx + (q.vy || 0) * ny); k.cx = p.x + nx * R; k.cy = p.y + ny * R; if (vn >= 0) continue;
       if (q.R) { k.vx -= 2 * vn * nx; k.vy -= 2 * vn * ny; } else { k.vx -= vn * nx; k.vy -= vn * ny; q.vx = (q.vx || 0) + vn * nx; q.vy = (q.vy || 0) + vn * ny; q.kto = k.kto; } S.sob.push({ tip: 'kamen', x: p.x + nx * q.r, y: p.y + ny * q.r, vlad: k.kto || 0 }); } } } // кружащий камень — стенка, свободный принимает удар (равные массы)
+// Открытый коридор (svob.koridor): пока планета d перезаряжается, след её залпа — клин от неё к точке выстрела шириной в её веер (rb × расстояние + pole).
+// Чужая искра, что летит внутри клина назад к стрелку (не круче kos), идёт в skor раз быстрее и бьёт весом ves; вышла хоть раз — обычная. Коридор не притягивает и не наводит.
+export const korOtkryt = (D, d, t) => { const K = D.svob && D.svob.koridor; return !!(K && K.vkl && d.kor && t < d.kor.do); };
+export function vKoridore(D, d, x, y, ux, uy) { const K = D.svob.koridor, k = d.kor; if (!k) return -1; const ax = k.tx - k.x0, ay = k.ty - k.y0, L = Math.hypot(ax, ay) || 1, px = x - k.x0, py = y - k.y0, s = (px * ax + py * ay) / L; // вернёт расстояние вдоль коридора от стрелка или −1 (вне)
+  return s >= 0 && s <= L + K.za && Math.abs(px * ay - py * ax) / L <= (k.rb || 0) * s + K.pole && -(ux * ax + uy * ay) / L >= K.kos ? s : -1; }
+const svKor = (S, D, w, t) => { if (w.kor === -1) return; const K = D.svob.koridor; let k = -1; for (const d of S.doma) { if (!d.vlad || d.vlad === w.vlad) continue;
+    if (w.kor === d.id) { if (d.kor && (vKoridore(D, d, w.x, w.y, w.ux, w.uy) >= 0 || Math.hypot(d.x - w.x, d.y - w.y) < rPop(D, d) + K.pole)) k = d.id; break; } // уже в коридоре: держится до удара (у самой планеты клин не уже её края)
+    if (korOtkryt(D, d, t) && vKoridore(D, d, w.x, w.y, w.ux, w.uy) >= K.vhod) { k = d.id; break; } } // войти можно, пока коридор открыт, и не ближе vhod к стрелку: у планеты клин сходится, ответ надо вести по следу
+  if (k >= 0) w.kor = k; else if (w.kor >= 0) w.kor = -1; };
 export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
-  const C = D.svob, P = D.pole, sk = w.sk * (C.ryvok && (w.put || 0) < C.ryvok.put ? C.ryvok.k : 1); /* рывок: первые клетки залп летит быстрее — от пальца до удара меньше ждать */ w.x += w.ux * sk * dt + vet * dt; w.y += w.uy * sk * dt; w.put = (w.put || 0) + sk * dt;
+  const C = D.svob, P = D.pole, sk = w.sk * (C.ryvok && (w.put || 0) < C.ryvok.put ? C.ryvok.k : 1) * (w.kor >= 0 ? C.koridor.skor : 1); /* рывок: первые клетки залп летит быстрее — от пальца до удара меньше ждать */ w.x += w.ux * sk * dt + vet * dt; w.y += w.uy * sk * dt; w.put = (w.put || 0) + sk * dt;
   if (Math.abs(w.x) > P.shir / 2) { if ((w.otsk || 0) >= C.otskok || S.zerkala && !S.zerkala.some(z => z.s === Math.sign(w.x) && w.y >= z.y0 && w.y <= z.y1)) return 'mimo'; /* край отражает только там, где стоит зеркало */ w.otsk = (w.otsk || 0) + 1; svUsil(S, D, w, 'otskok'); w.ux = -w.ux; w.x = Math.sign(w.x) * P.shir - w.x; w.ugol = true; if (zhivaya) S.sob.push({ tip: 'otskok', x: w.x, y: w.y, vlad: w.vlad }); }
   if (Math.abs(w.y) > P.vys / 2) return 'mimo';
   for (const k of S.kamni || []) { const p = kamenXY(k, t); if (Math.hypot(p.x - w.x, p.y - w.y) < k.r) { if (zhivaya) svTolk(D, k, w, p); return 'kamen'; } }
+  if (C.koridor && C.koridor.vkl) svKor(S, D, w, t);
   const pt = S.portaly || []; for (let i = 0; i < pt.length; i++) { const L = Math.hypot(pt[i].x - w.x, pt[i].y - w.y);
     if (w.port === i) { if (L > C.portal.r + 0.15) w.port = -1; } else if (L < C.portal.r && w.port == null) { const q = pt[pt[i].para]; if (zhivaya) S.sob.push({ tip: 'portal', x: pt[i].x, y: pt[i].y, x2: q.x, y2: q.y, vlad: w.vlad }); w.x += q.x - pt[i].x; w.y += q.y - pt[i].y; w.port = pt[i].para; w.ugol = true; svUsil(S, D, w, 'portal'); break; } } // портал берёт искру один раз за полёт
   for (const d of S.doma) { const L = Math.hypot(d.x - w.x, d.y - w.y), R = rPop(D, d); if (d.id === w.izId && !w.vysh) { if (L > R + 0.05) w.vysh = true; continue; } if (L >= R || d.id === w.skvoz) continue;
@@ -146,7 +156,7 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
   const zanyato = iz.ochered.reduce((s, o) => s + o.ost, 0);
   const k = Math.ceil((Math.floor(iz.n) - zanyato) * D.posyl.dolya);
   if (k < 1) return 0;
-  if (D.svob) iz.vystT = S.t;
+  if (D.svob) { iz.vystT = S.t; if (D.svob.koridor && D.svob.koridor.vkl && D.svob.perezaryad) iz.kor = { x0: iz.x, y0: iz.y, tx: tochka.x, ty: tochka.y, rb: tochka.rb == null ? 0 : tochka.rb, do: S.t + D.svob.perezaryad }; } // след залпа — открытый коридор к планете до конца перезарядки
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
   if (D.svob) { const cel = tochka.cel == null ? -1 : tochka.cel, L = luch(S, D, iz, tochka.x, tochka.y, cel); iz.ochered.push({ v: L.dom, ost: k, t: 0, dar, tx: tochka.x, ty: tochka.y, cel, rb: tochka.rb, shag: Math.min(D.voin.vyhod_s, (D.svob.zalp_s || 99) / (k + dar)), vet: D.veter ? D.veter.sila * (S.veter || 1) : 0, z: D.svob.proshivka && D.svob.proshivka.vkl ? S.sled++ : undefined }); /* z — номер залпа (прошивка); залп выходит коротким пучком (весь за zalp_s) и весь летит по ветру мига выстрела: искры приходят туда, куда показала нить */ if (D.rozhd && D.rost === 'posev' && D.posev && L.dom >= 0) poseyat(S, D, iz, S.doma[L.dom], k); } // v — планета, в которую луч придёт по прогнозу (−1 — мимо): её читают ум и почерк
   else { iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k); }
@@ -229,7 +239,7 @@ function podarok(S, Z) {
 }
 
 // Смена владельца: общая для штурма и для волны цепной реакции. glub — звено цепи (0 — обычный штурм).
-export const vesVoina = (D, w) => (w.usil || 1) * (D.kom && (!D.kom.tolko || w.vlad === D.kom.tolko) ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1); // снежный ком: дальний путь — тяжёлый удар; usil — обходной удар свободного выстрела
+export const vesVoina = (D, w) => (w.usil || 1) * (w.kor >= 0 && D.svob && D.svob.koridor ? D.svob.koridor.ves : 1) * (D.kom && (!D.kom.tolko || w.vlad === D.kom.tolko) ? Math.min(D.kom.max, 1 + D.kom.za_kletku * (w.put || 0)) : 1); // снежный ком: дальний путь — тяжёлый удар; usil — обходной удар свободного выстрела
 // Великий обмен: кто долго давит, тот меняется числами с соперником — зеркальные башни обмениваются гарнизонами. Воины в пути остаются.
 function obmen(S, D, dt) {
   const O = D.obmen; if (S.obmenByl) return;
@@ -241,7 +251,7 @@ function obmen(S, D, dt) {
   if (S.obDerzh >= O.derzhat_s) { S.obOtschet = O.otschet_s; S.sob.push({ tip: 'obmen_skoro' }); }
 }
 function zahvatit(S, D, c, vlad, glub) {
-  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.plan = null; c.strel = 0.4; c.prosh = null;
+  const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.plan = null; c.strel = 0.4; c.prosh = null; c.kor = null;
   S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
   if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
     if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
