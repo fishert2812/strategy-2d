@@ -19,13 +19,14 @@ await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.
 await p.waitForFunction(s => window.__neon.S.t >= s, SC.sek || 1, { timeout: 30000 }).catch(() => {});
 const ekr = (x, y) => p.evaluate(([x, y]) => window.__sv.vEkran(x, y), [x, y]);
 const dom = id => p.evaluate(id => { const S = window.__neon.S; const d = id === 'hq' ? S.doma.find(q => q.vlad === 1 && q.tip === 'hq') : id === 'hq2' ? S.doma.find(q => q.vlad === 2 && q.tip === 'hq') : S.doma[id]; return d && { x: d.x, y: d.y, id: d.id }; }, id);
+if (SC.moi) await p.evaluate(ids => { for (const id of ids) { const d = window.__neon.S.doma[id]; d.vlad = 1; d.n = 15; } }, SC.moi);
 const info = await p.evaluate(() => window.__neon.S.doma.map(d => ({ id: d.id, x: +d.x.toFixed(2), y: +d.y.toFixed(2), vlad: d.vlad, n: Math.floor(d.n), tip: d.tip })));
 console.log(JSON.stringify(info));
 for (const sh of SC.shagi || []) {
   const a = await dom(sh.iz ?? 'hq'); const [ax, ay] = await ekr(a.x, a.y);
   let tx, ty; if (sh.kId != null) { const c = await dom(sh.kId); const d = sh.dolya ?? 1; tx = a.x + (c.x - a.x) * d; ty = a.y + (c.y - a.y) * d; if (sh.vbok) { const L = Math.hypot(c.x - a.x, c.y - a.y); tx += -(c.y - a.y) / L * sh.vbok; ty += (c.x - a.x) / L * sh.vbok; } } else [tx, ty] = sh.k;
   const [bx, by] = await ekr(tx, ty);
-  await p.mouse.move(ax, ay); await p.mouse.down(); const N = 3, t0 = Date.now(); for (let i = 1; i <= N; i++) await p.mouse.move(ax + (bx - ax) * i / N, ay + (by - ay) * i / N); console.log("ведение мс", Date.now() - t0);
+  await p.mouse.move(ax, ay); await p.mouse.down(); if (sh.cherez != null) { const c = await dom(sh.cherez), [cx, cy] = await ekr(c.x, c.y); for (let i = 1; i <= 3; i++) await p.mouse.move(ax + (cx - ax) * i / 3, ay + (cy - ay) * i / 3); } const N = 3, t0 = Date.now(); for (let i = 1; i <= N; i++) await p.mouse.move(ax + (bx - ax) * i / N, ay + (by - ay) * i / N); console.log("ведение мс", Date.now() - t0);
   await p.waitForTimeout(sh.derzhi_ms ?? 200);
   if (sh.fokus != null) { await p.evaluate(c => window.__sv.fokusT(c), sh.fokus); await p.waitForTimeout(60); }
   console.log("жест", sh.kadr, JSON.stringify(await p.evaluate(() => window.__sv.zhest()))); if (sh.kadr) await p.screenshot({ path: OUT + '_' + sh.kadr + '.png' });
