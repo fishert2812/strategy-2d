@@ -13,7 +13,7 @@ const zamer = async (zapis, kadr) => {
   await p.goto(URL0 + '?test=1'); await p.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await p.waitForTimeout(500); await p.click('#menu.on [data-m="dalshe"]');
   await p.waitForTimeout(500); if (await p.$('#sop.on')) await p.evaluate(() => document.querySelector('#sop.on').click());
   await p.waitForFunction(() => window.__neon.S && window.__neon.S.t > 0.3 && !window.__neon.S.itog && !document.querySelector('#menu.on'), null, { timeout: 30000 });
-  const snyat = n => p.evaluate(async n => { const N = window.__neon, A = N.S.doma[0], a = []; const t0 = performance.now(); while (performance.now() - t0 < 1100) { A.n = n; N.S.botT = 1e9; await new Promise(r => requestAnimationFrame(r)); a.push(N.pustoe()); } return { mx: Math.max(...a), mn: Math.min(...a), vlad: A.vlad, kadrov: a.length }; }, n);
+  const snyat = n => p.evaluate(async n => { const N = window.__neon, A = N.S.doma[0], a = []; const t0 = performance.now(); while ((performance.now() - t0 < 1100 || a.length < 30) && performance.now() - t0 < 8000) { A.n = n; N.S.botT = 1e9; await new Promise(r => requestAnimationFrame(r)); a.push(N.pustoe()); } return { mx: Math.max(...a), mn: Math.min(...a), vlad: A.vlad, kadrov: a.length }; }, n);
   const pust = await snyat(1);
   if (kadr) { await p.evaluate(() => new Promise(r => { const N = window.__neon; const f = () => { N.S.doma[0].n = 1; if (N.pustoe() > 0.95) r(); else requestAnimationFrame(f); }; f(); })); await p.screenshot({ path: kadr }); }
   const polno = await snyat(8); await c.close(); return { pust, polno, err };
