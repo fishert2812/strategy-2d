@@ -1,0 +1,7 @@
+zakony {"hozyain":{"rol":"h","svob":true,"kom":null,"kipyatok":2,"promah":1,"duel":true,"mest":false,"Smest":null,"stroka":"promah / kipyatok","t":0.6},"drug":{"rol":"g","svob":true,"kom":null,"kipyatok":2,"promah":1,"duel":true,"mest":false,"Smest":null,"stroka":"promah / kipyatok","t":0.7}}
+hody 0 {"posl":0,"voiny1":0,"voiny2":0}
+sverka {"t":[26.37,26.47],"tik":[791,794],"itog":[0,0],"sovpalo_mest":8,"iz":8,"vlad_raznye":0,"max_dn":"0.2","garn":"47.5/47.7 25.4/25.5 15/15 19/19 9/9 20.6/20.8 5/5 5/5"}
+kipenie_vid {"hozyain":{"tolko":2,"svoya_kipit":false,"chuzhaya_kipit":true},"drug":{"tolko":2,"svoya_kipit":true,"chuzhaya_kipit":false}}
+kom {"hozyain":null,"drug":null}
+kip_po_vidu {"hozyain":{"gost":false,"tolko":2,"k":{"1":0,"2":168},"kadrov":341,"max":{"1":47.9,"2":31.9}},"drug":{"gost":true,"tolko":2,"k":{"1":170,"2":0},"kadrov":341,"max":{"1":32,"2":48.1}},"_":"k[v] — кадров, где kipenie(планета стороны v ЭТОГО экрана) > 0; max — наибольший гарнизон стороны вида"}
+oshibki []
