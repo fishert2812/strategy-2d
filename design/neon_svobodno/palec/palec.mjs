@@ -33,5 +33,6 @@ for (const sh of SC.shagi || []) {
   if (sh.otpusti !== false) await p.mouse.up();
   if (sh.posle_ms) { await p.waitForTimeout(sh.posle_ms); if (sh.kadr2) await p.screenshot({ path: OUT + '_' + sh.kadr2 + '.png' }); }
 }
+if (SC.itog) console.log('итог', JSON.stringify(await p.evaluate(() => window.__neon.S.doma.map(d => ({ id: d.id, vlad: d.vlad, n: Math.floor(d.n), plan: d.plan ? [+d.plan.x.toFixed(2), +d.plan.y.toFixed(2), d.plan.cel] : null, zar: d.zar || 0, vystT: d.vystT == null ? null : +d.vystT.toFixed(2) }))))); // "itog":true — планеты после жестов: гарнизон, отложенный приказ, перезарядка
 console.log('ошибки:', osh.length ? osh : 'нет');
 await b.close(); srv.close();
