@@ -68,6 +68,8 @@ pm() { printf '%s\n' "$@" | push_mode; }
 [ "$(pm proby/neon/main.js tools/check_mode.sh)" = fast ] || bad "коммит в main с правкой проверки попал в режим neon"
 pauza_shag tools/checks/50_zaplyv.sh && pauza_shag tools/checks/200_kaplya_dovodka.sh || bad "шаги «Заплыва» и «Капли» не считаются паузой"
 ! pauza_shag tools/checks/211_neon.sh && ! pauza_shag tools/checks/213_onlajn.sh && ! pauza_shag tools/checks/30_tests.sh || bad "шаг неона или общий шаг считается паузой — его бы пропустили"
+printf '%s\n' tools/check_mode.sh .claude/settings.json proby/neon/main.js | pauza_nuzhna && bad "правка без «Заплыва» требует шагов «Заплыва» и «Капли» на паузе"
+printf '%s\n' tools/check_mode.sh proby/zaplyv/kaplya/main.js | pauza_nuzhna || bad "правка «Капли» пропустит её шаги"
 
 [ $fail -eq 0 ] && echo "  сторожа: все чисто"
 exit $fail

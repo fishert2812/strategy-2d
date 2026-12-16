@@ -5,7 +5,8 @@
 #   kniga — PR трогает только книгу и документы: только книжные шаги и сторожа, 2–3 минуты.
 #   neon  — PR трогает только «Неон» и «Башни» (proby/neon, proby/bashni) и книгу: как fast, но без шагов 50–209
 #           поставленных на паузу «Заплыва» и «Капли» (Роман 04.12: версии неона шли по 20 минут и падали на чужих тестах).
-#   fast  — всё остальное: тесты, игра, кнопки, паспорт, без selftest; до 10 минут.
+#   fast  — всё остальное: тесты, игра, кнопки, паспорт, без selftest; до 10 минут. Шаги 50–209 «Заплыва» и «Капли»
+#           на паузе — только если правка трогает proby/zaplyv (см. pauza_nuzhna).
 
 # Файлы, правка которых не меняет игру. Тексты игры (kniga/teksty_*.json) читает сама игра — это не книга.
 kniga_file() {
@@ -46,12 +47,29 @@ check_mode() {
   git rev-parse -q --verify "$base" >/dev/null || { echo fast; return; }
   git diff --name-only "$base"...HEAD | mode_of_files
 }
+# Шаги «Заплыва» и «Капли» на паузе (50–209) идут только в полной проверке (full.yml, раз в час на main)
+# и в PR, который сам правит proby/zaplyv (15.12: на PR 2028 с правкой tools/ и .claude/ они дали 4 красные
+# пачки подряд в разных местах, ни одна не от дифа; аудит 14.12 — 37 из 54 красных пачек от них).
+zaplyv_file() { case "$1" in proby/zaplyv/*) return 0 ;; *) return 1 ;; esac; }
+pauza_nuzhna() { # stdin: список изменённых файлов; да, если среди них есть «Заплыв» или «Капля»
+  local f; while IFS= read -r f; do zaplyv_file "$f" && return 0; done; return 1
+}
+izmeneno() { # список изменённых файлов, как его видит check_mode
+  if [ "${CI:-}" = true ] && [ -z "${GITHUB_BASE_REF:-}" ]; then
+    git rev-parse -q --verify HEAD^1 >/dev/null && git diff --name-only HEAD^1 HEAD; return 0
+  fi
+  local base=origin/${GITHUB_BASE_REF:-main}
+  git rev-parse -q --verify "$base" >/dev/null && git diff --name-only "$base"...HEAD; return 0
+}
 run_in() {
   local m; m=$(check_mode)
   [ "$m" = full ] && return 0
   if [ "$m" = neon ]; then
     if pauza_shag "${BASH_SOURCE[1]:-}"; then echo "  пропущен: режим neon (правка только неона, шаг «Заплыва» или «Капли» на паузе)"; return 1; fi
     m=fast
+  fi
+  if [ "$m" = fast ] && pauza_shag "${BASH_SOURCE[1]:-}" && ! izmeneno | pauza_nuzhna; then
+    echo "  пропущен: шаг «Заплыва» или «Капли» на паузе идёт в полной проверке (full) и при правке proby/zaplyv"; return 1
   fi
   for want in "$@"; do [ "$m" = "$want" ] && return 0; done
   echo "  пропущен: режим $m (шаг идёт в режимах: full $*)"
