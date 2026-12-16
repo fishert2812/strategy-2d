@@ -83,6 +83,19 @@ function tekst(txt, main) { const bed = [], nado = (u, chto) => { if (!u) bed.pu
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; console.log('  ПРОВАЛ: ' + chto); } };
 const R = pravilo(cfg()); for (const b of R.bed) ok(false, b); ok(R.bed.length === 0, 'правило уса, отзыва и блика');
 const T = tekst(TXT, MAIN); for (const b of T) ok(false, b); ok(T.length === 0, 'колец и золота нет');
+// 8. Ус после зеркала (usOtskok): зеркало дальше длины уса — второй короткий ус от точки касания, тусклее первого; зеркало близко или пути через зеркало нет — пусто.
+function otskok(K) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); }, O = K.otskok, pol = 4.5;
+  if (!O) return ['нет svob.vid.us.otskok']; nado(O[0] > 0.5 && O[0] <= K.dlina, `us.otskok[0] ${O[0]}: второй ус длиннее первого или короче 0,5`); nado(O[1] > 0.3 && O[1] < 1, `us.otskok[1] ${O[1]}: второй ус не тусклее первого`);
+  const dal = [{ x: 0, y: -5 }, { x: pol, y: 0 }, { x: 0, y: 5 }], bliz = [{ x: 3.5, y: 0 }, { x: pol, y: 1 }, { x: 0, y: 6 }], pryamo = [{ x: 0, y: -5 }, { x: 0, y: 5 }];
+  for (const q of [0, 1]) { const U = PV.usOtskok(dal, 0.8, q ? 0.012 : 0.14, q, K, pol), U1 = PV.us(dal, 0.8, q ? 0.012 : 0.14, q, K);
+    nado(U.length > 1, 'зеркало далеко, а второго уса нет'); if (U.length < 2) continue; const dl = PV.dlinaUsa(U);
+    nado(dl <= O[0] + EPS, `второй ус ${dl.toFixed(2)} длиннее us.otskok[0]`); nado(Math.abs(U[0].x - pol) < 0.01 && Math.abs(U[0].y) < 0.01, 'второй ус начат не в точке касания зеркала');
+    nado(U[U.length - 1].x < U[0].x && U[U.length - 1].y > U[0].y, 'второй ус идёт не по отражённому пути'); nado(U[U.length - 1].a < 0.01, 'второй ус не тает к концу');
+    nado(Math.max(...U.map(r => r.a)) < Math.max(...U1.map(r => r.a)), 'второй ус ярче первого'); }
+  nado(PV.usOtskok(bliz, 0.8, 0.012, 1, K, pol).length === 0, 'зеркало ближе длины уса, а второй ус есть (первый уже гнётся на нём)');
+  nado(PV.usOtskok(pryamo, 0.8, 0.012, 1, K, pol).length === 0, 'путь прямой, а второй ус есть');
+  return bed; }
+const Ot = otskok(RAW.svob.vid.us); for (const b of Ot) ok(false, b); ok(Ot.length === 0, 'ус после зеркала');
 // 7. Правила не тронуты
 const git = 'не сверяются: вид прицела не трогает sim.js (в PR прицела 16.12 сверено руками)';
 // Самопроверка: порча обязана дать красное; ошибка внутри порчи — тоже красное, тест не падает
@@ -93,6 +106,8 @@ const porchi = {
   'ус не тает (spad 0)': () => pravilo(cfg(P => { P.svob.vid.us.spad = 0; })).bed.length > 0,
   'в neon.json вернулся schet': () => tekst(TXT.replace('"us":{', '"schet":{"r":1},"us":{'), MAIN).length > 0,
   'в main.js вернулось ZOLOTO в прицел': () => { const M = MAIN.split('\n'), a = M.findIndex(l => l.startsWith('  let zahv = -1, usil = 1;')); M[a + 2] += ' list(Tkolco, 1).color.copy(ZOLOTO);'; return tekst(TXT, M.join('\n')).length > 0; },
+  'us.otskok = [9, 1]': () => otskok({ ...RAW.svob.vid.us, otskok: [9, 1] }).length > 0,
+  'второй ус и у близкого зеркала': () => otskok({ ...RAW.svob.vid.us, dlina: 0.1 }).length > 0,
   'зеркало жёлтое': () => tekst(TXT.replace('"cvet":"#cfd3ff"', '"cvet":"#ffd84a"'), MAIN).length > 0,
 };
 const sam = []; for (const [im, f] of Object.entries(porchi)) { const k = krasno(f); sam.push(`${im}: ${k ? 'красное' : 'ЗЕЛЁНОЕ'}`); ok(k, `самопроверка: порча «${im}» не дала красного`); }

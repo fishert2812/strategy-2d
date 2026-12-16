@@ -14,6 +14,16 @@ export function us(T, r0, w, q, K) {
     ryady.push({ x: p.x, y: p.y, nx: -p.uy, ny: p.ux, h: Math.max(K.tolsh / 2, w * s), a: A * Math.pow(1 - u, K.spad) * Math.min(1, u * N) }); }
   return ryady;
 }
+// Ус после зеркала: зеркало дальше, чем достаёт ус, — от точки касания идёт второй короткий ус по отражённому пути (K.otskok: [длина, доля яркости, потолок полуширины]).
+// Так отскок можно целить, а линии до цели по-прежнему нет. Зеркало ближе длины уса — первый ус сам гнётся на нём, второго нет. pol — половина ширины поля.
+export function usOtskok(T, r0, w, q, K, pol) {
+  const ryady = [], O = K.otskok, N = K.ryadov; if (!O) return ryady; let s0 = 0, k0 = -1, put = 0;
+  for (let k = 1; k < T.length; k++) { if (T[k].razryv) break; put += Math.hypot(T[k].x - T[k - 1].x, T[k].y - T[k - 1].y); if (k0 < 0 && k < T.length - 1 && Math.abs(Math.abs(T[k].x) - pol) < 0.15) { k0 = k; s0 = put; } }
+  if (k0 < 0 || s0 <= r0 + K.dlina) return ryady; const dl = Math.min(O[0], put - s0 - K.do_celi), A = (K.yarko[0] + (K.yarko[1] - K.yarko[0]) * q) * O[1]; if (dl <= 0.05) return ryady;
+  for (let i = 0; i <= N; i++) { const u = i / N, s = s0 + dl * u, p = naPuti(T, s); if (!p) break;
+    ryady.push({ x: p.x, y: p.y, nx: -p.uy, ny: p.ux, h: Math.max(K.tolsh / 2, Math.min(w * s, O[2])), a: A * Math.pow(1 - u, K.spad) * Math.min(1, u * N) }); }
+  return ryady;
+}
 // Точка на ломаной на расстоянии s от её начала и направление в ней; за разрывом (портал) пути нет.
 function naPuti(T, s) { for (let k = 1; k < T.length; k++) { if (T[k].razryv) return null; const dx = T[k].x - T[k - 1].x, dy = T[k].y - T[k - 1].y, l = Math.hypot(dx, dy); if (!l) continue; if (s <= l || k === T.length - 1) { const f = Math.min(1, s / l); return { x: T[k - 1].x + dx * f, y: T[k - 1].y + dy * f, ux: dx / l, uy: dy / l }; } s -= l; } return null; }
 // Длина уса в клетках и его «свет» (сумма яркость × площадь): мерки сторожа.
