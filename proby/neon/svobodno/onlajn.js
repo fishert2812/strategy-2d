@@ -48,19 +48,19 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     sv = (new URLSearchParams(location.search).get('svyaz') === 'vkladki' ? vkladki : svyaz)(br, `s2d-neon/${kod}/${rol === 'h' ? 'g' : 'h'}`, `s2d-neon/${kod}/${rol}`, pismo, s => { OT.z('сеть', 'ящик ' + brI, s); if (s === 'svyaz') clearTimeout(t); if (s === 'svyaz' && rol === my && my === 'h') mayakSlat(); if (s === 'svyaz' && rol === my && my === 'g' && !K && O.mayak) { gSv = true; if (mayak === -2) { mayak = 0; gProb = 1; } if (mayak === 0) { clearTimeout(mayT); mayT = setTimeout(netMayaka, O.mayak.zhdu_s * 1000); } } if (s === 'svyaz' && ozhilZhdet && rol === my) { ozhilZhdet = false; sv.poslat({ t: 'ozhil', ot: moj, komu: rol === 'h' ? gost : undefined }); if (igra) otchet(true); } if (rol === my && !K) ekran(); }, rol === 'h' && O.mayak ? { t: hT(), m: { t: 'mayak', net: 1, ot: moj } } : null);
   }
   // Поля «Вдвоём» (polya_vdvoem.json, адрес ?polya=1 — по кругу без повторов, ?polya=<ключ> — одно поле): поле выбирает хозяин и шлёт ключ в «старте» и «состоянии» (pl); правила боя те же
-  let zkK = []; const zkProv = z => Array.isArray(z) ? z.filter(k => D.opyty.some(o => o.k === k && o.vdvoem)).slice(0, 8) : []; /* zk — галочки правил и законов хозяина (opyty с меткой vdvoem): идут другу в «старте», правило у обоих одно */ let plK = '', plSem = 0; const plSp = () => svR && D.polya_vdvoem ? D.polya_vdvoem.spisok : [], plNajti = k => plSp().find(p => p.k === k) || null;
+  let zkK = []; const zkProv = z => Array.isArray(z) ? z.filter(k => D.opyty.some(o => o.k === k && o.vdvoem)).slice(0, 8) : []; /* zk — галочки правил и законов хозяина (opyty с меткой vdvoem): идут другу в «старте», правило у обоих одно */ let plK = '', plSem = 0; let msK = 0; /* «Месть» вдвоём: сторона (1 хозяин, 2 друг), проигравшая прошлую партию; хозяин шлёт её в «старте» (ms), у обоих она одна */ const plSp = () => svR && D.polya_vdvoem ? D.polya_vdvoem.spisok : [], plNajti = k => plSp().find(p => p.k === k) || null;
   const plVybrat = s => { const q = new URLSearchParams(location.search).get('polya'), sp = plSp(); if (!q || q === '0' || !sp.length) return ''; if (plNajti(q)) return q; plSem = plSem || (s >>> 0) || 1; return sp[(plSem + schet[0] + schet[1]) % sp.length].k; };
   function start(semya, pl = '') { // новая партия у обоих: одни и те же числа, расклад по semya
     igra = true; z = semya; tc = tik = 0; chuzhP = null; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
     chasy = []; snimki = {}; sled = {}; prinyato = { 1: 0, 2: 0 }; ya = on = false; slyshal = performance.now(); vidal = new Set(); zametka = '';
     plK = pl && plNajti(pl) ? pl : ''; c.novaya({ semya, ur: 0, zakon: '', stol: '', pole: plK ? plNajti(plK) : null, onlajn: { ...Object.fromEntries(O.vkl.map(k => [k, true])), ...(svR ? { svob: true, ...Object.fromEntries(zkK.map(k => [k, true])) } : {}) } }); P = c.P();
-    V = c.S(); V.botT = 1e12; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
+    V = c.S(); V.botT = 1e12; if ((msK === 1 || msK === 2) && P.svob && P.svob.mest && P.svob.mest.vkl) V.mest = { kto: msK }; else delete V.mest; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
     document.body.classList.add('onl'); c.menu(''); tekst(''); $('podskazka').textContent = TX('start');
     OT.z('вдвоём', 'партия', rol === 'h' ? 'я хозяин' : 'я друг', 'код ' + kod, 'расклад ' + semya);
     if (rol === 'g') otchet(true); zapomnit(); zaderzhatNazad();
   }
   function vosstanovit(m) { // вернулся после вылета: друг прислал точно известное поле, ходы после него и свой такт
-    vozvrat = false; if (rol === 'h') gost = m.ot; svR = !!m.sv; zkK = zkProv(m.zk); start(m.semya, m.pl || '');
+    vozvrat = false; if (rol === 'h') gost = m.ot; svR = !!m.sv; zkK = zkProv(m.zk); msK = 0; start(m.semya, m.pl || ''); /* месть вернувшегося лежит в присланном поле */
     Kc = rng(m.s); Kc.sob = []; tc = m.tc; sled[tc] = otp(Kc); vvod = {}; for (const [T, kto, iz, v, t] of m.vv) (vvod[T] = vvod[T] || []).push([kto, iz, v, t]);
     K = klon(Kc); tik = tc; vpered(K, Math.max(0, m.k - tc), null); chuzhK = m.k; znaet = true; schet = [m.schet[1], m.schet[0]]; V.poslano = 1; V.sob.length = 0; vid([]);
     $('podskazka').textContent = TX('vernulsya'); OT.z('вдвоём', 'вернулся в партию', 'т' + tc, 'друг на т' + m.k);
@@ -120,9 +120,9 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'propal') { OT.z('друг', 'свернул или закрыл игру'); slyshal = t - O.zhdat_s * 1000 - 1; return; } // друг свернул или закрыл игру: пауза сразу
     if (m.ya && (m.t === 'privet' || m.t === 'start')) DR.dobavit(m.ya); // сыграли вдвоём — уже друзья
     if (rol === 'h' && m.t === 'privet' && !igra && !gost) { gost = m.ot; const s = nachat(m.p); start(s, plK); }
-    else if (rol === 'h' && m.t === 'privet' && igra && m.ot === gost && !znaet) sv.poslat({ t: 'start', ot: moj, komu: gost, semya: z, ver: D.versiya, e: m.p, ya: DR.ya(), ...(svR ? { sv: 1 } : {}), ...(plK ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}) });
+    else if (rol === 'h' && m.t === 'privet' && igra && m.ot === gost && !znaet) sv.poslat({ t: 'start', ot: moj, komu: gost, semya: z, ver: D.versiya, e: m.p, ya: DR.ya(), ...(svR ? { sv: 1 } : {}), ...(plK ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}), ...(msK ? { ms: msK } : {}) });
     // повтор «старта» той же партии (хозяин отвечает на каждый «привет») партию друга не обнуляет
-    else if (rol === 'g' && m.t === 'start' && m.komu === moj && !(igra && m.semya === z)) { if (m.ver !== D.versiya) { stat = TX('versiya'); OT.z('ОШИБКА', 'версия друга ' + m.ver); } if (m.e) rtt = t - m.e; svR = !!m.sv; zkK = zkProv(m.zk); start(m.semya, m.pl || ''); }
+    else if (rol === 'g' && m.t === 'start' && m.komu === moj && !(igra && m.semya === z)) { if (m.ver !== D.versiya) { stat = TX('versiya'); OT.z('ОШИБКА', 'версия друга ' + m.ver); } if (m.e) rtt = t - m.e; svR = !!m.sv; zkK = zkProv(m.zk); msK = m.ms === 1 || m.ms === 2 ? m.ms : 0; start(m.semya, m.pl || ''); }
     else if ((m.t === 'h' || m.t === 'g') && m.t !== rol && igra && m.z === z) {
       znaet = true; if (m.k > chuzhK) chuzhK = m.k;
       if (m.n && vidal.has(m.n)) m.c = null; else if (m.n) vidal.add(m.n);
@@ -137,7 +137,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function bezDruga(t) { // друг ушёл или пропал: партия встаёт, победа у оставшегося; после конца — только надпись
     if (!igra) { on = false; const e = $('ktext').querySelector('.drzh'); if (e) e.textContent = TX('vyshel'); return; }
     igra = false; itog = rol === 'h' ? 1 : 2; itogK = tik; const S = c.S(); S.itog = 1; ON.konec(S); $('ktext').insertAdjacentHTML('afterbegin', t + '<br>'); tekst(''); }
-  const nachat = e => { const s = (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) | 0; svR = !!(c.svob && c.svob()); zkK = svR && c.zakonySv ? zkProv(c.zakonySv()) : []; sv.poslat({ t: 'start', ot: moj, komu: gost, semya: s, ver: D.versiya, e, ya: DR.ya(), ...(svR ? { sv: 1 } : {}), ...((plK = plVybrat(s)) ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}) }); return s; };
+  const nachat = e => { const s = (crypto.getRandomValues(new Uint32Array(1))[0] % 1e9) | 0; svR = !!(c.svob && c.svob()); zkK = svR && c.zakonySv ? zkProv(c.zakonySv()) : []; msK = svR && zkK.includes('sv_mest') && (itog === 1 || itog === 2) ? 3 - itog : 0; sv.poslat({ t: 'start', ot: moj, komu: gost, semya: s, ver: D.versiya, e, ya: DR.ya(), ...(svR ? { sv: 1 } : {}), ...((plK = plVybrat(s)) ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}), ...(msK ? { ms: msK } : {}) }); return s; };
   function novaya() { const s = nachat(); start(s, plK); }
   function obyavit() { // конец партии: у обоих одно и то же точно известное поле на такте itogK
     OT.z('вдвоём', 'конец', itog === svoj() ? 'я победил' : 'друг победил', 'т' + itogK); K = Kc; tik = tc = itogK; sled[tik] = otp(Kc); V.sob.length = 0; vid([{ tip: 'konec', kto: itog }]);
