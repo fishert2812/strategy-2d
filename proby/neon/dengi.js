@@ -12,6 +12,17 @@ const tovarP = () => (G && G.pohod && G.pohod.tovar) || '';
 const moya = (t, id = G.tovar) => !!t && t.productIdentifier === id && !t.revocationDate;
 async function kupleno(N) { const r = await N.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true }), p = (r && r.purchases) || []; if (tovarP()) zapomnit(p.some(t => moya(t, tovarP())), KLP); return zapomnit(p.some(t => moya(t))); }
 
+// «Настройки рекламы» (Европа, правило Google UMP): если Google ответил, что игроку нужна дверь к его выбору (privacyOptionsRequirementStatus = REQUIRED),
+// в настройках живёт строка; касание открывает окно Google. Ответ помним в телефоне (KLN): в следующий запуск строка есть без нового показа рекламы.
+const KLN = 'neon_rekl_nastr';
+function nastrZapomnit(s) { if (!s || !s.privacyOptionsRequirementStatus) return; try { if (s.privacyOptionsRequirementStatus === 'REQUIRED') localStorage.setItem(KLN, '1'); else if (s.privacyOptionsRequirementStatus === 'NOT_REQUIRED') localStorage.removeItem(KLN); } catch (_) {} } // UNKNOWN — Google не знает: память не трогаем
+export function nuzhnyNastrReklamy() { const A = plagin('AdMob'); if (!A || !A.showPrivacyOptionsForm) return false; try { return localStorage.getItem(KLN) === '1'; } catch (_) { return false; } }
+// Открыть окно Google с выбором игрока. true — окно показано и закрыто; false — Google не ответил (игра идёт дальше).
+export async function nastrReklamy() {
+  const A = plagin('AdMob'); if (!A || !A.showPrivacyOptionsForm) return false;
+  const srok = (p, ms) => Promise.race([p, new Promise((_, net) => setTimeout(() => net(new Error('srok')), ms))]);
+  try { if (A.requestConsentInfo) nastrZapomnit(await srok(A.requestConsentInfo(), G.zhdat_ms)); await A.showPrivacyOptionsForm(); if (A.requestConsentInfo) nastrZapomnit(await srok(A.requestConsentInfo(), G.zhdat_ms)); return true; } catch (_) { return false; }
+}
 export const estReklama = () => !!plagin('AdMob');      // можно предложить награду за рекламу
 export const estMagazin = () => !!plagin('NativePurchases'); // можно показать покупку и «Восстановить покупки»
 export function estBezReklamy() { try { return localStorage.getItem(KL) === '1'; } catch (_) { return false; } }
@@ -35,6 +46,7 @@ export async function nachalo(dengi) {
 async function soglasie(A, srok) {
   if (!A.requestConsentInfo) return true; let s;
   try { s = await srok(A.requestConsentInfo(), G.zhdat_ms); } catch (_) { return false; }
+  nastrZapomnit(s);
   if (s && s.canRequestAds === false && s.isConsentFormAvailable && A.showConsentForm) { try { s = await A.showConsentForm(); } catch (_) { return false; } if (s && s.canRequestAds === false) pochemu = 'soglasie'; }
   return !!s && s.canRequestAds !== false;
 }
