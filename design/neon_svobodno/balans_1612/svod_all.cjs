@@ -1,0 +1,7 @@
+// Сводка всех *.jsonl: одна строка на (правка, пара), посевы 5000 и 9000 вместе; сторона 1 — из решённых партий; «зеркало» — adapt:adapt и chit:chit вместе.
+const fs = require('fs'), R = {}; for (const f of process.argv.slice(2)) for (const l of fs.readFileSync(f, 'utf8').trim().split('\n')) { const r = JSON.parse(l), k = (r.mod || 'исходно') + '|' + r.a + ':' + r.b; const q = R[k] || (R[k] = { mod: r.mod || 'исходно', a: r.a, b: r.b, wa: 0, wb: 0, dr: 0, s1: 0, s2: 0, T: [] }); for (const x of ['wa', 'wb', 'dr', 's1', 's2']) q[x] += r[x]; q.T.push(...r.T); }
+const p = x => (100 * x).toFixed(0); const M = {};
+for (const q of Object.values(R)) { const n = q.wa + q.wb + q.dr, T = q.T.slice().sort((x, y) => x - y);
+  console.log(`${q.mod.padEnd(46)} ${(q.a + ':' + q.b).padEnd(14)} ${p(q.wa / n).padStart(3)}/${p(q.wb / n).padStart(3)}/${p(q.dr / n).padStart(2)} мед ${String(T[T.length >> 1]).padStart(5)} >120 ${p(T.filter(x => x > 120).length / n).padStart(2)}% стор1 ${p(q.s1 / (q.s1 + q.s2))}% n=${n}`);
+  if (q.a === q.b) { const m = M[q.mod] || (M[q.mod] = { s1: 0, s2: 0, T: [] }); m.s1 += q.s1; m.s2 += q.s2; m.T.push(...q.T); } }
+for (const [k, m] of Object.entries(M)) { const T = m.T.sort((x, y) => x - y); console.log(`ЗЕРКАЛО ${k.padEnd(46)} сторона1 ${p(m.s1 / (m.s1 + m.s2))}% (n=${m.s1 + m.s2}) мед ${T[T.length >> 1]} >120 ${p(T.filter(x => x > 120).length / T.length)}%`); }
