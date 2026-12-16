@@ -1,0 +1,12 @@
+# Ящик связи «Неона». Выкладка: README.md. Имя задаёт адрес: wss://neon-yashchik.<аккаунт>.workers.dev
+name = "neon-yashchik"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "YASHCHIK"
+class_name = "Yashchik"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Yashchik"]
