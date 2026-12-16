@@ -36,7 +36,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO build | tail -40
           APP=build/Build/Products/Debug-iphonesimulator/App.app
-          test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js"
+          test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy"
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
 
 # ---------- Задел: подпись и TestFlight. Включить, когда у Романа будет Apple Developer. ----------
