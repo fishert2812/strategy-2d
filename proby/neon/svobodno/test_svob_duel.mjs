@@ -27,7 +27,7 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   nado(pas.sred > pas.veer && pas.sred < pas.igla, `средний залп не между: ${r2(pas.sred)} с`);
   nado(zaryad(P, undefined, true) <= zaryad(P, F.veer), 'посыл в свою планету заряжается дольше широкого залпа');
   { const S = pole(P); S.botT = 1e9; poslat(S, P, 3, -1, false, { x: -2, y: 2, cel: -1, rb: F.igla }); for (let i = 0; i < Math.ceil(pas.veer * 30) + 3; i++) shag(S, P, 1 / 30);
-    const n = poslat(S, P, 3, -1, false, { x: -2, y: 2, cel: -1, rb: F.veer }); nado(n === 0 && !!S.doma[3].plan, 'после иглы приказ ушёл раньше её перезарядки'); }
+    const d3 = S.doma[3], polnyj = Math.ceil((Math.floor(d3.n) - d3.ochered.reduce((s, o) => s + o.ost, 0)) * P.posyl.dolya), n = poslat(S, P, 3, -1, false, { x: -2, y: 2, cel: -1, rb: F.veer }); /* «Приказ не ждёт» (svob.tetiva): в перезарядке иглы залп уходит сразу, но неполный — точность по-прежнему стоит силы; без правила приказ ждёт */ nado(P.svob.tetiva && P.svob.tetiva.vkl ? n > 0 && n < polnyj * 0.8 && !d3.plan : n === 0 && !!d3.plan, `после иглы приказ в её перезарядке ушёл полным залпом или не так: ${n} из ${polnyj}`); }
   // 2. Компьютер держит палец: залп к дальней цели уходит не сразу
   { const S = pole(P); S.botT = 50; S.doma[4].n = 30; /* бот игры (botT < 1e9), сам за 3 с не ходит */ const n0 = poslat(S, P, 4, 0); const pl = S.doma[4].plan; let t = 0; while (!S.doma[4].ochered.length && t < 3) { shag(S, P, 1 / 30); t += 1 / 30; }
     const q = S.doma[4].ochered[0]; pas.botDerzhit = t; pas.botRb = q && q.rb;

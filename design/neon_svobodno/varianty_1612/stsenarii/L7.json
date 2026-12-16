@@ -1,0 +1,1 @@
+{"blok":{"blok":7,"uroven":0,"proigr":0,"vBloke":0,"boss":0},"sek":1,"zhesty":[],"eval":"window.__neon.S.doma.map(d=>[d.id,d.tip,d.vlad,+d.x.toFixed(2),+d.y.toFixed(2),Math.floor(d.n)])"}

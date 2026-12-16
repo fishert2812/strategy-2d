@@ -1,0 +1,7 @@
+{"blok":{"blok":1,"uroven":2,"proigr":0,"vBloke":0,"boss":0},"sek":1,"dpr":2,"zapis":{"neon_opyty":{"sv_brosok":"vkl"}},"moi":{"2":10,"5":10},"nich":{"3":-40},
+"zhesty":[
+ {"imya":"кадр недолёт 1,5 до чужой 3","shagi":[{"iz":0,"cel":3,"kraj":1.5,"derzhi_ms":50,"vedi_ms":140,"kadry2":[["C_nedolet_1",1600],["C_nedolet_2",2200],["C_nedolet_3",2800],["C_nedolet_4",3400]]}],"n_iz":30},
+ {"imya":"кадр затягивание своя 5 сбоку 1,0","shagi":[{"iz":0,"cel":5,"b_kl":1.0,"derzhi_ms":50,"vedi_ms":100,"kadry2":[["C_zatyag_1",700],["C_zatyag_2",1100],["C_zatyag_3",1500],["C_zatyag_4",1900]]}],"n_iz":30,"n_cel":10},
+ {"imya":"кадр щелчок 2,0 от Ядра","shagi":[{"iz":0,"cel":1,"kl":2.0,"derzhi_ms":50,"vedi_ms":60,"kadry2":[["C_shchelchok_1",400],["C_shchelchok_2",800],["C_shchelchok_3",1200]]}],"n_iz":30},
+ {"imya":"кадр у края 0,6","shagi":[{"iz":0,"k":[-3.9,-4.5],"derzhi_ms":50,"vedi_ms":100,"kadry2":[["C_kraj_1",900],["C_kraj_2",1400]]}],"n_iz":30}
+]}

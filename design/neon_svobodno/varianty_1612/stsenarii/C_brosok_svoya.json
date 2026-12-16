@@ -1,0 +1,11 @@
+{"blok":{"blok":1,"uroven":2,"proigr":0,"vBloke":0,"boss":0},"sek":1,"zapis":{"neon_opyty":{"sv_brosok":"vkl"}},"moi":{"2":10,"5":10},"nich":{"3":-40},
+"zhesty":[
+ {"imya":"C2 своя 5: сбоку 0,5 кл от края","shagi":[{"iz":0,"cel":5,"b_kl":0.5,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: сбоку 1,0 кл от края","shagi":[{"iz":0,"cel":5,"b_kl":1.0,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: сбоку -0,5 кл (другой бок)","shagi":[{"iz":0,"cel":5,"b_kl":-2.0,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: за ней 0,5 кл","shagi":[{"iz":0,"cel":5,"za_kl":0.5,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: за ней 1,0 кл","shagi":[{"iz":0,"cel":5,"za_kl":1.0,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: недолёт 0,5 кл","shagi":[{"iz":0,"cel":5,"kraj":0.5,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: недолёт 1,0 кл","shagi":[{"iz":0,"cel":5,"kraj":1.0,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10},
+ {"imya":"C2 своя 5: сбоку 1,0 кл (повтор)","shagi":[{"iz":0,"cel":5,"b_kl":1.0,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30,"n_cel":10}
+]}
