@@ -31,6 +31,10 @@ nado(D.opyty.some(o => o.k === 'sv_zhiv_david' && o.vykl) && D.opyty.some(o => o
 nado(ZH.kto(primenit(D, { ...g, svob: true }).svob.zhivoj, Zh, 3) === null, 'без галочек соперник прежний');
 { const Z = primenit(D, { ...g, svob: true, sv_zhiv_david: true }).svob.zhivoj, Z2 = primenit(D, { ...g, svob: true, sv_zhiv_david: true, sv_zhiv_roman: true }).svob.zhivoj;
   nado(ZH.kto(Z, Zh, 0) === 'david' && ZH.kto(Z, Zh, 1) === 'david', 'галочка Давида — рука Давида в каждой партии'); nado(ZH.kto(Z2, Zh, 0) !== ZH.kto(Z2, Zh, 1), 'обе галочки — почерки по очереди'); }
+{ const Z = D.svob.zhivoj, sh = ZH.pocherk(Z, Zh, 'david'), rm = ZH.pocherk(Z, Zh, 'roman'); // шарж: Давид ещё больше Давид, Роман ещё больше Роман
+  nado(Z.sharzh > 1 && sh.kvantili[2] < Zh.david.kvantili[2] && sh.kvantili[18] > Zh.david.kvantili[18] && sh.iz_yadra > Zh.david.iz_yadra && rm.iz_yadra < Zh.roman.iz_yadra && sh.kvantili.every((x, i) => !i || x >= sh.kvantili[i - 1]), `шарж ×${Z.sharzh}: короткие паузы Давида короче (${sh.kvantili[2].toFixed(2)} с против ${Zh.david.kvantili[2]}), долгие дольше, из Ядра чаще; Роман из Ядра реже`);
+  const P = primenit(D, { ...Object.fromEntries(D.onlajn.vkl.map(k => [k, true])), svob: true }), S = novayaPartiya(P, 77, 0), T = ZH.nachalo(P.svob.zhivoj, sh, S, 2), hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), n0 = hq.n; T.hodT = 99; ZH.shag(T, S, P, 1); const bez = hq.n - n0; T.fora = true; ZH.shag(T, S, P, 1);
+  nado(bez === 0 && Math.abs(hq.n - n0 - Z.fora.v_sek) < 1e-9, `запас в Ядре: без форы модуль искр не добавляет, с форой — ${Z.fora.v_sek} в секунду`); }
 const r = chisla(Zh); console.log(`  паспорт: 40 партий, рука Романа ${r.roman.n} жестов, ${r.roman.v_min.toFixed(1)} в минуту (журнал 17,9); рука Давида ${r.david.n} жестов, ${r.david.v_min.toFixed(1)} в минуту (журнал 15,4); приказов планетам ${r.ruk}`);
 for (const im of ['roman', 'david']) for (const [ok, t] of sverit(r[im], Zh[im], im === 'roman' ? 'Роман' : 'Давид').stroki) nado(ok, t);
 nado(r.david.serii - r.roman.serii >= 0.04, `почерки разные: серий у Давида ${r.david.serii.toFixed(2)}, у Романа ${r.roman.serii.toFixed(2)} (разница не меньше 0,04)`);

@@ -11,7 +11,7 @@ const SEM = '988310032,535824022,939944219,86918616,334105327,127777085,98727345
 const ar = process.argv.slice(2), rezhim = ar[0] || 'zhivye', povt = +(ar[1] && !ar[1].startsWith('--') ? ar[1] : 4), fi = ar.indexOf('--zhivye'), ZHV = fi > 0 ? JSON.parse((await import('node:fs')).readFileSync(ar[fi + 1], 'utf8')) : J('zhivye.json'), NJ = J('natyag.json');
 export function partiya(semya, k, rezhim, Zh = ZHV, pravka = null) { const P = chislaVdvoem({ um: true }); if (process.env.TUNE) Object.assign(P.svob.zhivoj, JSON.parse(process.env.TUNE)); if (pravka) pravka(P); const S = pole(P, semya); for (let i = 0; i < k * 7; i++) S.r(); // повтор на том же поле: другой случай
   const Z = P.svob.zhivoj, z12 = rezhim.startsWith('z12') ? ROB[process.env.ROBOT || 'Z12'](semya % 9973 + k) : null, a = z12 ? null : ZH.nachalo(Z, Zh.roman, S, 1); let b = null, nt = null, tt = 1;
-  if (rezhim === 'zhivye' || rezhim === 'z12') b = ZH.nachalo(Z, Zh[process.env.KTO || 'david'], S, 2); else { nt = NT.nachalo(NJ, S, P, 0, true); nt.b = NT.bot(NJ, 0, true); nt.um = 0.5; }
+  if (rezhim === 'zhivye' || rezhim === 'z12') { const im = process.env.KTO || 'david'; b = ZH.nachalo(Z, process.env.IGRA ? ZH.pocherk(Z, Zh, im) : Zh[im], S, 2); b.fora = !!process.env.IGRA; } /* IGRA=1 — как в игре: шарж и фора */ else { nt = NT.nachalo(NJ, S, P, 0, true); nt.b = NT.bot(NJ, 0, true); nt.um = 0.5; }
   const videl = new WeakSet(), zh = { 1: [], 2: [] }, poteri = [], doma0 = S.doma.map(d => ({ ...d }));
   for (let i = 0; !S.itog && S.t < 240; i++) { shag(S, P, 1 / 30); const vl = S.doma.map(d => d.vlad);
     for (const e of S.sob) if (e.tip === 'zahvat' && e.byl) poteri.push({ t: S.t, dom: e.dom, kto: e.byl });
