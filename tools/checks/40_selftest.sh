@@ -37,6 +37,10 @@ case_ "доказывает несуществующий тест" 26_meaning.sh
 case_ "исправная новая версия" 26_meaning.sh green "$BUMP"' && sed -i "0,/^- \*\*/s//- **$m** (проба, PR #0): проба. Зачем игроку: проба. Доказывает: \`test_selftest_probe\`.\n&/" CHANGELOG.md && printf "extends RefCounted\nfunc test_selftest_probe() -> String:\n\treturn \"\"\n" > tests/test_selftest_probe.gd && git add -A'
 case_ "test_L166: правка «Неона» без документа АРИЗ" 22_ariz.sh red 'echo "// проба" >> proby/neon/main.js'
 case_ "test_L166: правка «Неона» с документом АРИЗ" 22_ariz.sh green 'echo "// проба" >> proby/neon/main.js && mkdir -p design/proba && python3 -c "import sys; sys.path.insert(0, \"tools\"); import ariz_storozh as a; open(\"design/proba/ariz_proba.md\", \"w\").write(a.PRIMER)" && git add -A'
+case_ "больше 300 строк кода «Неона» в PR" 20_guards.sh red 'for i in $(seq 301); do echo "// проба $i"; done >> proby/neon/main.js'
+case_ "300 строк: тесты «Неона» не в счёт" 20_guards.sh green 'for i in $(seq 301); do echo "// проба $i"; done >> proby/neon/test_imena.mjs'
+case_ "test_L167: новинка «Неона» включена сразу" 23_novinki.sh red "python3 -c \"import json;p='proby/neon/neon.json';d=json.load(open(p));d['proba_novinka']={'vkl':True};json.dump(d,open(p,'w'),ensure_ascii=False)\""
+case_ "test_L167: новинка «Неона» выключена" 23_novinki.sh green "python3 -c \"import json;p='proby/neon/neon.json';d=json.load(open(p));d['proba_novinka']={'vkl':False};json.dump(d,open(p,'w'),ensure_ascii=False)\""
 # «Заплыв»: на каждый урок L008–L016 возвращаем ошибку в игру — проверка с этим номером обязана покраснеть (ONLY — только она).
 Z=proby/zaplyv
 case_ "test.mjs: проверка выпала из деления на части" 50_zaplyv.sh red "sed -i \"s/|| 'c';/|| 'x';/\" $Z/test.mjs"

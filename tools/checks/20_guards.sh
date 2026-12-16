@@ -37,7 +37,8 @@ done
 # Считаем против базы PR: в CI это GITHUB_BASE_REF (PR цепочкой стоит на другой ветке), иначе main.
 base=origin/${BASE_REF:-${GITHUB_BASE_REF:-main}}
 if git rev-parse -q --verify "$base" >/dev/null && [[ "${PR_LABELS:-}" != *big* ]]; then
-  lines=$(git diff --numstat "$base"...HEAD -- '*.gd' '*.sh' '*.py' '*.yml' | awk '{s+=$1+$2} END {print s+0}')
+  # 16.12 (аудит правил Романа): раньше .js не считались, и PR 2030 с 767 строками кода «Неона» прошёл. Тесты (test_*) и замеры в design/ не в счёт.
+  lines=$(git diff --numstat "$base"...HEAD -- '*.gd' '*.sh' '*.py' '*.yml' '*.js' '*.mjs' '*.cjs' '*.html' '*.css' ':!design/' ':!*test_*' | awk '{s+=$1+$2} END {print s+0}')
   [ "$lines" -gt 300 ] && bad "в PR $lines строк кода, больше 300"
   echo "  строк кода против ${base#origin/}: $lines"
 fi
