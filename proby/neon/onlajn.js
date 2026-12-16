@@ -198,11 +198,12 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     shli({ t: 'smajl', ot: moj, e: b.dataset.e }); smajl(b.dataset.e, true); OT.z(MZ.vd, MZ.smajl, b.dataset.e); smR.classList.add('zhdi'); setTimeout(() => smR.classList.remove('zhdi'), O.smajly.pauza_s * 1000); });
   $('menu').addEventListener('change', e => { if (e.target.id === 'drimya') DR.imya(e.target.value); });
   $('menu').addEventListener('input', e => { if (e.target.id !== 'dkod') return; const v = e.target.value.replace(/\D/g, '').slice(0, 5); e.target.value = v; const k = e.target.parentNode; k.className = 'k5'; k.querySelectorAll('i').forEach((q, i) => { q.textContent = v[i] || ''; q.className = (v[i] ? 'est' : '') + (i === v.length ? ' tek' : ''); }); const s = $('dsoob'); if (s) s.textContent = ''; if (v.length === 5) { e.target.blur(); voiti(v); } }); /* блок 5, 5.5: пятая цифра — вход, кнопки «Войти» нет */
-  $('menu').addEventListener('focusin', e => { if (e.target.id === 'drimya') e.target.select(); });
+  $('menu').addEventListener('focusin', e => { if (e.target.id === 'drimya' && e.target.tagName === 'INPUT') e.target.select(); }); // в приложении #drimya — кнопка (имя из набора), у неё select нет
   $('menu').addEventListener('keydown', e => { if (e.target.id !== 'dkod' || e.key !== 'Enter') return; const v = e.target.value.replace(/\D/g, ''); if (v.length === 5) { e.target.blur(); voiti(v); } else $('dsoob').textContent = TX('kod_5'); });
   $('onl').addEventListener('click', e => { if (e.target.closest('[data-m="d_pobeda"]')) { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); } });
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('dr_'))) return;
     if (k === 'd_pozvat' || k === 'dr_zov') { pozvat(); if (k === 'dr_zov') DR.pozvat(b.dataset.id, kod, brI); }
+    else if (k === 'dr_imya') { b.textContent = DR.drugoeImya() + ' ↻'; }
     else if (k === 'dr_ssylka') { const url = DR.ssylka(); try { await navigator.share({ title: TX('neon'), text: TX('v_druzya'), url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(url); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = url; } } }
     else if (k === 'd_kod') { const v = ($('dkod').value || '').replace(/\D/g, ''); if (v.length === 5) voiti(v); else $('dsoob').textContent = TX('kod_5'); }
     else if (k === 'd_slat') { const url = ssylka(), t = TX('priglashenie', { url }); window.__onlajn.ssylka = url;
