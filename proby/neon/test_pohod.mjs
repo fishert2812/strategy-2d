@@ -16,9 +16,9 @@ const blok = (bl, ur = 0, boss = 0, dop = {}) => ({ blok: bl, uroven: ur, proigr
 
 // Окно игры. o: { app, zamok, blok, zv, kupleno, yazyk, w, h, dsf, otmena, vosst }
 async function otkryt(o) {
-  const ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, deviceScaleFactor: o.dsf || 1 }), p = await ctx.newPage(); p.osh = [];
+  const ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, deviceScaleFactor: o.dsf || 1, serviceWorkers: 'block' /* иначе neon.json идёт через sw.js, и Playwright 1.56 (он в CI) подмену не видит */ }), p = await ctx.newPage(); p.osh = [];
   p.on('pageerror', e => { p.osh.push(e.message); oshibki.push(e.message); });
-  await ctx.route(/\/neon\/neon\.json/, async r => { const resp = await r.fetch(), j = await resp.json(); j.dengi.pohod.zamok = !!o.zamok; await r.fulfill({ response: resp, json: j }); });
+  await ctx.route(/\/neon\/neon\.json/, async r => { const resp = await r.fetch(), j = await resp.json(); j.dengi.pohod.zamok = !!o.zamok; await r.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(j) }); }); 
   await p.addInitScript(o => {
     if (!sessionStorage.getItem('ph')) { sessionStorage.setItem('ph', 1); localStorage.setItem('neon_blok', JSON.stringify(o.blok)); if (o.zv) localStorage.setItem('neon_zv_urovni', JSON.stringify(o.zv)); if (o.yazyk) localStorage.setItem('neon_yazyk', JSON.stringify(o.yazyk)); localStorage.setItem('__mag', JSON.stringify(o.kupleno ? [o.POHOD] : [])); if (o.kupleno) localStorage.setItem('neon_pohod', '1'); }
     if (!o.app) return;
