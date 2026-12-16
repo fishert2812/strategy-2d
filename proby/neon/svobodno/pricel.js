@@ -42,3 +42,11 @@ export function otzyvy(luchi, glav, dalshe, K) {
 }
 // Блики: точки ломаной на боковом крае поля (|x| = pol) — здесь путь касается зеркала. Конец пути не блик.
 export function bliki(T, pol) { const b = []; for (let k = 1; k < T.length - 1; k++) if (!T[k].razryv && Math.abs(Math.abs(T[k].x) - pol) < 0.15) b.push({ x: T[k].x, y: T[k].y }); return b; }
+
+// Цель под пальцем: ближайшая планета не дальше magnit; своя (vlad 1) — только если палец на её круге (или ближе magnitSvoj):
+// рядом со своей можно целить мимо неё, а на ней — она цель перелива. Вернёт { x, y, cel, dom }: cel — id своей планеты или −1.
+// Роман 16.12: «своих пополнять нельзя, переливать не получается» — цель-своя ловилась в 0,5 клетки от центра, а источником
+// планета становилась ближе 0,6 радиуса (0,44–0,59): попасть в щель между ними пальцем было нельзя.
+export function celPalca(doma, x, y, magnit, magnitSvoj, radius) { let b = null, best = Infinity; // Ядро крупнее magnit: своя планета ловит палец по своему кругу
+  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best && L < (d.vlad === 1 ? Math.max(magnitSvoj, radius(d)) : magnit)) { best = L; b = d; } }
+  return b ? { x: b.x, y: b.y, cel: b.vlad === 1 ? b.id : -1, dom: b } : { x, y, cel: -1, dom: null }; }
