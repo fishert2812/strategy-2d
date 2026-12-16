@@ -2,7 +2,7 @@
 // 1. Компьютер, пока держит палец (sim.js → botFokus, plan.pora), показывает прицел: um.js → botTeleg — его планета, точка, ширина сужается от веера, время удержания растёт; выстрелил — прицела нет.
 // 2. Ум читает иглу игрока (S.teleg[1] — то же, что видит экран): игла держится 0,6 с (≥ um.teleg.s) на его слабую планету — он её подкрепляет; на сильную — бьёт в стрелка, что сейчас опустеет.
 //    Короткий взгляд (0,1 с) — ход как без телеграфа: будущего ум не знает.
-// 3. Вид: main.js рисует чужой конус (svTeleg каждый кадр), onlajn.js шлёт свой прицел другу не чаще svob.vid.chuzhoj.shag_s (0,1–0,15 с) и гасит старый.
+// 3. Вид: main.js рисует чужой прицел — короткий ус его цвета, моя планета под ударом отзывается (svTeleg каждый кадр; Роман 16.12), onlajn.js шлёт свой прицел другу не чаще svob.vid.chuzhoj.shag_s (0,1–0,15 с) и гасит старый.
 // node proby/neon/svobodno/test_svob_teleg.mjs — без браузера, секунды. Самопроверка: без um.teleg, с порогом 99 с, без вида chuzhoj проверка обязана дать красное.
 // Замер (робот «читает телеграф» и «скрытный»): design/neon_svobodno/duel/cel.sh.
 import { readFileSync } from 'node:fs';
@@ -30,7 +30,7 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     nado(s && s.c.id === 3 && !(bez && bez.c.id === 3), `игла с сильной планетой под прицелом: не ударил в стрелка (${pas.strel})`); }
   // 3. Вид и сеть
   const C = P.svob.vid && P.svob.vid.chuzhoj; pas.shag = C && C.shag_s;
-  nado(C && C.zalivka > 0 && C.zhivet_s > C.shag_s && C.shag_s >= 0.1 && C.shag_s <= 0.15, `svob.vid.chuzhoj: ${JSON.stringify(C)}`);
+  nado(C && C.prognoz && C.prognoz.otzyv > 0 && P.svob.vid.us && C.zhivet_s > C.shag_s && C.shag_s >= 0.1 && C.shag_s <= 0.15, `svob.vid.chuzhoj: ${JSON.stringify(C)}`);
   nado(/svTeleg\(\); if \(P\.svob && svSled/.test(MAIN) && /function svTeleg\(\)/.test(MAIN) && MAIN.includes('UMt.botTeleg(S, P, 2)') && MAIN.includes('ON.pricel(T[1], C.shag_s)'), 'main.js не рисует чужой конус каждый кадр');
   nado(ONL.includes("t: 'pricel'") && /chuzhoj\(zhivet\)/.test(ONL), 'onlajn.js не шлёт прицел другу');
   return { bed, pas }; }
@@ -41,4 +41,6 @@ const porchi = { 'um.teleg нет': P => { delete P.um.teleg; }, 'порог 99 
 for (const [im, f] of Object.entries(porchi)) ok(pravilo(cfg(f)).bed.length > 0, `самопроверка: порча «${im}» не дала красного`);
 const p = R.pas, r2 = x => x == null ? '—' : Math.round(x * 1000) / 1000;
 console.log(`ПАСПОРТ: заказано: прицел компьютера при удержании, чтение иглы игрока (слабая цель, сильная цель, короткий взгляд), вид и сеть; вышло: ширина компьютера ${r2(p.botA)} → ${r2(p.botB)} за ${r2(p.botS)} с, гаснет через ${r2(p.botDo)} с; ход без/с иглой/коротко ${p.cel.join(' / ')}; сильная цель без/с ${p.strel.join(' / ')}; шаг сети ${p.shag} с`);
+// Сторож прицела без прицела (Роман 16.12: короткий тусклый ус, без колец и золота) — идёт вместе с этим тестом
+{ const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url'); const g = spawnSync(process.execPath, [fileURLToPath(new URL('./test_svob_pricel.mjs', import.meta.url))], { stdio: 'inherit' }); ok(g.status === 0, `test_svob_pricel.mjs красный (код ${g.status})`); }
 console.log(oshibok ? `svob_teleg: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_teleg: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
