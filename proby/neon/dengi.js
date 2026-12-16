@@ -1,25 +1,32 @@
 // Деньги в приложении для App Store (обёртка app/, Capacitor): реклама за награду (плагин AdMob) и разовая покупка «Пропуск уровней»
-// (плагин NativePurchases, StoreKit 2, без своего сервера). В браузере и с ярлыка window.Capacitor нет — рекламы, покупки и их кнопок нет вообще.
+// и главная покупка «Полный поход» (сектора после бесплатных; числа — neon.json → dengi.pohod) (плагин NativePurchases, StoreKit 2, без своего сервера). В браузере и с ярлыка window.Capacitor нет — рекламы, покупки и их кнопок нет вообще.
 // Реклама сама игру не прерывает никогда (слово Романа): её показывает только касание игрока по кнопке с наградой.
 // Без отслеживания: реклама неперсонализированная (npa), окно App Tracking Transparency не вызываем.
 // Идентификаторы, цена-подпись и числа — neon.json → dengi (G); выключенная галочка dengi убирает раздел, и денег в игре нет.
-const KL = 'neon_bez_reklamy'; // покупка в телефоне: '1' — куплено; «Сброс прогресса» её не стирает
-let G = null, gotov = false, cenaM = '', pochemu = '';
+const KL = 'neon_bez_reklamy', KLP = 'neon_pohod'; // покупки в телефоне: '1' — куплено; «Сброс прогресса» их не стирает
+let G = null, gotov = false, cenaM = '', cenaP = '', pochemu = '';
 export const prichina = () => pochemu; // почему последняя реклама не дала награду: 'net' — не загрузилась, 'soglasie' — игрок не дал согласия на рекламу, 'rano' — закрыта до конца
 const plagin = imya => (G && typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[imya]) || null;
-const zapomnit = da => { try { da ? localStorage.setItem(KL, '1') : localStorage.removeItem(KL); } catch (_) {} return da; };
-const moya = t => !!t && t.productIdentifier === G.tovar && !t.revocationDate;
-async function kupleno(N) { const r = await N.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true }); return zapomnit(((r && r.purchases) || []).some(moya)); }
+const zapomnit = (da, kl = KL) => { try { da ? localStorage.setItem(kl, '1') : localStorage.removeItem(kl); } catch (_) {} return da; };
+const tovarP = () => (G && G.pohod && G.pohod.tovar) || '';
+const moya = (t, id = G.tovar) => !!t && t.productIdentifier === id && !t.revocationDate;
+async function kupleno(N) { const r = await N.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true }), p = (r && r.purchases) || []; if (tovarP()) zapomnit(p.some(t => moya(t, tovarP())), KLP); return zapomnit(p.some(t => moya(t))); }
 
 export const estReklama = () => !!plagin('AdMob');      // можно предложить награду за рекламу
 export const estMagazin = () => !!plagin('NativePurchases'); // можно показать покупку и «Восстановить покупки»
 export function estBezReklamy() { try { return localStorage.getItem(KL) === '1'; } catch (_) { return false; } }
 export const cena = () => cenaM || (G ? G.cena : ''); // цена из магазина (в валюте игрока), пока её нет — подпись из neon.json
+// «Полный поход»: куплен ли; цена; заперт ли сектор sek (1…5). Замок есть только в приложении с магазином и только при dengi.pohod.zamok:
+// в браузере и с ярлыка все сектора открыты всегда. Игра вдвоём замка не знает.
+export function estPohod() { try { return localStorage.getItem(KLP) === '1'; } catch (_) { return false; } }
+export const cenaPohoda = () => cenaP || (G && G.pohod ? G.pohod.cena : '');
+export const zapert = sek => !!(G && G.pohod && G.pohod.zamok && estMagazin() && sek > G.pohod.besplatno_sektorov && !estPohod());
 
 // Запуск игры: G — neon.json → dengi или ничего. Тихо узнаёт у магазина цену и то, что покупка в силе (вернули деньги — реклама вернётся).
 export async function nachalo(dengi) {
   G = dengi || null; const N = plagin('NativePurchases'); if (!N) return;
   try { const r = await N.getProduct({ productIdentifier: G.tovar, productType: 'inapp' }); if (r && r.product && r.product.priceString) cenaM = r.product.priceString; } catch (_) {}
+  if (tovarP()) try { const r = await N.getProduct({ productIdentifier: tovarP(), productType: 'inapp' }); if (r && r.product && r.product.priceString) cenaP = r.product.priceString; } catch (_) {}
   try { await kupleno(N); } catch (_) {}
 }
 // Согласие на рекламу (окно Google UMP, закон Европы): спрашиваем только перед первой рекламой, которую игрок сам попросил, не при запуске.
@@ -51,7 +58,13 @@ export async function kupitBezReklamy() {
   try { if (moya(await N.purchaseProduct({ productIdentifier: G.tovar, productType: 'inapp', quantity: 1 }))) zapomnit(true); } catch (_) {}
   return estBezReklamy();
 }
-// «Восстановить покупки» (требование Apple): сверяет покупки с Apple ID. true — «Пропуск уровней» найдено.
+// Покупка «Полный поход». true — куплено (отмена и ошибка магазина — false, замок остаётся).
+export async function kupitPohod() {
+  const N = plagin('NativePurchases'); if (!N || !tovarP()) return estPohod();
+  try { if (moya(await N.purchaseProduct({ productIdentifier: tovarP(), productType: 'inapp', quantity: 1 }), tovarP())) zapomnit(true, KLP); } catch (_) {}
+  return estPohod();
+}
+// «Восстановить покупки» (требование Apple): сверяет обе покупки с Apple ID. true — «Пропуск уровней» найдено (про поход — estPohod()).
 export async function vosstanovitPokupki() {
   const N = plagin('NativePurchases'); if (!N) return estBezReklamy();
   try { await N.restorePurchases(); await kupleno(N); } catch (_) {}
