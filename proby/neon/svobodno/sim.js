@@ -108,6 +108,15 @@ const svKor = (S, D, w, t) => { if (w.kor === -1) return; const K = D.svob.korid
     if (w.kor === d.id) { if (d.kor && (vKoridore(D, d, w.x, w.y, w.ux, w.uy) >= 0 || Math.hypot(d.x - w.x, d.y - w.y) < rPop(D, d) + K.pole)) k = d.id; break; } // уже в коридоре: держится до удара (у самой планеты клин не уже её края)
     if (korOtkryt(D, d, t) && vKoridore(D, d, w.x, w.y, w.ux, w.uy) >= K.vhod) { k = d.id; break; } } // войти можно, пока коридор открыт, и не ближе vhod к стрелку: у планеты клин сходится, ответ надо вести по следу
   if (k >= 0) w.kor = k; else if (w.kor >= 0) w.kor = -1; };
+// «Промах заряжает» (svob.promah): искра погибла зря (край или камень) — доля dolya её веса остаётся зарядом на планете, откуда она вышла (d.zp, не больше zapas).
+// Следующий залп этой планеты забирает весь заряд: вес каждой его искры 1 + заряд / число искр, не выше ves_max. Закон сохранения: промах возвращается ударом.
+function svZaryadPromaha(S, D, w) { const Z = D.svob.promah, d = S.doma[w.izId]; if (!Z || !Z.vkl || !d || d.vlad !== w.vlad || w.zp) return; d.zp = Math.min(Z.zapas, (d.zp || 0) + Z.dolya); }
+export const vesPromaha = (D, d, k) => { const Z = D.svob && D.svob.promah; return Z && Z.vkl && d.zp > 0 && k > 0 ? Math.min(Z.ves_max, 1 + d.zp / k) : 1; };
+// Стена (svob.promah.stena, запас, выключено): искра, ушедшая за боковой край, оставляет на нём заряд. Набралось porog искр на отрезке dlina за okno_s секунд —
+// здесь на zhivet_s секунд натягивается зеркало (S.zerkala, метка do). Оно ничьё: отражает искры обеих сторон. Верх, низ и камни гасят как раньше.
+function svKraj(S, D, w) { const Z = D.svob.promah, P = D.pole; if (!Z || !Z.vkl || !Z.stena || w.otsk || !S.zerkala || Math.abs(w.x) <= P.shir / 2 || Math.abs(w.y) > P.vys / 2 - Z.ot_ugla) return;
+  const s = Math.sign(w.x), K = S.kraj = (S.kraj || []).filter(e => S.t - e.t < Z.okno_s); K.push({ s, y: w.y, t: S.t }); const r = K.filter(e => e.s === s && Math.abs(e.y - w.y) <= Z.dlina / 2); if (r.length < Z.porog) return;
+  const y = r.reduce((a, e) => a + e.y, 0) / r.length, m = P.vys / 2 - Z.dlina / 2, yc = Math.max(-m, Math.min(m, y)); S.zerkala.push({ s, y0: yc - Z.dlina / 2, y1: yc + Z.dlina / 2, do: S.t + Z.zhivet_s }); S.kraj = K.filter(e => !r.includes(e)); S.sob.push({ tip: 'zerkalo', x: s * P.shir / 2, y: yc, vlad: w.vlad }); }
 // Бросок (svob.brosok): искра летит полной скоростью до точки, где палец отпустил (w.dal клеток пути), дальше тормозит на tormoz клеток и гаснет на поле.
 // Тормозящую искру своя планета ближе tyaga клеток забирает к себе; чужие и ничьи не тянут. Вернёт множитель скорости, −1 — искра погасла.
 function svBrosok(S, D, w) { const B = D.svob.brosok; if (!B || !B.vkl || w.dal == null || (w.put || 0) <= w.dal) return 1;
@@ -168,7 +177,7 @@ function svVyhod(S, D, d, o, T) {
   const V = D.voin, L = Math.hypot(o.tx - d.x, o.ty - d.y) || 1, ux0 = (o.tx - d.x) / L, uy0 = (o.ty - d.y) / L, ug = o.rb == null ? 0 : (S.r() * 2 - 1) * o.rb, un = Math.hypot(1, ug), ux = (ux0 - uy0 * ug) / un, uy = (uy0 + ux0 * ug) / un, /* фокус: каждая искра уходит под своим углом в пределах веера; ширину веера выбрал игрок, держа палец */ b = (S.r() * 2 - 1) * D.svob.razbros, c = S.doma[o.v];
   const skok = d.tip === 'chervo' && c && d.para === c.id && D.chervo; if (skok) S.sob.push({ tip: 'skachok', iz: d.id, v: c.id, vlad: d.vlad }); // Червоточина: искра выходит сразу у парной планеты
   const x0 = skok ? c.x - ux * D.chervo.vyhod : d.x, y0 = skok ? c.y - uy * D.chervo.vyhod : d.y;
-  S.voiny.push({ id: S.sled++, vlad: d.vlad, x: x0 - uy * b, y: y0 + ux * b, v: o.v, bok: b, iz: d.tip, sv: true, ux, uy, izId: d.id, cel: o.cel >= 0 ? o.cel : o.v /* планету, куда луч прицела пришёл, искра берёт и после её захвата этим же залпом: хвост залпа не пролетает мимо цели */, vysh: !!skok, vet: o.vet || 0, z: o.z, dal: svDal(D, d, L), sk: svSkor(D, d) * (0.97 + S.r() * 0.06) });
+  S.voiny.push({ id: S.sled++, vlad: d.vlad, x: x0 - uy * b, y: y0 + ux * b, v: o.v, bok: b, iz: d.tip, sv: true, ux, uy, izId: d.id, cel: o.cel >= 0 ? o.cel : o.v /* планету, куда луч прицела пришёл, искра берёт и после её захвата этим же залпом: хвост залпа не пролетает мимо цели */, vysh: !!skok, vet: o.vet || 0, z: o.z, ...(o.zp > 1 ? { usil: o.zp, zp: 1 } : {}), dal: svDal(D, d, L), sk: svSkor(D, d) * (0.97 + S.r() * 0.06) });
 }
 
 // Тетива (svob.tetiva): доля залпа, которую планета отдаст прямо сейчас, — по заряду с прошлого выстрела, не меньше min; готовая планета — 1. zalpS — сколько искр уйдёт (его же показывает прицел).
@@ -195,7 +204,7 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
   if (k < 1) return 0;
   if (D.svob) { iz.vystT = S.t; iz.zar = perezaryadVkl(D) ? zaryad(D, tochka.rb, tochka.cel >= 0 && S.doma[tochka.cel] && S.doma[tochka.cel].vlad === iz.vlad) : 0; if (D.svob.koridor && D.svob.koridor.vkl && iz.zar && !(D.svob.koridor.otvet_bez_sleda && vTeni(S, D, iz, tochka))) iz.kor = { x0: iz.x, y0: iz.y, tx: tochka.x, ty: tochka.y, rb: tochka.rb == null ? 0 : tochka.rb, do: S.t + iz.zar }; } // след залпа — открытый коридор к планете до конца перезарядки
   const dar = vTakt && D.takt ? Math.ceil(k * D.takt.bonus) : 0;
-  if (D.svob) { const cel = tochka.cel == null ? -1 : tochka.cel, L = luch(S, D, iz, tochka.x, tochka.y, cel); iz.ochered.push({ v: L.dom, ost: k, t: 0, dar, tx: tochka.x, ty: tochka.y, cel, rb: tochka.rb, shag: Math.min(D.voin.vyhod_s, (D.svob.zalp_s || 99) / (k + dar)), vet: D.veter ? D.veter.sila * (S.veter || 1) : 0, z: D.svob.proshivka && D.svob.proshivka.vkl ? S.sled++ : undefined }); /* z — номер залпа (прошивка); залп выходит коротким пучком (весь за zalp_s) и весь летит по ветру мига выстрела: искры приходят туда, куда показала нить */ if (D.rozhd && D.rost === 'posev' && D.posev && L.dom >= 0) poseyat(S, D, iz, S.doma[L.dom], k); } // v — планета, в которую луч придёт по прогнозу (−1 — мимо): её читают ум и почерк
+  if (D.svob) { const cel = tochka.cel == null ? -1 : tochka.cel, L = luch(S, D, iz, tochka.x, tochka.y, cel); iz.ochered.push({ v: L.dom, ost: k, t: 0, dar, tx: tochka.x, ty: tochka.y, cel, rb: tochka.rb, shag: Math.min(D.voin.vyhod_s, (D.svob.zalp_s || 99) / (k + dar)), vet: D.veter ? D.veter.sila * (S.veter || 1) : 0, z: D.svob.proshivka && D.svob.proshivka.vkl ? S.sled++ : undefined, zp: vesPromaha(D, iz, k + dar) }); if (iz.zp) { if (vesPromaha(D, iz, k + dar) > 1) S.sob.push({ tip: 'zaryad', dom: iz.id, vlad: iz.vlad, ves: vesPromaha(D, iz, k + dar) }); iz.zp = 0; } /* «Промах заряжает»: залп уносит заряд промахов планеты */ /* z — номер залпа (прошивка); залп выходит коротким пучком (весь за zalp_s) и весь летит по ветру мига выстрела: искры приходят туда, куда показала нить */ if (D.rozhd && D.rost === 'posev' && D.posev && L.dom >= 0) poseyat(S, D, iz, S.doma[L.dom], k); } // v — планета, в которую луч придёт по прогнозу (−1 — мимо): её читают ум и почерк
   else { iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k); }
   if (iz.vlad === 1) { S.poslano++; S.poslT = S.t; }
   return k + dar;
@@ -242,11 +251,12 @@ export function shag(S, D, dt) {
   const obr = D.svob && D.svob.chered && (S.tik = (S.tik || 0) + 1) % 2; // svob.chered: искры, пришедшие в один такт, через такт идут с конца — ничью в такт (обе стороны бьют одну планету, оба Ядра падают разом) не забирает всегда первая сторона
   for (let i = 0, N = S.voiny.length; i < N; i++) { const w = S.voiny[obr ? N - 1 - i : i];
     if (w.ubit) continue;
-    if (w.sv) { const q = svShag(S, D, w, dt, S.t, w.vet || 0, true); if (q) { w.ubit = true; if (q.dom) { if ((w.usil || 1) > 1 && q.dom.vlad !== w.vlad) S.sob.push({ tip: 'obhod', x: w.x, y: w.y, vlad: w.vlad, dom: q.dom.id, usil: w.usil, hq: q.dom.tip === 'hq' }); prishel(S, D, w, q.dom); } else S.sob.push({ tip: q, x: w.x, y: w.y, vlad: w.vlad }); } continue; } // obhod — обходной удар дошёл до чужой планеты: вид празднует
+    if (w.sv) { const q = svShag(S, D, w, dt, S.t, w.vet || 0, true); if (q) { w.ubit = true; if (q.dom) { if ((w.usil || 1) > 1 && q.dom.vlad !== w.vlad) S.sob.push({ tip: 'obhod', x: w.x, y: w.y, vlad: w.vlad, dom: q.dom.id, usil: w.usil, hq: q.dom.tip === 'hq' }); prishel(S, D, w, q.dom); } else { S.sob.push({ tip: q, x: w.x, y: w.y, vlad: w.vlad }); svZaryadPromaha(S, D, w); if (q === 'mimo') svKraj(S, D, w); } } continue; } // obhod — обходной удар дошёл до чужой планеты: вид празднует
     const c = S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
     if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
+  if (D.svob && S.zerkala && S.zerkala.some(z => z.do <= S.t)) S.zerkala = S.zerkala.filter(z => !(z.do <= S.t)); // зеркало из промахов отжило своё
   if (D.svob) svKamni(S, D, dt); // шайба: камни едут после искр, что их толкнули
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
@@ -288,7 +298,7 @@ function obmen(S, D, dt) {
   S.obDerzh = S.t >= O.ne_ranshe_s && (dol > O.dolya || dol < 1 - O.dolya) ? (S.obDerzh || 0) + dt : 0;
   if (S.obDerzh >= O.derzhat_s) { S.obOtschet = O.otschet_s; S.sob.push({ tip: 'obmen_skoro' }); }
 }
-function zahvatit(S, D, c, vlad, glub) {
+function zahvatit(S, D, c, vlad, glub) { c.zp = 0; /* «Промах заряжает»: заряд промахов — хозяина, при захвате он пропадает */
   const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.plan = null; c.zas = null; c.strel = 0.4; c.prosh = null; c.kor = null;
   S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
   if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
@@ -361,7 +371,7 @@ function zasada(S, D, c, u) { if (!zasadaVkl(D) || !c.zas || !c.zas.length) retu
 function prishel(S, D, w, c) {
   if (c.vlad === w.vlad) { c.n += 1; { const Tt = D.svob && D.svob.tetiva; if (Tt && Tt.vkl && Tt.podpitka && c.vystT != null && c.zar && S.t - c.vystT < c.zar) c.vystT -= Tt.glotok_s; } /* «Подпитка» (svob.tetiva.podpitka, галочка sv_podpitka, выключена): подмога дозаряжает свою планету — каждая искра снимает glotok_s перезарядки */ if (c.prosh && c.prosh.z === w.z) c.prosh.ost--; else if (zasadaVkl(D)) (c.zas = (c.zas || []).filter(e => S.t - e.t < D.svob.zasada.okno_s)).push({ t: S.t, k: D.svob.zasada.ves - 1 }); /* засада: свежая подмога стоит ves */ S.sob.push({ tip: 'podmoga', dom: c.id, vlad: w.vlad }); return; }
   if (w.otsk) S.otskUdach = (S.otskUdach || 0) + 1; // удачный отскок: искра от края дошла до чужой планеты (урок 1.4 держит подсказку до него)
-  const n0 = c.n; c.n -= zasada(S, D, c, vesVoina(D, w, c) * (c.tip === 'hq' && (w.usil || 1) > 1 && D.svob && D.svob.usil.hq || 1) / bronya(S, D, c)); c.udar = 1.2; const ur = n0 - c.n; // ur — сколько снял этот удар (экран складывает урон залпа в одну цифру) // главную башню пробить труднее: один её защитник стоит нескольких нападающих
+  const n0 = c.n; c.n -= zasada(S, D, c, vesVoina(D, w, c) * (c.tip === 'hq' && (w.usil || 1) > 1 && !w.zp && D.svob && D.svob.usil.hq || 1) / bronya(S, D, c)); c.udar = 1.2; const ur = n0 - c.n; // ur — сколько снял этот удар (экран складывает урон залпа в одну цифру) // главную башню пробить труднее: один её защитник стоит нескольких нападающих
   const chej = c.vlad, Pr = D.svob && D.svob.proshivka; if (c.n < 0) { const ie = S.sob.length; zahvatit(S, D, c, w.vlad, 0); if (S.sob[ie]) S.sob[ie].ur = ur; if (Pr && Pr.vkl && w.z != null && c.tip !== 'hq') c.prosh = { z: w.z, ost: Pr.garnizon }; } /* прошивка (neon.json → svob.proshivka): взявший залп оставляет garnizon искр, остальные летят дальше; Ядро — конец пути */ else S.sob.push({ tip: 'udar', dom: c.id, vlad: w.vlad, ost: c.n, ur });
   if (chej && !D.sshibka && D.rozhd && D.rozhd.boj && (D.rost || 'sshibka') === 'sshibka') rodit(S, D, c.x, c.y, D.rozhd.boj); // без сшибки на дороге вселенную греет бой у планеты: каждая искра, ударившая в чужую планету, даёт boj тепла
 }

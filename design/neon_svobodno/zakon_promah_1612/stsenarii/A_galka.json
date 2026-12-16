@@ -1,0 +1,3 @@
+{"blok":{"blok":1,"uroven":2,"proigr":0,"vBloke":0,"boss":0},"seed":5,"galka":true,"dpr":2,"kadry":true,
+ "opyty":[{"imya":"a+b+c игла в стену, второй залп туда же, жизнь зеркала","vid":"igla","vtoroj":true,"kadry_zhizni":true,"kadry":true,"pauza_s":0.5},
+          {"imya":"d веер (отпустил через 30 мс) в стену","vid":"veer","povtor":5,"pauza_s":4.5}]}

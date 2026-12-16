@@ -1,0 +1,77 @@
+{
+ "vkl": {
+  "promah": true,
+  "hran": "{\"sv_promah\":\"vkl\"}"
+ },
+ "rez": [
+  {
+   "cel": 5,
+   "A_obychnyj": {
+    "zp_do": 0,
+    "ves": 1,
+    "udarov": 16,
+    "snyal": 16,
+    "n_do": 40,
+    "n_posle": 24,
+    "chuzhih_udarov": 0,
+    "zp_posle": 0
+   },
+   "B_mimo": {
+    "zp_do": 0,
+    "mimo": 16,
+    "kamen": 0,
+    "zp_posle": 12.8,
+    "yarko_do": 93.5,
+    "yarko_posle": 102.2
+   },
+   "V_zaryazhennyj": {
+    "zp_do": 12.8,
+    "ves": 1.8,
+    "udarov": 16,
+    "snyal": 28.8,
+    "n_do": 40,
+    "n_posle": 11.2,
+    "chuzhih_udarov": 0,
+    "zp_posle": 0
+   }
+  },
+  {
+   "cel": 5,
+   "A_obychnyj": {
+    "zp_do": 0,
+    "ves": 1,
+    "udarov": 16,
+    "snyal": 16,
+    "n_do": 40,
+    "n_posle": 24,
+    "chuzhih_udarov": 0,
+    "zp_posle": 0
+   },
+   "B_mimo": {
+    "zp_do": 0,
+    "mimo": 16,
+    "kamen": 0,
+    "zp_posle": 12.8,
+    "yarko_do": 93.2,
+    "yarko_posle": 98.6
+   },
+   "V_zaryazhennyj": {
+    "zp_do": 12.8,
+    "ves": 1.753,
+    "udarov": 17,
+    "snyal": 29.8,
+    "n_do": 40,
+    "n_posle": 10.2,
+    "chuzhih_udarov": 0,
+    "zp_posle": 0
+   }
+  }
+ ],
+ "komp": {
+  "net": true,
+  "timeout": true,
+  "t": 149.51969999999977,
+  "s2": 0
+ },
+ "osh": []
+}
