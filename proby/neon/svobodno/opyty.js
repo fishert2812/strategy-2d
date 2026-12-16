@@ -57,6 +57,11 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (P.popkorn) { Object.assign(P.pole, P.popkorn.pole); P.nichyi.garnizon = P.popkorn.garnizon; delete P.cep; for (const t in P.doma) if (t !== 'hq') { P.doma[t].potolok = P.popkorn.potolok; P.doma[t].rost *= P.popkorn.rost_k; } Object.assign(P.doma.hq, P.popkorn.hq); P.doma.katushka.radius = P.popkorn.radius_pushki; } // цепная реакция на крошечных башнях кончает партию сама за 10 с
   return P;
 }
+// «Дуэль законов» (svob.duel_zakonov): у каждой стороны свой закон поля в одной партии. Пару и кто что получил решает семя партии — у обоих игроков одно.
+// Вернёт [закон стороны 1, закон стороны 2] и впишет их в числа партии P (tolko — сторона закона) или null, если закон выключен.
+// nomer — номер партии телефона (игра с компьютером): пара держится две партии, во второй стороны меняются законами. Законы стола в такой партии сняты. sila — числа закона в дуэли (сила пар выровнена замером).
+export function duelZakonov(D, P, semya, nomer = null) { const Z = P.svob && P.svob.duel_zakonov; if (!Z || !Z.vkl) return null; const s = semya >>> 0, p = Z.pary[(nomer == null ? s : nomer >> 1) % Z.pary.length], q = (nomer == null ? (s >>> 5) & 1 : nomer & 1) ? [p[1], p[0]] : [p[0], p[1]]; for (const o of D.opyty) if (o.zakon) delete P[o.k];
+  for (const kto of [1, 2]) { const k = q[kto - 1]; const sl = Z.sila && Z.sila[k] || {}; if (k === 'promah') P.svob.promah = { ...P.svob.promah, ...sl, vkl: true, tolko: P.svob.promah.vkl && !P.svob.promah.tolko ? 0 : kto }; else P[k] = { ...D[k], ...sl, tolko: kto }; } return q; }
 // Секунда славы: один раз в жизни на вид башни. videl — что уже показано (хранится в телефоне); вернёт true и запомнит.
 export function slava(videl, tip) { if (videl[tip]) return false; videl[tip] = 1; return true; }
 // Голоса и цифры одной строкой: Роман жмёт «Отправить голоса», текст ложится в буфер, он вставляет его в чат.

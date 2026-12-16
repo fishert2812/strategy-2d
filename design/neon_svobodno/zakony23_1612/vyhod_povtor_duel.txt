@@ -1,0 +1,10 @@
+partiya 1 {"stroka":"kom / kipyatok","strok":1,"kom":1,"kipyatok":2,"promah":null,"zakon_vid":true,"schet_do_konca":{"sv":null,"bez":"1"},"schet_v_novoj":{"sv":null,"bez":"1"}}
+kom_kadry {"K":{"belee":0.85,"sled":30,"sled_s":0.26,"sled_zh":0.6,"led":13627135,"iney":0.35,"pokaz_s":0.25,"T":1.9,"kuda":0,"s0":0.3,"s1":2.6,"udar":5,"a":0.6,"rost":1.3,"put":6,"belee_kom":0.55},"tolko":1,"n":[["duel_kom_0",3.25,6,0],["duel_kom_1",3.9,23,0],["duel_kom_2",4.5,23,0],["duel_kom_3",5.1,23,0],["duel_kom_4",5.7,23,8],["duel_kom_5",6.25,4,7]]}
+partiya 2 {"stroka":"kipyatok / kom","strok":2,"kom":2,"kipyatok":1,"promah":null,"zakon_vid":true,"schet_do_konca":{"sv":null,"bez":"1"},"schet_v_novoj":{"sv":null,"bez":"2"}}
+partiya 3 {"stroka":"promah / kom","strok":3,"kom":2,"kipyatok":null,"promah":1,"zakon_vid":true,"schet_do_konca":{"sv":null,"bez":"2"},"schet_v_novoj":{"sv":null,"bez":"3"}}
+partiya 4 {"stroka":"kom / promah","strok":4,"kom":1,"kipyatok":null,"promah":2,"zakon_vid":true,"schet_do_konca":{"sv":null,"bez":"3"},"schet_v_novoj":{"sv":null,"bez":"4"}}
+partiya 5 {"stroka":"kipyatok / promah","strok":5,"kom":null,"kipyatok":1,"promah":2,"zakon_vid":true,"schet_do_konca":{"sv":null,"bez":"4"},"schet_v_novoj":{"sv":null,"bez":"5"}}
+partiya 6 {"stroka":"promah / kipyatok","strok":6,"kom":null,"kipyatok":2,"promah":1,"zakon_vid":true,"schet_do_konca":{"sv":null,"bez":"5"},"schet_v_novoj":{"sv":null,"bez":"6"}}
+schet_konec {"sv":null,"bez":"6"}
+oshibki []
+konsol []

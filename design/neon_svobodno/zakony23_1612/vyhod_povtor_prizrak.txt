@@ -1,0 +1,5 @@
+prizrak 0 [{"t":1.05,"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_bez0","raz":"1509 КБ"},{"t":1.55,"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_bez1","raz":"1503 КБ"},{"t":2.05,"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_bez2","raz":"1507 КБ"},{"t":2.55,"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_bez3","raz":"1507 КБ"}]
+oshibki [] []
+prizrak 1 [{"t":1.05,"mest":{"kto":1},"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_g0","raz":"1787 КБ"},{"t":1.45,"mest":{"kto":1},"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_g1","raz":"1882 КБ"},{"t":1.95,"mest":{"kto":1},"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_g2","raz":"1883 КБ"},{"t":2.35,"mest":{"kto":1},"gx":0,"gy":-2.52,"ex":195,"ey":558,"kadr":"prizrak_g3","raz":"1883 КБ"}]
+oshibki ["h.slice is not a function","h.slice is not a function","h.slice is not a function","h.slice is not a function","h.slice is not a function","h.slice is not a function","h.
+oshibki: "h.slice is not a function" × 152 за 2,3 с
