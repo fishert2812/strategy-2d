@@ -97,11 +97,11 @@ function otskok(K) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto
   return bed; }
 const Ot = otskok(RAW.svob.vid.us); for (const b of Ot) ok(false, b); ok(Ot.length === 0, 'ус после зеркала');
 // 9. Перелив своим (celPalca): палец в любом месте круга своей планеты — цель она (cel = её id). Иначе между «источник» и «цель» щель, и перелить нельзя.
-function pereliv(P, radCel = radius) { const rad = radius; const bed = [], C = P.svob; let toch = 0;
+function pereliv(P, radCel = radius, zap = P.svob.palec_zapas) { const rad = radius; if (!(zap >= 0.2 && zap <= 0.6)) return [`svob.palec_zapas ${zap}: запас под палец вне 0,2–0,6 клетки`]; const bed = [], C = P.svob; let toch = 0;
   for (const seed of [1, 2, 3]) { const S = novayaPartiya(P, seed); for (const d of S.doma) if (d.tip !== 'hq' && d.y < 0) d.vlad = 1;
-    for (const d of S.doma) { if (d.vlad !== 1) continue; const r = rad(P, d); for (const dolya of [0, 0.3, 0.6, 0.8, 0.95]) for (let u = 0; u < 8; u++) { const x = d.x + Math.cos(u * Math.PI / 4) * r * dolya, y = d.y + Math.sin(u * Math.PI / 4) * r * dolya;
+    for (const d of S.doma) { if (d.vlad !== 1) continue; const r = rad(P, d); for (const dolya of [0, 0.3, 0.6, 0.8, 0.95, 1 + 0.8 * (C.palec_zapas || 0) / r]) for (let u = 0; u < 8; u++) { const x = d.x + Math.cos(u * Math.PI / 4) * r * dolya, y = d.y + Math.sin(u * Math.PI / 4) * r * dolya;
       if (S.doma.some(q => q !== d && Math.hypot(q.x - x, q.y - y) < Math.hypot(d.x - x, d.y - y))) continue; toch++;
-      const m = PV.celPalca(S.doma, x, y, C.magnit, C.magnit_svoj, q => radCel(P, q)); if (m.cel !== d.id) { bed.push(`палец на своей планете ${d.id} (доля радиуса ${dolya}) — цель ${m.cel}, перелив не выйдет (поле ${seed})`); break; } } } }
+      const m = PV.celPalca(S.doma, x, y, C.magnit, C.magnit_svoj, q => radCel(P, q), zap); if (m.cel !== d.id) { bed.push(`палец на своей планете ${d.id} (доля радиуса ${dolya}) — цель ${m.cel}, перелив не выйдет (поле ${seed})`); break; } } } }
   if (toch < 100) bed.push(`перелив: проверено точек ${toch}, мало`);
   if (!MAIN.includes('PV.celPalca(') || !MAIN.includes("g.ist.delete(g.tk.dom.id)")) bed.push('main.js: цель под пальцем считает не celPalca или своя планета-цель остаётся источником');
   return bed; }
@@ -119,6 +119,7 @@ const porchi = {
   'us.otskok = [9, 1]': () => otskok({ ...RAW.svob.vid.us, otskok: [9, 1] }).length > 0,
   'второй ус и у близкого зеркала': () => otskok({ ...RAW.svob.vid.us, dlina: 0.1 }).length > 0,
   'своя планета ловит палец только у центра': () => pereliv(cfg(), () => 0).length > 0,
+  'запаса под палец нет': () => pereliv(cfg(P => { P.svob.palec_zapas = 0; })).length > 0,
   'зеркало жёлтое': () => tekst(TXT.replace('"cvet":"#cfd3ff"', '"cvet":"#ffd84a"'), MAIN).length > 0,
 };
 const sam = []; for (const [im, f] of Object.entries(porchi)) { const k = krasno(f); sam.push(`${im}: ${k ? 'красное' : 'ЗЕЛЁНОЕ'}`); ok(k, `самопроверка: порча «${im}» не дала красного`); }

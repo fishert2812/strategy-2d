@@ -1,0 +1,13 @@
+{"blok":{"blok":7,"uroven":0,"proigr":0,"vBloke":0,"boss":0},"sek":1,"moi":{"2":10,"6":10,"7":10,"8":10,"4":10,"9":10,"3":10},
+"zhesty":[
+ {"imya":"7.1 ветер далеко 2→3 (своя 9 у прямой) центр","shagi":[{"iz":2,"cel":3,"derzhi_ms":50,"vedi_ms":120}],"n_cel":10},
+ {"imya":"7.1 ветер далеко 2→3 центр держит","shagi":[{"iz":2,"cel":3,"derzhi_ms":600,"vedi_ms":160}],"n_cel":10},
+ {"imya":"7.1 ветер далеко 2→3 ближний край","shagi":[{"iz":2,"cel":3,"mesto":"b","derzhi_ms":50,"vedi_ms":120}],"n_cel":10},
+ {"imya":"7.1 ветер далеко 2→3 бок+","shagi":[{"iz":2,"cel":3,"mesto":"s+","derzhi_ms":50,"vedi_ms":120}],"n_cel":10},
+ {"imya":"7.1 ветер далеко 2→3 бок-","shagi":[{"iz":2,"cel":3,"mesto":"s-","derzhi_ms":50,"vedi_ms":120}],"n_cel":10},
+ {"imya":"7.1 ветер 2→9 центр","shagi":[{"iz":2,"cel":9,"derzhi_ms":50,"vedi_ms":100}],"n_cel":10},
+ {"imya":"7.1 ветер 6→4 через поле центр","shagi":[{"iz":6,"cel":4,"derzhi_ms":50,"vedi_ms":100}],"n_cel":10},
+ {"imya":"7.1 ветер 7→9 центр","shagi":[{"iz":7,"cel":9,"derzhi_ms":50,"vedi_ms":100}],"n_cel":10},
+ {"imya":"7.1 ветер Ядро0→3 через всё поле центр","shagi":[{"iz":0,"cel":3,"derzhi_ms":50,"vedi_ms":140}],"n_cel":10},
+ {"imya":"7.1 ветер 3→2 сверху вниз центр","shagi":[{"iz":3,"cel":2,"derzhi_ms":50,"vedi_ms":120}],"n_iz":20,"n_cel":10}
+]}

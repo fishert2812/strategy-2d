@@ -1,0 +1,15 @@
+{"blok":{"blok":1,"uroven":2,"proigr":0,"vBloke":0,"boss":0},"sek":1,"moi":{"2":10,"4":10,"5":10},
+"zhesty":[
+ {"imya":"1.3 рубеж 5→4 0.95R недолёт","shagi":[{"iz":5,"cel":4,"mesto":"c","vbok":0,"dolya":1,"derzhi_ms":50,"vedi_ms":80,"r_k":-0.95}],"n_cel":10},
+ {"imya":"1.3 рубеж 5→4 1.0R недолёт","shagi":[{"iz":5,"cel":4,"derzhi_ms":50,"vedi_ms":80,"r_k":-1.0}],"n_cel":10},
+ {"imya":"1.3 рубеж 5→4 1.05R недолёт","shagi":[{"iz":5,"cel":4,"derzhi_ms":50,"vedi_ms":80,"r_k":-1.05}],"n_cel":10},
+ {"imya":"1.3 рубеж 5→4 1.1R перелёт","shagi":[{"iz":5,"cel":4,"derzhi_ms":50,"vedi_ms":80,"r_k":1.1}],"n_cel":10},
+ {"imya":"1.3 рубеж 5→4 1.3R перелёт","shagi":[{"iz":5,"cel":4,"derzhi_ms":50,"vedi_ms":80,"r_k":1.3}],"n_cel":10},
+ {"imya":"1.3 рубеж 5→4 бок 1.1R","shagi":[{"iz":5,"cel":4,"derzhi_ms":50,"vedi_ms":80,"b_k":1.1}],"n_cel":10},
+ {"imya":"1.3 рубеж Ядро0→2 1.1R перелёт","shagi":[{"iz":0,"cel":2,"derzhi_ms":50,"vedi_ms":80,"r_k":1.1}],"n_cel":10},
+ {"imya":"1.3 через 2: 0→4 центр, ведёт 80 мс","shagi":[{"iz":0,"cel":4,"derzhi_ms":50,"vedi_ms":80}],"n_cel":10},
+ {"imya":"1.3 через 2: 0→4 центр, ведёт 160 мс","shagi":[{"iz":0,"cel":4,"derzhi_ms":50,"vedi_ms":160}],"n_cel":10},
+ {"imya":"1.3 через 2: 0→4 центр, ведёт 300 мс","shagi":[{"iz":0,"cel":4,"derzhi_ms":50,"vedi_ms":300}],"n_cel":10},
+ {"imya":"1.3 через 2: 0→4 центр, ведёт 64 мс","shagi":[{"iz":0,"cel":4,"derzhi_ms":50,"vedi_ms":64}],"n_cel":10},
+ {"imya":"1.3 повтор 0→2 трижды","shagi":[{"iz":0,"cel":2,"derzhi_ms":50,"vedi_ms":80,"posle_ms":100},{"iz":0,"cel":2,"derzhi_ms":50,"vedi_ms":80,"posle_ms":100},{"iz":0,"cel":2,"derzhi_ms":50,"vedi_ms":80}],"n_iz":40,"n_cel":10}
+]}
