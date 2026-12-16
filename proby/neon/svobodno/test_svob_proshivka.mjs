@@ -28,8 +28,14 @@ function pravilo(P, Pv) { const bed = [], nado = (u, chto) => { if (!u) bed.push
   return { bed, r, v, w }; }
 const P = cfg(), Pv = cfg({ vkl: false }); ok(P.svob.proshivka && P.svob.proshivka.vkl === true && P.svob.proshivka.garnizon >= 1, 'в neon.json нет svob.proshivka { vkl: true, garnizon }');
 const { bed, r, v, w } = pravilo(P, Pv); for (const b of bed) ok(false, b);
+// Хвост в пустоту не летит (svob.proshivka.v_pustotu: false; Роман 16.12: «пополнение промахивается»): за взятой планетой на прямой никого — весь залп остаётся в ней.
+const pusto = Px => { const S = pole(Px); S.doma[2].x = -2.5; S.doma[2].y = -3.4; const n = poslat(S, Px, 0, -1, false, { x: -2.5, y: -3.4, cel: -1, rb: Px.svob.fokus.igla }); let mimo = 0, prosh = 0;
+  for (let i = 0; i < 300; i++) { shag(S, Px, 1 / 30); for (const e of S.sob) { if (e.tip === 'mimo' && e.vlad === 1) mimo++; if (e.tip === 'proshil') prosh++; } S.sob.length = 0; }
+  return { n, mimo, prosh, vlad: S.doma[2].vlad, ost: Math.floor(S.doma[2].n) }; };
+const pu = pusto(P); ok(pu.n > 8 && pu.vlad === 1 && pu.mimo === 0 && pu.prosh === 0 && pu.ost >= pu.n - 3 - 2, `за взятой планетой пусто, а хвост улетел: залп ${pu.n}, мимо ${pu.mimo}, прошивок ${pu.prosh}, в планете ${pu.ost}`);
+const puS = pusto(cfg({ v_pustotu: true })); ok(puS.mimo > 0, `самопроверка: при v_pustotu: true хвост обязан улететь (мимо ${puS.mimo})`);
 // самопроверка: гарнизон 99 — прошивки нет, ряд не берётся; vkl:false «под видом» включённой — тоже красное
 const Slom = cfg({ garnizon: 99 }); ok(pravilo(Slom, Pv).bed.length >= 1, 'самопроверка: при garnizon 99 проверки зелёные');
 const Slom2 = cfg({ vkl: false }); ok(pravilo(Slom2, Pv).bed.length >= 1, 'самопроверка: при vkl:false проверки зелёные');
-console.log(`ПАСПОРТ: заказано: игла через 2 планеты в ряд берёт обе, при vkl:false — одну; вышло: игла ${(r.a === 1) + (r.b === 1)} из 2 (прошивок ${r.prosh}), vkl:false ${(v.a === 1) + (v.b === 1)} из 2, веер ${(w.a === 1) + (w.b === 1)} из 2 (во вторую вошло ${w.vb} искр, иглой ${r.vb})`);
+console.log(`ПАСПОРТ: заказано: игла через 2 планеты в ряд берёт обе, при vkl:false — одну, за взятой планетой пусто — хвост остаётся; вышло: пусто за целью — залп ${pu.n}, мимо ${pu.mimo}, в планете ${pu.ost} (прежнее правило: мимо ${puS.mimo}), игла ${(r.a === 1) + (r.b === 1)} из 2 (прошивок ${r.prosh}), vkl:false ${(v.a === 1) + (v.b === 1)} из 2, веер ${(w.a === 1) + (w.b === 1)} из 2 (во вторую вошло ${w.vb} искр, иглой ${r.vb})`);
 console.log(oshibok ? `svob_proshivka: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_proshivka: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);

@@ -118,6 +118,7 @@ export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
     if (w.port === i) { if (L > C.portal.r + 0.15) w.port = -1; } else if (L < C.portal.r && w.port == null) { const q = pt[pt[i].para]; if (zhivaya) S.sob.push({ tip: 'portal', x: pt[i].x, y: pt[i].y, x2: q.x, y2: q.y, vlad: w.vlad }); w.x += q.x - pt[i].x; w.y += q.y - pt[i].y; w.port = pt[i].para; w.ugol = true; svUsil(S, D, w, 'portal'); break; } } // портал берёт искру один раз за полёт
   for (const d of S.doma) { const L = Math.hypot(d.x - w.x, d.y - w.y), R = rPop(D, d); if (d.id === w.izId && !w.vysh) { if (L > R + 0.05) w.vysh = true; continue; } if (L >= R || d.id === w.skvoz) continue;
     const pr = d.prosh && d.vlad === w.vlad && w.z != null && d.prosh.z === w.z ? d.prosh : null; // прошивка: планету только что взял этот же залп
+    if (pr && pr.ost <= 0 && C.proshivka.v_pustotu === false && w.dalshe !== d.id) { w.dalshe = d.id; const q = { ...w, z: undefined, skvoz: d.id, cel: -1 }; let e = 0; for (let i = 1; i < 900 && !e; i++) e = svShag(S, D, q, dt, t + i * dt, vet); w.syadet = !(e && e.dom); } /* хвост залпа летит дальше, только если на его прямой есть в кого войти; впереди пустота, край или камень — искра остаётся во взятой планете (Роман 16.12: «пополнение промахивается»: 15–20 % его искр улетали за взятую планету в никуда) */ if (pr && pr.ost <= 0 && w.syadet && w.dalshe === d.id) return { dom: d };
     if (pr && pr.ost <= 0) { w.skvoz = d.id; w.cel = -1; if (zhivaya && !pr.sob) { pr.sob = true; S.sob.push({ tip: 'proshil', dom: d.id, x: d.x, y: d.y, vlad: w.vlad }); } continue; } // гарнизон оставлен — искра летит дальше по той же прямой
     if (pr || !C.svoi_propuskayut || d.vlad !== w.vlad || d.id === w.cel) return { dom: d }; } // свои планеты искру пропускают; принимает та, в которую целил палец (w.cel)
   return 0;
@@ -141,7 +142,7 @@ export const zalp = (D, d) => Math.ceil((Math.floor(d.n) - d.ochered.reduce((s, 
 // Вернёт луч продолжения (как luch, плюс ost — сколько искр пролетит, cherez — id взятой планеты) или null. Считает тот же svShag, что ведёт искру в бою: прогноз и правило одно (сторож — test_svob_proshivka). Не наводит: прямая та же, куда показал палец.
 export function prodolzh(S, D, d, L, k) { const Pr = D.svob && D.svob.proshivka, c = L && L.konec === 'dom' && L.w ? S.doma[L.dom] : null; if (!Pr || !Pr.vkl || !c || c.tip === 'hq' || c.vlad === d.vlad) return null;
   const ost = k - (Math.floor(Math.max(0, c.n) * bronya(S, D, c) / vesVoina(D, L.w)) + 1) - Pr.garnizon; if (ost < 1) return null; // захват — когда гарнизон уйдёт ниже нуля; garnizon искр после захвата остаются в планете
-  const L2 = luch(S, D, d, 0, 0, -1, { ...L.w, skvoz: c.id, cel: -1 }, L.t); L2.ost = ost; L2.cherez = c.id; return L2; }
+  const L2 = luch(S, D, d, 0, 0, -1, { ...L.w, skvoz: c.id, cel: -1 }, L.t); if (Pr.v_pustotu === false && L2.konec !== 'dom') return null; /* за планетой пусто — хвост останется в ней, продолжения нет */ L2.ost = ost; L2.cherez = c.id; return L2; }
 // Куда целить с планеты d, чтобы попасть в планету c (ход компьютера и «Кипяток»): прямо в неё, с поправкой на ветер. null — прямого пути нет.
 export function pricel(S, D, d, c) {
   if (d.tip === 'chervo' && d.para === c.id && D.chervo) return { x: c.x, y: c.y, cel: c.id };
