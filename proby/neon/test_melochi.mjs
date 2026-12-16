@@ -2,11 +2,14 @@
 // Одна мысль блока: подсказка есть ответ игры на действие или на простой игрока.
 // 5.1 «Как играть»: одно правило на экран без прокрутки, касание листает, последнее закрывает. 5.2 первый посыл — плашка жеста гаснет (рассыпается), слов взамен нет. 5.8 простой после посыла — волна по нитям к Ядру соперника.
 // 5.3 числа полосы влетают из Ядер и равны сумме чисел планет и искр. 5.4 касание чужой планеты — планета качается и игра показывает ход от своей ближней планеты.
-// 5.5 пять ячеек, пятая цифра — вход без кнопки. 5.6 маяк хозяина: кода нет — ответ за 3 с, ячейки пустеют; код есть — «Игра найдена» за 1 с. 5.7 имя не выбрано — поле зовёт «Твоё имя», после ввода имя в поле.
+// 5.5 пять ячеек, пятая цифра — вход без кнопки. 5.6 маяк хозяина: кода нет — ответ за 3 с, ячейки пустеют; код есть — «Игра найдена» за 1 с. 5.7 имя не выбрано — поле зовёт «Твоё имя», после ввода имя в поле (браузер).
+// 5.7п приложение (?imena=nabor, как window.Capacitor; правило Apple 1.2): у «Ты:» кнопка «слово слово число ↻» из набора, поля ввода нет, касание даёт другое имя, оно же после нового открытия окна.
 // Самопроверки: после одного касания правила ещё открыты (замер закрытия различает); своя планета не качается; старый маяк (40 минут) игрой не считается.
 // Запуск: node proby/neon/test_melochi.mjs <адрес /neon/>; PW — путь к playwright, CHROME — свой браузер.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/';
+const IMENA = JSON.parse((await import('node:fs')).readFileSync(new URL('./neon.json', import.meta.url), 'utf8')).imena; // окна теста русские: слова имён — neon.json → imena
+const izNabora = t => { const m = /^(\S+) (\S+) (\d+) ↻$/.exec(t || ''); return !!m && IMENA.pervoe.includes(m[1]) && IMENA.vtoroe.includes(m[2]) && +m[3] >= IMENA.chislo_ot && +m[3] <= IMENA.chislo_do; }; // судья 5.7п: имя на кнопке — «слово слово число» из набора
 const b = await (await import('./rus.mjs')).rus(pw.chromium).launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 let prov = 0, vsego = 0; const nado = (ok, t) => { vsego++; if (!ok) prov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); };
 const igra = async (ls, okno = { width: 390, height: 844 }) => { const c = await b.newContext({ viewport: okno, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await c.newPage(); p.on('pageerror', e => nado(false, 'ошибка страницы: ' + e.message));
@@ -57,5 +60,13 @@ for (const n of [9, 10]) { const p = await igra({ neon_prolet: 1, neon_partij: n
   const kod = await h.evaluate(() => document.querySelector('#menu .kod').textContent); await h.evaluate(() => { window.__onlajn_stop = 1; }); await p.click('.k5'); await p.keyboard.type(kod, { delay: 40 }); const nash = await p.waitForFunction(() => /Игра найдена/.test(document.querySelector('#menu').innerText) || document.body.classList.contains('onl'), null, { timeout: 1500 }).then(() => true, () => false);
   nado(nash, `5.6 код хозяина ${kod}: ответ «Игра найдена» или старт партии за 1,5 с (${nash})`); const st = await p.waitForFunction(() => document.body.classList.contains('onl'), null, { timeout: 8000 }).then(() => true, () => false); nado(st, `5.6 партия с хозяином началась (${st})`);
   await h.click('#menu [data-m="d_otmena"]').catch(() => {}); await p.context().close(); }
-console.log(`ПАСПОРТ test_melochi: заказано — «Как играть» на 2 экранах, первый бой новичка (числа полосы, отказ, плашка жеста, волна), имя, вход по коду (нет игры, старый маяк, игра есть), подсказки только в первые 10 партий, 4 самопроверки; вышло проверок ${vsego}, провалов ${prov}`);
+// 5.7п: режим приложения (?imena=nabor) — имя только из набора слов, кнопка вместо поля
+{ const p = await igra({ ...staryj, __q: '&svyaz=vkladki&imena=nabor' }); await p.click('#menu [data-m="drug"]'); await p.waitForTimeout(600);
+  const im = () => p.evaluate(() => { const e = document.querySelector('#drimya'), r = e && e.getBoundingClientRect(); return { tag: e && e.tagName, t: e && e.textContent.trim(), h: r ? Math.round(r.height) : 0, pole: !!document.querySelector('input#drimya, #menu input[maxlength="24"]') }; });
+  const i0 = await im(); nado(i0.tag === 'BUTTON' && izNabora(i0.t) && !i0.pole && i0.h >= 44, `5.7п приложение: у «Ты:» кнопка с именем из набора «${i0.t}» (${i0.tag}), поля ввода имени нет (${!i0.pole}), высота ${i0.h} pt (нужно ≥ 44)`);
+  nado(!izNabora('Соня ↻') && !izNabora('Синий Кит ↻') && !izNabora('Синий Кит 100 ↻') && izNabora(i0.t), 'самопроверка 5.7п: имя не из набора («Соня», без числа, число вне диапазона) судья бракует');
+  await p.click('#drimya'); await p.waitForTimeout(300); const i1 = await im(); await p.mouse.click(5, 60); await p.waitForTimeout(400); await p.click('#menu [data-m="drug"]').catch(() => {}); await p.waitForTimeout(500); const i2 = await im();
+  nado(izNabora(i1.t) && i1.t !== i0.t && i2.t === i1.t && !i2.pole, `5.7п касание кнопки — другое имя «${i1.t}» (было «${i0.t}»); окно закрыл и открыл снова — имя то же: «${i2.t}»`);
+  await p.context().close(); }
+console.log(`ПАСПОРТ test_melochi: заказано — «Как играть» на 2 экранах, первый бой новичка (числа полосы, отказ, плашка жеста, волна), имя, вход по коду (нет игры, старый маяк, игра есть), имя в приложении из набора, подсказки только в первые 10 партий, 5 самопроверок; вышло проверок ${vsego}, провалов ${prov}`);
 await b.close(); process.exit(prov ? 1 : 0);
