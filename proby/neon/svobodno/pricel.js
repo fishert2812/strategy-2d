@@ -22,10 +22,10 @@ export const svetUsa = R => { let s = 0; for (let i = 1; i < R.length; i++) s +=
 
 // Отзыв планет: luchi — лучи веера (sim.js → veer.luchi, у луча dom — куда войдёт), glav — планета оси залпа (−1 — мимо),
 // dalshe — куда пролетит прошивка (−1 — нет). Сила 0..1: главная цель — K.otzyv[0] и до 1 по доле лучей в неё;
-// планета, что ловит край веера, — K.otzyv[1] × её доля; прошивка — K.otzyv[2]. Мимо — пусто: никто не отозвался.
+// планета, что ловит край веера, — K.otzyv[1] × (0,4 + 0,6 × её доля): видно и при одном луче; прошивка — K.otzyv[2]. Мимо — пусто: никто не отозвался.
 export function otzyvy(luchi, glav, dalshe, K) {
   const o = {}, n = luchi.length || 1, schet = {}; for (const L of luchi) if (L.dom >= 0) schet[L.dom] = (schet[L.dom] || 0) + 1;
-  for (const id in schet) { const dolya = schet[id] / n; o[id] = +id === glav ? K.otzyv[0] + (1 - K.otzyv[0]) * dolya : K.otzyv[1] * dolya; }
+  for (const id in schet) { const dolya = schet[id] / n; o[id] = +id === glav ? K.otzyv[0] + (1 - K.otzyv[0]) * dolya : K.otzyv[1] * (0.4 + 0.6 * dolya); }
   if (glav >= 0 && !(glav in o)) o[glav] = K.otzyv[0];
   if (dalshe >= 0) o[dalshe] = Math.max(o[dalshe] || 0, K.otzyv[2]);
   return o;

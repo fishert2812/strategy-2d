@@ -41,4 +41,6 @@ const porchi = { 'um.teleg нет': P => { delete P.um.teleg; }, 'порог 99 
 for (const [im, f] of Object.entries(porchi)) ok(pravilo(cfg(f)).bed.length > 0, `самопроверка: порча «${im}» не дала красного`);
 const p = R.pas, r2 = x => x == null ? '—' : Math.round(x * 1000) / 1000;
 console.log(`ПАСПОРТ: заказано: прицел компьютера при удержании, чтение иглы игрока (слабая цель, сильная цель, короткий взгляд), вид и сеть; вышло: ширина компьютера ${r2(p.botA)} → ${r2(p.botB)} за ${r2(p.botS)} с, гаснет через ${r2(p.botDo)} с; ход без/с иглой/коротко ${p.cel.join(' / ')}; сильная цель без/с ${p.strel.join(' / ')}; шаг сети ${p.shag} с`);
+// Сторож прицела без прицела (Роман 16.12: короткий тусклый ус, без колец и золота) — идёт вместе с этим тестом
+{ const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url'); const g = spawnSync(process.execPath, [fileURLToPath(new URL('./test_svob_pricel.mjs', import.meta.url))], { stdio: 'inherit' }); ok(g.status === 0, `test_svob_pricel.mjs красный (код ${g.status})`); }
 console.log(oshibok ? `svob_teleg: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_teleg: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
