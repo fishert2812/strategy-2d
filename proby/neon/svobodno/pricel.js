@@ -1,0 +1,34 @@
+// Вид прицела «Свободного выстрела» без экрана (числа — neon.json → svob.vid.us). Роман 16.12: прицел ярче выстрела, лишние круги,
+// жёлтый выбор — убрать; направление — короткой линией. Решение: прицела нет, его работу делают предметы поля.
+// us — короткий «ус» от края планеты по пути искр; otzyvy — какие планеты отзовутся и как сильно; bliki — где путь касается края.
+// main.js только рисует то, что вернули эти функции; сторож test_svob_pricel.mjs проверяет их без браузера.
+
+// Ус: ряды поперёк пути искр. T — ломаная пути (sim.js → luch.tochki, от центра планеты), r0 — радиус планеты,
+// w — ширина веера (доля расстояния вбок), q — фокус 0..1 (0 — веер, 1 — игла), K — svob.vid.us.
+// Ряд: { x, y, nx, ny, h, a } — точка оси, нормаль, полуширина (клетки), яркость 0..1. Ус тает к концу и не длиннее K.dlina.
+export function us(T, r0, w, q, K) {
+  const ryady = [], N = K.ryadov, A = K.yarko[0] + (K.yarko[1] - K.yarko[0]) * q; let put = 0;
+  for (let k = 1; k < T.length; k++) { if (T[k].razryv) break; put += Math.hypot(T[k].x - T[k - 1].x, T[k].y - T[k - 1].y); }
+  const dl = Math.min(K.dlina, put - r0 - K.do_celi); if (dl <= 0.05) return ryady;
+  for (let i = 0; i <= N; i++) { const u = i / N, s = r0 + dl * u, p = naPuti(T, s); if (!p) break;
+    ryady.push({ x: p.x, y: p.y, nx: -p.uy, ny: p.ux, h: Math.max(K.tolsh / 2, w * s), a: A * Math.pow(1 - u, K.spad) * Math.min(1, u * N) }); }
+  return ryady;
+}
+// Точка на ломаной на расстоянии s от её начала и направление в ней; за разрывом (портал) пути нет.
+function naPuti(T, s) { for (let k = 1; k < T.length; k++) { if (T[k].razryv) return null; const dx = T[k].x - T[k - 1].x, dy = T[k].y - T[k - 1].y, l = Math.hypot(dx, dy); if (!l) continue; if (s <= l || k === T.length - 1) { const f = Math.min(1, s / l); return { x: T[k - 1].x + dx * f, y: T[k - 1].y + dy * f, ux: dx / l, uy: dy / l }; } s -= l; } return null; }
+// Длина уса в клетках и его «свет» (сумма яркость × площадь): мерки сторожа.
+export const dlinaUsa = R => { let d = 0; for (let i = 1; i < R.length; i++) d += Math.hypot(R[i].x - R[i - 1].x, R[i].y - R[i - 1].y); return d; };
+export const svetUsa = R => { let s = 0; for (let i = 1; i < R.length; i++) s += Math.hypot(R[i].x - R[i - 1].x, R[i].y - R[i - 1].y) * (R[i].h + R[i - 1].h) * (R[i].a + R[i - 1].a) / 2; return s; };
+
+// Отзыв планет: luchi — лучи веера (sim.js → veer.luchi, у луча dom — куда войдёт), glav — планета оси залпа (−1 — мимо),
+// dalshe — куда пролетит прошивка (−1 — нет). Сила 0..1: главная цель — K.otzyv[0] и до 1 по доле лучей в неё;
+// планета, что ловит край веера, — K.otzyv[1] × её доля; прошивка — K.otzyv[2]. Мимо — пусто: никто не отозвался.
+export function otzyvy(luchi, glav, dalshe, K) {
+  const o = {}, n = luchi.length || 1, schet = {}; for (const L of luchi) if (L.dom >= 0) schet[L.dom] = (schet[L.dom] || 0) + 1;
+  for (const id in schet) { const dolya = schet[id] / n; o[id] = +id === glav ? K.otzyv[0] + (1 - K.otzyv[0]) * dolya : K.otzyv[1] * dolya; }
+  if (glav >= 0 && !(glav in o)) o[glav] = K.otzyv[0];
+  if (dalshe >= 0) o[dalshe] = Math.max(o[dalshe] || 0, K.otzyv[2]);
+  return o;
+}
+// Блики: точки ломаной на боковом крае поля (|x| = pol) — здесь путь касается зеркала. Конец пути не блик.
+export function bliki(T, pol) { const b = []; for (let k = 1; k < T.length - 1; k++) if (!T[k].razryv && Math.abs(Math.abs(T[k].x) - pol) < 0.15) b.push({ x: T[k].x, y: T[k].y }); return b; }

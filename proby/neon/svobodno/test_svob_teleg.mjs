@@ -2,7 +2,7 @@
 // 1. Компьютер, пока держит палец (sim.js → botFokus, plan.pora), показывает прицел: um.js → botTeleg — его планета, точка, ширина сужается от веера, время удержания растёт; выстрелил — прицела нет.
 // 2. Ум читает иглу игрока (S.teleg[1] — то же, что видит экран): игла держится 0,6 с (≥ um.teleg.s) на его слабую планету — он её подкрепляет; на сильную — бьёт в стрелка, что сейчас опустеет.
 //    Короткий взгляд (0,1 с) — ход как без телеграфа: будущего ум не знает.
-// 3. Вид: main.js рисует чужой конус (svTeleg каждый кадр), onlajn.js шлёт свой прицел другу не чаще svob.vid.chuzhoj.shag_s (0,1–0,15 с) и гасит старый.
+// 3. Вид: main.js рисует чужой прицел — короткий ус его цвета, моя планета под ударом отзывается (svTeleg каждый кадр; Роман 16.12), onlajn.js шлёт свой прицел другу не чаще svob.vid.chuzhoj.shag_s (0,1–0,15 с) и гасит старый.
 // node proby/neon/svobodno/test_svob_teleg.mjs — без браузера, секунды. Самопроверка: без um.teleg, с порогом 99 с, без вида chuzhoj проверка обязана дать красное.
 // Замер (робот «читает телеграф» и «скрытный»): design/neon_svobodno/duel/cel.sh.
 import { readFileSync } from 'node:fs';
@@ -30,7 +30,7 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     nado(s && s.c.id === 3 && !(bez && bez.c.id === 3), `игла с сильной планетой под прицелом: не ударил в стрелка (${pas.strel})`); }
   // 3. Вид и сеть
   const C = P.svob.vid && P.svob.vid.chuzhoj; pas.shag = C && C.shag_s;
-  nado(C && C.zalivka > 0 && C.zhivet_s > C.shag_s && C.shag_s >= 0.1 && C.shag_s <= 0.15, `svob.vid.chuzhoj: ${JSON.stringify(C)}`);
+  nado(C && C.prognoz && C.prognoz.otzyv > 0 && P.svob.vid.us && C.zhivet_s > C.shag_s && C.shag_s >= 0.1 && C.shag_s <= 0.15, `svob.vid.chuzhoj: ${JSON.stringify(C)}`);
   nado(/svTeleg\(\); if \(P\.svob && svSled/.test(MAIN) && /function svTeleg\(\)/.test(MAIN) && MAIN.includes('UMt.botTeleg(S, P, 2)') && MAIN.includes('ON.pricel(T[1], C.shag_s)'), 'main.js не рисует чужой конус каждый кадр');
   nado(ONL.includes("t: 'pricel'") && /chuzhoj\(zhivet\)/.test(ONL), 'onlajn.js не шлёт прицел другу');
   return { bed, pas }; }
