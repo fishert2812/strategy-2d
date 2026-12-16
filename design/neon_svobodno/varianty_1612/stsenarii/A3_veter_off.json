@@ -1,0 +1,8 @@
+{"blok":{"blok":7,"uroven":0,"proigr":0,"vBloke":0,"boss":0},"sek":1,"moi":{"2":10,"8":10,"4":10,"7":10,"6":10},
+"zhesty":[
+ {"imya":"A3 6→4 поперёк поля 5,4 кл","shagi":[{"iz":6,"cel":4,"derzhi_ms":50,"vedi_ms":120}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 8→4 поперёк 3,7 кл","shagi":[{"iz":8,"cel":4,"derzhi_ms":50,"vedi_ms":120}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 7→6 (за камнем)","shagi":[{"iz":7,"cel":6,"derzhi_ms":50,"vedi_ms":120}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 6→4 поперёк (повтор)","shagi":[{"iz":6,"cel":4,"derzhi_ms":50,"vedi_ms":120}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 8→4 (повтор)","shagi":[{"iz":8,"cel":4,"derzhi_ms":50,"vedi_ms":120}],"n_iz":40,"n_cel":10}
+]}

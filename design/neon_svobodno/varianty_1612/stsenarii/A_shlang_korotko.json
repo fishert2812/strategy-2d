@@ -1,0 +1,9 @@
+{"blok":{"blok":1,"uroven":2,"proigr":0,"vBloke":0,"boss":0},"sek":1,"zapis":{"neon_opyty":{"sv_shlang":"vkl"}},"moi":{"2":10},
+"zhesty":[
+ {"imya":"A1 прямо 0→2 держит 0 мс","shagi":[{"iz":0,"cel":2,"pryamo":true,"derzhi_ms":0}],"n_iz":40,"n_cel":10},
+ {"imya":"A1 прямо 0→2 держит 100 мс","shagi":[{"iz":0,"cel":2,"pryamo":true,"derzhi_ms":100}],"n_iz":40,"n_cel":10},
+ {"imya":"A1 прямо 0→2 держит 150 мс","shagi":[{"iz":0,"cel":2,"pryamo":true,"derzhi_ms":150}],"n_iz":40,"n_cel":10},
+ {"imya":"A1 прямо 0→2 держит 250 мс","shagi":[{"iz":0,"cel":2,"pryamo":true,"derzhi_ms":250}],"n_iz":40,"n_cel":10},
+ {"imya":"A4 игла в пустоту (держит 0,9 с), сразу прямо 0→2 держит 2 с","shagi":[{"iz":0,"k":[1.5,-1.0],"derzhi_ms":900,"vedi_ms":40},{"iz":0,"cel":2,"pryamo":true,"derzhi_ms":2000}],"n_iz":40,"n_cel":10},
+ {"imya":"A4 база: прямо 0→2 держит 2 с без выстрела","shagi":[{"iz":0,"cel":2,"pryamo":true,"derzhi_ms":2000}],"n_iz":40,"n_cel":10}
+]}

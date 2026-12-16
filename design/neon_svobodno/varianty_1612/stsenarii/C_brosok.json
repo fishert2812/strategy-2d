@@ -1,0 +1,21 @@
+{"blok":{"blok":1,"uroven":2,"proigr":0,"vBloke":0,"boss":0},"sek":1,"zapis":{"neon_opyty":{"sv_brosok":"vkl"}},"moi":{"2":10},"nich":{"5":12,"3":-40},
+"zhesty":[
+ {"imya":"C1 пусто 0→(0,-1)","shagi":[{"iz":0,"k":[0,-1],"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C1 пусто 0→(0,1.5)","shagi":[{"iz":0,"k":[0,1.5],"derzhi_ms":50,"vedi_ms":120}],"n_iz":30},
+ {"imya":"C1 пусто 0→(-3.9,-4.5) 0,6 кл от края","shagi":[{"iz":0,"k":[-3.9,-4.5],"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C1 пусто 0→(-3.5,-4.8) 1 кл от края","shagi":[{"iz":0,"k":[-3.5,-4.8],"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C3 ничья 5: центр","shagi":[{"iz":0,"cel":5,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C3 ничья 5: 0,5 кл до края","shagi":[{"iz":0,"cel":5,"kraj":0.5,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C3 ничья 5: 1,0 кл до края","shagi":[{"iz":0,"cel":5,"kraj":1.0,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C3 ничья 5: 1,5 кл до края","shagi":[{"iz":0,"cel":5,"kraj":1.5,"derzhi_ms":50,"vedi_ms":100}],"n_iz":30},
+ {"imya":"C3 чужая 3: центр","shagi":[{"iz":0,"cel":3,"derzhi_ms":50,"vedi_ms":140}],"n_iz":30},
+ {"imya":"C3 чужая 3: 0,5 кл до края","shagi":[{"iz":0,"cel":3,"kraj":0.5,"derzhi_ms":50,"vedi_ms":140}],"n_iz":30},
+ {"imya":"C3 чужая 3: 1,0 кл до края","shagi":[{"iz":0,"cel":3,"kraj":1.0,"derzhi_ms":50,"vedi_ms":140}],"n_iz":30},
+ {"imya":"C3 чужая 3: 1,5 кл до края","shagi":[{"iz":0,"cel":3,"kraj":1.5,"derzhi_ms":50,"vedi_ms":140}],"n_iz":30},
+ {"imya":"C3 чужая 3: центр, держит 0,8 с (игла)","shagi":[{"iz":0,"cel":3,"derzhi_ms":800,"vedi_ms":140}],"n_iz":30},
+ {"imya":"C4 щелчок 1,0 кл от Ядра к Ядру соперника","shagi":[{"iz":0,"cel":1,"kl":1.0,"derzhi_ms":50,"vedi_ms":60}],"n_iz":30},
+ {"imya":"C4 щелчок 1,5 кл от Ядра","shagi":[{"iz":0,"cel":1,"kl":1.5,"derzhi_ms":50,"vedi_ms":60}],"n_iz":30},
+ {"imya":"C4 щелчок 2,0 кл от Ядра","shagi":[{"iz":0,"cel":1,"kl":2.0,"derzhi_ms":50,"vedi_ms":60}],"n_iz":30},
+ {"imya":"C4 щелчок 1,0 кл от 2 к чужой 3","shagi":[{"iz":2,"cel":3,"kl":1.0,"derzhi_ms":50,"vedi_ms":60}],"n_iz":30},
+ {"imya":"C4 щелчок 1,5 кл от 2 к чужой 3","shagi":[{"iz":2,"cel":3,"kl":1.5,"derzhi_ms":50,"vedi_ms":60}],"n_iz":30}
+]}

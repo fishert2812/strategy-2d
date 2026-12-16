@@ -1,0 +1,7 @@
+{"blok":{"blok":7,"uroven":0,"proigr":0,"vBloke":0,"boss":0},"sek":1,"zapis":{"neon_opyty":{"sv_shlang":"vkl"}},"moi":{"2":10,"8":10,"4":10,"7":10,"6":10},
+"zhesty":[
+ {"imya":"A3 ветер 0→8 держит 2 с","shagi":[{"iz":0,"cel":8,"derzhi_ms":2000,"vedi_ms":120}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 ветер 7→6 поперёк поля держит 2 с","shagi":[{"iz":7,"cel":6,"derzhi_ms":2000,"vedi_ms":160}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 ветер 2→4 поперёк держит 2 с","shagi":[{"iz":2,"cel":4,"derzhi_ms":2000,"vedi_ms":160}],"n_iz":40,"n_cel":10},
+ {"imya":"A3 ветер 0→8 держит 2 с (повтор)","shagi":[{"iz":0,"cel":8,"derzhi_ms":2000,"vedi_ms":120}],"n_iz":40,"n_cel":10}
+]}
