@@ -51,7 +51,8 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш
-  for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka); // правка чисел: меняет только те разделы, что остались в партии
+  for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka);
+  for (const o of D.opyty) if (o.vyklyuchatel) { const p = o.vyklyuchatel.split('.'); let q = P; for (const k of p) q = q && q[k]; if (q && typeof q === 'object') q.vkl = !!vkl[o.k]; } // галочка-выключатель: раздел чисел (путь «svob.promah») включён ровно тогда, когда стоит галочка; в числах он лежит выключенным // правка чисел: меняет только те разделы, что остались в партии
   for (const o of D.opyty) if (o.zakon && !vkl[o.k]) delete P[o.k]; // закон стола: в партии только тот, что вынут из шляпы
   if (P.popkorn) { Object.assign(P.pole, P.popkorn.pole); P.nichyi.garnizon = P.popkorn.garnizon; delete P.cep; for (const t in P.doma) if (t !== 'hq') { P.doma[t].potolok = P.popkorn.potolok; P.doma[t].rost *= P.popkorn.rost_k; } Object.assign(P.doma.hq, P.popkorn.hq); P.doma.katushka.radius = P.popkorn.radius_pushki; } // цепная реакция на крошечных башнях кончает партию сама за 10 с
   return P;

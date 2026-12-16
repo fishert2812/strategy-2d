@@ -100,7 +100,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
     if (!mozhno) return null; const t = Date.now(), p = pismo(K, { ...o, t, id, v: c.D.versiya, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) });
-    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash, k.hvost, k.zator, k.pred); p.plavn_vne = plavnost(k.vne); if (k.dolgie.length) p.dolgie = k.dolgie; if (o.sost) p.sost = o.sost; /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
+    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash, k.hvost, k.zator, k.pred); p.plavn_vne = plavnost(k.vne); if (k.dolgie.length) p.dolgie = k.dolgie; if (o.sost) p.sost = o.sost; if (typeof window !== 'undefined' && window.__proba) p.proba = String(window.__proba.imya || '').slice(0, 12); /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } ochered.push([tr(t), p]); if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, t)); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) ochered.push([tr(t, 'kadr'), { t, kadr: k }]); }
     otpravit(); return p;
   }
   function oshibka(holst) { // ошибка скрипта вне конца партии: события и снимок сразу, не больше oshibok_max за запуск

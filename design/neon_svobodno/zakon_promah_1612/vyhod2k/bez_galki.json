@@ -1,0 +1,46 @@
+{
+ "vkl": {
+  "promah": false,
+  "hran": "{}"
+ },
+ "rez": [
+  {
+   "cel": 5,
+   "A_obychnyj": {
+    "zp_do": 0,
+    "ves": 1,
+    "udarov": 16,
+    "snyal": 16,
+    "n_do": 40,
+    "n_posle": 24,
+    "chuzhih_udarov": 0,
+    "zp_posle": 0
+   },
+   "B_mimo": {
+    "zp_do": 0,
+    "mimo": 16,
+    "kamen": 0,
+    "zp_posle": 0,
+    "yarko_do": 95.3,
+    "yarko_posle": 96.3
+   },
+   "V_zaryazhennyj": {
+    "zp_do": 0,
+    "ves": 1,
+    "udarov": 16,
+    "snyal": 16,
+    "n_do": 40,
+    "n_posle": 24,
+    "chuzhih_udarov": 0,
+    "zp_posle": 0
+   }
+  }
+ ],
+ "komp": {
+  "net": true,
+  "timeout": true,
+  "t": 119.51969999999534,
+  "s2": 0
+ },
+ "osh": []
+}
