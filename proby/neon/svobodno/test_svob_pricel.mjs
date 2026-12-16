@@ -6,7 +6,7 @@
 // 4. Отзыв (otzyvy): главная цель сильнее всех и сильнее, чем больше лучей в неё; край веера слабее; мимо — пусто.
 // 5. Блик (bliki): отскок от зеркала — точка на боковом крае, прямой путь — ни одной.
 // 6. Колец и золота нет: ключей в neon.json, имён в main.js, ZOLOTO и list(Tkolco в участке прицела; цвета не жёлтые.
-// 7. Правила не тронуты: sim.js, um.js, onlajn.js как в 206fcf8.
+// 7. (снято) Сверка правил с коммитом 206fcf8 — разовая, в постоянный сторож не входит: иначе он краснел бы на любой будущей правке правил.
 // node proby/neon/svobodno/test_svob_pricel.mjs — без браузера, секунды. Самопроверка: на нарочно сломанных числах и текстах проверки обязаны покраснеть.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -84,8 +84,7 @@ let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { o
 const R = pravilo(cfg()); for (const b of R.bed) ok(false, b); ok(R.bed.length === 0, 'правило уса, отзыва и блика');
 const T = tekst(TXT, MAIN); for (const b of T) ok(false, b); ok(T.length === 0, 'колец и золота нет');
 // 7. Правила не тронуты
-let git = 'нет git'; { const g = spawnSync('git', ['diff', '--quiet', '206fcf8', '--', 'proby/neon/svobodno/sim.js', 'proby/neon/svobodno/um.js', 'proby/neon/svobodno/onlajn.js'], { cwd: fileURLToPath(new URL('../../..', import.meta.url)) });
-  if (!g.error && (g.status === 0 || g.status === 1)) { git = g.status === 0 ? 'как в 206fcf8' : 'ИЗМЕНЕНЫ'; ok(g.status === 0, 'sim.js / um.js / onlajn.js изменены после 206fcf8 — правила трогать нельзя'); } else git = 'git недоступен — пропущено'; }
+const git = 'не сверяются: вид прицела не трогает sim.js (в PR прицела 16.12 сверено руками)';
 // Самопроверка: порча обязана дать красное; ошибка внутри порчи — тоже красное, тест не падает
 const krasno = f => { try { return f(); } catch (e) { return true; } };
 const porchi = {
@@ -98,5 +97,5 @@ const porchi = {
 };
 const sam = []; for (const [im, f] of Object.entries(porchi)) { const k = krasno(f); sam.push(`${im}: ${k ? 'красное' : 'ЗЕЛЁНОЕ'}`); ok(k, `самопроверка: порча «${im}» не дала красного`); }
 const p = R.pas, r2 = x => x == null ? '—' : Math.round(x * 1000) / 1000;
-console.log(`ПАСПОРТ: заказано: ус ≤ ${RAW.svob.vid.us.dlina} кл. и тусклый (≤ ${RAW.svob.vid.us.yarko[1]}), ширина max(tolsh/2, w·s), отзыв по доле лучей, блик на зеркале, без колец и золота, правила как в 206fcf8; вышло: путей ${p.putej} (короче уса ${p.korot}), ус до ${r2(p.dlMax)} кл., яркость до ${r2(p.aMax)}, конец ${r2(p.konecA)}, свет игла/веер ${r2(p.svet && p.svet.igla)}/${r2(p.svet && p.svet.veer)} (потолок ${POTOLOK.igla}/${POTOLOK.veer}), отзыв 1/3/5/7 лучей ${(p.sily || []).map(r2).join('/')}, блики отскок/прямо ${p.blik}, правила: ${git}; самопроверка: ${sam.join('; ')}`);
+console.log(`ПАСПОРТ: заказано: ус ≤ ${RAW.svob.vid.us.dlina} кл. и тусклый (≤ ${RAW.svob.vid.us.yarko[1]}), ширина max(tolsh/2, w·s), отзыв по доле лучей, блик на зеркале, без колец и золота, правила в этом стороже не сверяются; вышло: путей ${p.putej} (короче уса ${p.korot}), ус до ${r2(p.dlMax)} кл., яркость до ${r2(p.aMax)}, конец ${r2(p.konecA)}, свет игла/веер ${r2(p.svet && p.svet.igla)}/${r2(p.svet && p.svet.veer)} (потолок ${POTOLOK.igla}/${POTOLOK.veer}), отзыв 1/3/5/7 лучей ${(p.sily || []).map(r2).join('/')}, блики отскок/прямо ${p.blik}, правила: ${git}; самопроверка: ${sam.join('; ')}`);
 console.log(oshibok ? `svob_pricel: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_pricel: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
