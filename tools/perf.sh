@@ -26,7 +26,7 @@ sered = lambda a: sorted(a)[len(a) // 2]
 print(f"ПАСПОРТ: база {sys.argv[3]}, стало {sys.argv[4]} + рабочая папка; прогонов {len(do)} и {len(posle)}; поле {posle[0]['pole']}, меню паузы «{posle[0]['menu']}»")
 plokho = 0
 for k, imya in [("boj_ms_na_kadr", "бой, мс процессора на кадр поля"), ("boj_tajmerov_s", "бой, частых таймеров в секунду"), ("pauza_proc_pct", "пауза, % процессора"), ("pauza_tajmerov_s", "пауза, частых таймеров в секунду"), ("pauza_risovanie_s", "пауза, вызовов рисования в секунду")]:
-    a, b = [x[k] for x in do], [x[k] for x in posle]; ma, mb = sered(a), sered(b); shum = max(max(a) - min(a), max(b) - min(b))
+    a, b = [x[k] for x in do], [x[k] for x in posle]; ma, mb = sered(a), sered(b); shum = max(max(a) - min(a), max(b) - min(b), 0.25 if k.endswith('tajmerov_s') else 0)  # таймеры: два события за окно замера (8 с) — не нагрузка. Когда кадр легче, бой за окно уходит дальше, и в окно попадает событие игры (17.12: первая нота мелодии захвата на 6-й секунде боя, setTimeout 0, во всех пяти прогонах). Рисование на паузе меряется строго
     slovo = "легче" if ma - mb > shum else "ТЯЖЕЛЕЕ" if mb - ma > shum else "в пределах шума"
     plokho += slovo == "ТЯЖЕЛЕЕ"; print(f"  {imya}: было {ma} ({a}), стало {mb} ({b}), шум {shum:.1f} — {slovo}")
 print("ИТОГ perf: " + ("ПРОВАЛ, стало тяжелее" if plokho else "не тяжелее")); sys.exit(1 if plokho else 0)
