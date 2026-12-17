@@ -3,7 +3,7 @@
 // «Шланг» (svob.shlang) — струя в свою планету идёт и в перезарядке, залп не тратит. «Бросок» (svob.brosok) — искры гаснут за точкой отпускания, своя планета рядом забирает их.
 // Все три по умолчанию выключены: без галочки правило прежнее. node proby/neon/svobodno/test_svob_varianty.mjs — без браузера. Самопроверка: на сломанных числах проверки краснеют.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zalp } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg0 = (ruch = {}, pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, ruch, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; delete P.veter; for (const k in pr) Object.assign(P.svob[k], pr[k]); return P; };
@@ -106,6 +106,9 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
   const A = dal(cfg(), vCel); ok(A.posl > 0 && A.vosh === A.posl, `быстрый жест в свою планету издалека: вошло ${A.vosh} из ${A.posl}`);
   const B = dal(cfg(), zaNej); ok(B.posl > 0 && B.vosh === B.posl, `палец отпущен за своей планетой, дальше пустота: вошло ${B.vosh} из ${B.posl}`);
   const A0 = dal(cfg0(BEZ, { svoya: { veer_k: 0 } }), vCel), B0 = dal(cfg0(BEZ, { svoya: { pustota: false } }), zaNej); ok(A0.vosh < A0.posl * 0.8 && B0.vosh === 0, `самопроверка: без правила веер теряет искры (вошло ${A0.vosh} из ${A0.posl}), а перелёт уносит все (вошло ${B0.vosh})`);
+  { const P0 = cfg(), S = novayaPartiya({ ...P0, ur: { doma: [[-3, 4.4, 'korzina', 3, 0, 0]] } }, 1); S.kamni = []; S.portaly = []; S.zerkala = []; const a0 = S.doma[0], c = S.doma[2]; c.vlad = 1; S.doma[1].x = 3; // прицел и ход считают одно правило (main.js зовёт ту же функцию)
+    const q = svoyaVPustote(S, P0, a0, zaNej(a0, c)), q1 = svoyaVPustote(S, P0, a0, vCel(a0, c)), q2 = svoyaVPustote(S, cfg0(BEZ, { svoya: { pustota: false } }), a0, zaNej(a0, c)), mj = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+    ok(q && q.cel === c.id && q1 === null && q2 === null && mj.includes('svoyaVPustote(S, P, d, tq0)'), `прицел при перелёте своей показывает её целью: цель ${q && q.cel} (своя ${c.id}); прямой жест и выключенное правило точку не меняют`); }
   // чужая планета за своей: свои пропускают, как раньше
   { const P0 = cfg(), S = pole(P0), a = S.doma[0], c = S.doma[3]; let udar = 0, podm = 0; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 8, () => { for (const e of S.sob) { if ((e.tip === 'udar' || e.tip === 'zahvat') && e.dom === c.id) udar++; if (e.tip === 'podmoga' && e.dom === 2) podm++; } }); ok(udar > 0 && podm === 0, `сквозь свою планету в чужую искры летят как раньше: ударов ${udar}, осело в своей ${podm}`); } }
 

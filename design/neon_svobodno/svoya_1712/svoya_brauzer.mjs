@@ -31,6 +31,7 @@ const scena = async (imya, kuda, kadr) => {
 };
 await scena('сцена 1, быстрый жест в дальнюю свою', g => g.ce, '/tmp/svoya_1.png');
 await scena('сцена 2, палец отпущен за своей планетой', g => g.za, '/tmp/svoya_2.png');
+{ const g = await gotov(); await p.mouse.move(g.a[0], g.a[1]); await p.mouse.down(); await p.mouse.move(g.za[0], g.za[1], { steps: 6 }); await p.waitForTimeout(1100); await p.screenshot({ path: '/tmp/svoya_3.png' }); await p.mouse.move(g.a[0], g.a[1], { steps: 4 }); await p.mouse.up(); console.log('  кадр прицела при перелёте: /tmp/svoya_3.png, цель', JSON.stringify(g.ce), 'палец', JSON.stringify(g.za)); } // сцена 3: палец держат за своей планетой — прицел обязан показать, что залп сядет в неё
 nado(!osh.length, 'ошибок страницы нет' + (osh.length ? ': ' + osh[0] : ''));
 console.log('паспорт: заказано 2 сцены пальцем на уровне 2.2; провалов ' + plokho.length);
 await b.close(); srv.close(); process.exit(plokho.length ? 1 : 0);
