@@ -85,7 +85,7 @@ chrome_webgl() {
   local c w=${TMPDIR:-/tmp}/chrome_webgl_$(id -u).sh
   for c in /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do
     [ -x "$c" ] || continue
-    printf '#!/usr/bin/env bash\nexec %s --enable-unsafe-swiftshader --use-angle=swiftshader "$@"\n' "$c" > "$w" && chmod +x "$w" && export CHROME=$w
+    printf '#!/usr/bin/env bash\nexec %s --enable-unsafe-swiftshader "$@"\n' "$c" > "$w" && chmod +x "$w" && export CHROME=$w
     return 0
   done
 }
