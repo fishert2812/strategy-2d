@@ -15,6 +15,7 @@ const cfg = (f) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, 
 const POLE = { doma: [[0, 0, 'korzina', 10, 0, 0], [-2, -3, 'korzina', 20, 0, 1], [-2, 2, 'korzina', 5, 0, 0]] }; // 0 Ядро игрока, 1 Ядро компьютера, 2 ничья в центре, 3 игрока (−2, −3), 4 компьютера (−2, 2)
 const pole = (P, n2, n3, n4) => { const S = novayaPartiya({ ...P, ur: POLE }, 1); S.kamni = []; S.portaly = []; S.zerkala = []; S.botT = 1e9; S.doma[4].vlad = 2; S.doma[4].n = n4; S.doma[3].n = n3; if (n2) { S.doma[2].vlad = 1; S.doma[2].n = n2; } return S; };
 const igla = (S, P, s) => { S.teleg = { 1: { ist: [3], cel: 4, x: S.doma[4].x, y: S.doma[4].y, rb: P.svob.fokus.igla, s } }; };
+const odinHod = (S, n) => { const d = S.doma[4], q = d.ochered.reduce((a, o) => a + o.ost, 0); return d.ochered.length === 1 && !d.plan && q === n ? '' : `залпов ${d.ochered.length} (${q} искр), план ${d.plan ? 'есть' : 'нет'}, вернул ${n}`; }; // один ход компьютера с планеты 4: один залп, без плана
 const kratko = h => h ? h.c.id + ':' + h.vid : '—';
 
 function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); }, pas = {}, F = P.svob.fokus;
@@ -28,6 +29,8 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     pas.cel = [kratko(bez), kratko(s), kratko(kor)]; nado(s && s.c.id === 4 && s.vid === 'zashchita' && !(bez && bez.c.id === 4), `игла на слабую планету: не подкрепил (${pas.cel})`); nado(kratko(kor) === kratko(bez), `короткий взгляд уже меняет ход (${pas.cel})`); }
   { const S = pole(P, 40, 20, 30), bez = UM.hod(S, P, 2); igla(S, P, 0.6); const s = UM.hod(S, P, 2); pas.strel = [kratko(bez), kratko(s)];
     nado(s && s.c.id === 3 && !(bez && bez.c.id === 3), `игла с сильной планетой под прицелом: не ударил в стрелка (${pas.strel})`); }
+  // 4. Финт без удержания: в игре компьютер ходит через natyag (S.botT = Infinity), прицел не держит — выпавший финт (um.fint) обязан стать одним ходом, не двумя залпами (находка А, design/neon_svobodno/konkurs_1712/dovodka/kompyuter_pricel.md)
+  if (P.um.fint) { const P2 = structuredClone(P); P2.um.fint.shans = 1; const S = pole(P2, 0, 30, 30); S.botT = Infinity; const n = UM.sdelat(S, P2, { c: S.doma[0], ist: [S.doma[4]], vid: 'zahvat' }, 1); pas.fintBez = odinHod(S, n); nado(pas.fintBez === '', `финт без удержания: ход ушёл не один раз (${pas.fintBez})`); }
   // 3. Вид и сеть
   const C = P.svob.vid && P.svob.vid.chuzhoj; pas.shag = C && C.shag_s;
   nado(C && C.prognoz && C.prognoz.otzyv > 0 && P.svob.vid.us && C.zhivet_s > C.shag_s && C.shag_s >= 0.1 && C.shag_s <= 0.15, `svob.vid.chuzhoj: ${JSON.stringify(C)}`);
@@ -39,6 +42,7 @@ let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { o
 const R = pravilo(cfg()); for (const b of R.bed) ok(false, b); ok(R.bed.length === 0, 'правило телеграфа');
 const porchi = { 'um.teleg нет': P => { delete P.um.teleg; }, 'порог 99 с': P => { P.um.teleg.s = 99; }, 'вида chuzhoj нет': P => { delete P.svob.vid.chuzhoj; }, 'компьютер не держит': P => { P.svob.bot.igla_k = 0; } };
 for (const [im, f] of Object.entries(porchi)) ok(pravilo(cfg(f)).bed.length > 0, `самопроверка: порча «${im}» не дала красного`);
+{ const P = cfg(), S = pole(P, 0, 30, 30); S.botT = Infinity; const n = poslat(S, P, 4, 0) + poslat(S, P, 4, 0); ok(odinHod(S, n) !== '', 'самопроверка: ход, посланный дважды, проверка «финт без удержания» не видит'); }
 const p = R.pas, r2 = x => x == null ? '—' : Math.round(x * 1000) / 1000;
 console.log(`ПАСПОРТ: заказано: прицел компьютера при удержании, чтение иглы игрока (слабая цель, сильная цель, короткий взгляд), вид и сеть; вышло: ширина компьютера ${r2(p.botA)} → ${r2(p.botB)} за ${r2(p.botS)} с, гаснет через ${r2(p.botDo)} с; ход без/с иглой/коротко ${p.cel.join(' / ')}; сильная цель без/с ${p.strel.join(' / ')}; шаг сети ${p.shag} с`);
 // Сторож прицела без прицела (Роман 16.12: короткий тусклый ус, без колец и золота) — идёт вместе с этим тестом
