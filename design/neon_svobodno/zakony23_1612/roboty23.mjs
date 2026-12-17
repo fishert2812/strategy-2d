@@ -13,21 +13,21 @@ import { RAW, NJ, MJ, MESTA, klyuch } from '../polya/pole_ur.mjs';
 import { ROB, RUKA } from '../zamer/rob.mjs';
 import { logit, predict, rng as rngL } from '../../baza/rabota/shedevr/zamer/lib.mjs';
 export function partiya(blk, seed, rezhim) {
-  RUKA.on = !!process.env.DROZH; if (RUKA.on) { RUKA.drozh = +process.env.DROZH; let z = (seed * 2654435761 + 12345) >>> 0; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let x = Math.imul(z ^ (z >>> 15), z | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; } /* 17.12: DROZH=12 — рука с дрожью (как roboty2.mjs), случай с зерном партии */ const ruch = rezhim === 'mest' ? { sv_mest: 'vkl' } : rezhim.startsWith('dz') ? { sv_duelz: 'vkl' } : {};
+  RUKA.on = !!process.env.DROZH; if (RUKA.on) { RUKA.drozh = +process.env.DROZH; let z = (seed * 2654435761 + 12345) >>> 0; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let x = Math.imul(z ^ (z >>> 15), z | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; } /* 17.12: DROZH=12 — рука с дрожью (как roboty2.mjs), случай с зерном партии */ const ruch = rezhim === 'shram' ? { sv_shram: 'vkl' } : rezhim === 'mest' ? { sv_mest: 'vkl' } : rezhim.startsWith('dz') ? { sv_duelz: 'vkl' } : {};
   const { S, P, nt } = sobrat(blk, seed, ruch); let para = null, mestOk = null, kamen = null;
   if (rezhim.startsWith('dz') && process.env.SILA) { const s = JSON.parse(process.env.SILA), Z = P.svob.duel_zakonov; Z.sila = { ...Z.sila }; for (const k in s) Z.sila[k] = { ...Z.sila[k], ...s[k] }; } /* 17.12: SILA='{"kom":{"za_kletku":0.03}}' — проба чисел силы законов без правки neon.json */
   if (rezhim.startsWith('dz')) { para = duelZakonov(RAW, P, +rezhim[2] + 32 * +rezhim[3]); if (!para) throw new Error('дуэль не включилась'); }
   if (rezhim === 'mest') { if (!P.svob.mest.vkl) throw new Error('месть не включилась'); S.mest = { kto: 2 }; }
-  const rb = ROB.Z12(seed * 3 + 1); let tt = 1; const sily = [], kip = { 1: 0, 2: 0 }, ves = { 1: [0, 0], 2: [0, 0] }; let sled = 0;
+  const rb = ROB.Z12(seed * 3 + 1); let tt = 1; const sily = [], kip = { 1: 0, 2: 0 }, ves = { 1: [0, 0], 2: [0, 0] }; let sled = 0, shr = 0; const ots = { 1: 0, 2: 0 };
   for (let i = 0; !S.itog && S.t < 300; i++) {
     if (rezhim === 'mest' && mestOk == null && S.t >= P.svob.mest.komp_s) { const Z = P.svob.mest, a = S.doma.find(q => q.vlad === 1 && q.tip === 'hq') || S.doma[0], b = S.doma.filter(q => q.vlad === 2 && q.tip !== 'hq').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0] || S.doma.find(q => q.vlad === 2); kamen = [+(a.x + (b.x - a.x) * Z.komp_dolya).toFixed(2), +(a.y + (b.y - a.y) * Z.komp_dolya).toFixed(2)]; mestOk = mest(S, P, 2, kamen[0], kamen[1]); }
     shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30);
-    for (const e of S.sob) { if (e.tip === 'kipit') kip[e.vlad]++; if ((e.tip === 'udar' || e.tip === 'zahvat') && e.vlad in ves && e.ur != null) { ves[e.vlad][0] += e.ur; ves[e.vlad][1]++; } }
+    for (const e of S.sob) { if (e.tip === 'shram') shr++; if (e.tip === 'otskok' && e.vlad) ots[e.vlad]++; if (e.tip === 'kipit') kip[e.vlad]++; if ((e.tip === 'udar' || e.tip === 'zahvat') && e.vlad in ves && e.ur != null) { ves[e.vlad][0] += e.ur; ves[e.vlad][1]++; } }
     if (S.t >= sled) { sled += 1; let a = 0, b = 0; for (const d of S.doma) { if (d.vlad === 1) a += d.n; else if (d.vlad === 2) b += d.n; } for (const w of S.voiny) { if (w.vlad === 1) a += w.usil || 1; else if (w.vlad === 2) b += w.usil || 1; } sily.push([+S.t.toFixed(1), Math.round(a), Math.round(b)]); }
     S.sob.length = 0; if (S.itog) break;
     tt -= 1 / 30; if (tt <= 0) { tt = rb(S, P); S.sob.length = 0; MK.kas(MJ, S); }
   }
-  return { itog: S.itog, t: +S.t.toFixed(1), para, mestOk, kamen, kip, ves, sily };
+  return { itog: S.itog, t: +S.t.toFixed(1), shr, ots, para, mestOk, kamen, kip, ves, sily };
 }
 const M1 = q => [1, q.d - 0.5, (q.d - 0.5) * q.tau];
 function podognat(igry, K = 5) { const R = rngL(3), por = igry.map((g, i) => [R(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]), ch = Array(igry.length); por.forEach((i, j) => { ch[i] = j % K; });

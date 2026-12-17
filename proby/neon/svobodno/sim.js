@@ -128,7 +128,7 @@ export function svShag(S, D, w, dt, t, vet, zhivaya = false) {
   const C = D.svob, P = D.pole, tkB = svBrosok(S, D, w); if (tkB < 0) return 'mimo'; const sk = tkB * w.sk * (C.ryvok && (w.put || 0) < C.ryvok.put ? C.ryvok.k : 1) * (w.kor >= 0 ? C.koridor.skor : 1); /* рывок: первые клетки залп летит быстрее — от пальца до удара меньше ждать */ w.x += w.ux * sk * dt + vet * dt; w.y += w.uy * sk * dt; w.put = (w.put || 0) + sk * dt;
   if (Math.abs(w.x) > P.shir / 2) { if ((w.otsk || 0) >= C.otskok || S.zerkala && !S.zerkala.some(z => z.s === Math.sign(w.x) && w.y >= z.y0 && w.y <= z.y1)) return 'mimo'; /* край отражает только там, где стоит зеркало */ w.otsk = (w.otsk || 0) + 1; if (w.dal != null) w.dal = null; /* бросок: зеркало даёт искре вторую жизнь — после отскока она не тормозит */ svUsil(S, D, w, 'otskok'); w.ux = -w.ux; w.x = Math.sign(w.x) * P.shir - w.x; w.ugol = true; if (zhivaya) S.sob.push({ tip: 'otskok', x: w.x, y: w.y, vlad: w.vlad }); }
   if (Math.abs(w.y) > P.vys / 2) return 'mimo';
-  for (const k of S.kamni || []) { const p = kamenXY(k, t); if (Math.hypot(p.x - w.x, p.y - w.y) < k.r) { if (zhivaya) svTolk(D, k, w, p); return 'kamen'; } }
+  for (const k of S.kamni || []) { if (k.shram && k.shram === w.vlad && C.shram && C.shram.svoi_skvoz) continue; /* «Шрам» — щит потерявшего: его искры идут сквозь, искры взявшего гаснут */ const p = kamenXY(k, t); if (Math.hypot(p.x - w.x, p.y - w.y) < k.r) { if (zhivaya) svTolk(D, k, w, p); return 'kamen'; } }
   if (C.koridor && C.koridor.vkl) svKor(S, D, w, t);
   const pt = S.portaly || []; for (let i = 0; i < pt.length; i++) { const L = Math.hypot(pt[i].x - w.x, pt[i].y - w.y);
     if (w.port === i) { if (L > C.portal.r + 0.15) w.port = -1; } else if (L < C.portal.r && w.port == null) { const q = pt[pt[i].para]; if (zhivaya) S.sob.push({ tip: 'portal', x: pt[i].x, y: pt[i].y, x2: q.x, y2: q.y, vlad: w.vlad }); w.x += q.x - pt[i].x; w.y += q.y - pt[i].y; w.port = pt[i].para; w.ugol = true; svUsil(S, D, w, 'portal'); break; } } // портал берёт искру один раз за полёт
@@ -265,6 +265,7 @@ export function shag(S, D, dt) {
     w.x += dx / L * w.sk * dt + (D.veter ? D.veter.sila * S.veter * dt : 0); w.y += dy / L * w.sk * dt; w.dx = dx; w.put = (w.put || 0) + w.sk * dt;
   }
   if (D.svob && S.zerkala && S.zerkala.some(z => z.do <= S.t)) S.zerkala = S.zerkala.filter(z => !(z.do <= S.t)); // зеркало из промахов отжило своё
+  if (D.svob && S.kamni && S.kamni.some(k => k.do <= S.t)) { for (const k of S.kamni) if (k.do <= S.t) S.sob.push({ tip: 'shram_net', x: k.cx, y: k.cy, vlad: k.shram || 0 }); S.kamni = S.kamni.filter(k => !(k.do <= S.t)); } // «Шрам» отжил своё
   if (D.svob) svKamni(S, D, dt); // шайба: камни едут после искр, что их толкнули
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
@@ -306,9 +307,17 @@ function obmen(S, D, dt) {
   S.obDerzh = S.t >= O.ne_ranshe_s && (dol > O.dolya || dol < 1 - O.dolya) ? (S.obDerzh || 0) + dt : 0;
   if (S.obDerzh >= O.derzhat_s) { S.obOtschet = O.otschet_s; S.sob.push({ tip: 'obmen_skoro' }); }
 }
+// «Шрам» (svob.shram, галочка sv_shram, выключена; 17.12): захват сам меняет поле. Взяли чужую планету c — на линии от неё к ближней планете бывшего
+// хозяина на zhivet_s секунд встаёт камень: прямой добивающий и прямой ответный удар закрыты, ответ идёт обходом (отскок бьёт сильнее). Не больше max сразу.
+function svShram(S, D, c, byl, vlad) { const Z = D.svob && D.svob.shram; if (!Z || !Z.vkl || !byl || !vlad || byl === vlad) return;
+  const K = S.kamni || (S.kamni = []); if (K.filter(k => k.shram).length >= Z.max) return;
+  const b = S.doma.filter(d => d.vlad === byl && d !== c).sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y))[0]; if (!b) return;
+  const L = Math.hypot(b.x - c.x, b.y - c.y) || 1, R = rPop(D, c) + Z.r + Z.zazor, x = c.x + (b.x - c.x) / L * R, y = c.y + (b.y - c.y) / L * R;
+  if (S.doma.some(d => d !== c && Math.hypot(d.x - x, d.y - y) < rPop(D, d) + Z.r + Z.zazor) || K.some(k => !k.R && Math.hypot(k.cx - x, k.cy - y) < k.r + Z.r)) return;
+  K.push({ cx: x, cy: y, r: Z.r, do: S.t + Z.zhivet_s, shram: byl }); S.sob.push({ tip: 'shram', x, y, vlad: byl, dom: c.id }); }
 function zahvatit(S, D, c, vlad, glub) { c.zp = 0; /* «Промах заряжает»: заряд промахов — хозяина, при захвате он пропадает */
   const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.plan = null; c.zas = null; c.strel = 0.4; c.prosh = null; c.kor = null;
-  S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
+  S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); svShram(S, D, c, byl, vlad); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
   if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
     if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
     else for (const o of S.doma) if (o.vlad !== vlad && o !== c && mezhdu(o, c) <= Y.radius) o.n = Math.max(o.vlad ? 1 : 0, o.n - Y.vzryv / (D.doma[o.tip].bronya || 1));
