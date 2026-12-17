@@ -20,8 +20,8 @@ export function smotret(T, S, drug, Z) { if (!T || S.itog) return;
 // Конец партии: жесты партии уходят в память, старые вытесняются.
 // inf — о партии: { semya, g: [галочки партии], drug, pobedil: друг победил, S: точно известное поле в конце }. Победа друга кладёт поле в pam.polya.
 export function konec(T, pam, Z, inf) { const p = pam && Array.isArray(pam.zh) ? pam : { zh: [], otv: [0, 0], otvT: [], partij: 0 }; if (!T || !T.zh.length) return p;
-  const zh = T.zh.map((g, i) => [i ? +(g.t - T.zh[i - 1].t).toFixed(2) : -+g.t.toFixed(2), g.ruk, g.vid, i && g.cel >= 0 ? +(g.cel === T.zh[i - 1].cel) : -1, +g.izYadra]), pole = inf && inf.pobedil && Z.polej ? zapomnit(T, inf) : null;
-  return { zh: [...p.zh, ...zh].slice(-Z.pamyat), otv: [p.otv[0] + T.otv[0], p.otv[1] + T.otv[1]], otvT: [...p.otvT, ...T.otvT].slice(-60), partij: (p.partij || 0) + 1, polya: pole ? [...(p.polya || []).filter(q => q.s !== pole.s), pole].slice(-Z.polej) : p.polya || [] }; }
+  const zh = T.zh.map((g, i) => [i ? +(g.t - T.zh[i - 1].t).toFixed(2) : -+g.t.toFixed(2), g.ruk, g.vid, i && g.cel >= 0 ? +(g.cel === T.zh[i - 1].cel) : -1, +g.izYadra]), pole = inf && inf.pobedil && !inf.bezPolya && Z.polej ? zapomnit(T, inf) : null;
+  return { zh: [...p.zh, ...zh].slice(-Z.pamyat), otv: [p.otv[0] + T.otv[0], p.otv[1] + T.otv[1]], otvT: [...p.otvT, ...T.otvT].slice(-60), partij: (p.partij || 0) + 1, ps: (p.ps || 0) + (inf ? 1 : 0), pob: (p.pob || 0) + (inf && inf.pobedil ? 1 : 0), ...(p.fora != null ? { fora: p.fora } : {}), ...(p.foraV != null ? { foraV: p.foraV } : {}), polya: pole ? [...(p.polya || []).filter(q => q.s !== pole.s), pole].slice(-Z.polej) : p.polya || [] }; }
 // Поле партии, где друг победил: s — семя, g — галочки, d — длина, k — чьи планеты в конце, h — первые приказы друга [t, из, x, y, своя цель, ширина]. z — запись повёрнута (игрок был гостем), r — кадры партии (чьи планеты) для перемотки.
 // Всё повёрнуто так, чтобы игрок был стороной 1 (как в партии с компьютером): у гостя — через центр поля, стороны меняются. Поле без пары у планеты — не пишем.
 function zapomnit(T, inf) { const D = inf.S.doma, gost = inf.drug === 1, m = D.map(a => gost ? D.findIndex(b => Math.abs(b.x + a.x) < 1e-6 && Math.abs(b.y + a.y) < 1e-6) : a.id), z = gost ? -1 : 1; if (m.includes(-1)) return null;
@@ -36,3 +36,10 @@ export function pocherk(pam, Z, obr) { if (!pam || !Array.isArray(pam.zh) || pam
   return { tochno: true, partij: pam.partij, zhestov: zh.length, pervyj_s: perv.length ? kv(perv, 0.5) : obr.pervyj_s, kvantili: Array.from({ length: 21 }, (_, i) => kv(pz, Math.min(0.999, i / 20))), svyaz_pauz: okr(Math.max(0, sxy / Math.sqrt(sxx * syy || 1))),
     ruki: [1, 2, 3].map(n => okr(dol(g => n < 3 ? g[1] === n : g[1] >= 3))), vid: Object.fromEntries(VID.slice(0, 4).map((k, i) => [k, okr(dol(g => g[2] === i) / (1 - mimo || 1))])), mimo: okr(mimo), povtor: pov.length ? okr(pov.filter(g => g[3] === 1).length / pov.length) : obr.povtor,
     otvet: pam.otv[0] >= Z.poter_min ? okr(pam.otv[1] / pam.otv[0]) : obr.otvet, otvet_s: pam.otvT.length ? kv(pam.otvT.slice().sort((a, b) => a - b), 0.5) : obr.otvet_s, iz_yadra: okr(dol(g => g[4] === 1)), raschet: obr.raschet }; }
+// Сила тени (design/neon_svobodno/ariz_sila_teni_1712.md): тень побеждает игрока так же часто, как живой друг. Числа — svob.zhivoj.ten.sila.
+// dolya — доля побед игрока над другом в партиях вдвоём (ps — партий со счётом, pob — победы друга; partij старой памяти счёта не знает); мало партий — sila.dolya. Пределы dolya_ot…dolya_do.
+export const dolya = (pam, Z) => { const C = Z.sila, n = pam && pam.ps || 0; return n >= C.partij_min ? Math.max(C.dolya_ot, Math.min(C.dolya_do, 1 - (pam.pob || 0) / n)) : C.dolya; };
+// Фора Ядра тени в долях svob.zhivoj.fora.v_sek. kl — какая лестница: 'fora' — обычные партии, 'foraV' — поля, где друг победил (они труднее, счёт свой).
+export const fora = (pam, Z, kl = 'fora') => pam && pam[kl] != null ? pam[kl] : Z.sila.nachalo;
+// Лестница: игрок победил тень — фора растёт на shag × (1 − доля), проиграл — падает на shag × доля. Встаёт там, где игрок берёт свою долю.
+export const sila = (pam, pobedil, Z, kl = 'fora') => { const C = Z.sila, p = dolya(pam, Z); return +Math.max(C.ot, Math.min(C.do, fora(pam, Z, kl) + C.shag * (pobedil ? 1 - p : -p))).toFixed(3); };
