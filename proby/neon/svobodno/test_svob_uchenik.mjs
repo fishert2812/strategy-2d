@@ -9,7 +9,7 @@ const UJ = J('urovni.json'), RAW = J('neon.json'), Uc = RAW.svob.bot.uchenik; le
 const ok = (u, t) => { shagov++; if (!u) { oshibok++; console.log('  ПРОВАЛ: ' + t); } };
 const rng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 // Партия новичка: раз в ~2,2 с залп из самой полной своей планеты (иногда из Ядра) в слабую из трёх ближних не своих, кроме Ядра соперника. bez — правило снято; udar — на этой секунде игрок бьёт в Ядро соперника.
-function partiya(mesto, seed, { bez = false, udar = null, do_s = 60 } = {}) { const { S, P, nt } = sobrat(UJ, MESTA[mesto], seed), r = rng(seed * 7 + 3); P.svob.tetiva.vkl = true; if (bez) delete P.uchenik;
+function partiya(mesto, seed, { bez = false, hvost = true, udar = null, do_s = 60 } = {}) { const { S, P, nt } = sobrat(UJ, MESTA[mesto], seed), r = rng(seed * 7 + 3); P.svob.tetiva.vkl = true; if (bez) delete P.uchenik; if (!hvost) P.svob = { ...P.svob, bot: { ...P.svob.bot, uchenik: { ...P.svob.bot.uchenik, hvost: false } } };
   let t = 1 + r(), vYadro = null, bil = null; const hqS = S.doma.find(d => d.tip === 'hq' && d.vlad === 2);
   while (!S.itog && S.t < do_s) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30); S.sob.length = 0; if (bil == null && S.bilYadro) bil = S.t;
     for (const w of S.voiny) if (w.vlad === 2 && !w._m) { w._m = 1; if (vYadro == null && w.cel === 0) vYadro = S.t; } if (S.itog) break;
@@ -29,4 +29,7 @@ ok(Uc && Uc.blok_do >= 1 && Uc.zhdet_s >= 20, `числа svob.bot.uchenik: ${JS
   ok(bil.length >= N / 2, `игрок бьёт в Ядро соперника на 4-й секунде: удар замечен в ${bil.length} из ${N} партий`);
   ok(otvet.length >= 1 && z.every(q => q.vYadro == null || q.bil != null && q.vYadro >= q.bil), `после удара игрока соперник вправе бить в Ядро: ответил раньше ${Uc.zhdet_s} с в ${otvet.length} партиях; раньше удара игрока не бил никто`); }
 { const q = sobrat(UJ, MESTA[5], 1); ok(q.P.uchenik == null, 'на уровне блока 2 правила быть не должно'); const b = sobrat(UJ, MESTA[75], 1); ok(b.P.uchenik == null, 'на страже правила быть не должно'); }
+{ const K = 60, f = o => { let n = 0; for (let s = 1; s <= K; s++) { const q = partiya(1, s, { ...o, do_s: 20 }); if (q.itog === 2) n++; } return n; }, s = f({}), bez = f({ hvost: false }); // урок 1.2: хвост залпа соперника, взявшего среднюю планету, летел дальше в Ядро игрока (живая партия: поражение за 6 с)
+  ok(Uc.hvost === true && s <= K * 0.05, `урок 1.2, ${K} партий новичка: поражений раньше 20 с ${s} (не больше ${Math.floor(K * 0.05)})`);
+  ok(bez >= s + 3, `самопроверка: с хвостом залпа в Ядро поражений раньше 20 с должно быть заметно больше, вышло ${bez} против ${s}`); }
 console.log(`паспорт: заказано партий ${N * 3} на уроке 1.4; ` + (oshibok ? `svob_uchenik: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_uchenik: ок, проверок ${shagov}`)); process.exit(oshibok ? 1 : 0);
