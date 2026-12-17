@@ -104,10 +104,11 @@ export function shag(N, T, S, D, dt) {
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
-  if (T.rezhim === 'zhadnyj' && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
-  let h = hody(S, D, 2, T.ruki, T.bezHqDo > S.t); // дирижёр: число «рук» и передышка Ядру игрока после рывка
+  const uch = D.uchenik != null && !S.bilYadro && S.t < D.uchenik, bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
+  if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
+  let h = hody(S, D, 2, T.ruki, bezHq); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
-  if (T.um > 0 && D.um && S.r() < T.um) { const m = UM.hod(S, D, 2, T.ruki, T.bezHqDo > S.t, T.lider != null && h.every(q => q.c.tip === 'hq') && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider); if (m && UM.sdelat(S, D, m, T.um)) { T.umno = (T.umno || 0) + 1; return; } } /* ум: ход с прогнозом (защита, перехват, удар в пустую); T.um — доля таких ходов, её ведёт «Дирижёр» */
+  if (T.um > 0 && D.um && S.r() < T.um) { const m = UM.hod(S, D, 2, T.ruki, bezHq, T.lider != null && h.every(q => q.c.tip === 'hq') && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider); if (m && UM.sdelat(S, D, m, T.um)) { T.umno = (T.umno || 0) + 1; return; } } /* ум: ход с прогнозом (защита, перехват, удар в пустую); T.um — доля таких ходов, её ведёт «Дирижёр» */
   if (!h.length && (!T.ruki || T.lider == null)) return stjanut(S, D);
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
