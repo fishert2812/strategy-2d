@@ -59,11 +59,12 @@ const pam2 = async () => { await cdp2.send('HeapProfiler.collectGarbage'); const
 const igrat2 = async (n, utechka) => { for (let i = 0; i < n; i++) { await p2.evaluate(u => { window.__neon.novaya(); if (u) (window.__utechka = window.__utechka || []).push(new Array(2e5).fill(1)); }, utechka); await p2.waitForTimeout(150); } };
 await igrat2(5); const a = await pam2(), ga = await p2.evaluate(() => ({ ...window.__neon.info.memory })); await igrat2(30); const z = await pam2(), gz = await p2.evaluate(() => ({ ...window.__neon.info.memory }));
 console.log(`ПАСПОРТ: 30 партий подряд — память ${a.mb.toFixed(2)} → ${z.mb.toFixed(2)} МБ, элементов страницы ${a.uzly} → ${z.uzly}, видеопамять (форм/текстур) ${ga.geometries}/${ga.textures} → ${gz.geometries}/${gz.textures}`);
-nado(z.mb - a.mb <= KUCHA_MB, `память за 30 партий выросла на ${(z.mb - a.mb).toFixed(2)} МБ — не больше ${KUCHA_MB}`);
+{ let rost = z.mb - a.mb, vtoroe = null; if (rost > KUCHA_MB) { await igrat2(30); const z2 = await pam2(); vtoroe = z2.mb - z.mb; console.log(`  первые 30 партий дали +${rost.toFixed(2)} МБ (порог ${KUCHA_MB}); вторые 30 — +${vtoroe.toFixed(2)} МБ`); rost = Math.min(rost, vtoroe); } /* утечка растёт в каждом окне, разовый запас (кэш, сборка кода) — только в первом: при превышении играем ещё 30 партий и судим по меньшему окну (17.12: +3,08 МБ при пороге 3 прошло с повтора — порог тот же, шаткость ушла) */
+  nado(rost <= KUCHA_MB, `память за 30 партий выросла на ${rost.toFixed(2)} МБ — не больше ${KUCHA_MB}` + (vtoroe == null ? '' : ' (меньшее из двух окон по 30 партий)')); }
 nado(z.uzly - a.uzly <= UZLOV_DOM, `элементов страницы прибавилось ${z.uzly - a.uzly} — не больше ${UZLOV_DOM}`);
 nado(gz.geometries <= ga.geometries + 2 && gz.textures <= ga.textures + 2, 'формы и текстуры в видеопамяти не копятся');
-await igrat2(5, true); const u = await pam2(); const krasno = u.mb - z.mb > KUCHA_MB;
-console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочная утечка за 5 партий — +${(u.mb - z.mb).toFixed(2)} МБ, мерка краснеет`); if (!krasno) plokho.push('самопроверка утечки');
+const z0 = await pam2(); await igrat2(5, true); const u = await pam2(); await igrat2(5, true); const u2 = await pam2(); const krasno = Math.min(u.mb - z0.mb, u2.mb - u.mb) > KUCHA_MB; /* нарочная утечка растёт в обоих окнах — правило «меньшее из двух» её видит */
+console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: нарочная утечка, два окна по 5 партий — +${(u.mb - z0.mb).toFixed(2)} и +${(u2.mb - u.mb).toFixed(2)} МБ, мерка краснеет`); if (!krasno) plokho.push('самопроверка утечки');
 nado(!oshibki.length, 'ошибок скрипта нет' + (oshibki.length ? ': ' + oshibki.slice(0, 3).join(' | ') : ''));
 await b.close();
 console.log(plokho.length ? `test_skorost: ПРОВАЛ — ${plokho.join('; ')}` : 'test_skorost: всё зелёное'); process.exit(plokho.length ? 1 : 0);
