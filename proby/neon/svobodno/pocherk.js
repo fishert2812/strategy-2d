@@ -12,7 +12,7 @@ export function shag(Z, S, D, kto = 1) {
   let zev = 0; for (const e of S.sob) if (e.tip === 'zahvat' && e.byl === kto && e.vlad !== kto && !(S.t - (Z.pomog[e.dom] ?? -99) <= K.pomog_s)) zev++;
   Z.zevkov += zev; while (zev-- > 0) S.sob.push({ tip: 'p_zevok', vlad: kto });
   const nov = new Map(); // цель → планеты-источники нового жеста
-  for (const d of S.doma) if (d.vlad === kto) for (const o of d.ochered) if (!Z.znaet.has(o)) { Z.znaet.add(o); if (o.v < 0) continue; (nov.get(o.v) || nov.set(o.v, []).get(o.v)).push([d, o]); }
+  for (const d of S.doma) if (d.vlad === kto) for (const o of d.ochered) if (!Z.znaet.has(o)) { Z.znaet.add(o); if (o.v < 0 || o.pr) continue; /* o.pr — порох вылетел сам, не жест */ (nov.get(o.v) || nov.set(o.v, []).get(o.v)).push([d, o]); }
   if (!nov.size) return null;
   const novye = new Set(); for (const a of nov.values()) for (const p of a) novye.add(p[1]);
   const bez = { voiny: S.voiny, doma: S.doma.map(d => d.vlad === kto && d.ochered.some(o => novye.has(o)) ? { ...d, ochered: d.ochered.filter(o => !novye.has(o)) } : d) }; /* поле, как оно было до жеста */

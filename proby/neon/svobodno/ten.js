@@ -5,7 +5,7 @@
 // vmeste_s — приказы ближе этого друг к другу — один жест, mest_s — окно ответа на потерю.
 const VID = ['svoya', 'nichya', 'chuzhaya', 'yadro', 'mimo'];
 export const nachat = () => ({ vl: [], videl: new WeakSet(), klyuchi: new Set(), zh: [], poteri: [], otv: [0, 0], otvT: [], deb: [], kadry: [], kadrT: 0 });
-function zhest(T, S, d, o, drug, Z) { if (o.tx == null || T.videl.has(o)) return; T.videl.add(o);
+function zhest(T, S, d, o, drug, Z) { if (o.tx == null || o.pr || T.videl.has(o)) return; /* o.pr — порох (svob.poroh) вылетел сам, это не жест друга */ T.videl.add(o);
     const k = d.id + '|' + o.tx.toFixed(2) + '|' + o.ty.toFixed(2) + '|' + S.t.toFixed(3); if (T.klyuchi.has(k)) return; T.klyuchi.add(k); if (T.deb.length < (Z.debyut_n || 0)) T.deb.push([+S.t.toFixed(2), d.id, o.tx, o.ty, o.cel == null ? -1 : o.cel, o.rb == null ? -1 : o.rb]); // хозяин поправил поле — тот же приказ того же такта создан заново, это не новый жест
     const cel = o.cel >= 0 ? o.cel : o.v, pr = T.zh[T.zh.length - 1]; if (pr && S.t - pr.t < Z.vmeste_s) { pr.ruk++; pr.izYadra = pr.izYadra || d.tip === 'hq'; return; }
     const c = S.doma[cel], vc = c && (T.vl[cel] ?? c.vlad), vid = cel == null || cel < 0 || !c ? 4 : vc === drug ? 0 : vc === 0 ? 1 : c.tip === 'hq' ? 3 : 2, g = { t: S.t, ruk: 1, vid, cel: vid === 4 ? -1 : cel, izYadra: d.tip === 'hq' };
