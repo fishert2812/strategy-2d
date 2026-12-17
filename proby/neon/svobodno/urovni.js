@@ -13,6 +13,7 @@ export function razvernut(U, v = 'rovnyj') { const r = s => s.varianty && s.vari
 export function vUroven(P, D, U, u, blk, zapas = 0) {
   if (!u) return P;
   if (u.doma) P.ur = { doma: u.doma, chervo: u.chervo || null }; else delete P.ur;
+  { const Uc = P.svob && P.svob.bot && P.svob.bot.uchenik; if (Uc && blk && !blk.boss && blk.blok <= Uc.blok_do) P.uchenik = Uc.zhdet_s; else delete P.uchenik; } // «Соперник учится у тебя»: на уроках блоков до blok_do соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро (natyag.js → shag)
   if ('sv' in u) P.svUr = u.sv; else delete P.svUr; // свободный выстрел: камни и порталы уровня ставит автор (sv, design/neon_svobodno/polya/polya.md); sv: null — поле чистое
   for (const k of u.dop || []) if (k !== 'popkorn' && D[k] && !P[k]) P[k] = JSON.parse(JSON.stringify(D[k]));
   if ('cel' in u) { delete P.cel; const c = u.cel; if (c && P[c.tip]) { const { _, ...o } = P[c.tip]; P.cel = { ...o, ...c }; if (c.tip === 'uspej' && blk && U.uspej_myagche) P.cel.n = Math.max(U.uspej_myagche.min, c.n - Math.floor((blk.proigr || 0) / U.uspej_myagche.kazhdye)); } } // «Успей»: после каждых двух поражений подряд — на планету меньше
