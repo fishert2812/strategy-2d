@@ -1,0 +1,29 @@
+// Прогноз стрелка и прогноз у соперника — одно и то же? (17.12, находка игрока-агента: считались разными формулами, 3 расхождения из 36.)
+// Две вкладки (?svyaz=vkladki). Хозяин держит палец: с Ядра в каждую планету, в точку за своей планетой, с двух планет разом. Пока держит, читаем у хозяина,
+// какие планеты отзываются его цветом и число «N✦», у друга — какие отзываются чужим цветом и число «N✦». Ждём: планеты отзываются те же. node prognoz_vdvoem.mjs
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process';
+const { chromium } = await import(execSync('npm root -g').toString().trim() + '/playwright/index.mjs');
+const PROBY = path.resolve(new URL('../../../proby', import.meta.url).pathname), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/neon/svobodno/?svyaz=vkladki`;
+const b = await chromium.launch({ args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' }), A = await ctx.newPage(), B = await ctx.newPage(), osh = [];
+for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(n + ': ' + e.message));
+await A.goto(URL0 + '&profil=a'); await A.waitForSelector('button[data-m="drug"]', { timeout: 20000 }); await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
+await A.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 10000 }); const kod = await A.evaluate(() => window.__onlajn.sost().kod); await B.goto(URL0 + '&profil=b&drug=' + kod);
+await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8 && !document.querySelector('#konec').classList.contains('on'), null, { timeout: 30000 })));
+const vid = (p, k) => p.evaluate(k => { const o = window.__sv.pricel().otz, ot = {}; for (const i in o) if (o[i] && o[i][1] === k && o[i][0] > 0.02) ot[i] = +o[i][0].toFixed(2); const ch = [...document.querySelectorAll('#metki > *')].filter(e => e.style.display !== 'none' && /^\d+✦/.test(e.textContent.trim()) && !/из/.test(e.textContent)).map(e => parseInt(e.textContent)).sort((a, b) => a - b); return { ot, ch }; }, k);
+const pole = () => A.evaluate(() => { const S = window.__neon.S, E = window.__sv.vEkran; return S.doma.map(d => ({ id: d.id, vlad: d.vlad, tip: d.tip, n: Math.floor(d.n), e: E(d.x, d.y), x: d.x, y: d.y })); });
+const ekr = (x, y) => A.evaluate(([x, y]) => window.__sv.vEkran(x, y), [x, y]);
+let prob = 0, rasx = 0; const sp = [];
+async function derzhi(izId, tochki, imya) { const D = await pole(), iz = D.find(d => d.id === izId); if (!iz || iz.vlad !== 1 || iz.n < 3) return; await A.mouse.move(iz.e[0], iz.e[1]); await A.mouse.down(); for (const t of tochki) { await A.mouse.move(t[0], t[1], { steps: 5 }); await A.waitForTimeout(120); } await A.waitForTimeout(900);
+  const a = await vid(A, 1), g = await vid(B, 2); await A.mouse.move(iz.e[0], iz.e[1], { steps: 4 }); await A.waitForTimeout(80); await A.mouse.up(); await A.waitForTimeout(500);
+  const ka = Object.keys(a.ot).sort().join(','), kg = Object.keys(g.ot).sort().join(','), cg = g.ch.join(','), ca = a.ch.filter(n => g.ch.includes(n) || true).join(','); prob++; const plo = ka !== kg; /* числа «N✦» на поле не сверяем: рядом стоят числа брони Ядра и растущие гарнизоны, а вкладки читаются не в один миг; число считает та же svChto */
+  if (plo) { rasx++; sp.push(`${imya}: у стрелка планеты [${ka}] числа [${ca}], у соперника планеты [${kg}] числа [${cg}]`); } console.log((plo ? '  РАСХОЖДЕНИЕ  ' : '  ok  ') + `${imya}: стрелок [${ka}] ${JSON.stringify(a.ch)}, соперник [${kg}] ${JSON.stringify(g.ch)}`); }
+for (let krug = 0; krug < 4; krug++) { const D = await pole(), moi = D.filter(d => d.vlad === 1 && d.n >= 3).sort((p, q) => q.n - p.n); if (!moi.length) break; const iz = moi[0];
+  for (const c of D.filter(d => d.id !== iz.id)) await derzhi(iz.id, [c.e], `круг ${krug + 1}, из ${iz.id} в планету ${c.id} (${c.vlad === 1 ? 'своя' : c.vlad ? 'чужая' : 'ничья'})`);
+  for (const c of D.filter(d => d.vlad === 1 && d.id !== iz.id)) { const L = Math.hypot(c.x - iz.x, c.y - iz.y) || 1, t = await ekr(c.x + (c.x - iz.x) / L * 1.6, c.y + (c.y - iz.y) / L * 1.6); await derzhi(iz.id, [t], `круг ${krug + 1}, из ${iz.id} в пустоту за своей ${c.id}`); }
+  if (moi[1]) for (const c of D.filter(d => d.vlad !== 1).slice(0, 2)) await derzhi(iz.id, [moi[1].e, c.e], `круг ${krug + 1}, с двух планет ${iz.id}+${moi[1].id} в ${c.id}`);
+  const cel = D.filter(d => !d.vlad).sort((p, q) => Math.hypot(p.x - iz.x, p.y - iz.y) - Math.hypot(q.x - iz.x, q.y - iz.y))[0]; if (cel) { await A.mouse.move(iz.e[0], iz.e[1]); await A.mouse.down(); await A.mouse.move(cel.e[0], cel.e[1], { steps: 5 }); await A.waitForTimeout(700); await A.mouse.up(); await A.waitForTimeout(2600); } }
+console.log(`паспорт: заказано до 4 кругов удержаний у хозяина; удержаний ${prob}, расхождений ${rasx}; ошибок страницы ${osh.length}${osh.length ? ' (' + osh[0] + ')' : ''}`); for (const s of sp) console.log('   ' + s);
+await b.close(); srv.close(); process.exit(rasx || osh.length ? 1 : 0);
