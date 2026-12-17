@@ -1,7 +1,7 @@
 // test_svob_nagrev: лёгкая игра — телефон не греется (Роман 17.12: «Почему так телефон нагревается ?», «легкая игра у нас же все просто»).
 // Нормы (design/neon_nagrev/ariz_nagrev.md): 1) в бою нет частых таймеров (служебный пульс выключен); 2) на долгой паузе работа ноль:
 // поле не рисуется, ни одно мигание не идёт (иначе размытие всего экрана считается заново каждый кадр); 3) поле рисуется не больше чем
-// в ×2 точек и без сглаживания видеочипом; 4) потолок кадров держит: при потолке 5 поле рисуется 5 раз в секунду, а не 60.
+// в ×2 точек экрана; 4) потолок кадров держит: при потолке 5 поле рисуется 5 раз в секунду, а не 60.
 // Самопроверки: пульс 4 мс, страница без правила покоя и потолок 0 обязаны дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_nagrev.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
@@ -30,7 +30,7 @@ nado(/pauza/.test(Z.sost.menu) && Z.sost.pokoj, 'на паузе поле усн
 nado(Z.pauza.draw === 0, `на паузе вызовов рисования ${f(Z.pauza.draw)}/с — ноль`);
 nado(Z.sost.migaet.length === 0, `на паузе ни одно мигание не идёт (${Z.sost.migaet.join(', ') || 'нет'}): экран не размывается заново каждый кадр`);
 nado(Z.pauza.to <= TAJMEROV, `на паузе частых таймеров ${f(Z.pauza.to)}/с — не больше ${TAJMEROV}`);
-nado(Z.vid.sglazh === false && Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек (не больше ×2) и без сглаживания видеочипом`);
+nado(Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек экрана — не больше ×2`);
 { const P = await zamer({ dobavka: '&kmax=' + POTOLOK }); nado(P.boj.kadr > 1 && P.boj.kadr <= POTOLOK * 2 && P.boj.raf > P.boj.kadr * 1.5, `потолок ${POTOLOK} кадров/с держит: поле рисуется ${P.boj.kadr.toFixed(1)}/с при ${f(P.boj.raf)} кадрах экрана`);
   const N = await zamer({ dobavka: '&kmax=0' }); samo(N.boj.kadr > P.boj.kadr * 1.6, `без потолка поле рисуется ${f(N.boj.kadr)}/с против ${P.boj.kadr.toFixed(1)}/с — мерка потолка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }

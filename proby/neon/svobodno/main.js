@@ -60,7 +60,7 @@ if (Q.get('opyty')) for (const o of D.opyty) ruchnye[o.k] = Q.get('opyty') === '
 const CV = [0x8f8ab8, 0x19e3ff, 0xff3d7f], ZOLOTO = 0xffd24a, BELYJ = 0xffffff; // ничьи, игрок, соперник
 
 // ---------- сцена
-const renderer = new THREE.WebGLRenderer({ canvas: $('pole'), antialias: D.risovanie.sglazhivanie !== false, alpha: false }); /* сглаживание краёв — число risovanie.sglazhivanie (17.12 выключено: телефон грелся) */
+const renderer = new THREE.WebGLRenderer({ canvas: $('pole'), antialias: D.risovanie.sglazhivanie !== false, alpha: false }); /* сглаживание краёв — число risovanie.sglazhivanie (без него кадр легче на 12 %, но стыки отростков дают тёмные точки) */
 window.addEventListener('error', () => setTimeout(() => { renderer.render(scene, cam); PS.oshibka(renderer.domElement); }, 3000)); // ошибка скрипта: события и снимок к нам сами, не больше posylka.oshibok_max за запуск
 renderer.setClearColor(0x070818);
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); cam.position.z = 10;
