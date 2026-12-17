@@ -98,6 +98,17 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
   { const S = B.S, a = S.doma[2], hq = B.hq; a.vlad = 1; a.n = 200; hq.n = 2; poslat(S, Pv, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); let vol2 = 0; idti(S, Pv, 2.5, () => { for (const e of S.sob) if (e.tip === 'volosok') vol2++; }); ok(S.itog === 1 && !vol2, `второй пробой должен взять Ядро сразу (raz ${Z.raz}): итог ${S.itog}, новых волосков ${vol2}`); }
   const C = voz(cfg()); ok(!C.vol && C.S.itog === 1 && C.S.t < Z.s, `самопроверка: без галочки Ядро берётся сразу, волоска нет (итог ${C.S.itog} на ${C.S.t.toFixed(1)} с)`); }
 
+// 14. «Броня уходит в удар» (svob.final, галочка sv_final выключена; 17.12): растаявшая броня Ядра — вес его искр и отдача устоявшего Ядра в планету, откуда били
+{ const Pf = cfg0({ ...BEZ, sv_final: 'vkl' }), F = Pf.svob.final, Zs = Pf.svob.szhatie; ok(RAW.svob.final.vkl === false && cfg().svob.final.vkl === false && F.vkl === true && F.ves > 1 && F.otdacha > 0 && RAW.opyty.some(o => o.k === 'sv_final' && o.vykl && o.vdvoem), 'галочка sv_final есть, выключена, идёт другу и управляет законом');
+  // своя планета 2 бьёт 12 искрами в Ядро соперника (id 1, 80 искр — устоит); t0 — время партии: 5 с — броня целая, после Сжатия — растаяла
+  const udar = (P0, t0) => { const S = pole(P0), a = S.doma[2], hq = S.doma[1]; S.doma[3].x = 2.5; S.t = t0; a.n = 24; hq.n = 80; poslat(S, P0, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); let otd = 0, vA = 0; idti(S, P0, 6, () => { for (const e of S.sob) { if (e.tip === 'otdacha' && e.dom === hq.id && e.v === a.id) otd++; if ((e.tip === 'udar' || e.tip === 'zahvat') && e.dom === a.id) vA++; } }); return { otd, vA, hq: hq.n, vlad: a.vlad }; };
+  const T1 = Zs.s + Zs.za_s + 2, A = udar(Pf, T1), B = udar(Pf, 5), C = udar(cfg(), T1);
+  ok(A.otd >= 8 && A.vA >= A.otd * 0.7, `броня растаяла, Ядро устояло: отдача должна вернуть удар в планету, откуда били — вернулось ${A.otd} искр, дошло ${A.vA}`);
+  ok(B.otd === 0, `броня целая: отдачи быть не должно, вышло ${B.otd}`);
+  ok(C.otd === 0 && C.vA === 0, `самопроверка: без галочки отдачи нет (${C.otd}), в планету стрелка ничего не прилетело (${C.vA})`);
+  // вес искры самого Ядра: полная броня / нынешняя, не больше ves
+  const ves = (P0, t0) => { const S = pole(P0), hq = S.doma[0], c = S.doma[3]; S.t = t0; poslat(S, P0, hq.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 0.5); const w = S.voiny.find(q => q.izId === hq.id); return w ? w.usil || 1 : 0; }, vesPl = (P0, t0) => { const S = pole(P0), a = S.doma[2], c = S.doma[3]; S.t = t0; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 0.5); const w = S.voiny.find(q => q.izId === a.id); return w ? w.usil || 1 : 0; };
+  const v1 = ves(Pf, T1), v0 = ves(Pf, 5), vb = ves(cfg(), T1), vp = vesPl(Pf, T1); ok(Math.abs(v1 - F.ves) < 1e-6 && v0 === 1 && vb === 1 && vp === 1, `вес искры Ядра: броня растаяла — ${v1} (ждали ${F.ves}), целая — ${v0}, без галочки — ${vb}, обычная планета — ${vp}`); }
 // 13. Пополнение своей не промахивается (svob.svoya; Роман 17.12: «все равно промахиваешься по своей… Пролетают снаряжу насквозь»)
 { const Sv = RAW.svob.svoya, VEER = RAW.svob.fokus.veer; ok(Sv && Sv.veer_k > 0 && Sv.pustota === true, `числа svob.svoya: ${JSON.stringify(Sv && { veer_k: Sv.veer_k, pustota: Sv.pustota })}`);
   // своя планета далеко (10,4 клетки от Ядра), быстрый жест — веер широкий; doshlo — сколько искр вошло в неё
