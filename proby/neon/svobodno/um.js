@@ -38,6 +38,8 @@ export function prognoz(D, c, sob, T, minus = 0, S = null) {
 }
 // Лучший ход бота kto с прогнозом. ruk — с каких ближних планет можно слать за ход; bezHq — Ядро игрока не цель; tolkoSvoi — только защита и Ядро (бот не уходит вперёд по планетам).
 // Вернёт { c, ist, vid, ves } или null. vid: 'zashchita' | 'otvet' | 'perehvat' | 'pustaya' | 'zahvat'.
+// «Порох» (svob.poroh, черновик): взять планету с порохом ценнее — порох вылетит дальше искрами взявшего.
+const porVes = (D, c, kto) => { const P = D.svob && D.svob.poroh; if (!P || !P.vkl || !P.um || !c.por || c.vlad === kto) return 1; const n = P.chej === 'svoi' ? c.por[kto] : c.por[1] + c.por[2]; return n >= P.min ? 1 + P.um * Math.min(1, n / P.max) : 1; };
 export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit = true) {
   const B = D.bot, U = D.um, moi = S.doma.filter(d => d.vlad === kto); if (!moi.length || !U) return null;
   const P = potoki(S, D), tg = chit ? chitat(S, D, kto, P) : null, svob = new Map(); // сколько искр планета может отдать, не погибнув: вся половина, если ей ничто не грозит или её уже не спасти
@@ -55,7 +57,7 @@ export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit =
     if (!itog && otv && U.otvet_ranit) itog = { n: 0, ranit: U.otvet_ranit }; const Db = U.dobivanie; if (!itog && Db && c.tip === 'hq' && c.vlad && c.vlad !== kto && posl && posl.vlad === c.vlad && bylo.n - posl.n >= Db.dolya * bylo.n) itog = { n: 0, ranit: Db.ves, dobiv: true }; /* Ядро одним залпом не взять, но серия его добьёт: залп снимает не меньше доли dolya — бить, пока броня тает (svob.bronya_spad) */ if (!itog) continue; // ответ по коридору ценен и без захвата: искры там тяжелее, стрелок пуст и заряжается
     const nado = Math.max(1, poslano - itog.n + B.zapas), vid = moya ? 'zashchita' : itog.dobiv ? 'dobivanie' : otv ? 'otvet' : c.vlad === 0 && (P[c.id] || []).some(e => e.vlad !== kto) ? 'perehvat' : c.vlad && bylo.n < c.n * U.pustaya ? 'pustaya' : 'zahvat';
     if (tolkoSvoi && !moya && c.tip !== 'hq') continue;
-    const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (vid === 'otvet' && D.svob.koridor.otvet_bez_sleda ? U.ves.ten || 1 : 1) /* ответ в тени: свой коридор он не откроет, отвечать ещё выгоднее */ * (itog.ranit || 1) * (tg ? tg.ves(c) : 1) / (nado + tPosl * 2);
+    const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (vid === 'otvet' && D.svob.koridor.otvet_bez_sleda ? U.ves.ten || 1 : 1) /* ответ в тени: свой коридор он не откроет, отвечать ещё выгоднее */ * (itog.ranit || 1) * (tg ? tg.ves(c) : 1) * porVes(D, c, kto) / (nado + tPosl * 2);
     if (!luch || ves > luch.ves) luch = { c, ist, vid, ves };
   }
   return luch;

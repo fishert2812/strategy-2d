@@ -1,0 +1,54 @@
+// Копия zakony23_1612/roboty23.mjs для «Пороха» (конкурс 17.12, r3). Режимы: baza; porS — порох chej:svoi; porN — chej:nich; суффикс _b — сторона 1 «бочкарь» (скучная стратегия: бьёт в чужую планету с порохом, как только хватает залпа).
+// POROH='{"min":6}' — числа без правки neon.json. node roboty_poroh.mjs partii <rezhim> 0 80 6 f.jsonl; node roboty_poroh.mjs itog f.jsonl ...
+// Роботы для законов 2–3 (16.12). Основа — ../zakon_promah_1612/roboty2.mjs (sobrat, Z12 против соперника уровня, 80 мест × 6 семян, удивление M1).
+// node roboty23.mjs partii <rezhim> <с> <по> <семян> <out.jsonl>
+//   rezhim: baza — без закона; dz<i><o> — «Дуэль законов», пара pary[i], o=0 как в паре, o=1 наоборот (семя закона = i + 32·o);
+//           mest — «Месть», компьютер проиграл прошлую: на komp_s c он ставит камень на komp_dolya пути от Ядра игрока к своей ближней планете (правило main.js:915)
+// node roboty23.mjs itog f.jsonl ... — таблица
+import { readFileSync, appendFileSync } from 'node:fs';
+import { shag, mest } from '../../../../../proby/neon/svobodno/sim.js';
+import { duelZakonov } from '../../../../../proby/neon/svobodno/opyty.js';
+import * as NT from '../../../../../proby/neon/svobodno/natyag.js';
+import { poslat, vidno } from '../../../../../proby/neon/svobodno/sim.js';
+import * as MK from '../../../../../proby/neon/svobodno/merka.js';
+import { sobrat } from '../../../varianty_1612/roboty.mjs';
+import { RAW, NJ, MJ, MESTA, klyuch } from '../../../polya/pole_ur.mjs';
+import { ROB, RUKA, strelRukoj } from '../../../zamer/rob.mjs';
+import { logit, predict, rng as rngL } from '../../../../baza/rabota/shedevr/zamer/lib.mjs';
+export function partiya(blk, seed, rezhim) {
+  RUKA.on = !!process.env.DROZH; if (RUKA.on) { RUKA.drozh = +process.env.DROZH; let z = (seed * 2654435761 + 12345) >>> 0; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let x = Math.imul(z ^ (z >>> 15), z | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; } /* 17.12: DROZH=12 — рука с дрожью (как roboty2.mjs), случай с зерном партии */ const ruch = rezhim === 'vse3' ? { sv_final: 'vkl', sv_volosok: 'vkl', sv_shram: 'vkl' } /* 17.12: три галочки вечера разом — проверка, что вместе не ломаются */ : rezhim.startsWith('final') ? { sv_final: 'vkl' } : rezhim === 'volosok' ? { sv_volosok: 'vkl' } : rezhim === 'shram' ? { sv_shram: 'vkl' } : rezhim === 'mest' ? { sv_mest: 'vkl' } : rezhim.startsWith('dz') ? { sv_duelz: 'vkl' } : {};
+  const { S, P, nt } = sobrat(blk, seed, ruch); let para = null, mestOk = null, kamen = null;
+  if (rezhim.startsWith('dz') && process.env.SILA) { const s = JSON.parse(process.env.SILA), Z = P.svob.duel_zakonov; Z.sila = { ...Z.sila }; for (const k in s) Z.sila[k] = { ...Z.sila[k], ...s[k] }; } /* 17.12: SILA='{"kom":{"za_kletku":0.03}}' — проба чисел силы законов без правки neon.json */
+  if (rezhim.startsWith('dz')) { para = duelZakonov(RAW, P, +rezhim[2] + 32 * +rezhim[3]); if (!para) throw new Error('дуэль не включилась'); }
+  if (rezhim.startsWith('final')) { if (!P.svob.final.vkl) throw new Error('закон конца не включился'); if (process.env.FINAL) P.svob.final = { ...P.svob.final, ...JSON.parse(process.env.FINAL) }; } /* 17.12: FINAL='{"ves":3}' — проба чисел закона конца без правки neon.json; имя режима final<метка> */
+  if (rezhim === 'mest') { if (!P.svob.mest.vkl) throw new Error('месть не включилась'); S.mest = { kto: 2 }; }
+  if (rezhim.startsWith('por')) { const Z = { ...P.svob.poroh, vkl: true, chej: rezhim[3] === 'N' ? 'nich' : 'svoi', ...(process.env.POROH ? JSON.parse(process.env.POROH) : {}) }; P.svob = { ...P.svob, poroh: Z }; }
+  const rb0 = ROB.Z12(seed * 3 + 1), Zp = P.svob.poroh, rb = rezhim.endsWith('_b') ? (S, P) => { const moi = S.doma.filter(d => d.vlad === 1 && d.n >= 2 && !d.ochered.length); for (const c of S.doma) { if (c.vlad === 1 || c.tip === 'hq' || !c.por) continue; const n = Zp.chej === 'svoi' ? c.por[1] : c.por[1] + c.por[2]; if (n < Zp.min) continue; for (const d of moi) if (Math.ceil(Math.floor(d.n) * P.posyl.dolya) >= c.n * (P.doma[c.tip].bronya || 1) + 2 && vidno(S, P, d, c)) { strelRukoj(S, P, d, c); return 1.2 * (0.6 + Math.random() * 0.8); } } return rb0(S, P); } : rb0;
+  const por = [0, 0, 0], zah = []; let tt = 1; const sily = [], kip = { 1: 0, 2: 0 }, ves = { 1: [0, 0], 2: [0, 0] }; let sled = 0, shr = 0; const vol = { 1: [0, 0], 2: [0, 0] }; /* волоски: [висело, спасено] по хозяину Ядра */ const ots = { 1: 0, 2: 0 };
+  for (let i = 0; !S.itog && S.t < 300; i++) {
+    if (rezhim === 'mest' && mestOk == null && S.t >= P.svob.mest.komp_s) { const Z = P.svob.mest, a = S.doma.find(q => q.vlad === 1 && q.tip === 'hq') || S.doma[0], b = S.doma.filter(q => q.vlad === 2 && q.tip !== 'hq').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0] || S.doma.find(q => q.vlad === 2); kamen = [+(a.x + (b.x - a.x) * Z.komp_dolya).toFixed(2), +(a.y + (b.y - a.y) * Z.komp_dolya).toFixed(2)]; mestOk = mest(S, P, 2, kamen[0], kamen[1]); }
+    shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30);
+    for (const e of S.sob) { if (e.tip === 'poroh') { let a = 0, b = 0; for (const d of S.doma) { if (d.vlad === 1) a += d.n; else if (d.vlad === 2) b += d.n; } por[0]++; por[1] += e.n; if ((e.vlad === 1 ? a - b : b - a) > 0) por[2]++; } if (e.tip === 'zahvat') zah.push([+S.t.toFixed(2), e.dom]); if (e.tip === 'shram') shr++; if (e.tip === 'volosok') vol[3 - e.vlad][0]++; if (e.tip === 'volosok_spas') vol[e.vlad][1]++; if (e.tip === 'otskok' && e.vlad) ots[e.vlad]++; if (e.tip === 'kipit') kip[e.vlad]++; if ((e.tip === 'udar' || e.tip === 'zahvat') && e.vlad in ves && e.ur != null) { ves[e.vlad][0] += e.ur; ves[e.vlad][1]++; } }
+    if (S.t >= sled) { sled += 1; let a = 0, b = 0; for (const d of S.doma) { if (d.vlad === 1) a += d.n; else if (d.vlad === 2) b += d.n; } for (const w of S.voiny) { if (w.vlad === 1) a += w.usil || 1; else if (w.vlad === 2) b += w.usil || 1; } sily.push([+S.t.toFixed(1), Math.round(a), Math.round(b)]); }
+    S.sob.length = 0; if (S.itog) break;
+    if (process.env.SPAS) { const hq = S.doma.find(q => q.tip === 'hq' && q.vlad === 1 && q.vol); if (hq && !hq.vol.rb && S.t >= hq.vol.do - P.svob.volosok.s + +process.env.SPAS) { hq.vol.rb = 1; const q = S.doma.filter(q => q.vlad === 1 && q !== hq && q.n >= 4).sort((x, y) => y.n - x.n)[0]; if (q) poslat(S, P, q.id, -1, false, { x: hq.x, y: hq.y, cel: hq.id }); S.sob.length = 0; } } /* 17.12: SPAS=0.7 — робот, который понял «Волосок»: через 0,7 с после пробоя своего Ядра шлёт в него залп с самой полной планеты */
+    tt -= 1 / 30; if (tt <= 0) { tt = rb(S, P); S.sob.length = 0; MK.kas(MJ, S); }
+  }
+  let mel = 0; for (let i = 0; i < zah.length; i++) { let k = 0; for (let j = i; j < zah.length && zah[j][0] - zah[i][0] <= 15; j++) if (zah[j][1] === zah[i][1]) k++; mel = Math.max(mel, k); }
+  return { por, mel, itog: S.itog, t: +S.t.toFixed(1), shr, vol, ots, para, mestOk, kamen, kip, ves, sily };
+}
+const M1 = q => [1, q.d - 0.5, (q.d - 0.5) * q.tau];
+function podognat(igry, K = 5) { const R = rngL(3), por = igry.map((g, i) => [R(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]), ch = Array(igry.length); por.forEach((i, j) => { ch[i] = j % K; });
+  for (let k = 0; k < K; k++) { const X = [], y = [], w = []; igry.forEach((g, i) => { if (ch[i] === k) return; for (const q of g.q) { X.push(M1(q)); y.push(g.pob); w.push(1 / g.q.length); } }); const { b } = logit(X, y, w); igry.forEach((g, i) => { if (ch[i] === k) g.p = g.q.map(q => predict(b, M1(q))); }); } }
+function udivlenie(z) { for (const g of z) { const s = g.sily.filter(r => Math.round(r[0]) % 2 === 0), T = Math.max(1e-6, g.t); g.q = s.map(([t, a, b]) => ({ t, tau: Math.min(1, t / T), d: a + b ? a / (a + b) : 0.5 })); g.pob = g.itog === 1 ? 1 : 0; }
+  podognat(z); let S = 0, tret = 0; for (const g of z) { const p = [...g.p, g.pob]; let x = 0, tr = 0; for (let i = 1; i < p.length; i++) { const d = (p[i] - p[i - 1]) ** 2; x += d; if (i > p.length * 2 / 3) tr += d; } S += x; tret += x ? tr / x : 0; } return { S: S / z.length, tret: tret / z.length }; }
+const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
+const [cmd, ...ar] = process.argv.slice(2);
+if (cmd === 'partii') { const [rezhim, ot, do_, ns, out] = ar; for (const blk of MESTA.slice(+ot, +do_)) for (let s = 0; s < +ns; s++) { const r = partiya(blk, 9000 + s * 101, rezhim); appendFileSync(out, JSON.stringify({ kl: klyuch(blk), seed: 9000 + s * 101, rezhim, ...r }) + '\n'); } }
+const dop = a => { let smen = 0, kamb = 0, otst = 0, otstW = 0; for (const q of a) { let zn = 0; const nizko = [0, 0, 0]; let podnyal = false; const s = q.sily, T = q.t; for (const [t, x, y] of s) { const z = Math.sign(x - y); if (z && zn && z !== zn) smen++; if (z) zn = z; for (const k of [1, 2]) { const dl = (k === 1 ? x : y) / Math.max(1, x + y); if (dl <= 0.25) nizko[k]++; else if (dl >= 0.4 && nizko[k] >= 3) podnyal = true; } } if (podnyal) kamb++; const r = s.find(r => r[0] >= T * 2 / 3); if (r && r[1] !== r[2]) { otst++; if (q.itog === (r[1] < r[2] ? 1 : 2)) otstW++; } }
+  const N = a.length, P = a.reduce((x, q) => [x[0] + q.por[0], x[1] + q.por[1], x[2] + q.por[2]], [0, 0, 0]);
+  return { smen: (smen / N).toFixed(2), kamb: (100 * kamb / N).toFixed(1) + ' %', otst: (100 * otstW / Math.max(1, otst)).toFixed(1) + ' %', nich: a.filter(q => q.itog !== 1 && q.itog !== 2).length, mel: med(a.map(q => q.mel)), por: (P[0] / N).toFixed(2), porN: (P[1] / Math.max(1, P[0])).toFixed(1), porL: (100 * P[2] / Math.max(1, P[0])).toFixed(0) + ' %' }; };
+if (cmd === 'itog') { const z = ar.flatMap(f => readFileSync(f, 'utf8').trim().split('\n').map(l => JSON.parse(l))), gr = {}; for (const q of z) (gr[q.rezhim] = gr[q.rezhim] || []).push(q);
+  console.log(['режим', 'ничьих', 'смен лидера', 'подъём ≤0,25→≥0,40', 'победа отстающего на 2/3', 'мельница', 'взрывов/партию', 'искр во взрыве', 'взрыв у лидера', 'законы 1/2', 'партий', 'побед 1', '±2σ', 'медиана, с', 'Σδ²', 'доля в посл. трети', 'кипит/партию 1/2', 'ср. урон удара 1/2', 'камень не встал'].join('\t'));
+  for (const k of Object.keys(gr).sort()) { const a = gr[k], N = a.length, w = a.filter(q => q.itog === 1).length / N, u = udivlenie(a), sv = s => { const v = a.reduce((x, q) => [x[0] + q.ves[s][0], x[1] + q.ves[s][1]], [0, 0]); return (v[0] / Math.max(1, v[1])).toFixed(3); };
+    const x = dop(a); console.log([k, x.nich, x.smen, x.kamb, x.otst, x.mel, x.por, x.porN, x.porL, a[0].para ? a[0].para.join('/') : '—', N, (w * 100).toFixed(1) + ' %', (200 * Math.sqrt(w * (1 - w) / N)).toFixed(1), med(a.map(q => q.t)), u.S.toFixed(3), u.tret.toFixed(3), `${(a.reduce((s, q) => s + q.kip[1], 0) / N).toFixed(2)} / ${(a.reduce((s, q) => s + q.kip[2], 0) / N).toFixed(2)}`, `${sv(1)} / ${sv(2)}`, a[0].mestOk == null ? '—' : (100 * a.filter(q => q.mestOk === false).length / N).toFixed(1) + ' %'].join('\t')); } }
