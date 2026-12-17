@@ -73,14 +73,14 @@ export function hody(S, D, kto, ruk = 0, bezHq = false) { // ruk — с каки
   for (const d of moi) for (const o of d.ochered) vPuti[o.v] = (vPuti[o.v] || 0) + o.ost;
   for (const c of S.doma) {
     if (c.vlad === kto || bezHq && c.tip === 'hq') continue;
-    const blizh = blizhVidnye(S, D, moi, c, ruk || B.istochnikov); if (!blizh.length) continue;
+    const blizh = blizhVidnye(S, D, moi, c, ruk || B.istochnikov); if (!blizh.length) continue; if (c.por) blizh.sort((a, b) => UM.porVes(S, D, c, kto, b) - UM.porVes(S, D, c, kto, a)); // «Порох»: первым — источник, чья прямая через бочку ведёт порох в цель
     const put = mezhdu(blizh[0], c) / D.voin.skorost;
     const nado = (c.n + (c.vlad ? D.doma[c.tip].rost * put : 0)) * (D.doma[c.tip].bronya || 1) + B.zapas - (vPuti[c.id] || 0);
     if (nado <= 0) continue;
     let si = 0; const ist = [];
     for (const d of blizh) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya); if (k < 2) continue; ist.push(d); si += k; if (si >= nado) break; }
     if (si < nado) continue;
-    out.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) / (nado + put * 2) });
+    out.push({ c, ist, ves: (B.cena[c.tip] ?? D.doma[c.tip].cena) * UM.porVes(S, D, c, kto, ist[0]) / (nado + put * 2) });
   }
   return out.sort((a, b) => b.ves - a.ves);
 }
@@ -101,6 +101,7 @@ export function shag(N, T, S, D, dt) {
   T.rezhim = d > V.vyshe ? 'sobran' : d < V.zhadnost ? 'zhadnyj' : d < V.nizhe ? 'myagkij' : '';
   if (D.urok && D.urok.zhdat_zalpa != null && !S.poslano) { T.hodT = D.urok.zhdat_zalpa; const z = T.zamer || (T.zamer = S.doma.map(q => q.n)); for (const q of S.doma) if (q.vlad && z[q.id] != null) q.n = z[q.id]; return; } // урок 1.1: соперник ждёт первого залпа игрока и ходит через zhdat_zalpa секунд после него; до залпа поле стоит: искры планет обеих сторон не растут (критик-новичок круга 5: «Ядро соперника растёт, пока читаешь»)
   T.hodT -= dt / (T.rezhim === 'sobran' && !(D.urok && D.urok.temp_k) ? V.sobran_k : 1); // на уроке 1 темп задаёт игрок, «собранный» соперник не ускоряется
+  { const Pz = D.svob && D.svob.poroh; if (Pz && Pz.vkl && Pz.reakciya_s != null && T.um > 0) { const q = S.teleg && S.teleg[1], c = q && S.doma[q.cel], b = !!(c && c.vlad === 2 && c.por && c.por[1] + c.por[2] >= Pz.min); if (b && T.porVid !== c.id) { T.porVid = c.id; T.hodT = Math.min(T.hodT, Pz.reakciya_s); T.porUm = true; } else if (!b) T.porVid = -1; } } // «Порох»: игрок целит в бочку компьютера (прицел виден, как на экране) — компьютер замечает и через reakciya_s (рука человека) думает ход с прогнозом
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
@@ -110,12 +111,12 @@ export function shag(N, T, S, D, dt) {
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, bezHq); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
-  if (T.um > 0 && D.um && S.r() < T.um) { const m = UM.hod(S, D, 2, T.ruki, bezHq, T.lider != null && h.every(q => q.c.tip === 'hq') && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider); if (m && UM.sdelat(S, D, m, T.um)) { T.umno = (T.umno || 0) + 1; return; } } /* ум: ход с прогнозом (защита, перехват, удар в пустую); T.um — доля таких ходов, её ведёт «Дирижёр» */
+  if (T.um > 0 && D.um && (S.r() < T.um || T.porUm)) { T.porUm = false; const m = UM.hod(S, D, 2, T.ruki, bezHq, T.lider != null && h.every(q => q.c.tip === 'hq') && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider); if (m && UM.sdelat(S, D, m, T.um)) { T.umno = (T.umno || 0) + 1; return; } } /* ум: ход с прогнозом (защита, перехват, удар в пустую); T.um — доля таких ходов, её ведёт «Дирижёр» */
   if (!h.length && (!T.ruki || T.lider == null)) return stjanut(S, D);
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
-  for (const x of h[i].ist) poslat(S, D, x.id, h[i].c.id);
+  for (const x of h[i].ist) poslat(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c));
 }
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
