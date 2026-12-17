@@ -14,7 +14,8 @@ async function partiya(zapis, bezDrozhi) {
   p.on('requestfinished', async r => { const m = r.url().match(/\/zvuki\/(\w+_\d)\.mp3/); if (m) { const o = await r.response(); if (o && o.ok()) fajly.add(m[1]); } });
   await p.addInitScript(() => { if (sessionStorage.getItem('pr')) return; sessionStorage.setItem('pr', 1); localStorage.setItem('neon_lestnica', JSON.stringify({ stupen: 4, podryad: 0, shchit: false, rekord: 4 })); });
   await p.addInitScript(bez => { window.__udary = []; window.Capacitor = { Plugins: { Haptics: { impact: o => { window.__udary.push(o && o.style); return Promise.resolve(); } } } }; if (bez) localStorage.setItem('neon_bez_drozhi', 'true'); }, !!bezDrozhi);
-  await p.goto(URL0); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 60000 });
+  await p.goto(URL0); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 60000 }).catch(async e => { // игра не открылась: печатаем причину, а не один «Timeout»
+    console.log('  игра не открылась за 60 с. Ошибки страницы: ' + (osh.join(' | ') || 'нет') + '. Браузер: ' + await p.evaluate(() => navigator.userAgent + '; WebGL2 ' + !!document.createElement('canvas').getContext('webgl2') + '; WebGL ' + !!document.createElement('canvas').getContext('webgl')).catch(x => x.message)); throw e; });
   await p.evaluate(z => { const N = window.__neon; for (const o of [N.D, N.P]) o.zapis = { ...z }; }, zapis);
   await p.click('[data-m="dalshe"]'); await p.waitForTimeout(300); await p.evaluate(z => { window.__neon.P.zapis = { ...z }; }, zapis);
   const t0 = Date.now();
