@@ -3,7 +3,7 @@
 // планеты не налезают друг на друга и не выходят за поле; камни и порталы стоят по правилам авторских полей (test_svob_polya → bedy).
 // Правила боя поля не меняют. node proby/neon/svobodno/test_svob_vdvoem.mjs — без браузера. Самопроверка: сдвинутая планета и камень на планете дают красное.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, rPop } from './sim.js';
+import { novayaPartiya, rPop, luch } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), PL = JSON.parse(readFileSync(new URL('./polya_vdvoem.json', import.meta.url)));
 const MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), ONL = readFileSync(new URL('./onlajn.js', import.meta.url), 'utf8');
@@ -26,6 +26,14 @@ for (const pole of PL.spisok) { for (const semya of [1, 7, 12345]) { const r = b
   ok(pole.imya && pole.mysl, `${pole.k}: нет имени или мысли поля`); }
 ok(MAIN.includes("fetch('polya_vdvoem.json?v=' + VER)") && MAIN.includes('P.svUr = pov.pole.sv'), 'main.js не кладёт поле «Вдвоём» в партию');
 ok(/get\('polya'\)/.test(ONL) && ONL.includes('pl: plK') && ONL.includes("start(m.semya, m.pl || '')"), 'onlajn.js не шлёт ключ поля другу');
+// Поле-часы «Маяк» (design/neon_svobodno/ariz_karty_chasy_1712.md): кольцо — стена с воротами, а не решето. Из Ядра середина открыта долю времени в коридоре [0,08; 0,4]: ворота есть, и стена держит.
+const otkryto = pole => { const { P, S } = partiya(pole, 1), hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), c = S.doma.find(d => d.tip !== 'hq' && !d.x && !d.y); let da = 0, n = 0; for (let t = 0; t < 9; t += 0.05) { S.t = t; n++; if (luch(S, P, hq, c.x, c.y).dom === c.id) da++; } return da / n; };
+{ const m = PL.spisok.find(p => p.k === 'mayak'); if (m) { const d = otkryto(m); ok(d >= 0.08 && d <= 0.4, `mayak: из Ядра середина открыта ${(100 * d).toFixed(0)} % времени, нужно 8–40 %`); pas.push(`mayak: середина открыта Ядру ${(100 * d).toFixed(0)} % времени`);
+  const dyr = structuredClone(m); dyr.sv.kamni = dyr.sv.kamni.filter((_, i) => i % 2 === 0); ok(otkryto(dyr) > 0.4, 'самопроверка: кольцо без половины камней не дало красного'); } else ok(false, 'нет поля mayak'); }
+// Вид кольца-стены (polya_vdvoem.json → stena, main.js → svSteny): дуга не шире настоящей преграды, группа не меньше 4 камней, у «Маяка» две дуги и двое ворот.
+{ const St = PL.stena, dugi = pole => { const K = partiya(pole, 1).S.kamni.filter(k => k.R), pol = Math.asin(K[0].r / K[0].R), u = K.map(k => ((k.f % 6.283185307) + 6.283185307) % 6.283185307).sort((a, b) => a - b); let n = 0; for (let i = 0; i < u.length; i++) if ((i + 1 < u.length ? u[i + 1] : u[0] + 6.283185307) - u[i] > pol * 2 * St.razryv) n++; return n; };
+  ok(St && St.shir > 0.5 && St.shir <= 1 && St.min >= 4 && St.razryv > 1 && MAIN.includes('function svSteny(') && MAIN.includes('g.g.rotation.z = g.w * S.t'), 'вид кольца-стены: нет чисел stena или main.js не рисует и не вращает дугу');
+  const m = PL.spisok.find(p => p.k === 'mayak'); ok(m && dugi(m) === 2, 'mayak: у кольца не двое ворот'); if (m) { const sl = structuredClone(m); sl.sv.kamni = sl.sv.kamni.slice(0, -1); ok(dugi(sl) !== 2 || partiya(sl, 1).S.kamni.length !== 10, 'самопроверка: кольцо без камня не отличить'); } }
 // самопроверка
 { const p = structuredClone(PL.spisok[0]), d = p.doma[1]; p.sv = { ...p.sv, kamni: [...(p.sv.kamni || []), { cx: d[0], cy: d[1], r: 0.5 }] }; ok(bedy(p, 1).out.length > 0, 'самопроверка: камень на планете не дал красного'); }
 { const { S, P } = partiya(PL.spisok[0], 1); S.doma[2].x += 0.7; const D = S.doma; ok(D.some(d => !D.find(q => bl(q.x, -d.x) && bl(q.y, -d.y))), 'самопроверка: сдвинутая планета не дала красного'); void P; }
