@@ -13,8 +13,9 @@ import { RAW, NJ, MJ, MESTA, klyuch } from '../polya/pole_ur.mjs';
 import { ROB, RUKA } from '../zamer/rob.mjs';
 import { logit, predict, rng as rngL } from '../../baza/rabota/shedevr/zamer/lib.mjs';
 export function partiya(blk, seed, rezhim) {
-  RUKA.on = false; const ruch = rezhim === 'mest' ? { sv_mest: 'vkl' } : rezhim.startsWith('dz') ? { sv_duelz: 'vkl' } : {};
+  RUKA.on = !!process.env.DROZH; if (RUKA.on) { RUKA.drozh = +process.env.DROZH; let z = (seed * 2654435761 + 12345) >>> 0; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let x = Math.imul(z ^ (z >>> 15), z | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; } /* 17.12: DROZH=12 — рука с дрожью (как roboty2.mjs), случай с зерном партии */ const ruch = rezhim === 'mest' ? { sv_mest: 'vkl' } : rezhim.startsWith('dz') ? { sv_duelz: 'vkl' } : {};
   const { S, P, nt } = sobrat(blk, seed, ruch); let para = null, mestOk = null, kamen = null;
+  if (rezhim.startsWith('dz') && process.env.SILA) { const s = JSON.parse(process.env.SILA), Z = P.svob.duel_zakonov; Z.sila = { ...Z.sila }; for (const k in s) Z.sila[k] = { ...Z.sila[k], ...s[k] }; } /* 17.12: SILA='{"kom":{"za_kletku":0.03}}' — проба чисел силы законов без правки neon.json */
   if (rezhim.startsWith('dz')) { para = duelZakonov(RAW, P, +rezhim[2] + 32 * +rezhim[3]); if (!para) throw new Error('дуэль не включилась'); }
   if (rezhim === 'mest') { if (!P.svob.mest.vkl) throw new Error('месть не включилась'); S.mest = { kto: 2 }; }
   const rb = ROB.Z12(seed * 3 + 1); let tt = 1; const sily = [], kip = { 1: 0, 2: 0 }, ves = { 1: [0, 0], 2: [0, 0] }; let sled = 0;
