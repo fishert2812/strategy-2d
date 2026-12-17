@@ -76,6 +76,7 @@ function tekst(txt, main) { const bed = [], nado = (u, chto) => { if (!u) bed.pu
   nado(V.dolet && !zhelt(V.dolet.cvet), `svob.vid.dolet.cvet ${V.dolet && V.dolet.cvet} жёлтый`); nado(D.svob.zerkala && !zhelt(D.svob.zerkala.cvet), `svob.zerkala.cvet ${D.svob.zerkala && D.svob.zerkala.cvet} жёлтый`);
   nado(!(D.svob.koridor && D.svob.koridor.vid && D.svob.koridor.vid.zalivka), 'svob.koridor.vid.zalivka: после выстрела остаётся ровная полоса следа залпа');
   nado(!D.svob.sled_s, `svob.sled_s ${D.svob.sled_s}: после выстрела остаётся ровная линия (Роман 17.12: «убери линию после того как выстрелишь»)`);
+  nado(!main.includes('svMestMoya() && !d &&'), 'main.js: касание «Мести» снова теряется рядом с любой планетой (условие !d: domPod ловит 1,25 клетки от центра); проба design/neon_svobodno/zakony23_1612/mest_ryadom.mjs');
   for (const im of IMENA) nado(!main.includes(im), `в main.js вернулось имя ${im}`);
   const M = main.split('\n'), a = M.findIndex(l => l.startsWith('  let zahv = -1, usil = 1;')), b = M.findIndex(l => l.startsWith('  ni = svChuzhPr(ni); svTeleg();'));
   nado(a >= 0 && b > a, `в main.js не найден участок прицела (${a + 1}–${b + 1})`);
@@ -119,6 +120,7 @@ const porchi = {
   'ус не тает (spad 0)': () => pravilo(cfg(P => { P.svob.vid.us.spad = 0; })).bed.length > 0,
   'след выстрела вернулся (sled_s 3)': () => tekst(TXT.replace('"sled_s":0,', '"sled_s":3,'), MAIN).length > 0,
   'полоса следа залпа вернулась (zalivka 0.12)': () => tekst(TXT.replace('"zalivka":0,', '"zalivka":0.12,'), MAIN).length > 0,
+  'касание «Мести» снова теряется у планеты': () => tekst(TXT, MAIN.replace('svMestMoya() && !(d && d.vlad === 1', 'svMestMoya() && !d && !(d && d.vlad === 1')).length > 0,
   'в neon.json вернулся schet': () => tekst(TXT.replace('"us":{', '"schet":{"r":1},"us":{'), MAIN).length > 0,
   'в main.js вернулось ZOLOTO в прицел': () => { const M = MAIN.split('\n'), a = M.findIndex(l => l.startsWith('  let zahv = -1, usil = 1;')); M[a + 2] += ' list(Tkolco, 1).color.copy(ZOLOTO);'; return tekst(TXT, M.join('\n')).length > 0; },
   'us.otskok = [9, 1]': () => otskok({ ...RAW.svob.vid.us, otskok: [9, 1] }).length > 0,
