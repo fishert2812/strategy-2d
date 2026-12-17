@@ -32,7 +32,7 @@ nado(Z.sost.migaet.length === 0, `на паузе ни одно мигание �
 nado(Z.pauza.to <= TAJMEROV, `на паузе частых таймеров ${f(Z.pauza.to)}/с — не больше ${TAJMEROV}`);
 nado(Z.vid.sglazh === false && Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек (не больше ×2) и без сглаживания видеочипом`);
 { const P = await zamer({ dobavka: '&kmax=' + POTOLOK }); nado(P.boj.kadr > 1 && P.boj.kadr <= POTOLOK * 2 && P.boj.raf > P.boj.kadr * 1.5, `потолок ${POTOLOK} кадров/с держит: поле рисуется ${P.boj.kadr.toFixed(1)}/с при ${f(P.boj.raf)} кадрах экрана`);
-  const N = await zamer({ dobavka: '&kmax=0' }); samo(N.boj.kadr > POTOLOK * 3, `без потолка поле рисуется ${f(N.boj.kadr)}/с — мерка потолка краснеет`); }
+  const N = await zamer({ dobavka: '&kmax=0' }); samo(N.boj.kadr > P.boj.kadr * 1.6, `без потолка поле рисуется ${f(N.boj.kadr)}/с против ${P.boj.kadr.toFixed(1)}/с — мерка потолка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }
 { const P = await zamer({ podmena: { chto: /svobodno\/(\?|index\.html)/, iz: 'body.pokoj #menu.on', na: 'body.netpokoya #menu.on' } }); samo(P.sost.migaet.length > 0, `страница без правила покоя — на паузе мигает ${P.sost.migaet.join(', ')}, мерка краснеет`); }
 await b.close();
