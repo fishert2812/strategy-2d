@@ -220,6 +220,7 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
 export function shag(S, D, dt) {
   if (S.itog) return;
   S.t += dt; osada(S, D, dt);
+  { const Z = D.svob && D.svob.promah; if (Z && Z.vkl && Z.tok) for (const d of S.doma) if (d.vlad && (!Z.tolko || Z.tolko === d.vlad)) d.zp = Math.min(Z.zapas, (d.zp || 0) + Z.tok * dt); } /* 17.12, «Дуэль законов»: заряд планеты растёт и сам, tok в секунду — терпение тоже заряжает (вне дуэли tok нет) */
   if (perezaryadVkl(D)) for (const d of S.doma) if (d.plan) { if (d.plan.vl !== d.vlad) d.plan = null; else if (gotova(S, D, d) && !(d.plan.pora > S.t)) { const q = d.plan; d.plan = null; if (q.fint) { const o = D.svob.fokus.otmena_s || 0; if (o) { d.vystT = S.t; d.zar = o; } S.sob.push({ tip: 'fint', dom: d.id, vlad: d.vlad }); } else poslat(S, D, d.id, -1, false, q); } } /* финт: компьютер «отпустил палец на своей планете» — прицел видели, залпа нет; стоит otmena_s перезарядки */
   if (D.cel && S.t >= D.cel.t_s) { if (D.cel.tip === 'derzhis') { S.itog = 1; S.uderzhal = true; S.sob.push({ tip: 'konec', kto: 1, uderzhal: true }); } else { S.itog = 2; S.neUspel = true; S.sob.push({ tip: 'konec', kto: 2, ne_uspel: true }); } return; } // время цели вышло: «Продержись» — выстоял, «Успей» — не успел
   const V = D.voin;
