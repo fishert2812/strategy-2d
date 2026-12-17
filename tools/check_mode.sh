@@ -75,3 +75,18 @@ run_in() {
   echo "  пропущен: режим $m (шаг идёт в режимах: full $*)"
   return 1
 }
+
+# Системный Chrome на машине CI (образ GitHub от 07.12.2026) не даёт WebGL без явного флага: игра падает на
+# «Error creating WebGL context», тесты видят один «Timeout». Шаги берут браузер из CHROME — подставляем обёртку
+# с программным WebGL. Свой CHROME и браузеры Playwright (/opt/pw-browsers, ~/.cache/ms-playwright) не трогаем.
+chrome_webgl() {
+  [ -n "${CHROME:-}" ] && return 0
+  ls -d /opt/pw-browsers/chromium* ~/.cache/ms-playwright/chromium* >/dev/null 2>&1 && return 0
+  local c w=${TMPDIR:-/tmp}/chrome_webgl_$(id -u).sh
+  for c in /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do
+    [ -x "$c" ] || continue
+    printf '#!/usr/bin/env bash\nexec %s --enable-unsafe-swiftshader --use-angle=swiftshader "$@"\n' "$c" > "$w" && chmod +x "$w" && export CHROME=$w
+    return 0
+  done
+}
+chrome_webgl
