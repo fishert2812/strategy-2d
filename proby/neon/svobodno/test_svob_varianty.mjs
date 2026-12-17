@@ -3,7 +3,7 @@
 // «Шланг» (svob.shlang) — струя в свою планету идёт и в перезарядке, залп не тратит. «Бросок» (svob.brosok) — искры гаснут за точкой отпускания, своя планета рядом забирает их.
 // Все три по умолчанию выключены: без галочки правило прежнее. node proby/neon/svobodno/test_svob_varianty.mjs — без браузера. Самопроверка: на сломанных числах проверки краснеют.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zalp } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg0 = (ruch = {}, pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, ruch, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; delete P.veter; for (const k in pr) Object.assign(P.svob[k], pr[k]); return P; };
@@ -98,6 +98,17 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
   { const S = B.S, a = S.doma[2], hq = B.hq; a.vlad = 1; a.n = 200; hq.n = 2; poslat(S, Pv, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); let vol2 = 0; idti(S, Pv, 2.5, () => { for (const e of S.sob) if (e.tip === 'volosok') vol2++; }); ok(S.itog === 1 && !vol2, `второй пробой должен взять Ядро сразу (raz ${Z.raz}): итог ${S.itog}, новых волосков ${vol2}`); }
   const C = voz(cfg()); ok(!C.vol && C.S.itog === 1 && C.S.t < Z.s, `самопроверка: без галочки Ядро берётся сразу, волоска нет (итог ${C.S.itog} на ${C.S.t.toFixed(1)} с)`); }
 
+// 14. «Броня уходит в удар» (svob.final, галочка sv_final выключена; 17.12): растаявшая броня Ядра — вес его искр и отдача устоявшего Ядра в планету, откуда били
+{ const Pf = cfg0({ ...BEZ, sv_final: 'vkl' }), F = Pf.svob.final, Zs = Pf.svob.szhatie; ok(RAW.svob.final.vkl === false && cfg().svob.final.vkl === false && F.vkl === true && F.ves > 1 && F.otdacha > 0 && RAW.opyty.some(o => o.k === 'sv_final' && o.vykl && o.vdvoem), 'галочка sv_final есть, выключена, идёт другу и управляет законом');
+  // своя планета 2 бьёт 12 искрами в Ядро соперника (id 1, 80 искр — устоит); t0 — время партии: 5 с — броня целая, после Сжатия — растаяла
+  const udar = (P0, t0) => { const S = pole(P0), a = S.doma[2], hq = S.doma[1]; S.doma[3].x = 2.5; S.t = t0; a.n = 24; hq.n = 80; poslat(S, P0, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); let otd = 0, vA = 0; idti(S, P0, 6, () => { for (const e of S.sob) { if (e.tip === 'otdacha' && e.dom === hq.id && e.v === a.id) otd++; if ((e.tip === 'udar' || e.tip === 'zahvat') && e.dom === a.id) vA++; } }); return { otd, vA, hq: hq.n, vlad: a.vlad }; };
+  const T1 = Zs.s + Zs.za_s + 2, A = udar(Pf, T1), B = udar(Pf, 5), C = udar(cfg(), T1);
+  ok(A.otd >= 8 && A.vA >= A.otd * 0.7, `броня растаяла, Ядро устояло: отдача должна вернуть удар в планету, откуда били — вернулось ${A.otd} искр, дошло ${A.vA}`);
+  ok(B.otd === 0, `броня целая: отдачи быть не должно, вышло ${B.otd}`);
+  ok(C.otd === 0 && C.vA === 0, `самопроверка: без галочки отдачи нет (${C.otd}), в планету стрелка ничего не прилетело (${C.vA})`);
+  // вес искры самого Ядра: полная броня / нынешняя, не больше ves
+  const ves = (P0, t0) => { const S = pole(P0), hq = S.doma[0], c = S.doma[3]; S.t = t0; poslat(S, P0, hq.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 0.5); const w = S.voiny.find(q => q.izId === hq.id); return w ? w.usil || 1 : 0; }, vesPl = (P0, t0) => { const S = pole(P0), a = S.doma[2], c = S.doma[3]; S.t = t0; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 0.5); const w = S.voiny.find(q => q.izId === a.id); return w ? w.usil || 1 : 0; };
+  const v1 = ves(Pf, T1), v0 = ves(Pf, 5), vb = ves(cfg(), T1), vp = vesPl(Pf, T1); ok(Math.abs(v1 - F.ves) < 1e-6 && v0 === 1 && vb === 1 && vp === 1, `вес искры Ядра: броня растаяла — ${v1} (ждали ${F.ves}), целая — ${v0}, без галочки — ${vb}, обычная планета — ${vp}`); }
 // 13. Пополнение своей не промахивается (svob.svoya; Роман 17.12: «все равно промахиваешься по своей… Пролетают снаряжу насквозь»)
 { const Sv = RAW.svob.svoya, VEER = RAW.svob.fokus.veer; ok(Sv && Sv.veer_k > 0 && Sv.pustota === true, `числа svob.svoya: ${JSON.stringify(Sv && { veer_k: Sv.veer_k, pustota: Sv.pustota })}`);
   // своя планета далеко (10,4 клетки от Ядра), быстрый жест — веер широкий; doshlo — сколько искр вошло в неё
@@ -106,6 +117,9 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
   const A = dal(cfg(), vCel); ok(A.posl > 0 && A.vosh === A.posl, `быстрый жест в свою планету издалека: вошло ${A.vosh} из ${A.posl}`);
   const B = dal(cfg(), zaNej); ok(B.posl > 0 && B.vosh === B.posl, `палец отпущен за своей планетой, дальше пустота: вошло ${B.vosh} из ${B.posl}`);
   const A0 = dal(cfg0(BEZ, { svoya: { veer_k: 0 } }), vCel), B0 = dal(cfg0(BEZ, { svoya: { pustota: false } }), zaNej); ok(A0.vosh < A0.posl * 0.8 && B0.vosh === 0, `самопроверка: без правила веер теряет искры (вошло ${A0.vosh} из ${A0.posl}), а перелёт уносит все (вошло ${B0.vosh})`);
+  { const P0 = cfg(), S = novayaPartiya({ ...P0, ur: { doma: [[-3, 4.4, 'korzina', 3, 0, 0]] } }, 1); S.kamni = []; S.portaly = []; S.zerkala = []; const a0 = S.doma[0], c = S.doma[2]; c.vlad = 1; S.doma[1].x = 3; // прицел и ход считают одно правило (main.js зовёт ту же функцию)
+    const q = svoyaVPustote(S, P0, a0, zaNej(a0, c)), q1 = svoyaVPustote(S, P0, a0, vCel(a0, c)), q2 = svoyaVPustote(S, cfg0(BEZ, { svoya: { pustota: false } }), a0, zaNej(a0, c)), mj = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+    ok(q && q.cel === c.id && q1 === null && q2 === null && mj.includes('svoyaVPustote(S, P, d, tq0)'), `прицел при перелёте своей показывает её целью: цель ${q && q.cel} (своя ${c.id}); прямой жест и выключенное правило точку не меняют`); }
   // чужая планета за своей: свои пропускают, как раньше
   { const P0 = cfg(), S = pole(P0), a = S.doma[0], c = S.doma[3]; let udar = 0, podm = 0; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 8, () => { for (const e of S.sob) { if ((e.tip === 'udar' || e.tip === 'zahvat') && e.dom === c.id) udar++; if (e.tip === 'podmoga' && e.dom === 2) podm++; } }); ok(udar > 0 && podm === 0, `сквозь свою планету в чужую искры летят как раньше: ударов ${udar}, осело в своей ${podm}`); } }
 
