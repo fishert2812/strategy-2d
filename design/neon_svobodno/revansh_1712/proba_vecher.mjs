@@ -25,7 +25,7 @@ let videl = 0, zhestov = 0; for (let i = 0; i < 48; i++) { await p.waitForTimeou
 nado(zhestov >= 2, `соперник стреляет: замечено волн искр ${zhestov}`);
 await p.evaluate(() => window.__neon.konec(1)); await p.waitForTimeout(4500); if (process.env.DUMP) { console.log(await p.evaluate(() => [...document.querySelectorAll("button")].filter(q => q.getClientRects().length).map(q => (q.dataset.m || q.dataset.k || q.id) + ":" + q.textContent.trim().slice(0, 14)).join(" | "))); await p.screenshot({ path: "out/revansh_itog.png" }); } await vBoj(); nado(await rasklad() === VE[1], `после победы — второе поле (расклад ${await rasklad()}, ждём ${VE[1]})`);
 await p.evaluate(() => window.__neon.konec(2)); await p.waitForTimeout(4500); await vBoj(); nado(await rasklad() === VE[1], `после поражения — то же поле (расклад ${await rasklad()}, ждём ${VE[1]})`);
-const pam = await p.evaluate(() => ({ blok: localStorage.getItem('neon_blok'), n: localStorage.getItem('neon_zhiv_vecher') })); nado(pam.blok === BLOK, 'поход не сдвинулся: ' + pam.blok); nado(pam.n === '{"david":1}', 'пройденные поля в памяти: ' + pam.n);
+const pam = await p.evaluate(() => ({ blok: localStorage.getItem('neon_blok'), n: localStorage.getItem('neon_zhiv_vecher') })); nado(pam.blok === BLOK, 'поход не сдвинулся: ' + pam.blok); nado(pam.n === JSON.stringify({ david: 1, david_bity: [VE[0]] }), 'пройденные поля в памяти: ' + pam.n);
 const zh = await p.evaluate(() => window.__otlov.spisok().filter(s => /живой соперник/.test(s[1])).length); nado(zh === 3, `строк «живой соперник» в журнале: ${zh} (ждём 3)`);
 nado(!osh.length, 'ошибок страницы нет: ' + osh.slice(0, 3).join(' ; '));
 await b.close(); srv.close(); process.exit(plokho.length ? 1 : 0);
