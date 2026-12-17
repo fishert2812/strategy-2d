@@ -104,6 +104,7 @@ export function shag(N, T, S, D, dt) {
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
+  { const Vl = D.svob && D.svob.volosok, hq = Vl && Vl.vkl && S.doma.find(q => q.tip === 'hq' && q.vlad === 2 && q.vol); if (hq && hq.vol.otv == null && S.t >= hq.vol.do - Vl.s + Vl.bot_s) { hq.vol.otv = 0; for (const q of S.doma.filter(q => q.vlad === 2 && q !== hq && q.n >= 4).sort((x, y) => y.n - x.n).slice(0, Vl.bot_ruk)) hq.vol.otv += poslat(S, D, q.id, hq.id); if (hq.vol.otv) return; } } // «Волосок»: Ядро соперника пробито — через bot_s секунд он шлёт подмогу с bot_ruk самых полных планет (один раз за волосок)
   const uch = D.uchenik != null && !S.bilYadro && S.t < D.uchenik, bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, bezHq); // дирижёр: число «рук» и передышка Ядру игрока после рывка

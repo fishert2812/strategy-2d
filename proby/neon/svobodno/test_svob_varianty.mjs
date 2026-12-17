@@ -88,4 +88,14 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
     ok(uKamnya(lu1) && !uKamnya(lu2) && lu2.dom === A.c.id, `шрам должен гасить искры взявшего и пропускать искры потерявшего: взявший «${lu1.konec}», потерявший «${lu2.konec}» в планету ${lu2.dom} (ждём ${A.c.id})`);
     let net = 0; idti(A.S, Ps, Z.zhivet_s + 0.5, () => { for (const e of A.S.sob) if (e.tip === 'shram_net') net++; }); ok(net >= 1 && !(A.S.kamni || []).some(q => q.shram), `шрам не ушёл через ${Z.zhivet_s} с (событий ${net})`); } }
 
+// 12. «Волосок» (svob.volosok, галочка sv_volosok выключена; 17.12): первый пробой Ядра не берёт его — s секунд свои искры гасят долг, чужие растят; второй пробой берёт сразу
+{ const Pv = cfg0({ ...BEZ, sv_volosok: 'vkl' }), Z = Pv.svob.volosok; ok(RAW.svob.volosok.vkl === false && cfg().svob.volosok.vkl === false && Z.vkl === true, 'галочка sv_volosok не управляет «Волоском»');
+  // своя планета 2 (60 искр) бьёт в Ядро соперника (id 1, 3 искры); spas — сколько искр соперник шлёт в своё Ядро с планеты 3 сразу после пробоя
+  const voz = (P0, spas = 0) => { const S = pole(P0), a = S.doma[2], hq = S.doma[1], c = S.doma[3]; c.vlad = 2; c.n = 60; c.x = 2.5; a.n = 60; hq.n = 3; poslat(S, P0, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA });
+    let vol = null, sp = null, poslal = false, tVol = null; idti(S, P0, 9, () => { for (const e of S.sob) { if (e.tip === 'volosok' && !vol) { vol = { ...e }; tVol = S.t; } if (e.tip === 'volosok_spas') sp = { ...e }; } if (vol && spas && !poslal && !S.itog) { poslal = true; c.n = spas * 2; poslat(S, P0, c.id, -1, false, { x: hq.x, y: hq.y, cel: hq.id, rb: IGLA }); /* перелив в своё Ядро: цель — оно само */ } }); return { S, hq, vol, sp, tVol }; };
+  const A = voz(Pv); ok(A.vol && A.vol.dolg > 0 && A.S.itog === 1 && A.S.t - A.tVol >= Z.s - 0.1, `без подмоги Ядро должно пасть через ${Z.s} с после пробоя: волосок ${JSON.stringify(A.vol)}, итог ${A.S.itog}, прошло ${A.tVol != null ? (A.S.t - A.tVol).toFixed(2) : '—'} с`);
+  const B = voz(Pv, 40); ok(B.vol && B.sp && B.S.itog === 0 && B.hq.vlad === 2 && B.hq.n > 0 && !B.hq.vol, `подмога должна спасти Ядро: волосок ${!!B.vol}, спасение ${JSON.stringify(B.sp)}, итог ${B.S.itog}, в Ядре ${B.hq.n.toFixed(1)}`);
+  { const S = B.S, a = S.doma[2], hq = B.hq; a.vlad = 1; a.n = 200; hq.n = 2; poslat(S, Pv, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); let vol2 = 0; idti(S, Pv, 2.5, () => { for (const e of S.sob) if (e.tip === 'volosok') vol2++; }); ok(S.itog === 1 && !vol2, `второй пробой должен взять Ядро сразу (raz ${Z.raz}): итог ${S.itog}, новых волосков ${vol2}`); }
+  const C = voz(cfg()); ok(!C.vol && C.S.itog === 1 && C.S.t < Z.s, `самопроверка: без галочки Ядро берётся сразу, волоска нет (итог ${C.S.itog} на ${C.S.t.toFixed(1)} с)`); }
+
 console.log(oshibok ? `svob_varianty: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_varianty: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
