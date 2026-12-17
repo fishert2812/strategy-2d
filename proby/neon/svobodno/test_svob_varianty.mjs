@@ -3,7 +3,7 @@
 // «Шланг» (svob.shlang) — струя в свою планету идёт и в перезарядке, залп не тратит. «Бросок» (svob.brosok) — искры гаснут за точкой отпускания, своя планета рядом забирает их.
 // Все три по умолчанию выключены: без галочки правило прежнее. node proby/neon/svobodno/test_svob_varianty.mjs — без браузера. Самопроверка: на сломанных числах проверки краснеют.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg0 = (ruch = {}, pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, ruch, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; delete P.veter; for (const k in pr) Object.assign(P.svob[k], pr[k]); return P; };
@@ -122,5 +122,19 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
     ok(q && q.cel === c.id && q1 === null && q2 === null && mj.includes('svoyaVPustote(S, P, d, tq0)'), `прицел при перелёте своей показывает её целью: цель ${q && q.cel} (своя ${c.id}); прямой жест и выключенное правило точку не меняют`); }
   // чужая планета за своей: свои пропускают, как раньше
   { const P0 = cfg(), S = pole(P0), a = S.doma[0], c = S.doma[3]; let udar = 0, podm = 0; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 8, () => { for (const e of S.sob) { if ((e.tip === 'udar' || e.tip === 'zahvat') && e.dom === c.id) udar++; if (e.tip === 'podmoga' && e.dom === 2) podm++; } }); ok(udar > 0 && podm === 0, `сквозь свою планету в чужую искры летят как раньше: ударов ${udar}, осело в своей ${podm}`); } }
+
+// 15. «Порох» (svob.poroh, галочка sv_poroh выключена; конкурс 17.12): свои искры, сгоревшие о чужую планету, лежат в ней порохом; взял планету — порох летит дальше по прямой
+{ const Pp = cfg0({ ...BEZ, sv_poroh: 'vkl' }), Q = Pp.svob.poroh; ok(RAW.svob.poroh.vkl === false && cfg().svob.poroh.vkl === false && Q.vkl === true && Q.min > 0 && Q.chej === 'nich' && RAW.opyty.some(o => o.k === 'sv_poroh' && o.vykl && o.vdvoem), 'галочка sv_poroh есть, выключена, идёт другу и управляет правилом');
+  // своя планета 2 бьёт иглой в чужую планету 3 (за ней на прямой Ядро соперника, id 1); n3 — гарнизон цели, por — мой порох в ней
+  const boj = (P0, n3, por, zalp = 30) => { const S = pole(P0), a = S.doma[2], c = S.doma[3], hq = S.doma[1]; c.x = 0; c.vlad = 2; c.n = n3; hq.n = 80; a.n = zalp * 2; if (por != null) c.por = [0, por / 2, por / 2]; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); let vyl = 0, n = 0, v = -1, vHq = 0; idti(S, P0, 6, () => { for (const e of S.sob) { if (e.tip === 'poroh') { vyl++; n = e.n; v = e.v; } if (e.tip === 'udar' && e.dom === hq.id) vHq++; } }); return { vyl, n, v, vHq, por: c.por, vlad: c.vlad, hq: hq.n, pr: S.voiny.filter(w => w.pr).length }; };
+  const kop = boj(Pp, 200, null, 10); ok(kop.vlad === 2 && kop.por && Math.abs(kop.por[1] - 10 * Q.dolya) < 1e-6 && kop.por[2] === 0 && kop.vyl === 0, `планета устояла: 10 сгоревших искр оставили ${kop.por && kop.por[1]} пороха (dolya ${Q.dolya}), вылета нет`);
+  const vz = boj(Pp, 4, 20); ok(vz.vlad === 1 && vz.vyl === 1 && vz.v === 1 && vz.n >= 20 && vz.por[1] + vz.por[2] === 0, `взял планету с порохом 20: порох вылетел один раз, ${vz.n} искр в Ядро соперника за ней, порох израсходован`);
+  const bez = boj(cfg(), 4, 20); ok(bez.vyl === 0 && vz.hq < bez.hq - 5, `порох ударил в Ядро: с правилом в нём ${vz.hq.toFixed(1)}, без правила ${bez.hq.toFixed(1)}`);
+  const malo = boj(Pp, 4, Q.min - 6); ok(malo.vlad === 1 && malo.vyl === 0, 'пороха меньше min — взятие без вылета, порох лежит');
+  const chuzh = (() => { const S = pole(Pp), a = S.doma[2], c = S.doma[3]; c.x = 0; c.vlad = 2; c.n = 4; a.n = 60; c.por = [0, 0, 30]; poslat(S, Pp, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); let n = 0; idti(S, Pp, 6, () => { for (const e of S.sob) if (e.tip === 'poroh') n = e.n; }); return n; })(); ok(chuzh >= 30, `порох ничей: набитое соперником (30) вылетает у взявшего — ${chuzh} искр`);
+  { const Ps = cfg0({ ...BEZ, sv_poroh: 'vkl' }); Ps.svob.poroh.chej = 'svoi'; const S = pole(Ps), a = S.doma[2], c = S.doma[3]; c.x = 0; c.vlad = 2; c.n = 4; a.n = 60; c.por = [0, 0, 30]; poslat(S, Ps, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); let vyl = 0; idti(S, Ps, 6, () => { for (const e of S.sob) if (e.tip === 'poroh') vyl++; }); ok(vyl === 0 && c.por[2] === 30, 'запасной вариант chej:svoi: чужой порох взявшему не достаётся'); }
+  const hqk = (() => { const S = pole(Pp), a = S.doma[2], hq = S.doma[1]; S.doma[3].x = 2.5; a.n = 24; hq.n = 80; poslat(S, Pp, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); idti(S, Pp, 6); return hq.por; })(); ok(!hqk, 'Ядро порох не копит');
+  { const S = pole(Pp), c = S.doma[3]; c.x = 0; c.vlad = 2; c.n = 4; c.por = [0, 12, 8]; const e = porohCel(S, Pp, c, 1, 0, 1), e2 = porohCel(S, Pp, c, 1, 1, 0); ok(e && e.dom === 1 && e.n === 20 && e2 === null, 'прицел считает то же, что ход: вперёд — Ядро соперника, вбок — пусто, порох лежит'); }
+  { const Pl = cfg0({ ...BEZ, sv_poroh: 'vkl' }); Pl.svob.poroh.dolya = 0; const l = boj(Pl, 200, null, 10); ok(!l.por || l.por[1] === 0, 'самопроверка: сломанное копление (dolya 0) сторож видит'); } }
 
 console.log(oshibok ? `svob_varianty: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_varianty: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
