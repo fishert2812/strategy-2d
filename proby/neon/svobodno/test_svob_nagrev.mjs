@@ -2,7 +2,8 @@
 // Нормы (design/neon_nagrev/ariz_nagrev.md): 1) в бою нет частых таймеров (служебный пульс выключен); 2) на долгой паузе работа ноль:
 // поле не рисуется, ни одно мигание не идёт (иначе размытие всего экрана считается заново каждый кадр); 3) поле рисуется не больше чем
 // в ×2 точек экрана; 4) потолок кадров держит: при потолке 5 поле рисуется 5 раз в секунду, а не 60.
-// Самопроверки: пульс 4 мс, страница без правила покоя и потолок 0 обязаны дать красное.
+// 5) листы с яркостью 0 в кадр не идут: их не видно, а точки видеочип ими красил (design/neon_nagrev/ariz_pustye.md).
+// Самопроверки: пульс 4 мс, страница без правила покоя, потолок 0 и выключенное правило пустых листов обязаны дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_nagrev.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3;
@@ -15,7 +16,7 @@ async function zamer({ dobavka = '', podmena = null, dpr = 3 } = {}) { // одн
   if (podmena) await p.route(podmena.chto, async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(podmena.iz)) throw new Error('подмена не нашла: ' + podmena.iz); await r.fulfill({ response: o, body: t.split(podmena.iz).join(podmena.na) }); });
   await p.goto(URL0 + '?bot=1&seed=5' + dobavka); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.info && window.__neon.S.t > 0.5, null, { timeout: 30000 });
   const okno = async () => { const a = await p.evaluate(() => ({ ...window.__c, kadr: window.__neon.info.render.frame, t: performance.now() })); await p.waitForTimeout(SEK * 1000); const z = await p.evaluate(() => ({ ...window.__c, kadr: window.__neon.info.render.frame, t: performance.now() })), s = (z.t - a.t) / 1000; return { to: (z.to - a.to) / s, raf: (z.raf - a.raf) / s, draw: (z.draw - a.draw) / s, kadr: (z.kadr - a.kadr) / s }; };
-  const boj = await okno(), vid = await p.evaluate(() => { const c = document.getElementById('pole'), g = c.getContext('webgl2') || c.getContext('webgl'); return { sglazh: g.getContextAttributes().antialias, k: c.width / c.clientWidth, t: window.__neon.S.t, planet: window.__neon.S.doma.length }; });
+  const boj = await okno(), vid = await p.evaluate(() => { const c = document.getElementById('pole'), g = c.getContext('webgl2') || c.getContext('webgl'); return { pust: window.__neon.pustyh(), sglazh: g.getContextAttributes().antialias, k: c.width / c.clientWidth, t: window.__neon.S.t, planet: window.__neon.S.doma.length }; });
   await p.evaluate(() => document.getElementById('pz').click()); await p.waitForFunction(() => document.body.classList.contains('pokoj'), null, { timeout: 8000 }).catch(() => {});
   const pauza = await okno(), sost = await p.evaluate(() => ({ pokoj: document.body.classList.contains('pokoj'), menu: document.getElementById('menu').className, migaet: document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'переход') }));
   await ctx.close(); return { boj, pauza, vid, sost, osh }; }
@@ -33,6 +34,8 @@ nado(Z.pauza.to <= TAJMEROV, `на паузе частых таймеров ${f(
 nado(Z.vid.sglazh === false && Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек экрана (не больше ×2) и без сглаживания видеочипом`);
 { const P = await zamer({ dobavka: '&kmax=' + POTOLOK, dpr: 1 }); /* потолок меряем на экране ×1: программный видеочип облака на ×3 сам даёт 7 кадров в секунду, и мерке не с чем сравнить */ nado(P.boj.kadr > 1 && P.boj.kadr <= POTOLOK * 2 && P.boj.raf > P.boj.kadr * 1.5, `потолок ${POTOLOK} кадров/с держит: поле рисуется ${P.boj.kadr.toFixed(1)}/с при ${f(P.boj.raf)} кадрах экрана`);
   const N = await zamer({ dobavka: '&kmax=0', dpr: 1 }); samo(N.boj.kadr > P.boj.kadr * 1.6, `без потолка поле рисуется ${f(N.boj.kadr)}/с против ${P.boj.kadr.toFixed(1)}/с — мерка потолка краснеет`); }
+nado(Z.vid.pust.n === 0, `листов с яркостью 0 в кадре боя ${Z.vid.pust.n} — ноль (видеочип не красит точки впустую)`);
+{ const P = await zamer({ podmena: { chto: /svobodno\/neon\.json/, iz: '"pustye_ne_risovat":true', na: '"pustye_ne_risovat":false' } }); samo(P.vid.pust.n > 0, `правило выключено — в кадре ${P.vid.pust.n} листов с яркостью 0, мерка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }
 { const P = await zamer({ podmena: { chto: /svobodno\/(\?|index\.html)/, iz: 'body.pokoj #menu.on', na: 'body.netpokoya #menu.on' } }); samo(P.sost.migaet.length > 0, `страница без правила покоя — на паузе мигает ${P.sost.migaet.join(', ')}, мерка краснеет`); }
 await b.close();
