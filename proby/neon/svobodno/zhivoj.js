@@ -18,7 +18,7 @@ const vid = (d, kto) => d.vlad === kto ? 'svoya' : d.vlad === 0 ? 'nichya' : d.t
 // Зовётся после каждого sim.shag. hodT — секунд до мига, когда залп уйдёт (у человека — когда палец отпущен). Вернёт число планет, что получили приказ (0 — жеста не было).
 export function shag(T, S, D, dt) {
   if (S.itog) return 0; const { p, kto, Z } = T, r = S.r;
-  if (T.fora) { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === kto); if (hq && hq.n < D.doma.hq.potolok) hq.n += Z.fora.v_sek * dt; } // фора: рука у него человеческая, медленная — силу добирает Ядро (как запас «Мерки»), только у компьютера
+  if (T.fora) { const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === kto); if (hq && hq.n < D.doma.hq.potolok) hq.n += Z.fora.v_sek * +T.fora * dt; } // фора: рука у него человеческая, медленная — силу добирает Ядро (как запас «Мерки»), только у компьютера
   for (const d of S.doma) { if (T.vl[d.id] === kto && d.vlad !== kto && r() < p.otvet * Z.otvet_k) { T.mest = { dom: d.id, do: S.t + Z.mest_s }; T.zhdut = []; for (const q of S.doma) if (q.vlad === kto && q.plan && q.plan.pora > S.t) q.plan = null; T.zhT = Math.min(T.zhT, S.t); /* палец бросает начатый жест */ T.hodT = Math.min(T.hodT, Math.max(p.otvet_s * (0.6 + r() * 0.8), p.kvantili[1] - (S.t - T.zhT))); } T.vl[d.id] = d.vlad; } // отняли планету — человек отвечает в неё же, и быстро (но не быстрее своей руки)
   if (T.zhdut.length) T.zhdut = T.zhdut.filter(q => { if (q.t > S.t) return true; if (S.doma[q.iz].vlad === kto) poslat(S, D, q.iz, -1, false, q.tk); return false; });
   T.hodT -= dt; if (T.hodT > Z.derzhat_s) return 0; // палец ложится заранее: пока он держит, залп сужается, и уходит в срок
@@ -39,3 +39,11 @@ export function shag(T, S, D, dt) {
     if (cherez <= 0) poslat(S, D, d.id, -1, false, tk); else if (f.derzhat && zaryazhena) poslat(S, D, d.id, -1, false, { ...tk, pora: S.t + cherez }); /* держит палец: прицел виден, залп уйдёт в срок */ else T.zhdut.push({ t: S.t + cherez, iz: d.id, tk }); } // тычок или планета ещё заряжается: приказ уйдёт в срок сам (в перезарядке — как у человека)
   if (!n) { T.hodT = Z.zhdat_s; return 0; } T.cel = c.id; T.zhestov++; T.zhT = S.t + cherez; T.hodT = cherez + pauza(T, r); return n;
 }
+// «Поля того вечера»: галочка sv_zhiv_vecher ставит расклад партии журнала, где хозяин почерка победил (zhivye.json → vecher).
+// g — галочки игрока; pam — память { имя: сколько полей этой руки пройдено }. Поле и рука меняются только с победой:
+// включены обе руки — рука чередуется по числу побед, у каждой свой счёт полей. Без «Свободного выстрела» режима нет.
+export function vecher(Z, Zh, g, pam) { if (!Z || !Zh || !Zh.vecher || !g.svob || !g.sv_zhiv_vecher) return null; const p = pam && typeof pam === 'object' ? pam : {}, pobed = Z.imena.reduce((s, i) => s + (p[i] || 0), 0);
+  const im = kto({ imena: Z.imena, ...Object.fromEntries(Z.imena.map(i => [i, { vkl: !!g['sv_zhiv_' + i] }])) }, Zh, pobed), sp = im && Zh.vecher[im], n = im ? p[im] || 0 : 0; return sp && sp.length ? { im, n, semya: sp[n % sp.length] } : null; }
+export const pobeda = (pam, v) => ({ ...(pam && typeof pam === 'object' ? pam : {}), [v.im]: v.n + 1 }); // победа на поле: следующее поле этой руки
+// Числа такой партии — как вдвоём (onlajn.vkl) плюс галочки игрока: разрешённые вдвоём, живой соперник и вид экранов (Z.vecher.galki).
+export const galkiVechera = (D, g) => ({ ...Object.fromEntries(D.onlajn.vkl.map(k => [k, true])), svob: true, ...Object.fromEntries(D.opyty.filter(o => g[o.k] && (o.vdvoem || /^sv_zhiv_/.test(o.k) || D.svob.zhivoj.vecher.galki.includes(o.k))).map(o => [o.k, true])) });
