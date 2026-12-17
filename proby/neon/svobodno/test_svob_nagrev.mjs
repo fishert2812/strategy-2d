@@ -8,8 +8,8 @@ const pw = await import(process.env.PW || 'playwright').then(m => m.default || m
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3;
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); }, samo = (krasno, t) => { console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: ' + t); if (!krasno) plokho.push('самопроверка: ' + t); };
-async function zamer({ dobavka = '', podmena = null } = {}) { // одна страница: бой SEK секунд, потом пауза до сна поля и ещё SEK секунд
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, serviceWorkers: 'block' /* иначе подмену файлов самопроверок перехватывает sw.js */ }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(String(e)));
+async function zamer({ dobavka = '', podmena = null, dpr = 3 } = {}) { // одна страница: бой SEK секунд, потом пауза до сна поля и ещё SEK секунд
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, serviceWorkers: 'block' /* иначе подмену файлов самопроверок перехватывает sw.js */ }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(String(e)));
   await ctx.addInitScript(() => { const C = window.__c = { to: 0, raf: 0, draw: 0 }, st = window.setTimeout.bind(window), r = window.requestAnimationFrame.bind(window); window.setTimeout = (f, ms, ...a) => { if ((ms | 0) < 50) C.to++; return st(f, ms, ...a); }; window.requestAnimationFrame = f => r(t => { C.raf++; f(t); });
     for (const P of [WebGLRenderingContext, WebGL2RenderingContext]) for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) { const o = P.prototype[k]; P.prototype[k] = function (...a) { C.draw++; return o.apply(this, a); }; } });
   if (podmena) await p.route(podmena.chto, async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(podmena.iz)) throw new Error('подмена не нашла: ' + podmena.iz); await r.fulfill({ response: o, body: t.split(podmena.iz).join(podmena.na) }); });
@@ -31,8 +31,8 @@ nado(Z.pauza.draw === 0, `на паузе вызовов рисования ${f(
 nado(Z.sost.migaet.length === 0, `на паузе ни одно мигание не идёт (${Z.sost.migaet.join(', ') || 'нет'}): экран не размывается заново каждый кадр`);
 nado(Z.pauza.to <= TAJMEROV, `на паузе частых таймеров ${f(Z.pauza.to)}/с — не больше ${TAJMEROV}`);
 nado(Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек экрана — не больше ×2`);
-{ const P = await zamer({ dobavka: '&kmax=' + POTOLOK }); nado(P.boj.kadr > 1 && P.boj.kadr <= POTOLOK * 2 && P.boj.raf > P.boj.kadr * 1.5, `потолок ${POTOLOK} кадров/с держит: поле рисуется ${P.boj.kadr.toFixed(1)}/с при ${f(P.boj.raf)} кадрах экрана`);
-  const N = await zamer({ dobavka: '&kmax=0' }); samo(N.boj.kadr > P.boj.kadr * 1.6, `без потолка поле рисуется ${f(N.boj.kadr)}/с против ${P.boj.kadr.toFixed(1)}/с — мерка потолка краснеет`); }
+{ const P = await zamer({ dobavka: '&kmax=' + POTOLOK, dpr: 1 }); /* потолок меряем на экране ×1: программный видеочип облака на ×3 сам даёт 7 кадров в секунду, и мерке не с чем сравнить */ nado(P.boj.kadr > 1 && P.boj.kadr <= POTOLOK * 2 && P.boj.raf > P.boj.kadr * 1.5, `потолок ${POTOLOK} кадров/с держит: поле рисуется ${P.boj.kadr.toFixed(1)}/с при ${f(P.boj.raf)} кадрах экрана`);
+  const N = await zamer({ dobavka: '&kmax=0', dpr: 1 }); samo(N.boj.kadr > P.boj.kadr * 1.6, `без потолка поле рисуется ${f(N.boj.kadr)}/с против ${P.boj.kadr.toFixed(1)}/с — мерка потолка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }
 { const P = await zamer({ podmena: { chto: /svobodno\/(\?|index\.html)/, iz: 'body.pokoj #menu.on', na: 'body.netpokoya #menu.on' } }); samo(P.sost.migaet.length > 0, `страница без правила покоя — на паузе мигает ${P.sost.migaet.join(', ')}, мерка краснеет`); }
 await b.close();
