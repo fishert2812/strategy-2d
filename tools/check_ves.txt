@@ -151,3 +151,4 @@ zhizn 46
 zony 1
 strategiya_kopiya 5
 svobodno_kopiya 8
+svob_nagrev 60
