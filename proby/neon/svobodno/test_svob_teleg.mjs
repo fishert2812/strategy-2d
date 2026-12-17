@@ -5,12 +5,13 @@
 // 3. Вид: main.js рисует чужой прицел — короткий ус его цвета, моя планета под ударом отзывается (svTeleg каждый кадр; Роман 16.12), onlajn.js шлёт свой прицел другу не чаще svob.vid.chuzhoj.shag_s (0,1–0,15 с) и гасит старый.
 // node proby/neon/svobodno/test_svob_teleg.mjs — без браузера, секунды. Самопроверка: без um.teleg, с порогом 99 с, без вида chuzhoj проверка обязана дать красное.
 // Замер (робот «читает телеграф» и «скрытный»): design/neon_svobodno/duel/cel.sh.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
-const MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), ONL = readFileSync(new URL('./onlajn.js', import.meta.url), 'utf8');
+const MAIN = kodMain(), ONL = readFileSync(new URL('./onlajn.js', import.meta.url), 'utf8');
 const cfg = (f) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (f) f(P); return P; };
 const POLE = { doma: [[0, 0, 'korzina', 10, 0, 0], [-2, -3, 'korzina', 20, 0, 1], [-2, 2, 'korzina', 5, 0, 0]] }; // 0 Ядро игрока, 1 Ядро компьютера, 2 ничья в центре, 3 игрока (−2, −3), 4 компьютера (−2, 2)
 const pole = (P, n2, n3, n4) => { const S = novayaPartiya({ ...P, ur: POLE }, 1); S.kamni = []; S.portaly = []; S.zerkala = []; S.botT = 1e9; S.doma[4].vlad = 2; S.doma[4].n = n4; S.doma[3].n = n3; if (n2) { S.doma[2].vlad = 1; S.doma[2].n = n2; } return S; };

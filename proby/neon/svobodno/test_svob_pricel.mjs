@@ -9,6 +9,7 @@
 // 8. Линии и полосы после выстрела нет: svob.sled_s = 0, svob.koridor.vid.zalivka = 0 (Роман 17.12 19:26: «убери линию после того как выстрелишь ровная линия остается глупо как то»).
 // 7. (снято) Сверка правил с коммитом 206fcf8 — разовая, в постоянный сторож не входит: иначе он краснел бы на любой будущей правке правил.
 // node proby/neon/svobodno/test_svob_pricel.mjs — без браузера, секунды. Самопроверка: на нарочно сломанных числах и текстах проверки обязаны покраснеть.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,7 @@ import { novayaPartiya, luch, veer } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as PV from './pricel.js';
 const TXT = readFileSync(new URL('./neon.json', import.meta.url), 'utf8'), RAW = JSON.parse(TXT);
-const MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+const MAIN = kodMain();
 const cfg = (f) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (f) f(P); return P; };
 // Радиус планеты — как main.js → radius (r_hq, r_pop из neon.json; рост от гарнизона — тот же).
 const radius = (P, d) => ((d.tip === 'hq' ? P.svob.r_hq || 0.98 : P.svob.r_pop || 0.74) + Math.min(60, d.n) * 0.0045) * (P.popkorn && d.tip !== 'hq' ? P.popkorn.razmer : 1);
