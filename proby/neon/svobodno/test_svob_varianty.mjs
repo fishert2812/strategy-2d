@@ -98,4 +98,15 @@ const promah = P => { const S = pole(P), X = P.pole.shir / 2 + 1, n = poslat(S, 
   { const S = B.S, a = S.doma[2], hq = B.hq; a.vlad = 1; a.n = 200; hq.n = 2; poslat(S, Pv, a.id, -1, false, { x: hq.x, y: hq.y, cel: -1, rb: IGLA }); let vol2 = 0; idti(S, Pv, 2.5, () => { for (const e of S.sob) if (e.tip === 'volosok') vol2++; }); ok(S.itog === 1 && !vol2, `второй пробой должен взять Ядро сразу (raz ${Z.raz}): итог ${S.itog}, новых волосков ${vol2}`); }
   const C = voz(cfg()); ok(!C.vol && C.S.itog === 1 && C.S.t < Z.s, `самопроверка: без галочки Ядро берётся сразу, волоска нет (итог ${C.S.itog} на ${C.S.t.toFixed(1)} с)`); }
 
+// 13. Пополнение своей не промахивается (svob.svoya; Роман 17.12: «все равно промахиваешься по своей… Пролетают снаряжу насквозь»)
+{ const Sv = RAW.svob.svoya, VEER = RAW.svob.fokus.veer; ok(Sv && Sv.veer_k > 0 && Sv.pustota === true, `числа svob.svoya: ${JSON.stringify(Sv && { veer_k: Sv.veer_k, pustota: Sv.pustota })}`);
+  // своя планета далеко (10,4 клетки от Ядра), быстрый жест — веер широкий; doshlo — сколько искр вошло в неё
+  const dal = (P0, tk) => { let vosh = 0, posl = 0; for (let s = 1; s <= 6; s++) { const S = novayaPartiya({ ...P0, ur: { doma: [[-3, 4.4, 'korzina', 3, 0, 0]] } }, s); S.botT = 1e9; S.kamni = []; S.portaly = []; S.zerkala = []; const a = S.doma[0], c = S.doma[2]; c.vlad = 1; a.n = 40; S.doma[1].x = 3; posl += poslat(S, P0, a.id, -1, false, tk(a, c)); idti(S, P0, 10, () => { for (const e of S.sob) if (e.tip === 'podmoga' && e.dom === c.id) vosh++; }); } return { vosh, posl }; };
+  const vCel = (a, c) => ({ x: c.x, y: c.y, cel: c.id, rb: VEER }), zaNej = (a, c) => { const ux = c.x - a.x, uy = c.y - a.y, l = Math.hypot(ux, uy); return { x: c.x + ux / l * 1.2 - uy / l * 0.5, y: c.y + uy / l * 1.2 + ux / l * 0.5, cel: -1, rb: VEER }; };
+  const A = dal(cfg(), vCel); ok(A.posl > 0 && A.vosh === A.posl, `быстрый жест в свою планету издалека: вошло ${A.vosh} из ${A.posl}`);
+  const B = dal(cfg(), zaNej); ok(B.posl > 0 && B.vosh === B.posl, `палец отпущен за своей планетой, дальше пустота: вошло ${B.vosh} из ${B.posl}`);
+  const A0 = dal(cfg0(BEZ, { svoya: { veer_k: 0 } }), vCel), B0 = dal(cfg0(BEZ, { svoya: { pustota: false } }), zaNej); ok(A0.vosh < A0.posl * 0.8 && B0.vosh === 0, `самопроверка: без правила веер теряет искры (вошло ${A0.vosh} из ${A0.posl}), а перелёт уносит все (вошло ${B0.vosh})`);
+  // чужая планета за своей: свои пропускают, как раньше
+  { const P0 = cfg(), S = pole(P0), a = S.doma[0], c = S.doma[3]; let udar = 0, podm = 0; poslat(S, P0, a.id, -1, false, { x: c.x, y: c.y, cel: -1, rb: IGLA }); idti(S, P0, 8, () => { for (const e of S.sob) { if ((e.tip === 'udar' || e.tip === 'zahvat') && e.dom === c.id) udar++; if (e.tip === 'podmoga' && e.dom === 2) podm++; } }); ok(udar > 0 && podm === 0, `сквозь свою планету в чужую искры летят как раньше: ударов ${udar}, осело в своей ${podm}`); } }
+
 console.log(oshibok ? `svob_varianty: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_varianty: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
