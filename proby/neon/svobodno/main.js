@@ -570,7 +570,7 @@ let vTaktPodryad = 0, kakShag = 0; let otkazPokaz = null, prostoj = 0, poslanoBy
 const cv = $('pole');
 let bezDrozhi = !!hran('neon_bez_drozhi'); // «Дрожь экрана» выключена в настройках
 let tiho = !!hran('neon_tiho'); // звук выключен в окне игрока
-const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } zapisZaranee(); if (AC && AC.state === 'suspended' && !tiho) AC.resume(); if (AC && tiho && AC.state === 'running') AC.suspend(); };
+const zvukiVkl = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); muz.zapusk(AC); } catch (_) {} } zapisZaranee(); if (AC && AC.state !== 'running' && AC.state !== 'closed' && !tiho) AC.resume(); /* iPhone после сворачивания или звонка ставит звук в 'interrupted', не 'suspended': будим из любого нерабочего состояния (журнал 17.12: 9 партий подряд без звука) */ if (AC && tiho && AC.state === 'running') AC.suspend(); };
 cv.addEventListener('pointerdown', e => {
   zvukiVkl();
   if (S.itog || pauza) return; S.kasaniy++; kasanie(S, S.t); if (mk) MK.kas(MJ, S); const [x, y] = vMir(e.clientX, e.clientY), d = domPod(x, y);
