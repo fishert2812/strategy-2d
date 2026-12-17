@@ -30,7 +30,7 @@ nado(/pauza/.test(Z.sost.menu) && Z.sost.pokoj, 'на паузе поле усн
 nado(Z.pauza.draw === 0, `на паузе вызовов рисования ${f(Z.pauza.draw)}/с — ноль`);
 nado(Z.sost.migaet.length === 0, `на паузе ни одно мигание не идёт (${Z.sost.migaet.join(', ') || 'нет'}): экран не размывается заново каждый кадр`);
 nado(Z.pauza.to <= TAJMEROV, `на паузе частых таймеров ${f(Z.pauza.to)}/с — не больше ${TAJMEROV}`);
-nado(Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек экрана — не больше ×2`);
+nado(Z.vid.sglazh === false && Z.vid.k <= 2.01, `поле рисуется в ×${Z.vid.k.toFixed(2)} точек экрана (не больше ×2) и без сглаживания видеочипом`);
 { const P = await zamer({ dobavka: '&kmax=' + POTOLOK, dpr: 1 }); /* потолок меряем на экране ×1: программный видеочип облака на ×3 сам даёт 7 кадров в секунду, и мерке не с чем сравнить */ nado(P.boj.kadr > 1 && P.boj.kadr <= POTOLOK * 2 && P.boj.raf > P.boj.kadr * 1.5, `потолок ${POTOLOK} кадров/с держит: поле рисуется ${P.boj.kadr.toFixed(1)}/с при ${f(P.boj.raf)} кадрах экрана`);
   const N = await zamer({ dobavka: '&kmax=0', dpr: 1 }); samo(N.boj.kadr > P.boj.kadr * 1.6, `без потолка поле рисуется ${f(N.boj.kadr)}/с против ${P.boj.kadr.toFixed(1)}/с — мерка потолка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }
