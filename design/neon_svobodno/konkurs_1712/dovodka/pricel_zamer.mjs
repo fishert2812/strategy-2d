@@ -16,11 +16,11 @@ import { celPolya } from '../../../../proby/neon/svobodno/cel.js';
 import { J, RAW, NJ, MJ, MESTA, klyuch } from '../../polya/pole_ur.mjs';
 import { ROB } from '../../zamer/rob.mjs';
 const DJ = J('dirizher.json'), NJm = { ...NJ, v_partii: { ...NJ.v_partii, sobran_k: 1 } }, UJ = UR.razvernut(J('urovni_k.json'), 'rovnyj');
-const TH = +(process.env.TH || 0), RUKA = !!process.env.BOTRUKA, IM = process.env.ROB || 'Z12', TMAX = 300;
+const TH = +(process.env.TH || 0), RUKA = !!process.env.BOTRUKA || !!process.env.GALKA, IM = process.env.ROB || 'Z12', TMAX = 300;
 function sobrat(blk, seed) { // = pole_ur.sobrat + «Дирижёр», как main.js
   const st = BL.stupen(blk), sop0 = sopernik(RAW.lestnica, RAW.soperniki.spisok, st), u = UR.uroven(UJ, blk, null);
   const zk = stol(RAW, { stol: 1, put: 1, lestnica: 1, sektora: 1 }, {}, sop0, {});
-  const P = primenit(RAW, vybrat(RAW.opyty, {}, zk)); if (P.rezh) P.rezh.vkl = false;
+  const P = primenit(RAW, vybrat(RAW.opyty, process.env.GALKA ? { sv_ruka: 'vkl' } : {}, zk) /* 18.12: GALKA=1 — галочка sv_ruka, как её поставит игрок */); if (P.rezh) P.rezh.vkl = false;
   const sop = { ...sop0, boss: !!blk.boss }, ur = nastroit(P, sop); sop.sek = sektor(P.sektora, st); rostSektora(P, sop.sek); chervoUzla(P, st);
   if (!(blk.boss || blk.uroven > 0)) urokUzla(P, st); if (zk && !P.urok) hozyain(P, zk);
   delete P.cel; if (!(blk.boss || blk.uroven < 4)) celUzla(P, P.sektora, st);
@@ -28,7 +28,7 @@ function sobrat(blk, seed) { // = pole_ur.sobrat + «Дирижёр», как ma
   P.sop.start += r.zapas; if (u) UR.vUroven(P, RAW, UJ, u, blk, r.zapas);
   const S = novayaPartiya(P, seed, ur); celPolya(P, S); const nt = NT.nachalo(NJm, S, P, 0, true); nt.b = { dumaet_s: r.dumaet_s, oshibka: r.oshibka }; nt.mk = 1;
   DZ.nachalo(DJ, MJ, nt, S, P, { th: TH, x, temp: ms.temp, uroven: uu, proigr: 0, blok: MK.blokNomer(blk) });
-  if (RUKA) S.botRuka = true;
+  if (process.env.BOTRUKA) S.botRuka = true; if (process.env.GALKA && !S.botRuka) throw new Error('галочка sv_ruka не включила руку');
   return { S, P, nt };
 }
 export function partiya(blk, seed) {

@@ -61,7 +61,7 @@ export function metriki(N, sost) {
 
 // Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже. На узле-уроке первый ход — через son_s урока (на узле 1 соперник спит).
 export function nachalo(N, S, D, s, umno = false) {
-  S.botT = Infinity;
+  S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
   return { umno, s, b: bot(N, s, umno), hodT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
@@ -86,9 +86,10 @@ export function hody(S, D, kto, ruk = 0, bezHq = false) { // ruk — с каки
 }
 
 // Жадность: из всех своих башен (где больше zhad_ostavit) — в Трон игрока.
+const hodP = (S, D, id, ...a) => { const d = S.doma[id], p0 = d.plan, n = poslat(S, D, id, ...a); return n || (S.botRuka && d.plan && d.plan !== p0 ? 1 : 0); }; /* «Рука соперника»: планета, которая держит прицел (d.plan), уже сходила — иначе соперник в том же кадре ищет другой ход и переписывает план. Без галочки S.botRuka нет, счёт прежний */
 function zhadnichat(S, D, V) {
   const tron = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (!tron) return false;
-  let poslal = 0; for (const d of S.doma) if (d.vlad === 2 && d.n > V.zhad_ostavit + 1) poslal += poslat(S, D, d.id, tron.id);
+  let poslal = 0; for (const d of S.doma) if (d.vlad === 2 && d.n > V.zhad_ostavit + 1) poslal += hodP(S, D, d.id, tron.id);
   if (poslal) S.sob.push({ tip: 'zhadnost', n: poslal });
   return poslal > 0;
 }
@@ -105,9 +106,9 @@ export function shag(N, T, S, D, dt) {
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
-  { const Vl = D.svob && D.svob.volosok, hq = Vl && Vl.vkl && S.doma.find(q => q.tip === 'hq' && q.vlad === 2 && q.vol); if (hq && hq.vol.otv == null && S.t >= hq.vol.do - Vl.s + Vl.bot_s) { hq.vol.otv = 0; for (const q of S.doma.filter(q => q.vlad === 2 && q !== hq && q.n >= 4).sort((x, y) => y.n - x.n).slice(0, Vl.bot_ruk)) hq.vol.otv += poslat(S, D, q.id, hq.id); if (hq.vol.otv) return; } } // «Волосок»: Ядро соперника пробито — через bot_s секунд он шлёт подмогу с bot_ruk самых полных планет (один раз за волосок)
+  { const Vl = D.svob && D.svob.volosok, hq = Vl && Vl.vkl && S.doma.find(q => q.tip === 'hq' && q.vlad === 2 && q.vol); if (hq && hq.vol.otv == null && S.t >= hq.vol.do - Vl.s + Vl.bot_s) { hq.vol.otv = 0; for (const q of S.doma.filter(q => q.vlad === 2 && q !== hq && q.n >= 4).sort((x, y) => y.n - x.n).slice(0, Vl.bot_ruk)) hq.vol.otv += hodP(S, D, q.id, hq.id); if (hq.vol.otv) return; } } // «Волосок»: Ядро соперника пробито — через bot_s секунд он шлёт подмогу с bot_ruk самых полных планет (один раз за волосок)
   const uch = D.uchenik != null && (!S.bilYadro || S.t < S.bilT + (D.svob.bot.uchenik.otvet_s || 0)) && S.t < D.uchenik, /* otvet_s: после удара игрока соперник отвечает по Ядру не сразу */ bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
-  { const Pr = D.pristrel, c = Pr && uch && !S.bilYadro && !T.pristrel && S.poslano && S.t >= Pr.s && S.doma.find(q => q.tip === 'hq' && q.vlad === 1); if (c) for (const a of S.doma.filter(q => q.vlad === 2).sort((x, y) => (y.tip === 'hq') - (x.tip === 'hq') || y.n - x.n)) { const tk = pricel(S, D, a, c), z = zalp(D, a); if (tk && z >= Pr.iskr) { T.pristrel = true; poslat(S, D, a.id, -1, false, { ...tk, sila: Pr.iskr / z }); return; } } } // «Пристрелка» (svob.bot.uchenik.pristrel → D.pristrel, кладёт vUroven): на уроке соперник один раз бьёт в Ядро игрока малым залпом iskr искр — взять Ядро им нельзя, зато видно, что Ядра и есть цель; настоящий удар ждёт, как и раньше
+  { const Pr = D.pristrel, c = Pr && uch && !S.bilYadro && !T.pristrel && S.poslano && S.t >= Pr.s && S.doma.find(q => q.tip === 'hq' && q.vlad === 1); if (c) for (const a of S.doma.filter(q => q.vlad === 2).sort((x, y) => (y.tip === 'hq') - (x.tip === 'hq') || y.n - x.n)) { const tk = pricel(S, D, a, c), z = zalp(D, a); if (tk && z >= Pr.iskr) { T.pristrel = true; hodP(S, D, a.id, -1, false, { ...tk, sila: Pr.iskr / z }); return; } } } // «Пристрелка» (svob.bot.uchenik.pristrel → D.pristrel, кладёт vUroven): на уроке соперник один раз бьёт в Ядро игрока малым залпом iskr искр — взять Ядро им нельзя, зато видно, что Ядра и есть цель; настоящий удар ждёт, как и раньше
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, bezHq); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
@@ -116,7 +117,7 @@ export function shag(N, T, S, D, dt) {
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
-  for (const x of h[i].ist) poslat(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c));
+  for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c));
 }
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
@@ -127,7 +128,7 @@ function vLob(S, D, V) {
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
   const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
-  let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += poslat(S, D, x.id, cel.id); }
+  let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id); }
   if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });
   return n > 0;
 }
@@ -136,5 +137,5 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const moi = S.doma.filter(d => d.vlad === 2), vrag = S.doma.find(d => d.tip === 'hq' && d.vlad === 1);
   if (!vrag || moi.length < 2) return;
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
-  if (tyl.n >= 6) poslat(S, D, tyl.id, po[0].id);
+  if (tyl.n >= 6) hodP(S, D, tyl.id, po[0].id);
 }
