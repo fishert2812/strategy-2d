@@ -9,7 +9,7 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye } from './sim.js';
+import { poslat, sila, blizhVidnye, pricel, zalp } from './sim.js';
 import * as UM from './um.js';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -105,7 +105,8 @@ export function shag(N, T, S, D, dt) {
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
   { const Vl = D.svob && D.svob.volosok, hq = Vl && Vl.vkl && S.doma.find(q => q.tip === 'hq' && q.vlad === 2 && q.vol); if (hq && hq.vol.otv == null && S.t >= hq.vol.do - Vl.s + Vl.bot_s) { hq.vol.otv = 0; for (const q of S.doma.filter(q => q.vlad === 2 && q !== hq && q.n >= 4).sort((x, y) => y.n - x.n).slice(0, Vl.bot_ruk)) hq.vol.otv += poslat(S, D, q.id, hq.id); if (hq.vol.otv) return; } } // «Волосок»: Ядро соперника пробито — через bot_s секунд он шлёт подмогу с bot_ruk самых полных планет (один раз за волосок)
-  const uch = D.uchenik != null && !S.bilYadro && S.t < D.uchenik, bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
+  const uch = D.uchenik != null && (!S.bilYadro || S.t < S.bilT + (D.svob.bot.uchenik.otvet_s || 0)) && S.t < D.uchenik, /* otvet_s: после удара игрока соперник отвечает по Ядру не сразу */ bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
+  { const Pr = D.pristrel, c = Pr && uch && !S.bilYadro && !T.pristrel && S.poslano && S.t >= Pr.s && S.doma.find(q => q.tip === 'hq' && q.vlad === 1); if (c) for (const a of S.doma.filter(q => q.vlad === 2).sort((x, y) => (y.tip === 'hq') - (x.tip === 'hq') || y.n - x.n)) { const tk = pricel(S, D, a, c), z = zalp(D, a); if (tk && z >= Pr.iskr) { T.pristrel = true; poslat(S, D, a.id, -1, false, { ...tk, sila: Pr.iskr / z }); return; } } } // «Пристрелка» (svob.bot.uchenik.pristrel → D.pristrel, кладёт vUroven): на уроке соперник один раз бьёт в Ядро игрока малым залпом iskr искр — взять Ядро им нельзя, зато видно, что Ядра и есть цель; настоящий удар ждёт, как и раньше
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, bezHq); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
