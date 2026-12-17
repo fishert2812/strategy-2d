@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# web_pr: у каждого PR свой адрес на телефоне до слияния (…/pr/<N>/neon/svobodno/, доска design/doska.md, строка 1).
+# Собираем tools/web/pr_sborka.sh во временную папку: игра, three.js и version.txt лежат там, где их ищет main.js (../../),
+# приставка сохранений и метка пробы свои (проба не портит прогресс игрока), а выкладка main не стирает папки pr/.
+# Самопроверка: на нарочно испорченной сборке (приставка осталась «sv_») та же проверка обязана дать красное.
+set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+proverit() { # $1 — корень сайта, $2 — номер PR
+  local d="$1/pr/$2" g="$1/pr/$2/neon/svobodno"
+  [ -f "$g/index.html" ] && [ -f "$g/main.js" ] || { echo "  нет игры в $g"; return 1; }
+  [ -s "$d/zaplyv/three.module.min.js" ] || { echo "  нет ../../zaplyv/three.module.min.js"; return 1; }
+  [ -s "$d/version.txt" ] || { echo "  нет ../../version.txt"; return 1; }
+  grep -q "var P = 'sv_pr$2_'" "$g/proba.js" || { echo "  приставка сохранений общая с игрой: проба испортит прогресс игрока"; return 1; }
+  grep -q "imya: 'svobodno_pr$2'" "$g/proba.js" || { echo "  метка пробы общая: партии пробы смешаются с партиями игры в журнале"; return 1; }
+  echo "  заказали: PR $2 -> pr/$2/neon/svobodno/; получили: $(find "$g" -type f | wc -l | tr -d ' ') файлов, версия $(cat "$d/version.txt"), приставка sv_pr$2_"
+}
+bash tools/web/pr_sborka.sh 9999 0123456789abcdef "$T/site" >"$T/log" 2>&1 || { cat "$T/log"; echo "ПРОВАЛ: pr_sborka.sh упал"; exit 1; }
+proverit "$T/site" 9999 || { echo "ПРОВАЛ: web_pr"; exit 1; }
+[ "$(cat "$T/site/pr/9999/version.txt")" = 0123456 ] || { echo "ПРОВАЛ: version.txt не sha PR"; exit 1; }
+bash tools/web/pr_sborka.sh 12x abc "$T/site" >/dev/null 2>&1 && { echo "ПРОВАЛ: номер PR «12x» принят"; exit 1; }
+# самопроверка
+cp -r "$T/site" "$T/isp"; cp proby/neon/svobodno/proba.js "$T/isp/pr/9999/neon/svobodno/proba.js"
+proverit "$T/isp" 9999 >/dev/null && { echo "ПРОВАЛ: самопроверка — общая приставка сохранений не поймана"; exit 1; }
+# выкладка main возвращает папки pr/ до своего пуша, а web_pr не пушит силой
+grep -q 'cp -r out/pages_bylo/pr out/site/pr' .github/workflows/web.yml || { echo "ПРОВАЛ: web.yml стирает пробы PR"; exit 1; }
+grep -q 'push -q --force' .github/workflows/web_pr.yml && { echo "ПРОВАЛ: web_pr.yml пушит силой"; exit 1; }
+grep -q 'bash tools/web/pr_sborka.sh "\$N" "\$SHA" out/pages' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не зовёт pr_sborka.sh"; exit 1; }
+echo "web_pr: ок"

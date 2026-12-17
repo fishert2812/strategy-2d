@@ -28,6 +28,10 @@ jobs:
       - run: cp -r proby/neon1 out/site/neon1  # первая версия неона (main 97fdda2), для сравнения, подадресом /neon1/
       - name: Выложить в ветку Pages
         run: |
+          # Папки проб открытых PR (web_pr.yml, …/pr/<N>/) переживают выкладку main: берём их из прежней ветки Pages.
+          U="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git clone -q --depth 1 -b "$PAGES_BRANCH" "$U" out/pages_bylo 2>/dev/null && [ -d out/pages_bylo/pr ]; then cp -r out/pages_bylo/pr out/site/pr; fi
+          rm -rf out/pages_bylo
           cd out/site
           git init -q -b "$PAGES_BRANCH"
           git add -A
