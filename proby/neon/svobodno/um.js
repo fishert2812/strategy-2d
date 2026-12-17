@@ -5,7 +5,7 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl } from './sim.js';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel } from './sim.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -39,7 +39,7 @@ export function prognoz(D, c, sob, T, minus = 0, S = null) {
 // Лучший ход бота kto с прогнозом. ruk — с каких ближних планет можно слать за ход; bezHq — Ядро игрока не цель; tolkoSvoi — только защита и Ядро (бот не уходит вперёд по планетам).
 // Вернёт { c, ist, vid, ves } или null. vid: 'zashchita' | 'otvet' | 'perehvat' | 'pustaya' | 'zahvat'.
 // «Порох» (svob.poroh, черновик): взять планету с порохом ценнее — порох вылетит дальше искрами взявшего.
-const porVes = (D, c, kto) => { const P = D.svob && D.svob.poroh; if (!P || !P.vkl || !P.um || !c.por || c.vlad === kto) return 1; const n = P.chej === 'svoi' ? c.por[kto] : c.por[1] + c.por[2]; return n >= P.min ? 1 + P.um * Math.min(1, n / P.max) : 1; };
+const porVes = (S, D, c, kto, iz) => { const P = D.svob && D.svob.poroh; if (!P || !P.vkl || !P.um || !c.por || c.vlad === kto || !iz) return 1; const L = Math.hypot(c.x - iz.x, c.y - iz.y) || 1, e = porohCel(S, D, c, kto, (c.x - iz.x) / L, (c.y - iz.y) / L); return e && S.doma[e.dom].vlad !== kto ? 1 + P.um * Math.min(1, e.n / P.max) : 1; }; // только если порох вылетит в чужую или ничью планету: за планетой пусто — порох ляжет, ценить нечего
 export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit = true) {
   const B = D.bot, U = D.um, moi = S.doma.filter(d => d.vlad === kto); if (!moi.length || !U) return null;
   const P = potoki(S, D), tg = chit ? chitat(S, D, kto, P) : null, svob = new Map(); // сколько искр планета может отдать, не погибнув: вся половина, если ей ничто не грозит или её уже не спасти
@@ -57,7 +57,7 @@ export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit =
     if (!itog && otv && U.otvet_ranit) itog = { n: 0, ranit: U.otvet_ranit }; const Db = U.dobivanie; if (!itog && Db && c.tip === 'hq' && c.vlad && c.vlad !== kto && posl && posl.vlad === c.vlad && bylo.n - posl.n >= Db.dolya * bylo.n) itog = { n: 0, ranit: Db.ves, dobiv: true }; /* Ядро одним залпом не взять, но серия его добьёт: залп снимает не меньше доли dolya — бить, пока броня тает (svob.bronya_spad) */ if (!itog) continue; // ответ по коридору ценен и без захвата: искры там тяжелее, стрелок пуст и заряжается
     const nado = Math.max(1, poslano - itog.n + B.zapas), vid = moya ? 'zashchita' : itog.dobiv ? 'dobivanie' : otv ? 'otvet' : c.vlad === 0 && (P[c.id] || []).some(e => e.vlad !== kto) ? 'perehvat' : c.vlad && bylo.n < c.n * U.pustaya ? 'pustaya' : 'zahvat';
     if (tolkoSvoi && !moya && c.tip !== 'hq') continue;
-    const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (vid === 'otvet' && D.svob.koridor.otvet_bez_sleda ? U.ves.ten || 1 : 1) /* ответ в тени: свой коридор он не откроет, отвечать ещё выгоднее */ * (itog.ranit || 1) * (tg ? tg.ves(c) : 1) * porVes(D, c, kto) / (nado + tPosl * 2);
+    const ves = (B.cena[c.tip] ?? D.doma[c.tip].cena) * (U.ves[vid] || 1) * (vid === 'otvet' && D.svob.koridor.otvet_bez_sleda ? U.ves.ten || 1 : 1) /* ответ в тени: свой коридор он не откроет, отвечать ещё выгоднее */ * (itog.ranit || 1) * (tg ? tg.ves(c) : 1) * porVes(S, D, c, kto, ist[0]) / (nado + tPosl * 2);
     if (!luch || ves > luch.ves) luch = { c, ist, vid, ves };
   }
   return luch;
