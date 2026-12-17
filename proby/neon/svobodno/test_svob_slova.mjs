@@ -78,6 +78,14 @@ await p2.mouse.move(...A); await p2.mouse.down(); for (let i = 1; i <= 3; i++) a
 const sovRano = await porazh(p2);
 nado(stratPozdno === '' && sovPozdno === '', `партия 50-я: строки под переключателем режима нет («${stratPozdno}»), совета на поражении нет («${sovPozdno}»)`);
 nado(!!stratRano && !!sovRano, `самопроверка: партия 3-я — строка под переключателем есть («${stratRano}»), совет на поражении есть («${sovRano}»)`);
+// Счёт партий (17.12, находка игрока-агента): партия идёт в счёт neon_partij с первого приказа игрока, а не с открытия поля — иначе открытия игры съедают подсказки первых partij партий.
+{ const p3 = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' })).newPage(); p3.on('pageerror', e => osh.push(e.message)); const sch = () => p3.evaluate(() => +(localStorage.getItem('neon_partij') || 0));
+  for (let i = 0; i < 3; i++) { await p3.goto(URL0 + '?seed=5&test=1&pristrel=0'); await p3.waitForFunction(() => window.__neon && window.__sv, null, { timeout: 60000 }); await p3.waitForTimeout(1200); } const otkr = await sch();
+  if (await p3.evaluate(() => !!document.querySelector('#menu.on'))) { await p3.click('[data-m="dalshe"]').catch(() => {}); await p3.waitForTimeout(1200); await p3.mouse.click(195, 30); }
+  await p3.waitForFunction(() => window.__neon.S && window.__neon.S.doma && window.__neon.S.doma.length > 2, null, { timeout: 30000 }); await p3.waitForTimeout(1500);
+  const g = await p3.evaluate(() => { const S = window.__neon.S, E = window.__sv.vEkran, hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), c = S.doma.filter(d => !d.vlad)[0]; return { a: E(hq.x, hq.y), c: E(c.x, c.y) }; }), k = [];
+  for (let i = 0; i < 2; i++) { await p3.mouse.move(g.a[0], g.a[1]); await p3.mouse.down(); await p3.mouse.move(g.c[0], g.c[1], { steps: 6 }); await p3.waitForTimeout(300); await p3.mouse.up(); await p3.waitForTimeout(2600); k.push(await sch()); }
+  nado(otkr === 0 && k[0] === 1 && k[1] === 1, `счёт партий: после трёх открытий игры ${otkr} (надо 0), после первого приказа ${k[0]} (надо 1), после второго ${k[1]} (надо 1)`); }
 nado(!osh.length, 'ошибок страницы нет' + (osh.length ? ': ' + osh.slice(0, 3).join(' | ') : ''));
 await b.close(); if (srv) srv.close();
 if (process.env.ZAPISAT) console.log('новые числа: ' + JSON.stringify({ sceny: Object.fromEntries('abcd'.split('').map(k => [k, S[k].n])), predel: Math.max(...'abcd'.split('').map(k => S[k].n)) }));
