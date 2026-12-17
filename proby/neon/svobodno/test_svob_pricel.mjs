@@ -6,6 +6,7 @@
 // 4. Отзыв (otzyvy): главная цель сильнее всех и сильнее, чем больше лучей в неё; край веера слабее; мимо — пусто.
 // 5. Блик (bliki): отскок от зеркала — точка на боковом крае, прямой путь — ни одной.
 // 6. Колец и золота нет: ключей в neon.json, имён в main.js, ZOLOTO и list(Tkolco в участке прицела; цвета не жёлтые.
+// 8. Линии и полосы после выстрела нет: svob.sled_s = 0, svob.koridor.vid.zalivka = 0 (Роман 17.12 19:26: «убери линию после того как выстрелишь ровная линия остается глупо как то»).
 // 7. (снято) Сверка правил с коммитом 206fcf8 — разовая, в постоянный сторож не входит: иначе он краснел бы на любой будущей правке правил.
 // node proby/neon/svobodno/test_svob_pricel.mjs — без браузера, секунды. Самопроверка: на нарочно сломанных числах и текстах проверки обязаны покраснеть.
 import { readFileSync } from 'node:fs';
@@ -73,6 +74,8 @@ function tekst(txt, main) { const bed = [], nado = (u, chto) => { if (!u) bed.pu
   const obhod = (o, p) => { if (o && typeof o === 'object') for (const k in o) { nado(!KLYUCHI.includes(k), `в neon.json вернулся ключ прицела ${p}.${k}`); obhod(o[k], p + '.' + k); } }; obhod(V, 'svob.vid');
   nado(!(D.svob.proshivka && 'vid' in D.svob.proshivka), 'в neon.json вернулся svob.proshivka.vid'); nado(!(V.chuzhoj && 'ugroza' in V.chuzhoj), 'в neon.json вернулся svob.vid.chuzhoj.ugroza');
   nado(V.dolet && !zhelt(V.dolet.cvet), `svob.vid.dolet.cvet ${V.dolet && V.dolet.cvet} жёлтый`); nado(D.svob.zerkala && !zhelt(D.svob.zerkala.cvet), `svob.zerkala.cvet ${D.svob.zerkala && D.svob.zerkala.cvet} жёлтый`);
+  nado(!(D.svob.koridor && D.svob.koridor.vid && D.svob.koridor.vid.zalivka), 'svob.koridor.vid.zalivka: после выстрела остаётся ровная полоса следа залпа');
+  nado(!D.svob.sled_s, `svob.sled_s ${D.svob.sled_s}: после выстрела остаётся ровная линия (Роман 17.12: «убери линию после того как выстрелишь»)`);
   for (const im of IMENA) nado(!main.includes(im), `в main.js вернулось имя ${im}`);
   const M = main.split('\n'), a = M.findIndex(l => l.startsWith('  let zahv = -1, usil = 1;')), b = M.findIndex(l => l.startsWith('  ni = svChuzhPr(ni); svTeleg();'));
   nado(a >= 0 && b > a, `в main.js не найден участок прицела (${a + 1}–${b + 1})`);
@@ -114,6 +117,8 @@ const porchi = {
   'us.dlina = 99': () => pravilo(cfg(P => { P.svob.vid.us.dlina = 99; })).bed.length > 0,
   'us.yarko = [1, 1]': () => pravilo(cfg(P => { P.svob.vid.us.yarko = [1, 1]; })).bed.length > 0,
   'ус не тает (spad 0)': () => pravilo(cfg(P => { P.svob.vid.us.spad = 0; })).bed.length > 0,
+  'след выстрела вернулся (sled_s 3)': () => tekst(TXT.replace('"sled_s":0,', '"sled_s":3,'), MAIN).length > 0,
+  'полоса следа залпа вернулась (zalivka 0.12)': () => tekst(TXT.replace('"zalivka":0,', '"zalivka":0.12,'), MAIN).length > 0,
   'в neon.json вернулся schet': () => tekst(TXT.replace('"us":{', '"schet":{"r":1},"us":{'), MAIN).length > 0,
   'в main.js вернулось ZOLOTO в прицел': () => { const M = MAIN.split('\n'), a = M.findIndex(l => l.startsWith('  let zahv = -1, usil = 1;')); M[a + 2] += ' list(Tkolco, 1).color.copy(ZOLOTO);'; return tekst(TXT, M.join('\n')).length > 0; },
   'us.otskok = [9, 1]': () => otskok({ ...RAW.svob.vid.us, otskok: [9, 1] }).length > 0,
