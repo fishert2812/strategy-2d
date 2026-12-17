@@ -1,6 +1,7 @@
 // Проба «Полей того вечера» в браузере (390×844): галочки sv_zhiv_david и sv_zhiv_vecher стоят.
 // Смотрит: первая партия идёт на раскладе самой быстрой победы Давида (zhivye.json → vecher.david[0]), соперник стреляет,
 // после победы следующая партия — на втором раскладе, после поражения — на том же; поход (sv_neon_blok) не двигается; ошибок страницы нет.
+// Призрак: первые 1,8 с поле показывает, чьи планеты были в конце той партии; кадр — out/revansh_prizrak.png.
 // node proba_vecher.mjs. Не шаг CI — инструмент. Кадр — out/revansh_proba.png.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process';
 const { chromium } = await import(process.env.PW || execSync('npm root -g').toString().trim() + '/playwright/index.mjs');
@@ -13,9 +14,12 @@ const b = await chromium.launch({ args: ['--no-sandbox'] }), ctx = await b.newCo
 await ctx.addInitScript(bl => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1); localStorage.setItem('sv_neon_opyty', JSON.stringify({ sv_zhiv_david: 'vkl', sv_zhiv_vecher: 'vkl' })); localStorage.setItem('sv_neon_partij', '30'); localStorage.setItem('sv_neon_blok', bl); }, BLOK);
 const p = await ctx.newPage(), osh = [], plokho = []; p.on('pageerror', e => osh.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/version\.txt|Failed to load resource/.test(m.text())) osh.push('console: ' + m.text()); });
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const przVid = [], KON = JSON.parse(fs.readFileSync(path.join(PROBY, 'neon/svobodno/zhivye.json'), 'utf8')).vecher.konec;
 const rasklad = () => p.evaluate(() => { const s = window.__otlov.spisok().filter(q => q[1] === 'партия').pop(); return s ? +(/расклад (\d+)/.exec(s[2]) || [])[1] : 0; });
-const vBoj = async () => { const k = 'button[data-m="dalshe"]:visible, #esche:visible'; await p.waitForSelector(k, { timeout: 30000 }); await p.waitForTimeout(500); await p.click(k, { force: true }); await p.waitForFunction(() => window.__neon && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.5 && window.__neon.S.t < 5, null, { timeout: 30000 }); };
+const vBoj = async () => { const k = 'button[data-m="dalshe"]:visible, #esche:visible'; await p.waitForSelector(k, { timeout: 30000 }); await p.waitForTimeout(500); await p.click(k, { force: true }); await p.waitForFunction(() => window.__neon && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t < 0.2, null, { timeout: 30000 }); await p.waitForTimeout(700); przVid.push(await p.evaluate(() => ({ vl: window.__neon.S.doma.map(d => d.vlad).join(''), t: window.__neon.S.t }))); if (przVid.length === 1) await p.screenshot({ path: path.join(KOREN, 'out/revansh_prizrak.png') }); await p.waitForFunction(() => window.__neon && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.5 && window.__neon.S.t < 5, null, { timeout: 30000 }); };
 await p.goto(`http://127.0.0.1:${srv.address().port}/neon/svobodno/?test=1`); await vBoj();
+nado(przVid[0].vl === KON[VE[0]] && przVid[0].t === 0, `призрак: первые секунды поле показывает конец той партии (${przVid[0].vl}, ждём ${KON[VE[0]]}), часы партии стоят (${przVid[0].t})`);
+{ const v = await p.evaluate(() => window.__neon.S.doma.map(d => d.vlad).join('')); nado(v !== KON[VE[0]] && v.split('').filter(x => x === '1').length === 1 && v.split('').filter(x => x === '2').length === 1, 'после призрака поле встало на начало: ' + v); }
 const s1 = await p.evaluate(() => ({ pl: window.__neon.S.doma.length, hq2: window.__neon.S.doma.find(d => d.tip === 'hq' && d.vlad === 2).n })); nado(await rasklad() === VE[0], `партия 1 идёт на первом поле вечера (расклад ${await rasklad()}, ждём ${VE[0]}), планет ${s1.pl}`);
 let videl = 0, zhestov = 0; for (let i = 0; i < 48; i++) { await p.waitForTimeout(250); const n = await p.evaluate(() => { const S = window.__neon.S; return S.itog ? -1 : S.voiny.filter(w => w.vlad === 2).length; }); if (n < 0) break; if (n > videl) zhestov++; videl = n; if (i === 24) await p.screenshot({ path: path.join(KOREN, 'out/revansh_proba.png') }); }
 nado(zhestov >= 2, `соперник стреляет: замечено волн искр ${zhestov}`);
