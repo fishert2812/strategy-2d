@@ -3,7 +3,7 @@
 // «Шланг» (svob.shlang) — струя в свою планету идёт и в перезарядке, залп не тратит. «Бросок» (svob.brosok) — искры гаснут за точкой отпускания, своя планета рядом забирает их.
 // Все три по умолчанию выключены: без галочки правило прежнее. node proby/neon/svobodno/test_svob_varianty.mjs — без браузера. Самопроверка: на сломанных числах проверки краснеют.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel, rodit } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg0 = (ruch = {}, pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, ruch, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; delete P.veter; for (const k in pr) Object.assign(P.svob[k], pr[k]); return P; };
@@ -160,5 +160,9 @@ const mjs = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
 // 16. Шлифовка 18.12: оба Ядра пали в один такт — исход один, второе взятие его не переписывает
 { const P0 = cfg(), dva = perv => { const S = pole(P0), a = S.doma[2], h1 = S.doma[0], h2 = S.doma[1]; a.n = 40; poslat(S, P0, a.id, -1, false, { x: h2.x, y: h2.y, cel: -1, rb: IGLA }); let w = null; for (let i = 0; i < 60 && !w; i++) { shag(S, P0, 1 / 30); S.sob.length = 0; w = S.voiny.find(q => q.sv && !q.ubit); } if (!w) return null; const L = Math.hypot(h2.x - w.x, h2.y - w.y), ux = (h2.x - w.x) / L, uy = (h2.y - w.y) / L, k1 = { ...w, x: h2.x - ux * 0.3, y: h2.y - uy * 0.3 }, k2 = { ...w, vlad: 2, x: h1.x + ux * 0.3, y: h1.y + uy * 0.3, ux: -ux, uy: -uy, vx: -(w.vx || 0), vy: -(w.vy || 0) }; S.voiny = perv === 1 ? [k1, k2] : [k2, k1]; S.tik = 1; h1.n = 0; h2.n = 0; let kon = []; for (let i = 0; i < 30 && !S.itog; i++) { shag(S, P0, 1 / 30); for (const e of S.sob) if (e.tip === 'konec') kon.push(e.kto); S.sob.length = 0; } return { itog: S.itog, kon }; };
   const r1 = dva(1), r2 = dva(2); ok(r1 && r2 && r1.kon.length === 1 && r2.kon.length === 1 && r1.itog === r1.kon[0] && r2.itog === r2.kon[0], `оба Ядра пали разом: конец партии объявлен один раз и итог его не переписывает (${JSON.stringify(r1)}, ${JSON.stringify(r2)})`); }
+
+// 17. Шлифовка 18.12: новая планета не рождается на камне и на круге, по которому камень ездит
+{ const P0 = { ...cfg(), rozhd: RAW.rozhd }; { const rod = ot => { const S = pole(P0); for (const d of S.doma) if (d.id > 1) { d.x = d.x < 0 ? -9 : 9; } S.kamni = [{ cx: 0, cy: 0, R: 1.5, r: 0.4, f: 0, w: 1 }, { cx: 3, cy: 3, r: 0.6 }]; const Pq = { ...P0, rozhd: { ...P0.rozhd, max: 99, pauza_s: 0, ot_kamnya: ot } }; S.rozhdT = -99; const a = rodit(S, Pq, 1.5, 0, 1e6), b = rodit(S, Pq, 3, 3, 1e6); return [a, b].map(d => d && Math.min(Math.abs(Math.hypot(d.x, d.y) - 1.5) - 0.4, Math.hypot(d.x - 3, d.y - 3) - 0.6)); };
+  const z = rod(P0.rozhd.ot_kamnya), z0 = rod(-99); ok(P0.rozhd.ot_kamnya > 0 && z.every(v => v == null || v >= P0.rozhd.ot_kamnya - 1e-9) && z0.some(v => v != null && v < P0.rozhd.ot_kamnya), `рождённая планета стоит от камня и его круга не ближе ${P0.rozhd.ot_kamnya}: зазоры ${JSON.stringify(z)}; без правила было ${JSON.stringify(z0)}`); } }
 
 console.log(oshibok ? `svob_varianty: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_varianty: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);

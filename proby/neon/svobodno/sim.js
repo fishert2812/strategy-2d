@@ -360,7 +360,7 @@ function volna(S, D, v) {
 // Вселенная растит узлы. posadit — общая посадка новой ничьей планеты у точки (x, y): не в тесноте, не за краем, не больше max за партию и planet_max на поле, не чаще pauza_s.
 function posadit(S, D, x, y, garn) { const R = D.rozhd, P = D.pole;
   if ((S.rozhdeno || 0) >= R.max || S.doma.length >= R.planet_max || S.t - (S.rozhdT == null ? -99 : S.rozhdT) < R.pauza_s) return null;
-  const mozhno = (x, y) => Math.abs(x) <= P.shir / 2 - R.kraj && Math.abs(y) <= P.vys / 2 - R.kraj && S.doma.every(d => Math.hypot(d.x - x, d.y - y) >= R.mezhdu), ot = { x, y }, f0 = S.r() * 6.283; let est = mozhno(x, y);
+  const mozhno = (x, y) => Math.abs(x) <= P.shir / 2 - R.kraj && Math.abs(y) <= P.vys / 2 - R.kraj && S.doma.every(d => Math.hypot(d.x - x, d.y - y) >= R.mezhdu) && (S.kamni || []).every(q => Math.abs(Math.hypot(q.cx - x, q.cy - y) - (q.R || 0)) >= q.r + (R.ot_kamnya || 0)) /* не на камне и не на круге, по которому камень ездит: камни «Маяка» катались сквозь рождённую планету */, ot = { x, y }, f0 = S.r() * 6.283; let est = mozhno(x, y);
   for (let r = R.shag; !est && r <= R.daleko; r += R.shag) for (let k = 0; k < 12 && !est; k++) { const qx = ot.x + Math.cos(f0 + k * 0.5236) * r, qy = ot.y + Math.sin(f0 + k * 0.5236) * r; if (mozhno(qx, qy)) { x = qx; y = qy; est = true; } } // тесно — узел вылетает на ближайшее свободное место
   if (!est) return null; garn = garn || R.garnizon;
   const d = { id: S.doma.length, x, y, tip: R.tipy[Math.floor(S.r() * R.tipy.length)], vlad: 0, n: Math.round(garn[0] + S.r() * (garn[1] - garn[0])), ochered: [], strel: 0, udar: 0, rozhden: S.t };
