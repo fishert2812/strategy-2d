@@ -44,7 +44,7 @@ export function zerkalaBedy(Z, V) { const out = [], bl = (a, b) => Math.abs(a - 
 // Задуманный путь зеркала (sv.zerkala[].put: откуда, куда, режим владения как у генератора): луч в отражённую точку приходит в цель отскоком, с усилением.
 function putZerkala(S, P, z) { const H1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), H2 = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), m = z.put.m;
   const doma = S.doma.map(d => ({ ...d, ochered: [], vlad: d === H2 ? 2 : d === H1 ? 1 : m === 'start' ? d.vlad : m === 'svoi' ? 1 : d.y <= 0 ? 1 : 0 })), S2 = { ...S, doma, t: 0 }, naj = xy => doma.find(d => Math.hypot(d.x - xy[0], d.y - xy[1]) < 1e-6);
-  const src = naj(z.put.iz), T = naj(z.put.v); if (!src || !T) return false; const q = luch(S2, P, src, z.s * P.pole.shir - T.x, T.y); return q.dom === T.id && q.usil > 1; }
+  const src = naj(z.put.iz), T = naj(z.put.v); if (!src || !T) return false; const q = luch(S2, P, src, ...(z.put.cel || [z.s * P.pole.shir - T.x, T.y])); return /* put.cel — точка прицела, если путь идёт ещё и порталом (бой 2.4 «Выход в спину») */ q.dom === T.id && q.usil > 1; }
 let zerkal = 0, sZerk = 0;
 const UJ = J('urovni.json'), UK = UR.razvernut(J('urovni_k.json'), 'rovnyj'); let sSv = 0, sNull = 0, pustyh = 0, kamnej = 0, portalov = 0, polej = 0;
 // Первая цель поля: от Ядра видна ничья планета; ничьих нет — своя планета или Ядро видят Ядро соперника.
@@ -66,7 +66,7 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
     ok(sled(partiya(U, b, v).S) === sled(S) && sled(partiya(U, b, v, 12345).S) === sled(S), `${m}: реванш даёт другое поле`);
     ok(pervCel(S, P), `${m}: от Ядра не видно ни одной ничьей планеты` + (S.doma.some(d => d.vlad === 0) ? '' : ' (ничьих нет — тогда своя планета или Ядро обязаны видеть Ядро соперника)')); } }
 // Поле без ничьих планет (бой 1.1 «Последний удар», 18.12): первая цель — Ядро соперника, его обязана видеть своя планета или Ядро. Самопроверка: глыба между ними — красное.
-{ const { S, P } = partiya(UJ, MESTA[0], null); ok(!S.doma.some(d => d.vlad === 0), 'бой 1.1: на поле «Последнего удара» ничьих планет быть не должно'); ok(!pervCel({ ...S, kamni: [{ cx: 0, cy: 0, r: 4 }] }, P), 'самопроверка: поле без ничьих планет с глыбой перед Ядром соперника прошло проверку первой цели'); }
+{ const { S, P } = partiya(UJ, MESTA[0], null); ok(S.doma.filter(d => d.vlad === 0 && Math.abs(d.x) < 1e-6).length >= 2, 'бой 1.1 «Шашлык»: две ничьи планеты на прямой «Ядро — Ядро» (один залп прошивает обе)'); ok(!pervCel({ ...S, kamni: [{ cx: 0, cy: 0, r: 4 }] }, P), 'самопроверка: поле без ничьих планет с глыбой перед Ядром соперника прошло проверку первой цели'); }
 // Свободная игра (без уровня): прежняя случайная расстановка — разные семена дают разные поля.
 { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); delete P.svUr; const a = new Set(); for (let s = 1; s <= 8; s++) a.add(sled(novayaPartiya(P, s))); ok(a.size > 3, 'свободная игра потеряла случайные камни и порталы'); }
 // Самопроверка: камень на планете и сломанное зеркало обязаны дать красное.
@@ -80,9 +80,13 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
   ok(zerkalaBedy([{ s: 1, y0: 6.5, y1: 9 }, { s: -1, y0: -9, y1: -6.5 }], V).length > 0, 'самопроверка: зеркало за краем поля не дало красного');
   ok(!zerkalaBedy([{ s: 1, y0: -1, y1: 1.5 }, { s: -1, y0: -1.5, y1: 1 }], V).length, 'самопроверка: верные зеркала дали красное');
   const S2 = { ...S, kamni: S.kamni.map((k, i) => i ? k : { ...k, cx: k.cx + 0.3 }) };
-  { const b14 = MESTA[3], u14 = UR.uroven(UJ, b14), z = u14.sv && (u14.sv.zerkala || [])[0]; if (ok(!!z, 'самопроверка: у 1.4 нет зеркала')) { const sdv = { ...u14.sv, zerkala: [{ ...z, y0: z.y0 + 4, y1: z.y1 + 4 }] }, Q = partiya({ ...UJ, bloki: UJ.bloki.map((bl, i) => i ? bl : { ...bl, urovni: bl.urovni.map((x, j) => j === 3 ? { ...x, sv: sdv } : x) }) }, b14, null);
-    ok(putZerkala(partiya(UJ, b14, null).S, Q.P, z) && !putZerkala(Q.S, Q.P, sdv.zerkala[0]), 'самопроверка: зеркало 1.4 не на пути — путь не дал красного'); } } ok(S.kamni.length > 0 && !zerkalno(S2), 'самопроверка: сломанное зеркало не дало красного');
+  { const i14 = MESTA.findIndex(b => !b.boss && ((UR.uroven(UJ, b) || {}).sv || {}).zerkala && UR.uroven(UJ, b).sv.zerkala.length && !UR.uroven(UJ, b).sv.zerkala[0].put.cel), b14 = MESTA[i14], u14 = UR.uroven(UJ, b14), z = u14.sv && (u14.sv.zerkala || [])[0]; if (ok(!!z, 'самопроверка: в походе нет боя с зеркалом')) { const bI = b14.blok - 1, uI = b14.uroven; const sdv = { ...u14.sv, zerkala: [{ ...z, y0: z.y0 + 4, y1: z.y1 + 4 }] }, Q = partiya({ ...UJ, bloki: UJ.bloki.map((bl, i) => i !== bI ? bl : { ...bl, urovni: bl.urovni.map((x, j) => j === uI ? { ...x, sv: sdv } : x) }) }, b14, null);
+    ok(putZerkala(partiya(UJ, b14, null).S, Q.P, z) && !putZerkala(Q.S, Q.P, sdv.zerkala[0]), 'самопроверка: зеркало боя ' + (b14.blok + '.' + (uI + 1)) + ' не на пути — путь не дал красного'); } } ok(S.kamni.length > 0 && !zerkalno(S2), 'самопроверка: сломанное зеркало не дало красного');
   const S3 = { ...S, portaly: [...S.portaly, { x: S.portaly.length ? S.portaly[0].x : 0, y: 0.01, para: 0, cv: 0 }] }; ok(!zerkalno(S3) || bedy(S3, P).length > 0, 'самопроверка: лишний портал не дал красного'); void u; }
+// Закон боя (поле уровня zakon, design/neon_svobodno/ariz_urovni_metodika_1812.md): бой включает свой закон только у себя — у соседнего боя и в общих числах игры (вдвоём, свободная игра) он выключен. Самопроверка: бой без поля zakon закон не включает.
+{ const zak = [], P0 = JSON.stringify(RAW.svob); for (const b of MESTA.filter(b => !b.boss)) { const u = UR.uroven(UJ, b); if (!u || !u.zakon) continue; const { P } = partiya(UJ, b, null); for (const k of [].concat(u.zakon)) { zak.push(k); ok(P.svob[k] && P.svob[k].vkl === true, `${kl(b)}: закон боя ${k} не включился`); } }
+  ok(zak.length > 0, 'в походе нет ни одного боя с законом (zakon)'); ok(JSON.stringify(RAW.svob) === P0, 'закон боя утёк в общие числа игры (RAW.svob)');
+  for (const k of new Set(zak)) { const b = MESTA.find(b => !b.boss && !(UR.uroven(UJ, b) || {}).zakon); ok(!partiya(UJ, b, null).P.svob[k].vkl, `самопроверка: закон ${k} включён и в бою ${kl(b)} без поля zakon`); } }
 console.log(`ПАСПОРТ: заказано 80 уровней × 2 файла (urovni.json; urovni_k.json — 3 варианта поля), у стражей оба поля; вышло: полей проверено ${polej}, уровней с sv ${sSv} (из них пустых — места нет: ${pustyh}), sv: null ${sNull}, камней ${kamnej}, порталов ${portalov}, уровней с зеркалами ${sZerk}, зеркал ${zerkal} (urovni.json)`);
 if (oshibok) { console.log(`svob_polya: ПРОВАЛ ${oshibok} из ${shagov}`); process.exit(1); }
 console.log(`svob_polya: ок, проверок ${shagov}`);
