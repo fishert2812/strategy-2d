@@ -52,9 +52,12 @@ export function sozdat(GS, K) {
     // имя звезды боя стоит у неё, слева; под ним — который бой
     if (P.put[0]) { const q = P.put[0], b = GS.boj(), im = GS.sl(q.m.Z.imya); ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A;
       if (im) { tekst(ctx, im, q.x - q.r - 8, q.y - 2, 16, '#ffffff', 700, 'right'); tekst(ctx, GS.tekst.boj.replace('{n}', b.n).replace('{m}', b.iz), q.x - q.r - 8, q.y + 15, 12, 'rgba(215,220,250,0.75)', 500, 'right'); } ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; }
+    // подсказка жеста без слов: в покое раз в namek_s секунд из моей звезды в сторону звезды боя вырывается короткая вспышка и гаснет на полпути
+    if (!zh && P.put[0]) { const u = (t % V.zhest.namek_s) / V.zhest.namek_dl; if (u < 1) { const q = P.put[0], ug = Math.atan2(q.y - cy, q.x - cx), ex = Math.cos(ug), ey = Math.sin(ug), L = (Math.hypot(q.x - cx, q.y - cy) - Rc) * 0.55, ob = oblako(mc), yar = Math.sin(u * Math.PI);
+        for (let s = 0; s <= L * Math.min(1, u * 1.6); s += 2) { const v = s / L, h = 7 + 5 * v; ctx.globalAlpha = A * 0.09 * yar * (1 - v); ctx.drawImage(ob, cx + ex * (Rc + s) - h, cy + ey * (Rc + s) - h, 2 * h, 2 * h); } ctx.globalAlpha = 1; } }
     // жест: мягкий клин цвета игрока от края моей звезды к пальцу — тот же язык, что прицел в бою
     if (zh && zh.x != null) { const ug = Math.atan2(zh.y - cy, zh.x - cx), dd = Math.hypot(zh.x - cx, zh.y - cy), r0 = Rc + 4, dl = Math.max(0, Math.min(V.zhest.dlina, dd - r0 - 4)), ex = Math.cos(ug), ey = Math.sin(ug), kl = svetlee(mc, 0.3), ob = oblako(mc);
-      for (let s = 0; s <= dl; s += 1.5) { const u = s / Math.max(1, dl), h = Math.max(4, 0.16 * (s + Rc * 0.4)) * 1.7, a = A * Math.pow(1 - u * 0.75, 1.3) * Math.min(1, u * 6 + 0.25), px = cx + ex * (r0 + s), py = cy + ey * (r0 + s); ctx.globalAlpha = a * 0.07; ctx.drawImage(ob, px - h, py - h, 2 * h, 2 * h); svet(ctx, px, py, h * 0.5, kl, a * 0.06, 2); }
+      for (let s = 0; s <= dl; s += 1.5) { const u = s / Math.max(1, dl), h = Math.max(4, 0.16 * (s + Rc * 0.4)) * 1.7, a = A * Math.pow(1 - u * 0.75, 1.3) * Math.min(1, u * 6 + 0.25), px = cx + ex * (r0 + s), py = cy + ey * (r0 + s); ctx.globalAlpha = a * 0.1; ctx.drawImage(ob, px - h, py - h, 2 * h, 2 * h); svet(ctx, px, py, h * 0.5, kl, a * 0.09, 2); }
       ctx.globalAlpha = 1; svet(ctx, cx + ex * Rc, cy + ey * Rc, Rc * 0.9, mcB, A * 0.5); svet(ctx, zh.x, zh.y, 22, mc, A * 0.7); svet(ctx, zh.x, zh.y, 9, '#ffffff', A * 0.9, 2); } /* на конце клина — светящаяся точка касания */
     ctx.restore(); ctx.globalAlpha = A; }
   const celi = () => pos ? [...(pos.put[0] ? [pos.put[0]] : []), pos.drug, ...pos.pis] : [];
