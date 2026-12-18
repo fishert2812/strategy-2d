@@ -2,10 +2,14 @@
 // node proby/neon/svobodno/test_svob_sverhnovaya.mjs — без браузера, секунды. Самопроверка: нарочно сломанное правило обязано дать красное.
 // Проверяет: галочка выключена — бой шаг в шаг как без режима; Звезду взрывает только залп, нацеленный в уже дрожащую Звезду, при своём заряде;
 // залп в тихую Звезду и залп в «чужую» Звезду только кормят её; взрыв идёт по прямой залпа искрами стрелка; одно семя — один итог.
+// Вид (sverhnovaya_vid.js): тело Звезды — рой её искр (сколько массы — столько искр, |заряд| свежих — цвета стороны), рой сжимается с массой, орбиты неровные,
+// листов-«кнопки» нет, новых картинок нет, при взрыве те же искры летят по прямой. Вдвоём: галочка едет другу, два телефона после снимка считают одну Звезду, друг видит её повёрнутой.
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as UM from './um.js';
+import * as THREE from '../../zaplyv/three.module.min.js';
+import { sozdat as sozdatVid } from './sverhnovaya_vid.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg = (vkl, pravka = null) => { const P = primenit(RAW, vybrat(RAW.opyty, vkl ? { sv_sverhnovaya: 'vkl' } : {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (pravka) pravka(P); return P; };
 // Ядра (0, −5.6) и (0, 5.6); 2 — ничья в середине (станет Звездой); 3 — своя планета под Звездой; 4 — ничья сбоку.
@@ -41,9 +45,41 @@ const boj = (P, seed, t = 40, ruka = false) => { const S = novayaPartiya(P, seed
 let vzryvov = 0; { let raz = 0; for (const s of [3, 5, 8]) { const a = boj(P, s, 90, true), b = boj(P, s, 90, true); if (a !== b) raz++; } ok(!raz, `режим включён: одно семя дало разный итог в ${raz} из 3`);
   for (const s of [3, 5, 8, 13]) { const S = novayaPartiya(P, s); let tt = 1; for (let i = 0; i < 90 * 30 && !S.itog; i++) { shag(S, P, 1 / 30); if ((tt -= 1 / 30) <= 0) { tt = 1; const h = UM.hod(S, P, 1); if (h) UM.sdelat(S, P, h); } for (const e of S.sob) if (e.tip === 'sverhnovaya') vzryvov++; S.sob.length = 0; } }
   ok(vzryvov > 0, 'за 4 боя ума против ума Звезда не взорвалась ни разу: ум режима не играет'); }
+// Г. Вид: Звезда рисуется роем искр. vidBedy — список бед вида на числах K (самопроверка — на сломанных числах).
+const CV = [0xffffff, 0x2ee6ff, 0xff3d8b], BELYJ = 0xffffff, list = () => ({ position: { set() {} }, scale: { setScalar() {} }, material: { color: new THREE.Color(), opacity: 1 }, visible: true });
+const vidV = () => ({ metka: { style: { display: '' } }, znak: list(), zona: list(), takt: list(), luch: list(), obod: list(), disk: list(), oreol: list(), kolco: list(), tolchok: 0 });
+function vidBedy(K) { const bed = [], nado = (u, t) => { if (!u) bed.push(t); }, vyl = [], G = sozdatVid({ THREE, CV, BELYJ, ZOLOTO: 0xffd34d, kolco() {}, vzryv() {}, zvuk() {}, tryaska() {}, iskra: (x, y, vx, vy) => vyl.push({ vx, vy }) }, K), R = G.roj, S = { t: 10 };
+  const kadr = (m, q, chas = 1, v = vidV()) => { G.telo(S, { x: 0, y: 0, m, q, gaz: -1 }, v, chas, 1 / 60, false); return v; };
+  const tochki = () => R.t.slice(0, R.n), dal = o => Math.hypot(o.x, o.y), blizhe = (c, hex) => { const a = new THREE.Color(hex); return Math.hypot(c.r / (c.r + c.g + c.b) - a.r / (a.r + a.g + a.b), c.g / (c.r + c.g + c.b) - a.g / (a.r + a.g + a.b)); };
+  const cvetnyh = s => tochki().filter(o => { const c = o.c, mx = Math.max(c.r, c.g, c.b); return (mx - Math.min(c.r, c.g, c.b)) / mx > 0.4 && blizhe(c, CV[s]) < blizhe(c, CV[3 - s]); }).length; // цветная — насыщенная (белые искры узла лишь чуть тонированы зарядом)
+  { const v = kadr(20, 4); nado(R.n === 20, `масса 20 — искр в рое ${R.n}`); nado(cvetnyh(1) === 4 && cvetnyh(2) === 0, `заряд +4 — цвета стороны 1 искр ${cvetnyh(1)}, стороны 2 ${cvetnyh(2)} (нужно 4 и 0)`);
+    nado(v.disk.material.opacity === 0 && v.obod.material.opacity === 0 && !v.luch.visible && !v.znak.visible, 'у Звезды видны листы планеты (диск, обод, луч, знак): это кнопка, а не звезда'); nado(v.oreol.material.opacity >= 0.5, 'нет яркого узла в середине роя'); }
+  kadr(10, -2); nado(cvetnyh(2) === 2 && cvetnyh(1) === 0, `заряд −2 — цвета стороны 2 искр ${cvetnyh(2)}`); kadr(10, 0); nado(!cvetnyh(1) && !cvetnyh(2), 'ничья Звезда (заряд 0) — в рое есть цветные искры');
+  const sred = m => { let s = 0, k = 0; for (let c = 0; c < 6; c += 0.37) { kadr(m, 0, c); for (const o of tochki()) { s += dal(o); k++; } } return s / k; }; const r3 = sred(3), r29 = sred(29); nado(r29 < r3 * 0.8, `рой не сжимается с массой: средний радиус ${r3.toFixed(2)} → ${r29.toFixed(2)}`);
+  { const sl = []; for (let c = 0; c < 6; c += 0.1) { kadr(25, 0, c); sl.push(tochki().map(dal)); } const kol = i => { const a = sl.map(x => x[i]), m = a.reduce((p, q) => p + q, 0) / a.length; return Math.sqrt(a.reduce((p, q) => p + (q - m) ** 2, 0) / a.length) / m; }; let rovnyh = 0; for (let i = 0; i < 25; i++) if (kol(i) < 0.05) rovnyh++; nado(rovnyh <= 2, `ровных орбит (радиус искры почти не меняется) ${rovnyh} из 25 — это «спутники»`); }
+  kadr(K.predel, 6); const n = R.n; G.sobytie({ tip: 'sverhnovaya', vlad: 1, x: 0, y: 1, ux: 0, uy: 1 }, null, vidV()); nado(vyl.length === n && vyl.every(w => w.vy > 0.9 * Math.hypot(w.vx, w.vy)), `взрыв: улетело искр роя ${vyl.length} из ${n}, не все по прямой залпа`);
+  G.telo({ t: 3 }, { x: 0, y: 0, m: 0, q: 0, gaz: 6 }, vidV(), 1, 1 / 60, false); nado(R.n === 0, `в газе (3 с до новой Звезды) в рое ${R.n} искр`);
+  return bed; }
+const VID = readFileSync(new URL('./sverhnovaya_vid.js', import.meta.url), 'utf8'), MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+{ const b = vidBedy(P.svob.sverhnovaya); for (const x of b) ok(false, 'вид: ' + x); ok(!b.length, 'вид Звезды роем');
+  ok(!/holst\(|krug\(|getContext|new GS\.THREE\.(Mesh|Sprite|Texture|CanvasTexture)|list\(/.test(VID), 'sverhnovaya_vid.js рисует новые картинки (холст, лист, сетку): рой — только искры пачки');
+  ok(/snR\.t\[i\][\s\S]{0,200}voinI\.setMatrixAt/.test(MAIN), 'main.js не кладёт искры роя в пачку искр (новый вызов рисования?)');
+  ok(/for \(const d of S\.doma\) \{ if \(d\.tip === 'zvezda'\) continue;/.test(readFileSync(new URL('./set.js', import.meta.url), 'utf8')), 'set.js растит отростки у Звезды: рой с шипами читается миной, не звездой'); }
+// Д. Вдвоём: галочка с меткой vdvoem едет другу; друг получил снимок хозяина (JSON, как onlajn.js → snimok) и дальше считает сам — Звезда та же; у друга заряд и струя взрыва повёрнуты.
+const ONL = readFileSync(new URL('./onlajn.js', import.meta.url), 'utf8'), rngS = S => { S.r = () => { let a = S.rs = (S.rs + 0x6D2B79F5) >>> 0, t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return S; };
+const otp = S => S.doma.map(d => d.vlad + ':' + Math.floor(d.n) + (d.tip === 'zvezda' ? ':' + Math.floor(d.m) + ':' + d.q : '')).join(' ');
+function dvoe(P, seed, snimok = S => JSON.parse(JSON.stringify(S, (k, v) => k === 'sob' ? undefined : v))) { const A = rngS(Object.assign(novayaPartiya(P, seed), { rs: seed })); let B = null, raz = 0, vz = [0, 0];
+  for (let i = 0; i < 70 * 30 && !A.itog; i++) { for (const [S, j] of [[A, 0], [B, 1]]) { if (!S) continue; if (i % 30 === 0) for (const k of [1, 2]) { const h = UM.hod(S, P, k); if (h) UM.sdelat(S, P, h); } shag(S, P, 1 / 30); for (const e of S.sob) if (e.tip === 'sverhnovaya') vz[j]++; S.sob.length = 0; }
+    if (i === 20 * 30) { B = rngS(snimok(A)); B.sob = []; vz[1] = 0; vz[0] = 0; } if (B && i % 30 === 0 && otp(A) !== otp(B)) raz++; } return { raz, vz }; }
+{ ok(RAW.opyty.some(o => o.k === 'sv_sverhnovaya' && o.vdvoem), 'у галочки sv_sverhnovaya нет метки vdvoem: другу она не едет (onlajn.js → zkProv), друг считает без Звезды');
+  let raz = 0, vz = 0; for (const s of [3, 5, 8]) { const r = dvoe(P, s); raz += r.raz + (r.vz[0] !== r.vz[1]); vz += r.vz[0]; } ok(!raz, `два телефона после снимка разошлись в Звезде или поле ${raz} раз`);
+  const sl = dvoe(P, 5, S => { const k = JSON.parse(JSON.stringify(S, (k, v) => k === 'sob' ? undefined : v)); for (const d of k.doma) if (d.tip === 'zvezda') d.q = 0; return k; }); ok(sl.raz > 0, 'самопроверка: снимок без заряда Звезды не дал расхождения');
+  ok(/d\.tip === 'zvezda' \? ':' \+ Math\.floor\(d\.m\) \+ ':' \+ d\.q/.test(ONL), 'onlajn.js → otp не сверяет массу и заряд Звезды');
+  ok(/g && a\.tip === 'zvezda' \? \{ q: -a\.q \}/.test(ONL) && /q\.tip === 'sverhnovaya'\) \{ q\.ux = -q\.ux; q\.uy = -q\.uy;/.test(ONL), 'onlajn.js: у друга заряд Звезды или струя взрыва не повёрнуты');
+  console.log(`  вдвоём: 3 боя по 70 с, снимок на 20 с, взрывов у хозяина ${vz}, расхождений ${raz}, самопроверка расхождений ${sl.raz}`); }
 // Самопроверка: правило «взрыв от любой искры спелой Звезды» (zapal 0) и «взрыв без заряда» обязаны покраснеть
 const sl1 = pravilo(cfg(true, P => { P.svob.sverhnovaya = { ...P.svob.sverhnovaya, zapal: 0 }; })), sl2 = pravilo(cfg(true, P => { P.svob.sverhnovaya = { ...P.svob.sverhnovaya, zapal: 2 }; }));
-ok(sl1.length > 0, 'самопроверка: сломанное правило (взрыв от залпа в тихую Звезду) не дало красного'); ok(sl2.length > 0, 'самопроверка: Звезда, что не дрожит никогда (zapal 2), не дала красного');
-console.log(`ПАСПОРТ: заказано 4 залпа на поле-образце, 3 боя без режима × 2, 3 боя с режимом × 2 (до 90 с), 4 боя ума против ума; вышло: взрывов в боях ${vzryvov}, самопроверка красных ${sl1.length} и ${sl2.length}`);
+ok(sl1.length > 0, 'самопроверка: сломанное правило (взрыв от залпа в тихую Звезду) не дало красного'); { const Kn = P.svob.sverhnovaya, sl3 = vidBedy({ ...Kn, vid: { ...Kn.vid, roj: { ...Kn.vid.roj, r: [0.9, 0.9], vrash: 0, yadro: 1 } } }); ok(sl3.length > 0, 'самопроверка: рой, что не сжимается и стоит на ровных кругах, не дал красного'); } ok(sl2.length > 0, 'самопроверка: Звезда, что не дрожит никогда (zapal 2), не дала красного');
+console.log(`ПАСПОРТ: заказано 4 залпа на поле-образце, вид роя (массы 3–30, заряд ±, взрыв, газ), 3 боя вдвоём со снимком, 3 боя без режима × 2, 3 боя с режимом × 2 (до 90 с), 4 боя ума против ума; вышло: взрывов в боях ${vzryvov}, самопроверка красных ${sl1.length} и ${sl2.length}`);
 if (oshibok) { console.log(`svob_sverhnovaya: ПРОВАЛ, ${oshibok} из ${shagov}`); process.exit(1); }
 console.log(`svob_sverhnovaya: ок, проверок ${shagov}`);
