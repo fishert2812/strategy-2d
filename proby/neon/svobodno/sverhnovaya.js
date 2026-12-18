@@ -22,14 +22,14 @@ export function sozdat(GS, K) {
     S.sob.push({ tip: 'sverhnovaya', dom: c.id, vlad: s, n, x: e.x, y: e.y, ux: w.ux, uy: w.uy, v: L.dom, zv: zv0 });
   }
   return {
-    // Звезда встаёт в середину: ничья планета в самой середине становится Звездой, ничьи планеты ближе svobodno отходят от середины по своей прямой (зеркало поля цело).
+    // Звезда встаёт в середину: ничья планета в самой середине становится Звездой, ничьи планеты ближе svobodno отходят от середины по своей прямой, камни ближе svobodno сгорают (зеркало поля цело).
     postavit(S, D) {
       if (!D.doma.zvezda) D.doma.zvezda = K.telo; // тип тела в общий список видов: копии D ({ ...P, ur }) делят его с игрой
       let c = S.doma.find(d => d.vlad === 0 && d.tip !== 'hq' && Math.hypot(d.x, d.y) < 0.3);
       for (const d of S.doma) { const L = Math.hypot(d.x, d.y); if (d === c || d.vlad || d.tip === 'hq' || L >= K.svobodno || L < 1e-6) continue; d.x *= K.svobodno / L; d.y *= K.svobodno / L; }
       if (c) { c.tip = 'zvezda'; c.para = undefined; c.x = 0; c.y = 0; } else { c = { id: S.doma.length, x: 0, y: 0, tip: 'zvezda', vlad: 0, ochered: [], strel: 0, udar: 0 }; S.doma.push(c); }
       Object.assign(c, { n: K.shchit, m: 0, q: 0, rk: rk(0), gaz: -1, spela: false });
-      for (const k of S.kamni || []) if (!k.R && Math.hypot(k.cx, k.cy) < K.svobodno + k.r) { const L = Math.hypot(k.cx, k.cy) || 1; k.cx *= (K.svobodno + k.r) / L; k.cy *= (K.svobodno + k.r) / L; }
+      const km = S.kamni || []; for (let i = km.length - 1; i >= 0; i--) if (!km[i].R && Math.hypot(km[i].cx, km[i].cy) < K.svobodno + km[i].r) km.splice(i, 1); // камни середины Звезда сжигает: сдвинутые к её краю, они висели на оси «спутниками» и закрывали прямую Ядро → Звезда (кадры 18.12)
     },
     shag(S, D, dt) { const c = zv(S); if (!c) return;
       if (c.gaz >= 0) { if (S.t < c.gaz) return; c.gaz = -1; S.sob.push({ tip: 'sn_zazhglas', dom: c.id }); }

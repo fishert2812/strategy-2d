@@ -1,8 +1,9 @@
 // «Сверхновая» в браузере (18.12, рой 19.12): кадры iPhone 390×844 ×2 — Звезда растёт роем, дрожит, взрыв; вызовов рисования на кадр с режимом и без; ошибок страницы нет.
-// Бот против бота, Звезда растёт сама (без подмены массы). node design/neon_svobodno/rezhimy_1812/sverhnovaya_brauzer.mjs [адрес сайта] [папка кадров] — по умолчанию design/neon_svobodno/rezhimy_1812/kadry/
+// Бот против бота, Звезда растёт сама (без подмены массы). node design/neon_svobodno/rezhimy_1812/sverhnovaya_brauzer.mjs [адрес сайта] [папка кадров] [суффикс кадров, напр. _v2] — по умолчанию design/neon_svobodno/rezhimy_1812/kadry/, без суффикса
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const KOREN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), PROBY = path.join(KOREN, 'proby'), KADRY = process.argv[3] || path.join(KOREN, 'design/neon_svobodno/rezhimy_1812/kadry'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const SUF = process.argv[4] || '', kadr = imya => path.join(KADRY, imya + SUF + '.png');
 const pw = createRequire(import.meta.url)('playwright');
 const srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : `http://127.0.0.1:${srv.address().port}/neon/svobodno/`;
@@ -16,14 +17,15 @@ async function boj(sn, seed) {
 const vyzovy = p => p.evaluate(async () => { const I = window.__neon.info, a = []; for (let i = 0; i < 30; i++) { await new Promise(r => requestAnimationFrame(r)); a.push(I.render.calls); } a.sort((x, y) => x - y); return a[15]; });
 const zv = p => p.evaluate(() => { const c = window.__neon.S.doma.find(d => d.tip === 'zvezda'); return c ? { m: +c.m.toFixed(1), q: c.q, gaz: c.gaz, t: +window.__neon.S.t.toFixed(1), itog: window.__neon.S.itog } : null; });
 const bez = await boj(false, 7), vBez = await vyzovy(bez.p), zBez = await zv(bez.p); await bez.p.close();
-let { p, osh } = await boj(true, 7); const z0 = await zv(p), vS = await vyzovy(p);
+let { p, osh } = await boj(true, 7); const z0 = await zv(p), vS = await vyzovy(p), kamni = await p.evaluate(() => (window.__neon.S.kamni || []).filter(k => !k.R && Math.hypot(k.cx, k.cy) < 3).map(k => [+k.cx.toFixed(2), +k.cy.toFixed(2), k.r]));
+nado(!kamni.length, `у Звезды нет камней-«спутников» (ближе 3 клеток: ${JSON.stringify(kamni)})`);
 nado(!zBez && !!z0, `галочка выключена — Звезды нет; включена — Звезда в середине (масса ${z0 && z0.m})`);
 nado(vS - vBez <= 8, `вызовов рисования на кадр: без режима ${vBez}, с режимом ${vS} (прибавка не больше одной планеты, 8)`);
 let rost = null, drozh = null, vzr = null, posl = null, oshVse = []; fs.mkdirSync(KADRY, { recursive: true });
 for (const seed of [7, 11, 13, 17, 23, 29, 31]) { if (seed !== 7) { oshVse.push(...osh); await p.close(); ({ p, osh } = await boj(true, seed)); } rost = drozh = vzr = null; for (let i = 0; i < 1500 && !(rost && drozh && vzr); i++) { await p.waitForTimeout(100); const z = await zv(p); posl = z; if (!z || z.itog) break; /* ждём роста сами: до 40 с бота против бота */
-  if (!rost && z.gaz < 0 && z.m >= 12 && z.m < 20) { rost = z; await p.screenshot({ path: path.join(KADRY, 'sn_1_rastet.png') }); }
-  if (!drozh && z.gaz < 0 && z.m >= 24) { drozh = z; await p.screenshot({ path: path.join(KADRY, 'sn_2_drozhit.png') }); }
-  if (drozh && !vzr && z.gaz >= 0) { vzr = z; await p.waitForTimeout(80); await p.screenshot({ path: path.join(KADRY, 'sn_3_vzryv.png') }); } } if (rost && drozh && vzr) break; } osh.push(...oshVse);
+  if (!rost && z.gaz < 0 && z.m >= 12 && z.m < 20) { rost = z; await p.screenshot({ path: kadr('sn_1_rastet') }); }
+  if (!drozh && z.gaz < 0 && z.m >= 24) { drozh = z; await p.screenshot({ path: kadr('sn_2_drozhit') }); }
+  if (drozh && !vzr && z.gaz >= 0) { vzr = z; await p.waitForTimeout(80); await p.screenshot({ path: kadr('sn_3_vzryv') }); } } if (rost && drozh && vzr) break; } osh.push(...oshVse);
 console.log("  последнее состояние", JSON.stringify(posl)); nado(!!drozh, `Звезда задрожала (масса ${drozh && drozh.m}, заряд ${drozh && drozh.q}, ${drozh && drozh.t} с)`);
 nado(!!vzr, `Звезда взорвалась (${vzr && vzr.t} с)`); nado(!!rost, `Звезда росла роем (масса ${rost && rost.m}, ${rost && rost.t} с)`);
 const kvadrat = await p.evaluate(() => { const v = [...document.querySelectorAll('#metki .metka')].filter(e => e.style.display !== 'none' && /9999/.test(e.textContent)); return v.length; });
