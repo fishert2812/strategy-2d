@@ -9,8 +9,9 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp } from './sim.js';
+import { poslat, sila, blizhVidnye, pricel, zalp, sn } from './sim.js';
 import * as UM from './um.js';
+import * as ST from './stavka.js';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -103,12 +104,14 @@ export function shag(N, T, S, D, dt) {
   if (D.urok && D.urok.zhdat_zalpa != null && !S.poslano) { T.hodT = D.urok.zhdat_zalpa; const z = T.zamer || (T.zamer = S.doma.map(q => q.n)); for (const q of S.doma) if (q.vlad && z[q.id] != null) q.n = z[q.id]; return; } // урок 1.1: соперник ждёт первого залпа игрока и ходит через zhdat_zalpa секунд после него; до залпа поле стоит: искры планет обеих сторон не растут (критик-новичок круга 5: «Ядро соперника растёт, пока читаешь»)
   T.hodT -= dt / (T.rezhim === 'sobran' && !(D.urok && D.urok.temp_k) ? V.sobran_k : 1); // на уроке 1 темп задаёт игрок, «собранный» соперник не ускоряется
   { const Pz = D.svob && D.svob.poroh; if (Pz && Pz.vkl && Pz.reakciya_s != null && T.um > 0) { const q = S.teleg && S.teleg[1], c = q && S.doma[q.cel], b = !!(c && c.vlad === 2 && c.por && c.por[1] + c.por[2] >= Pz.min); if (b && T.porVid !== c.id) { T.porVid = c.id; T.hodT = Math.min(T.hodT, Pz.reakciya_s); T.porUm = true; } else if (!b) T.porVid = -1; } } // «Порох»: игрок целит в бочку компьютера (прицел виден, как на экране) — компьютер замечает и через reakciya_s (рука человека) думает ход с прогнозом
+  { const z = sn(D), dr = !!z && z.drozhit(S); if (dr && !T.snVid) T.hodT = Math.min(T.hodT, D.svob.sverhnovaya.um.reakciya_s); T.snVid = dr; } // «Сверхновая»: Звезда задрожала — компьютер видит это, как игрок, и ходит через reakciya_s
   if (T.hodT > 0) return;
   T.hodT = T.b.dumaet_s * (0.8 + S.r() * 0.4);
   if (D.urok && D.urok.temp_k) T.hodT = Math.max(D.urok.temp_min_s || 0, (S.poslano ? S.t / S.poslano : D.urok.son_s) * D.urok.temp_k); // урок 1: соперник ходит чуть медленнее игрока
   { const Vl = D.svob && D.svob.volosok, hq = Vl && Vl.vkl && S.doma.find(q => q.tip === 'hq' && q.vlad === 2 && q.vol); if (hq && hq.vol.otv == null && S.t >= hq.vol.do - Vl.s + Vl.bot_s) { hq.vol.otv = 0; for (const q of S.doma.filter(q => q.vlad === 2 && q !== hq && q.n >= 4).sort((x, y) => y.n - x.n).slice(0, Vl.bot_ruk)) hq.vol.otv += hodP(S, D, q.id, hq.id); if (hq.vol.otv) return; } } // «Волосок»: Ядро соперника пробито — через bot_s секунд он шлёт подмогу с bot_ruk самых полных планет (один раз за волосок)
   const uch = D.uchenik != null && (!S.bilYadro || S.t < S.bilT + (D.svob.bot.uchenik.otvet_s || 0)) && S.t < D.uchenik, /* otvet_s: после удара игрока соперник отвечает по Ядру не сразу */ bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
   { const Pr = D.pristrel, c = Pr && uch && !S.bilYadro && !T.pristrel && S.poslano && S.t >= Pr.s && S.doma.find(q => q.tip === 'hq' && q.vlad === 1); if (c) for (const a of S.doma.filter(q => q.vlad === 2).sort((x, y) => (y.tip === 'hq') - (x.tip === 'hq') || y.n - x.n)) { const tk = pricel(S, D, a, c), z = zalp(D, a); if (tk && z >= Pr.iskr) { T.pristrel = true; hodP(S, D, a.id, -1, false, { ...tk, sila: Pr.iskr / z }); return; } } } // «Пристрелка» (svob.bot.uchenik.pristrel → D.pristrel, кладёт vUroven): на уроке соперник один раз бьёт в Ядро игрока малым залпом iskr искр — взять Ядро им нельзя, зато видно, что Ядра и есть цель; настоящий удар ждёт, как и раньше
+  { const z = !uch && UM.zvezda(S, D, 2); if (z && UM.sdelat(S, D, z)) return; } // «Сверхновая»: спелую Звезду компьютер видит в каждый ход, не только в ходы ума
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, T.ruki, bezHq); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
@@ -117,7 +120,7 @@ export function shag(N, T, S, D, dt) {
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
-  for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c));
+  const tS = ST.tochka(S, D, h[i].ist, h[i].c); for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c) || tS && { ...tS, ...pricel(S, D, x, h[i].c) }); // «Ставка»: Ядро без запаса — веером
 }
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
