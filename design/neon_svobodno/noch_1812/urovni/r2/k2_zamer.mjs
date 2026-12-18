@@ -2,7 +2,7 @@
 // Кандидаты кладутся в память так же, как design/neon_svobodno/urovni_1812/polozhit.py (urovni.json → bloki/strazhi, urok_doma → neon.json uroki.uzly),
 // только уроки 4.1 и 5.1 тоже: 4.1 → uzly["7"], 5.1 → uzly["9"] (ступени blok.js; у 6.1 ступень 11, узла-урока нет — бой берёт свои doma).
 // zakon_sop (вариант «Котёл» a7) — как предлагает a7: закон только у стража, кладётся в числа партии после сборки; в копии игры нужна строка yadro в sim.js.
-//   node k2_zamer.mjs zamer кандидаты[,ещё…|main] места(4.1,…|с2) [партий=60] [выход.json]
+//   [TH=4] node k2_zamer.mjs zamer кандидаты[,ещё…|main] места(4.1,…|с2) [партий=60] [выход.json]
 //   [STRAZH=3] node k2_zamer.mjs pohod кандидаты[,ещё…|main] [походов=100]   (STRAZH — до какого стража, по умолчанию 2)
 // Новичок — как urovni_1812/zamer/zamer.mjs (касание раз в 1,9 с ± 40 %, 80 % из Ядра, ближняя не своя, дрожь 0,25).
 // Выпускник — как pervye_boi_1812/vypusknik.mjs → igra (раз в 2,2 с, Ядро от 10 искр, поправка на ус, дрожь 0,15), с полем стража faza 0/1.
@@ -15,7 +15,7 @@ const SIM = await import(R + '/proby/neon/svobodno/sim.js'), NT = await import(R
 const PU = await import(R + '/design/neon_svobodno/polya/pole_ur.mjs');
 const { shag, poslat, zalp, bronya, vidno, pricel } = SIM, { J, RAW, NJ, MJ, MESTA, klyuch, sobrat } = PU;
 const UJ = J('urovni.json'), rng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, med = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : NaN;
-const UROK = { '1.1': '1', '2.1': '3', '3.1': '5', '4.1': '7', '5.1': '9', '7.1': '13' };
+const UROK = { '1.1': '1', '2.1': '3', '3.1': '5', '4.1': '7', '5.1': '9', '7.1': '13', '10.1': '19' };
 function polozhit(C) { for (const [k, c] of Object.entries(C)) { if (k.startsWith('_')) continue;
     if (k.startsWith('с')) { UJ.strazhi[+k.slice(1) - 1] = Object.fromEntries(Object.entries(c).filter(([kk]) => kk !== 'trudnost')); continue; }
     const [b, u] = k.split('.').map(Number), nw = Object.fromEntries(Object.entries(c).filter(([kk]) => !kk.startsWith('urok_') && kk !== 'trudnost'));
@@ -63,7 +63,7 @@ const [REZH, KF = 'main', A3, A4, A5] = process.argv.slice(2);
 for (const f of KF.split(',')) if (f !== 'main') polozhit(JSON.parse(readFileSync(f, 'utf8')));
 if (REZH === 'zamer') { const N = +(A4 || 60), out = [];
   for (const k of (A3 || '4.1,4.2,4.3,4.4,4.5').split(',')) { const M = MESTO(k), fazy = MESTA[M].boss ? [0, 1] : [0];
-    for (const faza of fazy) { const n = [], v = []; for (let s = 1; s <= N; s++) { n.push(novichok(M, s, { faza })); v.push(vypusknik(M, s, { faza })); }
+    for (const faza of fazy) { const n = [], v = []; for (let s = 1; s <= N; s++) { const th = process.env.TH ? +process.env.TH : null; n.push(novichok(M, s, { faza, th })); v.push(vypusknik(M, s, { faza, th })); }
       const u = PU.sobrat(UJ, { ...MESTA[M], faza }, 1).u, row = { k: k + (MESTA[M].boss ? ' поле ' + (faza + 1) : ''), imya: u && u.imya, nov: svod(n, N), vyp: svod(v, N) }; out.push(row);
       console.log(`${row.k} ${String(row.imya).padEnd(14)} | новичок ${row.nov.pob}% (<20 с ${row.nov.por20}%, конец ${row.nov.konec} с) ${evS(row.nov.ev)} | выпускник ${row.vyp.pob}% (пораж. ${row.vyp.por}%, <20 с ${row.vyp.por20}%, конец ${row.vyp.konec} с) ${evS(row.vyp.ev)}`); } }
   if (A5) writeFileSync(A5, JSON.stringify(out)); }
