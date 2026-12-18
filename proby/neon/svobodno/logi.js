@@ -33,7 +33,7 @@ export function sozdatLog() {
   // Каждый кадр до разбора событий экраном: новые посылы, события S.sob, силы по часам партии.
   function kadr(S) {
     if (!L) return;
-    for (const d of S.doma) for (const o of d.ochered) if (!videl.has(o)) { videl.add(o); if (o.pr) continue; /* порох (svob.poroh) вылетел сам: в логе он событием poroh, не посылом */
+    for (const d of S.doma) for (const o of d.ochered) if (!videl.has(o)) { videl.add(o); if (o.pr || o.ry) continue; /* o.ry — планету поднял «Ряд», не жест; порох (svob.poroh) вылетел сам: в логе он событием poroh, не посылом */
       if (L.hody.length < K.hodov_max) L.hody.push([okr(S.t), d.vlad, d.id, o.v, o.ost + (o.dar || 0)]); else L.obrezano++; }
     for (const e of S.sob) {
       if (K.schitat.includes(e.tip)) { const kl = e.tip + '.' + (e.vlad || 0); L.schet[kl] = (L.schet[kl] || 0) + 1; continue; }
