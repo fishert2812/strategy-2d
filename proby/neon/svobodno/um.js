@@ -5,7 +5,7 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel, pricel } from './sim.js';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel, pricel, sn, botFokus } from './sim.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -47,6 +47,7 @@ export const porIgla = (S, D, d, c) => { const P = D.svob && D.svob.poroh, F = D
 const porZash = (S, D, c, kto, T) => { const P = D.svob && D.svob.poroh, s = T && T.cel === c.id && S.doma[(T.ist || [])[0]]; if (!P || !P.vkl || !P.um || !c.por || c.vlad !== kto || !s) return 1; const L = Math.hypot(T.x - s.x, T.y - s.y) || 1, e = porohCel(S, D, c, 3 - kto, (T.x - s.x) / L, (T.y - s.y) / L); return e && !e.sam && S.doma[e.dom].vlad === kto ? 1 + P.um * Math.min(1, e.n / P.max) : 1; };
 export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit = true) {
   const B = D.bot, U = D.um, moi = S.doma.filter(d => d.vlad === kto); if (!moi.length || !U) return null;
+  { const z = sn(D) && sn(D).hod(S, D, kto); if (z) return z; } // «Сверхновая»: залп через спелую Звезду, когда заряд перейдёт к нему
   const P = potoki(S, D), tg = chit ? chitat(S, D, kto, P) : null, svob = new Map(); // сколько искр планета может отдать, не погибнув: вся половина, если ей ничто не грозит или её уже не спасти
   for (const d of moi) { const k = polovina(D, d); if (k < 2) continue; const tak = prognoz(D, d, P[d.id], U.vidit_s, uhodit(d), S), bez = prognoz(D, d, P[d.id], U.vidit_s, uhodit(d) + k, S); svob.set(d.id, tak.vlad !== kto ? { k, uvod: true } : bez.vlad === kto ? { k } : null); }
   let luch = null;
@@ -69,7 +70,8 @@ export function hod(S, D, kto, ruk = 0, bezHq = false, tolkoSvoi = false, chit =
   return luch;
 }
 // Финт (um.fint): сильный ум (sila ≥ fint.sila_ot) с шансом shans держит прицел на чужой планете и отпускает без залпа (sim.js: plan.fint) — читающий тратит время на подмогу.
-export function sdelat(S, D, h, sila = 0) { const Fn = D.um && D.um.fint; if (Fn && Fn.vkl && sila >= Fn.sila_ot && h.c.vlad && h.c.vlad !== h.ist[0].vlad && S.r() < Fn.shans) { let f = 0, n = 0; for (const d of h.ist) { n += poslat(S, D, d.id, h.c.id); if (d.plan && d.plan.pora > S.t) { d.plan.fint = true; f++; } } if (f) { S.sob.push({ tip: 'um_fint', dom: h.c.id, n: f, vlad: h.ist[0].vlad }); return f; } if (n || h.ist.some(d => d.plan)) { if (n) S.sob.push({ tip: 'um_' + h.vid, dom: h.c.id, n, vlad: h.ist[0].vlad }); return n; } } /* финт не вышел (прицел не держат: залп ушёл сразу или ждёт перезарядки) — ход уже сделан, второй раз его не шлём (находка А, konkurs_1712/dovodka/kompyuter_pricel.md) */
+export function sdelat(S, D, h, sila = 0) { if (h.vid === 'zvezda') { const d = h.ist[0], B = D.svob.bot, k = d.vlad === 2 && B ? (S.r() * 2 - 1) * B.razbros : 0, dx = h.tochka.x - d.x, dy = h.tochka.y - d.y, t = { x: h.tochka.x - dy * k, y: h.tochka.y + dx * k, cel: -1 }; if (d.vlad === 2) { const f = botFokus(D, d, t); if (f.rb != null) { t.rb = f.rb; t.pora = S.t + f.derzhat; } } /* рука компьютера дрожит и держит иглу, как в обычном залпе */ const n = poslat(S, D, d.id, -1, false, t) || (d.plan ? 1 : 0); if (n) S.sob.push({ tip: 'um_zvezda', dom: h.c.id, n, vlad: d.vlad }); return n; }
+  const Fn = D.um && D.um.fint; if (Fn && Fn.vkl && sila >= Fn.sila_ot && h.c.vlad && h.c.vlad !== h.ist[0].vlad && S.r() < Fn.shans) { let f = 0, n = 0; for (const d of h.ist) { n += poslat(S, D, d.id, h.c.id); if (d.plan && d.plan.pora > S.t) { d.plan.fint = true; f++; } } if (f) { S.sob.push({ tip: 'um_fint', dom: h.c.id, n: f, vlad: h.ist[0].vlad }); return f; } if (n || h.ist.some(d => d.plan)) { if (n) S.sob.push({ tip: 'um_' + h.vid, dom: h.c.id, n, vlad: h.ist[0].vlad }); return n; } } /* финт не вышел (прицел не держат: залп ушёл сразу или ждёт перезарядки) — ход уже сделан, второй раз его не шлём (находка А, konkurs_1712/dovodka/kompyuter_pricel.md) */
   let n = 0; for (const d of h.ist) { const tk = porIgla(S, D, d, h.c); n += poslat(S, D, d.id, h.c.id, false, tk) || (tk && d.plan ? polovina(D, d) : 0); } if (n) S.sob.push({ tip: 'um_' + h.vid, dom: h.c.id, n, vlad: h.ist[0].vlad }); return n; } // событие um_<приём> идёт счётом в лог партии (neon.json → logi.schitat)
 
 // Телеграф (ТРИЗ «Прицел виден»): пока соперник держит палец, его прицел виден — S.teleg[кто] = { ist: [id], cel, x, y, rb, s } — то же, что рисует экран
@@ -86,3 +88,4 @@ export function chitat(S, D, kto, P) { const U = D.um, Q = U.teleg, T = S.teleg 
 export function botTeleg(S, D, kto) { const F = D.svob && D.svob.fokus; if (!F) return null; const ist = S.doma.filter(d => d.vlad === kto && d.plan && d.plan.vl === kto && d.plan.rb != null && d.plan.pora > S.t); if (!ist.length) return null;
   const q = ist[0].plan, ost = q.pora - S.t, rb = Math.min(F.veer, q.rb + ost * (F.veer - F.igla) / F.s);
   return { ist: ist.filter(d => d.plan.x === q.x && d.plan.y === q.y).map(d => d.id), cel: q.cel == null ? -1 : q.cel, x: q.x, y: q.y, rb, s: F.s * (F.veer - rb) / (F.veer - F.igla) }; }
+export const zvezda = (S, D, kto) => sn(D) && sn(D).hod(S, D, kto); // «Сверхновая»: ход через Звезду (natyag.js зовёт в каждый ход)
