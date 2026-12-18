@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # номер версии «Свободного выстрела» считается по истории
       - run: bash tools/install_godot.sh
       - run: bash tools/web/build.sh out/site
       - run: bash tools/web/build.sh out/site/ruchi res://proby/streams.tscn  # проба «Ручьи» (Godot) подадресом /ruchi/
@@ -26,6 +28,7 @@ jobs:
       - run: cp -r proby/bashni out/site/bashni  # «Башни на столе» (Three.js) подадресом /bashni/, three берёт из ../zaplyv/
       - run: cp -r proby/neon out/site/neon  # «Башни · неон» (Three.js), форк «Башен» подадресом /neon/, three берёт из ../zaplyv/
       - run: cp -r proby/neon1 out/site/neon1  # первая версия неона (main 97fdda2), для сравнения, подадресом /neon1/
+      - run: bash tools/web/svob_versiya.sh out/site/neon/svobodno  # растущий номер версии: плашка «Вышла новая версия» и защита от старой страницы
       - name: Выложить в ветку Pages
         run: |
           # Папки проб открытых PR (web_pr.yml, …/pr/<N>/) переживают выкладку main: берём их из прежней ветки Pages.
