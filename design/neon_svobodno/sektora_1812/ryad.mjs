@@ -1,0 +1,5 @@
+// «Ряд»: бой с правилом и без. node cep.mjs [партий=20] [места] [sila]. Счёт: побед, длина, сколько залпов игрока подхвачено цепью, сколько планет берёт один жест.
+import { igra, MESTA, klyuch } from '../pervye_boi_1812/vypusknik.mjs';
+const N = +process.argv[2] || 20, mesta = (process.argv[3] || '15,16,17,18,20,21,22,25,26,27,28,76').split(',').map(Number), sila = +process.argv[4] || 1;
+for (const vkl of [false, true]) { let p = 0, n = 0, v = 0; const t = [], po = []; for (const M of mesta) { let pm = 0; const tm = []; for (let s = 1; s <= N; s++) { const q = igra(M, s, 150, 0, { th: 1.6, razb: 0.15, nastroj: P => { P.svob.ryad.vkl = vkl; P.svob.ryad.sila = sila; } }); v++; if (q.itog === 1) { p++; pm++; t.push(q.t); tm.push(q.t); } else if (!q.itog) n++; } tm.sort((a, b) => a - b); po.push(`${klyuch(MESTA[M])}:${Math.round(100 * pm / N)}%/${tm.length ? Math.round(tm[tm.length >> 1]) : '-'}`); } t.sort((a, b) => a - b);
+  console.log(`ряд ${vkl ? 'ВКЛ' : 'выкл'}: побед ${Math.round(100 * p / v)} %, половина к ${Math.round(t[t.length >> 1])} с, 90 % к ${Math.round(t[Math.floor(t.length * .9)])} с, ничьих ${n} | ${po.join(' ')}`); }
