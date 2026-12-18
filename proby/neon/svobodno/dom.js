@@ -35,7 +35,7 @@ export function sozdat(GS, K) {
       const im = GS.sl(d.ya || GS.tekst.moya); if (im) { ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A; tekst(ctx, im, cx, cy + Rc + 22, 14, svetlee(mc, 0.7)); ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; } }
     // друг: звезда его цвета со своим рисунком лучей; дуэли вечера — скопление за ним, в стороне от имени и счёта. Нет друга — туманность его цвета
     const D = P.drug, gd = g(D.k), rs = mulberry32(1812);
-    if (d.drug) { const cB = svetlee(dc, 0.5), pu = 0.9 + 0.1 * Math.sin(t * 2.4), sch = d.drug.schet, n = sch ? Math.min(V.vecher.max, sch[0] + sch[1]) : 0, moih = sch && n ? Math.round(n * sch[0] / (sch[0] + sch[1])) : 0;
+    if (d.drug) { const cB = svetlee(dc, 0.5), pu = 0.9 + 0.1 * Math.sin(t * 2.4), sch = d.drug.schet, vch = d.drug.vecher, n = vch ? Math.min(V.vecher.max, vch[0] + vch[1]) : 0, moih = n ? Math.round(n * vch[0] / (vch[0] + vch[1])) : 0; /* счёт у имени — за всё время, скопление — дуэли этого вечера */
       for (let i = 0; i < n; i++) { const ug = rs() * TAU, rr = Math.sqrt(rs()) * V.vecher.razbros, vel = 0.35 + 0.65 * rs(), x = D.x + V.vecher.mesto[0] + Math.cos(ug) * rr + 2 * Math.sin(t * 0.5 + i), y = D.y + V.vecher.mesto[1] + Math.sin(ug) * rr * 0.8 + 2 * Math.cos(t * 0.4 + i * 1.3), c2 = i < moih ? mc : dc, mg = 0.78 + 0.22 * Math.sin(t * (0.8 + rs()) + i * 1.7), r = 2.6 + vel * 4.2;
         svet(ctx, x, y, r * 4, c2, A * (0.3 + 0.35 * vel) * mg); svet(ctx, x, y, r * 1.1, svetlee(c2, 0.65), A * (0.65 + 0.35 * vel) * mg, 2); }
       svet(ctx, D.x, D.y, 70 * pu * (1 + 0.3 * gd), dc, A * (0.55 + 0.3 * gd)); if (gd > 0.02) { svet(ctx, D.x, D.y, 84, mc, A * 0.6 * gd); svet(ctx, D.x, D.y, 30, '#ffffff', A * 0.35 * gd, 2); }
@@ -67,7 +67,7 @@ export function sozdat(GS, K) {
     vniz(e) { if (!pos || Math.hypot(e.clientX - pos.x, e.clientY - pos.y) > pos.R * V.zhest.vzyat_k) return false; zh = { id: e.pointerId, x: null, y: null, cel: '' }; try { e.target.setPointerCapture(e.pointerId); } catch (_) {} return true; }, // жест начинается только на моей звезде
     dvig(e) { if (!zh || zh.id !== e.pointerId) return false; zh.x = e.clientX; zh.y = e.clientY; zh.cel = celPod(zh.x, zh.y); return true; },
     verh(e, otmena) { if (!zh || zh.id !== e.pointerId) return false; const k = zh.cel; zh = null; if (k && !otmena) GS.zapusk(k); return true; }, // запускает только отпускание на горящей цели
-    info: () => pos && { x: pos.x, y: pos.y, R: pos.R, drug: { ...pos.drug }, pis: pos.pis.map(q => ({ ...q })), put: pos.put.map(q => ({ k: q.k, x: q.x, y: q.y, r: q.r, imya: q.m.Z.imya })), cel: zh ? zh.cel : null },
+    info: () => pos && { x: pos.x, y: pos.y, R: pos.R, drug: { ...pos.drug, schet: pos.d.drug ? pos.d.drug.schet : null, imya: pos.d.drug ? pos.d.drug.imya : '' }, pis: pos.pis.map(q => ({ ...q })), put: pos.put.map(q => ({ k: q.k, x: q.x, y: q.y, r: q.r, imya: q.m.Z.imya })), cel: zh ? zh.cel : null },
   };
 }
 // Данные и запуск дома для карты (main.js отдаёт это в obnovit({ dom })). c: Q — параметры адреса, vkl — галочка sv_dom, V — galaktika.json → dom,
@@ -75,11 +75,11 @@ export function sozdat(GS, K) {
 export function opcii(c) {
   const q = c.Q.get('dom3'), obr = q && q !== '0' ? q : ''; if (!(obr || c.vkl) || !c.V) return null;
   const sfx = c.Q.get('profil') || '', chit = k => { try { return JSON.parse(c.mem.getItem(k + sfx) || 'null'); } catch (_) { return null; } }, klik = s => { const b = c.dok.querySelector(s); if (b) b.click(); return !!b; };
-  let kesh = null, keshT = 0; const O = c.V.obrazec, drug1 = () => (chit('neon_druzya') || [])[0] || null;
+  let kesh = null, keshT = 0; const O = c.V.obrazec, par = s => Array.isArray(s) && s.length === 2 && s[0] + s[1] > 0 ? s : null, drug1 = () => { const sp = chit('neon_druzya') || [], z = chit('neon_schet') || {}; return sp.find(q => q.id === z.posl) || sp[0] || null; }; /* на доме — друг, с которым играл последним */
   return {
-    dannye() { if (obr) return obr === 'nov' ? { drug: null, pisma: O.pisma.slice(1, 2) } : { drug: { imya: O.drug, schet: O.schet }, pisma: O.pisma };
-      if (kesh && Date.now() - keshT < 2000) return kesh; keshT = Date.now(); const dr = drug1(), v = chit('neon_vecher'), sv = v && Array.isArray(v.s) && Date.now() - v.t < c.V.vecher.chasov * 3600e3 && v.s[0] + v.s[1] > 0;
-      return kesh = { ya: (ya => ya && ya.svoe ? ya.imya : '')(chit('neon_ya')), drug: dr ? { imya: dr.imya, schet: sv ? v.s : null } : null, pisma: [] }; }, // почты в игре ещё нет (доска, строка 20): писем 0
+    dannye() { if (obr) return obr === 'nov' ? { drug: null, pisma: O.pisma.slice(1, 2) } : { drug: { imya: O.drug, schet: O.schet, vecher: O.schet }, pisma: O.pisma };
+      if (kesh && Date.now() - keshT < 2000) return kesh; keshT = Date.now(); const dr = drug1(), v = chit('neon_vecher'), vch = v && Date.now() - v.t < c.V.vecher.chasov * 3600e3 ? par(v.s) : null, vse = dr ? par((chit('neon_schet') || {})[dr.id]) : null;
+      return kesh = { ya: (ya => ya && ya.svoe ? ya.imya : '')(chit('neon_ya')), drug: dr ? { imya: dr.imya, schet: vse || vch, vecher: vch } : null, pisma: [] }; }, // почты в игре ещё нет (доска, строка 20): писем 0
     zapusk(k) { c.zapis && c.zapis(k); if (k === 'boj') return c.igrat();
       if (k === 'drug' || k === 'mesto') { if (!klik('#menu [data-m="drug"]')) return; const dr = drug1(); setTimeout(() => { if (!(dr && klik(`#menu [data-m="dr_zov"][data-id="${dr.id}"]`)) && k === 'mesto') klik('#menu [data-m="d_pozvat"]'); }, 60); } }, // друг в сети — зовём его сразу; место друга — зов с кодом; письма ждут почты
   };

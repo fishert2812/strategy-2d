@@ -10,6 +10,7 @@ import { pryamo } from './pryamo.js';
 import { sozdatDruzej } from './druzya.js';
 import { tx } from './teksty.js';
 import { sozdat as sozdatKolodu } from './koloda.js';
+import { sozdat as sozdatSchet } from './schet.js';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -51,6 +52,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   }
   // Поля «Вдвоём» (polya_vdvoem.json, адрес ?polya=1 — по кругу без повторов, ?polya=<ключ> — одно поле): поле выбирает хозяин и шлёт ключ в «старте» и «состоянии» (pl); правила боя те же
   const DZ = D.svob && D.svob.duel_zakonov, KOL = DZ && DZ.koloda ? sozdatKolodu({ Z: () => DZ }, { mem: localStorage, klyuch: 'neon_koloda' + PROF, chas: () => Date.now() }) : null; let kzK = null; const kzDa = () => !!KOL && zkK.includes('sv_koloda'); /* «Колода законов дуэли» (koloda.js): kzK = [карта, сколько дуэлей ей осталось]; хозяин шлёт её в «старте» и при возврате (kz), карта у обоих одна */
+  const SCH = sozdatSchet({}, { mem: localStorage, klyuch: 'neon_schet' + PROF }); let drugId = ''; /* счёт с этим другом за всё время (schet.js): дом-галактика пишет его у звезды друга */
   let zkK = []; const zkProv = z => Array.isArray(z) ? z.filter(k => D.opyty.some(o => o.k === k && o.vdvoem)).slice(0, 16) : []; /* zk — галочки правил и законов хозяина (opyty с меткой vdvoem): идут другу в «старте», правило у обоих одно */ let plK = '', plSem = 0; let msK = 0; /* «Месть» вдвоём: сторона (1 хозяин, 2 друг), проигравшая прошлую партию; хозяин шлёт её в «старте» (ms), у обоих она одна */ const plSp = () => svR && D.polya_vdvoem ? D.polya_vdvoem.spisok : [], plNajti = k => plSp().find(p => p.k === k) || null;
   const plVybrat = s => { const q = new URLSearchParams(location.search).get('polya'), sp = plSp(); if (!q || q === '0' || !sp.length) return ''; if (plNajti(q)) return q; plSem = plSem || (s >>> 0) || 1; return sp[(plSem + schet[0] + schet[1]) % sp.length].k; };
   function start(semya, pl = '') { // новая партия у обоих: одни и те же числа, расклад по semya
@@ -121,7 +123,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
       OT.z(MZ.vd, MZ.versiya + ' ' + m.ver, MZ.moya + ' ' + D.versiya); if (m.ver > D.versiya) { sv.poslat({ t: 'obnovlyayus', ot: moj, komu: m.ot }); obnovitsya(); } else { sv.poslat({ t: 'staraya', ot: moj, komu: m.ot, ver: D.versiya }); if (!zametka) { zametka = TX('drug_obnovlyaet'); ekran(); } } return; }
     if (rol === 'g' && !igra && m.komu === moj && (m.t === 'staraya' && m.ver > D.versiya || m.t === 'obnovlyayus')) { if (m.t === 'staraya') obnovitsya(); else if (!zametka) { zametka = TX('drug_obnovlyaet'); ekran(); } return; }
     if (m.t === 'propal') { OT.z('друг', 'свернул или закрыл игру'); slyshal = t - O.zhdat_s * 1000 - 1; return; } // друг свернул или закрыл игру: пауза сразу
-    if (m.ya && (m.t === 'privet' || m.t === 'start')) DR.dobavit(m.ya); // сыграли вдвоём — уже друзья
+    if (m.ya && (m.t === 'privet' || m.t === 'start')) { DR.dobavit(m.ya); drugId = String(m.ya.id || ''); } // сыграли вдвоём — уже друзья
     if (rol === 'h' && m.t === 'privet' && !igra && !gost) { gost = m.ot; const s = nachat(m.p); start(s, plK); }
     else if (rol === 'h' && m.t === 'privet' && igra && m.ot === gost && !znaet) sv.poslat({ t: 'start', ot: moj, komu: gost, semya: z, ver: D.versiya, e: m.p, ya: DR.ya(), ...(svR ? { sv: 1 } : {}), ...(plK ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}), ...(msK ? { ms: msK } : {}), ...(kzK ? { kz: kzK } : {}) });
     // повтор «старта» той же партии (хозяин отвечает на каждый «привет») партию друга не обнуляет
@@ -239,7 +241,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
       if (itog || !znaet) return 0; const T = tik + 1, m = rol === 'g' ? -1 : 1, t = tk && P.svob ? [(m * tk.x) || 0, (m * tk.y) || 0, tk.cel == null ? -1 : tk.cel, tk.rb == null ? -1 : tk.rb] : null; // t — точка свободного выстрела на поле хозяина: у друга поле повёрнуто, точку поворачиваем обратно; id планет те же
       const h = t ? [T, iz, v, t] : [T, iz, v]; (vvod[T] = vvod[T] || []).push([svoj(), iz, v, t]); // свой ход — на следующий такт, сразу у себя и сразу другу
       shli({ t: rol, ot: moj, z, k: tik, c: [h], n: ++hodN }); OT.z('мой ход', iz + '→' + (t && t[2] >= 0 ? 'своя ' + t[2] : v), t ? '(' + t[0].toFixed(2) + ', ' + t[1].toFixed(2) + ')' + (t[3] >= 0 ? ' веер ' + t[3].toFixed(3) : '') : '', 'т' + T + (c.S().doma[iz].vystT != null && c.S().t - c.S().doma[iz].vystT < (c.S().doma[iz].zar || 0) ? ' ждёт зарядки' : '')); poslK = tik; poslT = performance.now(); V.poslano++; V.poslT = V.t; return k; },
-    konec(S) { const pob = S.itog === 1; igra = false; zabyt(); schet[pob ? 0 : 1]++; vechZap(); ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
+    konec(S) { const pob = S.itog === 1; igra = false; zabyt(); schet[pob ? 0 : 1]++; vechZap(); SCH.dobavit(drugId, pob); ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
       $('ktitul').textContent = tx(D.tekst, pob ? 'itog.pobeda' : 'itog.pogaslo'); $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = TX('revansh');
       $('ktext').innerHTML = `<small>${TX(m ? 'itog_min' : 'itog', { m, s, n: S.zahvatov || 0 })}</small><br>${TX('schet', { a: schet[0], b: schet[1] })}<br><span class="drzh"></span>${kzK && !pob ? `<br><span class="kzsm" style="display:inline-block;padding:14px 18px;text-decoration:underline">${TX('smenit_zakon')}</span>` : ''}`; },
     pricel(q, shag) { if (!igra || !sv || itog) return; const t = performance.now(); if (!q) { if (prBylo) { prBylo = false; shli({ t: 'pricel', ot: moj, z }); } return; } if (t - prSl < shag * 1000) return; prSl = t; prBylo = true; const g = rol === 'g' ? -1 : 1;
