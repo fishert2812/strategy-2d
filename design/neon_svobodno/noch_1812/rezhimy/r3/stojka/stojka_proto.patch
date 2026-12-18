@@ -1,0 +1,49 @@
+diff --git a/proby/neon/svobodno/sim.js b/proby/neon/svobodno/sim.js
+index 43a9f8e..3d8180f 100644
+--- a/proby/neon/svobodno/sim.js
++++ b/proby/neon/svobodno/sim.js
+@@ -1,3 +1,4 @@
++import * as SJ from './stojka.js'; // «Стойка» (svob.stojka): залп в планету с прицелом срывает прицел
+ // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
+ // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
+ 
+@@ -230,7 +231,7 @@ export function poslat(S, D, izId, vId, vTakt = false, tochka = null) { // vTakt
+   if (D.svob) { let cel = tochka.cel == null ? -1 : tochka.cel, L = luch(S, D, iz, tochka.x, tochka.y, cel), rb = tochka.rb; const Sv = D.svob.svoya;
+     { const q = svoyaVPustote(S, D, iz, tochka, L); if (q) { tochka = q; cel = q.cel; L = luch(S, D, iz, tochka.x, tochka.y, cel); } } /* залп прошёл сквозь свою планету и дальше ушёл в пустоту или за край — искры остаются в последней своей планете на пути (Роман 17.12: «все равно промахиваешься по своей… Пролетают снаряжу насквозь»); камень на пути гасит искры, как прежде */
+     if (Sv && Sv.veer_k && cel >= 0 && S.doma[cel] && S.doma[cel].vlad === iz.vlad && S.doma[cel] !== iz) { const c = S.doma[cel], Lc = Math.hypot(c.x - iz.x, c.y - iz.y) || 1; rb = Math.min(rb == null ? 0 : rb, Sv.veer_k * rPop(D, c) / Lc); } /* пополнение своей — не выстрел на меткость: веер не шире самой планеты, быстрый жест издалека не теряет искры (замер 17.12: с 8,5 клетки терялось 37 %, с 10,4 — 51 %) */
+-    iz.ochered.push({ v: L.dom, ost: k, t: 0, dar, tx: tochka.x, ty: tochka.y, cel, rb, shag: Math.min(D.voin.vyhod_s, (D.svob.zalp_s || 99) / (k + dar)), vet: D.veter ? D.veter.sila * (S.veter || 1) : 0, z: D.svob.proshivka && D.svob.proshivka.vkl ? S.sled++ : undefined, zp: vesPromaha(D, iz, k + dar) * vesFinala(S, D, iz) }); if (iz.zp) { if (vesPromaha(D, iz, k + dar) > 1) S.sob.push({ tip: 'zaryad', dom: iz.id, vlad: iz.vlad, ves: vesPromaha(D, iz, k + dar) }); iz.zp = 0; } /* «Промах заряжает»: залп уносит заряд промахов планеты */ /* z — номер залпа (прошивка); залп выходит коротким пучком (весь за zalp_s) и весь летит по ветру мига выстрела: искры приходят туда, куда показала нить */ if (D.rozhd && D.rost === 'posev' && D.posev && L.dom >= 0) poseyat(S, D, iz, S.doma[L.dom], k); } // v — планета, в которую луч придёт по прогнозу (−1 — мимо): её читают ум и почерк
++    iz.ochered.push({ v: L.dom, ost: k, t: 0, dar, tx: tochka.x, ty: tochka.y, cel, rb, shag: Math.min(D.voin.vyhod_s, (D.svob.zalp_s || 99) / (k + dar)), vet: D.veter ? D.veter.sila * (S.veter || 1) : 0, z: D.svob.proshivka && D.svob.proshivka.vkl ? S.sled++ : undefined, zp: vesPromaha(D, iz, k + dar) * vesFinala(S, D, iz) }); SJ.zalp(S, D, iz, S.doma[L.dom]); /* «Стойка»: залп в планету, что держит прицел, срывает его */ if (iz.zp) { if (vesPromaha(D, iz, k + dar) > 1) S.sob.push({ tip: 'zaryad', dom: iz.id, vlad: iz.vlad, ves: vesPromaha(D, iz, k + dar) }); iz.zp = 0; } /* «Промах заряжает»: залп уносит заряд промахов планеты */ /* z — номер залпа (прошивка); залп выходит коротким пучком (весь за zalp_s) и весь летит по ветру мига выстрела: искры приходят туда, куда показала нить */ if (D.rozhd && D.rost === 'posev' && D.posev && L.dom >= 0) poseyat(S, D, iz, S.doma[L.dom], k); } // v — планета, в которую луч придёт по прогнозу (−1 — мимо): её читают ум и почерк
+   else { iz.ochered.push({ v: vId, ost: k, t: 0, dar }); if (D.rozhd && D.rost === 'posev' && D.posev) poseyat(S, D, iz, v, k); }
+   ryad(S, D, iz, tochka);
+   if (iz.vlad === 1 && !(tochka && tochka.ryad)) { S.poslano++; S.poslT = S.t; }
+diff --git a/proby/neon/svobodno/stojka.js b/proby/neon/svobodno/stojka.js
+new file mode 100644
+index 0000000..1c88919
+--- /dev/null
++++ b/proby/neon/svobodno/stojka.js
+@@ -0,0 +1,25 @@
++// «Стойка» (svob.stojka, галочка sv_stojka, выключена; АРИЗ design/neon_svobodno/ariz_stojka_1812.md). Дуэль ковбоев:
++// кто выпустил залп в планету, которая держит видимый прицел (держат не меньше s_ot), тот срывает ей прицел — её игла в тот же миг снова веер.
++// Срыв — в миг отпускания (залп встал в очередь), не попадания. «В планету» — первая планета на пути луча (sim.js → luch, L.dom).
++// Компьютер: его прицел — d.plan (sim.js), срыв отодвигает plan.pora на полный фокус; сорвали otpustit раз — отпускает веером.
++// Человек: на планете остаётся время срыва d.sorv (число в S: вдвоём снимок едет другу через JSON); палец на своём телефоне начинает фокус заново.
++import { gotova, vidno, pricel } from './sim.js';
++export const vkl = D => { const K = D.svob && D.svob.stojka; return K && K.vkl ? K : null; };
++const derzhit = (F, q, t) => F.s * (F.veer - Math.min(F.veer, q.rb + (q.pora - t) * (F.veer - F.igla) / F.s)) / (F.veer - F.igla); // сколько секунд прицел уже сужается
++
++// sim.js → poslat: залп из iz ушёл, c — первая планета на его пути
++export function zalp(S, D, iz, c) { const K = vkl(D), F = D.svob.fokus; if (!K || !c || !c.vlad || c.vlad === iz.vlad) return; c.sorv = S.t;
++  const q = c.plan; if (!q || q.vl !== c.vlad || q.rb == null || !(q.pora > S.t) || derzhit(F, q, S.t) < K.s_ot) return;
++  q.sr = (q.sr || 0) + 1; if (q.sr >= K.otpustit) { q.rb = F.veer; q.pora = S.t; } else q.pora = S.t + F.s * (F.veer - q.rb) / (F.veer - F.igla);
++  S.sob.push({ tip: 'sorvan', dom: c.id, vlad: c.vlad }); }
++
++// main.js → svTeleg: палец держит прицел на своих планетах my (id), держит s секунд. Срыв свежий (не старше okno_s) — true: фокус заново
++export function palec(S, D, g, my, s) { const K = vkl(D); if (!K) return false; let da = false;
++  for (const id of my) { const d = S.doma[id], t = d && d.sorv; if (t == null || t <= (g.sv ?? -1) || S.t - t > K.okno_s) continue; g.sv = t; if (s >= K.s_ot) da = true; }
++  return da; }
++
++// Ум (natyag.js): игрок держит видимый прицел на планете компьютера kto дольше s_ot + um.reakciya_s — веер в стрелка с готовой планеты, что его видит
++export function hod(S, D, kto, um) { const K = vkl(D), T = S.teleg && S.teleg[3 - kto]; if (!K || !T || !(T.s >= K.s_ot + K.um.reakciya_s) || !(um > 0) || S.r() > um * K.um.dolya) return null;
++  const c = S.doma[T.cel], a = S.doma[(T.ist || [])[0]]; if (!c || c.vlad !== kto || !a || a.vlad !== 3 - kto) return null;
++  const d = S.doma.filter(d => d.vlad === kto && d.n >= K.um.min && !d.plan && gotova(S, D, d) && vidno(S, D, d, a)).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
++  const t = d && pricel(S, D, d, a); return t ? { d, t: { ...t, rb: D.svob.fokus.veer } } : null; }
