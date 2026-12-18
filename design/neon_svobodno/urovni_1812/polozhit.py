@@ -4,7 +4,7 @@ import json, sys, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'); K = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kandidaty.json')
 pu, pn = R + '/proby/neon/svobodno/urovni.json', R + '/proby/neon/svobodno/neon.json'
 U = json.load(open(pu)); D = json.load(open(pn)); C = json.load(open(K))
-UROK = {'1.1': '1', '2.1': '3', '3.1': '5', '4.1': '7', '5.1': '9', '7.1': '13'}  # 6.1 — не урок (ступень 11 без узла-урока), бой берёт свои doma
+UROK = {'1.1': '1', '2.1': '3', '3.1': '5', '4.1': '7', '5.1': '9', '7.1': '13', '10.1': '19'}  # 6.1 — не урок (ступень 11 без узла-урока), бой берёт свои doma
 for k, c in C.items():
     if k.startswith('_'): continue
     if k.startswith('с'): U['strazhi'][int(k[1:]) - 1] = {kk: vv for kk, vv in c.items() if kk not in ('trudnost',)}; continue  # страж: оба поля (doma/doma2, sv/sv2) кладём как есть
