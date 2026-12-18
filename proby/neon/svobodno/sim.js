@@ -268,7 +268,7 @@ export function shag(S, D, dt) {
   if (D.obmen) obmen(S, D, dt);
   const obr = D.svob && D.svob.chered && (S.tik = (S.tik || 0) + 1) % 2; // svob.chered: искры, пришедшие в один такт, через такт идут с конца — ничью в такт (обе стороны бьют одну планету, оба Ядра падают разом) не забирает всегда первая сторона
   for (let i = 0, N = S.voiny.length; i < N; i++) { const w = S.voiny[obr ? N - 1 - i : i];
-    if (w.ubit) continue;
+    if (w.ubit || S.itog) continue; /* партия кончилась в этот такт — остальные искры исход не переписывают (оба Ядра пали разом: победил тот, кто взял первым) */
     if (w.sv) { const q = svShag(S, D, w, dt, S.t, w.vet || 0, true); if (q) { w.ubit = true; if (q.dom) { if ((w.usil || 1) > 1 && q.dom.vlad !== w.vlad) S.sob.push({ tip: 'obhod', x: w.x, y: w.y, vlad: w.vlad, dom: q.dom.id, usil: w.usil, hq: q.dom.tip === 'hq' }); prishel(S, D, w, q.dom); } else { S.sob.push({ tip: q, x: w.x, y: w.y, vlad: w.vlad }); svZaryadPromaha(S, D, w); if (q === 'mimo') svKraj(S, D, w); } } continue; } // obhod — обходной удар дошёл до чужой планеты: вид празднует
     const c = S.doma[w.v], dx = c.x - w.x, dy = c.y - w.y, L = Math.hypot(dx, dy);
     if (L <= V.doshel) { w.ubit = true; prishel(S, D, w, c); continue; }
