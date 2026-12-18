@@ -8,6 +8,7 @@
 export function sozdat(GS, K) {
   const { svet, luchi, disk, luch, oblako, smes, vHex, hex, mulberry32, V } = K, TAU = Math.PI * 2, SHR = 'Inter, -apple-system, system-ui, sans-serif';
   const svetlee = (c, k) => vHex(smes(hex(c), [255, 255, 255], k));
+  const zn = {}; function znachok(im, c) { const kl = im + c, q0 = zn[kl]; if (q0) return q0.cv; const q = zn[kl] = { cv: null }, img = new Image(); img.onload = () => { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'); g.drawImage(img, 0, 0, 64, 64); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 64, 64); q.cv = s; }; img.src = 'ik/' + im + '.svg'; return null; } // значок письма — файл из ik/, окрашенный в цвет отправителя (значки кодом не рисуем)
   let zh = null, pos = null; const gor = {}; // zh — жест от моей звезды; pos — раскладка последнего кадра; gor — насколько разгорелась цель
   function raskl() { const { W, H } = GS.razmer(), x = W / 2, y = Math.round(H * V.moya.y), R = V.moya.r, d = GS.dannye();
     const put = GS.put().slice(0, V.put.length).map((m, i) => ({ k: i ? 'put' + i : 'boj', x: x + V.put[i][0], y: y + V.put[i][1], m }));
@@ -18,43 +19,43 @@ export function sozdat(GS, K) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // путь похода: первая звезда — следующий бой, она живее всех (крупнее, пульсирует, длинные лучи); дальние тише
     P.put.forEach((q, i) => { const Z = q.m.Z, gq = g(q.k), boj = !i, pu = boj ? 0.5 + 0.5 * Math.sin(t * TAU / V.boj.puls_s) : 0, a = A * V.put_a[i] * (1 + 0.15 * gq), R = 7.5 * (0.55 + 0.65 * Z.r) * (boj ? V.boj.razmer * (1 + 0.1 * pu) : 1 - 0.1 * i) * (1 + 0.3 * gq); q.r = Math.max(16, R * 2);
-      svet(ctx, q.x, q.y, R * (5 + 6 * Z.svet) * (1 + 0.3 * gq + 0.35 * pu), Z.c, Math.min(1, a * (0.7 + 0.3 * pu))); if (gq > 0.02) svet(ctx, q.x, q.y, 50, mc, A * 0.35 * gq);
+      svet(ctx, q.x, q.y, R * (5 + 6 * Z.svet) * (1 + 0.3 * gq + 0.35 * pu), Z.c, Math.min(1, a * (0.7 + 0.3 * pu))); if (gq > 0.02) { svet(ctx, q.x, q.y, 70, mc, A * 0.55 * gq); svet(ctx, q.x, q.y, 26, '#ffffff', A * 0.4 * gq, 2); }
       svet(ctx, q.x, q.y, R * 1.5, svetlee(Z.c, 0.7), Math.min(1, a * 1.1), 2);
       luchi(ctx, q.x, q.y, R * (boj ? 5 + 2.5 * pu : 2.2 + 2 * Z.svet), Z.c, a * (boj ? 0.6 + 0.3 * pu : 0.25), boj ? t * 0.05 : 0.05, boj ? 0 : 0.25); if (boj) luchi(ctx, q.x, q.y, R * 2.6, svetlee(Z.c, 0.5), a * 0.4, TAU / 8 - t * 0.08, 0); });
     // письма: кружат у моей звезды и по очереди подлетают к ней. Род виден по телу: от друга — малая звезда его лучей, от студии — белый блик-крест, подарок — тёплая пара
     d.pisma.forEach((rod, i) => { const c = V.pisma.cveta[rod] || '#f4f6ff', f = V.pisma.duga[0] + (i + 0.5) / d.pisma.length * (V.pisma.duga[1] - V.pisma.duga[0]) + V.pisma.kach * Math.sin(t * V.pisma.skorost * TAU + i * 1.9), /* письма держатся нижней дуги: верх отдан бою и другу */ pd = Math.pow(Math.max(0, Math.sin(t * TAU / V.pisma.podlet[1] + i * 2.1)), 6) * V.pisma.podlet[0];
       const x = cx + Math.cos(f) * (V.pisma.orbita[0] - pd), y = cy + Math.sin(f) * (V.pisma.orbita[1] - pd), k = 'p' + i, gq = g(k), mg = 0.8 + 0.2 * Math.sin(t * (2.3 + i * 0.7) + i * 2), cB = svetlee(c, 0.55); P.pis.push({ k, x, y, r: 16, rod });
-      svet(ctx, x, y, 26 * (1 + 0.5 * gq), c, A * (0.6 + 0.3 * gq) * mg); if (gq > 0.02) svet(ctx, x, y, 52, mc, A * 0.4 * gq);
-      if (rod === 'drug') { const s = luch(cB); for (let j = 0; j < V.drug.luchej; j++) { ctx.save(); ctx.translate(x, y); ctx.rotate(j * TAU / V.drug.luchej + t * 0.4); ctx.globalAlpha = A * 0.7 * mg; ctx.drawImage(s, 128, 0, 128, 8, 2, -1.1, 11, 2.2); ctx.restore(); } ctx.globalAlpha = 1; svet(ctx, x, y, 9, cB, A * mg, 2); }
-      else if (rod === 'dar') { const a2 = t * 2.2 + i; svet(ctx, x, y, 10, cB, A * mg, 2); svet(ctx, x + Math.cos(a2) * 9, y + Math.sin(a2) * 9, 5.5, '#ffffff', A * 0.9, 2); }
-      else { luchi(ctx, x, y, 15, cB, A * 0.8 * mg, TAU / 8, 0); svet(ctx, x, y, 8, '#ffffff', A * mg, 2); } });
+      const R = V.pisma.razmer * (1 + 0.25 * gq), zk = znachok(V.pisma.znachki[rod] || 'sparkles', cB);
+      svet(ctx, x, y, R * 3.2, c, A * (0.7 + 0.3 * gq) * mg); if (gq > 0.02) svet(ctx, x, y, 56, mc, A * 0.4 * gq); svet(ctx, x, y, R * 1.5, c, A * 0.55, 2);
+      if (zk) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; ctx.drawImage(zk, x - R, y - R, 2 * R, 2 * R); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; } else svet(ctx, x, y, R, cB, A * mg, 2); });
     // моя звезда: диск цвета игрока, свечение, свои лучи
     { const pu = 0.92 + 0.08 * Math.sin(t * 1.3); svet(ctx, cx, cy, Rc * 4.6 * pu, mc, A * 0.6); svet(ctx, cx, cy, Rc * 2.4, mcB, A * 0.55); const s = luch(mcB);
       for (let j = 0; j < 8; j++) { const ug = j * TAU / 8 + 0.05 + 0.3 * Math.sin(j * 2.7) + t * 0.02, L = Rc * 1.4 * (0.96 + 0.04 * Math.sin(t * 1.1 + j * 3)); ctx.save(); ctx.translate(cx, cy); ctx.rotate(ug); ctx.globalAlpha = A * 0.36; ctx.drawImage(s, 128, 0, 128, 8, Rc * 0.5, -1.2, L, 2.4); ctx.restore(); }
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; disk(ctx, cx, cy, Rc, svetlee(mc, 0.35), t, false); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; svet(ctx, cx, cy, Rc * 1.25, '#ffffff', A * 0.35, 2); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; disk(ctx, cx, cy, Rc, svetlee(mc, 0.35), t, false); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; svet(ctx, cx, cy, Rc * 1.25, '#ffffff', A * 0.35, 2);
+      const im = GS.sl(d.ya || GS.tekst.moya); if (im) { ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A; tekst(ctx, im, cx, cy + Rc + 22, 14, svetlee(mc, 0.7)); ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; } }
     // друг: звезда его цвета со своим рисунком лучей; дуэли вечера — скопление за ним, в стороне от имени и счёта. Нет друга — туманность его цвета
     const D = P.drug, gd = g(D.k), rs = mulberry32(1812);
     if (d.drug) { const cB = svetlee(dc, 0.5), pu = 0.9 + 0.1 * Math.sin(t * 2.4), sch = d.drug.schet, n = sch ? Math.min(V.vecher.max, sch[0] + sch[1]) : 0, moih = sch && n ? Math.round(n * sch[0] / (sch[0] + sch[1])) : 0;
       for (let i = 0; i < n; i++) { const ug = rs() * TAU, rr = Math.sqrt(rs()) * V.vecher.razbros, vel = 0.35 + 0.65 * rs(), x = D.x + V.vecher.mesto[0] + Math.cos(ug) * rr + 2 * Math.sin(t * 0.5 + i), y = D.y + V.vecher.mesto[1] + Math.sin(ug) * rr * 0.8 + 2 * Math.cos(t * 0.4 + i * 1.3), c2 = i < moih ? mc : dc, mg = 0.78 + 0.22 * Math.sin(t * (0.8 + rs()) + i * 1.7), r = 2.6 + vel * 4.2;
         svet(ctx, x, y, r * 4, c2, A * (0.3 + 0.35 * vel) * mg); svet(ctx, x, y, r * 1.1, svetlee(c2, 0.65), A * (0.65 + 0.35 * vel) * mg, 2); }
       svet(ctx, D.x, D.y, 70 * pu * (1 + 0.3 * gd), dc, A * (0.55 + 0.3 * gd)); if (gd > 0.02) { svet(ctx, D.x, D.y, 84, mc, A * 0.6 * gd); svet(ctx, D.x, D.y, 30, '#ffffff', A * 0.35 * gd, 2); }
-      { const s = luch(cB); for (let i = 0; i < V.drug.luchej; i++) { const L = (i % 2 ? 30 : 40) * (1 + 0.25 * gd); ctx.save(); ctx.translate(D.x, D.y); ctx.rotate(i * TAU / V.drug.luchej + 0.26 + t * 0.025); ctx.globalAlpha = A * (i % 2 ? 0.45 : 0.75); ctx.drawImage(s, 128, 0, 128, 8, 4, -1.6, L, 3.2); ctx.restore(); } ctx.globalAlpha = 1; }
+      { const s = luch(cB); for (let i = 0; i < V.drug.luchej; i++) { const L = (i % 2 ? V.drug.luch[0] : V.drug.luch[1]) * (1 + 0.6 * gd); ctx.save(); ctx.translate(D.x, D.y); ctx.rotate(i * TAU / V.drug.luchej + 0.26 + t * 0.025); ctx.globalAlpha = A * (i % 2 ? 0.45 : 0.75); ctx.drawImage(s, 128, 0, 128, 8, 4, -1.6, L, 3.2); ctx.restore(); } ctx.globalAlpha = 1; }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; disk(ctx, D.x, D.y, V.drug.r, dc, t, false); ctx.globalCompositeOperation = 'lighter'; svet(ctx, D.x, D.y, 16, cB, A * 0.8, 2);
       ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A; tekst(ctx, d.drug.imya, D.x, D.y + 34, 14, 'rgba(240,240,250,0.92)');
       if (sch) { ctx.font = `700 16px ${SHR}`; const a = String(sch[0]), b = String(sch[1]), sr = ' : ', wa = ctx.measureText(a).width, ws = ctx.measureText(sr).width, l = D.x - (wa + ws + ctx.measureText(b).width) / 2, yy = D.y + 54;
         tekst(ctx, a, l, yy, 16, svetlee(mc, 0.55), 700, 'left'); tekst(ctx, sr, l + wa, yy, 16, 'rgba(230,232,255,0.7)', 700, 'left'); tekst(ctx, b, l + wa + ws, yy, 16, svetlee(dc, 0.5), 700, 'left'); }
       ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter';
     } else { const ob = oblako(dc), mg = 0.75 + 0.25 * Math.sin(t * 1.2); // место друга: тусклая туманность его цвета, светлая, с искрой в середине
-      for (let i = 0; i < 6; i++) { const ug = rs() * TAU + t * 0.03, rr = 6 + rs() * 16, s = 26 + rs() * 18; ctx.globalAlpha = A * (0.2 + 0.1 * rs()) * mg * (1 + 0.6 * gd); ctx.drawImage(ob, D.x + Math.cos(ug) * rr - s, D.y + Math.sin(ug) * rr * 0.8 - s, 2 * s, 2 * s); } ctx.globalAlpha = 1;
-      svet(ctx, D.x, D.y, 44, dc, A * 0.3 * mg); svet(ctx, D.x, D.y, 7, svetlee(dc, 0.7), A * (0.55 + 0.3 * Math.sin(t * 2.1)), 2); if (gd > 0.02) svet(ctx, D.x, D.y, 56, mc, A * 0.45 * gd);
-      ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A; tekst(ctx, GS.tekst.pozvat_druga, D.x - 8, D.y + 46, 15, 'rgba(240,238,252,0.95)'); ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; }
+      for (let i = 0; i < 6; i++) { const ug = rs() * TAU + t * 0.03, rr = (6 + rs() * 16) * V.drug.mesto_k, s = (26 + rs() * 18) * V.drug.mesto_k; ctx.globalAlpha = A * (0.3 + 0.14 * rs()) * mg * (1 + 0.6 * gd); ctx.drawImage(ob, D.x + Math.cos(ug) * rr - s, D.y + Math.sin(ug) * rr * 0.8 - s, 2 * s, 2 * s); } ctx.globalAlpha = 1;
+      svet(ctx, D.x, D.y, 44 * V.drug.mesto_k, dc, A * 0.42 * mg); svet(ctx, D.x, D.y, 9, svetlee(dc, 0.7), A * (0.55 + 0.3 * Math.sin(t * 2.1)), 2); if (gd > 0.02) svet(ctx, D.x, D.y, 56, mc, A * 0.45 * gd);
+      ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A; { const { W } = GS.razmer(); ctx.font = `700 16px ${SHR}`; const w = ctx.measureText(GS.tekst.pozvat_druga).width / 2 + 10; tekst(ctx, GS.tekst.pozvat_druga, Math.min(D.x, W - w), D.y + 8, 16, '#ffffff', 700); } /* подпись стоит внутри туманности */ ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; }
     // имя звезды боя стоит у неё, слева; под ним — который бой
     if (P.put[0]) { const q = P.put[0], b = GS.boj(), im = GS.sl(q.m.Z.imya); ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A;
       if (im) { tekst(ctx, im, q.x - q.r - 8, q.y - 2, 16, '#ffffff', 700, 'right'); tekst(ctx, GS.tekst.boj.replace('{n}', b.n).replace('{m}', b.iz), q.x - q.r - 8, q.y + 15, 12, 'rgba(215,220,250,0.75)', 500, 'right'); } ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; }
     // жест: мягкий клин цвета игрока от края моей звезды к пальцу — тот же язык, что прицел в бою
-    if (zh && zh.x != null) { const ug = Math.atan2(zh.y - cy, zh.x - cx), dd = Math.hypot(zh.x - cx, zh.y - cy), r0 = Rc + 4, dl = Math.max(0, Math.min(Rc * 2.4, dd - r0 - 18)), ex = Math.cos(ug), ey = Math.sin(ug), kl = svetlee(mc, 0.3), ob = oblako(mc);
-      for (let s = 0; s <= dl; s += 1.5) { const u = s / Math.max(1, dl), h = Math.max(4, 0.28 * (s + Rc * 0.4)) * 1.7, a = A * Math.pow(1 - u, 1.3) * Math.min(1, u * 6 + 0.25), px = cx + ex * (r0 + s), py = cy + ey * (r0 + s); ctx.globalAlpha = a * 0.07; ctx.drawImage(ob, px - h, py - h, 2 * h, 2 * h); svet(ctx, px, py, h * 0.5, kl, a * 0.06, 2); }
-      ctx.globalAlpha = 1; svet(ctx, cx + ex * Rc, cy + ey * Rc, Rc * 0.9, mcB, A * 0.5); }
+    if (zh && zh.x != null) { const ug = Math.atan2(zh.y - cy, zh.x - cx), dd = Math.hypot(zh.x - cx, zh.y - cy), r0 = Rc + 4, dl = Math.max(0, Math.min(V.zhest.dlina, dd - r0 - 4)), ex = Math.cos(ug), ey = Math.sin(ug), kl = svetlee(mc, 0.3), ob = oblako(mc);
+      for (let s = 0; s <= dl; s += 1.5) { const u = s / Math.max(1, dl), h = Math.max(4, 0.16 * (s + Rc * 0.4)) * 1.7, a = A * Math.pow(1 - u * 0.75, 1.3) * Math.min(1, u * 6 + 0.25), px = cx + ex * (r0 + s), py = cy + ey * (r0 + s); ctx.globalAlpha = a * 0.07; ctx.drawImage(ob, px - h, py - h, 2 * h, 2 * h); svet(ctx, px, py, h * 0.5, kl, a * 0.06, 2); }
+      ctx.globalAlpha = 1; svet(ctx, cx + ex * Rc, cy + ey * Rc, Rc * 0.9, mcB, A * 0.5); svet(ctx, zh.x, zh.y, 22, mc, A * 0.7); svet(ctx, zh.x, zh.y, 9, '#ffffff', A * 0.9, 2); } /* на конце клина — светящаяся точка касания */
     ctx.restore(); ctx.globalAlpha = A; }
   const celi = () => pos ? [...(pos.put[0] ? [pos.put[0]] : []), pos.drug, ...pos.pis] : [];
   function celPod(x, y) { let best = '', bd = V.zhest.cel_px; for (const q of celi()) { const dd = Math.hypot(q.x - x, q.y - y); if (dd < bd) { bd = dd; best = q.k; } } return best; }
@@ -75,7 +76,7 @@ export function opcii(c) {
   return {
     dannye() { if (obr) return obr === 'nov' ? { drug: null, pisma: O.pisma.slice(1, 2) } : { drug: { imya: O.drug, schet: O.schet }, pisma: O.pisma };
       if (kesh && Date.now() - keshT < 2000) return kesh; keshT = Date.now(); const dr = drug1(), v = chit('neon_vecher'), sv = v && Array.isArray(v.s) && Date.now() - v.t < c.V.vecher.chasov * 3600e3 && v.s[0] + v.s[1] > 0;
-      return kesh = { drug: dr ? { imya: dr.imya, schet: sv ? v.s : null } : null, pisma: [] }; }, // почты в игре ещё нет (доска, строка 20): писем 0
+      return kesh = { ya: (ya => ya && ya.svoe ? ya.imya : '')(chit('neon_ya')), drug: dr ? { imya: dr.imya, schet: sv ? v.s : null } : null, pisma: [] }; }, // почты в игре ещё нет (доска, строка 20): писем 0
     zapusk(k) { c.zapis && c.zapis(k); if (k === 'boj') return c.igrat();
       if (k === 'drug' || k === 'mesto') { if (!klik('#menu [data-m="drug"]')) return; const dr = drug1(); setTimeout(() => { if (!(dr && klik(`#menu [data-m="dr_zov"][data-id="${dr.id}"]`)) && k === 'mesto') klik('#menu [data-m="d_pozvat"]'); }, 60); } }, // друг в сети — зовём его сразу; место друга — зов с кодом; письма ждут почты
   };
