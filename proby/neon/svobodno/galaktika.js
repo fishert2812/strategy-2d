@@ -482,6 +482,7 @@ export function sozdat(G) {
   const sl = s => o.bezslov ? '' : s; // «Без слов» (галочка nemoe): имена секторов, систем и уровней не пишем, остаются звёзды и числа
   function kasanie(x, y) {
     if (perehod || vlet) return; const r = cv.getBoundingClientRect(); x -= r.left; y -= r.top; if (o.zvuk) o.zvuk();
+    if (domDa()) { const k = DOM.kas(x, y); if (k && o.dom.kasanie) o.dom.kasanie(k, k === 'boj' && uzelPo(sisTek()) && uzelPo(sisTek()).Z ? sl(uzelPo(sisTek()).Z.imya) : ''); return; } /* новый дом: касание тела показывает его (kartochka.js), пустое небо молчит */
     if (vid === 'gal') { const s0 = vEkran(0, 0); if (Math.hypot(s0.x - x, s0.y - y) < 26) { gdeYa(); return; }
       let best = 0, bd = 1e9; AR.forEach((ar, q) => { for (const p of ar.pts) { if (p.t < 0.1) continue; const s = vEkran(p.x, p.y), d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = q + 1; } } }); if (bd < 60) kSektoru(best); return; }
     if (vid === 'sek') { const m = blizh(x, y, [...M.sis, ...M.str].filter(q => q.sek === sek)); if (m) { vniz(m.k); return; } const s0 = vEkran(0, 0); gdeYa(); return; }

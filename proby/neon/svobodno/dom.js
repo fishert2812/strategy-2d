@@ -64,7 +64,7 @@ export function sozdat(GS, K) {
   const celi = () => pos ? [...(pos.put[0] ? [pos.put[0]] : []), pos.drug, ...pos.pis] : [];
   function celPod(x, y) { let best = '', bd = V.zhest.cel_px; for (const q of celi()) { const dd = Math.hypot(q.x - x, q.y - y); if (dd < bd) { bd = dd; best = q.k; } } return best; }
   return {
-    ris, zhest: () => !!zh,
+    ris, zhest: () => !!zh, kas: (x, y) => celPod(x, y), /* короткое касание тела: посмотреть (карточка боя, «Вдвоём», список писем); действие — только жестом от моей звезды */
     vniz(e) { if (!pos || Math.hypot(e.clientX - pos.x, e.clientY - pos.y) > pos.R * V.zhest.vzyat_k) return false; zh = { id: e.pointerId, x: null, y: null, cel: '' }; try { e.target.setPointerCapture(e.pointerId); } catch (_) {} return true; }, // жест начинается только на моей звезде
     dvig(e) { if (!zh || zh.id !== e.pointerId) return false; zh.x = e.clientX; zh.y = e.clientY; zh.cel = celPod(zh.x, zh.y); return true; },
     verh(e, otmena) { if (!zh || zh.id !== e.pointerId) return false; const k = zh.cel; zh = null; if (k && !otmena) GS.zapusk(k); return true; }, // запускает только отпускание на горящей цели
@@ -90,6 +90,7 @@ export function opcii(c) {
       if (k[0] === 'p' && !obr) { const p = pisma()[+k.slice(1)]; if (!p) return; kesh = null; if (p.rod !== 'drug') { PCH.vzyat(p.id); return c.igrat(); } /* письмо студии: выстрел начинает бой */
         if (!klik('#menu [data-m="drug"]')) return; setTimeout(() => { if (klik(`#menu [data-m="dr_zov"][data-id="${p.ot}"]`)) { PCH.vzyat(p.id); kesh = null; } }, 60); return; } /* письмо друга: зовём его в ответ; его нет в сети — письмо остаётся */
       if (k === 'drug' || k === 'mesto') { if (!klik('#menu [data-m="drug"]')) return; const dr = drug1(); setTimeout(() => { if (!(dr && klik(`#menu [data-m="dr_zov"][data-id="${dr.id}"]`)) && k === 'mesto') klik('#menu [data-m="d_pozvat"]'); }, 60); } }, // друг в сети — зовём его сразу; место друга — зов с кодом
+    kasanie(k, im) { c.zapis && c.zapis('kas:' + k); if (k === 'boj') return c.kartochka && c.kartochka(im); if (k === 'drug' || k === 'mesto') return void klik('#menu [data-m="drug"]'); if (k[0] === 'p') { const b = c.dok.getElementById(spK); if (b) b.classList.add('otkr'); } }, /* касание не зовёт и не начинает бой */
     chas, novosti: sp => { const n = PCH.novosti(sp); if (n) kesh = null; return n; },
   }; return api;
 }
