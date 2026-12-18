@@ -210,7 +210,7 @@ export function sozdat(G) {
   const kamSis = k => { const u = uzelPo(k), b = kamSek(u.sek); return { x: u.x, y: u.y, r: b.r, s: b.s * V.proval.zoom }; }; // в системе камера стоит у своей звезды: за системой виден её рукав, крупно и тихо
   // «Дом-галактика» (dom.js, галочка sv_dom): дом рисует модуль кистями карты; данные и запуск приходят в obnovit({ dom })
   const domBoj = () => S.tek && S.tek[0] !== 'с' ? izKlyucha(S.tek) : { blok: 1, uroven: 0 }, domDa = () => !!(o.dom && G.dom && vid === 'sis' && !o.itog && !perehod);
-  const DOM = sozdatDom({ razmer: () => ({ W, H }), put: () => [uzelPo(sisTek()), ...M.sis.filter(m => m.blok > domBoj().blok)].filter(m => m && m.Z), boj: () => ({ n: domBoj().uroven + 1, iz: S.n(domBoj().blok) }), dannye: () => o.dom.dannye(), tekst: G.tekst, sl: s => sl(s), zapusk: k => o.dom.zapusk(k) }, { svet, luchi, disk, luch, oblako, smes, vHex, hex, mulberry32, V: G.dom }); if (globalThis.window) window.__dom = { info: () => DOM.info(), da: () => domDa() };
+  const DOM = sozdatDom({ razmer: () => ({ W, H }), put: () => [uzelPo(sisTek()), ...M.sis.filter(m => m.blok > domBoj().blok)].filter(m => m && m.Z), boj: () => ({ n: domBoj().uroven + 1, iz: S.n(domBoj().blok) }), dannye: () => o.dom.dannye(), tekst: G.tekst, sl: s => sl(s), zapusk: k => o.dom.zapusk(k) }, { svet, luchi, disk, luch, oblako, smes, vHex, hex, mulberry32, V: G.dom }); if (globalThis.window) window.__dom = { info: () => DOM.info(), da: () => domDa(), sost: () => ({ dom: !!o.dom, vid, itog: !!o.itog, perehod: perehod ? perehod.tip : '' }) };
   const uzelPo = k => all.find(m => m.k === k), sisTek = () => { if (!S.tek) return 'b15'; const b = izKlyucha(S.tek); return b.boss ? 'с' + b.boss : 'b' + b.blok; };
 
   function razmer() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; dpr = Math.min(2, devicePixelRatio || 1); if (w === W && h === H && fon) return; W = w; H = h; verhNov(); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); fon = risFon(); if (!perehod) kam = vid === 'gal' ? kamGal() : vid === 'sek' ? kamSek(sek) : kamSis(sis); }
@@ -497,7 +497,7 @@ export function sozdat(G) {
   function naVid() { if (o.naVid) o.naVid(metka()); }
   function kSektoru(q) { sek = q; vid = 'sek'; perehod = { tip: 'kam', ot: { ...kam }, k: kamSek(q), t0: performance.now(), ms: V.kam_ms }; naVid(); }
   function vniz(k) { const u = uzelPo(k); sek = u.sek; const baza = vid === 'sek' ? { ...kam } : kamSek(u.sek); sis = k; vybor = ''; if (o.naVybor) o.naVybor(null); perehod = { tip: 'vniz', sis: k, baza, t0: performance.now(), ms: V.vniz_ms, posle: () => { vid = 'sis'; kam = kamSis(k); } }; vid = 'sis'; naVid(); }
-  function vverh() { if (perehod) return; if (vybor) { vybor = ''; if (o.naVybor) o.naVybor(null); }
+  function vverh() { if (perehod || (o.dom && G.dom && !o.itog)) return; /* с нового дома на сектор не уходим: иначе старая карта осталась бы без своих кнопок */ if (vybor) { vybor = ''; if (o.naVybor) o.naVybor(null); }
     if (vid === 'sis') { const u = uzelPo(sis), baza = kamSek(u.sek); sek = u.sek; perehod = { tip: 'vverh', sis, baza, t0: performance.now(), ms: V.vverh_ms, posle: () => { kam = baza; } }; vid = 'sek'; }
     else if (vid === 'sek') { vid = 'gal'; perehod = { tip: 'kam', ot: { ...kam }, k: kamGal(), t0: performance.now(), ms: V.kam_ms }; }
     else { const k = sisTek(), u = uzelPo(k); sek = u.sek; perehod = { tip: 'kam', ot: { ...kam }, k: kamSek(u.sek), t0: performance.now(), ms: V.kam_ms, posle: () => { vid = 'sek'; vniz(k); } }; vid = 'sek'; }
@@ -505,7 +505,7 @@ export function sozdat(G) {
   function metka() { return vid === 'sis' ? G.tekst.sektor : vid === 'sek' ? G.tekst.set : G.tekst.moya; }
   function domoj() { const k = sisTek(), u = uzelPo(k); sis = k; sek = u.sek; vid = 'sis'; perehod = null; kam = kamSis(k); naVid(); }
   let pervyj = true, uhod = null;
-  function obnovit(no) { o = no; S = sost(o.blk, o.zv, G.urovnej); if (!o.otstup) uhod = null; else if (!uhod) uhod = { t0: performance.now() + ((V.uhod || {}).zhdat_ms || 0) }; verhNov(); razmer(); if (gal && o.sektora && !gal.sek) { gal = null; }
+  function obnovit(no) { o = no; S = sost(o.blk, o.zv, G.urovnej); if (o.dom && G.dom && !o.itog && vid !== 'sis') domoj(); /* «Дом-галактика» живёт на моей звезде: карта, оставленная на секторе или на всей сети, возвращается домой */ if (!o.otstup) uhod = null; else if (!uhod) uhod = { t0: performance.now() + ((V.uhod || {}).zhdat_ms || 0) }; verhNov(); razmer(); if (gal && o.sektora && !gal.sek) { gal = null; }
     if (o.rozhd && o.rozhd.k) { const b = izKlyucha(o.rozhd.k), k = b.boss ? 'с' + b.boss : 'b' + b.blok; sis = k; sek = uzelPo(k).sek; vid = 'sis'; perehod = null; kam = kamSis(k); rozhd = { k: o.rozhd.k, t0: performance.now() + 250 };
       if (o.rozhd.chto === 'blok' || o.rozhd.chto === 'boss') setTimeout(() => { if (cv.isConnected && vid === 'sis' && !perehod) vverh(); }, V.blok_vverh_posle_ms); }
     else if (pervyj && o.vstuplenie) { vid = 'gal'; kam = kamGal(); const k = sisTek(), u = uzelPo(k); setTimeout(() => { if (vid === 'gal' && !perehod) kSektoru(u.sek); }, 700); setTimeout(() => { if (vid === 'sek' && !perehod && sek === u.sek) vniz(k); }, 700 + V.kam_ms + 500); }
