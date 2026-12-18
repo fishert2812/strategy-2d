@@ -1,5 +1,5 @@
 // «Ряд» в браузере (18.12): бой 4.2, галочка sv_ryad. Две свои планеты ставим в ряд с ничьей, палец тянет от задней сквозь переднюю.
-// node ryad_brauzer.mjs — свой сервер, 390×844. Кадр /tmp/ryad_1.png (ряд выстрелил).
+// node ryad_brauzer.mjs — свой сервер, 390×844. Кадры /tmp/ryad_0_vkl.png и /tmp/ryad_0_vykl.png (прицел до выстрела), /tmp/ryad_1.png (ряд выстрелил).
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { execSync } from 'node:child_process';
 const KOREN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), PROBY = path.join(KOREN, 'proby'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const pw = await import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
@@ -14,7 +14,7 @@ for (const gal of ['vkl', 'vykl']) {
   const sc = await p.evaluate(() => { const S = window.__neon.S, E = window.__sv.vEkran; S.botT = 1e9; const nich = S.doma.filter(d => !d.vlad && d.tip !== 'hq' && d.y < 0).sort((a, c) => a.y - c.y); const a = nich[0], c = nich.filter(d => d !== a).sort((u, v) => Math.hypot(u.x - a.x, u.y - a.y) - Math.hypot(v.x - a.x, v.y - a.y))[0];
     const ux = c.x - a.x, uy = c.y - a.y; a.vlad = 1; a.n = 8; c.vlad = 1; c.n = 8; return { vkl: window.__neon.P.svob.ryad.vkl, a: { id: a.id, e: E(a.x, a.y) }, c: { id: c.id, e: E(c.x, c.y) }, tk: E(c.x + ux * 0.8, c.y + uy * 0.8) }; });
   nado(sc.vkl === (gal === 'vkl'), `галочка sv_ryad ${gal}: правило ${sc.vkl ? 'включено' : 'выключено'}`); await p.waitForTimeout(400);
-  await p.mouse.move(sc.a.e[0], sc.a.e[1]); await p.mouse.down(); await p.mouse.move(sc.tk[0], sc.tk[1], { steps: 8 }); await p.waitForTimeout(300); await p.mouse.up(); await p.waitForTimeout(250);
+  await p.mouse.move(sc.a.e[0], sc.a.e[1]); await p.mouse.down(); await p.mouse.move(sc.tk[0], sc.tk[1], { steps: 8 }); await p.waitForTimeout(700); await p.screenshot({ path: `/tmp/ryad_0_${gal}.png` }); /* прицел до выстрела: с галочкой передняя планета отзывается */ await p.mouse.up(); await p.waitForTimeout(250);
   const q = await p.evaluate(([ia, ic]) => { const S = window.__neon.S, o = d => d.n + d.ochered.reduce((s, x) => s + x.ost, 0) * 0; return { a: S.doma[ia].n, c: S.doma[ic].n, t: S.t }; }, [sc.a.id, sc.c.id]); if (gal === 'vkl') await p.screenshot({ path: '/tmp/ryad_1.png' });
   await p.waitForTimeout(900); const q2 = await p.evaluate(([ia, ic]) => { const S = window.__neon.S; return { a: S.doma[ia].n, c: S.doma[ic].n }; }, [sc.a.id, sc.c.id]);
   console.log(`  ${gal}: задняя планета ${q2.a.toFixed(1)}, передняя ${q2.c.toFixed(1)} (обе были 8)`);
