@@ -1,0 +1,3 @@
+import { igra, MJ, MESTA, klyuch } from '../pervye_boi_1812/vypusknik.mjs';
+const out = []; for (const M of [32, 33, 40, 41, 42, 43, 44, 52, 59, 78, 37, 38, 72]) { const k = klyuch(MESTA[M]), r = []; for (const tr of [null, 3, 10]) { const b = MJ.trudnost_ur[k]; if (tr != null) MJ.trudnost_ur[k] = tr; let p = 0, t = 0; for (let s = 1; s <= 30; s++) { const q = igra(M, s, 150, 0, { th: 2, razb: 0.15 }); p += q.itog === 1; t += q.t; } MJ.trudnost_ur[k] = b; r.push(Math.round(100 * p / 30) + '%/' + Math.round(t / 30) + 'с'); } out.push(`${k}: как есть ${r[0]}, число 3 → ${r[1]}, число 10 → ${r[2]}`); }
+console.log(out.join('\n'));
