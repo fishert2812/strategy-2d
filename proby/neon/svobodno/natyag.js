@@ -11,6 +11,7 @@
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
 import { poslat, sila, blizhVidnye, pricel, zalp, sn } from './sim.js';
 import * as UM from './um.js';
+import * as ST from './stavka.js';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -119,7 +120,7 @@ export function shag(N, T, S, D, dt) {
   if ((T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
-  for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c));
+  const tS = ST.tochka(S, D, h[i].ist, h[i].c); for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c) || tS && { ...tS, ...pricel(S, D, x, h[i].c) }); // «Ставка»: Ядро без запаса — веером
 }
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
