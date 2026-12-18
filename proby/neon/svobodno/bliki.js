@@ -7,7 +7,7 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1),
   let I = null, n = 0, rosla = 0;
   const pachka = mest => {
     const st = I;
-    I = new T.InstancedMesh(GS.geom, new T.MeshBasicMaterial({ map: GS.map, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending }), mest);
+    I = new T.InstancedMesh(GS.geom, new T.MeshBasicMaterial({ map: GS.map, transparent: true, depthTest: false, depthWrite: false, blending: K.obychnaya ? T.NormalBlending : T.AdditiveBlending, opacity: K.prozr ?? 1 }), mest);
     I.instanceColor = new T.InstancedBufferAttribute(new Float32Array(mest * 3).fill(1), 3);
     I.instanceMatrix.setUsage(T.DynamicDrawUsage); I.instanceColor.setUsage(T.DynamicDrawUsage); // места и цвета меняются каждый кадр
     I.renderOrder = K.poryadok; I.frustumCulled = false; I.count = 0; I.visible = false;
