@@ -4,7 +4,7 @@
 // Все три по умолчанию выключены: без галочки правило прежнее. node proby/neon/svobodno/test_svob_varianty.mjs — без браузера. Самопроверка: на сломанных числах проверки краснеют.
 import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel, rodit } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg0 = (ruch = {}, pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, ruch, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; delete P.veter; for (const k in pr) Object.assign(P.svob[k], pr[k]); return P; };
@@ -168,5 +168,9 @@ const mjs = kodMain();
   const hod = ruka => { const S = pole(Pr), a = S.doma[3], c = S.doma[0]; a.vlad = 2; a.n = 30; a.x = 0; a.y = 4; c.x = 0; c.y = -4; for (const d of S.doma) if (d !== a && d !== c) { d.x = 4.2; d.y = 7 - d.id * 0.01; } S.botT = Infinity; if (ruka) S.botRuka = true; const n = poslat(S, Pr, a.id, c.id); const plan = a.plan && a.plan.pora > S.t; let tZ = null, rb; idti(S, Pr, 4, () => { if (tZ == null && S.voiny.some(w => w.vlad === 2)) { tZ = S.t; } }); return { n, plan: !!plan, tZ }; };
   const r1 = hod(true), r0 = hod(false); ok(r1.n === 0 && r1.plan && r1.tZ > 0.15 && r0.n > 0 && !r0.plan, `с рукой соперник сначала держит прицел и стреляет через ${r1.tZ && r1.tZ.toFixed(2)} с; без руки залп сразу (${r0.n} искр)`);
   ok(!(r0.n === 0 && r0.plan), 'самопроверка: без S.botRuka удержания нет — проверка «с рукой держит прицел» на таком поле красная'); }
+
+// 17. Шлифовка 18.12: новая планета не рождается на камне и на круге, по которому камень ездит
+{ const P0 = { ...cfg(), rozhd: RAW.rozhd }; { const rod = ot => { const S = pole(P0); for (const d of S.doma) if (d.id > 1) { d.x = d.x < 0 ? -9 : 9; } S.kamni = [{ cx: 0, cy: 0, R: 1.5, r: 0.4, f: 0, w: 1 }, { cx: 3, cy: 3, r: 0.6 }]; const Pq = { ...P0, rozhd: { ...P0.rozhd, max: 99, pauza_s: 0, ot_kamnya: ot } }; S.rozhdT = -99; const a = rodit(S, Pq, 1.5, 0, 1e6), b = rodit(S, Pq, 3, 3, 1e6); return [a, b].map(d => d && Math.min(Math.abs(Math.hypot(d.x, d.y) - 1.5) - 0.4, Math.hypot(d.x - 3, d.y - 3) - 0.6)); };
+  const z = rod(P0.rozhd.ot_kamnya), z0 = rod(-99); ok(P0.rozhd.ot_kamnya > 0 && z.every(v => v == null || v >= P0.rozhd.ot_kamnya - 1e-9) && z0.some(v => v != null && v < P0.rozhd.ot_kamnya), `рождённая планета стоит от камня и его круга не ближе ${P0.rozhd.ot_kamnya}: зазоры ${JSON.stringify(z)}; без правила было ${JSON.stringify(z0)}`); } }
 
 console.log(oshibok ? `svob_varianty: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_varianty: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
