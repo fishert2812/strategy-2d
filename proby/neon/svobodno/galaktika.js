@@ -285,7 +285,7 @@ export function sozdat(G) {
   // ── Кадр ──
   function kadr(now) {
     if (!cv.isConnected) { idet = false; return; } requestAnimationFrame(kadr); if (o.spit && o.spit()) { shagT = 0; return; } /* меню скрыто (идёт партия) — карта не рисуется и не греет телефон */
-    if (!(perehod || vlet || rozhd || vspyshka || zov || pal.size || now - tyZov < 1500 || (tolchok && now - tolchok.t0 < 500)) && (kadrN++ & 1)) return; /* покой: карта дышит медленно, ей хватает 30 кадров в секунду; полёт, касание и события идут на полных 60 (Роман 12.12: «куча лагов из за этой карты») */ razmer(); if (!gal) { gal = risGalaktiku(); nGal++; gal.sek = o.sektora ? 1 : 0; /* картина рукавов строится один раз: без этой метки второй показ меню (итог партии) строил её заново — кадр 0,7 с после победы */ }
+    if (!(perehod || vlet || rozhd || vspyshka || zov || pal.size || now - tyZov < 1500 || (tolchok && now - tolchok.t0 < 500)) && (kadrN++ % (G.pokoj_kadr || 2))) return; /* покой: карта дышит медленно, рисуем один кадр из pokoj_kadr (galaktika.json; 3 — это 20 кадров в секунду); полёт, касание и события идут на полных 60 (Роман 12.12: «куча лагов из за этой карты») */ razmer(); if (!gal) { gal = risGalaktiku(); nGal++; gal.sek = o.sektora ? 1 : 0; /* картина рукавов строится один раз: без этой метки второй показ меню (итог партии) строил её заново — кадр 0,7 с после победы */ }
     nRis++;
     const t = Math.max(0, now - t0) / 1000, dt = Math.min(0.05, (now - (shagT || now)) / 1000); shagT = now;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#04050d'; ctx.fillRect(0, 0, W, H);
