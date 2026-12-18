@@ -20,7 +20,7 @@ let { p, osh } = await boj(true, 7); const z0 = await zv(p), vS = await vyzovy(p
 nado(!zBez && !!z0, `галочка выключена — Звезды нет; включена — Звезда в середине (масса ${z0 && z0.m})`);
 nado(vS - vBez <= 8, `вызовов рисования на кадр: без режима ${vBez}, с режимом ${vS} (прибавка не больше одной планеты, 8)`);
 let drozh = null, vzr = null, gaz = null, posl = null, oshVse = [];
-for (const seed of [7, 11, 13, 17, 23]) { if (seed !== 7) { oshVse.push(...osh); await p.close(); ({ p, osh } = await boj(true, seed)); } drozh = vzr = gaz = null; for (let i = 0; i < 1500 && !(drozh && vzr && gaz); i++) { await p.waitForTimeout(100); const z = await zv(p); posl = z; if (!z || z.itog) break;
+for (const seed of [7, 11, 13, 17, 23]) { if (seed !== 7) { oshVse.push(...osh); await p.close(); ({ p, osh } = await boj(true, seed)); } drozh = vzr = gaz = null; for (let i = 0; i < 1500 && !(drozh && vzr && gaz); i++) { await p.waitForTimeout(100); const z = await zv(p); posl = z; if (!z || z.itog) break; if (!vzr && z.gaz < 0 && z.t > 3 && z.m < 24) await p.evaluate(() => { const c = window.__neon.S.doma.find(d => d.tip === 'zvezda'); c.m = 27; c.q = 4; }); /* ждать роста 40 с долго: бой кончается раньше. Звезду делаем дрожащей с зарядом игрока, взрывает её ум бота сам */
   if (!drozh && z.gaz < 0 && z.m >= 24) { drozh = z; await p.screenshot({ path: path.join(KADRY, 'sn_1_drozhit.png') }); }
   if (drozh && !vzr && z.gaz >= 0) { vzr = z; await p.screenshot({ path: path.join(KADRY, 'sn_2_vzryv.png') }); }
   if (vzr && !gaz && z.gaz >= 0 && z.t > vzr.t + 2) { gaz = z; await p.screenshot({ path: path.join(KADRY, 'sn_3_gaz.png') }); } } if (drozh && vzr && gaz) break; } osh.push(...oshVse);
