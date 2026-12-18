@@ -22,7 +22,7 @@ nado(vS - vBez <= 8, `вызовов рисования на кадр: без р
 let drozh = null, vzr = null, gaz = null, posl = null, oshVse = [];
 for (const seed of [7, 11, 13, 17, 23]) { if (seed !== 7) { oshVse.push(...osh); await p.close(); ({ p, osh } = await boj(true, seed)); } drozh = vzr = gaz = null; for (let i = 0; i < 1500 && !(drozh && vzr && gaz); i++) { await p.waitForTimeout(100); const z = await zv(p); posl = z; if (!z || z.itog) break; if (!vzr && z.gaz < 0 && z.t > 3 && z.m < 24) await p.evaluate(() => { const c = window.__neon.S.doma.find(d => d.tip === 'zvezda'); c.m = 27; c.q = 4; }); /* ждать роста 40 с долго: бой кончается раньше. Звезду делаем дрожащей с зарядом игрока, взрывает её ум бота сам */
   if (!drozh && z.gaz < 0 && z.m >= 24) { drozh = z; await p.screenshot({ path: path.join(KADRY, 'sn_1_drozhit.png') }); }
-  if (drozh && !vzr && z.gaz >= 0) { vzr = z; await p.screenshot({ path: path.join(KADRY, 'sn_2_vzryv.png') }); }
+  if (drozh && !vzr && z.gaz >= 0) { vzr = z; await p.waitForTimeout(80); await p.screenshot({ path: path.join(KADRY, 'sn_2_vzryv.png') }); }
   if (vzr && !gaz && z.gaz >= 0 && z.t > vzr.t + 2) { gaz = z; await p.screenshot({ path: path.join(KADRY, 'sn_3_gaz.png') }); } } if (drozh && vzr && gaz) break; } osh.push(...oshVse);
 console.log("  последнее состояние", JSON.stringify(posl)); nado(!!drozh, `Звезда задрожала (масса ${drozh && drozh.m}, заряд ${drozh && drozh.q}, ${drozh && drozh.t} с)`);
 nado(!!vzr, `Звезда взорвалась (${vzr && vzr.t} с)`); nado(!!gaz, 'газ после взрыва виден кольцом');
