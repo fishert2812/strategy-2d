@@ -1,0 +1,7 @@
+// Пояс (блоки 4–6 и страж 2): «сжатие» с s-й секунды за za секунд на полях крошек. node szhatie_poyas.mjs s za [партий=30] — победы, половина и 90 % побед к секунде, ничьи, победы быстрее 25 с.
+import { igra, MESTA, klyuch } from '../pervye_boi_1812/vypusknik.mjs';
+const [s0, za, N = 30] = process.argv.slice(2).map(Number), o = []; let P50 = 0, P90 = 0, W = 0, NI = 0, dol = 0, k = 0, rano = 0; // rano — поражений раньше 45-й секунды (внезапная смерть сразу после начала сжатия, критик 18.12)
+for (const M of [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 76]) { let p = 0, b = 0, n = 0; const t = []; for (let s = 1; s <= N; s++) { const q = igra(M, s, 150, 0, { th: 1.6, razb: 0.15, nastroj: P => { if (P.popkorn && s0) P.popkorn.szhatie = { s: s0, za_s: za }; } }); p += q.itog === 1; n += !q.itog; if (q.itog === 2 && q.t < 45) rano++; if (q.itog === 1) { t.push(q.t); b += q.t < 25; } } t.sort((a, c) => a - c);
+  const p50 = t.length ? Math.round(t[t.length >> 1]) : 0, p90 = t.length ? Math.round(t[Math.floor(t.length * 0.9)]) : 0; P50 += p50; P90 += p90; W += p / N; NI += n; k++; if (p90 > 120) dol++;
+  o.push(`${klyuch(MESTA[M])}:${Math.round(100 * p / N)}%/${p50}/${p90}${n ? '/н' + n : ''}`); }
+console.log(`сжатие ${s0 || 'как есть'}/${za || ''}: побед ${Math.round(100 * W / k)} %, половина к ${Math.round(P50 / k)} с, 90 % к ${Math.round(P90 / k)} с, ничьих ${NI}, боёв длиннее 120 с: ${dol}, поражений раньше 45-й с: ${rano} | ` + o.join(' '));
