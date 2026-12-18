@@ -61,6 +61,7 @@ const CV = [0x8f8ab8, 0x19e3ff, 0xff3d7f], ZOLOTO = 0xffd24a, BELYJ = 0xffffff; 
 
 // ---------- сцена
 const renderer = new THREE.WebGLRenderer({ canvas: $('pole'), antialias: D.risovanie.sglazhivanie !== false, alpha: false }); /* сглаживание краёв — число risovanie.sglazhivanie (без него кадр легче на 12 %, но стыки отростков дают тёмные точки) */
+(await import('./chip.js?v=' + VER)).sozdat({ renderer }, { ms: () => D.risovanie.chip_vernut_ms || 2500, mozhno: () => D.risovanie.chip_vernut_ms !== 0 }); /* поле погасло (телефон отнял видеочип) и не вернулось — перезагрузка (ariz_chip_vernut_1812.md) */
 window.addEventListener('error', () => setTimeout(() => { pustyeVon(); renderer.render(scene, cam); PS.oshibka(renderer.domElement); }, 3000)); // ошибка скрипта: события и снимок к нам сами, не больше posylka.oshibok_max за запуск
 renderer.setClearColor(0x070818);
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); cam.position.z = 10;
