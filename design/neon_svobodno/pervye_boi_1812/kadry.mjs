@@ -1,0 +1,18 @@
+// Кадры начала боёв 1.1–1.4 (18.12) в черновой копии игры: node kadry.mjs [корень копии=/home/user/wt/boi] [папка кадров=/mnt/project-files/neon/svobodno/pervye_boi_1812/]
+// Копия — git worktree, где urovni.json / neon.json / merka.json заменены кандидатами (kandidaty.json). Профиль нового игрока: пустое хранилище, для 1.N — neon_blok на уровне N и neon_partij = N−1.
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { execSync } from 'node:child_process';
+const KOREN = process.argv[2] || '/home/user/wt/boi', OUT = process.argv[3] || '/mnt/project-files/neon/svobodno/pervye_boi_1812/', PROBY = path.join(KOREN, 'proby');
+const TIP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const pw = await import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
+const srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/neon/svobodno/`;
+const b = await pw.chromium.launch({ args: ['--no-sandbox'] });
+for (let u = 0; u < 4; u++) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, locale: 'ru-RU' }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
+  if (u) await p.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const q in z) localStorage.setItem(q, JSON.stringify(z[q])); }, { neon_prolet: 1, neon_blok: { blok: 1, uroven: u, proigr: 0, vBloke: u, boss: 0 }, neon_partij: u });
+  await p.goto(URL0 + '?seed=5'); await p.waitForFunction(() => window.__neon, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+  const menu = await p.evaluate(() => !!document.querySelector('#menu.on')); if (menu) { const d = await p.$('[data-m="dalshe"]'); if (d) await d.click(); await p.waitForTimeout(1200); }
+  await p.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 0.3, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(900);
+  const info = await p.evaluate(() => { const S = window.__neon.S; return S ? { t: +S.t.toFixed(1), doma: S.doma.map(d => [d.tip, d.vlad, Math.floor(d.n), d.x, d.y]), kamni: (S.kamni || []).length } : null; });
+  const f = path.join(OUT, `boi_1_${u + 1}.png`); await p.screenshot({ path: f }); console.log(`1.${u + 1}: меню ${menu}; ${f}; ${JSON.stringify(info)}; ошибок ${osh.length} ${osh.slice(0, 2).join('; ')}`); await ctx.close(); }
+await b.close(); srv.close();
