@@ -8,7 +8,7 @@ import { J, NJ, MJ, MESTA, sobrat } from '../../polya/pole_ur.mjs';
 import { igra } from '../../pervye_boi_1812/vypusknik.mjs';
 const UJ = J('urovni.json'), [B0 = '1.1,1.2,1.3,1.4,1.5,2.1,2.2,2.3,2.4,2.5', N0 = '80'] = process.argv.slice(2), N = +N0, PR = +(process.env.PROIGR || 0);
 const rng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, med = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : NaN;
-const MOM = ['proshil', 'ryad', 'poroh', 'otskok', 'portal', 'obhod', 'kleshchi', 'zahvat'];
+const MOM = ['proshil', 'skachok', 'ryad', 'poroh', 'otskok', 'portal', 'obhod', 'kleshchi', 'zahvat'];
 function novichok(M, seed) { const { S, P, nt } = sobrat(UJ, { ...MESTA[M], proigr: PR }, seed), r = rng(seed * 7 + 3); P.svob.tetiva.vkl = true; let t = 1 + r(); const ev = {}; let ob2 = 0;
   while (!S.itog && S.t < 120) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30);
     for (const e of S.sob) { if (e.vlad === 1 && MOM.includes(e.tip)) ev[e.tip] = 1; if (e.tip === 'obhod' && e.vlad === 2 && e.hq) ob2 = 1; } S.sob.length = 0; if (S.itog) break;
