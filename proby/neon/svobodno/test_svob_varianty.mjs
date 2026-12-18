@@ -3,7 +3,7 @@
 // «Шланг» (svob.shlang) — струя в свою планету идёт и в перезарядке, залп не тратит. «Бросок» (svob.brosok) — искры гаснут за точкой отпускания, своя планета рядом забирает их.
 // Все три по умолчанию выключены: без галочки правило прежнее. node proby/neon/svobodno/test_svob_varianty.mjs — без браузера. Самопроверка: на сломанных числах проверки краснеют.
 import { readFileSync } from 'node:fs';
-import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel, rodit } from './sim.js';
+import { novayaPartiya, shag, poslat, gotova, zalp, svoyaVPustote, porohCel, rodit, ryadKto } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg0 = (ruch = {}, pr = {}) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, ruch, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; delete P.cep; delete P.kombo; delete P.veter; for (const k in pr) Object.assign(P.svob[k], pr[k]); return P; };
@@ -182,6 +182,7 @@ const mjs = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
   { const S = pole(Pr); S.doma[2].vystT = S.t; S.doma[2].zar = 5; poslat(S, Pr, 0, -1, false, { x: 0.01, y: 3, cel: -1, rb: IGLA }); ok(!S.sob.some(e => e.tip === 'ryad') && !S.doma[2].plan && !S.doma[2].ochered.length, 'планета в перезарядке не должна подхватывать ряд и не должна получать отложенный приказ'); }
   { const S = pole(Pr); S.doma[2].x = 1.5; poslat(S, Pr, 0, -1, false, { x: 0.01, y: 3, cel: -1, rb: IGLA }); ok(!S.sob.some(e => e.tip === 'ryad'), 'планета в стороне от прямой жеста (1,5 клетки) не должна стрелять'); }
   { const S = pole(Pr), p0 = S.poslano; poslat(S, Pr, 0, -1, false, { x: 0.01, y: 3, cel: -1, rb: IGLA }); const o = S.doma[2].ochered[0]; ok(S.poslano === p0 + 1 && o && o.ry === true, `жест один: счётчик посылов вырос на ${S.poslano - p0}, залп ряда помечен не жестом: ${o && o.ry}`); }
+  { const tk = { x: 0.01, y: 3, cel: -1, rb: IGLA }, S = pole(Pr), kto = ryadKto(S, Pr, S.doma[0], tk), S0 = pole(cfg()), kto0 = ryadKto(S0, cfg(), S0.doma[0], tk); poslat(S, Pr, 0, -1, false, tk); const bylo = S.sob.filter(e => e.tip === 'ryad').map(e => e.dom); ok(kto.length === 1 && kto[0] === 2 && String(kto) === String(bylo) && !kto0.length, `прицел обязан назвать те же планеты, что выстрелят: прицел [${kto}], бой [${bylo}], без галочки [${kto0}]`); }
   ok(da.vl3 === 1 && net.vl3 !== 1, `ничья планета 25 искр, залп Ядра 20, залп планеты 10: с «Рядом» залп Ядра и планеты берёт её (хозяин ${da.vl3}), без правила — нет (хозяин ${net.vl3}, искр ${net.n3.toFixed(0)})`); }
 
 console.log(oshibok ? `svob_varianty: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svob_varianty: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);
