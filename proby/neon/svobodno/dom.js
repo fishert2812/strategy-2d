@@ -9,7 +9,7 @@ export function sozdat(GS, K) {
   const { svet, luchi, disk, luch, oblako, smes, vHex, hex, mulberry32, V } = K, TAU = Math.PI * 2, SHR = 'Inter, -apple-system, system-ui, sans-serif';
   const svetlee = (c, k) => vHex(smes(hex(c), [255, 255, 255], k));
   const zn = {}; function znachok(im, c) { const kl = im + c, q0 = zn[kl]; if (q0) return q0.cv; const q = zn[kl] = { cv: null }, img = new Image(); img.onload = () => { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'); g.drawImage(img, 0, 0, 64, 64); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 64, 64); q.cv = s; }; img.src = 'ik/' + im + '.svg'; return null; } // значок письма — файл из ik/, окрашенный в цвет отправителя (значки кодом не рисуем)
-  let zh = null, pos = null; const gor = {}; // zh — жест от моей звезды; pos — раскладка последнего кадра; gor — насколько разгорелась цель
+  let zh = null, pos = null, denP = null; const gor = {}; // zh — жест от моей звезды; pos — раскладка последнего кадра; gor — насколько разгорелась цель
   function raskl() { const { W, H } = GS.razmer(), x = W / 2, y = Math.round(H * V.moya.y), R = V.moya.r, d = GS.dannye();
     const put = GS.put().slice(0, V.put.length).map((m, i) => ({ k: i ? 'put' + i : 'boj', x: x + V.put[i][0], y: y + V.put[i][1], m }));
     return { x, y, R, d, put, drug: { k: d.drug ? 'drug' : 'mesto', x: x + V.drug.dx, y: y + V.drug.dy }, pis: [] }; }
@@ -31,6 +31,9 @@ export function sozdat(GS, K) {
       if (pm.imya) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A * (0.75 + 0.25 * gq); ctx.shadowColor = '#000'; ctx.shadowBlur = 6; tekst(ctx, pm.imya, x, y + R + 15, 12, cB, 700); if (pm.t) tekst(ctx, GS.chas(pm.t), x, y + R + 28, 11, '#c9cde0', 500); ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; } }); /* у письма из почты — имя отправителя и время */
     // моя звезда: диск цвета игрока, свечение, свои лучи
     { const pu = 0.92 + 0.08 * Math.sin(t * 1.3); svet(ctx, cx, cy, Rc * 4.6 * pu, mc, A * 0.6); svet(ctx, cx, cy, Rc * 2.4, mcB, A * 0.55); const s = luch(mcB);
+      const dn = GS.den ? GS.den() : null, DV = V.den; denP = dn; if (dn && DV) { const q = dn.segodnya ? 0 : dn.led ? 2 : 1, cl = q ? mcB : svetlee(mcB, 0.5), u0 = -TAU / 4 + (dn.n % 2 ? 0 : TAU / dn.n / 2); /* лучи дня: число — серия дней; сегодня играл — длинные и светлые, ждёт — короткие, лёд — почти без света и без дыхания. Луч — клин света, гаснущий к острию; вниз, на подпись, луч не смотрит */
+        for (let j = 0; j < dn.n; j++) { const ug = u0 + j * TAU / dn.n + t * 0.02, L = Rc * DV.dlina[q] * (q === 2 ? 1 : 0.94 + 0.06 * Math.sin(t * 1.1 + j * 3)) * (j === dn.n - 1 ? dn.novyj : 1), w = DV.tolshch[q]; if (L < 1) continue; ctx.save(); ctx.translate(cx, cy); ctx.rotate(ug);
+          for (const [k, a] of [[3.2, 0.22], [1, 1]]) { const g = ctx.createLinearGradient(Rc * 0.5, 0, Rc * 0.5 + L, 0); g.addColorStop(0, cl); g.addColorStop(0.2, cl); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.globalAlpha = A * DV.svet[q] * a; ctx.beginPath(); ctx.moveTo(Rc * 0.5, -w * k / 2); ctx.lineTo(Rc * 0.5 + L, 0); ctx.lineTo(Rc * 0.5, w * k / 2); ctx.fill(); } ctx.restore(); } } else
       for (let j = 0; j < 8; j++) { const ug = j * TAU / 8 + 0.05 + 0.3 * Math.sin(j * 2.7) + t * 0.02, L = Rc * 1.4 * (0.96 + 0.04 * Math.sin(t * 1.1 + j * 3)); ctx.save(); ctx.translate(cx, cy); ctx.rotate(ug); ctx.globalAlpha = A * 0.36; ctx.drawImage(s, 128, 0, 128, 8, Rc * 0.5, -1.2, L, 2.4); ctx.restore(); }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; disk(ctx, cx, cy, Rc, svetlee(mc, 0.35), t, false); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; svet(ctx, cx, cy, Rc * 1.25, '#ffffff', A * 0.35, 2);
       const im = GS.sl(d.ya || GS.tekst.moya); if (im) { ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A; tekst(ctx, im, cx, cy + Rc + 22, 14, svetlee(mc, 0.7)); ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; } }
@@ -68,7 +71,7 @@ export function sozdat(GS, K) {
     vniz(e) { if (!pos || Math.hypot(e.clientX - pos.x, e.clientY - pos.y) > pos.R * V.zhest.vzyat_k) return false; zh = { id: e.pointerId, x: null, y: null, cel: '' }; try { e.target.setPointerCapture(e.pointerId); } catch (_) {} return true; }, // жест начинается только на моей звезде
     dvig(e) { if (!zh || zh.id !== e.pointerId) return false; zh.x = e.clientX; zh.y = e.clientY; zh.cel = celPod(zh.x, zh.y); return true; },
     verh(e, otmena) { if (!zh || zh.id !== e.pointerId) return false; const k = zh.cel; zh = null; if (k && !otmena) GS.zapusk(k); return true; }, // запускает только отпускание на горящей цели
-    info: () => pos && { x: pos.x, y: pos.y, R: pos.R, drug: { ...pos.drug, schet: pos.d.drug ? pos.d.drug.schet : null, imya: pos.d.drug ? pos.d.drug.imya : '' }, pis: pos.pis.map(q => ({ ...q })), put: pos.put.map(q => ({ k: q.k, x: q.x, y: q.y, r: q.r, imya: q.m.Z.imya })), cel: zh ? zh.cel : null },
+    info: () => pos && { x: pos.x, y: pos.y, R: pos.R, den: denP, drug: { ...pos.drug, schet: pos.d.drug ? pos.d.drug.schet : null, imya: pos.d.drug ? pos.d.drug.imya : '' }, pis: pos.pis.map(q => ({ ...q })), put: pos.put.map(q => ({ k: q.k, x: q.x, y: q.y, r: q.r, imya: q.m.Z.imya })), cel: zh ? zh.cel : null },
   };
 }
 // Данные и запуск дома для карты (main.js отдаёт это в obnovit({ dom })). c: Q — параметры адреса, vkl — галочка sv_dom, V — galaktika.json → dom,
@@ -90,6 +93,7 @@ export function opcii(c) {
       if (k[0] === 'p' && !obr) { const p = pisma()[+k.slice(1)]; if (!p) return; kesh = null; if (p.rod !== 'drug') { PCH.vzyat(p.id); return c.igrat(); } /* письмо студии: выстрел начинает бой */
         if (!klik('#menu [data-m="drug"]')) return; setTimeout(() => { if (klik(`#menu [data-m="dr_zov"][data-id="${p.ot}"]`)) { PCH.vzyat(p.id); kesh = null; } }, 60); return; } /* письмо друга: зовём его в ответ; его нет в сети — письмо остаётся */
       if (k === 'drug' || k === 'mesto') { if (!klik('#menu [data-m="drug"]')) return; const dr = drug1(); setTimeout(() => { if (!(dr && klik(`#menu [data-m="dr_zov"][data-id="${dr.id}"]`)) && k === 'mesto') klik('#menu [data-m="d_pozvat"]'); }, 60); } }, // друг в сети — зовём его сразу; место друга — зов с кодом
+    den: () => c.den ? c.den() : null,
     kasanie(k, im) { c.zapis && c.zapis('kas:' + k); if (k === 'boj') return c.kartochka && c.kartochka(im); if (k === 'drug' || k === 'mesto') return void klik('#menu [data-m="drug"]'); if (k[0] === 'p') { const b = c.dok.getElementById(spK); if (b) b.classList.add('otkr'); } }, /* касание не зовёт и не начинает бой */
     chas, novosti: sp => { const n = PCH.novosti(sp); if (n) kesh = null; return n; },
   }; return api;
