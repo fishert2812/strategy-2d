@@ -47,6 +47,8 @@ function putZerkala(S, P, z) { const H1 = S.doma.find(d => d.tip === 'hq' && d.v
   const src = naj(z.put.iz), T = naj(z.put.v); if (!src || !T) return false; const q = luch(S2, P, src, z.s * P.pole.shir - T.x, T.y); return q.dom === T.id && q.usil > 1; }
 let zerkal = 0, sZerk = 0;
 const UJ = J('urovni.json'), UK = UR.razvernut(J('urovni_k.json'), 'rovnyj'); let sSv = 0, sNull = 0, pustyh = 0, kamnej = 0, portalov = 0, polej = 0;
+// Первая цель поля: от Ядра видна ничья планета; ничьих нет — своя планета или Ядро видят Ядро соперника.
+const pervCel = (S, P) => { const H1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), H2 = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), nich = S.doma.some(d => d.vlad === 0), t0 = S.t; const da = [0, 2, 4, 6].some(t => { S.t = t; return nich ? S.doma.some(d => d.vlad === 0 && vidno(S, P, H1, d)) : S.doma.some(a => a.vlad === 1 && vidno(S, P, a, H2)); }); S.t = t0; return da; };
 for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK, ['myagkij', 'rovnyj', 'tugoj']]]) for (const blk of MESTA) {
   const u = UR.uroven(U, blk), k = `${imya} ${kl(blk)}`; if (!ok(u && 'sv' in u, `${k}: нет sv`)) continue; if (!ok(u.sv !== null || blk.blok === 1 && !blk.boss, `${k}: sv: null вне блока 1`)) continue;
   if (U === UJ) { if (u.sv) { sSv++; const F = svAvtor(u.sv); kamnej += F.kamni.length; portalov += F.portaly.length; if (!F.kamni.length && !F.portaly.length) pustyh++; } else sNull++; }
@@ -62,7 +64,9 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
     const B = bedy(S, P); ok(!B.length, `${m}: ${B[0]}`);
     ok(zerkalno(S), `${m}: поле не зеркально`);
     ok(sled(partiya(U, b, v).S) === sled(S) && sled(partiya(U, b, v, 12345).S) === sled(S), `${m}: реванш даёт другое поле`);
-    const H1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); ok([0, 2, 4, 6].some(t => { S.t = t; return S.doma.some(d => d.vlad === 0 && vidno(S, P, H1, d)); }), `${m}: от Ядра не видно ни одной ничьей планеты`); } }
+    ok(pervCel(S, P), `${m}: от Ядра не видно ни одной ничьей планеты` + (S.doma.some(d => d.vlad === 0) ? '' : ' (ничьих нет — тогда своя планета или Ядро обязаны видеть Ядро соперника)')); } }
+// Поле без ничьих планет (бой 1.1 «Последний удар», 18.12): первая цель — Ядро соперника, его обязана видеть своя планета или Ядро. Самопроверка: глыба между ними — красное.
+{ const { S, P } = partiya(UJ, MESTA[0], null); ok(!S.doma.some(d => d.vlad === 0), 'бой 1.1: на поле «Последнего удара» ничьих планет быть не должно'); ok(!pervCel({ ...S, kamni: [{ cx: 0, cy: 0, r: 4 }] }, P), 'самопроверка: поле без ничьих планет с глыбой перед Ядром соперника прошло проверку первой цели'); }
 // Свободная игра (без уровня): прежняя случайная расстановка — разные семена дают разные поля.
 { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); delete P.svUr; const a = new Set(); for (let s = 1; s <= 8; s++) a.add(sled(novayaPartiya(P, s))); ok(a.size > 3, 'свободная игра потеряла случайные камни и порталы'); }
 // Самопроверка: камень на планете и сломанное зеркало обязаны дать красное.
