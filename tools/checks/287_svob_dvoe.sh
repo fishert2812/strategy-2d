@@ -24,5 +24,6 @@ node proby/neon/svobodno/test_svob_koloda.mjs || exit 1 # «Колода зак�
 node proby/neon/svobodno/test_svob_pochta.mjs || exit 1 # почта у моей звезды: правила писем без браузера (доска, строка 20)
 PW=$PW CHROME=${CHROME:-} timeout 300 node proby/neon/svobodno/test_svob_dom.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # «Дом-галактика»: жест от моей звезды запускает бой и зов друга
 PW=$PW CHROME=${CHROME:-} timeout 200 node proby/neon/svobodno/test_svob_lab.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # лаборатория только включившему: новый телефон без переключателя режима (доска, строка 14)
+PW=$PW CHROME=${CHROME:-} timeout 200 node proby/neon/svobodno/test_svob_den.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # лучи дня: правило суток на часах-подделке и лучи моей звезды на доме (доска, строка 22)
 PW=$PW CHROME=${CHROME:-} timeout 330 node proby/neon/svobodno/test_svob_zov.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # звезда друга на доме: счёт за всё время, зов жестом ведёт в дуэль
 PW=$PW CHROME=${CHROME:-} timeout 400 node proby/neon/svobodno/test_svob_dvoe.mjs "http://127.0.0.1:$port/neon/svobodno/"
