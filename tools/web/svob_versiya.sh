@@ -7,7 +7,7 @@ N=${SVOB_N:-$((SDVIG + $(git rev-list --count HEAD -- proby/neon/svobodno)))}
 python3 - "$D" "$N" <<'PY'
 import re, sys
 d, n = sys.argv[1], sys.argv[2]
-for f, obr, stalo in (('neon.json', r'^(\s*"versiya":\s*)\d+', r'\g<1>' + n), ('index.html', r'(<meta name="neon-versiya" content=")\d+', r'\g<1>' + n)):
+for f, obr, stalo in (('neon.json', r'("versiya":\s*)\d+', r'\g<1>' + n), ('index.html', r'(<meta name="neon-versiya" content=")\d+', r'\g<1>' + n)):
     s = open(f'{d}/{f}', encoding='utf-8').read()
     s, k = re.subn(obr, stalo, s, count=1, flags=re.M)
     assert k == 1, f'svob_versiya: в {f} нет номера версии'
