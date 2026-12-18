@@ -21,3 +21,9 @@ round-star.svg
 galaxy.svg
 magnifying-glass.svg
 linked-rings.svg
+powder.svg
+pincers.svg
+arrow-cluster.svg
+hourglass.svg
+shield-reflect.svg
+boomerang.svg
