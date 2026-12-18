@@ -30,7 +30,17 @@ if (iA) { // самопроверка: счёт записан не тому д�
   ok(lom !== '1:0', `самопроверка: счёт у чужого номера на доме не «1 : 0» (вышло «${lom}»)`); await A.waitForTimeout(2600);
   await A.mouse.move(iA.x, iA.y); await A.mouse.down(); await A.mouse.move((iA.x + iA.drug.x) / 2, (iA.y + iA.drug.y) / 2, { steps: 3 }); await A.mouse.move(iA.drug.x, iA.drug.y, { steps: 3 }); await A.waitForTimeout(150); await A.mouse.up();
   const zov = await B.waitForSelector('#zov button[data-z="da"]', { timeout: 20000 }).then(() => true, () => false); ok(zov, 'жест хозяина к звезде друга: у друга приглашение');
-  if (zov) { await B.click('#zov button[data-z="da"]'); ok(await idet(40000), 'друг принял зов: у обоих идёт дуэль'); } }
+  if (zov) { // почта (pochta.js, доска строка 20): друг отказал — зов остался письмом у его звезды; выстрел в письмо зовёт хозяина в ответ
+    const imyaA = await A.evaluate(() => JSON.parse(localStorage.getItem('neon_yaa')).imya), pis = async (p, skolko) => { await p.waitForFunction(k => { const i = window.__dom && window.__dom.da() && window.__dom.info(); return i && i.pis.length === k; }, skolko, { timeout: 8000 }).catch(() => {}); return p.evaluate(() => window.__dom.info().pis); };
+    const do0 = (await B.evaluate(() => window.__dom.info().pis)).length; await B.click('#zov button[data-z="net"]'); const p1 = await pis(B, 1);
+    ok(do0 === 0 && p1.length === 1 && p1[0].rod === 'drug' && p1[0].imya === imyaA, `друг отказал: до отказа писем ${do0}, после — письмо от «${p1[0] && p1[0].imya}» (ждали «${imyaA}»)`);
+    ok(await B.evaluate(() => { const e = document.querySelector('#domPochta'); if (!e) return false; e.querySelector('button').click(); const s = [...e.querySelectorAll('.sp button')]; const r = s.length === 1 && s[0].getBoundingClientRect().height >= 44; e.querySelector('button').click(); return r && s[0].textContent; }).then(s => !!s && s.includes(imyaA)), 'запасной список у ⚙ показывает то же письмо строкой');
+    const lom = await B.evaluate(() => { const k = 'neon_pochtab', v = localStorage.getItem(k); localStorage.removeItem(k); return new Promise(r => setTimeout(() => { const n = window.__dom.info().pis.length; localStorage.setItem(k, v); r(n); }, 2600)); });
+    ok(lom === 0, `самопроверка: без записи в почте письма на доме нет (вышло ${lom})`); const p2 = await pis(B, 1), jB = await B.evaluate(() => window.__dom.info());
+    if (p2.length === 1) { for (let k = 0; k < 3; k++) { const q = (await B.evaluate(() => window.__dom.info())).pis[0]; if (!q) break; await B.mouse.move(jB.x, jB.y); await B.mouse.down(); await B.mouse.move((jB.x + q.x) / 2, (jB.y + q.y) / 2, { steps: 3 }); await B.mouse.move(q.x, q.y, { steps: 3 }); await B.waitForTimeout(120); const cel = (await B.evaluate(() => window.__dom.info())).cel; await B.mouse.up(); if (cel) break; await B.waitForTimeout(500); } /* письмо качается: жест повторяем, пока не зажжёт цель */ }
+    const otv = await A.waitForSelector('#zov button[data-z="da"]', { timeout: 20000 }).then(() => true, () => false); ok(otv, 'жест друга к письму: у хозяина ответный зов');
+    ok((await B.evaluate(() => JSON.parse(localStorage.getItem('neon_pochtab') || '[]'))).length === 0, 'сработавшее письмо ушло из почты');
+    if (otv) { await A.click('#zov button[data-z="da"]'); ok(await idet(40000), 'хозяин принял ответный зов: у обоих идёт дуэль'); } } }
 ok(!osh.length, 'ошибок страниц нет' + (osh.length ? ': ' + [...new Set(osh)].slice(0, 2).join(' | ') : ''));
-console.log(`ПАСПОРТ: заказано 2 вкладки 390×844, дуэль, дом у обоих, зов жестом; вышло: проверок ${n}, провалов ${plohih}`);
+console.log(`ПАСПОРТ: заказано 2 вкладки 390×844, дуэль, дом у обоих, зов жестом, отказ, письмо, ответный зов; вышло: проверок ${n}, провалов ${plohih}`);
 console.log(plohih ? 'svob_zov: ПРОВАЛ' : `svob_zov: ок, проверок ${n}`); await b.close(); process.exit(plohih ? 1 : 0);
