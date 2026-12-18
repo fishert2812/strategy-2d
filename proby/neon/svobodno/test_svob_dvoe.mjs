@@ -2,6 +2,7 @@
 // Хозяин зовёт, друг входит по коду. Партия 1: руки-роботы, хозяин сильнее; итог у обоих (у одного победа, у другого нет).
 // Реванш в одно касание: «Реванш» жмёт только друг; у обоих идёт новая партия с начала, поля совпадают такт в такт; счёт вечера 1:0 у обоих.
 // Друг перезагружает страницу — возвращается в партию, счёт цел. Друг сдаётся — у хозяина «Реванш» стал «Позвать снова», касание зовёт заново.
+// «Колода законов дуэли» (галочка sv_koloda у хозяина): карта и законы сторон одни у обоих; «Сменить закон» видит только проигравший; после его касания реванш идёт с новой парой.
 // Самопроверка: вторая пара вкладок получает onlajn.js с нарочно сломанным реваншем (письмо «ещё» не читается) — проверка «реванш начался» обязана дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_dvoe.mjs [адрес /neon/svobodno/]; PW — путь к playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
@@ -16,6 +17,7 @@ const LOM = "if (m.t === 'esche') {"; // строка onlajn.js, которая 
 // Одна пара вкладок: партия, итог, реванш. Возвращает список [ок, текст] и числа паспорта.
 async function para(slomat) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = []; let podmen = 0; /* в самопроверке сервис-воркер закрыт: файл, который он отдаёт сам, подменить нельзя (так самопроверка упала в CI) */ const R = [], nado = (ok, t, klyuch) => R.push([!!ok, t, klyuch]);
   if (slomat) await ctx.route('**/onlajn.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в onlajn.js нет строки чтения письма «ещё» — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replace(LOM, "if (m.t === 'esche_slomano') {") }); });
+  if (!slomat) await ctx.addInitScript(() => { try { localStorage.setItem('sv_neon_opyty', JSON.stringify({ sv_koloda: 'vkl' })); } catch (_) {} }); /* «Колода законов дуэли» (доска, строка 11): галочка хозяина идёт другу */
   const A = await ctx.newPage(), B = await ctx.newPage(), U = URL0 + (URL0.includes('?') ? '&' : '?') + 'svyaz=vkladki'; for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(n + ': ' + e.message));
   await A.goto(U + '&profil=a&polya=' + (process.env.POLE || 'karusel')); /* поле задано: длина партии 1 не гуляет */ await A.waitForSelector('button[data-m="drug"]', { timeout: 60000 }); await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
   await A.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 15000 }); const kod = await A.evaluate(() => window.__onlajn.sost().kod); await B.goto(U + '&profil=b&drug=' + kod);
@@ -38,9 +40,15 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
   while (Date.now() - t0 < 150000) { await A.waitForTimeout(500); const r = await Promise.all([A, B].map(p => p.evaluate(() => ({ on: document.querySelector('#konec').classList.contains('on'), kl: document.querySelector('#konec').className, schet: document.querySelector('#ktext').textContent })))); if (r[0].on && r[1].on) { kon = r; break; } }
   await stop(); const dl1 = Math.round((Date.now() - t0) / 1000);
   nado(kon && /pobeda/.test(kon[0].kl) !== /pobeda/.test(kon[1].kl), kon ? `партия 1 кончилась за ${dl1} с, итог у обоих и он разный: хозяин «${kon[0].kl}», друг «${kon[1].kl}»` : 'партия 1 не кончилась за 150 с', 'itog');
+  const karta = () => Promise.all([A, B].map(p => p.evaluate(() => ({ kz: window.__onlajn.sost().kz, z: window.__sv.zakony(), sm: !!document.querySelector('#ktext .kzsm') })))); let k1 = null;
+  if (kon && !slomat) { k1 = await karta(); const [a, g] = k1;
+    nado(a.kz && g.kz && a.kz.join() === g.kz.join() && a.z && g.z && a.z.join() === g.z.join() && a.z[0] !== a.z[1], `колода: карта и законы сторон одни у обоих: хозяин ${JSON.stringify(a.kz)} ${a.z}, друг ${JSON.stringify(g.kz)} ${g.z}`, 'karta');
+    nado(g.sm && !a.sm, `«Сменить закон» видит только проигравший: друг ${g.sm}, хозяин ${a.sm}`, 'smena_vid');
+    if (g.sm) { await B.evaluate(() => document.querySelector('#ktext .kzsm').click()); await A.waitForTimeout(700); } }
   if (kon) await B.evaluate(() => document.getElementById('esche').click()); // реванш в одно касание: жмёт только друг, хозяин не трогает экран
   const rev = !!kon && await idet(slomat ? 8000 : 25000); nado(rev, 'реванш в одно касание: «Реванш» нажал только друг — у обоих идёт новая партия', 'revansh');
   let takty = 0, raz = 0, tNov = null;
+  if (rev && k1) { const [a, g] = await karta(); nado(a.kz && g.kz && a.kz.join() === g.kz.join() && a.kz[0] >> 1 !== k1[0].kz[0] >> 1 && a.kz[1] === 4 && a.z.join() === g.z.join(), `проигравший сменил закон: новая карта у обоих ${JSON.stringify(a.kz)} / ${JSON.stringify(g.kz)}, законы ${a.z} (были ${k1[0].z})`, 'smena'); }
   if (rev) { tNov = await Promise.all([A, B].map(p => p.evaluate(() => +window.__onlajn.sost().K.t.toFixed(1)))); nado(tNov[0] < 15 && tNov[1] < 15, `партия реванша начата с начала: время поля ${tNov[0]} / ${tNov[1]} с`, 'snachala');
     await bot(A, 2, 700); await bot(B, 2, 700); await A.waitForTimeout(6000); await stop();
     const [sa, sg] = await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().sled))); for (const k in sa) if (sg[k]) { takty++; if (sa[k] !== sg[k]) raz++; }
@@ -49,6 +57,7 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
     nado(sa[0] === 1 && sa[1] === 0 && sb[0] === 0 && sb[1] === 1, `счёт вечера у обоих: хозяин ${sa.join(':')}, друг ${sb.join(':')}`, 'schet');
     await B.reload(); const vern = await B.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8, null, { timeout: 40000 }).then(() => true, () => false); sb = vern ? await B.evaluate(() => window.__onlajn.sost().schet) : [-1, -1];
     const dg = vern ? '' : ' ' + JSON.stringify(await Promise.all([A, B].map(p => p.evaluate(() => { const s = window.__onlajn.sost(); return { rol: s.rol, igra: s.igra, tik: s.tik, vozvrat: s.vozvrat, kod: s.kod, konec: document.querySelector('#konec').className, menu: document.querySelector('#menu').className, zap: localStorage.getItem('neon_drug') }; }))));
+    if (vern && k1) { const [a, g] = await karta(); nado(g.kz && a.kz.join() === g.kz.join() && g.z && a.z.join() === g.z.join(), `после перезагрузки друга карта и законы целы: ${JSON.stringify(g.kz)} ${g.z}`, 'karta_vozvrat'); }
     nado(vern && sb[0] === 0 && sb[1] === 1, `друг перезагрузил страницу посреди реванша: вернулся в партию, счёт вечера цел (${sb.join(':')})${dg}`, 'perezagruzka');
     // друг сдаётся: пауза, «Сдаться», «Точно?» — у хозяина итог, «Реванш» стал «Позвать снова», касание ведёт к зову со своим кодом
     let sdal = false; for (let i = 0; i < 5 && !sdal; i++) { await B.waitForTimeout(600); await B.evaluate(() => document.getElementById('pz').click()); sdal = await B.waitForSelector('[data-m="d_sdatsya"]', { timeout: 2500 }).then(() => true, () => false); } /* сразу после возврата пауза может не открыться с первого касания */
