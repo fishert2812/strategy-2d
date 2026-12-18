@@ -1,4 +1,4 @@
-// «Сверхновая» в браузере (18.12, рой 19.12): кадры iPhone 390×844 ×2 — Звезда растёт роем, дрожит, взрыв; вызовов рисования на кадр с режимом и без; ошибок страницы нет.
+// «Сверхновая» в браузере (18.12, рой 19.12, кадр взрыва в миг взрыва 18.12 v3): кадры iPhone 390×844 ×2 — Звезда растёт роем, дрожит, взрыв; вызовов рисования на кадр с режимом и без; ошибок страницы нет.
 // Бот против бота, Звезда растёт сама (без подмены массы). node design/neon_svobodno/rezhimy_1812/sverhnovaya_brauzer.mjs [адрес сайта] [папка кадров] [суффикс кадров, напр. _v2] — по умолчанию design/neon_svobodno/rezhimy_1812/kadry/, без суффикса
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -16,6 +16,8 @@ async function boj(sn, seed) {
 }
 const vyzovy = p => p.evaluate(async () => { const I = window.__neon.info, a = []; for (let i = 0; i < 30; i++) { await new Promise(r => requestAnimationFrame(r)); a.push(I.render.calls); } a.sort((x, y) => x - y); return a[15]; });
 const zv = p => p.evaluate(() => { const c = window.__neon.S.doma.find(d => d.tip === 'zvezda'); return c ? { m: +c.m.toFixed(1), q: c.q, gaz: c.gaz, t: +window.__neon.S.t.toFixed(1), itog: window.__neon.S.itog } : null; });
+// Кадр взрыва — в миг взрыва (проверка кадров 2: кадр, снятый через 0,2–0,5 с, ловил волну уже на соседней планете): ждём в странице кадр, где Звезда ушла в газ, до 3 с.
+const vMigVzryva = p => p.evaluate(() => new Promise(ok => { const t0 = performance.now(), f = () => { const S = window.__neon.S, c = S.doma.find(d => d.tip === 'zvezda'); if (c && c.gaz >= 0) return ok(true); if (S.itog || performance.now() - t0 > 3000) return ok(false); requestAnimationFrame(f); }; f(); }));
 const bez = await boj(false, 7), vBez = await vyzovy(bez.p), zBez = await zv(bez.p); await bez.p.close();
 let { p, osh } = await boj(true, 7); const z0 = await zv(p), vS = await vyzovy(p), kamni = await p.evaluate(() => (window.__neon.S.kamni || []).filter(k => !k.R && Math.hypot(k.cx, k.cy) < 3).map(k => [+k.cx.toFixed(2), +k.cy.toFixed(2), k.r]));
 nado(!kamni.length, `у Звезды нет камней-«спутников» (ближе 3 клеток: ${JSON.stringify(kamni)})`);
@@ -25,7 +27,7 @@ let rost = null, drozh = null, vzr = null, posl = null, oshVse = []; fs.mkdirSyn
 for (const seed of [7, 11, 13, 17, 23, 29, 31]) { if (seed !== 7) { oshVse.push(...osh); await p.close(); ({ p, osh } = await boj(true, seed)); } rost = drozh = vzr = null; for (let i = 0; i < 1500 && !(rost && drozh && vzr); i++) { await p.waitForTimeout(100); const z = await zv(p); posl = z; if (!z || z.itog) break; /* ждём роста сами: до 40 с бота против бота */
   if (!rost && z.gaz < 0 && z.m >= 12 && z.m < 20) { rost = z; await p.screenshot({ path: kadr('sn_1_rastet') }); }
   if (!drozh && z.gaz < 0 && z.m >= 24) { drozh = z; await p.screenshot({ path: kadr('sn_2_drozhit') }); }
-  if (drozh && !vzr && z.gaz >= 0) { vzr = z; await p.waitForTimeout(80); await p.screenshot({ path: kadr('sn_3_vzryv') }); } } if (rost && drozh && vzr) break; } osh.push(...oshVse);
+  if (drozh && !vzr && z.gaz < 0 && await vMigVzryva(p)) { vzr = await zv(p); await p.screenshot({ path: kadr('sn_3_vzryv') }); } } if (rost && drozh && vzr) break; } osh.push(...oshVse);
 console.log("  последнее состояние", JSON.stringify(posl)); nado(!!drozh, `Звезда задрожала (масса ${drozh && drozh.m}, заряд ${drozh && drozh.q}, ${drozh && drozh.t} с)`);
 nado(!!vzr, `Звезда взорвалась (${vzr && vzr.t} с)`); nado(!!rost, `Звезда росла роем (масса ${rost && rost.m}, ${rost && rost.t} с)`);
 const kvadrat = await p.evaluate(() => { const v = [...document.querySelectorAll('#metki .metka')].filter(e => e.style.display !== 'none' && /9999/.test(e.textContent)); return v.length; });

@@ -22,11 +22,15 @@ export function sozdat(GS, K) {
     S.sob.push({ tip: 'sverhnovaya', dom: c.id, vlad: s, n, x: e.x, y: e.y, ux: w.ux, uy: w.uy, v: L.dom, zv: zv0 });
   }
   return {
-    // Звезда встаёт в середину: ничья планета в самой середине становится Звездой, ничьи планеты ближе svobodno отходят от середины по своей прямой, камни ближе svobodno сгорают (зеркало поля цело).
+    // Звезда встаёт в середину: ничья планета в самой середине становится Звездой, ничьи планеты ближе svobodno отходят от середины на свободное место (рой Звезды на них не ложится), камни ближе svobodno сгорают (зеркало поля цело).
     postavit(S, D) {
       if (!D.doma.zvezda) D.doma.zvezda = K.telo; // тип тела в общий список видов: копии D ({ ...P, ur }) делят его с игрой
       let c = S.doma.find(d => d.vlad === 0 && d.tip !== 'hq' && Math.hypot(d.x, d.y) < 0.3);
-      for (const d of S.doma) { const L = Math.hypot(d.x, d.y); if (d === c || d.vlad || d.tip === 'hq' || L >= K.svobodno || L < 1e-6) continue; d.x *= K.svobodno / L; d.y *= K.svobodno / L; }
+      // Отходят парой с зеркальной (-x, -y): на первое свободное место от svobodno наружу (шаг M.shag), сперва по своей прямой, потом поворотом на ±M.ugol; не ближе pole.mezhdu × M.mezhdu[k] к соседям, в поле (M.kraj от края, M.hq от строки Ядер). Места нет — на svobodno по своей прямой.
+      const M = K.mesto, Pl = D.pole, gotovo = new Set(), mest = (x, y, a, b, mz) => Math.abs(x) <= Pl.shir / 2 - M.kraj && Math.abs(y) <= Pl.hq_y - M.hq && Math.hypot(2 * x, 2 * y) >= mz && S.doma.every(o => o === a || o === b || o === c || Math.hypot(o.x - x, o.y - y) >= mz);
+      for (const d of S.doma) { const L = Math.hypot(d.x, d.y); if (d === c || gotovo.has(d) || d.vlad || d.tip === 'hq' || L >= K.svobodno || L < 1e-6) continue; const z = S.doma.find(o => o !== d && Math.abs(o.x + d.x) < 1e-6 && Math.abs(o.y + d.y) < 1e-6), a0 = Math.atan2(d.y, d.x); gotovo.add(d); if (z) gotovo.add(z);
+        let p = [d.x * K.svobodno / L, d.y * K.svobodno / L]; poisk: for (const k of M.mezhdu) for (let t = K.svobodno; t < K.svobodno + 3; t += M.shag) for (let i = 0; i * M.ugol <= Math.PI; i++) for (const zn of i ? [1, -1] : [1]) { const a = a0 + zn * i * M.ugol, x = Math.cos(a) * t, y = Math.sin(a) * t; if (mest(x, y, d, z, Pl.mezhdu * k)) { p = [x, y]; break poisk; } }
+        d.x = p[0]; d.y = p[1]; if (z) { z.x = -p[0]; z.y = -p[1]; } }
       if (c) { c.tip = 'zvezda'; c.para = undefined; c.x = 0; c.y = 0; } else { c = { id: S.doma.length, x: 0, y: 0, tip: 'zvezda', vlad: 0, ochered: [], strel: 0, udar: 0 }; S.doma.push(c); }
       Object.assign(c, { n: K.shchit, m: 0, q: 0, rk: rk(0), gaz: -1, spela: false });
       const km = S.kamni || []; for (let i = km.length - 1; i >= 0; i--) if (!km[i].R && Math.hypot(km[i].cx, km[i].cy) < K.svobodno + km[i].r) km.splice(i, 1); // камни середины Звезда сжигает: сдвинутые к её краю, они висели на оси «спутниками» и закрывали прямую Ядро → Звезда (кадры 18.12)
