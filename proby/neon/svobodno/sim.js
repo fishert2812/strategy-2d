@@ -200,7 +200,7 @@ export function zaryad(D, rb, svoya = false) { const C = D.svob, V = C.perezarya
   return V + (I - V) * Math.min(1, Math.max(0, (F.veer - rb) / (F.veer - F.igla))); }
 export const gotova = (S, D, d) => !perezaryadVkl(D) || S.t - (d.vystT == null ? -99 : d.vystT) >= (d.zar ?? zaryad(D, null, true));
 // Компьютер платит за иглу удержанием, как человек (svob.bot.igla_k): к цели на расстоянии L сужает залп до ширины, что ложится в её край (igla_k × r_pop / L), и держит столько, сколько держал бы палец (fokus.s).
-export function botFokus(D, iz, tochka) { const F = D.svob.fokus, k = D.svob.bot && D.svob.bot.igla_k; if (!F || !k) return { rb: undefined, derzhat: 0 }; const L = Math.hypot(tochka.x - iz.x, tochka.y - iz.y) || 1, rb = Math.max(F.igla, Math.min(F.veer, k * D.svob.r_pop / L));
+export function botFokus(D, iz, tochka) { const F = D.svob.fokus, Bb = D.svob.bot, k = Bb && (Bb.ruka && Bb.ruka.vkl && Bb.ruka.igla_k || Bb.igla_k); /* «Рука соперника»: своя igla_k — компьютер сужает залп сильнее и держит прицел дольше, чтобы его было видно */ if (!F || !k) return { rb: undefined, derzhat: 0 }; const L = Math.hypot(tochka.x - iz.x, tochka.y - iz.y) || 1, rb = Math.max(F.igla, Math.min(F.veer, k * D.svob.r_pop / L));
   return { rb, derzhat: F.s * (F.veer - rb) / (F.veer - F.igla) }; }
 // Ответ в тени (svob.koridor.otvet_bez_sleda): залп, что идёт по чужому открытому коридору назад к стрелку, сам коридора не открывает. Ответ на ответ — обычный, без ×skor.
 export const vTeni = (S, D, iz, t) => { const K = D.svob.koridor, L = Math.hypot(t.x - iz.x, t.y - iz.y) || 1, ux = (t.x - iz.x) / L, uy = (t.y - iz.y) / L;
