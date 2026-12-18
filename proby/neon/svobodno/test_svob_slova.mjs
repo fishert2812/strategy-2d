@@ -24,7 +24,7 @@ const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, has
 // Урок 1.4 «Отскок» (blok 1, uroven 3; до 18.12 сцены шли на 1.5 — у нового 1.5 зеркал нет): без строки урока (svob.uroki_slova), партия 50-я — подсказок нет (podskazka.partij), значки уже подписаны.
 const zap = { neon_prolet: 1, neon_blok: { blok: 1, uroven: 3, proigr: 0, vBloke: 0, boss: 0 }, neon_partij: 50, neon_sv_znachki: { korzina: 1, korobok: 1, katushka: 1 } };
 await p.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zap);
-await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
+await p.goto(URL0 + '?seed=5&test=1&lab=1'); await p.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
 const stratPozdno = await p.evaluate(() => { const e = document.getElementById('stratP'); return e ? e.textContent.trim() : null; });
 await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 30);
 await p.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 2, null, { timeout: 30000 });
@@ -71,7 +71,7 @@ const porazh = async pg => { await pg.evaluate(() => window.__neon.konec(2)); aw
 const sovPozdno = await porazh(p);
 const p2 = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' })).newPage(); p2.on('pageerror', e => osh.push(e.message));
 await p2.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { ...zap, neon_partij: 2 });
-await p2.goto(URL0 + '?seed=5&test=1'); await p2.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
+await p2.goto(URL0 + '?seed=5&test=1&lab=1'); await p2.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
 const stratRano = await p2.evaluate(() => { const e = document.getElementById('stratP'); return e ? e.textContent.trim() : null; });
 await p2.click('[data-m="dalshe"]'); await p2.waitForTimeout(1200); await p2.mouse.click(195, 30); await p2.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 2, null, { timeout: 30000 });
 await p2.mouse.move(...A); await p2.mouse.down(); for (let i = 1; i <= 3; i++) await p2.mouse.move(A[0] + (B[0] - A[0]) * i / 3, A[1] + (B[1] - A[1]) * i / 3); await p2.waitForTimeout(300); await p2.mouse.up(); await p2.waitForTimeout(1200); // залп: журнал причин поражения заводится с первым событием
