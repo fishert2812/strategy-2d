@@ -1,0 +1,60 @@
+// Залп с нескольких планет и жест сбора в пробе «Свободный выстрел» — чистые функции без экрана (main.js только зовёт их).
+// Роман 21.12: «При выборе нескольких - и выборе дальнейшей цели сбиваются прицелы… Чтобы и игровой момент был - но чтобы работало корректно и предсказуемо.»
+// Причина и решение: design/neon_svobodno/pricel_2112/ariz_zalp_neskolkih_2112.md. Числа — neon.json → svob. Сторож — test_svob_zalp.mjs.
+// Правило: первую планету жеста ведёт палец (ветер и промах настоящие). Каждая другая планета целит в планету, куда пришёл путь первой,
+// через sim.js → pricel — со своей поправкой на ветер. Раньше она целила в снесённый ветром конец пути первой, и ветер сносил её искры второй раз.
+import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js';
+
+// Куда придут искры планеты d при точке tq — как sim.js → poslat: сначала «своя планета в пустоте», потом путь искр.
+export function kuda(S, P, d, tq) { const q = svoyaVPustote(S, P, d, tq) || tq, L = luch(S, P, d, q.x, q.y, q.cel == null ? -1 : q.cel); return { dom: L.konec === 'dom' ? L.dom : -1, konec: L.konec, L, q }; }
+
+// Прежняя «точка встречи» (до 21.12): конец пути первой планеты и svob.vglub вглубь цели, без поправки на ветер.
+// Остаётся запасной точкой: путь первой ушёл мимо или в камень, pricel не нашёл пути (заслон, портал и зеркало с ветром), ключ svob.zalp_vstrecha выключен.
+export function vstrecha(S, P, d0, tk) { const L = d0 && luch(S, P, d0, tk.x, tk.y, tk.cel), T = L && L.tochki; if (!T || T.length < 2) return tk;
+  const e = T[T.length - 1], p = T[T.length - 2], l = Math.hypot(e.x - p.x, e.y - p.y) || 1, g = L.konec === 'dom' ? P.svob.vglub || 0.35 : 0;
+  return { x: e.x + (e.x - p.x) / l * g, y: e.y + (e.y - p.y) / l * g, cel: tk.cel, dom: null, rb: tk.rb }; }
+
+// Точка, в которую целит планета id жеста ist при точке пальца tk { x, y, cel, dom, rb }. null — планета этим жестом не стреляет
+// (путь первой пришёл в неё саму: она цель, а не стрелок). Правило одно для обеих сторон: «своя» — планета того же цвета, что стрелок.
+export function tochka(S, P, ist, id, tk) { const d = S.doma[id];
+  if (tk && tk.dom && tk.cel >= 0 && d && tk.dom.vlad === d.vlad && tk.dom.id !== id) { const q = pricel(S, P, d, tk.dom); return q ? { ...tk, x: q.x, y: q.y } : tk; } // пополнение своей планеты: каждая сама берёт поправку на ветер
+  const id0 = [...ist][0]; if (!tk || id === id0 || tk.dom) return tk; // первую планету ведёт палец
+  const d0 = S.doma[id0], st = vstrecha(S, P, d0, tk); if (!P.svob.zalp_vstrecha || !d0 || !d) return st;
+  const K = kuda(S, P, d0, tk), c = K.dom >= 0 ? S.doma[K.dom] : null; if (!c) return st; // первая мимо всех или в камень: знак раскола покажет main.js
+  if (c === d) return null;
+  const q = pricel(S, P, d, c); if (!q) return st;
+  return c.vlad === d.vlad ? { x: q.x, y: q.y, cel: c.id, dom: null, rb: tk.rb } : { x: q.x, y: q.y, cel: tk.cel, dom: null, rb: tk.rb }; } // своя C — с cel: без него искры пройдут её насквозь
+
+// Раскол: планета жеста придёт не туда, куда первая. dom0 — планета, куда придёт первая (−1 — мимо всех или в камень), dom — эта планета.
+// Первая мимо — раскол у каждой другой, чей путь приходит в планету: залп первой не поддержит никто, и игрок видит это до отрыва.
+export const raskol = (dom0, dom) => dom0 >= 0 ? dom !== dom0 : dom >= 0;
+
+// Доля веера планеты d, которая придёт в планету c0, при точке tq и ширине веера w — тот же расчёт, что sim.js → poslat и veer
+// (веер пополнения своей планеты не шире svob.svoya.veer_k её радиуса). Из долей складывается число «N✦» над целью залпа.
+export function dolya(S, P, d, tq, w, c0, n = 7) { if (c0 < 0 || !tq) return 0; const q = svoyaVPustote(S, P, d, tq) || tq, cel = q.cel == null ? -1 : q.cel, c = S.doma[cel], Sv = P.svob.svoya; let rb = w, k = 0;
+  if (Sv && Sv.veer_k && c && c.vlad === d.vlad && c !== d) rb = Math.min(rb == null ? 0 : rb, Sv.veer_k * rPop(P, c) / (Math.hypot(c.x - d.x, c.y - d.y) || 1));
+  for (const L of veer(S, P, d, q.x, q.y, cel, rb, n).luchi) if (L.dom === c0) k++; return k / n; }
+
+// Своя планета под пальцем. Палец в её круге — она. Иначе палец в круге другой планеты — касание той планеты, своей нет.
+// Иначе ближайшая своя, чей край не дальше kas клеток. Зона своей планеты одна и та же при живом выборе и без него: один палец — один ход.
+export function svoyaPod(doma, x, y, radius, kas, vlad = 1) { let b = null, best = Infinity, chuzh = false;
+  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad !== vlad) { if (L < 0) chuzh = true; continue; } if (L < best && L < kas) { best = L; b = d; } }
+  return b && (best < 0 || !chuzh) ? b : null; }
+
+// Сбор планет жеста: свои планеты, по кругу которых (r(d) — радиус сбора) прошёл путь пальца put [[x, y], …]. uzhe — кто уже в жесте.
+export function sbor(doma, put, r, uzhe, vlad = 1) { const o = [];
+  for (let i = 1; i < put.length; i++) { const [px, py] = put[i - 1], ax = put[i][0] - px, ay = put[i][1] - py, l2 = ax * ax + ay * ay;
+    for (const q of doma) { if (q.vlad !== vlad || uzhe.has(q.id) || o.includes(q.id)) continue; const f = l2 ? Math.max(0, Math.min(1, ((q.x - px) * ax + (q.y - py) * ay) / l2)) : 0; if (Math.hypot(px + ax * f - q.x, py + ay * f - q.y) < r(q)) o.push(q.id); } }
+  return o; }
+
+// Кривая Катмулла — Рома между точками b и c (a и d — соседи), точки через shag клеток. Быстрый палец даёт редкие точки, и на повороте
+// прямые отрезки срезают угол мимо планеты; кривая идёт там, где шёл палец. Делить прямой отрезок бесполезно — точки лягут на него же.
+export function splajn(a, b, c, d, shag) { const n = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / shag)), o = [b];
+  for (let i = 1; i <= n; i++) { const t = i / n, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); }
+  return o; }
+
+// Знак ведущей планеты: короткая дуга-полумесяц у её края со стороны пальца (не кольцо — кольцом отмечен выбор). Ряды того же вида, что у уса
+// (pricel.js → us): { x, y, nx, ny, h, a }. r — радиус планеты, yarko — svob.vid.vedushchaya, V — svob.vid.vedushchaya_vid [радиус дуги в радиусах планеты, полуугол в радианах, полутолщина в клетках], n — рядов.
+export function duga(d, r, tk, yarko, V, n) { const u0 = Math.atan2(tk.y - d.y, tk.x - d.x), o = [];
+  for (let i = 0; i <= n; i++) { const k = 2 * i / n - 1, u = u0 + k * V[1], s = 1 - k * k; o.push({ x: d.x + Math.cos(u) * r * V[0], y: d.y + Math.sin(u) * r * V[0], nx: Math.cos(u), ny: Math.sin(u), h: Math.max(0.01, V[2] * s), a: yarko * s }); }
+  return o; }
