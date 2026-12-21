@@ -25,8 +25,8 @@ for (const kl of POLYA) for (const zk of ZAK) {
       const L = Math.hypot(X.x - A.x, X.y - A.y) || 1, s = rep % 2 ? 1 : -1;
       const tx = X.x + s * sdvig * -(X.y - A.y) / L, ty = X.y + s * sdvig * (X.x - A.x) / L;
       const hod0 = (await G.hody(o)).length;
-      const kadr = rep < 2 ? `/tmp/proverka_robot/s1_${sdvig}_${kl}_${zk}_${k}_${rep}_do.png` : null;
-      const zh = await G.zhest(o, [...nab.map(d => [d.x, d.y]), [tx, ty]], { ms: 450, derzhi: 150, kadr });
+      const kadr = rep < 2 ? `${G.OUT}/s1_${sdvig}_${kl}_${zk}_${k}_${rep}_do.png` : null;
+      const zh = await G.zhest(o, [...nab.map(d => [d.x, d.y]), [tx, ty]], { ms: 450, derzhi: +(process.env.DERZHI || 150), kadr });
       const otz = zh.doOtryva.otz;
       if (kadr) { await o.p.waitForTimeout(600); await o.p.screenshot({ path: kadr.replace('_do', '_posle') }); }
       const prishli = await G.zhdatIskry(o, 1400), hod = (await G.hody(o)).slice(hod0), sv = G.svod(prishli);
@@ -41,7 +41,7 @@ for (const kl of POLYA) for (const zk of ZAK) {
   await o.ctx.close();
 }
 await Z.stop();
-fs.writeFileSync(`/tmp/proverka_robot/s1_${sdvig}.json`, JSON.stringify(vse));
+fs.writeFileSync(`${G.OUT}/s1_${sdvig}${process.env.DERZHI ? '_d' + process.env.DERZHI : ''}.json`, JSON.stringify(vse));
 const zach = vse.filter(z => !z.nezachet), kl = {};
 for (const z of zach) { const key = `${z.kl} | ${z.zk} | ${z.k}`; const r = kl[key] = kl[key] || { n: 0, odna: 0, vsyaX: 0, pervayaX: 0 }; r.n++; r.odna += z.odna; r.vsyaX += z.vX === z.ist.length; r.pervayaX += z.pervayaV === z.X; }
 console.log(`ПАСПОРТ: заказано ${POLYA.length} поля × ${ZAK.length} закона × 2 числа × ${N} повторов = ${POLYA.length * ZAK.length * 2 * N} жестов; вышло зачётных ${zach.length}, незачётных ${vse.length - zach.length}`);

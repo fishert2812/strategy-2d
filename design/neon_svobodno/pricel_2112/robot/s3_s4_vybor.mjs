@@ -15,7 +15,7 @@ for (const kl of POLYA) { const o = await G.otkryt(Z, kl);
     const L = Math.hypot(X.x - B.x, X.y - B.y), ux = (X.x - B.x) / L, uy = (X.y - B.y) / L, kx = B.x + ux * (B.r + e), ky = B.y + uy * (B.r + e);
     const hod0 = (await G.hody(o)).length; let tapT = null;
     if (sc === 'С3') { tapT = await G.tychok(o, [A.x, A.y], { ms: 100, sdvig: [0.1, 0] }); await o.p.waitForTimeout(300); }
-    const kadr = rep === 0 && (e === 0.2) ? `/tmp/proverka_robot/${sc}_${kl}_e${e}_do.png` : null;
+    const kadr = rep === 0 && (e === 0.2) ? `${G.OUT}/${sc}_${kl}_e${e}_do.png` : null;
     const zh = await G.zhest(o, [[kx, ky], [X.x, X.y]], { ms: 400, derzhi: 150, kadr });
     if (kadr) { await o.p.waitForTimeout(600); await o.p.screenshot({ path: kadr.replace('_do', '_posle') }); }
     const prishli = await G.zhdatIskry(o, 1400), hod = (await G.hody(o)).slice(hod0), sv = G.svod(prishli), ist = Object.keys(sv).map(Number);
@@ -24,7 +24,7 @@ for (const kl of POLYA) { const o = await G.otkryt(Z, kl);
     vse.push(z); console.log(sc, kl, 'e', e, rep, '| A', A.id, 'B', B.id, '→', X.id, '| ход', hod.join(' / '), '| источник', istochnik, z.izA && !z.izB ? 'ИЗ ВЫБРАННОЙ A' : z.izB && !z.izA ? 'из тронутой B' : '?');
   }
   await o.ctx.close(); }
-await Z.stop(); fs.writeFileSync('/tmp/proverka_robot/s3_s4.json', JSON.stringify(vse));
+await Z.stop(); fs.writeFileSync(G.OUT + '/s3_s4.json', JSON.stringify(vse));
 console.log(`ПАСПОРТ: заказано ${POLYA.length} поля × 2 сценария × ${E.length} отступа × ${N} = ${POLYA.length * 2 * E.length * N} жестов; вышло ${vse.length}, без залпа ${vse.filter(z => !z.ist.length).length}`);
 console.log('сценарий | поле | e | жестов | залп из B (тронутой) | залп из A (выбранной) | нет залпа');
 const t = {}; for (const z of vse) { const k = `${z.sc} | ${z.kl} | ${z.e}`; const r = t[k] = t[k] || [0, 0, 0, 0]; r[0]++; r[1] += z.izB && !z.izA; r[2] += z.izA && !z.izB; r[3] += !z.ist.length; }

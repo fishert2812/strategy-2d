@@ -6,6 +6,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pw = require('playwright');
+export const OUT = process.env.OUT || '/tmp/proverka_robot'; // папка данных: до починки /tmp/proverka_robot, после — OUT=/tmp/proverka_robot_posle
 const PROBY = path.resolve(new URL('../../../../proby', import.meta.url).pathname);
 const TIP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 
@@ -24,9 +25,9 @@ export async function zapusk({ W = 390, H = 844 } = {}) {
 }
 
 // Открыть поле письма. Вернёт страницу и сверку поля с письмом.
-export async function otkryt(Z, kl, { zakon = null, W = Z.W, H = Z.H } = {}) {
+export async function otkryt(Z, kl, { zakon = null, W = Z.W, H = Z.H, dpr = 1 } = {}) {
   const F = POLYA[kl], pis = JSON.parse(fs.readFileSync('/tmp/logi/' + F.pis, 'utf8'));
-  const ctx = await Z.b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, locale: 'ru-RU' });
+  const ctx = await Z.b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, hasTouch: true, locale: 'ru-RU' });
   const p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
   const zap = { neon_prolet: 1, neon_partij: 300, neon_blok: { blok: F.blok, uroven: F.uroven, proigr: 0, vBloke: 0, boss: 0 } };
   await p.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zap);
@@ -67,17 +68,18 @@ export const hody = (o, posle = 0) => o.p.evaluate(t => window.__otlov.spisok().
 // События пальца шлёт сама страница (PointerEvent touch на холст #pole) по часам страницы: шаг ~16 мс, как палец iPhone;
 // точки пути берутся через равные 16 мс жеста (телефон 60 Гц); если кадр игры занят, события уходят пачкой, но все и по порядку.
 // Playwright mouse.move здесь ждёт кадр (~100 мс на шаг) и жест в 450 мс растягивался на 2,6 с.
-export async function zhest(o, tochki, { ms = 300, derzhi = 150, kadr = null, otpusti = true, shag = 16 } = {}) {
+// koal = k > 0: каждое pointermove несёт getCoalescedEvents — k точек пути между событиями (палец iPhone 240 Гц под кадром 60 Гц); 0 — пусто (как подмена на [e]).
+export async function zhest(o, tochki, { ms = 300, derzhi = 150, kadr = null, otpusti = true, shag = 16, koal = +(process.env.KOAL || 0) } = {}) {
   const px = []; for (const [x, y] of tochki) px.push(await ekr(o, x, y));
-  const r = await o.p.evaluate(async ({ px, ms, derzhi, shag }) => {
-    const cv = document.getElementById('pole'), pid = window.__robId = (window.__robId || 10) + 1, ev = (tip, x, y) => cv.dispatchEvent(new PointerEvent(tip, { clientX: x, clientY: y, pointerId: pid, isPrimary: true, pointerType: 'touch', bubbles: true, cancelable: true, buttons: tip === 'pointerup' ? 0 : 1 }));
+  const r = await o.p.evaluate(async ({ px, ms, derzhi, shag, koal }) => {
+    const cv = document.getElementById('pole'), pid = window.__robId = (window.__robId || 10) + 1, pe = (tip, x, y, k) => new PointerEvent(tip, { clientX: x, clientY: y, pointerId: pid, isPrimary: true, pointerType: 'touch', bubbles: true, cancelable: true, buttons: tip === 'pointerup' ? 0 : 1, ...(k ? { coalescedEvents: k } : {}) }), ev = (tip, x, y, k) => cv.dispatchEvent(pe(tip, x, y, k));
     const seg = []; for (let i = 1; i < px.length; i++) seg.push(Math.hypot(px[i][0] - px[i - 1][0], px[i][1] - px[i - 1][1])); const L = seg.reduce((a, b) => a + b, 0) || 1;
     const tochka = f => { let d = f * L; for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const q = seg[i] ? Math.min(1, d / seg[i]) : 1; return [px[i][0] + (px[i + 1][0] - px[i][0]) * q, px[i][1] + (px[i + 1][1] - px[i][1]) * q]; } d -= seg[i]; } return px[px.length - 1]; };
     const sleep = t => new Promise(ok => setTimeout(ok, t)); ev('pointerdown', px[0][0], px[0][1]); const t0 = performance.now(); let n = 0;
-    if (px.length > 1) { const K = Math.max(1, Math.ceil(ms / shag)); for (let k = 1; k <= K; k++) { const zhd = t0 + k * shag - performance.now(); if (zhd > 0) await sleep(zhd); const [x, y] = tochka(k / K); ev('pointermove', x, y); n++; } } /* точки пути каждые shag мс, как палец телефона 60 Гц: все по порядку, без слияния (если кадр занят, события идут пачкой) */
+    if (px.length > 1) { const K = Math.max(1, Math.ceil(ms / shag)); for (let k = 1; k <= K; k++) { const zhd = t0 + k * shag - performance.now(); if (zhd > 0) await sleep(zhd); const [x, y] = tochka(k / K); let ko = null; if (koal > 0) { ko = []; for (let j = 1; j <= koal; j++) { const [cx, cy] = tochka((k - 1 + j / koal) / K); ko.push(pe('pointermove', cx, cy)); } } ev('pointermove', x, y, ko); n++; } } /* точки пути каждые shag мс, как палец телефона 60 Гц: все по порядку, без слияния (если кадр занят, события идут пачкой) */
     const vedenie = performance.now() - t0; if (derzhi) await sleep(derzhi);
     return { vedenie, n, doOtryva: { zh: window.__sv.zhest(), otz: Object.keys(window.__sv.pricel().otz).map(Number), us: (window.__sv.pricel().us || []).length, t: window.__neon.S.t } };
-  }, { px, ms, derzhi, shag });
+  }, { px, ms, derzhi, shag, koal });
   if (kadr) await o.p.screenshot({ path: kadr });
   if (otpusti) await otpustit(o, px[px.length - 1]);
   return r;

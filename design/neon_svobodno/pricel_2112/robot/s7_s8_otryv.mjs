@@ -12,7 +12,7 @@ for (const kl of POLYA) { const o = await G.otkryt(Z, kl);
     await G.zanovo(o); const P0 = await G.pole(o), moi = P0.doma.filter(d => d.vlad === 1 && d.n >= 2);
     const pary = []; for (const A of moi) for (const B of moi) if (A !== B && G.vidit(P0.doma, A, B, 0.1)) pary.push([A, B]); const [A, B] = pary[rep % pary.length];
     const L = Math.hypot(B.x - A.x, B.y - A.y), ux = (B.x - A.x) / L, uy = (B.y - A.y) / L, ox = B.x + ux * (B.r + e), oy = B.y + uy * (B.r + e);
-    const hod0 = (await G.hody(o)).length, kadr = rep === 0 && (e === 0.3 || e === 0.4) ? `/tmp/proverka_robot/С7_${kl}_e${e}_do.png` : null;
+    const hod0 = (await G.hody(o)).length, kadr = rep === 0 && (e === 0.3 || e === 0.4) ? `${G.OUT}/С7_${kl}_e${e}_do.png` : null;
     const zh = await G.zhest(o, [[A.x, A.y], [B.x, B.y], [ox, oy]], { ms: 400, derzhi: 150, kadr });
     if (kadr) { await o.p.waitForTimeout(600); await o.p.screenshot({ path: kadr.replace('_do', '_posle') }); }
     const prishli = await G.zhdatIskry(o, 1400), hod = (await G.hody(o)).slice(hod0), sv = G.svod(prishli), ist = Object.keys(sv).map(Number);
@@ -37,7 +37,7 @@ for (const kl of POLYA) { const o = await G.otkryt(Z, kl);
     console.log(sc, kl, 'пауза', pauza, rep, '| 1:', h1.join(' / '), '| 2:', h2.join(' / '), vzyal ? 'ВТОРОЙ ВЗЯЛ ПЛАНЕТУ ПЕРВОГО' : 'чисто');
   }
   await o.ctx.close(); }
-await Z.stop(); fs.writeFileSync(`/tmp/proverka_robot/${sc === 'С7' ? 's7' : 's8'}.json`, JSON.stringify(vse));
+await Z.stop(); fs.writeFileSync(`${G.OUT}/${sc === 'С7' ? 's7' : 's8'}.json`, JSON.stringify(vse));
 if (sc === 'С7') { console.log(`ПАСПОРТ С7: заказано ${POLYA.length} поля × 5 отступов × ${N} = ${POLYA.length * 5 * N}; вышло ${vse.length}`); console.log('e за краем B | жестов | пополнение B | выстрел | другое');
   for (const e of [0.1, 0.2, 0.3, 0.4, 0.5]) { const q = vse.filter(z => z.e === e); console.log(`${e} | ${q.length} | ${q.filter(z => z.popolnenie).length} | ${q.filter(z => z.vystrel).length} | ${q.filter(z => !z.popolnenie && !z.vystrel).length}`); } }
 else { console.log(`ПАСПОРТ С8: заказано ${POLYA.length} поля × 3 паузы × ${N} = ${POLYA.length * 3 * N}; вышло ${vse.length}`); for (const p of [50, 150, 300]) { const q = vse.filter(z => z.pauza === p); console.log(`пауза ${p} мс: второй жест взял планету первого ${q.filter(z => z.vzyal).length} из ${q.length}; второй жест без строки «ход» ${q.filter(z => !z.h2.length).length}`); } }

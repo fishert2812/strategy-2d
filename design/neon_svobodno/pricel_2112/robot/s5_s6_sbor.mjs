@@ -14,7 +14,7 @@ for (const kl of POLYA) { const o = await G.otkryt(Z, kl);
     // точка мимо Ядра: сбоку от Ядра, со стороны A (палец «огибает» Ядро снизу-сбоку и идёт к цели)
     const sx = A.x >= hq.x ? 1 : -1, Pt = [hq.x + sx * f * hq.r, hq.y];
     const n0 = hq.n, hod0 = (await G.hody(o)).length;
-    const kadr = rep === 0 && f === 0.5 ? `/tmp/proverka_robot/С5_${kl}_f${f}_do.png` : null;
+    const kadr = rep === 0 && f === 0.5 ? `${G.OUT}/С5_${kl}_f${f}_do.png` : null;
     await G.zhest(o, [[A.x, A.y], Pt, [X.x, X.y]], { ms: 500, derzhi: 150, kadr });
     if (kadr) { await o.p.waitForTimeout(600); await o.p.screenshot({ path: kadr.replace('_do', '_posle') }); }
     const prishli = await G.zhdatIskry(o, 1400), hod = (await G.hody(o)).slice(hod0), ist = Object.keys(G.svod(prishli)).map(Number), P1 = await G.pole(o);
@@ -35,7 +35,7 @@ for (const kl of POLYA) { const o = await G.otkryt(Z, kl);
         console.log(sc, kl, rep, vid, ms, 'мс | путь', [a.id, b.id, c.id].join('+'), '→', X.id, '| набор', nab.join('+'), '| событий', r.n, 'ведение', Math.round(r.vedenie), 'мс');
       } } }
   await o.ctx.close(); }
-await Z.stop(); fs.writeFileSync(`/tmp/proverka_robot/${sc === 'С5' ? 's5' : 's6'}.json`, JSON.stringify(vse));
+await Z.stop(); fs.writeFileSync(`${G.OUT}/${sc === 'С5' ? 's5' : 's6'}.json`, JSON.stringify(vse));
 if (sc === 'С5') { console.log(`ПАСПОРТ С5: заказано ${POLYA.length} поля × 5 отступов × ${N} = ${POLYA.length * 5 * N} жестов; вышло ${vse.length}`); console.log('f (доля радиуса Ядра) | жестов | Ядро вошло в жест | Ядро стреляло');
   for (const f of [0.3, 0.5, 0.7, 0.9, 1.1]) { const q = vse.filter(z => z.f === f); console.log(`${f} | ${q.length} | ${q.filter(z => z.vZheste).length} | ${q.filter(z => z.strelyalo).length}`); } }
 else { const pary = {}; for (const z of vse) (pary[z.kl + z.rep] = pary[z.kl + z.rep] || {})[z.vid] = z; const P = Object.values(pary).filter(p => p['быстро'] && p['медленно']);
