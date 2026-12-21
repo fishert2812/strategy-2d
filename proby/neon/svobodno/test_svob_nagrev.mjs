@@ -12,6 +12,10 @@
 // то же, пока игрок целится (фон притушен, ореолы нет); малый слой счёт кадров не удваивает (design/neon_nagrev/ariz_nagrev_2112.md, вариант 4).
 // Самопроверки мягкого света: галочка myagkij_otdelno false возвращает листы в кадр; слой в 20 раз мельче (myagkij_masshtab 0.05) и кадр без мягкого света отличаются больше порога.
 // Самопроверки: галочка oreol_krug false возвращает квадраты, многоугольник теснее картинки (oreol_zapas −30) срезает свет — разница больше порога; галочка zarevo_v_fone false возвращает листы, кадр без зарева отличается больше порога; пульс 4 мс, страница без правила покоя, потолок 0 и выключенное правило пустых листов обязаны дать красное.
+// Самопроверки: пульс 4 мс, страница без правила покоя, потолок 0 и выключенное правило пустых листов обязаны дать красное.
+// 9) на главном экране и экране итога нет вечных миганий свойств, кроме opacity и transform: тень (box-shadow) в мигании телефон перекрашивает
+// каждый кадр, слой с готовой тенью — нет (design/neon_nagrev/ariz_nagrev_2112.md). 10) звук спит в тишине: через muz.son_s секунд без звука
+// звуковой движок усыплён и часы песни не тикают; нужный звук будит его, и ноты ставятся. Самопроверки: тень в мигании и son_s 0 — красное.
 // Запуск: node proby/neon/svobodno/test_svob_nagrev.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3, ZAREVO = 6, OREOL = 2, OREOL_PL = 0.83, MYAG = 3, MYAG_SRED = 0.25, TMA = 0.4;
@@ -70,5 +74,33 @@ nado(Z.sv.krug.max <= OREOL, `тот же кадр боя квадратами �
   samo(Z.sv.myagBez.max > MYAG, `кадр без мягкого света отличается от прежнего на ${Z.sv.myagBez.max} из 255 — мерка разницы краснеет`); }
 { const P = await zamer({ podmena: { chto: /svobodno\/neon\.json/, iz: '"myagkij_otdelno":true', na: '"myagkij_otdelno":false' } }), m = P.vid.mya; samo(m.myagkih > 0 && m.v_malom === 0 && m.v_kadre === m.myagkih && m.fon_chitaet === '', `галочка myagkij_otdelno false — в кадре ${m.v_kadre} мягких листов из ${m.myagkih}, в слое ${m.v_malom}, мерка краснеет`); }
 { const P = await zamer({ podmena: { chto: /svobodno\/neon\.json/, iz: '"myagkij_masshtab":0.5', na: '"myagkij_masshtab":0.05' } }); samo(P.sv.myag.max > MYAG, `слой в 20 раз мельче кадра — разница ${P.sv.myag.max} из 255, мерка разницы краснеет`); }
+// 9) вечные мигания главного экрана и итога: только прозрачность и сдвиг слоя
+const PODM = (chto, iz, na) => async p => p.route(chto, async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(iz)) throw new Error('подмена не нашла: ' + iz); await r.fulfill({ response: o, body: t.split(iz).join(na) }); });
+async function ekran(kakoj, podm) { // 'dom' — главный экран игрока с 50 партиями; 'itog' — экран поражения (точка «ты здесь» в строке блока)
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, serviceWorkers: 'block' }), p = await ctx.newPage(); if (podm) await podm(p);
+  await p.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: { blok: 3, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_partij: 50, neon_nv_sygrano: 9 });
+  await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on.dom'), null, { timeout: 30000 }); await p.waitForTimeout(1500);
+  if (kakoj === 'itog') { await p.click('[data-m="dalshe"]'); await p.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 1 && window.__neon.konec, null, { timeout: 30000 }); await p.evaluate(() => window.__neon.konec(2, 0)); await p.waitForFunction(() => document.querySelector('#konec.on'), null, { timeout: 15000 }); await p.waitForTimeout(1500); }
+  const r = await p.evaluate(() => { const A = document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity && a.effect.target.getClientRects().length).map(a => ({ n: a.animationName, sv: [...new Set(a.effect.getKeyframes().flatMap(k => Object.keys(k)))].filter(k => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)) }));
+    return { vse: A.map(a => a.n), tyazh: A.filter(a => a.sv.some(k => k !== 'opacity' && k !== 'transform')).map(a => a.n + ' (' + a.sv.join(', ') + ')'), gde: document.querySelector('#konec.on') ? 'итог' : document.getElementById('menu').className }; }); await ctx.close(); return r; }
+{ const Dm = await ekran('dom'), It = await ekran('itog'); console.log(`ПАСПОРТ миганий: главный экран «${Dm.gde}» — вечных ${Dm.vse.length} (${Dm.vse.join(', ')}); экран итога «${It.gde}» — вечных ${It.vse.length} (${It.vse.join(', ')})`);
+  nado(/dom/.test(Dm.gde) && Dm.vse.includes('dyhp') && Dm.vse.includes('ur5q'), 'главный экран открыт, «Играть» и точка уровня мигают (мерке есть что мерить)');
+  nado(Dm.tyazh.length === 0, `главный экран: вечных миганий тенью и другими тяжёлыми свойствами ${Dm.tyazh.length} (${Dm.tyazh.join('; ') || 'нет'}) — только opacity и transform`);
+  nado(It.gde === 'итог' && It.vse.includes('ur5q'), 'экран итога открыт, точка уровня на нём есть'); nado(It.tyazh.length === 0, `экран итога: вечных миганий тяжёлыми свойствами ${It.tyazh.length} (${It.tyazh.join('; ') || 'нет'})`);
+  const P = await ekran('dom', PODM(/svobodno\/(\?|index\.html)/, '@keyframes dyhp { 50% { opacity: 1; } }', '@keyframes dyhp { 50% { opacity: 1; box-shadow: 0 0 9px #fff; } }')); samo(P.tyazh.length > 0, `в мигание «Играть» вернули тень — мерка видит ${P.tyazh.join('; ')} и краснеет`); }
+// 10) звук спит в тишине и просыпается на нужный звук
+async function zvukSon(podm) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await ctx.newPage(); if (podm) await podm(p);
+  await ctx.addInitScript(() => { const C = window.__z = { osc: 0, tik: 0 }, A0 = window.AudioContext, st = window.setTimeout.bind(window); window.AudioContext = class extends A0 { constructor(...a) { super(...a); window.__ac = this; } }; const o = A0.prototype.createOscillator; A0.prototype.createOscillator = function (...a) { C.osc++; return o.apply(this, a); }; window.setTimeout = (f, ms, ...a) => { if (ms >= 20 && ms <= 600) C.tik++; return st(f, ms, ...a); }; });
+  await p.goto(URL0 + '?bot=1&seed=5'); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.S.t > 0.5, null, { timeout: 30000 }); const son_s = await p.evaluate(() => window.__neon.D.muz.son_s);
+  await p.mouse.click(195, 60); /* касание включает звук */ await p.waitForTimeout(3000); const sn = () => p.evaluate(() => ({ st: window.__ac ? window.__ac.state : 'нет', ...window.__z })), boj = await sn();
+  await p.evaluate(() => document.getElementById('pz').click()); await p.waitForTimeout(((son_s || 4) + 2.5) * 1000); const a = await sn(); await p.waitForTimeout(2000); const tish = await sn();
+  await p.evaluate(() => document.querySelector('#menu.on [data-m="dalshe"]').click()); /* не касание (isTrusted нет): звук будит только нужный звук боя */ await p.waitForFunction(() => window.__ac.state === 'running' && window.__z.osc > 0, null, { timeout: 6000 }).catch(() => {}); const t1 = await sn(); await p.waitForTimeout(2500); const posle = await sn(); await ctx.close();
+  return { son_s, boj, tish, tikov: (tish.tik - a.tik) / 2, osc0: a.osc, prosn: t1, posle }; }
+{ const Z7 = await zvukSon(); console.log(`ПАСПОРТ звука: son_s ${Z7.son_s}; бой 3 с — движок «${Z7.boj.st}», нот ${Z7.boj.osc}; пауза ${Z7.son_s + 2.5} с — «${Z7.tish.st}», таймеров 20–600 мс ${Z7.tikov}/с; после паузы — «${Z7.posle.st}», нот ещё ${Z7.posle.osc - Z7.osc0}`);
+  nado(Z7.boj.st === 'running' && Z7.boj.osc > 0, `в бою звук идёт: движок «${Z7.boj.st}», нот ${Z7.boj.osc}`);
+  nado(Z7.tish.st === 'suspended' && Z7.tish.osc === Z7.osc0, `через ${Z7.son_s} с тишины звуковой движок спит («${Z7.tish.st}»), нот в тишине не ставится`);
+  nado(Z7.tikov === 0, `пока звук спит, часы песни не тикают: таймеров 20–600 мс ${Z7.tikov}/с`);
+  nado(Z7.posle.st === 'running' && Z7.posle.osc > Z7.osc0, `бой продолжился без касания — звук проснулся («${Z7.posle.st}»), нот поставлено ${Z7.posle.osc - Z7.osc0}`);
+  const P = await zvukSon(PODM(/svobodno\/neon\.json/, '"son_s":4', '"son_s":0')); samo(P.tish.st !== 'suspended' || P.tikov > 0, `son_s 0 — в тишине движок «${P.tish.st}», таймеров ${P.tikov}/с, мерка краснеет`); }
 await b.close();
 console.log(plokho.length ? `ИТОГ: ПРОВАЛ (${plokho.length})` : 'ИТОГ: зелёное'); process.exit(plokho.length ? 1 : 0);

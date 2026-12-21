@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# svob_nagrev (test_svob_nagrev): лёгкая игра — в бою нет частых таймеров, на долгой паузе работа ноль (поле не рисуется, мигания шторки стоят), поле не больше ×2 точек, потолок кадров держит, зарево сторон считает фон (листов зарева в кадре нет, кадр как при листах), ореолы планет — круг, а не квадрат (кадр как при квадратах), мягкий свет идёт в малый слой в половину точек, прибавляет его фон (кадр как при листах, и когда игрок целится); самопроверки: галочки zarevo_v_fone, oreol_krug и myagkij_otdelno false, тесный многоугольник, слой в 20 раз мельче, пульс 4 мс, страница без правила покоя, потолок 0.
+# svob_nagrev (test_svob_nagrev): лёгкая игра — в бою нет частых таймеров, на долгой паузе работа ноль (поле не рисуется, мигания шторки стоят), поле не больше ×2 точек, потолок кадров держит, зарево сторон считает фон (листов зарева в кадре нет, кадр как при листах), ореолы планет — круг, а не квадрат (кадр как при квадратах), мягкий свет идёт в малый слой в половину точек, прибавляет его фон (кадр как при листах, и когда игрок целится); на главном экране и итоге вечные мигания — только opacity/transform (не тень); звук спит через muz.son_s секунд тишины и просыпается на нужный звук; самопроверки: галочки zarevo_v_fone, oreol_krug и myagkij_otdelno false, тесный многоугольник, слой в 20 раз мельче, пульс 4 мс, страница без правила покоя, потолок 0, тень в мигании, son_s 0.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — нагрев проверить нечем"; exit 1; }
@@ -19,5 +19,5 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 280 node proby/neon/svobodno/test_svob_nagrev.mjs "http://127.0.0.1:$port/neon/svobodno/" \
+PW=$PW CHROME=${CHROME:-} timeout 400 node proby/neon/svobodno/test_svob_nagrev.mjs "http://127.0.0.1:$port/neon/svobodno/" \
   && PW=$PW CHROME=${CHROME:-} timeout 90 node proby/neon/svobodno/test_svob_karta.mjs "http://127.0.0.1:$port/neon/svobodno/"
