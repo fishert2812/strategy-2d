@@ -3,10 +3,12 @@
 // поле не рисуется, ни одно мигание не идёт (иначе размытие всего экрана считается заново каждый кадр); 3) поле рисуется не больше чем
 // в ×1,5 точек экрана; 4) потолок кадров держит: при потолке 5 поле рисуется 5 раз в секунду, а не 60.
 // 5) листы с яркостью 0 в кадр не идут: их не видно, а точки видеочип ими красил (design/neon_nagrev/ariz_pustye.md).
-// Самопроверки: пульс 4 мс, страница без правила покоя, потолок 0 и выключенное правило пустых листов обязаны дать красное.
+// 6) цветное зарево сторон считает шейдер фона одним проходом: отдельных листов зарева в кадре боя нет, а тот же кадр прежним способом (два листа поверх фона)
+// отличается не больше чем на ZAREVO из 255 в любой точке (design/neon_nagrev/ariz_nagrev_2112.md).
+// Самопроверки: галочка zarevo_v_fone false возвращает листы, кадр без зарева отличается больше порога; пульс 4 мс, страница без правила покоя, потолок 0 и выключенное правило пустых листов обязаны дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_nagrev.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
-const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3;
+const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3, ZAREVO = 6;
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); }, samo = (krasno, t) => { console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: ' + t); if (!krasno) plokho.push('самопроверка: ' + t); };
 async function zamer({ dobavka = '', podmena = null, dpr = 3 } = {}) { // одна страница: бой SEK секунд, потом пауза до сна поля и ещё SEK секунд
@@ -16,10 +18,13 @@ async function zamer({ dobavka = '', podmena = null, dpr = 3 } = {}) { // одн
   if (podmena) await p.route(podmena.chto, async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(podmena.iz)) throw new Error('подмена не нашла: ' + podmena.iz); await r.fulfill({ response: o, body: t.split(podmena.iz).join(podmena.na) }); });
   await p.goto(URL0 + '?bot=1&seed=5' + dobavka); await p.waitForFunction(() => window.__neon && window.__neon.S && window.__neon.info && window.__neon.S.t > 0.5, null, { timeout: 30000 });
   const okno = async () => { const a = await p.evaluate(() => ({ ...window.__c, kadr: window.__neon.info.render.frame, t: performance.now() })); await p.waitForTimeout(SEK * 1000); const z = await p.evaluate(() => ({ ...window.__c, kadr: window.__neon.info.render.frame, t: performance.now() })), s = (z.t - a.t) / 1000; return { to: (z.to - a.to) / s, raf: (z.raf - a.raf) / s, draw: (z.draw - a.draw) / s, kadr: (z.kadr - a.kadr) / s }; };
-  const boj = await okno(), vid = await p.evaluate(() => { const c = document.getElementById('pole'), g = c.getContext('webgl2') || c.getContext('webgl'); return { pust: window.__neon.pustyh(), sglazh: g.getContextAttributes().antialias, k: c.width / c.clientWidth, t: window.__neon.S.t, planet: window.__neon.S.doma.length }; });
+  const boj = await okno(), vid = await p.evaluate(() => { const c = document.getElementById('pole'), g = c.getContext('webgl2') || c.getContext('webgl'); return { pust: window.__neon.pustyh(), sglazh: g.getContextAttributes().antialias, k: c.width / c.clientWidth, t: window.__neon.S.t, planet: window.__neon.S.doma.length, zar: window.__neon.zarevo() }; });
+  const sv = await p.evaluate(() => { const N = window.__neon, g = document.getElementById('pole').getContext('webgl2') || document.getElementById('pole').getContext('webgl'), W = g.drawingBufferWidth, H = g.drawingBufferHeight; // один и тот же кадр тремя способами подряд, без шага игры между ними
+    const snim = r => { N.zarevo(r); const d = new Uint8Array(W * H * 4); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, d); return d; }, razn = (x, y) => { let mx = 0, sm = 0; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); if (d > mx) mx = d; sm += d; } return { max: mx, sred: sm / (x.length * 0.75) }; };
+    const A = snim('listy'), B = snim('fon'), C = snim('net'); N.zarevo(''); return { fon: razn(A, B), net: razn(A, C), tochek: W * H }; });
   await p.evaluate(() => document.getElementById('pz').click()); await p.waitForFunction(() => document.body.classList.contains('pokoj'), null, { timeout: 8000 }).catch(() => {});
   const pauza = await okno(), sost = await p.evaluate(() => ({ pokoj: document.body.classList.contains('pokoj'), menu: document.getElementById('menu').className, migaet: document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'переход') }));
-  await ctx.close(); return { boj, pauza, vid, sost, osh }; }
+  await ctx.close(); return { boj, pauza, vid, sost, osh, sv }; }
 const f = n => n.toFixed(0);
 
 const Z = await zamer();
@@ -39,5 +44,9 @@ nado(Z.vid.pust.n === 0, `листов с яркостью 0 в кадре бо�
 { const P = await zamer({ podmena: { chto: /svobodno\/neon\.json/, iz: '"pustye_ne_risovat":true', na: '"pustye_ne_risovat":false' } }); samo(P.vid.pust.n > 0, `правило выключено — в кадре ${P.vid.pust.n} листов с яркостью 0, мерка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }
 { const P = await zamer({ podmena: { chto: /svobodno\/(\?|index\.html)/, iz: 'body.pokoj #menu.on', na: 'body.netpokoya #menu.on' } }); samo(P.sost.migaet.length > 0, `страница без правила покоя — на паузе мигает ${P.sost.migaet.join(', ')}, мерка краснеет`); }
+nado(Z.vid.zar.listov === 0 && Z.vid.zar.v_fone, `отдельных листов зарева в кадре боя ${Z.vid.zar.listov} — ноль: зарево сторон считает фон одним проходом`);
+nado(Z.sv.fon.max <= ZAREVO, `тот же кадр боя прежним способом (листы) и новым (в фоне), ${Z.sv.tochek} точек: наибольшая разница ${Z.sv.fon.max} из 255 (не больше ${ZAREVO}), средняя ${Z.sv.fon.sred.toFixed(2)}`);
+samo(Z.sv.net.max > ZAREVO, `кадр без зарева отличается от прежнего на ${Z.sv.net.max} из 255 — мерка разницы краснеет`);
+{ const P = await zamer({ podmena: { chto: /svobodno\/neon\.json/, iz: '"zarevo_v_fone":true', na: '"zarevo_v_fone":false' } }); samo(P.vid.zar.listov === 2 && !P.vid.zar.v_fone, `галочка zarevo_v_fone false — в кадре ${P.vid.zar.listov} листа зарева, мерка краснеет`); }
 await b.close();
 console.log(plokho.length ? `ИТОГ: ПРОВАЛ (${plokho.length})` : 'ИТОГ: зелёное'); process.exit(plokho.length ? 1 : 0);
