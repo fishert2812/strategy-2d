@@ -49,7 +49,8 @@ export function bliki(T, pol) { const b = []; for (let k = 1; k < T.length - 1; 
 // планета становилась ближе 0,6 радиуса (0,44–0,59): попасть в щель между ними пальцем было нельзя.
 // zapas — запас под палец вокруг своей планеты (клетки): отпустил на пару точек за краем — всё равно в неё.
 export function celPalca(doma, x, y, magnit, magnitSvoj, radius, zapas = 0) { let b = null, best = Infinity; // Ядро крупнее magnit: своя планета ловит палец по своему кругу
-  let kr = Infinity; for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad === 1 && L < zapas && L < kr) { kr = L; b = d; } }
-  if (b) return { x: b.x, y: b.y, cel: b.id, dom: b }; // одно правило (21.12, Н9 и критик О2): палец в круге своей планеты или в её зоне запаса (край + zapas) — цель она, это пополнение, даже если чужая планета ближе magnit. Зон две — ближе та своя, чей край ближе. То же правило у планет жеста в main.js (pointermove, nad_)
-  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best && L < (d.vlad === 1 ? Math.max(magnitSvoj, radius(d) + zapas) : magnit)) { best = L; b = d; } }
+  let kr = Infinity, chuzh = false; for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad !== 1) { if (L < 0) chuzh = true; } else if (L < zapas && L < kr) { kr = L; b = d; } }
+  if (b && (kr < 0 || !chuzh)) return { x: b.x, y: b.y, cel: b.id, dom: b }; // одно правило (21.12, Н9 и критик О2): палец в круге своей планеты или в её зоне запаса (край + zapas) — цель она, это пополнение, даже если чужая планета ближе magnit. Зон две — ближе та своя, чей край ближе. То же правило у планет жеста в main.js (pointermove, nad_)
+  b = null; /* палец в круге чужой или ничьей планеты и не в круге своей — это касание той планеты: зона запаса своей сюда не достаёт, цель не своя. Одно правило с касанием (zalp.js → svoyaPod; критик круга 2, НК3: касание давало чужую, отрыв — свою) */
+  for (const d of doma) { if (chuzh && d.vlad === 1) continue; const L = Math.hypot(d.x - x, d.y - y); if (L < best && L < (d.vlad === 1 ? Math.max(magnitSvoj, radius(d) + zapas) : magnit)) { best = L; b = d; } }
   return b ? { x: b.x, y: b.y, cel: b.vlad === 1 ? b.id : -1, dom: b } : { x, y, cel: -1, dom: null }; }

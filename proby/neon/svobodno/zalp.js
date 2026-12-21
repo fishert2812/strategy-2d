@@ -1,7 +1,7 @@
 // Залп с нескольких планет и жест сбора в пробе «Свободный выстрел» — чистые функции без экрана (main.js только зовёт их).
 // Роман 21.12: «При выборе нескольких - и выборе дальнейшей цели сбиваются прицелы… Чтобы и игровой момент был - но чтобы работало корректно и предсказуемо.»
 // Причина и решение: design/neon_svobodno/pricel_2112/ariz_zalp_neskolkih_2112.md. Числа — neon.json → svob. Сторож — test_svob_zalp.mjs.
-// Правило: первую планету жеста ведёт палец (ветер и промах настоящие). Каждая другая планета целит в планету, куда пришёл путь первой,
+// Правило: первую планету жеста ведёт палец (ветер и промах настоящие). Каждая другая планета целит в планету, куда придёт залп первой (zalp.js → celVed: большая часть её веера),
 // через sim.js → pricel — со своей поправкой на ветер. Раньше она целила в снесённый ветром конец пути первой, и ветер сносил её искры второй раз.
 import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js';
 
@@ -14,13 +14,25 @@ export function vstrecha(S, P, d0, tk) { const L = d0 && luch(S, P, d0, tk.x, tk
   const e = T[T.length - 1], p = T[T.length - 2], l = Math.hypot(e.x - p.x, e.y - p.y) || 1, g = L.konec === 'dom' ? P.svob.vglub || 0.35 : 0;
   return { x: e.x + (e.x - p.x) / l * g, y: e.y + (e.y - p.y) / l * g, cel: tk.cel, dom: null, rb: tk.rb }; }
 
+// Цель ведущей (первой) планеты жеста — планета, куда придёт её залп: id или −1 (мимо всех, в камень). Критик круга 2, НК1: ведомые шли за
+// средней линией ведущей, а большая часть её веера приходила в соседнюю планету — первая попала, остальные ушли к соседке. Теперь цель —
+// планета, куда придёт наибольшая доля лучей веера ведущей (sim.js → veer, тот же расчёт, что число «N✦»), если эта доля не меньше
+// svob.zalp_veer_dolya; иначе, как прежде, — куда придёт средняя линия. w — ширина веера (нет её — берём tk.rb; нет и там — веера нет, средняя линия).
+// Залп, севший в свою планету («пустота», пополнение), ведёт средняя линия: там веер сужен до самой планеты.
+let pamyat = null; // один прошлый ответ: за кадр цель ведущей спрашивают все планеты жеста, ус, отзыв и число
+export function celVed(S, P, d0, tk, w) { const os = kuda(S, P, d0, tk), por = P.svob.zalp_veer_dolya, n = P.svob.vid && P.svob.vid.veer_luchej || 7, rb = w == null ? tk.rb : w;
+  if (!por || !rb || tk.dom || (os.q.cel != null && os.q.cel >= 0)) return os.dom;
+  const kl = [d0.id, d0.vlad, tk.x, tk.y, rb, S.t, S.veter, por, n].join(); if (pamyat && pamyat.S === S && pamyat.kl === kl) return pamyat.v;
+  const sch = {}; let b = -1, bk = 0; for (const L of veer(S, P, d0, os.q.x, os.q.y, -1, rb, n).luchi) if (L.konec === 'dom') { const k = sch[L.dom] = (sch[L.dom] || 0) + 1; if (k > bk || k === bk && L.dom === os.dom) { bk = k; b = L.dom; } }
+  const v = bk / n >= por ? b : os.dom; pamyat = { S, kl, v }; return v; }
+
 // Точка, в которую целит планета id жеста ist при точке пальца tk { x, y, cel, dom, rb }. null — планета этим жестом не стреляет
 // (путь первой пришёл в неё саму: она цель, а не стрелок). Правило одно для обеих сторон: «своя» — планета того же цвета, что стрелок.
-export function tochka(S, P, ist, id, tk) { const d = S.doma[id];
+export function tochka(S, P, ist, id, tk, w) { const d = S.doma[id];
   if (tk && tk.dom && tk.cel >= 0 && d && tk.dom.vlad === d.vlad && tk.dom.id !== id) { const q = pricel(S, P, d, tk.dom); return q ? { ...tk, x: q.x, y: q.y } : tk; } // пополнение своей планеты: каждая сама берёт поправку на ветер
   const id0 = [...ist][0]; if (!tk || id === id0 || tk.dom) return tk; // первую планету ведёт палец
   const d0 = S.doma[id0], st = vstrecha(S, P, d0, tk); if (!P.svob.zalp_vstrecha || !d0 || !d) return st;
-  const K = kuda(S, P, d0, tk), c = K.dom >= 0 ? S.doma[K.dom] : null; if (!c) return st; // первая мимо всех или в камень: знак раскола покажет main.js
+  const c0 = celVed(S, P, d0, tk, w), c = c0 >= 0 ? S.doma[c0] : null; if (!c) return st; // первая мимо всех или в камень: знак раскола покажет main.js
   if (c === d) return null;
   const q = pricel(S, P, d, c); if (!q) return st;
   return c.vlad === d.vlad ? { x: q.x, y: q.y, cel: c.id, dom: null, rb: tk.rb } : { x: q.x, y: q.y, cel: tk.cel, dom: null, rb: tk.rb }; } // своя C — с cel: без него искры пройдут её насквозь
@@ -31,6 +43,9 @@ export const raskol = (dom0, dom) => dom0 >= 0 ? dom !== dom0 : dom >= 0;
 // Раскол по вееру: средняя линия планеты смотрит в цель первой (dom0), а в цель придёт меньше porog её веера (dol — zalp.js → dolya) —
 // искры уйдут в соседнюю планету. Знак тот же, что у раскола по линии; действует и для самой первой планеты (робот 21.12, Н2: Попкорн, круг 0,41 клетки).
 export const raskolV = (dom0, dol, porog) => dom0 >= 0 && dol < porog;
+// Порог доли веера для знака раскола (K — svob.vid.us). ved — это ведущая планета жеста из нескольких планет: её порог выше (raskol_dolya_ved),
+// потому что её искры летят веером без поправки, а за её целью идут все остальные (критик круга 2, НК2: расколы без знака при доле 0,57–0,71).
+export const porogRaskola = (K, ved) => ved && K.raskol_dolya_ved != null ? K.raskol_dolya_ved : K.raskol_dolya;
 
 // Доля веера планеты d, которая придёт в планету c0, при точке tq и ширине веера w — тот же расчёт, что sim.js → poslat и veer
 // (веер пополнения своей планеты не шире svob.svoya.veer_k её радиуса). Из долей складывается число «N✦» над целью залпа.
