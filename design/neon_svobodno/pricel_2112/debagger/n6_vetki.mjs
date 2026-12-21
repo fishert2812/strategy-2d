@@ -1,9 +1,9 @@
 // Н6: ветки main.js → svTochka (строка 403) для другой планеты жеста: зеркало, портал, камень, «пустота» (залп первой сел в свою), своя цель.
 // Для каждой ветки: куда пришла первая A (как poslat) и куда придёт другая B по точке svTochka. Совпало — П1 выполнен.
 // Поля: письма уровней с предметами автора (2.3 камни по кругу, 2.4 портал и зеркало, 7.4 зеркало и ветер) и все письма для «пустоты» и своей цели.
-// Запуск: node n6_vetki.mjs <папка писем>
+// Запуск: node n6_vetki.mjs <папка писем> [уровни через запятую, например 2.3,2.4,7.4]
 import { stend, cfg, polozheniya, pisma, kuda, SIM } from './stend.mjs';
-const papka = process.argv[2] || '/tmp/logi', pis = pisma(papka); const R = {}; let polozh = 0; const primery = {};
+const papka = process.argv[2] || '/tmp/logi', tolko = process.argv[3] ? process.argv[3].split(',') : null, pis = pisma(papka).filter(p => !tolko || tolko.includes(p.ur)); const R = {}; let polozh = 0; const primery = {};
 const zap = (k, ok, pr, mozhet) => { const q = R[k] ||= { n: 0, ok: 0, nM: 0, okM: 0 }; q.n++; if (ok) q.ok++; if (mozhet) { q.nM++; if (ok) q.okM++; else if (!primery[k]) primery[k] = pr; } };
 const vetka = L => { const T = L.tochki; if (T.some(q => q.razryv)) return 'портал'; if (L.w && L.w.otsk) return 'зеркало'; if (L.konec === 'kamen') return 'камень'; return null; };
 const sPredmetami = new Set(['2.3', '2.4', '7.4', 'с1', 'с2']);
@@ -13,7 +13,7 @@ for (const p of pis) for (const veter of [false, true]) { const shagS = sPredmet
     for (let x = -sh; x <= sh + 1e-9; x += shagS) for (let y = -vys; y <= vys + 1e-9; y += shagS) ukaz.push([x, y]); if (sPredmetami.has(p.ur)) for (const s of [-1, 1]) for (let y = -vys; y <= vys; y += 0.25) ukaz.push([s * (sh - 0.05), y]);
     for (const A of moi) for (const B of moi) if (A !== B) { const ist = new Set([A.id, B.id]);
       for (const [x, y] of ukaz) { const tk = api.svPricel(ist, x, y); if (!tk) continue; tk.rb = 0.012; if (tk.dom && tk.dom === A) continue;
-        const kA = kuda(S, P, A, api.svTochka(ist, A.id, tk)), tB = api.svTochka(ist, B.id, tk), kB = kuda(S, P, B, tB), Lraw = SIM.luch(S, P, A, tk.x, tk.y, tk.cel);
+        const kA = kuda(S, P, A, api.svTochka(ist, A.id, tk)), tB = api.svTochka(ist, B.id, tk); if (tB === null) { zap('B не стреляет (К1)', true, null, false); continue; } /* zalp.js: путь A пришёл в саму B — она цель, раскола нет */ const kB = kuda(S, P, B, tB), Lraw = SIM.luch(S, P, A, tk.x, tk.y, tk.cel);
         const pr = { pis: p._f, ur: p.ur, t, veter: veter ? S.veter : 0, A: [A.id, A.x, A.y], B: [B.id, B.x, B.y], palec: [x, +y.toFixed(2)], kudaA: kA.dom, konecA: kA.konec, kudaB: kB.dom, konecB: kB.konec };
         const vv = veter ? ', ветер' : ''; const Y = kA.dom >= 0 ? S.doma[kA.dom] : null, mozhet = !!(Y && Y !== B && SIM.pricel(S, P, B, Y)); // B вообще может прийти в планету, куда пришла A (путь есть)
         if (tk.cel >= 0) { if (tk.dom === B) continue; zap('своя цель (pricel)' + vv, kB.dom === tk.cel, pr, !!SIM.pricel(S, P, B, tk.dom)); continue; }

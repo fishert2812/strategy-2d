@@ -43,12 +43,13 @@ export function otzyvy(luchi, glav, dalshe, K) {
 // Блики: точки ломаной на боковом крае поля (|x| = pol) — здесь путь касается зеркала. Конец пути не блик.
 export function bliki(T, pol) { const b = []; for (let k = 1; k < T.length - 1; k++) if (!T[k].razryv && Math.abs(Math.abs(T[k].x) - pol) < 0.15) b.push({ x: T[k].x, y: T[k].y }); return b; }
 
-// Цель под пальцем: ближайшая планета не дальше magnit; своя (vlad 1) — только если палец на её круге (или ближе magnitSvoj):
-// рядом со своей можно целить мимо неё, а на ней — она цель перелива. Вернёт { x, y, cel, dom }: cel — id своей планеты или −1.
+// Цель под пальцем: своя (vlad 1) планета, если палец на её круге или в зоне запаса zapas за её краем (или ближе magnitSvoj) — она цель перелива;
+// иначе ближайшая планета не дальше magnit. Вернёт { x, y, cel, dom }: cel — id своей планеты или −1.
 // Роман 16.12: «своих пополнять нельзя, переливать не получается» — цель-своя ловилась в 0,5 клетки от центра, а источником
 // планета становилась ближе 0,6 радиуса (0,44–0,59): попасть в щель между ними пальцем было нельзя.
 // zapas — запас под палец вокруг своей планеты (клетки): отпустил на пару точек за краем — всё равно в неё.
 export function celPalca(doma, x, y, magnit, magnitSvoj, radius, zapas = 0) { let b = null, best = Infinity; // Ядро крупнее magnit: своя планета ловит палец по своему кругу
-  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y); if (d.vlad === 1 && L < radius(d) && L < best) { best = L; b = d; } } if (b) return { x: b.x, y: b.y, cel: b.id, dom: b }; // палец в круге своей планеты — цель она, даже если чужая планета ближе magnit (21.12, находка Н9: пополнение становилось выстрелом в точку)
+  let kr = Infinity; for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad === 1 && L < zapas && L < kr) { kr = L; b = d; } }
+  if (b) return { x: b.x, y: b.y, cel: b.id, dom: b }; // одно правило (21.12, Н9 и критик О2): палец в круге своей планеты или в её зоне запаса (край + zapas) — цель она, это пополнение, даже если чужая планета ближе magnit. Зон две — ближе та своя, чей край ближе. То же правило у планет жеста в main.js (pointermove, nad_)
   for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y); if (L < best && L < (d.vlad === 1 ? Math.max(magnitSvoj, radius(d) + zapas) : magnit)) { best = L; b = d; } }
   return b ? { x: b.x, y: b.y, cel: b.vlad === 1 ? b.id : -1, dom: b } : { x, y, cel: -1, dom: null }; }

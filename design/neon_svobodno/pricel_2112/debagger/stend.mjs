@@ -1,30 +1,30 @@
 // Стенд дебаггера: настоящий код main.js (участок «палец», svPricel, svTochka, svChto, radius) без браузера.
-// Строки берутся из main.js по номерам и сверяются с началом строки — код не переписан, а исполнен как есть.
+// Строки берутся из main.js по началу строки (как в test_svob_zalp.mjs; номера строк сдвигает каждая сборка) — код не переписан, а исполнен как есть.
+// zalp.js (ZL) — настоящий модуль игры. svTochka может вернуть null: планета этим жестом не стреляет — скрипты такие пары пропускают.
 // Экран заменён тождеством: clientX/clientY = x/y поля (vMir). Звук, кольца, вид — заглушки. poslat — запись хода.
 import { readFileSync, readdirSync } from 'node:fs';
 const KOREN = process.env.KOREN || (import.meta.url.includes('/design/neon_svobodno/') ? decodeURIComponent(new URL('../../../../', import.meta.url).pathname).replace(/\/$/, '') : '/home/user/strategy-2d');
 const B = 'file://' + KOREN + '/proby/neon/svobodno/';
-export const SIM = await import(B + 'sim.js'), OP = await import(B + 'opyty.js'), PV = await import(B + 'pricel.js');
+export const SIM = await import(B + 'sim.js'), ZL = await import(B + 'zalp.js'), OP = await import(B + 'opyty.js'), PV = await import(B + 'pricel.js');
 export const RAW = JSON.parse(readFileSync(new URL('neon.json', B), 'utf8'));
 export const URV = JSON.parse(readFileSync(new URL('urovni.json', B), 'utf8'));
 const MAIN = readFileSync(new URL('main.js', B), 'utf8').split('\n');
-const KUSKI = [[143, 'const radius = d =>'], [395, 'function svCel('], [397, 'const svT = () =>'], [398, 'function svPricel('], [399, '  const d0 = S.doma'], [402, 'function svChto('], [403, 'function svTochka('], [411, 'const svMestMoya'], [412, 'function svStrel(']];
-const kod = []; for (const [n, nach] of KUSKI) { const s = MAIN[n - 1]; if (!s.startsWith(nach)) throw new Error(`main.js:${n} не начинается с «${nach}» — номера строк сдвинулись`); kod.push(s); }
-if (!MAIN[582].startsWith('// ---------- палец') || !MAIN[627].startsWith("cv.addEventListener('pointerup'")) throw new Error('участок «палец» сдвинулся');
-for (let n = 583; n <= 628; n++) kod.push(MAIN[n - 1]);
+const KUSKI = ['const radius = d =>','function svCel(','const svT = () =>','function svPricel(','  const d0 = S.doma','function svChto(','function svTochka(','const svSbor =','const svMestMoya','function svStrel('];
+const kod = []; for (const nach of KUSKI) { const k = MAIN.filter(l => l.startsWith(nach)); if (k.length !== 1) throw new Error(`main.js: строк с началом «${nach}» ${k.length}, жду одну`); kod.push(k[0]); }
+const iA = MAIN.findIndex(l => l.startsWith('// ---------- палец')), iB = MAIN.findIndex(l => l.startsWith("cv.addEventListener('pointerup'")); if (iA < 0 || iB < iA) throw new Error('main.js: участок «палец» не найден'); for (let n = iA; n <= iB; n++) kod.push(MAIN[n]);
 export const SHA = (() => { try { return readFileSync(KOREN + '/.git/HEAD', 'utf8').trim(); } catch { return '?'; } })();
 // Заглушки окружения main.js
 const TELO = `
 let svIgl = null; const luchi = [];
 const svVspyshka = () => {}; const stV = v => v;
 ${kod.join('\n')}
-return { get drag() { return drag; }, set drag(v) { drag = v; }, vybran, otpravit, svTochka, svChto, svPricel, svCel, radius, domPod, get svSled() { return svSled; }, svFok };`;
+return { get drag() { return drag; }, set drag(v) { drag = v; }, vybran, otpravit, svTochka, svChto, svPricel, svCel, svSbor, svHvost, radius, domPod, get svSled() { return svSled; }, svFok };`;
 export function stend(S, P, opc = {}) {
   const ruchki = {}, cv = { addEventListener: (t, f) => { ruchki[t] = f; }, setPointerCapture() {} }, zap = { hody: [], posly: [], ot: [] };
   const chasy = { t: 0 }, performance = { now: () => chasy.t * 1000 };
   const poslat = (S_, P_, id, v, takt, tochka) => { zap.posly.push({ id, tochka: tochka && { ...tochka } }); return SIM.zalp(P_, S_.doma[id]) || 1; };
   const vid = new Proxy({}, { get: (t, k) => (t[k] ||= {}) }), nop = () => {};
-  const env = { S, P, D: RAW, PV, luch: SIM.luch, pricel: SIM.pricel, svoyaVPustote: SIM.svoyaVPustote, zalp: SIM.zalp, zalpS: SIM.zalpS, prodolzh: SIM.prodolzh, porVzyat: () => null,
+  const env = { S, P, D: RAW, PV, ZL, luch: SIM.luch, pricel: SIM.pricel, svoyaVPustote: SIM.svoyaVPustote, zalp: SIM.zalp, zalpS: SIM.zalpS, prodolzh: SIM.prodolzh, porVzyat: () => null,
     $: () => cv, vMir: (x, y) => [x, y], performance, window: undefined, hran: () => null, zvuk: (...a) => zap.ot.push(['zvuk', a[0]]), zvukiN: nop, kolco: (...a) => { zap.ot.push(['kolco']); return {}; }, kasanie: nop, mk: false, MK: {}, muz: { vTakt: () => false, zvon: nop }, AC: null, zapisZaranee: nop,
     RU: { vystrel: () => ({ verh: 1 }), raspustil: () => [], budit: nop }, ON: { idet: () => false, poslat }, poslat, OT: { z: (...a) => zap.hody.push(a) }, PS: { hod1: nop }, nomerPartii: 1, probaImya: '', nvPodsk: () => false, vid,
     CV: [0, 1, 2], BELYJ: 0, ZOLOTO: 0, vsplyv: nop, vzryv: nop, zvukZap: () => true, otklik: nop, chas: 0, pauza: false, Q: new Map(), smesC: nop };
