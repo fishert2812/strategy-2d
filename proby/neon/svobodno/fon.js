@@ -3,11 +3,24 @@
 // Только вид, правил не трогает. Числа — neon.json (pautina). Красота живёт в фоне, читаемость — на переднем плане:
 // фон тусклый и почти неподвижный (только медленно дышит), глаз его не читает.
 // Картинка рисуется один раз на партию (у каждой партии своя паутина) и лежит текстурой: телефону это ничего не стоит.
-export function sozdatFon(THREE, scene, V) {
+// Зарево сторон (21.12, design/neon_nagrev/ariz_nagrev_2112.md): два цветных пятна считает шейдер самого фона — один проход вместо трёх слоёв.
+export function sozdatFon(THREE, scene, V, profil) {
   const cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const vid = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
   vid.renderOrder = 0; vid.visible = false; scene.add(vid); vid.material.color.setScalar(V.pole_yarko ?? 1); // на поле паутина тише, чем на главном экране: связи игры читаются первыми
-  let byl = null, bylW = 0, url = '';
+  let byl = null, bylW = 0, url = '', mesto = null, zm = null; const prostoj = vid.material;
+  // profil — точки спада света [доля радиуса, яркость] той же картинки, что была у листов зарева (main.js → SVET): формула пятна повторяет её отрезками
+  // спад выпуклый (каждый следующий отрезок положе), поэтому он равен наибольшей из прямых своих отрезков и нуля: без ветвлений, дёшево для видеочипа. Невыпуклый спад так не посчитать — сверка кадров в test_svob_nagrev покраснеет
+  const fl = n => n.toFixed(5), spad = p => p.slice(1).reduce((t, q, i) => { const k = (q[1] - p[i][1]) / (q[0] - p[i][0]); return `max(${t}, ${fl(p[i][1] - k * p[i][0])} + r * ${fl(k)})`; }, '0.0');
+  // лист стоит точно по экрану (ходит за камерой); картинка паутины дышит внутри него, за её краем — цвет очистки экрана, как было у листа-картинки; свет пятен прибавляется после перевода в цвета экрана — так же, как его прибавляли листы
+  const sozdatZm = () => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: tex }, yarko: { value: V.pole_yarko ?? 1 }, pusto: { value: new THREE.Color() }, kart: { value: new THREE.Vector4() }, pyatno: { value: [new THREE.Vector4(), new THREE.Vector4()] }, cvet: { value: [new THREE.Color(), new THREE.Color()] } },
+    vertexShader: 'uniform vec4 kart; uniform vec4 pyatno[2]; varying vec2 vK; varying vec4 vZ; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vK = (p.xy - kart.xy) / kart.zw + 0.5; vZ = vec4((p.xy - pyatno[0].xy) / pyatno[0].zw, (p.xy - pyatno[1].xy) / pyatno[1].zw); gl_Position = projectionMatrix * viewMatrix * p; }', // место точки в картинке и в каждом пятне считается в углах листа: по листу оно меняется ровно
+    fragmentShader: `uniform sampler2D map; uniform float yarko; uniform vec3 pusto; uniform vec3 cvet[2]; varying vec2 vK; varying vec4 vZ;
+      float spad(float r) { return ${spad(profil)}; }
+      void main() { gl_FragColor = vec4(texture2D(map, vK).rgb * yarko, 1.0);
+        #include <colorspace_fragment>
+        if (vK.x < 0.0 || vK.x > 1.0 || vK.y < 0.0 || vK.y > 1.0) gl_FragColor.rgb = pusto;
+        gl_FragColor.rgb += cvet[0] * spad(length(vZ.xy)) + cvet[1] * spad(length(vZ.zw)); }` });
   const doOtr = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
   // zapret — планеты поля в пикселях холста и пары соседей (связи): ядра фона туда не ставим, мосты мимо, чтобы фон не казался целью
   function narisovat(w, h, zapret = { pl: [], pary: [] }) {
@@ -42,16 +55,22 @@ export function sozdatFon(THREE, scene, V) {
       pyatno(u.x, u.y, r * 2.4, C.uzel, V.uzly.yarko * 0.45); pyatno(u.x, u.y, r * 0.7, C.yadro, V.uzly.yarko * (0.4 + 0.6 * u.s)); }
     g.globalCompositeOperation = 'source-over'; tex.needsUpdate = true;
   }
+  const prosto = () => { vid.material = prostoj; vid.position.set(0, mesto.cy, 0); vid.scale.set(mesto.hw * 2 * mesto.d, mesto.hh * 2 * mesto.d, 1); }; // прежний лист-картинка без зарева
   const zapretIz = (S, w, h, hw, hh, cy) => { const doma = (S && S.doma) || [], v = d => ({ x: (d.x + hw) / (2 * hw) * w, y: (cy + hh - d.y) / (2 * hh) * h }), pl = doma.map(v), pary = []; // связи: каждая планета к трём ближайшим
     pl.forEach((a, i) => pl.map((b, j) => [Math.hypot(b.x - a.x, b.y - a.y), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([, j]) => pary.push([a, pl[j]]))); return { pl, pary }; };
   return { // та же картинка — фоном под картой на главном экране
     kartinka(W, H) { if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
     obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch) {
-      vid.visible = !!vkl; if (!vkl) return;
+      vid.visible = !!vkl; mesto = null; if (!vkl) return;
       const w = Math.max(64, Math.round(W * V.melko)), h = Math.max(64, Math.round(H * V.melko));
       if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); }
       const d = 1 + Math.sin(chas * V.dyhanie.skorost) * V.dyhanie.razmah; // фон медленно дышит
-      vid.position.set(0, cy, 0); vid.scale.set(hw * 2 * d, hh * 2 * d, 1);
-    } };
+      mesto = { hw, hh, cy, d }; prosto();
+    },
+    // listy — два прежних листа зарева (их место, размер, цвет и яркость правит игра, сами они скрыты); null — фон без зарева, прежний материал. Зовётся после obnovit. Отвечает, считает ли фон зарево
+    zarevo(renderer, listy, kam) { if (!mesto || !listy || !profil) { if (mesto) prosto(); return false; }
+      const u = (zm || (zm = sozdatZm())).uniforms; vid.material = zm; vid.position.set(kam.x, kam.y, 0); vid.scale.set(mesto.hw * 2, mesto.hh * 2, 1);
+      u.kart.value.set(0, mesto.cy, mesto.hw * 2 * mesto.d, mesto.hh * 2 * mesto.d); renderer.getClearColor(u.pusto.value).convertLinearToSRGB();
+      listy.forEach((m, i) => { u.pyatno.value[i].set(m.position.x, m.position.y, m.scale.x / 2, m.scale.y / 2); u.cvet.value[i].copy(m.material.color).convertLinearToSRGB().multiplyScalar(m.material.opacity); }); return true; }, };
 }
