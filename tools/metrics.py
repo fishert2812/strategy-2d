@@ -49,6 +49,27 @@ def green(checks):
     return bool(mine) and all(c["conclusion"] in ("success", "skipped") for c in mine)
 
 
+def vylozheno(pages_msg, runs):
+    """М7: какой sha на адресе. Правда — ветка Pages («Веб-сборка <sha> из main»), а не цвет прогона web:
+    21.12 прогон для 31c4261 выложил сайт, но покраснел на пробе скорости «Заплыва» (6.25 мс при пороге 6),
+    и остановка «ждёт выкладки 51 ч» встала при живой выкладке (#2142). Без ветки — последний зелёный web."""
+    m = re.search(r"Веб-сборка ([0-9a-f]{7,40}) из main", pages_msg or "")
+    if m:
+        return m.group(1)
+    ok = [r for r in runs if r["name"] == "web" and r["conclusion"] == "success"]
+    return ok[0]["head_sha"] if ok else None
+
+
+def zhdut(commits, deployed):
+    """Правки main новее выложенной (commits — от новой к старой)."""
+    waiting = []
+    for c in commits:
+        if deployed and c["sha"].startswith(deployed):
+            break
+        waiting.append(c)
+    return waiting
+
+
 if "--selftest" in sys.argv:  # test_metrics_zelenyj: самопроверка судьи «зелёная ли проверка PR» на сломанных примерах
     ok = lambda n: {"name": n, "conclusion": "success"}
     cases = [("десять зелёных пачек", [ok("check (%d)" % i) for i in range(1, 11)] + [ok("simulyator")], True),
@@ -58,7 +79,16 @@ if "--selftest" in sys.argv:  # test_metrics_zelenyj: самопроверка �
              ("проверки не было", [ok("simulyator")], False)]
     bad = [n for n, c, want in cases if green(c) != want]
     print("  ПРОВАЛ test_metrics_zelenyj: " + ", ".join(bad) if bad else "  ок test_metrics_zelenyj: %d примеров, красная и пропавшая проверка дают «не зелёная»" % len(cases))
-    sys.exit(1 if bad else 0)
+    # test_metrics_vykladka: выложенное берём с ветки Pages, красный прогон web после выкладки не значит «не выложено»
+    cm = [{"sha": "31c4261aaaa"}, {"sha": "90d825fbbbb"}, {"sha": "252139cccc"}]
+    rn = [{"name": "web", "conclusion": "failure", "head_sha": "31c4261aaaa"}, {"name": "web", "conclusion": "success", "head_sha": "90d825fbbbb"}]
+    vc = [("сайт выложен, проверка web красная", len(zhdut(cm, vylozheno("Веб-сборка 31c4261 из main", rn))), 0),
+          ("на сайте старая сборка", len(zhdut(cm, vylozheno("Веб-сборка 252139c из main", rn))), 2),
+          ("ветка Pages не прочлась — последний зелёный web", len(zhdut(cm, vylozheno(None, rn))), 1),
+          ("ничего не выложено", len(zhdut(cm, vylozheno("чужой коммит", []))), 3)]
+    bad2 = [n for n, got, want in vc if got != want]
+    print("  ПРОВАЛ test_metrics_vykladka: " + ", ".join(bad2) if bad2 else "  ок test_metrics_vykladka: %d примеров, выложенное — по ветке Pages" % len(vc))
+    sys.exit(1 if bad or bad2 else 0)
 
 
 def ensure(label, key, title, body):
@@ -109,13 +139,12 @@ lessons = open("lessons.md", encoding="utf-8").read()
 causes = povtory.draft_causes(drafts, lessons, NOW)  # с 29.11: только черновик о повторе закрытого урока
 code = "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in glob.glob("tests/*.gd") + glob.glob("tools/**/*.*", recursive=True) + glob.glob("proby/**/*.mjs", recursive=True))
 causes += povtory.causes(issues("povtor", "open"), lessons, code, NOW)
-web_ok = [r for r in runs if r["name"] == "web" and r["conclusion"] == "success"]
-deployed = web_ok[0]["head_sha"] if web_ok else None
-waiting = []
-for c in commits:
-    if c["sha"] == deployed:
-        break
-    waiting.append(c)
+try:
+    pages_msg = api("branches/" + os.environ.get("PAGES_BRANCH", "claude/project-thread-8epzcj-web"))["commit"]["commit"]["message"]
+except Exception as e:  # ветки нет или сеть — старый способ: последний зелёный прогон web
+    print("ветка Pages не прочлась: %s" % e)
+    pages_msg = None
+waiting = zhdut(commits, vylozheno(pages_msg, runs))
 if waiting:
     age = NOW - when(waiting[-1]["commit"]["committer"]["date"])
     if age > 2 * DAY:
