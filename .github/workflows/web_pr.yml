@@ -1,45 +1,43 @@
 # Адрес на телефоне для каждого PR до слияния (доска, строка 1): …/strategy-2d/pr/<N>/neon/svobodno/
-# PR правит «Свободный выстрел» — его копия ложится в ветку Pages; PR закрыт — папка уходит. Слияния в main игра на телефоне не ждёт.
-# Проба ждёт, пока сайт свободен (tools/web/zhdat_vykladku.sh): push в ветку Pages отменяет идущую публикацию, и main не доходил до игрока.
+# PR правит «Свободный выстрел» — его копия ложится на склад (ветка web-proby), и web_proby.yml выкладывает склад, когда сайт свободен.
+# Прямо в ветку Pages отсюда не пишем: такой push отменяет идущую публикацию игры. PR закрыт — папку уберёт следующая выкладка.
 name: web_pr
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
-    paths: ['proby/neon/svobodno/**', 'tools/web/pr_sborka.sh', 'tools/web/zhdat_vykladku.sh', '.github/workflows/web_pr.yml']
+    types: [opened, synchronize, reopened]
+    paths: ['proby/neon/svobodno/**', 'tools/web/pr_sborka.sh', '.github/workflows/web_pr.yml']
 concurrency:
   group: web_pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 permissions:
   contents: write
-  actions: read  # видеть, идёт ли публикация
+  actions: write # позвать web_proby.yml
 env:
-  PAGES_BRANCH: claude/project-thread-8epzcj-web
   N: ${{ github.event.pull_request.number }}
   SHA: ${{ github.event.pull_request.head.sha }}
 jobs:
   web_pr:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Выложить или убрать папку PR в ветке Pages
+      - name: Положить копию на склад и позвать выкладку
         env:
           URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
           GH_TOKEN: ${{ github.token }}
-          ZAKRYT: ${{ github.event.action == 'closed' }}
         run: |
-          Z=tools/web/zhdat_vykladku.sh; [ -f "$Z" ] || { Z=$RUNNER_TEMP/zhdat.sh; gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/tools/web/zhdat_vykladku.sh" > "$Z" || echo 'exit 0' > "$Z"; } # старая ветка этого файла не знает — берём из main
           for i in 1 2 3 4 5 6; do
-            bash "$Z"
-            rm -rf out/pages && git clone -q --depth 1 -b "$PAGES_BRANCH" "$URL" out/pages
-            if [ "$ZAKRYT" = true ]; then rm -rf "out/pages/pr/$N"; else bash tools/web/pr_sborka.sh "$N" "$SHA" out/pages; fi
-            cd out/pages && git add -A
-            if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
-            git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "PR $N ${SHA:0:7}: адрес пробы"
-            if git push -q "$URL" "$PAGES_BRANCH"; then echo "адрес: https://fishert2812.github.io/strategy-2d/pr/$N/neon/svobodno/"; exit 0; fi
-            cd ../.. && sleep $((8 + RANDOM % 8)) # опередила другая проба: её публикация должна появиться в списке
+            rm -rf out/sklad; git clone -q --depth 1 -b web-proby "$URL" out/sklad 2>/dev/null || git init -q -b web-proby out/sklad
+            bash tools/web/pr_sborka.sh "$N" "$SHA" out/sklad
+            git -C out/sklad add -A
+            git -C out/sklad diff --cached --quiet && break
+            git -C out/sklad -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "PR $N ${SHA:0:7}: проба"
+            git -C out/sklad push -q "$URL" web-proby && break
+            [ "$i" = 6 ] && { echo "не удалось положить пробу на склад за 6 попыток"; exit 1; }
+            sleep $((3 + RANDOM % 6)) # опередила другая проба
           done
-          echo "не удалось выложить за 6 попыток"; exit 1
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/web_proby.yml/dispatches" -f ref=main || echo "выкладку проб позвать не вышло: пробу заберёт следующая выкладка main"
+          echo "адрес через несколько минут: https://fishert2812.github.io/strategy-2d/pr/$N/neon/svobodno/"

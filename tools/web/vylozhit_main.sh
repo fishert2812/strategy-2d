@@ -15,6 +15,7 @@ for i in 1 2 3 4 5 6; do
     bylo=$(git -C "$B/p" rev-parse HEAD)
     [ -d "$B/p/pr" ] && cp -r "$B/p/pr" "$D/pr"
   fi
+  bash "$(dirname "${BASH_SOURCE[0]}")/proby_iz_sklada.sh" "$D" "$URL" || continue # свежие пробы и уборка закрытых PR
   git init -q -b "$V" "$D" && g add -A && g commit -q -m "Веб-сборка $(cat "$D/version.txt") из main" || exit 1
   g push -q --force-with-lease="refs/heads/$V:$bylo" "$URL" "$V" && { echo "main выложен, попытка $i"; exit 0; }
 done
