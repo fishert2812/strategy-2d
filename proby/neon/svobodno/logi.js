@@ -5,6 +5,7 @@
 //   meta  — что за партия (уровень, закон, расклад, вариант поля, мера игрока) — даёт main.js;
 //   pole  — поле на старте: [id, x, y, вид, цвет, искр, пара червоточины или -1];
 //   hody  — посылы обоих: [t, цвет, откуда, куда, искр] (цвет 1 — игрок, 2 — соперник);
+//           у посыла игрока не в свою планету дальше точка пальца x, y в клетках и ширина залпа (чем дольше держал, тем уже);
 //   sily  — раз в shag_s секунд: [t, искр игрока, искр соперника, планет игрока, планет соперника];
 //   snimki — раз в snimok_s секунд всё поле: [t, [цвет, искр] по планетам в порядке id];
 //   sob   — редкие события: [t, вид, планета или -1, цвет или 0, прочее];
@@ -35,7 +36,7 @@ export function sozdatLog() {
   function kadr(S) {
     if (!L) return;
     for (const d of S.doma) for (const o of d.ochered) if (!videl.has(o)) { videl.add(o); if (o.pr || o.ry) continue; /* o.ry — планету поднял «Ряд», не жест; порох (svob.poroh) вылетел сам: в логе он событием poroh, не посылом */
-      if (L.hody.length < K.hodov_max) L.hody.push([okr(S.t), d.vlad, d.id, o.v, o.ost + (o.dar || 0)]); else L.obrezano++; }
+      if (L.hody.length < K.hodov_max) L.hody.push([okr(S.t), d.vlad, d.id, o.v, o.ost + (o.dar || 0), ...(d.vlad === 1 && o.tx != null && !(o.cel >= 0) ? [okr(o.tx, 2), okr(o.ty, 2), okr(o.rb || 0, 2)] : [])]); else L.obrezano++; }
     for (const e of S.sob) {
       if (K.schitat.includes(e.tip)) { const kl = e.tip + '.' + (e.vlad || 0); L.schet[kl] = (L.schet[kl] || 0) + 1; continue; }
       if (L.sob.length >= K.sob_max) { L.obrezano++; continue; }
