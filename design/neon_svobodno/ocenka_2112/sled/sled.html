@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#05060d"><canvas id="c" width="1560" height="900"></canvas><script>
+const S = JSON.parse(decodeURIComponent(location.hash.slice(1))), c = document.getElementById('c'), x = c.getContext('2d'), VAR = S.var;
+x.fillStyle = '#05060d'; x.fillRect(0, 0, 1560, 900);
+// фон: слабые звёзды
+let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 260; i++) { x.globalAlpha = 0.15 + rnd() * 0.5; x.fillStyle = '#cfd8ff'; x.beginPath(); x.arc(rnd() * 1560, rnd() * 900, rnd() * 1.6 + 0.3, 0, 7); x.fill(); } x.globalAlpha = 1;
+function svet(cx, cy, R, col, a) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, col.replace('A', a)); g.addColorStop(0.35, col.replace('A', a * 0.35)); g.addColorStop(1, col.replace('A', 0)); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); }
+function luch(cx, cy, ug, L, w, col, a) { x.save(); x.translate(cx, cy); x.rotate(ug); const g = x.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, col.replace('A', a)); g.addColorStop(0.5, col.replace('A', a * 0.45)); g.addColorStop(1, col.replace('A', 0)); x.fillStyle = g; x.beginPath(); x.moveTo(-w, 0); x.quadraticCurveTo(-w * 0.35, -L * 0.5, 0, -L); x.quadraticCurveTo(w * 0.35, -L * 0.5, w, 0); x.closePath(); x.fill(); x.restore(); }
+S.zv.forEach((z, i) => { const cx = 195 + i * 390, cy = 400, R = 46, col = z.col, N = 60, tr = z.tr;
+  const dol = u => { const f = u * 12 - 0.5, a = Math.max(0, Math.min(11, Math.floor(f))), b = Math.min(11, a + 1), t = Math.max(0, Math.min(1, f - a)), q = t * t * (3 - 2 * t); return tr[a] * (1 - q) + tr[b] * q; };
+  x.globalCompositeOperation = 'lighter'; svet(cx, cy, R * (z.yama ? 4.6 : 3.2), col, z.yama ? 0.8 : 0.55);
+  if (VAR === 'sled') { for (let k = 0; k < N; k++) { const u = (k + 0.5) / N, d = dol(u), ug = u * Math.PI * 2, dr = 0.82 + 0.36 * rnd();
+      if (d > 0.02) { const L = R * (1.35 + 3.3 * Math.min(1, d)) * dr; luch(cx, cy, ug + (rnd() - 0.5) * 0.05, L, R * 0.2, col, 0.22 + 0.4 * Math.min(1, d)); if (k % 2) luch(cx, cy, ug, L * 0.6, R * 0.1, 'rgba(255,255,255,A)', 0.35); }
+      else luch(cx, cy, ug, R * (1.15 + 0.25 * rnd()), R * 0.22, 'rgba(255,120,70,A)', 0.16); /* отставал: короткое тлеющее пламя */ }
+    /* миг победы: золотой луч в конце круга, у всех */ const ugP = -0.07; luch(cx, cy, ugP, R * 5.4, R * 0.2, 'rgba(255,226,150,A)', 0.95); luch(cx, cy, ugP, R * 3.6, R * 0.09, 'rgba(255,255,255,A)', 0.9); svet(cx + Math.sin(ugP) * R * 1.0, cy - Math.cos(ugP) * R * 1.0, R * 0.7, 'rgba(255,236,190,A)', 0.8); }
+  svet(cx, cy, R * 1.25, 'rgba(255,255,255,A)', 1); svet(cx, cy, R * 0.8, 'rgba(255,255,255,A)', 1);
+  if (z.yama) { const ug = 2.3, dx = Math.cos(ug) * R * 0.16, dy = Math.sin(ug) * R * 0.16; x.globalCompositeOperation = 'source-over'; const g = x.createRadialGradient(cx + dx, cy + dy, R * 0.8, cx + dx, cy + dy, R * 1.0); g.addColorStop(0, 'rgba(3,4,12,0.985)'); g.addColorStop(1, 'rgba(3,4,12,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx + dx, cy + dy, R * 1.0, 0, 7); x.fill();
+    x.globalCompositeOperation = 'lighter'; const k = Math.min(1, z.yama / 40), ax = cx - Math.cos(ug) * R * 0.86, ay = cy - Math.sin(ug) * R * 0.86; svet(ax, ay, R * (1.6 + 2.2 * k), 'rgba(255,255,255,A)', 1); svet(ax, ay, R * (0.7 + 0.6 * k), 'rgba(255,255,255,A)', 1); for (const q of [0, 1.57, 0.78, 2.35]) { luch(ax, ay, q, R * (2.2 + 3 * k), R * 0.07, 'rgba(255,255,255,A)', 0.9); luch(ax, ay, q + Math.PI, R * (2.2 + 3 * k), R * 0.07, 'rgba(255,255,255,A)', 0.9); } }
+  x.globalCompositeOperation = 'source-over'; x.textAlign = 'center';
+  if (S.podpisi) { x.fillStyle = '#eaf0ff'; x.font = '600 30px system-ui'; x.fillText(z.imya, cx, 690); }
+  x.fillStyle = z.yama ? '#ffd98a' : '#aab6d8'; x.font = '500 26px system-ui'; x.fillText(z.yama ? 'Отыгрался с −' + z.yama + '✦' : z.t, cx, 735); });
+</script>
