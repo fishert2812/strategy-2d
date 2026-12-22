@@ -34,6 +34,16 @@ grep -q 'bash tools/web/vylozhit_main.sh out/site' .github/workflows/web.yml || 
   o=$(PATH=$T/gb:$PATH PAUZA_S=0 bash tools/web/vylozhit_main.sh "$T/main" "$R" pages 2>/dev/null)
   f=$(git -C "$R" ls-tree -r --name-only pages | tr '\n' ' ')
   [ "$o" = "main выложен, попытка 2" ] && [ "$f" = "pr/1/f pr/2/f version.txt " ] || { echo "ПРОВАЛ: столкновение main и пробы: «$o», в ветке: $f"; exit 1; }
+  OTKRYTY="2 7 " PAUZA_S=0 bash tools/web/vylozhit_main.sh "$T/main" "$R" pages >/dev/null 2>&1
+  z=$(git -C "$R" ls-tree -r --name-only pages | tr '\n' ' '); [ "$z" = "pr/2/f version.txt " ] || { echo "ПРОВАЛ: открыт только PR 2, а в ветке: $z"; exit 1; }
+  echo "  закрытый PR 1 убран: $z"
+  # склад: проба 5 ждёт выкладки, 6 уже закрыта; сайт занят — ничего не пишем, свободен — кладём 5 рядом с игрой
+  rm -rf "$T/k"; git init -q -b web-proby "$T/k"; mkdir -p "$T/k/pr/5" "$T/k/pr/6"; touch "$T/k/pr/5/f" "$T/k/pr/6/f"; git -C "$T/k" add -A; git -C "$T/k" commit -qm s; git -C "$T/k" push -q "$R" web-proby
+  mkdir -p "$T/zb"; printf '%s\n' '#!/usr/bin/env bash' 'case "$2" in *"/runs?per_page=40") echo "$ZANYAT" ;; esac' > "$T/zb/gh"; chmod +x "$T/zb/gh"
+  pr() { ZANYAT=$1 PATH=$T/zb:$PATH GITHUB_REPOSITORY=a/b ZHDAT_S=1 ZHDAT_SHAG_S=1 OTKRYTY="2 5" bash tools/web/vylozhit_proby.sh "$R" pages 2>/dev/null | tail -1; git -C "$R" ls-tree -r --name-only pages | tr '\n' ' '; }
+  a=$(pr 1); b=$(pr 0)
+  [ "$a" = $'пробы заберёт следующая выкладка\npr/2/f version.txt ' ] && [ "$b" = $'пробы выложены, попытка 1\npr/2/f pr/5/f version.txt ' ] || { echo "ПРОВАЛ: склад проб: занято «$a», свободно «$b»"; exit 1; }
+  echo "  склад проб: сайт занят — не тронут; свободен — ${b//$'\n'/: }"
   echo "  проба записала раньше main: $o; в ветке: $f"
 ) || exit 1
 # выкладка main не отменяется следующим слиянием и ждёт конца своей публикации
@@ -46,10 +56,10 @@ def plokho(s):
 if plokho(s): sys.exit('ПРОВАЛ: web.yml — новое слияние отменит идущую выкладку main')
 if not plokho(s.replace('cancel-in-progress: false', 'cancel-in-progress: true')): sys.exit('ПРОВАЛ: самопроверка — отмена выкладки не поймана')
 P
-grep -q 'push -q --force' .github/workflows/web_pr.yml && { echo "ПРОВАЛ: web_pr.yml пушит силой"; exit 1; }
-grep -q 'bash tools/web/pr_sborka.sh "\$N" "\$SHA" out/pages' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не зовёт pr_sborka.sh"; exit 1; }
+grep -qE 'push -q --force|8epzcj-web' .github/workflows/web_pr.yml && { echo "ПРОВАЛ: web_pr.yml пишет прямо в ветку Pages или пушит силой: публикация игры отменится"; exit 1; }
+grep -q 'bash tools/web/pr_sborka.sh "\$N" "\$SHA" out/sklad' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не зовёт pr_sborka.sh"; exit 1; }
 # проба ждёт свободного сайта (zhdat_vykladku.sh). Вместо GitHub — подставной gh: первые $T/zan ответов «идёт публикация», потом свободно.
-grep -q 'bash "$Z"' .github/workflows/web_pr.yml && grep -q 'actions: read' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не ждёт публикацию"; exit 1; }
+grep -q 'web_proby.yml/dispatches' .github/workflows/web_pr.yml && grep -q 'actions: write' .github/workflows/web_pr.yml && grep -q 'vylozhit_proby.sh' .github/workflows/web_proby.yml || { echo "ПРОВАЛ: проба лежит на складе, а выложить её некому"; exit 1; }
 mkdir -p "$T/bin"; cat > "$T/bin/gh" <<'G'
 #!/usr/bin/env bash
 case "$2" in *"/runs?per_page=40") k=$(cat "$ZAN"); [ "$k" -gt 0 ] && { echo $((k - 1)) > "$ZAN"; echo 1; } || echo 0 ;; *workflows/web.yml*) [ "${MAIN:-0}" = 1 ] && echo 7 || true ;; *"/runs/7/jobs") echo 0 ;; *) echo "неожиданный запрос $2" >&2; exit 1 ;; esac

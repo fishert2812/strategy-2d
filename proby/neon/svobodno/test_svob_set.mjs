@@ -34,7 +34,8 @@ const { sozdat } = await import('./onlajn.js');
 
 // Игрок: onlajn.js и то, что ему даёт main.js. Партия — по правилам sim.js на числах primenit (как novaya вдвоём).
 // zhurnal — ходы, что легли в точно известное поле Kc: такт → [кто, откуда, точка]; otp — отпечаток Kc на каждом такте.
-function igrok(svob) {
+function igrok(svob, profil) {
+  location.search = '?svyaz=vkladki&profil=' + profil; // у каждого телефона своя память: без профиля друг открыл бы «свою же» ссылку и стал хозяином
   const $c = {}, $ = id => $c[id] || ($c[id] = el()), I = { L: [], zhurnal: new Map(), otp: new Map() }; let S = null, P = null;
   I.ON = sozdat({ D, $, shag(S_, P_, dt) { shag(S_, P_, dt); const s = I.sost(); if (S_ === s.K) I.otp.set(s.tc, fp(S_)); }, novaya(pov) { if (!pov) return; P = primenit(D, pov.onlajn); S = novayaPartiya(P, pov.semya, pov.ur); }, menu() {}, vShtorke: () => false, S: () => S, P: () => P,
     OT: { z: (...a) => I.L.push(a.join(' ')), spisok: () => I.L }, otchet() {}, obnovit() {}, vPx: () => [0, 0], svob: () => svob,
@@ -48,7 +49,7 @@ const pustoe = (V, P, iz) => { const C = P.pole; for (let i = 0; i < 60; i++) { 
 function partiya({ bez = false, staryj = false, lomSnimok = false, semya = 1 } = {}) {
   R = sl(semya); CH = 0; tajmery = []; for (const k of kanaly) k.zakryt = true; kanaly = []; pisma = []; for (const k of Object.keys(LS)) delete LS[k];
   const js = JSON.stringify; if (lomSnimok) JSON.stringify = (v, r, s) => r && v && v.doma ? js(v, (k, x) => (k === 'ux' || k === 'uy' ? undefined : r(k, x)), s) : js(v, r, s);
-  const A = igrok(!bez), B = igrok(!bez), bed = [], nado = (u, t) => { if (!u) bed.push(t); }, M = { 1: 1, 2: -1 };
+  const A = igrok(!bez, 'a'), B = igrok(!bez, 'b'), bed = [], nado = (u, t) => { if (!u) bed.push(t); }, M = { 1: 1, 2: -1 };
   A.$('menu').sl.click[0]({ target: { closest: () => ({ dataset: { m: 'd_pozvat' } }) } }); B.ON.voiti(A.sost().kod);
   const vystr = { 1: [], 2: [] }, popyt = { 1: 0, 2: 0 }, otpech = { 1: A.otp, 2: B.otp }, sob = {}; let porcha = -1, iL = 0, vPolete = 0, kadr = 0, raz0 = 0, sled = { 1: 0, 2: 1100 }, zerk = 0, zerkVse = 0, nachalo = false;
   while (CH < 200000) { idtiDo(CH + 1000 / 60); kadr++;
