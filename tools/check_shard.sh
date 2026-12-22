@@ -8,10 +8,17 @@
 set -u
 cd "$(dirname "$0")/.."
 if [ -z "${CHECK_SHARD:-}" ]; then ls tools/checks/*.sh; exit 0; fi
-ls tools/checks/*.sh | awk -v sh="$CHECK_SHARD" '
+# Шаг, который в этом режиме стоит (старая игра при правке копии, «Капля» на паузе), весит 0: иначе пачка, полная стоящих шагов, пуста, а соседняя идёт вдвое дольше.
+# Отбор тот же, что в run_in (check_mode.sh): 50–209 — на паузе, 210–282 без слова svobodno — старая игра.
+. tools/check_mode.sh; rezhim=$(check_mode); st=""; pz=""
+case "$rezhim" in svob) st=1; pz=1 ;; neon) pz=1 ;; fast) izmeneno | pauza_nuzhna || pz=1 ;; esac
+stoyat=" $(ls tools/checks/*.sh | awk -v st="$st" -v pz="$pz" '{ n = $0; sub(/.*\//, "", n); n += 0 }
+  pz && n >= 50 && n <= 209 { print; next }
+  st && n >= 210 && n <= 282 { est = 0; while ((getline l < $0) > 0) if (l ~ /svobodno/) est = 1; close($0); if (!est) print }' | tr '\n' ' ')"
+ls tools/checks/*.sh | awk -v sh="$CHECK_SHARD" -v stoyat="$stoyat" '
   BEGIN { split(sh, a, "/"); I = a[1] + 0; N = a[2] + 0; if (N < 1 || I < 1 || I > N) { print "CHECK_SHARD=" sh ": нужно i/N, 1 ≤ i ≤ N" > "/dev/stderr"; bad = 1; exit 1 }
     while ((getline l < "tools/check_ves.txt") > 0) { split(l, p, " "); w[p[1]] = p[2] + 0 } }
-  { n = $0; sub(/.*\//, "", n); sub(/\.sh$/, "", n); sub(/^[0-9]+_/, "", n); F[NR] = $0; V[NR] = (n in w) ? w[n] : 20; G[NR] = NR; imya[n] = NR
+  { n = $0; sub(/.*\//, "", n); sub(/\.sh$/, "", n); sub(/^[0-9]+_/, "", n); F[NR] = $0; V[NR] = index(stoyat, " " $0 " ") ? 0 : (n in w) ? w[n] : 20; G[NR] = NR; imya[n] = NR
     while ((getline l < $0) > 0) if (l ~ /^# вместе с: /) { sub(/^# вместе с: /, "", l); sub(/ .*/, "", l); s_kem[NR] = l } close($0) }
   END { if (bad) exit 1
     for (k in s_kem) { if (!(s_kem[k] in imya)) { print F[k] ": «вместе с: " s_kem[k] "» — такого шага нет" > "/dev/stderr"; exit 1 } G[k] = imya[s_kem[k]]; V[G[k]] += V[k]; V[k] = 0 } # связка весит как один шаг и идёт в пачку своего главного

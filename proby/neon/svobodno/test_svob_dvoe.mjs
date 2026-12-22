@@ -41,11 +41,12 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
   await stop(); const dl1 = Math.round((Date.now() - t0) / 1000);
   nado(kon && /pobeda/.test(kon[0].kl) !== /pobeda/.test(kon[1].kl), kon ? `партия 1 кончилась за ${dl1} с, итог у обоих и он разный: хозяин «${kon[0].kl}», друг «${kon[1].kl}»` : 'партия 1 не кончилась за 150 с', 'itog');
   { const dn = await Promise.all([A, B].map(p => p.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('neon_den' + (new URLSearchParams(location.search).get('profil') || '')) || 'null'); return o ? (o.n | 0) + (o.zh || []).length : 0; } catch (_) { return -1; } }))); nado(dn[0] === 1 && dn[1] === 1, `конец дуэли записал бой дня у обоих (лучи дня): хозяин ${dn[0]}, друг ${dn[1]}`, 'den'); }
+  const hp = !!kon && /pobeda/.test(kon[0].kl), S1 = hp ? '1:0' : '0:1', S1d = hp ? '0:1' : '1:0', PR = hp ? B : A; /* счёт после партии 1 глазами хозяина и друга; PR — проигравший */
   const karta = () => Promise.all([A, B].map(p => p.evaluate(() => ({ kz: window.__onlajn.sost().kz, z: window.__sv.zakony(), sm: !!document.querySelector('#ktext .kzsm') })))); let k1 = null;
   if (kon && !slomat) { k1 = await karta(); const [a, g] = k1;
     nado(a.kz && g.kz && a.kz.join() === g.kz.join() && a.z && g.z && a.z.join() === g.z.join() && a.z[0] !== a.z[1], `колода: карта и законы сторон одни у обоих: хозяин ${JSON.stringify(a.kz)} ${a.z}, друг ${JSON.stringify(g.kz)} ${g.z}`, 'karta');
-    nado(g.sm && !a.sm, `«Сменить закон» видит только проигравший: друг ${g.sm}, хозяин ${a.sm}`, 'smena_vid');
-    if (g.sm) { await B.evaluate(() => document.querySelector('#ktext .kzsm').click()); await A.waitForTimeout(700); } }
+    nado(g.sm === hp && a.sm === !hp, `«Сменить закон» видит только проигравший: друг ${g.sm}, хозяин ${a.sm}`, 'smena_vid');
+    if (g.sm || a.sm) { await PR.evaluate(() => document.querySelector('#ktext .kzsm').click()); await A.waitForTimeout(700); } }
   if (kon) await B.evaluate(() => document.getElementById('esche').click()); // реванш в одно касание: жмёт только друг, хозяин не трогает экран
   const rev = !!kon && await idet(slomat ? 8000 : 25000); nado(rev, 'реванш в одно касание: «Реванш» нажал только друг — у обоих идёт новая партия', 'revansh');
   let takty = 0, raz = 0, tNov = null;
@@ -56,14 +57,20 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
     const [sa, sg] = await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().sled))); for (const k in sa) if (sg[k]) { takty++; if (sa[k] !== sg[k]) raz++; }
     nado(takty > 20 && raz === 0, `поля реванша у хозяина и друга совпадают: общих тактов ${takty}, разных ${raz}`, 'pole'); }
   if (rev && !slomat) { // друг свернул игру: письмо «пропал», а его письма такта ещё идут — пауза у хозяина держится, надпись про «свернул», потом игра идёт дальше
-    const tk = () => A.evaluate(() => window.__onlajn.sost().tik), t1 = await tk(); await B.evaluate(() => { const s = window.__onlajn.sost(); s.sv.poslat({ t: 'propal', ot: s.moj }); }); await A.waitForTimeout(650); const t2 = await tk(), nad = await A.evaluate(() => document.getElementById('onl').textContent); await A.waitForFunction(k => window.__onlajn.sost().tik > k + 10, t2, { timeout: 8000 }).catch(() => {}); const t3 = await tk(); /* медленная машина CI: ждём сам ход поля, а не срок */
-    nado(t2 - t1 <= 8 && nad === 'Друг свернул игру — ждём', `друг свернул: за 0,65 с поле хозяина прошло ${t2 - t1} тактов (без паузы около 19), надпись «${nad}»`, 'svernul'); nado(t3 - t2 > 10, `друг шлёт такты дальше: пауза снята, поле пошло (${t3 - t2} тактов)`, 'svernul_dalshe'); }
+    // Пауза длится 1 с (propal_s). На медленной машине CI срок 0,65 с по настенным часам попадал то до паузы, то после неё: 12 ложных красных за 18–22.12.
+    // Поэтому страница хозяина сама пишет такт на каждом кадре, пока видна надпись; нет ни одного такого кадра — письмо шлём ещё раз, до трёх раз.
+    const tk = () => A.evaluate(() => window.__onlajn.sost().tik); let pz = null;
+    for (let i = 0; i < 3 && !(pz && pz.n >= 2); i++) { await A.evaluate(() => { const z = window.__pz = { n: 0, t1: 0, t2: 0 }; clearInterval(window.__pzI); window.__pzI = setInterval(() => { if (document.getElementById('onl').textContent !== 'Друг свернул игру — ждём') return; const k = window.__onlajn.sost().tik; if (!z.n++) z.t1 = k; z.t2 = k; }, 30); });
+      await B.evaluate(() => { const s = window.__onlajn.sost(); s.sv.poslat({ t: 'propal', ot: s.moj }); }); await A.waitForFunction(() => window.__pz.n > 0, null, { timeout: 6000, polling: 50 }).catch(() => {}); await A.waitForFunction(() => document.getElementById('onl').textContent !== 'Друг свернул игру — ждём', null, { timeout: 8000, polling: 50 }).catch(() => {});
+      pz = await A.evaluate(() => { clearInterval(window.__pzI); return window.__pz; }); }
+    const t2 = await tk(); await A.waitForFunction(k => window.__onlajn.sost().tik > k + 10, t2, { timeout: 8000 }).catch(() => {}); const t3 = await tk(); /* ждём сам ход поля, а не срок */
+    nado(pz.n >= 2 && pz.t2 - pz.t1 <= 3, `друг свернул: надпись «Друг свернул игру — ждём» видна (замеров ${pz.n}), поле хозяина под ней стоит (тактов ${pz.t2 - pz.t1})`, 'svernul'); nado(t3 - t2 > 10, `друг шлёт такты дальше: пауза снята, поле пошло (${t3 - t2} тактов)`, 'svernul_dalshe'); }
   if (rev && !slomat) { const sch = () => Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().schet))); let [sa, sb] = await sch();
-    nado(sa[0] === 1 && sa[1] === 0 && sb[0] === 0 && sb[1] === 1, `счёт вечера у обоих: хозяин ${sa.join(':')}, друг ${sb.join(':')}`, 'schet');
+    nado(sa.join(':') === S1 && sb.join(':') === S1d, `счёт вечера у обоих: хозяин ${sa.join(':')}, друг ${sb.join(':')}`, 'schet');
     await B.reload(); const vern = await B.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8, null, { timeout: 40000 }).then(() => true, () => false); sb = vern ? await B.evaluate(() => window.__onlajn.sost().schet) : [-1, -1];
     const dg = vern ? '' : ' ' + JSON.stringify(await Promise.all([A, B].map(p => p.evaluate(() => { const s = window.__onlajn.sost(); return { rol: s.rol, igra: s.igra, tik: s.tik, vozvrat: s.vozvrat, kod: s.kod, konec: document.querySelector('#konec').className, menu: document.querySelector('#menu').className, zap: localStorage.getItem('neon_drug') }; }))));
     if (vern && k1) { const [a, g] = await karta(); nado(g.kz && a.kz.join() === g.kz.join() && g.z && a.z.join() === g.z.join(), `после перезагрузки друга карта и законы целы: ${JSON.stringify(g.kz)} ${g.z}`, 'karta_vozvrat'); }
-    nado(vern && sb[0] === 0 && sb[1] === 1, `друг перезагрузил страницу посреди реванша: вернулся в партию, счёт вечера цел (${sb.join(':')})${dg}`, 'perezagruzka');
+    nado(vern && sb.join(':') === S1d, `друг перезагрузил страницу посреди реванша: вернулся в партию, счёт вечера цел (${sb.join(':')})${dg}`, 'perezagruzka');
     // друг сдаётся: пауза, «Сдаться», «Точно?» — у хозяина итог, «Реванш» стал «Позвать снова», касание ведёт к зову со своим кодом
     let sdal = false; for (let i = 0; i < 5 && !sdal; i++) { await B.waitForTimeout(600); await B.evaluate(() => document.getElementById('pz').click()); sdal = await B.waitForSelector('[data-m="d_sdatsya"]', { timeout: 2500 }).then(() => true, () => false); } /* сразу после возврата пауза может не открыться с первого касания */
     if (sdal) { await B.click('[data-m="d_sdatsya"]'); await B.waitForTimeout(900); await B.evaluate(() => { const s = window.__onlajn.sost(); s.sv.poslat({ t: 'ushel', ot: s.moj }); }); /* письмо «ушёл» идёт двумя дорогами: первое шлём сами, второе пошлёт кнопка */ await B.waitForTimeout(400); await B.click('[data-m="d_sdatsya"]'); }
@@ -72,7 +79,7 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
     const vysh = await A.evaluate(() => (document.getElementById('ktext').textContent.match(/вышел/g) || []).length); nado(vysh === 1, `два письма «ушёл»: строка про выход друга на итоге одна (вышло ${vysh})`, 'vyshel1');
     if (kn) { await A.evaluate(() => document.getElementById('esche').click()); const z = await A.waitForFunction(() => { const s = window.__onlajn.sost(); return s.rol === 'h' && s.kod && !s.igra; }, null, { timeout: 15000 }).then(() => true, () => false); const k2 = z ? await A.evaluate(() => window.__onlajn.sost().kod) : ''; nado(z && k2 === kod, `«Позвать снова»: хозяин зовёт заново с тем же кодом (${k2}, был ${kod})`, 'snova');
       if (z) { await B.goto(U + '&profil=b&drug=' + kod); const v3 = await idet(40000), s3 = v3 ? await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().schet))) : [[], []];
-        nado(v3 && s3[0].join(':') === '2:0' && s3[1].join(':') === '0:2', `друг вошёл по старой ссылке: партия идёт, счёт вечера у обоих один — хозяин ${s3[0].join(':')}, друг ${s3[1].join(':')}`, 'staraya_ssylka'); } } }
+        nado(v3 && s3[0].join(':') === (hp ? '2:0' : '1:1') && s3[1].join(':') === (hp ? '0:2' : '1:1'), `друг вошёл по старой ссылке: партия идёт, счёт вечера у обоих один — хозяин ${s3[0].join(':')}, друг ${s3[1].join(':')}`, 'staraya_ssylka'); } } }
   nado(!osh.length, 'ошибок страниц нет' + (osh.length ? ': ' + [...new Set(osh)].slice(0, 2).join(' | ') : ''), 'oshibki'); await ctx.close(); return { R, dl1, takty, raz, podmen }; }
 let provalov = 0; const q = await para(false); for (const [ok, t] of q.R) { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) provalov++; }
 let samo = 'пропущена (BEZ_SAMO)';
