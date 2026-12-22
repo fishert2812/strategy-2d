@@ -1,4 +1,4 @@
-// Повтор ошибки «карта на холсте 0×0» (доска, строка 59). Сначала: WWW=/tmp/svw bash app/sobrat.sh; cd /tmp/svw && python3 -m http.server 8377
+// Повтор ошибки «карта на холсте 0×0» (доска, строка 70). Сначала: WWW=/tmp/svw bash app/sobrat.sh; cd /tmp/svw && python3 -m http.server 8377
 // Запуск: node design/obertka/okno_nol.cjs — обычный старт без ошибок, старт с окном 0×0 (первые 6 с) даёт InvalidStateError.
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 for(const nol of [0,1]){const p=await(await b.newContext({viewport:{width:402,height:874},hasTouch:true,isMobile:true,serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
