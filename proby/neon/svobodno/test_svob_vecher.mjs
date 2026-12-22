@@ -69,6 +69,10 @@ if (!URL0) { const PROBY = path.join(KOREN, 'proby'), TIP = { '.html': 'text/htm
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); URL0 = `http://127.0.0.1:${srv.address().port}/neon/svobodno/`; }
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), osh = [];
 const VOL = D.svob.vecher.koloda.findIndex(z => z.k === 'sv_volosok');
+{ // дирижёр соперника не шлёт событий с именем закона вечера: иначе знак закона горит, хотя закон не сработал (22.12, красный CI PR 2197)
+  const ev = new Set(D.svob.vecher.koloda.map(z => z.ev)), spor = t => [...t.matchAll(/tip: '(\w+)'/g)].map(m => m[1]).filter(q => ev.has(q)), t = fs.readFileSync(new URL('./dirizher.js', import.meta.url), 'utf8');
+  nado(t.includes("tip: 'natisk'") && !spor(t).length, `события дирижёра не носят имён законов вечера: спорят ${spor(t).length}`);
+  nado(spor(t.replace("tip: 'natisk'", "tip: 'volosok'")).length === 1, 'самопроверка: прежнее имя события даёт красное'); }
 async function boj(partij, karta) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' })).newPage(); p.on('pageerror', e => osh.push(e.message));
   const zap = { neon_prolet: 1, neon_blok: { blok: 1, uroven: 1, proigr: 0, vBloke: 0, boss: 0 } /* уровень без своего закона боя: закон вечера встаёт только на такие */, neon_partij: partij, neon_sv_znachki: { korzina: 1, korobok: 1, katushka: 1 }, ...(karta != null ? { neon_vecher_k: { n: karta, sygr: 0, sm: false, t: Date.now() } } : {}) };
