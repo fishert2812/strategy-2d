@@ -16,12 +16,13 @@ const PLAN_F = `precision highp float;varying vec2 p;varying vec4 B,C;varying ve
 vec3 cv(float v){return v<.5?vec3(.56,.54,.74):v<1.5?vec3(.1,.89,1.):vec3(1.,.24,.5);}
 void main(){float vz=B.x,kl=B.y,ug=B.z,ud=B.w,tip=C.x,se=C.y,en=C.z,zal=C.w,r=length(p),q=atan(p.y,p.x),dq=atan(sin(q-ug),cos(q-ug));
 float kr=1.+.018*sin(q*3.+t*1.1+se)+.014*sin(q*5.-t*1.7+se*2.)+ud*.05*sin(q*7.+t*30.)+kl*.62*exp(-pow(abs(dq)/.3,1.5)),e=r/kr;
-float s=sin(se+t*.07),k=cos(se+t*.07);vec2 w=mat2(k,-s,s,k)*p;float f=fbm(w*1.7+se*3.+fbm(w*2.+t*.05)*1.1);
+float f=.5;if(e<1.||zal<1.){float s=sin(se+t*.07),k=cos(se+t*.07);vec2 w=mat2(k,-s,s,k)*p;f=fbm(w*1.7+se*3.+fbm(w*2.+t*.05)*1.1);} // узор считаем только там, где есть тело планеты: за краем он не виден, а стоил больше половины кадра
+
 float gr=smoothstep(-.12,.12,zal*3.2-1.6-dot(p,vec2(cos(D.x),sin(D.x)))+(f-.5)*.7);vec3 kol=mix(cv(D.y),cv(vz),gr);
 float in_=smoothstep(1.,.965,e),nz=sqrt(max(0.,1.-min(e,1.)*min(e,1.))),sv=max(0.,dot(vec3(p/kr,nz),normalize(vec3(-.5,.65,.6))));
 vec3 m=kol*(.09+.95*f*f)+vec3(.02,.02,.06);m*=.45+1.05*sv;m*=mix(.55,1.,smoothstep(.15,.75,e));m+=kol*pow(e,7.)*(.75+.5*en);m+=mix(kol,vec3(1.),.75)*smoothstep(.9,.98,e)*.55;m+=kol*.35*en*(1.-e)*(.6+.4*sin(t*2.6+se));
 if(kl>0.)m+=mix(kol,vec3(1.),.6)*smoothstep(1.02,1.45,r)*(1.1+D.z);
-if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=fbm(p*2.6-normalize(p+1e-4)*t*.5);m=mix(kol,vec3(1.,.95,.85),.1+.18*y)*(.4+1.*en)*(.5+.95*y)+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.25),1.6)*en*1.3;}
+if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=0.;if(e<1.)y=fbm(p*2.6-normalize(p+1e-4)*t*.5);m=mix(kol,vec3(1.,.95,.85),.1+.18*y)*(.4+1.*en)*(.5+.95*y)+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.25),1.6)*en*1.3;}
 m+=vec3(1.)*min(ud,1.)*.7;float ar=max(0.,e-1.);vec3 o=kol*exp(-ar*5.5)*(.34+.3*en+ud*.6+D.z*.45)*step(.96,e);
 if(tip>.5&&tip<1.5){float g=abs(r-1.34);o+=kol*(exp(-g*g*900.)*.75+exp(-g*9.)*.12);}
 o*=smoothstep(2.2,1.7,r);gl_FragColor=vec4(m*in_+o*(1.-in_),in_*.97);}`;
@@ -34,7 +35,7 @@ else if(y<2.5){float r=length(p);v=pow(max(0.,1.-r),2.2);}
 else{float g=p.y,x=p.x*.5+.5;v=exp(-g*g*6.)*pow(1.-x,1.3)*smoothstep(0.,.04,x);k=mix(K,vec3(1.),v*.4);}
 gl_FragColor=vec4(k*v*B.z,0.);}`;
 
-export function sozdat(koren, P) {
+export function sozdat(koren, P, chetkost = 1.5) {
   const r = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); r.autoClear = true; koren.prepend(r.domElement);
   const kam = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10), sc = new THREE.Scene(), kv = new THREE.PlaneGeometry(1, 1), vr = { value: 0 };
   const inst = (n, atr, vs, fs, mesh) => { const g = new THREE.InstancedBufferGeometry(); g.index = kv.index; g.setAttribute('position', kv.attributes.position); const A = {}; for (const [k, s] of Object.entries(atr)) { A[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); A[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, A[k]); }
@@ -44,7 +45,7 @@ export function sozdat(koren, P) {
   const kop = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;uniform vec2 sd;void main(){u=uv+sd;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'precision mediump float;varying vec2 u;uniform sampler2D k;uniform float v;void main(){gl_FragColor=vec4(texture2D(k,u).rgb*(1.+v),1.);}', uniforms: { k: { value: cel.texture }, sd: { value: new THREE.Vector2() }, v: { value: 0 } }, depthTest: false, depthWrite: false });
   const fon = new THREE.Mesh(kv, kop); fon.frustumCulled = false; fon.renderOrder = 0; sc.add(fon);
   const V = { chastichki: [], kolca: [], luchi: [], tryas: 0, vsp: 0, sdvig: [0, 0], W: 1, H: 1, m: 1, n: 0, el: r.domElement };
-  V.razmer = () => { const W = koren.clientWidth || innerWidth, H = koren.clientHeight || innerHeight; if (!W || !H) return; V.W = W; V.H = H; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(W, H, false); const vys = Math.max(P.shir * H / W, P.vys + 1.2); V.m = H / vys; kam.top = vys / 2; kam.bottom = -vys / 2; kam.right = vys * W / H / 2; kam.left = -kam.right; kam.updateProjectionMatrix();
+  V.razmer = () => { const W = koren.clientWidth || innerWidth, H = koren.clientHeight || innerHeight; if (!W || !H) return; V.W = W; V.H = H; r.setPixelRatio(Math.min(chetkost, devicePixelRatio || 1)); r.setSize(W, H, false); const vys = Math.max(P.shir * H / W, P.vys + 1.2); V.m = H / vys; kam.top = vys / 2; kam.bottom = -vys / 2; kam.right = vys * W / H / 2; kam.left = -kam.right; kam.updateProjectionMatrix();
     cel.setSize(Math.ceil(W), Math.ceil(H)); fonM.uniforms.razm.value.set(vys * W / H, vys); const s = new THREE.Scene(), q = new THREE.Mesh(kv, fonM); q.frustumCulled = false; s.add(q); r.setRenderTarget(cel); r.render(s, kam); r.setRenderTarget(null); };
   V.vPole = (x, y) => ({ x: (x - V.W / 2) / V.m, y: (V.H / 2 - y) / V.m }); V.naEkran = (x, y) => ({ x: V.W / 2 + x * V.m, y: V.H / 2 - y * V.m });
   // Свет кадра: положить одно пятно. yarch больше 1 — почти белое.
