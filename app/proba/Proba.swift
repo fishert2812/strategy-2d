@@ -94,8 +94,8 @@ final class Proba: XCTestCase {
         // iOS стёрла данные сайта: удаляем папки WebsiteData в контейнере приложения
         let wk = try String(contentsOfFile: fajl + ".dom", encoding: .utf8) + "/Library/WebKit"
         let vse = FileManager.default.subpaths(atPath: wk) ?? [], sterto = vse.filter { $0.hasSuffix("WebsiteData") }
-        for p in sterto { try FileManager.default.removeItem(atPath: wk + "/" + p) }
-        pishi("стёрты данные сайта: папок WebsiteData \(sterto.count), файлов в них \(vse.count), localStorage среди них \(vse.contains { $0.lowercased().contains("localstorage") } ? "был" : "НЕ НАЙДЕН")")
+        for p in sterto { try? FileManager.default.removeItem(atPath: wk + "/" + p) }
+        pishi("стёрты данные сайта: папок WebsiteData \(sterto.count), всего путей в Library/WebKit было \(vse.count), localStorage среди них \(vse.contains { $0.lowercased().contains("localstorage") } ? "был" : "НЕ НАЙДЕН")")
         if sterto.isEmpty { proval("папка WebsiteData не найдена в \(wk)") }
         s = zapustit()
         proverit(s, "запуск 3, данные сайта стёрты")

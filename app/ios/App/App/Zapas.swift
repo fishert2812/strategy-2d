@@ -11,7 +11,8 @@ final class Zapas: NSObject, WKScriptMessageHandler {
     private let nomer = "_n"  // файл с номером последней записи; имена ключей кодируются процентами и с ним не совпадут
 
     override init() {
-        papka = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("zapas", isDirectory: true)
+        papka = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("zapas", isDirectory: true)
+        super.init()
         try? fm.createDirectory(at: papka, withIntermediateDirectories: true)
     }
 
