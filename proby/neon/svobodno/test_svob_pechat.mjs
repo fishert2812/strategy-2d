@@ -12,7 +12,7 @@ if (!URL0) { const PROBY = path.join(KOREN, 'proby'), TIP = { '.html': 'text/htm
   srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); URL0 = `http://127.0.0.1:${srv.address().port}/neon/svobodno/`; }
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
-const LOM = "shliVezde({ t: 'pe', ot: moj });"; // друг говорит хозяину «печать есть»; в самопроверке молчит
+const LOM = "shliVezde({ t: 'pe', ot: moj, h: pechZhdu });"; // друг говорит хозяину «печать есть»; в самопроверке молчит
 async function para(slomat) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = [], Q = []; let podmen = 0;
   const nd = (ok, t, k) => Q.push([!!ok, t, k]);
   await ctx.addInitScript(() => { navigator.share = async d => { window.__podelilsya = d; }; }); // окно «Поделиться» в роботе не открыть: ловим, что в него ушло
@@ -41,9 +41,11 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
   if (kon) { await pechat(A, 'a', 'хозяин', hPob ? '1:0. Решающая запечатана.' : '0:1. Решающая запечатана.'); await pechat(B, 'b', 'друг', hPob ? '0:1. Решающая запечатана.' : '1:0. Решающая запечатана.');
     // встреча: новый код, руки-роботы молчат
     const kod2 = await zvat(), v2 = await idet(40000); const r = v2 ? await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().pechLetel > 0, null, { timeout: 6000 }).then(() => true, () => false))) : [false, false];
-    const s2 = v2 ? await Promise.all([A, B].map(p => p.evaluate(() => { const s = window.__onlajn.sost(); return { z: s.z, tik: s.tik, pr: s.prinyato, isk: (s.rol === 'g' ? s.V : s.K).voiny.length }; }))) : [{}, {}];
+    const s2 = v2 ? await Promise.all([A, B].map(p => p.evaluate(() => { const s = window.__onlajn.sost(); return { z: s.z, tik: s.tik, pt: s.pechTakt, pr: s.prinyato, isk: (s.rol === 'g' ? s.V : s.K).voiny.length }; }))) : [{}, {}];
     nd(v2 && s2[0].z === z1 && s2[1].z === z1, `решающая (код ${kod1} → ${kod2}) идёт на поле последней партии: семя ${s2[0].z} / ${s2[1].z} (ждали ${z1})`, 'pole_resh');
-    nd(r[0] && r[1] && s2[0].pr[1] >= 1 && s2[0].pr[2] >= 1, `залпы обоих летят сами: хозяин ${r[0]}, друг ${r[1]}; принято ходов хозяина ${s2[0].pr && s2[0].pr[1]}, друга ${s2[0].pr && s2[0].pr[2]}, такт ${s2[0].tik}`, 'oba');
+    nd(r[0] && r[1] && s2[0].pr[1] >= 1 && s2[0].pr[2] >= 1 && s2[0].pt > 0 && s2[0].pt === s2[1].pt, `залпы обоих летят сами и одним тактом (такт залпа у хозяина ${s2[0].pt}, у друга ${s2[1].pt}): хозяин ${r[0]}, друг ${r[1]}; принято ходов хозяина ${s2[0].pr && s2[0].pr[1]}, друга ${s2[0].pr && s2[0].pr[2]}, такт ${s2[0].tik}`, 'oba');
+    if (v2 && !slomat) { await A.waitForTimeout(3000); const [sa, sg] = await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().sled))); let takty = 0, raz = 0; for (const k in sa) if (sg[k]) { takty++; if (sa[k] !== sg[k]) raz++; }
+      nd(takty > 20 && raz === 0, `после запечатанных залпов поля хозяина и друга совпадают: общих тактов ${takty}, разных ${raz}`, 'pole_odno'); }
     if (slomat) nd(!r[0] && !r[1] && s2[0].pr && s2[0].pr[1] === 0 && s2[0].pr[2] === 0, `слово «печать есть» потеряно: не летит ни у кого — принято ходов хозяина ${s2[0].pr && s2[0].pr[1]}, друга ${s2[0].pr && s2[0].pr[2]}`, 'odin'); }
   nd(!osh.length, 'ошибок страниц нет' + (osh.length ? ': ' + [...new Set(osh)].slice(0, 2).join(' | ') : ''), 'oshibki'); await ctx.close(); return { Q, dl1, podmen }; }
 const q = await para(false); let samo = 'пропущена (BEZ_SAMO)', samoOk = true;
