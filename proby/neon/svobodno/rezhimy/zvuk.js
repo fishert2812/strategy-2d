@@ -9,7 +9,8 @@ const LAD = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24], nota = i => 196 * Math.pow
 export const Z = {
   zalp: (s = 0.4, moj = true) => redko('zalp', 0.05) && ton(moj ? 300 + 260 * s : 210, moj ? 620 + 500 * s : 330, 0.14, 0.22, 'triangle'),
   udar: moj => redko('udar', 0.045) && ton(moj ? 880 : 420, moj ? 520 : 180, 0.06, 0.12, 'square'),
-  svoj: () => redko('svoj', 0.06) && ton(520, 700, 0.06, 0.07),
+  vzyal: n => ton(570 + n * 90, 790 + n * 90, 0.05, 0.1),
+  pusto: () => ton(300, 220, 0.07, 0.06), otmena: () => ton(660, 440, 0.08, 0.06), svoj: () => redko('svoj', 0.06) && ton(520, 700, 0.06, 0.07),
   zahvat: moj => { ton(moj ? 330 : 240, moj ? 660 : 90, 0.28, 0.4, 'triangle'); ton(90, 40, 0.3, 0.5); if (moj) ton(990, 1320, 0.22, 0.16, 'sine', 0.07); },
   zveno: i => { ton(nota(i), nota(i) * 1.01, 0.4, 0.34, 'triangle'); ton(nota(i) * 2, nota(i) * 2, 0.22, 0.12); ton(80, 42, 0.18, 0.35); },
   povorot: () => redko('pov', 0.05) && ton(700, 760, 0.04, 0.06), kus: () => redko('kus', 0.07) && ton(260, 120, 0.07, 0.13, 'sawtooth'),
