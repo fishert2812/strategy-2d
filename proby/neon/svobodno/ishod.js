@@ -40,10 +40,9 @@ const hex = (c, bel) => '#' + [16, 8, 0].map(s => Math.round(((c >> s) & 255) * 
 export function chislo(v, d, bud, CV, P, dt) {
   const V = vkl(P) && P.svob.vid.ishod, b = V && bud != null && bud !== d.vlad ? bud : -1;
   if (b !== v.ishB) { v.ishB = b; v.ishT = 0; } else v.ishT = (v.ishT || 0) + dt;
-  const p = !V || b < 0 ? -1 : v.ishT >= V.zaderzhka_s ? b : v.ishP ?? -1; /* гаснет сразу, загорается с задержкой */ { const nu = p >= 0 && !!V.nutro && !!v.disk; if (nu) { v.disk.material.color.setHex(CV[p]).multiplyScalar(V.nutro); v.obod.material.blending = 1; v.obod.material.opacity = V.obod; } else if (v.ishN) v.obod.material.blending = 2; v.ishN = nu; }
-  /* круг 2, вариант Б: тело планеты берёт цвет будущего хозяина; обод (тот же лист obod, на это время плотный, а не светом: 1 — обычное смешение, 2 — свет) и ореол держат нынешнего; число белое */
+  const p = !V || b < 0 ? -1 : v.ishT >= V.zaderzhka_s ? b : v.ishP ?? -1; /* гаснет сразу, загорается с задержкой */
   if (p === v.ishP) return p; v.ishP = p; const st = v.metka.style;
-  if (p < 0 || V.nutro) { st.color = ''; st.textShadow = ''; st.fontSize = ''; } else { st.color = hex(CV[p], V.bel); st.textShadow = `0 0 ${V.svet_px}px ${hex(CV[p], 0)}, 0 0 ${V.svet_px * 2}px ${hex(CV[p], 0)}, 0 0 2px #000, 0 0 2px #000`; st.fontSize = ''; if (V.rost !== 1 && typeof getComputedStyle === 'function') st.fontSize = (parseFloat(getComputedStyle(v.metka).fontSize) * V.rost).toFixed(1) + 'px'; }
+  if (p < 0) { st.color = ''; st.textShadow = ''; st.fontSize = ''; } else { st.color = hex(CV[p], V.bel); st.textShadow = `0 0 ${V.svet_px}px ${hex(CV[p], 0)}, 0 0 ${V.svet_px * 2}px ${hex(CV[p], 0)}, 0 0 2px #000, 0 0 2px #000`; st.fontSize = ''; if (V.rost !== 1 && typeof getComputedStyle === 'function') st.fontSize = (parseFloat(getComputedStyle(v.metka).fontSize) * V.rost).toFixed(1) + 'px'; }
   return p;
 }
 
