@@ -31,7 +31,7 @@ export function sozdatFon(THREE, scene, V, profil) {
   const doOtr = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
   // zapret — планеты поля в пикселях холста и пары соседей (связи): ядра фона туда не ставим, мосты мимо, чтобы фон не казался целью
   function narisovat(w, h, zapret = { pl: [], pary: [] }) {
-    cv.width = w; cv.height = h; const g = cv.getContext('2d'), m = Math.min(w, h) / 390, R = Math.random, C = V.cveta;
+    if (cv.width !== w || cv.height !== h) tex.dispose(); /* лист другого размера (поворот телефона, окно открылось без размера): видеочип держит место под прежний, без этого фон остаётся старым и растянутым */ cv.width = w; cv.height = h; const g = cv.getContext('2d'), m = Math.min(w, h) / 390, R = Math.random, C = V.cveta;
     g.fillStyle = C.baza; g.fillRect(0, 0, w, h);
     const pyatno = (x, y, r, cvet, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${cvet},${a})`); q.addColorStop(1, `rgba(${cvet},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
     g.globalCompositeOperation = 'lighter';
@@ -67,7 +67,7 @@ export function sozdatFon(THREE, scene, V, profil) {
     pl.forEach((a, i) => pl.map((b, j) => [Math.hypot(b.x - a.x, b.y - a.y), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([, j]) => pary.push([a, pl[j]]))); return { pl, pary, kam }; };
   return { // та же картинка — фоном под картой на главном экране
     vKadre: () => vid.visible && !!byl && cv.width > 64, // сторож: лист паутины в кадре и картинка партии нарисована
-    kartinka(W, H) { if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
+    kartinka(W, H) { if (!W || !H) return ''; /* окно ещё без размера: картинку не запоминаем */ if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
     obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch) {
       vid.visible = !!vkl; mesto = null; if (!vkl) return;
