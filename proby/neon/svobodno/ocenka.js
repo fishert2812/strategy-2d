@@ -22,7 +22,7 @@ export function shag(o, K, t, moi, ego) {
   return o;
 }
 
-// Ширина венца: 0 — нет, 1 — узкий, 2 — средний, 3 — широкий (границы K.venec по возрастанию).
+// Фаза затмения: 0 — нет, 1 — частное, 2 — глубокое, 3 — полное (границы K.venec по возрастанию).
 export const shirina = (K, yama) => K.venec.filter(g => yama >= g).length;
 
 // Итог партии. Победа из ямы — «venec». Поражение после гребня в длинной партии — «ugol». Иначе null.
@@ -36,6 +36,12 @@ export function itog(o, K, pobeda, dlit, poCeli = false) {
 // Кадр итога для проверки вида: гребень и яма поставлены рукой, счёт дальше не идёт.
 export function dlyaKadra(o) { return { ...novaya(), sled: 1e9, ...o };
 }
+
+// Ступень 2 «Затмение»: фазы затмения звёзд карты. z — запись телефона { ключ уровня: глубина ямы лучшей победы на нём }.
+// Победа из ямы глубже прежней делает затмение полнее; победа без качания и поражение его не трогают. Фаза не убывает.
+export function luchshaya(z, kl, r) { const n = r && r.vid === 'venec' ? r.n : 0; return n > ((z || {})[kl] || 0) ? { ...(z || {}), [kl]: n } : z || {}; }
+// Фазы для карты: { ключ уровня: 1 | 2 | 3 }. Уровни без затмения в ответ не идут.
+export function vency(K, z) { const r = {}; if (K && z) for (const k in z) { const n = shirina(K, z[k]); if (n) r[k] = n; } return r; }
 
 // Поля для журнала партии: по ним разбор сверяет оценку с ходом сил.
 export const vZhurnal = o => ({ greben: o.greben, grebenT: +o.grebenT.toFixed(1), yama: o.yama, yamaT: +o.yamaT.toFixed(1) });
