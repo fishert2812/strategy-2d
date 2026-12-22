@@ -28,8 +28,8 @@ export function sozdat(GS, K) {
   // Время приходит снаружи (t — часы партии, chas — часы кадра): проверка считает форму без настенных часов. Числа — svob.vecher.vid.kleshchi / volosok / mest.
   let F = {}, pad = null; const upr = (u, [zt, w]) => Math.exp(-u * zt) * Math.cos(u * w), kam = new Map();
   function mera(d, t, chas) { const C = V().vid || {}, Kl = C.kleshchi, Vo = C.volosok, q = F[d.id] || (F[d.id] = {}); let k = 1, s = 0, my = 0, a = 0;
-    if (Vo && d.vol) { const te = Math.max(0, t - (d.vol.do - (GS.s ? GS.s() : 3))), vh = Math.min(1, te / Vo.vhod_s), T = Math.max(0.1, d.vol.do - t + te); // «Волосок»: Ядро сдулось, обмякло и дышит всё чаще к концу окна
-      k = (1 + (Vo.razmer - 1) * vh) * (1 + Vo.dyh[0] * vh * Math.sin(6.2832 * (Vo.dyh[1] * te + (Vo.dyh[2] - Vo.dyh[1]) * te * te / (2 * T)))); my = Vo.myato[0] * vh; a = te * Vo.myato[1]; q.vk = k; q.vt = null; }
+    if (Vo && d.vol) { const te = Math.max(0, t - (d.vol.do - (GS.s ? GS.s() : 3))), vh = Math.min(1, te / Vo.vhod_s), T = Math.max(0.1, d.vol.do - t + te); // «Волосок»: Ядро сдулось, обмякло, тает весь срок окна (размер — сам отсчёт) и дышит всё чаще к концу
+      k = (1 + (Vo.razmer[0] + (Vo.razmer[1] - Vo.razmer[0]) * Math.min(1, te / T) - 1) * vh) * (1 + Vo.dyh[0] * vh * Math.sin(6.2832 * (Vo.dyh[1] * te + (Vo.dyh[2] - Vo.dyh[1]) * te * te / (2 * T)))); my = Vo.myato[0] * vh; a = te * Vo.myato[1]; q.vk = k; q.vt = null; }
     else if (Vo && q.vk) { if (q.vt == null) q.vt = chas; const u = chas - q.vt; if (u >= Vo.nadul[2]) q.vk = 0; else k = 1 + (q.vk - 1) * upr(u, Vo.nadul); } // окно кончилось: надувается разом, с перелётом
     if (Kl && q.kn) { const n = q.kn; q.kn = null; if (!q.kl || chas - q.kl.t1 > Kl.otdacha[2]) q.kl = { t0: chas, a: n.a, g: n.g }; q.kl.g = Math.max(q.kl.g, n.g); q.kl.t1 = chas + Kl.derzh_s; } // пары подряд — одно движение: сжата, пока смыкаются, отпускает один раз
     if (Kl && q.kl) { const L = q.kl, A = Kl.sila[0] + (Kl.sila[1] - Kl.sila[0]) * L.g, u = chas - L.t1; if (u >= Kl.otdacha[2]) q.kl = null; else { s = A * (u < 0 ? Math.min(1, (chas - L.t0) / Kl.vhod_s) : upr(u, Kl.otdacha)); a = L.a; my = 0; } }
