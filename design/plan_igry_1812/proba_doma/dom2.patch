@@ -1,0 +1,100 @@
+diff --git a/proby/neon/svobodno/galaktika.js b/proby/neon/svobodno/galaktika.js
+index d70f616d..6166e3ea 100644
+--- a/proby/neon/svobodno/galaktika.js
++++ b/proby/neon/svobodno/galaktika.js
+@@ -1,5 +1,5 @@
+ // Круг 5: низ переключателя режима на главном экране (#strat и строка под ним) — подписи карты под ним не прячутся и не налезают на строку.
+-const stratNiz = () => { const e = globalThis.document && document.querySelector('#strat.on'); if (!e) return 0; const r = (e.querySelector('small') || e).getBoundingClientRect(); return r.bottom + 14; };
++const stratNiz = () => { if (globalThis.document && document.body.classList.contains('dom2')) return 0; const e = globalThis.document && document.querySelector('#strat.on'); if (!e) return 0; const r = (e.querySelector('small') || e).getBoundingClientRect(); return r.bottom + 14; };
+ // Карта-галактика (Роман 11.12 12:10 и 12:11 UTC+8): блок — одна звезда-система, внутри неё уровни — звёзды поменьше;
+ // пять рукавов вокруг Сердца построены по образцу настоящих галактик, звёзды систем — настоящие звёзды (galaktika.json).
+ // Три глубины: вся сеть (галактика) → сектор (рукав) → система (блок). Переходы — камерой с растворением.
+@@ -285,7 +285,7 @@ export function sozdat(G) {
+   // ── Кадр ──
+   function kadr(now) {
+     if (!cv.isConnected) { idet = false; return; } requestAnimationFrame(kadr); if (o.spit && o.spit()) { shagT = 0; return; } /* меню скрыто (идёт партия) — карта не рисуется и не греет телефон */
+-    if (!(perehod || vlet || rozhd || vspyshka || zov || pal.size || now - tyZov < 1500 || (tolchok && now - tolchok.t0 < 500)) && (kadrN++ & 1)) return; /* покой: карта дышит медленно, ей хватает 30 кадров в секунду; полёт, касание и события идут на полных 60 (Роман 12.12: «куча лагов из за этой карты») */ razmer(); if (!gal) { gal = risGalaktiku(); nGal++; gal.sek = o.sektora ? 1 : 0; /* картина рукавов строится один раз: без этой метки второй показ меню (итог партии) строил её заново — кадр 0,7 с после победы */ }
++    if (!(perehod || vlet || rozhd || vspyshka || zov || pal.size || D2zh || now - tyZov < 1500 || (tolchok && now - tolchok.t0 < 500)) && (kadrN++ & 1)) return; /* покой: карта дышит медленно, ей хватает 30 кадров в секунду; полёт, касание и события идут на полных 60 (Роман 12.12: «куча лагов из за этой карты») */ razmer(); if (!gal) { gal = risGalaktiku(); nGal++; gal.sek = o.sektora ? 1 : 0; /* картина рукавов строится один раз: без этой метки второй показ меню (итог партии) строил её заново — кадр 0,7 с после победы */ }
+     nRis++;
+     const t = Math.max(0, now - t0) / 1000, dt = Math.min(0.05, (now - (shagT || now)) / 1000); shagT = now;
+     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#04050d'; ctx.fillRect(0, 0, W, H);
+@@ -384,6 +384,43 @@ export function sozdat(G) {
+   const sisMesta = [], zavK = { cv: null, c: null, kl: '', pred: '', t: 0, n: 0, ris: null, f: 0, fT: 0, g: null }, ZAV_POLE = 24; // zavK — запасная картинка завитков системы; ZAV_POLE — поле по краям картинки (пт): поворот не открывает пустой край // zavK — запасная картинка завитков системы
+   function zavSnyat(ris, K0 = zavK) { const m = ZAV_POLE, w = Math.round((W + 2 * m) * dpr), h = Math.round((H + 2 * m) * dpr); if (K0.cv.width !== w || K0.cv.height !== h) { K0.cv.width = w; K0.cv.height = h; } const zc = K0.c; zc.setTransform(dpr, 0, 0, dpr, m * dpr, m * dpr); zc.globalCompositeOperation = 'source-over'; zc.globalAlpha = 1; zc.clearRect(-m, -m, W + 2 * m, H + 2 * m); ris(zc, true, false); } // завитки — в запасную картинку (прозрачный лист, свет складывается)
+   function zavList(g, f, K0 = zavK) { const [x, y, ox, oy] = zavK.g, d = f - zavK.f; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1; if (d) { g.translate(x, y); g.scale(ox, oy); g.rotate(d); g.scale(1 / ox, 1 / oy); g.translate(-x, -y); } g.drawImage(K0.cv, -ZAV_POLE, -ZAV_POLE, W + 2 * ZAV_POLE, H + 2 * ZAV_POLE); g.restore(); } /* запасная картинка — на лист. Завитки плывут по эллипсу орбит: между обновлениями картинку доворачиваем на тот же угол (сжать эллипс в круг, повернуть, растянуть обратно), и пятна идут ровно вместе с уровнями */
++  // ── Проба «дом в галактике» (?dom2=1, design/plan_igry_1812/proba_doma): друг — соседняя звезда, вечер — созвездие, письма — планеты, лучи дня. Данные — заглушки пробы. ──
++  const D2q = globalThis.location ? new URLSearchParams(location.search).get('dom2') : null, D2 = !!D2q && D2q !== '0', D2drug = D2q !== 'nov';
++  const D2c = { moj: '#19e3ff', drug: '#ff3d7f' }, D2schet = [10, 15], D2ik = {};
++  const D2pisma = [{ ik: 'sparkles', drug: 1, f: 1.95 }, { ik: 'stopwatch', f: 3.55 }, { ik: 'present', f: 5.15 }];
++  if (D2 && globalThis.Image) for (const q of D2pisma) { const im = new Image(); im.src = 'ik/' + q.ik + '.svg'; D2ik[q.ik] = im; }
++  let D2zh = null, D2pos = null;
++  function dom2(ctx, cx, cy, Rc, t, A) { const P = D2pos = { cx, cy, Rc, pis: [] }, Ar = oblast(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
++    // лучи дня: три луча другого оттенка (серия 3 дня), тот же спрайт луча, что у звёзд, но от звезды наружу
++    { const s = luch('#7dffc8'), L = Rc * 3.4; for (let i = 0; i < 3; i++) { const ug = Math.PI * 0.625 + i * TAU / 3 + t * 0.012; ctx.save(); ctx.translate(cx, cy); ctx.rotate(ug); ctx.globalAlpha = A * 0.62 * (0.85 + 0.15 * Math.sin(t * 0.9 + i * 2)); ctx.drawImage(s, 128, 0, 128, 8, Rc * 0.6, -2.2, L, 4.4); ctx.globalAlpha = A * 0.22; ctx.drawImage(s, 128, 0, 128, 8, Rc * 0.6, -5, L * 0.8, 10); ctx.restore(); } }
++    // друг: соседняя звезда цвета соперника справа внизу; у новичка — пустое место с «+»
++    const fx = Math.min(Ar.w - 42, cx + Rc * 3.7), fy = cy + Rc * 2.5; P.drug = { x: fx, y: fy, r: 12 };
++    const cel = D2zh && D2zh.cel, gor = k => cel === k ? 1 : 0;
++    if (D2drug) { const c = D2c.drug, pu = 0.92 + 0.08 * Math.sin(t * 2.2), g = gor('drug');
++      const R = 12; svet(ctx, fx, fy, R * (5 + 4 * g) * pu, c, A * (0.45 + 0.45 * g)); luchi(ctx, fx, fy, R * (2.8 + 1.2 * g), vHex(smes(c, [255, 255, 255], 0.4)), A * (0.3 + 0.25 * g), 0.4 + t * 0.03, 0.16); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; disk(ctx, fx, fy, R * 0.62, c, t, false); ctx.globalCompositeOperation = 'lighter'; svet(ctx, fx, fy, R * 1.9, vHex(smes(c, [255, 255, 255], 0.35)), A * 0.7, 2);
++      // созвездие вечера: 25 звёздочек по дуге от твоей звезды к его, 10 твоего цвета и 15 его
++      const ax = cx + (fx - cx) * 0, ay = cy, n = D2schet[0] + D2schet[1], ug = Math.atan2(fy - cy, fx - cx), r0 = Rc * 1.3, x0 = cx + Math.cos(ug) * r0, y0 = cy + Math.sin(ug) * r0, x1 = fx - Math.cos(ug) * 20, y1 = fy - Math.sin(ug) * 20, nx = -(y1 - y0), ny = x1 - x0, ln = Math.hypot(nx, ny); void ax; void ay;
++      const rs = mulberry32(77); for (let i = 0; i < n; i++) { const k = i / (n - 1), izg = Math.sin(k * Math.PI) * 0.22, dr = (rs() - 0.5) * 3.5, x = lerp(x0, x1, k) + nx / ln * (izg * ln + dr), y = lerp(y0, y1, k) + ny / ln * (izg * ln + dr), c = i < D2schet[0] ? D2c.moj : D2c.drug, mg = 0.75 + 0.25 * Math.sin(t * (0.7 + rs()) + i * 1.3);
++        svet(ctx, x, y, 6, c, A * 0.5 * mg); svet(ctx, x, y, 2.2, vHex(smes(c, [255, 255, 255], 0.6)), A * 0.95 * mg, 2); if (i === 12) P.sered = { x, y, nx: nx / ln, ny: ny / ln }; }
++      ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; ctx.globalAlpha = A * 0.85;
++      ctx.font = '600 12px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,214,228,0.9)'; ctx.fillText('Давид', fx, fy + 34);
++      { const m = P.sered, sx = m.x - m.nx * 22, sy = m.y - m.ny * 22; ctx.font = '700 14px Inter, -apple-system, system-ui, sans-serif'; const a = String(D2schet[0]), b = String(D2schet[1]), sr = ' : ', wa = ctx.measureText(a).width, ws = ctx.measureText(sr).width, wb = ctx.measureText(b).width, l = sx - (wa + ws + wb) / 2; ctx.textAlign = 'left';
++        ctx.fillStyle = '#aef4ff'; ctx.fillText(a, l, sy); ctx.fillStyle = 'rgba(230,232,255,0.7)'; ctx.fillText(sr, l + wa, sy); ctx.fillStyle = '#ffb3cb'; ctx.fillText(b, l + wa + ws, sy); ctx.textAlign = 'center'; }
++      ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter';
++    } else { const g = gor('drug'), mg = 0.8 + 0.2 * Math.sin(t * 1.4); svet(ctx, fx, fy, 36 * (1 + 0.4 * g), '#a9a4d8', A * (0.55 + 0.3 * g) * mg); svet(ctx, fx, fy, 12, '#c9c6ee', A * 0.25 * mg, 2);
++      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A * (0.75 + 0.25 * g); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '300 30px Inter, -apple-system, system-ui, sans-serif'; ctx.fillStyle = '#dcdcf5'; ctx.fillText('+', fx, fy - 1); ctx.textBaseline = 'alphabetic'; ctx.globalCompositeOperation = 'lighter'; }
++    // письма: малые серые планеты на ближней орбите, медленно кружат; освещены своей звездой (серп, как у закрытых уровней)
++    for (const q of D2pisma) { if (!D2drug && q.ik !== 'present') continue; const f = q.f + t * 0.05, x = cx + Math.cos(f) * Rc * 2.05, y = cy + Math.sin(f) * Rc * 1.35, rp = 10, k = 'p' + q.ik, g = gor(k), c = q.drug ? D2c.drug : '#9a9cb4'; P.pis.push({ k, x, y, r: rp });
++      const ug = Math.atan2(cy - y, cx - x); ctx.globalCompositeOperation = 'lighter'; svet(ctx, x, y, rp * (2.6 + 3 * g), q.drug ? c : '#cfd3ff', A * (0.3 + 0.6 * g));
++      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; ctx.beginPath(); ctx.arc(x, y, rp, 0, TAU); { const gz = ctx.createRadialGradient(x + Math.cos(ug) * rp * 0.5, y + Math.sin(ug) * rp * 0.5, 1, x, y, rp); gz.addColorStop(0, q.drug ? '#7a3550' : '#4a4c60'); gz.addColorStop(1, q.drug ? '#26101c' : '#15161f'); ctx.fillStyle = gz; } ctx.fill();
++      ctx.save(); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; svet(ctx, x + Math.cos(ug) * rp * 1.05, y + Math.sin(ug) * rp * 1.05, rp * 1.5, '#f2efe6', A * 0.55, 2); ctx.restore();
++      const im = D2ik[q.ik]; if (im && im.complete && im.naturalWidth) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A * 0.9; const s = 12 * (1 + 0.2 * g); ctx.drawImage(im, x - s / 2, y - s / 2, s, s); } }
++    // жест от своей звезды: тот же язык, что ус прицела в бою, — ряд светящихся точек твоего цвета, тает к пальцу; цель разгорается
++    if (D2zh && D2zh.x != null) { const ct = D2zh.cel ? (D2zh.cel === 'drug' ? P.drug : P.pis.find(q => q.k === D2zh.cel)) : null, ex = ct ? ct.x : D2zh.x, ey = ct ? ct.y : D2zh.y, ug = Math.atan2(ey - cy, ex - cx), d = Math.hypot(ex - cx, ey - cy) - (ct ? ct.r + 4 : 0), s0 = Rc * 1.05; ctx.globalCompositeOperation = 'lighter';
++      for (let s = s0, i = 0; s < d; s += 7, i++) { const k = (s - s0) / Math.max(1, d - s0), x = cx + Math.cos(ug) * s, y = cy + Math.sin(ug) * s, ff = 0.6 + 0.4 * Math.sin(t * 9 - i * 0.7); svet(ctx, x, y, 11 * (1 - 0.3 * k), D2c.moj, A * 0.55 * (1 - 0.4 * k) * ff); svet(ctx, x, y, 3.2, '#c8f8ff', A * (1 - 0.3 * k), 2); }
++      if (!ct) svet(ctx, D2zh.x, D2zh.y, 18, D2c.moj, A * 0.5); }
++    ctx.restore(); ctx.globalAlpha = A; }
++  if (D2 && globalThis.window) { window.__dom2 = { info: () => D2pos, zh: () => D2zh }; if (globalThis.document) document.body.classList.add('dom2'); }
+   function risSis(t, A, K, C, U = 1, Pd = 1) { const A1 = A * (o.itog ? 0.72 : 1); // U — насколько вышли из света уровни и пыль, Pd — подписи
+     const Ar = oblast(), u = uzelPo(sis), cx0 = Ar.w / 2, cy0 = Ar.y + Ar.h / 2 + 14, cx = C ? lerp(C.x, cx0, K) : cx0, cy = C ? lerp(C.y, cy0, K) : cy0, Z = u.Z, sc = o.sektora ? o.sektora[u.sek - 1].c : '#8f7bff';
+     const mal = Ar.h < 500 ? 0.9 : 1, ox = (Ar.w / 2 - 34) * K * mal, oy = (Ar.h / 2 - 30) * K * V.orbita_y * mal; sisMesta.length = 0; ctx.save(); A *= o.itog ? 0.72 : 1; ctx.globalAlpha = A; /* на итоге система тише звёзд награды */ const rC = () => lerp(V.centr_px[0], V.centr_px[1], Z.r) * K * Math.min(1, Ar.h / 560 + 0.2);
+@@ -452,6 +489,7 @@ export function sozdat(G) {
+           for (let h = 1; h <= 4; h++) { const a2 = a - (m.i % 2 ? 1 : -1) * h * 0.16, ex2 = ro * Math.cos(a2), ey2 = ro * Math.sin(a2) * V.sputnik.szh; svet(ctx, m.x + ex2 * Math.cos(nk) - ey2 * Math.sin(nk), m.y + ex2 * Math.sin(nk) + ey2 * Math.cos(nk), rr * (2.2 - h * 0.35), '#ffb92e', A * 0.3 * gl * (1 - h / 5)); }
+           svet(ctx, x, y, rr * 3.6, '#ffb92e', A * 0.7 * gl); svet(ctx, x, y, rr * 1.6, '#fff2c4', A, 2); } } /* взятые ★ уровня — золотые спутники на его орбите: один, два или три, без значков и рядов */
+     }
++    if (D2 && !u.boss && vid === 'sis' && !o.itog) dom2(ctx, cx, cy, rC(), t, A1 * U);
+     // подписи: имя системы и её звезда-образец, у уровней — ★ и имя текущего / выбранного
+     ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(2,2,10,0.95)'; ctx.shadowBlur = 6; A = A1; ctx.globalAlpha = A * Pd;
+     const im = o.itog && o.urok ? o.urok : u.boss ? (o.U && o.U.strazhi[u.boss - 1] ? o.U.strazhi[u.boss - 1].imya : '') : Z.imya; // система зовётся своей звездой: имена тем блоков совпадали с именами уровней
+@@ -464,11 +502,11 @@ export function sozdat(G) {
+ 
+   // ── Касания, щипок, протяжка ──
+   const pal = new Map(); let nach = null, shch = 0;
+-  cv.addEventListener('pointerdown', e => { pal.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pal.size === 1) nach = { x: e.clientX, y: e.clientY, t: performance.now(), kam: { ...kam }, dvig: false }; if (pal.size === 2) { const [a, b] = [...pal.values()]; shch = Math.hypot(a.x - b.x, a.y - b.y); nach = null; } });
+-  cv.addEventListener('pointermove', e => { if (!pal.has(e.pointerId)) return; pal.set(e.pointerId, { x: e.clientX, y: e.clientY });
++  cv.addEventListener('pointerdown', e => { if (D2 && D2pos && vid === 'sis' && Math.hypot(e.clientX - D2pos.cx, e.clientY - D2pos.cy) < D2pos.Rc * 1.3) { D2zh = { id: e.pointerId, x: null, y: null, cel: '' }; return; } pal.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pal.size === 1) nach = { x: e.clientX, y: e.clientY, t: performance.now(), kam: { ...kam }, dvig: false }; if (pal.size === 2) { const [a, b] = [...pal.values()]; shch = Math.hypot(a.x - b.x, a.y - b.y); nach = null; } });
++  cv.addEventListener('pointermove', e => { if (D2zh && D2zh.id === e.pointerId) { D2zh.x = e.clientX; D2zh.y = e.clientY; D2zh.cel = ''; const ts = [...(D2drug || D2pos.drug ? [{ k: 'drug', ...D2pos.drug }] : []), ...D2pos.pis]; for (const q of ts) if (Math.hypot(q.x - e.clientX, q.y - e.clientY) < 30) D2zh.cel = q.k; return; } if (!pal.has(e.pointerId)) return; pal.set(e.pointerId, { x: e.clientX, y: e.clientY });
+     if (pal.size === 2 && shch) { const [a, b] = [...pal.values()], k = Math.hypot(a.x - b.x, a.y - b.y) / shch; if (k > 1.35) { shch = 0; glubzhe((a.x + b.x) / 2, (a.y + b.y) / 2); } else if (k < 0.74) { shch = 0; vverh(); } return; }
+     if (nach && vid !== 'sis' && !perehod) { const dx = e.clientX - nach.x, dy = e.clientY - nach.y; if (Math.hypot(dx, dy) > 8) nach.dvig = true; if (nach.dvig) { const d = vid === 'gal' ? kamGal() : kamSek(sek), lim = 0.55; const c = Math.cos(kam.r || 0), sn = Math.sin(kam.r || 0), ux = dx / kam.s, uy = dy / kam.s / ky; kam = { s: kam.s, r: kam.r, x: zaj(nach.kam.x - (ux * c + uy * sn), d.x - lim, d.x + lim), y: zaj(nach.kam.y - (-ux * sn + uy * c), d.y - lim, d.y + lim) }; } } });
+-  const konec = e => { pal.delete(e.pointerId); if (pal.size < 2) shch = 0; if (!nach || e.type === 'pointercancel') { nach = null; return; } const n = nach; nach = null; if (n.dvig || performance.now() - n.t > 600) return; kasanie(e.clientX, e.clientY); };
++  const konec = e => { if (D2zh && D2zh.id === e.pointerId) { D2zh = null; return; } pal.delete(e.pointerId); if (pal.size < 2) shch = 0; if (!nach || e.type === 'pointercancel') { nach = null; return; } const n = nach; nach = null; if (n.dvig || performance.now() - n.t > 600) return; kasanie(e.clientX, e.clientY); };
+   cv.addEventListener('pointerup', konec); cv.addEventListener('pointercancel', konec);
+   function blizh(x, y, spisok) { let best = null, bd = V.kasanie_px; for (const m of spisok) { const p = m.sx != null ? { x: m.sx, y: m.sy } : vEkran(m.x, m.y), d = Math.hypot(p.x - x, p.y - y) - (m.r || 0) * 0.5; if (d < bd) { bd = d; best = m; } } return best; }
+   function gdeYa() { tyZov = performance.now(); if (!S.tek) return; const u = uzelPo(sisTek()); if (vid === 'sek' && u && u.sek !== sek) kSektoru(u.sek); } /* касание пустого места или закрытого: слов нет, знак «ты здесь» даёт большую волну; своё место в другом секторе — камера летит туда */
+diff --git a/proby/neon/svobodno/index.html b/proby/neon/svobodno/index.html
+index 2d29dcba..d898d489 100644
+--- a/proby/neon/svobodno/index.html
++++ b/proby/neon/svobodno/index.html
+@@ -462,6 +462,8 @@ body #konec #ktext .svmom small { display: block; margin: 0; font-size: 17px; fo
+ .pob2 .svmom { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 2px; } .pob2 .svmom img { width: 120px; height: 85px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255, 214, 102, 0.75), 0 0 18px rgba(255, 184, 0, 0.35); } .pob2 .svmom small { font-size: 17px; font-weight: 800; color: #ffe08a; } /* круг 6: лучший залп на победе */
+ #ktext .svsov { display: block; margin: 8px 16px 0; font-size: 15px; font-weight: 600; color: rgba(236, 238, 255, 0.88); text-align: center; } /* круг 5: почему проиграл — одна строка из журнала партии */
+ body.pokoj #menu.on, body.pokoj #menu.on *, body.pokoj #menu.on *::before, body.pokoj #menu.on *::after { animation-play-state: paused !important; } /* покой: поле уснуло под шторкой паузы — мигания шторки замирают, телефон не размывает экран заново каждый кадр (17.12) */
++/* проба «дом в галактике» (?dom2=1): переключателя режима нет, в доке одна «Играть» */
++body.dom2 #strat { display: none !important; } body.dom2 #menu .dokk[data-m="drug"], body.dom2 #menu .dokk[data-m="obzor"] { visibility: hidden !important; }
+ </style>
+ </head>
+ <body>
