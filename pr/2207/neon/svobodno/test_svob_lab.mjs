@@ -13,7 +13,7 @@ async function tel(mem, slomat) { const ctx = await b.newContext({ viewport: { w
   if (mem) await ctx.addInitScript(o => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in o) localStorage.setItem(k, JSON.stringify(o[k])); }, mem);
   if (slomat) await ctx.route('**/lab.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в lab.js нет строки ответа — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replace(LOM, 'return true;') }); });
   const p = await ctx.newPage(); p.on('pageerror', e => osh.push(e.message));
-  const idi = async q => { await p.goto(URL0 + (q ? '?' + q : '')); await p.waitForSelector('#menu.on button[data-m="nastr"]', { timeout: 60000 }); await p.waitForTimeout(1500); }; /* переключатель ставится по таймеру дома */
+  const idi = async q => { await p.goto(URL0 + '?nebo=0' + (q ? '&' + q : '')); await p.waitForSelector('#menu.on button[data-m="nastr"]', { timeout: 60000 }); await p.waitForTimeout(1500); }; /* переключатель ставится по таймеру дома */
   const vid = async () => { const r = { strat: await p.evaluate(() => { const e = document.getElementById('strat'); return e.classList.contains('on') && e.getBoundingClientRect().height > 0; }), svob: await p.evaluate(() => !!(window.__sv)) };
     await p.click('#menu button[data-m="nastr"]'); await p.waitForSelector('#menu .shtorka .nver', { timeout: 10000 }); await p.waitForTimeout(400); const k = await p.locator('#menu .shtorka .nver').boundingBox();
     await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down(); await p.waitForTimeout(1100); await p.mouse.up(); await p.waitForTimeout(300);
