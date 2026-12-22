@@ -7,8 +7,11 @@ import * as NT from './natyag.js';
 import * as MK from './merka.js';
 import { poslat, sila, vesVoina, botZhest } from './sim.js';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// Выключатель: dirizher.json → chasy_vkl. 1 — «Часы соперника» и всё, что с ними пришло (волны, память поражений, защита Ядра в начале, широкий ход «Зеркала»); 0 — подстройка как до 22.12 (ariz_chasy_2212.md).
+const PREZHNIE = new WeakMap();
+const chisla = J => { if (J.chasy_vkl) return J; let P = PREZHNIE.get(J); if (!P) { P = { ...J, chasy: null, volny: null, neudachi: null, kiVniz: J.ki, yadro_s: 0, zerk: J.zerk && { ...J.zerk, strah: J.zerk.strah_bylo } }; PREZHNIE.set(J, P); } return P; };
 // o: { th — мера игрока (по ней сила ума соперника), x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
-export function nachalo(J, M, T, S, D, o) {
+export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
@@ -27,7 +30,7 @@ export function ryvok(J, S, D, ost) {
   const g = botZhest(S, D, ist, hq); for (const d of ist) poslat(S, D, d.id, hq.id, false, g ? g.t(d) : null); S.sob.push({ tip: 'volosok', n }); return n;
 }
 // Зовётся после каждого sim.shag вместо natyag.shag.
-export function shag(J, M, NJ, T, S, D, dt) {
+export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   if (S.itog) return; const Z = T.dz, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1), urok = D.urok && D.urok.temp_k;
   if (S.poslano !== Z.posl) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.posl = S.poslano; Z.poslT = S.poslT; }
   const zapas = Z.pg ? J.neudachi.cel * Z.pg : 0; // после поражений на этом бою соперник раньше пугается за игрока и отпускает выше
@@ -41,7 +44,7 @@ export function shag(J, M, NJ, T, S, D, dt) {
   if (!urok) { const tp = temp(J, Z, S); let p = cl(tp * cl(Math.exp(-Z.x / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
     T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x)); T.um = J.um && J.um.pri0 + J.um.naTh * Z.th > 0 ? cl(J.um.pri0 + J.um.naTh * Z.th + J.um.naX * (Z.x - Z.x0), J.um.min, J.um.max) : 0; /* слабому игроку (мера не выше нуля) ум не достаётся совсем */
     if (Z.zk) { zerkalo(J, Z, T, d, dt, tp, cel); p = T.b.dumaet_s; }
-    S.hod2 = chasy(J.chasy, D, Z, T, S, d, e, spit, dt);
+    if (J.chasy) S.hod2 = chasy(J.chasy, D, Z, T, S, d, e, spit, dt);
     if (!Z.n && S.t < J.zhdat_s) T.hodT = Math.max(T.hodT, p * 0.5); else if (T.hodT > p * 1.2) T.hodT = p * 1.2; // ждёт первого посыла игрока; пауза стала короче — не досиживает старую
 }
   if (!urok && !Z.zk && Z.faza === 'razv' && d < cel && S.t >= J.vol.ne_ranshe_s && S.t - Z.poslT <= J.vol.aktiv_s && S.t - (Z.volT ?? -99) >= J.vol.kazhdye_s * (dno ? J.vol.naDne : 1) && Z.vol < J.vol.raz && (Z.vol ? Z.x <= Z.x0 - J.vol.xNizhe : Z.ispug || dno)) {
@@ -56,7 +59,7 @@ export function shag(J, M, NJ, T, S, D, dt) {
 // Раньше ослабленный соперник реже ходил, но рос как прежде: искры копились, и помощь слабому игроку становилась стеной. Отклик на перекос сил сразу (kp), не дожидаясь, пока сдвинется натяг.
 // Игрок молчит (spit) — помощи нет, часы не медленнее обычных; пора добивать (svob.bot.dobit) — помощь тает плавно: по времени и по доле сил, без ступеньки. Часы идут за целью не быстрее shag в секунду.
 function chasy(C, D, Z, T, S, d, e, spit, dt) {
-  if (!C) return 1; const Db = D.svob && D.svob.bot && D.svob.bot.dobit, dobit = Db && T.poslT != null ? cl((S.t - T.poslT - Db.s) / C.dobit_s, 0, 1) * cl((Db.dolya + C.dobit_dolya - d) / (2 * C.dobit_dolya), 0, 1) : 0;
+  const Db = D.svob && D.svob.bot && D.svob.bot.dobit, dobit = Db && T.poslT != null ? cl((S.t - T.poslT - Db.s) / C.dobit_s, 0, 1) * cl((Db.dolya + C.dobit_dolya - d) / (2 * C.dobit_dolya), 0, 1) : 0;
   const h = cl(1 + (Z.zk ? C.naTochnost * (Z.zk.accT - C.tochnost1) : C.naX * Z.x) + C.naX * C.kp * e, spit ? 1 : C.min + (1 - C.min) * dobit, C.max), bylo = S.hod2 || 1;
   return cl(h, bylo - C.shag * dt, bylo + C.shag * dt);
 }
@@ -66,7 +69,7 @@ export const zerkVkl = (J, z) => !!(J.zerk && z && z.p && z.p.n >= J.zerk.min_pa
 const mezh = (x, [a, b]) => cl((x - a) / (b - a), 0, 1);
 export const umPocherka = (K, p) => (mezh(p.zashchita, K.um.zashchita) + mezh(p.pereliv, K.um.pereliv) + mezh(p.udar, K.um.udar)) / 3; // какую долю ходов игрок делает «с прогнозом»
 function zerkalo(J, Z, T, d, dt, tp, cel) {
-  const K = J.zerk, q = Z.zk, p = q.p, V = K.strah; q.a = cl(q.a + V.ku * (d - cel) * dt, -V.vniz, V.vverh); const acc = cl(q.acc + q.a, V.ot, V.do); // точность копии ведёт та же цель, что и натяг: давит до испуга, потом отпускает
+  const K = J.zerk, q = Z.zk, p = q.p, V = K.strah; q.a = cl(q.a + V.ku * (d - (V.cel ?? cel)) * dt, -V.vniz, V.vverh); const acc = cl(q.acc + q.a, V.ot, V.do); // точность копии ведёт та же цель, что и натяг: давит до испуга, потом отпускает
   T.b = { dumaet_s: cl(Math.max(p.temp, tp * K.temp_zhivoj) / acc, J.pauza.ot, J.pauza.do), oshibka: cl(K.osh_k * (1 - p.raschet) + K.osh_acc * (1 - acc), 0, K.osh_do) };
   T.ruki = cl(Math.ceil(p.ruki - 0.05), 1, K.ruki_do); T.lider = null; T.um = cl(umPocherka(K, p) * acc, 0, 1); q.accT = acc;
 }
