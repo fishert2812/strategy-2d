@@ -67,6 +67,15 @@ final class Proba: XCTestCase {
         masshtab = app.frame.width / max(1, chislo(s["shir"]))
         let kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
         tochka(kn.first, kn.last).tap()
+        // бой не начался за 15 с: страница касание видела — это ошибка игры, красное; не видела ничего — касание потерял симулятор, повторяем один раз
+        let dokogo = Date().addingTimeInterval(15)
+        while Date() < dokogo && (sost()["boj"] as? Bool) != true { usleep(100_000) }
+        if (sost()["boj"] as? Bool) != true {
+            let sob = sost()["sob"] as? String ?? ""
+            if !sob.isEmpty { proval("касание «Играть» дошло до страницы, а бой не начался: \(sob)") }
+            pishi("касание «Играть» до страницы не дошло (симулятор), повторяю")
+            tochka(kn.first, kn.last).tap()
+        }
         _ = zhdat("поле боя") { ($0["boj"] as? Bool) == true && chislo($0["t"]) > 0.5 }
         // сторож в соседнем потоке: звёзды записаны — приложение убито тут же, не дожидаясь конца жеста
         let pid = Int32(dom().last ?? "") ?? 0
