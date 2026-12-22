@@ -1,6 +1,6 @@
 // Вход в другие игры с главного экрана: круглая кнопка справа вверху, напротив ⚙. Появляется, когда есть звёзды (spisok.json → vhod_zvezd): новичка от похода не уводит.
 // Новое меню заменит этот файл своим входом и позовёт vybor.js само.
-const FAJLY = ['vybor.js', 'rezhim.js', 'boj.js', 'grozd.js', 'zagovor.js', 'vid.js', 'zvuk.js', 'rezhim.css', 'rezhimy.json', 'spisok.json'];
+const FAJLY = ['vybor.js', 'rezhim.js', 'boj.js', 'grozd.js', 'zagovor.js', 'vid.js', 'zvuk.js', 'rezhim.css', 'rezhimy.json', 'spisok.json', '../pauza.js', '../pauza.css'];
 // zvezd() — число ★ из записи телефона (его даёт main.js). С экрана число не читаем: надпись «★ N» меняется на лету и уйдёт с новым счётом.
 export async function vhod({ menu, znak, yaz, zvezd }) {
   const { vhod_zvezd: Z } = await (await fetch(new URL('spisok.json', import.meta.url))).json(), b = document.createElement('button'), en = yaz === 'en'; b.id = 'igry'; b.hidden = true; b.innerHTML = znak + `<small>${en ? 'Games' : 'Игры'}</small>`; b.setAttribute('aria-label', en ? 'More games' : 'Другие игры');
