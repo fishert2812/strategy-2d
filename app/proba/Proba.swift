@@ -40,8 +40,8 @@ final class Proba: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launchEnvironment = ["PROBA_JS": js, "PROBA_FAJL": fajl]
         app.launch()
-        let s = zhdat("главный экран, запуск \(Proba.zapusk)") { (($0["menu"] as? String) ?? "").contains("dom") && ($0["kn"] as? [String: Any])?["dalshe"] != nil && chislo($0["versiya"]) > 0 }
-        sleep(2)  // карта дорисовывается
+        let s = zhdat("главный экран, запуск \(Proba.zapusk)") { (($0["menu"] as? String) ?? "").contains("dom") && ($0["kn"] as? [String: Any])?["dalshe"] != nil && chislo($0["versiya"]) > 0 && chislo($0["kadrov"]) >= 40 }
+        sleep(2)  // заставка гаснет, карта дорисовывается: ждём 40 кадров страницы и ещё 2 с
         if let o = sost()["oshibka"] as? String, !o.isEmpty { proval("игра показала ошибку на главном экране, запуск \(Proba.zapusk): \(o)") }
         return s
     }
@@ -80,12 +80,12 @@ final class Proba: XCTestCase {
                 usleep(20_000)
             }
         }
-        // кадр боя — тоже из соседнего потока, пока палец занят жестом: в полёте не меньше 3 искр до кадра и хоть одна после
+        // кадр боя — тоже из соседнего потока, пока палец занят жестом: в полёте не меньше 5 искр до кадра и хоть одна после
         DispatchQueue.global().async {
             while self.tekst("ubit.txt").isEmpty {
                 usleep(50_000)
                 let n = Int(self.chislo(self.sost()["letit"]))
-                if n < 3 { continue }
+                if n < 5 { continue }
                 let k = XCUIScreen.main.screenshot().pngRepresentation, m = Int(self.chislo(self.sost()["letit"]))
                 if m < 1 { continue }
                 try? k.write(to: URL(fileURLWithPath: self.papka + "/sim_boj.png"))
