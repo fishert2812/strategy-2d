@@ -16,6 +16,7 @@
 .rz-verh i { display: block; height: 100%; background: #19e3ff; transform-origin: left; }
 .rz-vyh { position: absolute; top: calc(env(safe-area-inset-top) + 4px); left: 10px; width: 44px; height: 44px; border: 0; border-radius: 14px; background: rgba(20, 22, 54, .72); z-index: 3; }
 .rz-vyh::before, .rz-vyh::after { content: ''; position: absolute; left: 13px; top: 21px; width: 18px; height: 2.5px; border-radius: 2px; background: #e4e8ff; rotate: 45deg; } .rz-vyh::after { rotate: -45deg; }
+.rz-pz { position: absolute; top: calc(env(safe-area-inset-top) + 4px); left: 10px; width: 44px; height: 44px; border: 0; border-radius: 14px; background: rgba(20, 22, 54, .72); z-index: 3; } .rz-pz::before, .rz-pz::after { content: ''; position: absolute; left: 15px; top: 14px; width: 4px; height: 16px; border-radius: 1.5px; background: #e4e8ff; } .rz-pz::after { left: 25px; } .rz-fin.on ~ .rz-pz, .rz:has(.rz-fin.on) .rz-pz { display: none; }
 .rz-shag { position: absolute; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 18px); text-align: center; font-size: 15px; font-weight: 500; line-height: 1.35; color: #e8f9ff; opacity: 0; transition: opacity .6s; pointer-events: none; text-wrap: balance; text-shadow: 0 1px 8px #04051a; }
 .rz-shag.on { opacity: 1; }
 .rz-fin { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(6, 7, 28, .9), rgba(6, 7, 28, .72)); z-index: 2; }
