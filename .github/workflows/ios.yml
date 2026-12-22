@@ -1,6 +1,7 @@
 # Сборка приложения для iPhone (обёртка Capacitor, папка app/): игра «Свободный выстрел» (app/sobrat.sh, умолчание).
 # Сейчас: сборка для симулятора без подписи на Xcode 26 и проба в симуляторе (app/proba/): настоящий палец проходит бой 1.1,
 # приложение убивают сразу после записи прогресса, потом стирают данные сайта WKWebView — прогресс обязан уцелеть оба раза.
+# Проба идёт минут 10, поэтому только когда ветка меняет app/ или этот файл, на main и при ручном запуске; правкам игры в чужих ветках — быстрая сборка.
 # Красное, если что-то из этого не вышло. Паспорт (игра, версия, симулятор, что увидели) — в журнале шага, кадры — артефакт «proba».
 # После покупки Apple Developer: положить секреты (app/README.md), раскомментировать задание testflight внизу.
 name: ios
@@ -18,6 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }  # номер версии игры считается по истории (tools/web/svob_versiya.sh)
+      - name: Нужна ли проба в симуляторе
+        id: proba
+        run: |
+          DA=1
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" != refs/heads/main ] && git diff --quiet origin/main...HEAD -- app .github/workflows/ios.yml; then DA=0; fi
+          echo "da=$DA" >> "$GITHUB_OUTPUT"; echo "проба в симуляторе: $DA"
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
       - name: Xcode 26
@@ -46,6 +53,7 @@ jobs:
           test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy" && test -f "$APP/zapas.js"
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
       - name: Проба в симуляторе — бой и прогресс
+        if: steps.proba.outputs.da == '1'
         working-directory: app/ios/App
         timeout-minutes: 12
         run: |
@@ -56,14 +64,14 @@ jobs:
           xcodebuild test-without-building -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
             -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > $P/xcodebuild.log 2>&1 || { tail -60 $P/xcodebuild.log; echo "ПРОВАЛ: проба в симуляторе"; exit 1; }
       - name: Паспорт пробы
-        if: always()
+        if: always() && steps.proba.outputs.da == '1'
         run: |
           echo "ПАСПОРТ ПРОБЫ, коммит $(git rev-parse --short=7 HEAD)"; cat /tmp/neon_proba/pasport.txt 2>/dev/null; echo
           ls -l /tmp/neon_proba 2>/dev/null
           grep -q "ИТОГ: зелёное" /tmp/neon_proba/pasport.txt || { echo "ПРОВАЛ: проба не дошла до конца"; exit 1; }
           for k in sim_boj sim_karta_do sim_karta_posle; do test -s /tmp/neon_proba/$k.png || { echo "ПРОВАЛ: нет кадра $k"; exit 1; }; done
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.proba.outputs.da == '1'
         with: { name: proba, path: /tmp/neon_proba, if-no-files-found: warn }
 
 # ---------- Задел: подпись и TestFlight. Включить, когда у Романа будет Apple Developer. ----------
