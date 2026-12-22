@@ -169,6 +169,7 @@ svob_dvoe 209
 svob_nagrev 285
 svob_otkat 68
 svob_pechat 57
+svob_pricel_yadra 45
 svob_set_pary 183
 svob_slova 60
 svob_ten 18
