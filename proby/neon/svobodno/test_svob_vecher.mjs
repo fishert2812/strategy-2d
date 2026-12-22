@@ -5,7 +5,8 @@
 // на итоге поражения имя закона и «Сменить закон»; после касания следующий бой идёт с другим законом. В первых 10 боях закона нет.
 // Узел-урок и продолженная после выхода партия идут без закона (та же страница, без нового прогона). Цвета законов — не цвета сторон.
 // Своего света на поле закон не рисует (часть 1). Проверки ждут события (срабатывание, конец вспышки знака, итог на экране), а не срока по часам. Дуэль в двух вкладках проверяет test_svob_dvoe (проверки vecher, vecher_smena).
-// Самопроверка: vecher.js с нарочно сломанной сменой (smenit ничего не делает) обязан дать красное.
+// Форма планеты (часть 1, без настенных часов): «Клещи» сплющивают и отпускают ровно в круг, «Волосок» сдувает Ядро и надувает обратно, камень «Мести» неровный и падает; без закона лист тела не тронут.
+// Самопроверка: vecher.js с нарочно сломанной сменой (smenit ничего не делает) обязан дать красное; закон, который не меняет форму планеты, — тоже.
 // Запуск: node proby/neon/svobodno/test_svob_vecher.mjs [адрес /neon/svobodno/]; PW — playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const DIR = path.dirname(fileURLToPath(import.meta.url)), KOREN = path.resolve(DIR, '../../..'), t00 = Date.now();
@@ -38,10 +39,27 @@ async function modul(kod, sp) {
     const VS = sozdat({ V: () => D.svob.vecher }, { mem: M, prof: 's', chas: () => chas, sozdatKolodu, tx: k => k, ik: () => '', dok: { createElement: el }, metki: { appendChild: e => polozheno.push(e) } });
     VS.nachalo(zV); const z = polozheno[0]; VS.sob({ tip: 'zahvat', dom: 2 }); const chuzhoe = z.dataset.gorit; VS.sob({ tip: zV.ev, dom: 2 }); VS.sob({ tip: zV.ev, dom: 3 });
     nado(chuzhoe === undefined && z.dataset.gorit === 2 && z.vsp === 2 && z.style.opacity === 1 && polozheno.length === 1 && !D.svob.vecher.vid.sled, `знак вспыхнул на каждое дело закона (${z.vsp} из 2), на чужое событие молчал; кроме знака на экран ничего не легло (${polozheno.length})`, sp); }
+  // закон виден формой планеты (круг 22.12, пятый): часы подаёт проверка, настенных нет. Лист тела: размер 2 × 2, поворот 0 — «обычная» форма
+  { const list = () => ({ scale: { x: 2, y: 2, setScalar(v) { this.x = this.y = v; } }, rotation: { z: 0 }, visible: true }), telo = () => ({ oreol: list(), disk: list(), obod: list() }), listy = v => [v.oreol, v.disk, v.obod], krug = v => listy(v).every(m => m.scale.x === 2 && m.scale.y === 2 && m.rotation.z === 0);
+    const T3 = { BufferGeometry: class { setAttribute(k, a) { this[k] = a; } }, Float32BufferAttribute: class { constructor(a) { this.a = a; } }, MeshBasicMaterial: class { constructor() { this.color = { setHex(h) { this.h = h; } }; } } }, Cf = D.svob.vecher.vid;
+    const VF = sozdat({ V: () => D.svob.vecher }, { THREE: T3, mem: M, prof: 'f', chas: () => chas, sozdatKolodu, tx: k => k, ik: () => '' }), kadr = (v, d, t, c) => { for (const m of listy(v)) m.scale.x = m.scale.y = 2; VF.forma(v, d, t, c); return v; };
+    const v0 = telo(), d0 = { id: 0 }, v1 = telo(), d1 = { id: 1 }; let tiho = true; for (let c = 0; c < 2; c += 0.05) tiho = tiho && krug(kadr(v0, d0, c, c)); nado(tiho, 'форма: без закона планета круглая, лист тела не тронут', sp);
+    const szh = []; let c = 10; for (let i = 0; i < 12; i++, c += 0.04) { VF.sob({ tip: 'kleshchi', dom: 1, vlad: 1, g: 1, ux: 0, uy: 1, ex: 0, ey: -1 }); kadr(v1, d1, c, c); szh.push(v1.obod.scale.x); tiho = tiho && krug(kadr(v0, d0, c, c)); }
+    const derzh = szh.slice(3), os = v1.obod.rotation.z, shir = v1.obod.scale.y; let kon = 0; for (; c < 10.5 + Cf.kleshchi.derzh_s + Cf.kleshchi.otdacha[2] + 0.1; c += 0.04) { kadr(v1, d1, c, c); kon++; }
+    nado(Math.min(...szh) < 2 * (1 - Cf.kleshchi.sila[1] * 0.9) && shir > 2 && Math.abs(os - Math.PI / 2) < 1e-6 && Math.max(...derzh) - Math.min(...derzh) < 1e-9 && tiho, `форма «Клещей»: планета сплющена вдоль линии ударов (размер по оси ${Math.min(...szh).toFixed(2)} из 2, поперёк ${shir.toFixed(2)}, ось ${os.toFixed(2)} рад); 12 смыканий подряд — одно движение (дрожь ${(Math.max(...derzh) - Math.min(...derzh)).toFixed(3)}); соседняя планета не тронута`, sp);
+    nado(kon > 5 && krug(v1), `форма «Клещей»: после возврата планета ровно круглая (${v1.obod.scale.x} × ${v1.obod.scale.y}, поворот ${v1.obod.rotation.z})`, sp);
+    const v2 = telo(), d2 = { id: 2, vol: { do: 23 } }, raz = []; for (let t = 20; t < 23; t += 0.02) { kadr(v2, d2, t, t); raz.push(v2.obod.scale.x * v2.obod.scale.y); } const sr = Cf.volosok.razmer ** 2 * 4 * (1 - Cf.volosok.myato[0] ** 2), per = q => q.filter((x, i) => i && (x - sr) * (q[i - 1] - sr) < 0).length, p1 = per(raz.slice(15, 75)), p2 = per(raz.slice(90));
+    nado(Math.max(...raz.slice(15)) < 4 * 0.7 && p2 > p1 * 1.5 && p1 > 0, `форма «Волоска»: Ядро сдуто всё окно (площадь не больше ${Math.max(...raz.slice(15)).toFixed(2)} из 4) и дышит чаще к концу: ${p1} → ${p2} переходов`, sp);
+    delete d2.vol; let nad = 0, n = 0; for (let t = 23; t < 23 + Cf.volosok.nadul[2] + 0.1; t += 0.02, n++) { kadr(v2, d2, t, t); nad = Math.max(nad, v2.obod.scale.x); } nado(nad > 2.05 && krug(v2), `форма «Волоска»: окно кончилось — Ядро надулось с перелётом (${nad.toFixed(2)} из 2) и встало ровно круглым`, sp);
+    const q = { k: { cx: 1, cy: -2, r: 0.5, mest: 1 }, m: [list(), list(), list()] }, q0 = { k: { cx: 3, cy: 3, r: 0.5 }, m: [list(), list(), list()] }; VF.kamen(q, 0x21d4fd); VF.kamen(q0, null); const P = q.m[0].geometry ? q.m[0].geometry.position.a : [], rr = []; for (let i = 3; i < P.length; i += 9) rr.push(Math.hypot(P[i], P[i + 1]));
+    VF.sob({ tip: 'mest', chto: 'kamen', x: 1, y: -2, vlad: 1 }); let bum = 0, verh = 0; for (let t = 30; t < 30 + Cf.mest.pad[1] + Cf.mest.otskok[3] + 0.1; t += 0.02) { if (VF.kamenKadr(q, t)) bum++; verh = Math.max(verh, q.m[0].scale.x); VF.kamenKadr(q0, t); }
+    nado(rr.length >= 5 && Math.max(...rr) - Math.min(...rr) > 0.05 && q.m[0].material.color.h === 0x21d4fd && !q.m[1].visible && !q0.m[0].geometry && q0.m[1].visible, `форма «Мести»: камень проигравшего неровный (углов ${rr.length}, радиусы ${Math.min(...rr).toFixed(2)}–${Math.max(...rr).toFixed(2)}) и цвета хозяина; камень поля остался кругом`, sp);
+    nado(verh > 2 && bum === 1 && q.m[0].scale.x === 1 && q0.m[0].scale.x === 2, `форма «Мести»: камень падает с размера ${verh.toFixed(2)}, один удар о поле (${bum}), встал ровно в свой размер (${q.m[0].scale.x}); камень поля не тронут`, sp); }
 }
-const KOD = fs.readFileSync(path.join(DIR, 'vecher.js'), 'utf8');
+const KOD = fs.readFileSync(path.join(DIR, 'vecher.js'), 'utf8'), LOMF = 'return k === 1 && !s && !my ? null :';
 await modul(KOD, plokho);
 if (!process.env.BEZ_SAMO) { if (!KOD.includes(LOM)) nado(false, 'в vecher.js нет строки смены закона — самопроверку надо обновить'); else { const sp = []; await modul(KOD.replace(LOM, 'smenit() { return true; },'), sp); nado(sp.length > 0, `самопроверка: сломанная смена закона даёт красное (${sp.length} провал)`); } }
+if (!process.env.BEZ_SAMO) { if (!KOD.includes(LOMF)) nado(false, 'в vecher.js нет строки формы планеты — самопроверку надо обновить'); else { const sp = []; await modul(KOD.replace(LOMF, 'return true ? null :'), sp); nado(sp.filter(t => t.startsWith('форма')).length >= 3, `самопроверка: закон, который не меняет форму планеты, даёт красное (${sp.filter(t => t.startsWith('форма')).length} провала)`); } }
 
 // ---- часть 2: браузер, бой с компьютером
 const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
