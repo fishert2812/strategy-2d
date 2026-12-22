@@ -1,0 +1,12 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const PROBY = '/home/user/strategy-2d/proby', MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webp': 'image/webp' };
+const srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const url = `http://127.0.0.1:${srv.address().port}/neon/svobodno/`;
+const PR = process.env.PRIST ?? 'sv_', oc = JSON.parse(process.env.OC || '{"2.1":12,"2.2":20,"2.3":40}'), out = process.env.OUT || '/tmp/kadr/karta.png';
+const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ru-RU' }), p = await c.newPage(); const osh = []; p.on('pageerror', e => osh.push(String(e)));
+await c.addInitScript(([PR, oc]) => { const z = { neon_blok: { blok: 2, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: { '1.1': 3, '1.2': 2, '1.3': 3, '1.4': 1, '1.5': 2, '2.1': 1, '2.2': 2, '2.3': 3, '2.4': 1 }, neon_oc_urovni: oc }; for (const k in z) localStorage.setItem(PR + k, JSON.stringify(z[k])); }, [PR, oc]);
+await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__neon.gk && window.__neon.gk.kadrov() > 10, null, { timeout: 30000 }); await p.waitForTimeout(3500);
+const t = await p.evaluate(() => ['2.1', '2.2', '2.3', '2.4', '2.5'].map(k => { const q = window.__neon.gk.tochka(k); return q && [k, Math.round(q.x), Math.round(q.y)]; }));
+await p.screenshot({ path: out }); console.log(JSON.stringify(t), osh, await p.evaluate(PR => Object.keys(localStorage).filter(k => k.includes('neon_blok') || k.includes('oc_')), PR));
+await b.close(); srv.close();
