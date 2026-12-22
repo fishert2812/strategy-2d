@@ -69,6 +69,10 @@ if (!URL0) { const PROBY = path.join(KOREN, 'proby'), TIP = { '.html': 'text/htm
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); URL0 = `http://127.0.0.1:${srv.address().port}/neon/svobodno/`; }
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), osh = [];
 const VOL = D.svob.vecher.koloda.findIndex(z => z.k === 'sv_volosok');
+{ // дирижёр соперника не шлёт событий с именем закона вечера: иначе знак закона горит, хотя закон не сработал (22.12, красный CI PR 2197)
+  const ev = new Set(D.svob.vecher.koloda.map(z => z.ev)), spor = t => [...t.matchAll(/tip: '(\w+)'/g)].map(m => m[1]).filter(q => ev.has(q)), t = fs.readFileSync(new URL('./dirizher.js', import.meta.url), 'utf8');
+  nado(t.includes("tip: 'natisk'") && !spor(t).length, `события дирижёра не носят имён законов вечера: спорят ${spor(t).length}`);
+  nado(spor(t.replace("tip: 'natisk'", "tip: 'volosok'")).length === 1, 'самопроверка: прежнее имя события даёт красное'); }
 async function boj(partij, karta) {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' })).newPage(); p.on('pageerror', e => osh.push(e.message));
   const zap = { neon_prolet: 1, neon_blok: { blok: 1, uroven: 1, proigr: 0, vBloke: 0, boss: 0 } /* уровень без своего закона боя: закон вечера встаёт только на такие */, neon_partij: partij, neon_sv_znachki: { korzina: 1, korobok: 1, katushka: 1 }, ...(karta != null ? { neon_vecher_k: { n: karta, sygr: 0, sm: false, t: Date.now() } } : {}) };
@@ -102,6 +106,9 @@ else nado(/Волосок/.test(it.imya), `итог победы: имя зак�
     nov({ urBlk: { blok: 2, uroven: 3, boss: 0 } }); o.obych = [zak()]; nov({ urBlk: { blok: 1, uroven: 3, boss: 0 } }); o.svoj = [zak(), tek()]; nov({ stupen: uz[1] }); o.urok = [!!window.__neon.P.urok, zak(), tek()]; const S = window.__neon.S; nov({ urBlk: { blok: 2, uroven: 3, boss: 0 }, sohrS: S }); o.sohr = [window.__neon.S === S, zak(), tek()]; return o; }, ['sv_poroh', ...D.svob.vecher.koloda.map(z => z.k)]);
   nado(z2 && r.obych[0] === z2.k, `уровень без своего закона: закон вечера один («${r.obych[0]}»)`); nado(r.svoj[0] === 'sv_poroh' && !r.svoj[1], `уровень похода со своим законом боя (1.4, «Порох») второго закона не получает: законов «${r.svoj[0]}», знак ${r.svoj[1]}`);
   nado(r.urok[0] && !r.urok[1] && !r.urok[2], `узел-урок идёт без закона: урок ${r.urok[0]}, законов «${r.urok[1]}», знак ${r.urok[2]}`); nado(r.sohr[0] && !r.sohr[1] && !r.sohr[2], `продолженная после выхода партия идёт без закона: поле то же ${r.sohr[0]}, законов «${r.sohr[1]}», знак ${r.sohr[2]}`); }
+// бой кончился раньше первого кадра (сдача в первый миг): знака закона ещё нет, а итог обязан показаться
+{ const r = await p.evaluate(K => { window.__neon.novaya({ semya: 7, ur: 0, urBlk: { blok: 1, uroven: 1, boss: 0 } }); document.querySelector('#konec').className = ''; const zak = K.filter(k => (window.__neon.P.svob[k.slice(3)] || {}).vkl).join(); return { zak, t: window.__neon.S.t, da: window.__neon.konec(2) }; }, D.svob.vecher.koloda.map(z => z.k));
+  const it = await p.waitForFunction(() => document.querySelector('#konec.on'), null, { timeout: 10000 }).then(() => true, () => false); nado(r.zak && r.da && it, `бой с законом «${r.zak}» кончился в первый миг (${r.t} с): итог показан ${it}`); }
 nado(osh.length === 0, `ошибок страниц нет${osh.length ? ': ' + osh.slice(0, 3).join(' / ') : ''}`);
 await b.close(); if (srv) srv.close();
 console.log(`ПАСПОРТ: заказано — модуль (бои с компьютером ${N + 1}, дуэли ${N + 1}), браузер: бой 6 и бой 51 с «Волоском», итог, смена; вышло — закон сработал на планете ${mig ? mig.dom : '—'}, провалов ${plokho.length}; ${Math.round((Date.now() - t00) / 1000)} с`);

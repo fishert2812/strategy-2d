@@ -4,6 +4,7 @@
 // залп в тихую Звезду и залп в «чужую» Звезду только кормят её; взрыв идёт по прямой залпа искрами стрелка; одно семя — один итог.
 // Вид (sverhnovaya_vid.js): тело Звезды — рой её искр (сколько массы — столько искр, |заряд| свежих — цвета стороны), рой растёт с массой, орбиты неровные,
 // рой больше самой большой планеты, ядро гуще, искры — пятна, не чёрточки; взрыв цвета стрелка; листов-«кнопки» нет, новых картинок нет, при взрыве те же искры летят по прямой. Вдвоём: галочка едет другу, два телефона после снимка считают одну Звезду, друг видит её повёрнутой.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, sn } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
@@ -75,7 +76,7 @@ let PL_OT = ''; { const Pb = cfg(false), Kz = P.svob.sverhnovaya, rad = d => (d.
   for (let s = 1; s <= 40; s++) { const S = novayaPartiya(P, s), B = novayaPartiya(Pb, s), D = S.doma.filter(d => d.tip !== 'zvezda'); sdv += D.filter((d, i) => d.x !== B.doma[d.id].x).length;
     for (const d of D) { if (d.tip !== 'hq') kraj = Math.min(kraj, Math.hypot(d.x, d.y) - rad(d)); x = Math.max(x, Math.abs(d.x) + rad(d)); if (!D.some(o => Math.abs(o.x + d.x) < 1e-6 && Math.abs(o.y + d.y) < 1e-6)) zerk++; for (const o of D) if (o !== d) para = Math.min(para, Math.hypot(o.x - d.x, o.y - d.y) - rad(o) - rad(d)); } }
   PL_OT = kraj.toFixed(2); ok(sdv > 0, 'самопроверка поля: ни одна планета не отошла'); ok(kraj >= Kz.svobodno - PL20 - 0.05, `ничья планета ближе к Звезде: край ${kraj.toFixed(2)} клетки`); ok(para > 0, `отошедшие планеты легли друг на друга (зазор ${para.toFixed(2)})`); ok(x <= P.pole.shir / 2, `планета за краем поля (${x.toFixed(2)})`); ok(!zerk, `зеркало поля разбито у ${zerk} планет`); }
-const VID = readFileSync(new URL('./sverhnovaya_vid.js', import.meta.url), 'utf8'), MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+const VID = readFileSync(new URL('./sverhnovaya_vid.js', import.meta.url), 'utf8'), MAIN = kodMain();
 { const b = vidBedy(P.svob.sverhnovaya); for (const x of b) ok(false, 'вид: ' + x); ok(!b.length, 'вид Звезды роем');
   ok(!/holst\(|krug\(|getContext|new GS\.THREE\.(Mesh|Sprite|Texture|CanvasTexture)|list\(/.test(VID), 'sverhnovaya_vid.js рисует новые картинки (холст, лист, сетку): рой — только искры пачки');
   ok(/snR\.t\[i\][\s\S]{0,200}voinI\.setMatrixAt/.test(MAIN), 'main.js не кладёт искры роя в пачку искр (новый вызов рисования?)'); ok(MAIN.includes("((d.tip === 'hq' ? 0.98 : 0.74) + Math.min(60, d.n) * 0.0045)"), 'main.js → radius() планеты изменился: поправь PL в стороже');
