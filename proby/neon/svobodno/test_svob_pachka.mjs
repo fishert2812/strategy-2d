@@ -38,8 +38,10 @@ async function okno(pachka) { // zhdat_s 1: связь закрывается ч
   nado(!p.osh.length, 'ошибок скрипта нет' + (p.osh.length ? ': ' + p.osh[0] : '')); await p.context().close(); }
 { const p = await okno(K.pachka); await p.evaluate(() => localStorage.setItem('test_net', '1')); await p.partii(2); await svernut(p); await p.waitForTimeout(600); const D = await sost(p);
   nado(D.partij.length === 0 && D.zhdut === 2, `сети нет, игру свернули: писем ушло ${D.partij.length}, в запасе ждут ${D.zhdut} — ничего не потеряно`);
+  const stare = await p.evaluate(() => window.__posylka.zapas().filter(x => !x[2]).map(x => x[0])); /* письма двух партий без сети; после запуска робот может доиграть новую партию — её письмо ждёт свою пачку и в счёт не идёт (CI 22.12: «ушло 2, ждут 1») */
   await p.evaluate(() => localStorage.removeItem('test_net')); await p.start(); await p.waitForFunction(() => JSON.parse(localStorage.getItem('test_pisma') || '[]').length >= 2, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(300); const Z = await sost(p);
-  nado(new Set(Z.partij).size === 2 && Z.partij.length === 2 && Z.zhdut === 0, `следующий запуск игры: оба письма ушли сами (ушло ${Z.partij.length}, ждут ${Z.zhdut})`); await p.context().close(); }
+  const zhdutStare = await p.evaluate(st => window.__posylka.zapas().filter(x => !x[2] && st.includes(x[0])).length, stare), ushli = stare.filter(t => Z.partij.includes(t)).length;
+  nado(stare.length === 2 && ushli === 2 && zhdutStare === 0 && new Set(Z.partij).size === Z.partij.length, `следующий запуск игры: оба письма ушли сами, каждое один раз (из ${stare.length} старых ушло ${ushli}, ждут ${zhdutStare}; всего ушло ${Z.partij.length}, новых ждут ${Z.zhdut})`); await p.context().close(); }
 { const p = await okno(1), n = 3, norma = Math.ceil(n / K.pachka) + 1; await p.partii(n); await svernut(p); await p.waitForTimeout(600); const Z = await sost(p);
   samo(Z.svyazej > norma && Z.partij.length === n, `pachka 1 (как было) — связь открыта ${Z.svyazej} раз на ${n} партии при норме ${norma}, мерка краснеет`); await p.context().close(); }
 await b.close();
