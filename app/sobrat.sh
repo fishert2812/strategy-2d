@@ -14,7 +14,7 @@ rm -rf "$WWW"; mkdir -p "$WWW"
 # только то, что нужно игре на телефоне: без тестов, прогонов, документов и служебных файлов Godot
 LISHNIE=()
 for d in "$IGRA"/*/; do d=$(basename "$d"); case " $PAPKI_IGRY " in *" $d "*) ;; *) LISHNIE+=(--exclude="./$d"); esac; done
-(cd "$IGRA" && tar -cf - "${LISHNIE[@]}" --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' .) | (cd "$WWW" && tar -xf -)
+(cd "$IGRA" && tar -cf - ${LISHNIE[@]+"${LISHNIE[@]}"} --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' .) | (cd "$WWW" && tar -xf -)
 cp "$THREE" "$WWW/three.module.min.js"
 # два пути наружу из папки игры: three.js и номер сборки
 sed -i.bak -E -e "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'./three.module.min.js'#" -e "s#'(\.\./)+version\.txt'#'./version.txt'#" "$WWW/main.js"; rm -f "$WWW/main.js.bak"
