@@ -42,6 +42,7 @@ final class Proba: XCTestCase {
         app.launch()
         let s = zhdat("главный экран, запуск \(Proba.zapusk)") { (($0["menu"] as? String) ?? "").contains("dom") && ($0["kn"] as? [String: Any])?["dalshe"] != nil && chislo($0["versiya"]) > 0 }
         sleep(2)  // карта дорисовывается
+        if let o = sost()["oshibka"] as? String, !o.isEmpty { proval("игра показала ошибку на главном экране, запуск \(Proba.zapusk): \(o)") }
         return s
     }
     /// Прогресс цел и главный экран его показывает.
@@ -59,7 +60,7 @@ final class Proba: XCTestCase {
         let okr = ProcessInfo.processInfo.environment
         pishi("симулятор: \(okr["SIMULATOR_DEVICE_NAME"] ?? "?"), iOS \(okr["SIMULATOR_RUNTIME_VERSION"] ?? "?")")
         var s = zapustit()
-        pishi("игра: \(s["igra"] ?? "?"), версия \(Int(chislo(s["versiya"]))), страница \(Int(chislo(s["shir"])))×\(Int(chislo(s["vys"]))), экран \(Int(app.frame.width))×\(Int(app.frame.height)); первый запуск: звёзды \(zvezdy(s)), запас \(s["zapas"] ?? "нет"), на экране «\(s["tekst"] ?? "")»")
+        pishi("игра: \(s["igra"] ?? "?"), версия \(Int(chislo(s["versiya"]))), страница \(Int(chislo(s["shir"])))×\(Int(chislo(s["vys"]))) (в миг загрузки \(s["shir0"] ?? "?")), экран \(Int(app.frame.width))×\(Int(app.frame.height)); первый запуск: звёзды \(zvezdy(s)), запас \(s["zapas"] ?? "нет"), на экране «\(s["tekst"] ?? "")»")
         if (s["igra"] as? String) != "svobodno" || chislo(s["versiya"]) <= 195 { proval("собрана не та игра или номер версии застыл") }
         if !zvezdy(s).isEmpty { proval("первый запуск не чистый") }
         kadr("sim_glavnyj")

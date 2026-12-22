@@ -1,14 +1,14 @@
 // Сценарий пробы в симуляторе (app/proba/Proba.swift). Живёт только в сборке Debug: его вставляет в страницу CapacitorView.swift.
 // Игру не трогает: раз в 0,1 с читает её состояние и отдаёт тесту — какой экран, где кнопки и планеты, что летит, что записано в прогресс.
 (function () {
-  var chitat = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, tZv = 0;
+  var chitat = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, tZv = 0, shir0 = innerWidth + '×' + innerHeight;
   setInterval(function () {
     var N = window.__neon, S = N && N.S, m = document.querySelector('#menu'), zg = document.querySelector('#zagruzka'), vidno = !!m && /\bon\b/.test(m.className), kn = {}, zv = chitat('neon_zv_urovni');
     [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (e.offsetParent) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });
     if (zv && !tZv) tZv = Date.now();
     var boj = !!S && !vidno && !S.itog, gotovo = !zg || zg.classList.contains('ushla'); // заставка загрузки ушла
     window.webkit.messageHandlers.proba.postMessage(JSON.stringify({
-      igra: (window.__proba || {}).imya || 'neon', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null,
+      igra: (window.__proba || {}).imya || 'neon', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null, shir0: shir0, oshibka: (document.querySelector('#oshibka') || {}).textContent || '',
       menu: vidno && gotovo ? m.className : '', kn: kn, tekst: vidno ? m.innerText.replace(/\s+/g, ' ').slice(0, 200) : '',
       blok: chitat('neon_blok'), zvezdy: zv, t_zv: tZv, itog: S ? S.itog : 0, t: S ? S.t : 0,
       letit: boj ? S.voiny.filter(function (w) { return w.vlad === 1; }).length : 0, boj: boj,

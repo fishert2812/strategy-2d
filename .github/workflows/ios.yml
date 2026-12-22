@@ -55,8 +55,8 @@ jobs:
           # кадр боя снимает сама сборка, пока палец теста занят жестом: в полёте не меньше 3 искр до кадра и хоть одна после
           P=/tmp/neon_proba; U=$(cat udid.txt); letit() { grep -o '"letit":[0-9]*' $P/sost1.json 2>/dev/null | cut -d: -f2; }
           ( while sleep 0.2; do n=$(letit || true); [ "${n:-0}" -ge 3 ] || continue
-              xcrun simctl io "$U" screenshot $P/sim_boj.png >/dev/null 2>&1 || true; m=$(letit || true)
-              [ "${m:-0}" -ge 1 ] && { printf 'до кадра летело %s искр, после %s' "$n" "$m" > $P/boj.txt; break; }; done ) &
+              xcrun simctl io "$U" screenshot $P/boj.png >/dev/null 2>&1 || true; m=$(letit || true); echo "$(date +%T) $n $m" >> $P/boj_popytki.txt
+              [ "${m:-0}" -ge 1 ] && { mv $P/boj.png $P/sim_boj.png; printf 'до кадра летело %s искр, после %s' "$n" "$m" > $P/boj.txt; break; }; done ) &
           xcodebuild test-without-building -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
             -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > $P/xcodebuild.log 2>&1 && kod=0 || kod=$?
           kill %1 2>/dev/null || true

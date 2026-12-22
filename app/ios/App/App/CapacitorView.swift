@@ -14,6 +14,12 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class NeonViewController: CAPBridgeViewController {
     private let zapas = Zapas()
 
+    /// Страница с первого мгновения получает окно во весь экран. Capacitor создаёт его 0×0 и растягивает позже;
+    /// в медленном запуске игра успевала нарисовать карту на холсте 0×0 и показывала InvalidStateError (проба в симуляторе, 22.12).
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        super.webView(with: UIScreen.main.bounds, configuration: configuration)
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(GameCenterPlugin())
         guard let stranica = webView?.configuration.userContentController else { return }
