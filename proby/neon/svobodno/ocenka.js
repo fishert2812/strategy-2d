@@ -5,12 +5,17 @@
 // Перевес засчитан, если держался derzhit_s секунд: один залп в полёте гребня и ямы не делает.
 // Чистые функции: поле не читают, времени не знают. main.js даёт им время партии и искры сторон (logi.js → sily).
 // Состояние — простой объект (лежит в S.oc и уходит в сохранение партии): okno — последние замеры [секунда, перевес игрока].
-export const novaya = () => ({ greben: 0, grebenT: 0, grebenDol: 0, yama: 0, yamaT: 0, grebenDo: 0, okno: [] });
+export const novaya = () => ({ greben: 0, grebenT: 0, grebenDol: 0, yama: 0, yamaT: 0, grebenDo: 0, okno: [], sled: 0 });
+
+// Замер по часам партии: не чаще раза в shag_s. Кадр телефона приходит когда хочет — счёт от частоты кадров не зависит.
+export function kadr(o, K, t, sily) { if (!K || t < o.sled) return o; o.sled = t + K.shag_s; const [moi, ego] = sily(); return shag(o, K, t, moi, ego); }
 
 export function shag(o, K, t, moi, ego) {
   if (!K || t < K.ne_ranshe_s) return o;
-  o.okno.push([t, moi - ego]); while (o.okno[0][0] < t - K.derzhit_s - 1e-6) o.okno.shift();
-  if (o.okno.length > 1 && t - o.okno[0][0] < K.derzhit_s - 1e-6) return o; // частые замеры: ждём, пока окно наберёт derzhit_s
+  // Окно: все замеры за последние derzhit_s секунд и ещё один перед ними. Так окно всегда покрывает derzhit_s целиком,
+  // как бы ни легли замеры. Пока такого замера нет (начало счёта), перевес не засчитан.
+  const kraj = t - K.derzhit_s + 1e-6; o.okno.push([t, moi - ego]); while (o.okno.length > 1 && o.okno[1][0] <= kraj) o.okno.shift();
+  if (o.okno[0][0] > kraj) return o;
   const vverh = Math.min(...o.okno.map(q => q[1])), vniz = Math.min(...o.okno.map(q => -q[1])); // перевес, который держался всё окно
   if (vverh > o.greben) { o.greben = vverh; o.grebenT = t; o.grebenDol = moi + ego ? moi / (moi + ego) : 0.5; }
   if (o.greben >= K.porog && vniz > o.yama) { o.yama = vniz; o.yamaT = t; o.grebenDo = o.greben; }

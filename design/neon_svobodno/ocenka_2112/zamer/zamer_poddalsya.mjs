@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:
 import { shag, poslat, zalp, bronya, vidno, pricel } from '../../../../proby/neon/svobodno/sim.js';
 import * as NT from '../../../../proby/neon/svobodno/natyag.js';
 import { sily } from '../../../../proby/neon/svobodno/logi.js';
+import * as OC from '../../../../proby/neon/svobodno/ocenka.js'; /* защита «Качание»: счёт тот же, что в игре (окно 1 с, раз в 0,5 с) */
 import { J, NJ, MESTA, sobrat } from '../../polya/pole_ur.mjs';
 import { igra } from '../../pervye_boi_1812/vypusknik.mjs';
 const [N0 = 20, UR = '4.2,5.5,6.1,7.3,8.1', DO0 = 300] = process.argv.slice(2), N = +N0, DO = +DO0, YA = +(process.env.YADRO || 10), PR = +(process.env.PROIGR || 0), SD = +(process.env.SDVIG || 0);
@@ -12,7 +13,7 @@ const UJ = J('urovni.json'), rng = s => () => (s = (s * 1664525 + 1013904223) >>
 const BOTY = ['честный', 'стоит 15 с', 'сливает 15 с', 'ждёт яму 50', 'стоит 15 с и тычет', 'гребень, потом ждёт яму 50', 'копит угли'];
 function partiya(M, seed, bot, do_ = DO) { const { S, P, nt } = sobrat(UJ, { ...MESTA[M], proigr: PR }, seed), r = rng(seed * 7 + 3); P.svob.tetiva.vkl = true; let t = 1 + r(), yadro = YA;
   if (S.doma.find(d => d.tip === 'hq' && d.vlad === 1).n < 12) yadro = Math.min(yadro, 10);
-  let yama = 0, greben = 0, stoit = false, zhdet = true, tStop = null, pl15 = null, hod = 0, hod15 = 0, yama5 = 0, yamaG = 0, zhdetG = true; const sch = () => { const [a, b] = sily(S); if (S.t >= OT) { yama = Math.max(yama, b - a); if (hod >= 5) yama5 = Math.max(yama5, b - a); greben = Math.max(greben, a - b); if (greben >= 10) yamaG = Math.max(yamaG, b - a); } };
+  let yama = 0, greben = 0, stoit = false, zhdet = true, tStop = null, pl15 = null, hod = 0, hod15 = 0, yama5 = 0, yamaG = 0, zhdetG = true; const oc = OC.novaya(); const sch = () => { const [a, b] = sily(S); if (S.t >= OT) { yama = Math.max(yama, b - a); if (hod >= 5) yama5 = Math.max(yama5, b - a); greben = Math.max(greben, a - b); OC.kadr(oc, P.svob.ocenka, S.t, () => [a, b]); yamaG = oc.yama; } };
   const shlju = (iz, x, y) => { if (poslat(S, P, iz.id, -1, false, { x, y })) { hod++; if (S.t < STOP) hod15++; } };
   while (!S.itog && S.t < do_) { shag(S, P, 1 / 30); NT.shag(NJ, nt, S, P, 1 / 30); S.sob.length = 0; sch(); if (pl15 == null && S.t >= STOP) { const [a, b, pa, pb] = sily(S); pl15 = [a - b, pa - pb]; } if (S.itog) break;
     if (bot === 'копит угли' && greben >= 10 && !stoit) { stoit = true; tStop = S.t; } if (yama >= 50) zhdet = false; if (yamaG >= 50) zhdetG = false;
