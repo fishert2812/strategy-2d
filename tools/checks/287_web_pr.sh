@@ -26,4 +26,14 @@ proverit "$T/isp" 9999 >/dev/null && { echo "ПРОВАЛ: самопровер�
 grep -q 'cp -r out/pages_bylo/pr out/site/pr' .github/workflows/web.yml || { echo "ПРОВАЛ: web.yml стирает пробы PR"; exit 1; }
 grep -q 'push -q --force' .github/workflows/web_pr.yml && { echo "ПРОВАЛ: web_pr.yml пушит силой"; exit 1; }
 grep -q 'bash tools/web/pr_sborka.sh "\$N" "\$SHA" out/pages' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не зовёт pr_sborka.sh"; exit 1; }
+# проба ждёт свободного сайта (zhdat_vykladku.sh). Вместо GitHub — подставной gh: первые $T/zan ответов «идёт публикация», потом свободно.
+grep -q 'bash "$Z"' .github/workflows/web_pr.yml && grep -q 'actions: read' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не ждёт публикацию"; exit 1; }
+mkdir -p "$T/bin"; cat > "$T/bin/gh" <<'G'
+#!/usr/bin/env bash
+case "$2" in *"/runs?per_page=40") k=$(cat "$ZAN"); [ "$k" -gt 0 ] && { echo $((k - 1)) > "$ZAN"; echo 1; } || echo 0 ;; *workflows/web.yml*) [ "${MAIN:-0}" = 1 ] && echo 7 || true ;; *"/runs/7/jobs") echo 0 ;; *) echo "неожиданный запрос $2" >&2; exit 1 ;; esac
+G
+chmod +x "$T/bin/gh"; zh() { echo "$1" > "$T/zan"; ZAN=$T/zan PATH=$T/bin:$PATH GITHUB_REPOSITORY=a/b ZHDAT_SHAG_S=1 ZHDAT_S=3 MAIN=${2:-0} bash tools/web/zhdat_vykladku.sh | tail -1; }
+a=$(zh 0); b=$(zh 2); v=$(zh 99); g=$(zh 0 1)
+[ "$a" = "сайт свободен, ждал 0 с" ] && [ "$b" = "сайт свободен, ждал 2 с" ] && [[ "$v" == *"дольше 3 с (идёт публикация)"* ]] && [[ "$g" == *"дольше 3 с (main собирает сайт)"* ]] || { echo "ПРОВАЛ: ожидание публикации: свободно «$a», занято дважды «$b», занято всегда «$v», main собирает «$g»"; exit 1; }
+echo "  проба ждёт сайт: свободно «$a»; занято дважды «$b»; занято всегда «$v»; main собирает «$g»"
 echo "web_pr: ок"
