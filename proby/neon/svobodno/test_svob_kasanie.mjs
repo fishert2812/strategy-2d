@@ -6,7 +6,7 @@
 const URL0 = process.argv[2], t00 = Date.now(), pw = await import(process.env.PW || 'playwright').then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const R = [], nado = (ok, t) => { R.push(!!ok); console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); };
 // Chromium после касания сам ищет кнопку заново и сбоя не показывает, а Safari click теряет. Как Safari, здесь ведёт себя мышь: сцены с потерей идут мышью, сцена касанием ловит двойное нажатие.
-// mysh: нажать мышью; smena: перерисовать меню под пальцем; sdvig: увести палец перед отпусканием; pusto: без починки
+// mysh: нажать мышью; smena: перерисовать меню под пальцем; sdvig: увести палец перед отпусканием (вниз: на новом доме палец вверх от своего мира и есть «Играть»); pusto: без починки
 async function scena({ smena = true, sdvig = 0, pusto = false, mysh = false } = {}) { const c = await b.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await c.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
   let pustit; const derzhat = new Promise(r => { pustit = r; }); if (!smena) pustit();
   await c.route(/svobodno\/galaktika\.json/, async r => { await derzhat; await r.continue(); });
@@ -18,7 +18,7 @@ async function scena({ smena = true, sdvig = 0, pusto = false, mysh = false } = 
   if (mysh) { if (sdvig) await p.mouse.move(k.x, k.y - sdvig); await p.mouse.up(); } else { if (sdvig) await palec('touchMove', [{ x: k.x, y: k.y - sdvig }]); await palec('touchEnd', []); }
   const boj = await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S.t > 0.3 && !window.__neon.S.itog, null, { timeout: 6000 }).then(() => true, () => false); await p.waitForTimeout(300);
   const kl = await p.evaluate(() => window.__kl), vt = boj || sdvig ? null : await p.touchscreen.tap(k.x, k.y).then(() => p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S.t > 0.3, null, { timeout: 6000 })).then(() => true, () => false); await c.close(); return { smenilas, boj, kl, vt, osh }; }
-const [m, a, o, s, n] = await Promise.all([scena({ mysh: true }), scena(), scena({ smena: false }), scena({ sdvig: 60, mysh: true }), scena({ pusto: true, mysh: true })]), v = r => `кнопка сменилась ${r.smenilas}, нажатий ${r.kl}, бой ${r.boj}${r.osh.length ? ', ошибки: ' + r.osh.join(' | ') : ''}`;
+const [m, a, o, s, n] = await Promise.all([scena({ mysh: true }), scena(), scena({ smena: false }), scena({ sdvig: -60, mysh: true }), scena({ pusto: true, mysh: true })]), v = r => `кнопка сменилась ${r.smenilas}, нажатий ${r.kl}, бой ${r.boj}${r.osh.length ? ', ошибки: ' + r.osh.join(' | ') : ''}`;
 nado(m.smenilas && m.boj && m.kl === 1 && !m.osh.length, 'меню перерисовалось, браузер click не прислал — бой начался, нажатие одно: ' + v(m));
 nado(a.smenilas && a.boj && a.kl === 1 && !a.osh.length, 'меню перерисовалось под касанием, браузер click прислал — бой начался, нажатие одно: ' + v(a));
 nado(!o.smenilas && o.boj && o.kl === 1 && !o.osh.length, 'обычное касание — нажатие одно, как раньше: ' + v(o));
