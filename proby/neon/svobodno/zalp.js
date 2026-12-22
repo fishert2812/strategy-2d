@@ -55,7 +55,7 @@ export const porogRaskola = (K, ved) => ved && K.raskol_dolya_ved != null ? K.ra
 // Доля веера планеты d, которая придёт в планету c0, при точке tq и ширине веера w — тот же расчёт, что sim.js → poslat и veer
 // (веер пополнения своей планеты не шире svob.svoya.veer_k её радиуса). Из долей складывается число «N✦» над целью залпа.
 export function dolya(S, P, d, tq, w, c0, n = 7) { if (c0 < 0 || !tq) return 0; const q = svoyaVPustote(S, P, d, tq) || tq, cel = q.cel == null ? -1 : q.cel, c = S.doma[cel], Sv = P.svob.svoya; let rb = w, k = 0;
-  if (Sv && Sv.veer_k && c && c.vlad === d.vlad && c !== d) rb = Math.min(rb == null ? 0 : rb, Sv.veer_k * rPop(P, c) / (Math.hypot(c.x - d.x, c.y - d.y) || 1));
+  if (Sv && Sv.veer_k && !q.pust && c && c.vlad === d.vlad && c !== d) rb = Math.min(rb == null ? 0 : rb, Sv.veer_k * rPop(P, c) / (Math.hypot(c.x - d.x, c.y - d.y) || 1));
   for (const L of veer(S, P, d, q.x, q.y, cel, rb, n).luchi) if (L.dom === c0) k++; return k / n; }
 
 // Своя планета под пальцем. Палец в её круге — она. Иначе палец в круге другой планеты — касание той планеты, своей нет.

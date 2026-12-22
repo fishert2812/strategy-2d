@@ -3,7 +3,7 @@
 - **Живая игра — «Неон» (proby/neon, Three.js).** Сначала proby/neon/README_DLYA_ISPOLNITELYA.md. Что дальше: design/doska.md.
 - **Правка игры (proby/neon/**, не тесты) начинается с документа АРИЗ**: design/<тема>/ariz_<имя>.md по шаблону docs/ariz_shablon.md, до сборки. Держит шаг `ariz` (L166). Правка по старому документу — строка «АРИЗ: путь» в коммите.
 - Правила: docs/pravila_proekta.md. Причины, проверки, старая игра на Godot: docs/spravochnik.md.
-- Приёмка — одна команда: `bash tools/check.sh`; итоговую строку (out/check.txt) и sha — в отчёт. Новый шаг — новый файл в tools/checks/, check.sh не трогать.
+- Приёмка — одна команда: `bash tools/check.sh`; итоговую строку (out/check.txt) и sha — в отчёт. Новый шаг — новый файл в tools/checks/ с весом в шапке («# вес: 25», секунды), check.sh и check_ves.txt не трогать.
 - Числа игры — в файлах данных. Героев, эффекты и значки кодом не рисуем. Файл в art/ и audio/ — строка в art/LICENSES.md. Один PR — одно видимое изменение, до 300 строк.
 
 Как работать (Anthropic для Opus 5.6, Роман 22.12):
