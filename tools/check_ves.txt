@@ -175,7 +175,7 @@ svob_razmer 25
 svob_set_pary 183
 svob_slova 60
 svob_ten 18
-svob_vecher 45
+svob_posle_finala 30
 svob_zagruzka 25
 svob_zalp 12
 svob_zhivoj 7
