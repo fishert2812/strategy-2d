@@ -12,7 +12,8 @@ const BLK = { blok: 8, uroven: 3, proigr: 0, vBloke: 0, boss: 0 }, ZV = {}; for 
 async function okno(galochka) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
   await p.addInitScript(z => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: BLK, neon_zv_urovni: ZV, ...(galochka === null ? {} : { neon_opyty: { galaktika: galochka ? 'vkl' : 'vykl' } }) });
   await p.goto(url + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 60000 });
-  if (galochka !== false) await p.waitForFunction(() => window.__neon.gk, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(700); return { p, osh, ctx }; }
+  // Карта теперь одна при любой галочке, поэтому ждём её всегда: без ожидания на медленной машине П1 смотрел раньше карты (PR 2169, 22.12).
+  await p.waitForFunction(() => window.__neon.gk, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(700); return { p, osh, ctx }; }
 const vid = p => p.evaluate(() => ({ holst: !!document.querySelector('canvas.gk'), klass: document.body.classList.contains('gk'), vid: window.__neon.gk ? window.__neon.gk.vid() : '', doroga: (() => { const d = document.querySelector('#doroga'); return d ? getComputedStyle(d).display : 'нет'; })(), sost: window.__neon.gk ? window.__neon.gk.sost().tek : '' }));
 const est = v => v.holst && v.klass && v.vid === 'sis' && v.doroga === 'none';
 // П1 (Роман 12.12: «старую карту из кода вообще уберите»): кода карты из звёзд в сборке нет — файла zvezdy.js нет, игра его не зовёт, в меню нет её холста; выключатель galaktika: vykl ничего не меняет.

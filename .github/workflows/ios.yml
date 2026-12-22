@@ -1,20 +1,28 @@
-# Сборка приложения «Неон» для iPhone (обёртка Capacitor, папка app/).
+# Сборка приложения для iPhone (обёртка Capacitor, папка app/): игра «Свободный выстрел» (app/sobrat.sh, умолчание).
 # Сейчас: сборка для симулятора без подписи — доказывает, что проект собирается на Xcode 26 (требование App Store с 28.04.2026).
 # После покупки Apple Developer: положить секреты (app/README.md), раскомментировать задание testflight внизу.
 name: ios
+# Когда идёт: PR, который меняет app/ или этот файл; main после любой правки игры или обёртки; ручной запуск.
+# PR только с правкой игры машину macOS не занимает (22.12 очередь к ним доходила до отмены): сборку игры для приложения на таком PR
+# проверяет 276_sobrat на Linux, а сборку Xcode — это же задание на main сразу после слияния.
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['app/**', 'proby/neon/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/ios.yml']
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  # на main идущую сборку не рвём: при частых слияниях она иначе не дошла бы до конца; ждёт только самый свежий коммит
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   simulyator:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # номер версии игры считается по истории (tools/web/svob_versiya.sh)
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
       - name: Xcode 26
@@ -36,7 +44,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO build | tail -40
           APP=build/Build/Products/Debug-iphonesimulator/App.app
-          test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy"
+          test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy" && test -f "$APP/zapas.js"
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
 
 # ---------- Задел: подпись и TestFlight. Включить, когда у Романа будет Apple Developer. ----------
@@ -54,6 +62,7 @@ jobs:
 #    timeout-minutes: 45
 #    steps:
 #      - uses: actions/checkout@v4
+#        with: { fetch-depth: 0 }
 #      - uses: actions/setup-node@v4
 #        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
 #      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)"

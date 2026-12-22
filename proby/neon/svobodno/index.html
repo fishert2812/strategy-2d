@@ -295,7 +295,7 @@ var.ik > var { display: block; width: 100%; height: 100%; background: color-mix(
 #zagruzka i::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 2px; background: linear-gradient(90deg, #19e3ff, #7b6cff); animation: zagr 1.1s ease-in-out infinite; }
 @keyframes zagr { from { left: -40%; } to { left: 100%; } }
 #zagruzka.ushla { opacity: 0; pointer-events: none; }
-#oshibka:not(:empty) { z-index: 950; }
+#oshibka:not(:empty) { z-index: 950; } html:not(.lab) #oshibka { display: none; } /* текст ошибки — для лаборатории (?lab=1, ?test=1); игроку он не нужен, журнал шлёт её сам (posylka.js) */ #zagruzka p { margin: 0; padding: 0 32px; font-size: 18px; line-height: 1.35; text-align: center; } #zagruzka.sboj i { visibility: hidden; }
 #novver { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 58px); display: none; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 24px; background: rgba(15, 18, 48, 0.94); box-shadow: inset 0 0 0 1.5px rgba(255, 200, 61, 0.6), 0 8px 24px rgba(0, 0, 0, 0.5); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; } body:has(#menu.on) #novver { display: flex; } #novver button { min-height: 40px; min-width: 0; margin: 0; padding: 0 16px; border: 0; border-radius: 20px; background: #ffc83d; color: #1a1200; font: inherit; }
 #karta .vor { display: none; } body.ui2 #karta.velk .vor { display: inline; } body.ui2 #karta.velk .vor polygon { fill: rgba(255, 61, 139, 0.1); stroke: var(--u-vrag); stroke-width: 2.5; stroke-linejoin: round; } body.ui2 #karta.velk .vor .zasov { stroke: var(--u-vrag); stroke-width: 3; stroke-linecap: round; opacity: 0.4; filter: drop-shadow(0 0 3px var(--u-vrag)); } body.ui2 #karta.velk .vor text { fill: var(--u-vrag); font: 800 11px var(--u-zag); letter-spacing: 0.14em; paint-order: stroke; stroke: #07061a; stroke-width: 4px; }
 body.ui2 #karta.velk .vor.prosn polygon { fill: rgba(255, 61, 139, 0.22); filter: drop-shadow(0 0 8px var(--u-vrag)); transform-box: fill-box; transform-origin: center; animation: vorpuls 1.4s ease-in-out infinite; } body.ui2 #karta.velk .vor.prosn .zasov { opacity: 1; stroke-dasharray: none; filter: drop-shadow(0 0 6px var(--u-vrag)); } @keyframes vorpuls { 50% { transform: scale(1.12); } } body.ui2 #karta.velk .vor.otkr polygon { fill: rgba(255, 200, 61, 0.08); stroke: var(--u-nagrada); stroke-width: 1.5; stroke-opacity: 0.35; filter: drop-shadow(0 0 6px rgba(255, 200, 61, 0.55)); } /* остывшие ворота: тёплое свечение, без пунктира */ body.ui2 #karta.velk .vor.otkr .zasov { display: none; }
@@ -396,6 +396,7 @@ body.ramka #menu .shtorka .avt { margin: 0; font-size: 11px; opacity: 0.5; } bod
 #otlovtekst .gl { height: 56px; min-height: 56px; border: 0; border-radius: 30px; background: linear-gradient(#19e3ff, #25d9f5); color: #04122a; font-size: 18px; font-weight: 800; box-shadow: 0 0 24px rgba(25, 227, 255, 0.35); }
 #otlovtekst .vtor { min-width: 0; height: 48px; min-height: 48px; border-radius: 24px; background: rgba(7, 6, 26, 0.55); border: 1px solid rgba(170, 180, 210, 0.35); color: #dfe8ff; font-size: 16px; font-weight: 600; box-shadow: none; }
 /* Неон 154: одна строка места — та же «Блок 2 · уровень 3 из 5» и кружки, что на главном, прямо над главной кнопкой итога, поражения, паузы и карточки */
+body.ramka #menu.dom .ostalos { font: 600 13px 'Inter', system-ui, sans-serif; color: rgba(234, 252, 255, 0.82); text-align: center; margin: 0 0 4px; } body.ramka #menu.dom .ostalos:has(+ .straz) { margin-bottom: 34px; }
 body.ramka .strokaBl.mesto { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; margin: 0; padding: 0; flex-shrink: 0; } body.ramka .strokaBl.mesto > span { display: flex; align-items: center; gap: 10px; }
 body.ramka .strokaBl.mesto b { font: 600 15px 'Inter', system-ui, sans-serif; color: rgba(234, 252, 255, 0.9); white-space: nowrap; } body.ramka .strokaBl.mesto.straz b { color: #ffb3cf; }
 body.ramka .strokaBl.mesto .ur5 { display: flex; justify-content: flex-start; gap: 7px; margin: 0; } body.ramka .strokaBl.mesto .ur5 i { width: 11px; height: 11px; } body.ramka .strokaBl.mesto .ur5 i.tut { width: 13px; height: 13px; box-shadow: inset 0 0 0 2px #25d9f5, 0 0 10px rgba(37, 217, 245, 0.7); } body.ramka .strokaBl.mesto .ur5 i.tut::after { inset: 1px; box-shadow: inset 0 0 0 1.5px #25d9f5; opacity: 1; animation-name: ur5q; }
@@ -492,6 +493,9 @@ body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } bo
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
   const vKesh = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ kesh: [location.href, ...performance.getEntriesByType('resource').map(e => e.name)] })).catch(() => {}); // первый заход: всё скачанное — в кэш воркера
   addEventListener('load', () => { setTimeout(vKesh, 3000); setTimeout(vKesh, 15000); }); }
+const Qz = new URLSearchParams(location.search); try { if (Qz.get('lab') === '1' || Qz.has('test') || (Qz.get('lab') !== '0' && localStorage.getItem('neon_lab') === '1')) document.documentElement.classList.add('lab'); } catch (_) {}
+{ const f0 = window.fetch.bind(window), zhdu = [500, 1500]; // слабая связь: файл игры не дошёл — просим ещё раз сами, до двух раз
+  window.fetch = async (u, o) => { for (let i = 0; ; i++) { try { return await f0(u, o); } catch (e) { const a = new URL(u.url || u, location.href); if (i >= zhdu.length || a.origin !== location.origin || o && (o.method && o.method !== 'GET' || o.signal)) throw e; await new Promise(k => setTimeout(k, zhdu[i])); } } }; }
 window.addEventListener('error', e => { document.getElementById('oshibka').textContent += (e.message || e) + '\n'; });
 window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -499,7 +503,10 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 </script>
 <script type="module">
 const v = new URLSearchParams(location.search).get('v') || Date.now();
-import('./main.js?v=' + v);
+// Не дошёл файл самой игры: открываем заново сами, до двух раз; потом зовём коснуться. Без этого заставка висела вечно.
+const N = 'neon_zagr', n = () => +(sessionStorage.getItem(N) || 0), zanovo = () => location.reload();
+import('./main.js?v=' + v).then(() => sessionStorage.removeItem(N), e => { document.getElementById('oshibka').textContent += (e && e.message || e) + '\n'; const z = document.getElementById('zagruzka'); if (!z || window.__neon) return; const k = n(); sessionStorage.setItem(N, k + 1);
+  if (k < 2) { setTimeout(zanovo, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', zanovo, { once: true }); });
 </script>
 </body>
 </html>
