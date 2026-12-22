@@ -1,17 +1,19 @@
 import XCTest
 
 /// Проба в симуляторе (.github/workflows/ios.yml, цель добавляет cel.rb): настоящий палец проходит бой 1.1,
-/// приложение убивают сразу после записи звёзд и запускают снова, потом стирают данные сайта WKWebView и запускают ещё раз.
+/// приложение убивают (SIGKILL из соседнего потока) сразу после записи звёзд и запускают снова, потом стирают данные сайта WKWebView и запускают ещё раз.
 /// Состояние игры читает сценарий proba.js (только сборка Debug). Кадры и паспорт — в /tmp/neon_proba на машине сборки.
 final class Proba: XCTestCase {
     let papka = "/tmp/neon_proba"
     let app = XCUIApplication()
     var zapusk = 0
     var pasport: [String] = []
+    var masshtab: CGFloat = 1  // точек экрана на CSS-пиксель страницы
+    var ubitMs = -1.0          // сколько мс прошло от замеченной записи звёзд до убийства приложения
     var fajl: String { "\(papka)/sost\(zapusk).json" }
 
     func pishi(_ s: String) {
-        pasport.append(s)
+        pasport.append(s.replacingOccurrences(of: "\n", with: ""))
         try? pasport.joined(separator: "\n").write(toFile: papka + "/pasport.txt", atomically: true, encoding: .utf8)
     }
     func kadr(_ imya: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(papka)/\(imya).png")) }
@@ -28,11 +30,10 @@ final class Proba: XCTestCase {
     func proval(_ chto: String) { kadr("proval"); pishi("ПРОВАЛ: " + chto); XCTFail(chto) }
     func chislo(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
     func zvezdy(_ s: [String: Any]) -> [String: Any] { s["zvezdy"] as? [String: Any] ?? [:] }
-    func letit(_ s: [String: Any]) -> Bool { chislo(s["letit"]) > 0 && chislo(s["itog"]) == 0 && (s["menu"] as? String) == "" }
+    func dom() -> [String] { ((try? String(contentsOfFile: fajl + ".dom", encoding: .utf8)) ?? "").components(separatedBy: "\n") }  // контейнер и pid приложения
     /// Точка страницы (CSS-пиксели) на экране приложения.
-    func tochka(_ s: [String: Any], _ x: Any?, _ y: Any?) -> XCUICoordinate {
-        let k = app.frame.width / max(1, chislo(s["shir"]))
-        return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: chislo(x) * k, dy: chislo(y) * k))
+    func tochka(_ x: Any?, _ y: Any?) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: chislo(x) * masshtab, dy: chislo(y) * masshtab))
     }
     /// Запуск приложения на русском; ждём главный экран с кнопкой «Играть».
     func zapustit() -> [String: Any] {
@@ -63,28 +64,44 @@ final class Proba: XCTestCase {
         if (s["igra"] as? String) != "svobodno" || chislo(s["versiya"]) <= 195 { proval("собрана не та игра или номер версии застыл") }
         if !zvezdy(s).isEmpty { proval("первый запуск не чистый") }
         kadr("sim_glavnyj")
+        masshtab = app.frame.width / max(1, chislo(s["shir"]))
         let kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
-        tochka(s, kn.first, kn.last).tap()
-        _ = zhdat("поле боя") { ($0["menu"] as? String) == "" && chislo($0["t"]) > 0.5 }
-        // бой: из самой полной своей планеты тянем в самую слабую чужую, пока партия не кончится
-        var zalpov = 0, kadrBoya = false
-        let konec = Date().addingTimeInterval(240)
-        while Date() < konec {
-            s = sost()
-            if chislo(s["itog"]) != 0 { break }
-            let doma = (s["doma"] as? [[String: Any]]) ?? []
-            guard let iz = doma.filter({ chislo($0["v"]) == 1 && chislo($0["n"]) >= 2 }).max(by: { chislo($0["n"]) < chislo($1["n"]) }),
-                  let v = doma.filter({ chislo($0["v"]) != 1 }).min(by: { chislo($0["n"]) < chislo($1["n"]) }) else { usleep(200_000); continue }
-            tochka(s, iz["x"], iz["y"]).press(forDuration: 0.05, thenDragTo: tochka(s, v["x"], v["y"]), withVelocity: .fast, thenHoldForDuration: 0)
-            zalpov += 1
-            if !kadrBoya { let bylo = letit(sost()); kadr("sim_boj"); kadrBoya = bylo && letit(sost()) }  // залп летел и до кадра, и после
+        tochka(kn.first, kn.last).tap()
+        _ = zhdat("поле боя") { ($0["boj"] as? Bool) == true && chislo($0["t"]) > 0.5 }
+        // сторож в соседнем потоке: звёзды записаны — приложение убито тут же, не дожидаясь конца жеста
+        let pid = Int32(dom().last ?? "") ?? 0
+        DispatchQueue.global().async {
+            while true {
+                let z = self.sost()
+                if self.zvezdy(z)["1.1"] != nil { if kill(pid, SIGKILL) == 0 { self.ubitMs = Date().timeIntervalSince1970 * 1000 - self.chislo(z["t_zv"]) }; return }
+                usleep(20_000)
+            }
         }
-        if !kadrBoya { proval("залп в полёте в кадр не попал") }
-        s = zhdat("победа и запись звёзд", 20) { chislo($0["itog"]) != 0 && (chislo($0["itog"]) != 1 || self.zvezdy($0)["1.1"] != nil) }
-        let ms = Int(Date().timeIntervalSince1970 * 1000 - chislo(s["t_zv"]))
-        app.terminate()
-        if chislo(s["itog"]) != 1 { proval("бой 1.1 проигран") }
-        pishi("бой 1.1: победа за \(zalpov) залпов настоящим пальцем, \(Int(chislo(s["t"]))) с партии; приложение убито через \(ms) мс после того, как сценарий увидел запись звёзд")
+        // бой: из самой полной своей планеты тянем в самую слабую чужую, пока партия не кончится.
+        // Кадр боя снимает сборка (ios.yml), когда в полёте не меньше 4 искр. Жест по убитому приложению — не провал.
+        var zalpov = 0
+        let konec = Date().addingTimeInterval(240), myagko = XCTExpectedFailure.Options()
+        myagko.isStrict = false
+        continueAfterFailure = true
+        XCTExpectFailure("приложение убито посреди жеста", options: myagko) {
+            while Date() < konec && ubitMs < 0 {
+                s = sost()
+                if chislo(s["itog"]) != 0 { usleep(200_000); continue }
+                let doma = (s["doma"] as? [[String: Any]]) ?? []
+                guard let iz = doma.filter({ chislo($0["v"]) == 1 && chislo($0["n"]) >= 2 }).max(by: { chislo($0["n"]) < chislo($1["n"]) }),
+                      let v = doma.filter({ chislo($0["v"]) != 1 }).min(by: { chislo($0["n"]) < chislo($1["n"]) }) else { usleep(200_000); continue }
+                tochka(iz["x"], iz["y"]).press(forDuration: 0.05, thenDragTo: tochka(v["x"], v["y"]), withVelocity: .fast, thenHoldForDuration: 0)
+                zalpov += 1
+            }
+        }
+        continueAfterFailure = false
+        s = sost()
+        if ubitMs < 0 { proval(chislo(s["itog"]) == 2 ? "бой 1.1 проигран" : "победы и записи звёзд не дождались или приложение не убилось (pid \(pid))") }
+        let boj = (try? String(contentsOfFile: papka + "/boj.txt", encoding: .utf8)) ?? ""
+        if !boj.contains("после") || !FileManager.default.fileExists(atPath: papka + "/sim_boj.png") { proval("залп в полёте в кадр не попал: \(boj)") }
+        pishi("бой 1.1: победа за \(zalpov) залпов настоящим пальцем, \(Int(chislo(s["t"]))) с партии; кадр боя: \(boj)")
+        pishi("приложение убито (SIGKILL) через \(Int(ubitMs)) мс после того, как сценарий увидел запись звёзд (сценарий смотрит раз в 100 мс)")
+        sleep(2)
 
         s = zapustit()
         proverit(s, "запуск 2, после убийства")
@@ -92,7 +109,7 @@ final class Proba: XCTestCase {
         app.terminate()
 
         // iOS стёрла данные сайта: удаляем папки WebsiteData в контейнере приложения
-        let wk = try String(contentsOfFile: fajl + ".dom", encoding: .utf8) + "/Library/WebKit"
+        let wk = dom()[0] + "/Library/WebKit"
         let vse = FileManager.default.subpaths(atPath: wk) ?? [], sterto = vse.filter { $0.hasSuffix("WebsiteData") }
         for p in sterto { try? FileManager.default.removeItem(atPath: wk + "/" + p) }
         pishi("стёрты данные сайта: папок WebsiteData \(sterto.count), всего путей в Library/WebKit было \(vse.count), localStorage среди них \(vse.contains { $0.lowercased().contains("localstorage") } ? "был" : "НЕ НАЙДЕН")")

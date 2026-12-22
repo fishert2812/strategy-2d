@@ -24,7 +24,7 @@ class NeonViewController: CAPBridgeViewController {
         // В сборке Release этого кода нет.
         let okr = ProcessInfo.processInfo.environment
         if let js = okr["PROBA_JS"], let fajl = okr["PROBA_FAJL"] {
-            try? NSHomeDirectory().write(toFile: fajl + ".dom", atomically: true, encoding: .utf8)
+            try? "\(NSHomeDirectory())\n\(ProcessInfo.processInfo.processIdentifier)".write(toFile: fajl + ".dom", atomically: true, encoding: .utf8)
             stranica.add(Pisar(fajl), name: "proba")
             stranica.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         }
