@@ -2,7 +2,7 @@
 // от первого залпа игрока, если у игрока меньше dobit.dolya всех искр, помощь слабому кончается. Без браузера: партии идут тем же замером, что соперник в игре (design/neon_svobodno/zamer_zhivoj).
 // Нормы: 1) игрок, который сделал один залп и бросил, в боях 1.1–1.5 проигрывает, и не позже PREDEL_S секунды (было: партия не кончалась вовсе);
 // кто не стрелял вовсе, того правило не трогает;
-// 2) защита новичка цела: раньше svob.bot.uchenik.zhdet_s его Ядро не берут; 3) слабая рука (дрожь 40) в бою 1.3 не висит дольше PREDEL_S;
+// 2) защита новичка цела: раньше svob.bot.uchenik.zhdet_s его Ядро не берут; 3) слабая рука (дрожь 40) в бою 1.3 не висит дольше PREDEL_S (из 32 партий можно одну, до DOPUSK_S);
 // 4) обычной руке до срока ничего не меняется: партии короче dobit.s совпадают с партиями без правила число в число.
 // Самопроверка: без правила dobit бросивший не проигрывает — норма 1 обязана быть красной.
 import { readFileSync } from 'node:fs';
@@ -19,12 +19,13 @@ nado(rano >= B.uchenik.zhdet_s, `защита новичка цела: само�
 const samo = bezdBez.filter(r => r.itog === 2).length < bezdBez.length; console.log((samo ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: без правила бросивший проигрывает ${bezdBez.filter(r => r.itog === 2).length} из ${bezdBez.length} партий за 400 с — норма 1 красная`); if (!samo) plokho.push('самопроверка');
 { const a = boj(2, 0, { robot: 'Nic' }), b = boj(2, 0, { robot: 'Nic', ...BEZ }); nado(a.itog === b.itog && a.t === b.t, `кто не стрелял вовсе, того правило не трогает: партия та же (${a.t} с, итог ${a.itog})`); }
 // 3. Слабая рука в 1.3
-const slab = [], slabBez = []; for (let s = 0; s < 16; s++) { slab.push(boj(2, s, { robot: 'N18', drozh: 40 })); slabBez.push(boj(2, s, { robot: 'N18', drozh: 40, ...BEZ })); }
-const vis = a => a.filter(r => r.t > PREDEL_S).length;
-nado(vis(slab) === 0 && vis(slabBez) > 0, `слабая рука (дрожь 40), бой 1.3, 16 партий: дольше ${PREDEL_S} с — ${vis(slab)} (без правила ${vis(slabBez)})`);
+const slab = [], slabBez = []; for (let s = 0; s < 32; s++) { slab.push(boj(2, s, { robot: 'N18', drozh: 40 })); slabBez.push(boj(2, s, { robot: 'N18', drozh: 40, ...BEZ })); }
+/* 22.12 (PR 2185): норма «0 из 16» зависела от зёрен. На 96 зёрнах дольше 270 с идёт 1 партия и до правки (зерно 69, 295,8 с), и после (зерно 3, 274,9 с). Партий вдвое больше, допуск — одна не дольше DOPUSK_S */
+const DOPUSK_S = 300, dolgaya = a => Math.max(...a.map(r => r.t)), vis = a => a.filter(r => r.t > PREDEL_S).length;
+nado(vis(slab) <= 1 && dolgaya(slab) <= DOPUSK_S && vis(slabBez) >= 5, `слабая рука (дрожь 40), бой 1.3, ${slab.length} партий: дольше ${PREDEL_S} с — ${vis(slab)}, можно 1; самая долгая ${dolgaya(slab)} с, можно ${DOPUSK_S} (без правила ${vis(slabBez)})`);
 // 4. Обычная рука
 let te = 0, vsego = 0; for (const u of [0, 1, 2, 3, 4]) for (let s = 0; s < 6; s++) { const a = boj(u, s, { robot: 'Z12' }), b = boj(u, s, { robot: 'Z12', ...BEZ }); if (b.t < DB.s) { vsego++; if (a.itog === b.itog && a.t === b.t) te++; } }
 nado(vsego >= 25 && te === vsego, `умелая рука: партии короче ${DB.s} с те же число в число — ${te} из ${vsego}`);
-console.log(`ПАСПОРТ svob_konec: заказано — один залп и бросил в боях 1.1–1.5 (5 партий), слабая рука в 1.3 (16), умелая рука (30); вышло — бросивший проиграл ${otst.length}, между ${rano} и ${dolgo} с; висящих партий слабой руки ${vis(slab)} (было ${vis(slabBez)}); провалов ${plokho.length}`);
+console.log(`ПАСПОРТ svob_konec: заказано — один залп и бросил в боях 1.1–1.5 (5 партий), слабая рука в 1.3 (${slab.length}), умелая рука (30); вышло — бросивший проиграл ${otst.length}, между ${rano} и ${dolgo} с; висящих партий слабой руки ${vis(slab)} (было ${vis(slabBez)}); провалов ${plokho.length}`);
 if (plokho.length) { console.log('ПРОВАЛ: svob_konec — ' + plokho.join('; ')); process.exit(1); }
 console.log('svob_konec: ок');

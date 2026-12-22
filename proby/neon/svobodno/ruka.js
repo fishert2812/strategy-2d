@@ -42,6 +42,21 @@ export function vystrel(dx, dy, k, sila, Z, bez, t) { const o = otdacha(dx, dy, 
 // Сдвиг камеры от отдачи в миг t (тает по квадрату): main.js прибавляет его к тряске.
 export function sdvig(t) { if (!otd) return [0, 0]; const f = 1 - (t - otd.t) / otd.s; if (f <= 0 || f > 1) { otd = null; return [0, 0]; } return [otd.x * f * f, otd.y * f * f]; }
 
+// Собранный залп (svob.zhest.sobran; design/neon_svobodno/bez_avtonavodki_2212/ariz_bez_avtonavodki.md, правки вторая и третья): автонаводки нет, и свести залп с нескольких планет
+// в одну цель — заслуга руки. Искры planet планет одного трудного жеста игрока пришли в одну чужую или ничью планету — короткий ответ звуком и рукой. На экране нового нет, правил боя не меняет.
+// Трудный жест (sobran.trud): ветер не слабее trud.veter клеток в секунду или планет в жесте не меньше trud.planet. Обычный сбор без ветра с двух планет молчит: это рутина, ответ на неё — шум.
+// zhest — игрок отпустил жест: ist — планеты жеста, sled — номер следующей искры поля (sim.js: S.sled), у искр этого жеста номер не меньше; svoya — палец на своей планете (пополнение — не выстрел);
+// veter — сила ветра на поле в миг жеста (0 — ветра нет). Рука помнит каждый жест, и жест с одной планеты, и пополнение: иначе их искры пошли бы в счёт прежнего жеста той же планеты (ложный ответ).
+// sobran — событие поля e (удар, захват, подмога; e.iz — планета-источник, e.isk — номер искры): ответ { noty, vibro, tryaska } один раз на цель жеста или null.
+// Подмога в счёт идёт, только если цель этим жестом уже били: первая планета взяла цель, искры второй пришли следом — залп всё равно собран.
+let zhesty = [];
+export function zhest(ist, sled, svoya, Z, veter = 0) { const O = Z && Z.sobran; zhesty = zhesty.filter(g => g.sled <= sled); /* новая партия: счёт искр пошёл заново */ if (!O) return; const T = O.trud;
+  zhesty.push({ ist: new Set(ist), sled, cel: {}, dano: {}, otv: !svoya && ist.length >= O.planet && (!T || Math.abs(veter) >= T.veter && T.veter > 0 || ist.length >= T.planet) }); if (zhesty.length > O.pomnit) zhesty.shift(); }
+export function sobran(e, Z) { const O = Z && Z.sobran; if (!O || e.vlad !== 1 || e.iz == null || e.isk == null) return null;
+  let g = null; for (const q of zhesty) if (q.sled <= e.isk && q.ist.has(e.iz)) g = q; if (!g || !g.otv) return null; // последний жест с этой планетой, отпущенный до вылета искры; жест с одной планеты, пополнение и рутина не отвечают
+  let c = g.cel[e.dom]; if (!c) { if (e.tip === 'podmoga') return null; c = g.cel[e.dom] = new Set(); } c.add(e.iz); if (c.size < O.planet || g.dano[e.dom]) return null; g.dano[e.dom] = true;
+  return { noty: O.noty.map((n, i) => ({ imya: 'sobran' + (i || ''), f0: n[0], f1: n[1], dl: n[2], gr: n[3], vid: 'triangle', cherez: n[4] || 0 })), vibro: O.vibro, tryaska: O.tryaska }; }
+
 // Портал: искра вошла — тон вниз (затянуло), через cherez вышла — тон вверх (выплюнуло), на выходе кольцо. Залп из многих искр —
 // один «вдох-выдох» за pauza_s на сторону. Чужая искра тише в chuzhoj_k и без вибрации.
 const portT = {};
