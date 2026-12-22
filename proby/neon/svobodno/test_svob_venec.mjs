@@ -55,12 +55,13 @@ if (ZV.every(z => S.r[z] && P.r[z])) { const s = S.r, p0 = P.r, D = 12;
   await p.waitForTimeout(4500);
   const tma = () => p.evaluate(TMA => { const cv = document.querySelector('canvas.gk'), q = window.__neon.gk.tochka('2.3'); if (!cv || !q) return null; const g = cv.getContext('2d'), k = cv.width / cv.getBoundingClientRect().width, N = 9, d = g.getImageData(Math.round((q.x - N) * k), Math.round((q.y - N) * k), Math.round(2 * N * k) + 1, Math.round(2 * N * k) + 1); let n = 0, mn = 255;
     for (let y = -N; y <= N; y++) for (let x = -N; x <= N; x++) { if (Math.hypot(x, y) > N) continue; const i = 4 * (Math.round((y + N) * k) * d.width + Math.round((x + N) * k)), ya = 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]; mn = Math.min(mn, ya); if (ya <= TMA) n++; } return { n, mn: Math.round(mn) }; }, TMA);
-  const it = await tma(), zap = await p.evaluate(() => [localStorage.getItem('neon_oc_urovni'), [...document.querySelectorAll('.svoc')].map(e => e.textContent).filter(Boolean)]);
+  const it = await tma(), zap = await p.evaluate(() => [localStorage.getItem('neon_oc_urovni'), [...document.querySelectorAll('.svoc')].map(e => e.textContent).filter(Boolean), localStorage.getItem('neon_sled_urovni')]);
   await p.reload(); await p.waitForFunction(() => window.__neon && window.__neon.gk && window.__neon.gk.kadrov() > 10, null, { timeout: 30000 }); await p.waitForTimeout(3000); const ka = await tma(); await ctx.close();
   const z = JSON.parse(zap[0] || '{}'), f = q => q ? `${q.n} тёмных точек, темнее всего ${q.mn}` : 'звезды нет';
   console.log(`ПАСПОРТ пути: заказана 1 партия уровня 2.3 с победой из ямы; на деле гребень до ямы ${oc.greben}, яма ${oc.yama}; строка итога «${zap[1][0] || ''}»; запись ${zap[0]}; диск на итоге: ${f(it)}; на карте после перезагрузки: ${f(ka)}`);
   nado(!osh.length, 'путь: ошибок скрипта нет' + (osh[0] ? ': ' + osh[0] : ''));
   nado(oc.yama >= g1 && oc.greben >= K.porog, `путь: игра сама насчитала гребень ${oc.greben} и яму ${oc.yama} (нужно от ${K.porog} и от ${g1})`);
+  { const sl = (JSON.parse(zap[2] || '{}'))['2.3']; nado(!!sl && sl.s.length === 12 && sl.y === oc.yama && sl.s.some(v => v < 0) && sl.s.some(v => v > 0), `путь: след боя записан: 12 частей, яма ${sl && sl.y}, части ${sl && sl.s} (шаг 0 ступени 3)`); }
   nado(zap[1].some(t => t.includes(String(oc.yama))), `путь: на итоге строка с ямой ${oc.yama} («${zap[1][0] || 'нет'}»)`);
   nado(z['2.3'] === oc.yama, `путь: в телефон записана яма уровня 2.3 (${z['2.3']})`);
   nado(it && it.n >= 20, `путь: на итоге партии диск тёмный, не серый (${f(it)}; нужно от 20 точек темнее ${TMA})`);
