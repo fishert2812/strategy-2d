@@ -1,0 +1,31 @@
+// test_svob_zov_zhdet: «Решающая зовёт», шаг 2 — зов друга ждёт итога одиночного боя (АРИЗ design/neon_svobodno/reshayushchaya_2212/ariz_reshayushchaya_2212.md).
+// Две вкладки (?svyaz=vkladki), друзья по ссылке. Друг идёт свой бой; хозяин зовёт его из списка друзей.
+// Пока бой идёт — окна зова у друга нет, бой не прерван. Бой кончился — окно зова на итоге; «Играть» ведёт обоих в дуэль.
+// Самопроверка: onlajn.js без ожидания (зов показывается сразу) обязан дать красное на шаге «окна зова в бою нет».
+// Запуск: node proby/neon/svobodno/test_svob_zov_zhdet.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
+import path from 'node:path'; import { execSync } from 'node:child_process';
+const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
+const URL0 = process.argv[2]; if (!URL0) { console.log('нужен адрес'); process.exit(2); } const t00 = Date.now();
+const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const LOM = 'if (zovZhdat(m, q => this.zovut(q), vPochtu)) return;'; // строка onlajn.js, что откладывает зов; в самопроверке её нет
+async function para(slomat) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = [], Q = []; let podmen = 0; const nd = (ok, t, k) => Q.push([!!ok, t, k]);
+  if (slomat) await ctx.route('**/onlajn.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в onlajn.js нет строки ожидания зова — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replace(LOM, '') }); });
+  const A = await ctx.newPage(), B = await ctx.newPage(), U = URL0 + (URL0.includes('?') ? '&' : '?') + 'svyaz=vkladki'; for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(n + ': ' + e.message));
+  await A.goto(U + '&profil=a'); await A.waitForFunction(() => window.__onlajn && document.querySelector('#menu.on') && localStorage.getItem('neon_yaa'), null, { timeout: 60000 }); const idA = await A.evaluate(() => JSON.parse(localStorage.getItem('neon_yaa')).id);
+  await B.goto(U + '&profil=b&test=1&drug_id=' + idA + '&imya=A'); /* test=1 — у вкладки друга есть __neon.konec: бой кончаем сами */ await B.waitForFunction(() => window.__onlajn && document.querySelector('#menu.on') && localStorage.getItem('neon_yab'), null, { timeout: 60000 }); const idB = await B.evaluate(() => JSON.parse(localStorage.getItem('neon_yab')).id);
+  const druzya = await A.waitForFunction(id => (JSON.parse(localStorage.getItem('neon_druzyaa') || '[]')).some(d => d.id === id), idB, { timeout: 20000 }).then(() => true, () => false); nd(druzya, 'друг открыл ссылку «добавь меня»: оба в друзьях друг у друга', 'druzya');
+  await B.click('[data-m="dalshe"]'); const boj = await B.waitForFunction(() => window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 1 && !document.querySelector('#menu').classList.contains('on'), null, { timeout: 30000 }).then(() => true, () => false); nd(boj, 'друг идёт свой бой с компьютером', 'boj');
+  await B.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); /* записка «я тут» друга уходит сейчас, а не через минуту: хозяин видит его в сети */
+  await A.evaluate(() => document.querySelector('#menu button[data-m="drug"]').click()); const kn = await A.waitForSelector(`[data-m="dr_zov"][data-id="${idB}"]`, { timeout: 20000, state: 'attached' }).then(() => true, () => false); if (kn) await A.evaluate(id => document.querySelector(`[data-m="dr_zov"][data-id="${id}"]`).click(), idB);
+  nd(kn, 'хозяин зовёт друга из списка друзей', 'zovet'); const t1 = await B.evaluate(() => window.__neon.S.t); await B.waitForTimeout(4000);
+  const vb = await B.evaluate(() => ({ okno: !!document.querySelector('#zov'), zhdet: !!window.__onlajn.sost().zovZhdet, t: window.__neon.S.t, itog: window.__neon.S.itog, menu: document.querySelector('#menu').classList.contains('on') }));
+  nd(!vb.okno && (slomat || vb.zhdet) && vb.t > t1 + 2 && !vb.itog && !vb.menu, `зов пришёл в бою: окна зова нет (${vb.okno ? 'есть' : 'нет'}), зов ждёт (${vb.zhdet}), бой идёт дальше (${t1.toFixed(1)} → ${vb.t.toFixed(1)} с)`, 'v_boyu');
+  if (!slomat) { await B.evaluate(() => window.__neon.konec(2)); const ok1 = await B.waitForSelector('#zov button[data-z="da"]', { timeout: 8000 }).then(() => true, () => false); nd(ok1, 'бой кончился: окно зова появилось на итоге', 'na_itoge');
+    if (ok1) { await B.click('#zov button[data-z="da"]'); const idet = await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8, null, { timeout: 40000 }))).then(() => true, () => false); nd(idet, '«Играть»: у обоих идёт дуэль', 'duel'); } }
+  nd(!osh.length, 'ошибок страниц нет' + (osh.length ? ': ' + [...new Set(osh)].slice(0, 2).join(' | ') : ''), 'oshibki'); await ctx.close(); return { Q, podmen }; }
+const q = await para(false); let samo = 'пропущена (BEZ_SAMO)', samoOk = true;
+if (!process.env.BEZ_SAMO) { const s = await para(true), r = s.Q.find(x => x[2] === 'v_boyu'), doR = s.Q.filter(x => ['druzya', 'boj', 'zovet'].includes(x[2])).every(x => x[0]); samoOk = s.podmen >= 1 && doR && r && !r[0];
+  samo = samoOk ? `красная, как надо (подмен ${s.podmen}): ${r[1]}` : `НЕ сработала: подмен ${s.podmen}; ` + s.Q.map(x => (x[0] ? 'ok ' : 'ПРОВАЛ ') + x[1]).join(' | '); }
+let provalov = samoOk ? 0 : 1; for (const [ok, t] of q.Q) { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) provalov++; }
+console.log(`ПАСПОРТ: заказано 2 пары вкладок 390×844 (зов в бою и самопроверка); вышло: проверок ${q.Q.length}; самопроверка: ${samo}; ${Math.round((Date.now() - t00) / 1000)} с`);
+console.log(provalov ? `svob_zov_zhdet: ПРОВАЛОВ ${provalov}` : `svob_zov_zhdet: ок, проверок ${q.Q.length + (process.env.BEZ_SAMO ? 0 : 1)}`); await b.close(); process.exit(provalov ? 1 : 0);
