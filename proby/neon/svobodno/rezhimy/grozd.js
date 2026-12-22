@@ -15,8 +15,10 @@ export const dalnost = S => Q(S).dal + Math.max(0, S.t - Q(S).rastyot_s) * Q(S).
 
 // Дороги от Ядра по телу: id → id предыдущей. Чего нет в списке, то оторвано.
 export function telo(S, kto) { const k = S.pl[kto - 1], iz = new Map([[k.id, -1]]), och = [k]; while (och.length) { const a = och.shift(); for (const b of S.pl) if (b.vlad === kto && b.doma && !iz.has(b.id) && kasayutsya(a, b)) { iz.set(b.id, a.id); och.push(b); } } return iz; }
-export function doroga(S, id) { const iz = telo(S, S.pl[id].vlad), o = []; for (let i = id; i !== undefined && i >= 0; i = iz.get(i)) o.push(i); return o.reverse(); }
+export function doroga(S, id) { if (!S.pl[id].vlad || !S.pl[id].doma) return []; const iz = telo(S, S.pl[id].vlad), o = []; for (let i = id; i !== undefined && i >= 0; i = iz.get(i)) o.push(i); return o.reverse(); }
 export const vZalpe = (S, id) => doroga(S, id).reduce((s, i) => s + Math.floor(S.pl[i].n * Q(S).dolya), 0);
+// Хватит ли залпа из a, чтобы взять c: считаем рост планеты за время полёта и броню Ядра.
+export const hvatit = (S, a, c) => { const Z = Q(S), hq = c.tip === 'hq', t = Z.razgon_s * doroga(S, a.id).length / 4 + Z.za_s + dal(a, c) / Z.skor; return vZalpe(S, a.id) >= (c.n + (c.vlad ? t * (hq ? Z.rost_yadra : Z.rost) : 0)) * (hq ? Z.bronya : 1); };
 export const gotova = (S, kto) => S.t >= S.zar[kto];
 
 export function zalp(S, id, ux, uy) { const d = S.pl[id], kto = d.vlad, Z = Q(S); if (S.itog || !kto || !d.doma || !gotova(S, kto)) return 0; const put = doroga(S, id); let k = 0; for (const i of put) { const n = Math.floor(S.pl[i].n * Z.dolya); S.pl[i].n -= n; k += n; } if (!k) return 0; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L; S.zar[kto] = S.t + Z.zaryad_s; const z = S.nomer++, D = dalnost(S);
@@ -48,6 +50,6 @@ export function hod(S, kto, sila = S.sila) { const Z = Q(S), iz = telo(S, kto), 
 // Что отвалится у соперника, если выбить планету c: показываем при прицеле.
 export function otpadet(S, c) { if (!c.vlad || !c.doma || c.tip === 'hq') return []; const v = c.vlad, bylo = [...telo(S, v).keys()]; c.vlad = 0; const iz = telo(S, v); c.vlad = v; return bylo.filter(i => i !== c.id && !iz.has(i)); }
 // Есть ли куда бросать: чужая или ничья планета на дальности хотя бы рядом с лучом. Бросок совсем в пустоту искр не тратит, промах мимо планеты — тратит.
-export function estCel(S, d, ux, uy) { const u = Math.atan2(uy, ux), D = dalnost(S); return S.pl.some(q => { if (q.vlad === d.vlad || q.letit) return false; const L = dal(d, q), e = Math.atan2(q.y - d.y, q.x - d.x) - u; return L - q.r < D && Math.abs(Math.atan2(Math.sin(e), Math.cos(e))) < 0.22 + q.r / L; }); }
+export function estCel(S, d, ux, uy) { const u = Math.atan2(uy, ux), D = dalnost(S); return S.pl.some(q => { if (q.vlad === d.vlad || q.letit) return false; const L = dal(d, q), e = Math.atan2(q.y - d.y, q.x - d.x) - u; return L - q.r < D && Math.abs(Math.atan2(Math.sin(e), Math.cos(e))) < 0.08 + q.r / L; }); }
 export function bot(S, kto, sila = S.sila) { const Z = Q(S); if (S['zam' + kto] && S.t >= S['zam' + kto].t) { const q = S['zam' + kto], a = S.pl[q.a]; S['zam' + kto] = null; if (a.vlad === kto && a.doma) { const u = Math.atan2(q.c.y - a.y, q.c.x - a.x) + (S.r() + S.r() + S.r() - 1.5) * mezh(...Z.drozh, sila); zalp(S, q.a, Math.cos(u), Math.sin(u)); } }
   if (S.t < S.botT[kto] || S['zam' + kto] || !gotova(S, kto)) return; const h = hod(S, kto, sila); S.botT[kto] = S.t + mezh(...Z.pauza, sila) * (0.7 + S.r() * 0.6); if (h) { h.a.zamah = 0.4; S['zam' + kto] = { a: h.a.id, c: h.c, t: S.t + 0.4 }; } }
