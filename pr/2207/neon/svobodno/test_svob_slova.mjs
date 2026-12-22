@@ -96,6 +96,18 @@ nado(!!stratRano && !!sovRano, `самопроверка: партия 3-я — 
   const derzhat = n => p4.evaluate(n => { clearInterval(window.__dz); window.__dz = setInterval(() => { for (const d of window.__neon.S.doma) if (d.vlad === 1) d.n = n; }, 50); }, n), stroka = () => p4.evaluate(() => { const pd = document.querySelector('#podskazka'); return pd.style.opacity === '0' ? '' : pd.textContent; });
   await derzhat(1); await p4.waitForTimeout(9000); const pusto = await stroka(); await derzhat(20); await p4.waitForTimeout(2500); const est = await stroka(); await p4.evaluate(() => clearInterval(window.__dz));
   nado(!/Ядро/.test(pusto), `у игрока по 1 искре, простой 9 с: строка «${pusto}» — про Ядро молчит`); nado(/Ядро/.test(est), `самопроверка: искры вернулись (по 20) — строка простоя пришла («${est}»)`); }
+// Слова не врут: крепость Ядра в «Как играть» равна числу игры (svob.bronya_hq), совет о промахах не называет камней — они есть не в каждом бою.
+{ const J = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), D = J('neon.json'), E = J('en.json'), k = D.svob.bronya_hq;
+  const krepost = t => { const m = /(?:Ядро крепче в|Core is) ([\d.,]+)/.exec(t.join(' ')); return m ? +m[1].replace(',', '.') : null; }, kamni = t => /камн|rock/i.test(t);
+  for (const [gde, t] of [['ru', D.svob.kak_igrat], ['ru, меню', D.kak_igrat], ['en', E.dannye.svob.kak_igrat], ['en, меню', E.dannye.kak_igrat]]) nado(krepost(t) === k, `«Как играть» (${gde}): Ядро крепче в ${krepost(t)}, в игре ${k}`);
+  for (const t of [D.tekst.sozv.sovet_mimo, E.tekst.sozv.sovet_mimo]) nado(!kamni(t), `совет о промахах без камней: «${t}»`);
+  nado(krepost(['Ядро вдвое крепче.']) !== k && kamni('Искры уходили мимо и в камни'), 'самопроверка: прежние строки сторож не пропускает'); }
+// Карточка «Страж»: плашка «Откроет сектор …» есть, только когда ей есть что сказать. За последним стражем сектора нет — нет и плашки.
+{ const plashka = async boss => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' }), q = await c.newPage(); q.on('pageerror', e => osh.push(e.message));
+    await q.addInitScript(z => { for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_blok: { blok: boss * 3 + 1, uroven: 0, proigr: 0, vBloke: 0, boss, faza: 0 }, neon_partij: 50 });
+    await q.goto(URL0 + '?seed=5&test=1&lab=1'); await q.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await q.click('[data-m="dalshe"]'); await q.waitForSelector('#sop.on em', { timeout: 10000 });
+    const t = await q.evaluate(() => [...document.querySelectorAll('#sop .otkr')].map(e => e.textContent.trim())); await c.close(); return t; };
+  const p4 = await plashka(4), p5 = await plashka(5); nado(p4.length === 1 && /сектор/.test(p4[0]), `страж 4: плашка «${p4.join('|')}»`); nado(p5.length === 0, `страж 5: сектора за ним нет, плашек ${p5.length} (жду 0)`); }
 nado(!osh.length, 'ошибок страницы нет' + (osh.length ? ': ' + osh.slice(0, 3).join(' | ') : ''));
 await b.close(); if (srv) srv.close();
 if (process.env.ZAPISAT) console.log('новые числа: ' + JSON.stringify({ sceny: Object.fromEntries('abcd'.split('').map(k => [k, S[k].n])), predel: Math.max(...'abcd'.split('').map(k => S[k].n)) }));
