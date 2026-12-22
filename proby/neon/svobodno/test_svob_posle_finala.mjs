@@ -9,7 +9,7 @@ const t00 = Date.now(), URL0 = process.argv[2], pw = await import(process.env.PW
 const zv = {}; for (let i = 1; i <= 15; i++) for (let u = 1; u <= 5; u++) zv[i + '.' + u] = 3; for (let q = 1; q <= 5; q++) zv['с' + q] = 3; zv['7.3'] = 1; const BLOK = { blok: 16, uroven: 0, boss: 0 };
 const LOM = `, button[data-m="lyubaya"]'), knIgrTx`;
 async function telefon(slomat) { const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = [];
-  await ctx.addInitScript(z => { if (localStorage.getItem('__zas')) return; localStorage.setItem('__zas', '1'); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { sv_neon_blok: BLOK, sv_neon_zv_urovni: zv, sv__gotovo: 1, sv_neon_final: '2026-12-22', sv_neon_prolet: 1, sv_neon_zahodov: 90 });
+  await ctx.addInitScript(z => { if (localStorage.getItem('__zas')) return; localStorage.setItem('__zas', '1'); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { sv_neon_blok: BLOK, sv_neon_zv_urovni: zv, sv__gotovo: 1, sv_neon_final: '2026-12-22', sv_neon_final_vid: 1, sv_neon_prolet: 1, sv_neon_zahodov: 90 });
   if (slomat) await ctx.route(/\/svobodno\/main\.js/, async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в main.js нет строки knIgr — самопроверку надо обновить'); await r.fulfill({ response: o, body: t.replace(LOM, `'), knIgrTx`) }); });
   const p = await ctx.newPage(); p.on('pageerror', e => osh.push(e.message)); await p.goto(URL0 + '?posylka=test');
   const zhdi = (f, a, ms = 20000) => p.waitForFunction(f, a, { timeout: ms, polling: 50 }).then(() => true, () => false);
