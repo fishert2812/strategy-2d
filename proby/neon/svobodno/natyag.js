@@ -9,7 +9,7 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya } from './sim.js';
+import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js';
 import * as UM from './um.js';
 import * as ST from './stavka.js';
 
@@ -90,7 +90,7 @@ export function hody(S, D, kto, ruk = 0, bezHq = false, dob = false) { // ruk �
 const hodP = (S, D, id, ...a) => { const d = S.doma[id], p0 = d.plan, n = poslat(S, D, id, ...a); return n || (S.botRuka && d.plan && d.plan !== p0 ? 1 : 0); }; /* «Рука соперника»: планета, которая держит прицел (d.plan), уже сходила — иначе соперник в том же кадре ищет другой ход и переписывает план. Без галочки S.botRuka нет, счёт прежний */
 function zhadnichat(S, D, V) {
   const tron = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (!tron) return false;
-  let poslal = 0; for (const d of S.doma) if (d.vlad === 2 && d.n > V.zhad_ostavit + 1) poslal += hodP(S, D, d.id, tron.id);
+  let poslal = 0; const ist = S.doma.filter(d => d.vlad === 2 && d.n > V.zhad_ostavit + 1), g = botZhest(S, D, ist, tron); for (const d of ist) poslal += hodP(S, D, d.id, tron.id, false, g ? g.t(d) : null);
   if (poslal) S.sob.push({ tip: 'zhadnost', n: poslal });
   return poslal > 0;
 }
@@ -123,7 +123,7 @@ export function shag(N, T, S, D, dt) {
   if (!dob && (T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
   if (!h.length) return;
   const i = T.rezhim !== 'sobran' && S.r() < T.b.oshibka ? Math.floor(S.r() * h.length) : 0;
-  const tS = ST.tochka(S, D, h[i].ist, h[i].c); for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.porIgla(S, D, x, h[i].c) || tS && { ...tS, ...pricel(S, D, x, h[i].c) }); // «Ставка»: Ядро без запаса — веером
+  const tS = ST.tochka(S, D, h[i].ist, h[i].c), g = botZhest(S, D, h[i].ist, h[i].c); for (const x of h[i].ist) hodP(S, D, x.id, h[i].c.id, false, UM.zhestTochka(S, D, g, tS, x, h[i].c) || (g ? g.t(x) : null)); // один жест — одна точка (sim.js → pricelZhesta); «Ставка»: Ядро без запаса — веером
 }
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
@@ -134,7 +134,8 @@ function vLob(S, D, V) {
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
   const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
-  let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id); }
+  let n = 0, m = 0; const strel = []; for (const x of ist) { const k = Math.ceil(Math.floor(x.n) * D.posyl.dolya); if (m >= hvatit || m + k >= zashchita) break; strel.push(x); m += k; } /* сначала отбор тех, кто стреляет, потом точка жеста: иначе точку усредняли и по планетам, которые в залп не вошли */
+  const g = botZhest(S, D, strel, cel); for (const x of strel) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id, false, g ? g.t(x) : null); }
   if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });
   return n > 0;
 }
