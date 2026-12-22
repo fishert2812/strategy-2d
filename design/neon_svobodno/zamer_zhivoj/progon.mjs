@@ -8,7 +8,7 @@ import { pohod, NASTR, ROBOTY, VERSIYA, GALKI, NE_UMEET } from './zhivoj.mjs';
 if (!isMainThread) { const { nastr, bloki, sdvig } = workerData; parentPort.on('message', s => { if (s == null) return parentPort.close(); parentPort.postMessage({ s, partii: pohod(s, nastr, bloki, { sdvig }).partii }); }); }
 else {
   const stop = t => { console.error('  ' + t); process.exit(1); };
-  const { values: k, positionals: [vid] } = parseArgs({ allowPositionals: true, options: Object.fromEntries(['out', 'semena', 'bloki', 'robot', 'drozh', 'mera', 'popytok', 'sopernik', 'polya', 'pristrel', 'faza2', 'zerkalo', 'galki', 'pravka', 'sdvig', 'potokov', 'dt'].map(i => [i, { type: 'string' }])) });
+  const { values: k, positionals: [vid] } = parseArgs({ allowPositionals: true, options: Object.fromEntries(['out', 'semena', 'bloki', 'robot', 'drozh', 'mera', 'popytok', 'sopernik', 'polya', 'pristrel', 'faza2', 'zerkalo', 'galki', 'pravka', 'sdvig', 'potokov', 'dt', 'predel'].map(i => [i, { type: 'string' }])) });
   if (!['pohod', 'blok'].includes(vid) || !k.out) stop('node progon.mjs <pohod|blok> --out файл.jsonl [--semena 0-8] [--bloki 1-15] [--mera rastet|nol] … — все ключи в README.md');
   if (existsSync(k.out)) stop(`${k.out} уже есть: дай другое имя, старый замер не затираю`);
   const para = (t, net) => { if (t == null) return net; const m = t.match(/^(\d+)(?:-(\d+))?$/); if (!m) stop(`«${t}»: нужно «от-до», например 0-8`); return [+m[1], +(m[2] ?? m[1])]; };
@@ -17,7 +17,7 @@ else {
   const js = im => { try { return k[im] ? JSON.parse(k[im]) : undefined; } catch (e) { stop(`--${im}: ${e.message}`); } };
   const da = im => iz(im, ['0', '1']);
   const svoi = { robot: iz('robot', ROBOTY), drozh: k.drozh === 'net' ? null : chislo('drozh', 0), mera: iz('mera', ['rastet', 'nol']), popytok: chislo('popytok', 1) ?? (k.mera === 'nol' ? 1 : undefined), sopernik: iz('sopernik', ['zhivoj', 'novichok']), polya: iz('polya', ['igra', 'raznye']),
-    pristrel: iz('pristrel', ['zhrebij', '0', '1']), faza2: da('faza2') == null ? undefined : k.faza2 === '1', dt: k.dt ? 1 / chislo('dt', 10) : undefined, pravka: js('pravka'), galki: { ...js('galki'), ...(da('zerkalo') === '0' ? { zerkalo: 'vykl' } : {}) } };
+    pristrel: iz('pristrel', ['zhrebij', '0', '1']), faza2: da('faza2') == null ? undefined : k.faza2 === '1', dt: k.dt ? 1 / chislo('dt', 10) : undefined, predel_s: chislo('predel', 30), pravka: js('pravka'), galki: { ...js('galki'), ...(da('zerkalo') === '0' ? { zerkalo: 'vykl' } : {}) } };
   const nastr = { ...NASTR, ...Object.fromEntries(Object.entries(svoi).filter(([, v]) => v !== undefined)) }, bloki = para(k.bloki, vid === 'blok' ? [1, 1] : [1, 15]), [ot, po] = para(k.semena, vid === 'blok' ? [0, 79] : [0, 7]), sdvig = chislo('sdvig', 0) ?? 0;
   for (const g in nastr.galki) { if (!GALKI.includes(g)) stop(`галочки «${g}» в neon.json нет`); if (NE_UMEET.includes(g)) stop(`галочку «${g}» замер не умеет: её ведёт код main.js`); if (!['vkl', 'vykl'].includes(nastr.galki[g])) stop(`галочка «${g}»: нужно "vkl" или "vykl"`); }
   if (bloki[0] < 1 || bloki[1] > 15 || bloki[1] < bloki[0]) stop(`--bloki ${k.bloki}: блоки 1–15`); if (po < ot) stop(`--semena ${k.semena}: пусто`);
