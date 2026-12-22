@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Проба PR ждёт, пока сайт свободен: bash tools/web/zhdat_vykladku.sh. Нужен gh с правом читать Actions (GH_TOKEN) и GITHUB_REPOSITORY.
+# Выкладка проб ждёт, пока сайт свободен: bash tools/web/zhdat_vykladku.sh. Нужен gh с правом читать Actions (GH_TOKEN) и GITHUB_REPOSITORY.
 # Зачем: каждый push в ветку Pages отменяет публикацию, которая уже идёт. 22.12 пробы так отменили 6 публикаций подряд, и починка из main шла к игроку 9 минут.
 # Занято: идёт публикация GitHub Pages или main собирает сайт и ещё не выложил (задание web в web.yml). Сборка main перед пушем не ждёт никого, а после пуша ждёт конца своей публикации.
-# Дольше ZHDAT_S (480 с) не ждём: проба всё равно ложится. Не смогли спросить GitHub — не ждём.
+# 22.12 публикация ждала свободную машину GitHub 8 минут, поэтому срок большой.
+# Дольше ZHDAT_S (900 с) не ждём: выход 3, решает тот, кто звал. Не смогли спросить GitHub — не ждём.
 set -u
-R="repos/$GITHUB_REPOSITORY/actions"; PREDEL=${ZHDAT_S:-480}; SHAG=${ZHDAT_SHAG_S:-12}; t=0
+R="repos/$GITHUB_REPOSITORY/actions"; PREDEL=${ZHDAT_S:-900}; SHAG=${ZHDAT_SHAG_S:-12}; t=0
 zanyato() { # печатает, чем занят сайт; пусто — свободен
   local n id
   n=$(gh api "$R/runs?per_page=40" --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment" and .status != "completed")] | length') || return 0
@@ -17,7 +18,7 @@ zanyato() { # печатает, чем занят сайт; пусто — св�
   return 0
 }
 while z=$(zanyato); [ -n "$z" ]; do
-  [ "$t" -ge "$PREDEL" ] && { echo "сайт занят дольше $PREDEL с ($z) — дальше не жду"; exit 0; }
+  [ "$t" -ge "$PREDEL" ] && { echo "сайт занят дольше $PREDEL с ($z) — дальше не жду"; exit 3; }
   echo "жду: $z ($t с)"; sleep "$SHAG"; t=$((t + SHAG))
 done
 echo "сайт свободен, ждал $t с"
