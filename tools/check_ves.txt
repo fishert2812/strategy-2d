@@ -171,9 +171,12 @@ svob_nagrev 285
 svob_otkat 68
 svob_pechat 57
 svob_pricel_yadra 45
+svob_razmer 25
 svob_set_pary 183
 svob_slova 60
 svob_ten 18
+svob_posle_finala 30
+svob_zagruzka 25
 svob_zalp 12
 svob_zhivoj 7
 svob_zov 111
