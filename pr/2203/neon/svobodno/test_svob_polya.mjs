@@ -29,6 +29,9 @@ export function bedy(S, P) { const out = [], do_ = (k, x, y) => k.R ? Math.abs(M
   if (T.length > 2 * P.svob.vid.portal.length) out.push('пар порталов больше, чем цветов');
   for (let i = 0; i < T.length; i++) { for (let j = i + 1; j < T.length; j++) if (Math.hypot(T[i].x - T[j].x, T[i].y - T[j].y) < 2 * PR) out.push('порталы налезают'); for (const k of K) if (do_(k, T[i].x, T[i].y) < k.r + PR) out.push('камень на портале'); }
   return out; }
+// Ворота стража: камни ходят только вокруг Ядра соперника и не задевают ни одной планеты.
+let vorot = 0; export function vorotaBedy(S, P, VR) { const h = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), out = []; if (VR.some(k => !h || k.cx !== h.x || k.cy !== h.y)) out.push('ворота стоят не вокруг Ядра соперника');
+  for (const k of VR) for (const d of S.doma) if (Math.abs(Math.hypot(d.x - k.cx, d.y - k.cy) - k.R) < rPop(P, d) + k.r) out.push(`ворота задевают планету ${d.tip} (${d.x}, ${d.y})`); return out; }
 // Зеркало: каждому камню и порталу есть пара в (−x, −y); пара портала переходит в пару.
 export function zerkalno(S) { const K = S.kamni || [], T = S.portaly || [], blizko = (a, b) => Math.abs(a - b) < 1e-6, ug = (a, b) => blizko(Math.cos(a), Math.cos(b)) && blizko(Math.sin(a), Math.sin(b));
   const kz = k => K.some(m => blizko(m.cx, -k.cx) && blizko(m.cy, -k.cy) && blizko(m.r, k.r) && (!k.R ? !m.R : blizko(m.R, k.R) && blizko(m.w, k.w) && ug(m.f, k.f + Math.PI)));
@@ -55,17 +58,20 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
   if (blk.boss) ok('sv2' in u, `${k}: у второго поля стража нет sv2`);
   if (u.sv && !u.sv.kamni.length && !u.sv.portaly.length) ok(!!u.sv.pochemu, `${k}: пустое sv без причины`);
   for (const v of vary) for (const faza of blk.boss ? [0, 1] : [0]) { const b = { ...blk, faza }, { S, P } = partiya(U, b, v), m = `${k}${v ? ' ' + v : ''}${faza ? ' поле 2' : ''}`, uf = UR.uroven(U, b, v); polej++;
-    ok(sled(S) === sled(svAvtor(uf.sv, P)), `${m}: в партии не поле автора`);
+    const VR = (S.kamni || []).filter(q => q.strazh), S0 = { ...S, kamni: (S.kamni || []).filter(q => !q.strazh) }; if (VR.length) { vorot++; const VB = vorotaBedy(S, P, VR); ok(blk.boss && !VB.length, `${m}: ${VB[0]}`); } // ворота стража (strazhi.js) — не камни поля: правила поля им не годятся, у них своё
+    ok(sled(S0) === sled(svAvtor(uf.sv, P)), `${m}: в партии не поле автора`);
     const ZB = zerkalaBedy(S.zerkala || [], P.pole.vys / 2); ok(!ZB.length, `${m}: ${ZB[0]}`); const mot = uf.sv ? uf.sv.motivy || [] : [];
     if (uf.sv) ok(Array.isArray(uf.sv.zerkala), `${m}: нет явного sv.zerkala (заглушка «оба края целиком»)`);
     ok(mot.some(q => OTSKOK.includes(q)) || !(S.zerkala || []).length, `${m}: зеркала без мотива отскока`);
     if (U === UJ && mot.some(q => OTSKOK.includes(q))) { ok((uf.sv.zerkala || []).length > 0, `${m}: мотив отскока без зеркала`); if (!faza) { sZerk++; zerkal += S.zerkala.length; }
       for (const z of uf.sv.zerkala || []) ok(z.put && putZerkala(S, P, z), `${m}: задуманный путь через зеркало (${z.s}; ${z.y0}; ${z.y1}) не приходит в цель`); }
-    const B = bedy(S, P); ok(!B.length, `${m}: ${B[0]}`);
-    ok(zerkalno(S), `${m}: поле не зеркально`);
+    const B = bedy(S0, P); ok(!B.length, `${m}: ${B[0]}`);
+    ok(zerkalno(S0), `${m}: поле не зеркально`);
     ok(sled(partiya(U, b, v).S) === sled(S) && sled(partiya(U, b, v, 12345).S) === sled(S), `${m}: реванш даёт другое поле`);
     ok(pervCel(S, P), `${m}: от Ядра не видно ни одной ничьей планеты` + (S.doma.some(d => d.vlad === 0) ? '' : ' (ничьих нет — тогда своя планета или Ядро обязаны видеть Ядро соперника)')); } }
 // Поле без ничьих планет (бой 1.1 «Последний удар», 18.12): первая цель — Ядро соперника, его обязана видеть своя планета или Ядро. Самопроверка: глыба между ними — красное.
+{ const { S, P } = partiya(UJ, MESTA[75], null), VR = S.kamni.filter(q => q.strazh), D1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), D0 = S.doma.find(d => d.tip !== 'hq'); ok(vorot >= 8 && VR.length > 0, `ворот у стража 1 нет (полей с воротами ${vorot})`);
+  ok(vorotaBedy(S, P, VR.map(k => ({ ...k, cx: D1.x, cy: D1.y }))).length > 0, 'самопроверка: ворота вокруг Ядра игрока не дали красного'); ok(vorotaBedy(S, P, VR.map(k => ({ ...k, R: Math.hypot(D0.x - k.cx, D0.y - k.cy) }))).length > 0, 'самопроверка: ворота сквозь планету не дали красного'); }
 { const { S, P } = partiya(UJ, MESTA[0], null); ok(S.doma.filter(d => d.vlad === 0 && Math.abs(d.x) < 1e-6).length >= 2, 'бой 1.1 «Шашлык»: две ничьи планеты на прямой «Ядро — Ядро» (один залп прошивает обе)'); ok(!pervCel({ ...S, kamni: [{ cx: 0, cy: 0, r: 4 }] }, P), 'самопроверка: поле без ничьих планет с глыбой перед Ядром соперника прошло проверку первой цели'); }
 // Свободная игра (без уровня): прежняя случайная расстановка — разные семена дают разные поля.
 { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); delete P.svUr; const a = new Set(); for (let s = 1; s <= 8; s++) a.add(sled(novayaPartiya(P, s))); ok(a.size > 3, 'свободная игра потеряла случайные камни и порталы'); }
