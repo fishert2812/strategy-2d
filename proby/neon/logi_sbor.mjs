@@ -3,7 +3,7 @@
 // переносит их в папку (в GitHub Actions — ветка logi, раз в 30 минут) и отвечает телефону «получил»: телефон чистит свой запас.
 //   node proby/neon/logi_sbor.mjs sobrat <папка> [секунд слушать, 20] [test]   — письма из ящика в папку
 //   node proby/neon/logi_sbor.mjs podtverdit <папка> [test]                    — ответ «получил» по каждому игроку папки
-// Папка: <игрок>/<время мс>.json — письмо как есть (с логом log), рядом .jpg — снимок поля, _otchet.txt — «Сообщить об ошибке», _zapusk.json и _hod1.json — счёт новичков (открыл игру, первый ход).
+// Папка: <игрок>/<время мс>.json — письмо как есть (с логом log), рядом .jpg — снимок поля, _otchet.txt — «Сообщить об ошибке», _zapusk.json, _hod1.json и _vyhod.json (игру свернули или закрыли: экран и последняя партия) — счёт новичков (открыл игру, первый ход).
 // Разбор: node proby/neon/logi_razbor.mjs <папка>.
 import fs from 'node:fs'; import path from 'node:path';
 import { svyaz } from './svyaz.js';
@@ -15,7 +15,7 @@ const ID = /^[a-z0-9]{8}$/, MAX = 300000, zhdat = ms => new Promise(ok => setTim
 // Письмо годно: игрок и время как у игры, размер в пределе. Чужое и битое в ящике общего пользования не берём.
 export const godno = (id, t, m, dlina) => ID.test(id) && /^\d{13}$/.test(t) && !!m && typeof m === 'object' && dlina <= MAX;
 // Времена писем игрока в папке (последние n) — это и есть ответ «получил».
-export const estVPapke = (dir, n = 200) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{13}\.json$/.test(f)).map(f => +f.slice(0, 13)).sort((a, b) => a - b).slice(-n) : [];
+export const estVPapke = (dir, n = 200) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{13}(_vyhod)?\.json$/.test(f)) /* и письма «выход»: они тоже лежат в запасе телефона и ждут ответа «получил» */.map(f => +f.slice(0, 13)).sort((a, b) => a - b).slice(-n) : [];
 
 async function sobrat() {
   const pis = new Map(); let svyazBylo = false;
@@ -28,7 +28,7 @@ async function sobrat() {
     const dir = path.join(papka, id), f = path.join(dir, t); fs.mkdirSync(dir, { recursive: true });
     if (vid === 'kadr') { if (m.kadr && !fs.existsSync(f + '.jpg')) { fs.writeFileSync(f + '.jpg', Buffer.from(String(m.kadr).split(',')[1] || '', 'base64')); snimkov++; } }
     else if (vid === 'otchet') { if (m.otchet && !fs.existsSync(f + '_otchet.txt')) { fs.writeFileSync(f + '_otchet.txt', String(m.otchet) + '\n'); otchetov++; } }
-    else if (vid === 'zapusk' || vid === 'hod1') { if (m.vid === vid && !fs.existsSync(`${f}_${vid}.json`)) { fs.writeFileSync(`${f}_${vid}.json`, JSON.stringify(m) + '\n'); zapuskov++; } } // счёт новичков: открыл игру, первый ход
+    else if (vid === 'zapusk' || vid === 'hod1' || vid === 'vyhod') { if (m.vid === vid && !fs.existsSync(`${f}_${vid}.json`)) { fs.writeFileSync(`${f}_${vid}.json`, JSON.stringify(m) + '\n'); zapuskov++; } } // счёт новичков: открыл игру, первый ход
     else if (!vid) { igroki.add(id); if (!fs.existsSync(f + '.json')) { fs.writeFileSync(f + '.json', JSON.stringify(m) + '\n'); novyh++; if (m.log) sLogom++; } }
   }
   console.log(`ПАСПОРТ сбора: заказано — письма трубки ${TR} за ${sek} с; вышло — связь ${svyazBylo ? 'есть' : 'НЕТ'}, писем в ящике ${pis.size}, игроков ${igroki.size}, новых партий ${novyh} (с подробным логом ${sLogom}), снимков ${snimkov}, отчётов ${otchetov}, писем «запуск» и «первый ход» ${zapuskov}, брак ${brak}; папка ${papka}`);

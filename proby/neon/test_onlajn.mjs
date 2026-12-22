@@ -107,10 +107,12 @@ const sverka = async () => { const [a, g] = await Promise.all([A, B].map(p => so
 
 // самопроверка: портим поле у друга, сверка должна это увидеть, снимок хозяина — исправить
 await A.waitForTimeout(1500); const s0 = await sverka();
-const tPorchi = await sost(B, () => { const s = window.__onlajn.sost(); for (const d of s.K.doma) if (d.vlad === 0) d.n += 9; return s.tc; }); // s.K — точно известное поле, s.tc — его такт
+// Портим внутри страницы друга в такт с остатком 5–30 от snimok_tikov, в тот же миг, без вызовов браузера между выбором такта и порчей. Иначе порча на последнем такте перед снимком хозяина (остаток 59 из 60)
+// чинится следующим же тактом, и сверка честно видит 0 расхождений (22.12, замер: остаток 59 → 0 расхождений, 58 → 1, 0 → 59). От остатка 30 до снимка ещё 30 тактов: 10 тактов ожидания ниже кончаются до него.
+const [tPorchi, SN] = await sost(B, () => new Promise(r => { const N = window.__neon.D.onlajn.snimok_tikov, i = setInterval(() => { const s = window.__onlajn.sost(), ost = s.tc % N; if (ost < 5 || ost > 30) return; clearInterval(i); for (const d of s.K.doma) if (d.vlad === 0) d.n += 9; r([s.tc, N]); }, 1); setTimeout(() => { clearInterval(i); r([-1, N]); }, 20000); })); // s.K — точно известное поле, s.tc — его такт; -1 — нужный такт не пришёл за 20 с, порчи не было
 await Promise.all([A, B].map(p => p.waitForFunction(t => window.__onlajn.sost().tc >= t + 10, tPorchi, { timeout: 20000 }))); const s1 = await sverka();
-nado(s0.raz === 0 && s1.raz > 0, `самопроверка: до порчи расхождений ${s0.raz} из ${s0.vse}, после порчи у друга ${s1.raz} — сверка видит поломку`);
-const posleT = (Math.floor(tPorchi / 60) + 1) * 60; // ближайший снимок хозяина после порчи
+nado(tPorchi >= 0 && s0.raz === 0 && s1.raz > 0, `самопроверка: до порчи расхождений ${s0.raz} из ${s0.vse}, после порчи у друга (такт ${tPorchi}, остаток ${tPorchi % SN} от снимка в ${SN}) ${s1.raz} — сверка видит поломку`);
+const posleT = (Math.floor(tPorchi / SN) + 1) * SN; // ближайший снимок хозяина после порчи
 await B.waitForFunction(t => window.__onlajn.sost().tc > t, posleT, { timeout: 30000 });
 
 // вылет и возврат (Роман 04.12 13:14: «когда вылетает друг ставит паузу и он может войти обратно»): игра закрылась посреди партии —
