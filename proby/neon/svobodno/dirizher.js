@@ -27,7 +27,7 @@ export function ryvok(J, S, D, ost) {
   const svoi = hq.ochered.reduce((a, q) => a + q.ost, 0), mozhno = (Math.min(hq.n - svoi - ost, (hq.n - svoi) * V.dolya - 1)) * br - letit, ist = []; let n = 0; // игрок может тут же услать половину Ядра — рывок и тогда его не берёт
   for (const d of S.doma.filter(d => d.vlad === 2 && d.n >= V.min).sort((a, b) => (a === moe ? -1 : b === moe ? 1 : mezhdu(a, hq) - mezhdu(b, hq)))) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya) * ves; if (n + k <= mozhno) { ist.push(d); n += k; } }
   if (n < V.minUdar * hq.n * br) return 0; // слабый тычок не страшен и не тратит бота
-  const g = botZhest(S, D, ist, hq); for (const d of ist) poslat(S, D, d.id, hq.id, false, g ? g.t(d) : null); S.sob.push({ tip: 'volosok', n }); return n;
+  const g = botZhest(S, D, ist, hq); for (const d of ist) poslat(S, D, d.id, hq.id, false, g ? g.t(d) : null); S.sob.push({ tip: 'natisk', n }); /* не «volosok»: так зовётся событие закона «Волосок», и знак закона вечера загорался зря */ return n;
 }
 // Зовётся после каждого sim.shag вместо natyag.shag.
 export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
