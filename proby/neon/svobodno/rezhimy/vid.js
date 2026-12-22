@@ -22,7 +22,7 @@ float in_=smoothstep(1.,.965,e),nz=sqrt(max(0.,1.-min(e,1.)*min(e,1.))),sv=max(0
 vec3 m=kol*(.09+.95*f*f)+vec3(.02,.02,.06);m*=.45+1.05*sv;m*=mix(.55,1.,smoothstep(.15,.75,e));m+=kol*pow(e,7.)*(.75+.5*en);m+=mix(kol,vec3(1.),.75)*smoothstep(.9,.98,e)*.55;m+=kol*.35*en*(1.-e)*(.6+.4*sin(t*2.6+se));
 if(kl>0.)m+=mix(kol,vec3(1.),.6)*smoothstep(1.02,1.45,r)*(1.1+D.z);
 if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=fbm(p*2.6-normalize(p+1e-4)*t*.5);m=mix(kol,vec3(1.,.95,.85),.1+.18*y)*(.4+1.*en)*(.5+.95*y)+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.25),1.6)*en*1.3;}
-m+=vec3(1.)*ud*1.1;float ar=max(0.,e-1.);vec3 o=kol*exp(-ar*5.5)*(.34+.3*en+ud*.6+D.z*.45)*step(.96,e);
+m+=vec3(1.)*min(ud,1.)*.7;float ar=max(0.,e-1.);vec3 o=kol*exp(-ar*5.5)*(.34+.3*en+ud*.6+D.z*.45)*step(.96,e);
 if(tip>.5&&tip<1.5){float g=abs(r-1.34);o+=kol*(exp(-g*g*900.)*.75+exp(-g*9.)*.12);}
 o*=smoothstep(2.2,1.7,r);gl_FragColor=vec4(m*in_+o*(1.-in_),in_*.97);}`;
 // Свет: 0 искра и луч, 1 кольцо, 2 мягкое пятно.

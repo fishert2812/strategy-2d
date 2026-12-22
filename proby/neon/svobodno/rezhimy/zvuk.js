@@ -13,5 +13,6 @@ export const Z = {
   zveno: i => { ton(nota(i), nota(i) * 1.01, 0.4, 0.34, 'triangle'); ton(nota(i) * 2, nota(i) * 2, 0.22, 0.12); ton(80, 42, 0.18, 0.35); },
   povorot: () => redko('pov', 0.05) && ton(700, 760, 0.04, 0.06), kus: () => redko('kus', 0.07) && ton(260, 120, 0.07, 0.13, 'sawtooth'),
   trevoga: () => { ton(150, 110, 0.35, 0.3, 'triangle'); ton(150, 110, 0.35, 0.3, 'triangle', 0.24); },
+  priros: moj => { ton(moj ? 260 : 170, moj ? 520 : 120, 0.12, 0.3, 'triangle'); ton(110, 55, 0.14, 0.4); }, obval: (moj, k) => { for (let i = 0; i < Math.min(6, k); i++) ton(moj ? nota(i + 2) : 300 - i * 30, moj ? nota(i + 3) : 90, 0.25, 0.26, 'triangle', i * 0.07); ton(140, 30, 0.7, 0.6); },
   vzryv: () => { ton(120, 28, 0.9, 0.7); ton(700, 60, 0.6, 0.3, 'sawtooth'); },
   pobeda: () => { [0, 3, 5, 8].forEach((n, i) => ton(nota(n), nota(n), 0.5, 0.26, 'triangle', i * 0.08)); ton(100, 30, 0.9, 0.6); }, porazh: () => { ton(300, 70, 0.8, 0.35, 'triangle'); ton(90, 30, 0.9, 0.5); } };

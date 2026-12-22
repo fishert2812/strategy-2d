@@ -3,6 +3,7 @@
 import fs from 'fs';
 import * as B from './rezhimy/boj.js';
 import * as G from './rezhimy/zagovor.js';
+import * as GR from './rezhimy/grozd.js';
 const K = JSON.parse(fs.readFileSync(new URL('./rezhimy/rezhimy.json', import.meta.url))), sp = JSON.parse(fs.readFileSync(new URL('./rezhimy/spisok.json', import.meta.url))).rezhimy, bedy = [], nado = (da, t) => { if (!da) bedy.push(t); };
 const boj = (R, seed, s1 = 0.5, s2 = 0.5) => { const S = B.novyj(K, R, seed, s2); S.bezBota = true; while (!S.itog && S.t < 180) { B.shag(S, 1 / 60); S.sila = s2; B.bot(S, 2, 1 / 60); S.sila = s1; B.bot(S, 1, 1 / 60); S.sob.length = 0; } return S; };
 const pasport = [];
@@ -15,5 +16,10 @@ const proverit = (V, KK) => { const e = [], S = pole(KK), zv = V.volna(S, 1, 2);
 for (const e of proverit(G, K)) bedy.push(e);
 const slomano = async (iz, na) => { const kod = fs.readFileSync(new URL('./rezhimy/zagovor.js', import.meta.url), 'utf8'); if (!kod.includes(iz)) return false; const t = kod.replace(iz, na).replace("'./boj.js'", JSON.stringify(new URL('./rezhimy/boj.js', import.meta.url).href)); const V = await import('data:text/javascript;base64,' + Buffer.from(t).toString('base64')); return proverit(V, K).length > 0; };
 nado(await slomano('gorel.has(c.id)', 'false && gorel.has(c.id) || zv.length > 40'), 'самопроверка: двойное горение не поймано'); nado(await slomano('m[i].n < Z.potolok', 'true'), 'самопроверка: рост без предела не пойман'); nado(await slomano('&& S.hod > 0', ''), 'самопроверка: поджог первым ходом не пойман');
+// «Гроздь»: бои кончаются и равны; перебита шейка — отваливается всё, что за ней, и только оно; залп берёт долю со всей дороги.
+{ let w = [0, 0, 0]; for (let i = 0; i < 24; i++) { const S = GR.novyj(K, i * 7 + 3, 0.5); S.bezBota = true; while (!S.itog && S.t < 200) { GR.shag(S, 1 / 60); GR.bot(S, 1, 0.5); GR.bot(S, 2, 0.5); S.sob.length = 0; } w[S.itog]++; } pasport.push(`grozd ${w[1]}:${w[2]}, без конца ${w[0]}`); nado(!w[0], 'grozd: бои не кончаются ' + w[0]); nado(w[1] >= 5 && w[2] >= 5, 'grozd: одна сторона берёт всё ' + w); }
+const obryv = V => { const S = V.novyj(K, 1, 0.5); S.bezBota = true; S.rodT = 1e9; S.pl.length = 2; const r = K.grozd.r, y0 = S.pl[1].y - S.pl[1].r - r; for (let i = 0; i < 3; i++) S.pl.push({ id: 2 + i, x: 0, y: y0 - i * 2 * r, tip: 'pl', vlad: 2, n: 8, r, doma: true, zamah: 0 }); const put = V.doroga(S, 4).join(), k = V.vZalpe(S, 4); S.pl[3].n = 0; S.iskry.push({ id: 99, z: 9, vlad: 1, iz: 0, x: -r - 0.2, y: S.pl[3].y, vx: K.grozd.skor, vy: 0, put: 0, D: 5, zhd: 0 }); for (let i = 0; i < 12; i++) V.shag(S, 1 / 60); return put === '1,2,3,4' && k === Math.floor(S.K.grozd.start * S.K.grozd.dolya) + 3 * Math.floor(8 * S.K.grozd.dolya) && S.pl[2].vlad === 2 && S.pl[3].vlad === 1 && S.pl[4].vlad === 0; };
+nado(obryv(GR), 'grozd: обрыв или залп считают неверно');
+{ const kod = fs.readFileSync(new URL('./rezhimy/grozd.js', import.meta.url), 'utf8').replace('if (byl) obryv(S, byl);', '').replace("'./boj.js'", JSON.stringify(new URL('./rezhimy/boj.js', import.meta.url).href)); nado(!obryv(await import('data:text/javascript;base64,' + Buffer.from(kod).toString('base64'))), 'самопроверка: пропавший обрыв не пойман'); }
 nado(sp.every(r => r.k && r.imya && r.sut && r.shag && typeof r.gotov === 'boolean'), 'spisok.json: неполная запись');
-console.log('  режимы: ' + pasport.join('; ') + '; сломанных правил поймано 3 из 3'.replace('3 из', bedy.some(b => b.startsWith('само')) ? 'меньше' : '3 из')); if (bedy.length) { console.log('  ПРОВАЛ: ' + bedy.join(' | ')); process.exit(1); }
+console.log('  режимы: ' + pasport.join('; ') + '; сломанных правил поймано ' + (4 - bedy.filter(b => b.startsWith('само')).length) + ' из 4'); if (bedy.length) { console.log('  ПРОВАЛ: ' + bedy.join(' | ')); process.exit(1); }
