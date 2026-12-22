@@ -2,13 +2,20 @@
 # Сейчас: сборка для симулятора без подписи — доказывает, что проект собирается на Xcode 26 (требование App Store с 28.04.2026).
 # После покупки Apple Developer: положить секреты (app/README.md), раскомментировать задание testflight внизу.
 name: ios
+# Когда идёт: PR, который меняет app/ или этот файл; main после любой правки игры или обёртки; ручной запуск.
+# PR только с правкой игры машину macOS не занимает (22.12 очередь к ним доходила до отмены): сборку игры для приложения на таком PR
+# проверяет 276_sobrat на Linux, а сборку Xcode — это же задание на main сразу после слияния.
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['app/**', 'proby/neon/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/ios.yml']
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  # на main идущую сборку не рвём: при частых слияниях она иначе не дошла бы до конца; ждёт только самый свежий коммит
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   simulyator:
     runs-on: macos-latest
