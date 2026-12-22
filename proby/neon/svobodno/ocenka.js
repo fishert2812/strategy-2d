@@ -2,14 +2,18 @@
 // АРИЗ: design/neon_svobodno/ocenka_2112/ariz_kachanie.md. Роман 21.12: «разбор как ставится рейтинг… понятно - точно логично - и предсказуемо».
 // Гребень — самый большой перевес игрока в искрах. Яма — самый большой перевес соперника ПОСЛЕ того, как игрок вёл на porog искр.
 // Яма без своего гребня не считается: её даёт форма уровня или игрок, который стоит нарочно (замер zamer/itog.md).
+// Перевес засчитан, если держался derzhit_s секунд: один залп в полёте гребня и ямы не делает.
 // Чистые функции: поле не читают, времени не знают. main.js даёт им время партии и искры сторон (logi.js → sily).
-export const novaya = () => ({ greben: 0, grebenT: 0, yama: 0, yamaT: 0, grebenDo: 0 });
+// Состояние — простой объект (лежит в S.oc и уходит в сохранение партии): okno — последние замеры [секунда, перевес игрока].
+export const novaya = () => ({ greben: 0, grebenT: 0, grebenDol: 0, yama: 0, yamaT: 0, grebenDo: 0, okno: [] });
 
 export function shag(o, K, t, moi, ego) {
   if (!K || t < K.ne_ranshe_s) return o;
-  const d = moi - ego;
-  if (d > o.greben) { o.greben = d; o.grebenT = t; }
-  if (o.greben >= K.porog && -d > o.yama) { o.yama = -d; o.yamaT = t; o.grebenDo = o.greben; }
+  o.okno.push([t, moi - ego]); while (o.okno[0][0] < t - K.derzhit_s - 1e-6) o.okno.shift();
+  if (o.okno.length > 1 && t - o.okno[0][0] < K.derzhit_s - 1e-6) return o; // частые замеры: ждём, пока окно наберёт derzhit_s
+  const vverh = Math.min(...o.okno.map(q => q[1])), vniz = Math.min(...o.okno.map(q => -q[1])); // перевес, который держался всё окно
+  if (vverh > o.greben) { o.greben = vverh; o.grebenT = t; o.grebenDol = moi + ego ? moi / (moi + ego) : 0.5; }
+  if (o.greben >= K.porog && vniz > o.yama) { o.yama = vniz; o.yamaT = t; o.grebenDo = o.greben; }
   return o;
 }
 
@@ -17,10 +21,11 @@ export function shag(o, K, t, moi, ego) {
 export const shirina = (K, yama) => K.venec.filter(g => yama >= g).length;
 
 // Итог партии. Победа из ямы — «venec». Поражение после гребня в длинной партии — «ugol». Иначе null.
-export function itog(o, K, pobeda, dlit) {
-  if (!K) return null;
-  if (pobeda) return shirina(K, o.yama) ? { vid: 'venec', n: o.yama, shir: shirina(K, o.yama), greben: o.grebenDo } : null;
-  return o.greben >= K.porog && dlit >= K.ugol_s ? { vid: 'ugol', n: o.greben } : null;
+// dostoyal — победа по таймеру («Продержись»): игрок мог остаться позади, слово «отыгрался» было бы неправдой.
+export function itog(o, K, pobeda, dlit, dostoyal = false) {
+  if (!K || !o) return null;
+  if (pobeda) return !dostoyal && shirina(K, o.yama) ? { vid: 'venec', n: o.yama, shir: shirina(K, o.yama), greben: o.grebenDo } : null;
+  return o.greben >= K.ugol_porog && dlit >= K.ugol_s ? { vid: 'ugol', n: o.greben, dol: o.grebenDol } : null;
 }
 
 // Поля для журнала партии: по ним разбор сверяет оценку с ходом сил.
