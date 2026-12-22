@@ -8,26 +8,28 @@ const LID = [10, 12, 14, 12, 10, 9, 10, 7, 9, 10, 12, 14, 15, 14, 12, 10]; // с
 
 export function sozdatMuzyku(M) {
   const dolyaS = 60 / M.bpm, shagS = dolyaS / 4; // шаг — шестнадцатая
-  let AC = null, vyhod = null, filtr = null, eho = null, shum = null, t0 = performance.now() / 1000, shag = 0, sledT = 0, taimer = null;
+  let AC = null, vyhod = null, filtr = null, eho = null, shum = null, t0 = performance.now() / 1000, shag = 0, sledT = 0, taimer = null, konec = 0, son = false, sonP = 0;
   const sost = { bashni: [], dolya: 0.5, itog: 0 }, ochered = []; // ochered: {t, dom} — когда какая башня звучит (для вспышки)
-  const seichas = () => AC ? AC.currentTime : performance.now() / 1000;
+  const seichas = () => !AC ? performance.now() / 1000 : son ? performance.now() / 1000 - sonP : AC.currentTime; // движок спит — такт идёт по часам страницы
+  const zvuchit = t => { if (t > konec) konec = t; }; // до какого мига движка что-то звучит: после него muz.son_s тишины — и движок засыпает
+  const setka = () => { sledT = t0 + Math.ceil((AC.currentTime + 0.05 - t0) / dolyaS) * dolyaS; shag = Math.round((sledT - t0) / shagS) % 64; };
 
   function golos(tip, f, t, dl, gr, kuda, f1) {
     const o = AC.createOscillator(), g = AC.createGain(); o.type = tip; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dl);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gr, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dl);
-    o.connect(g).connect(kuda || filtr); o.start(t); o.stop(t + dl + 0.03);
+    o.connect(g).connect(kuda || filtr); o.start(t); o.stop(t + dl + 0.03); zvuchit(t + dl);
   }
   function shoroh(t, dl, gr, chastota, q = 1, vid = 'highpass') {
     const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = shum; f.type = vid; f.frequency.value = chastota; f.Q.value = q;
-    g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dl); s.connect(f).connect(g).connect(filtr); s.start(t, Math.random() * 0.5, dl + 0.02);
+    g.gain.setValueAtTime(gr, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dl); s.connect(f).connect(g).connect(filtr); s.start(t, Math.random() * 0.5, dl + 0.02); zvuchit(t + dl);
   }
   function bas(f, t, dl, gr) {
     const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(180, t + dl);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gr, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dl); o.connect(lp).connect(g).connect(filtr); o.start(t); o.stop(t + dl + 0.03);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gr, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dl); o.connect(lp).connect(g).connect(filtr); o.start(t); o.stop(t + dl + 0.03); zvuchit(t + dl);
   }
   function podklad(ak, t, dl, gr) {
     for (const p of ak) for (const r of [-6, 6]) { const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = LA * Math.pow(2, p / 12); o.detune.value = r; lp.type = 'lowpass'; lp.frequency.value = 1100;
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gr, t + 0.25); g.gain.linearRampToValueAtTime(0.0001, t + dl); o.connect(lp).connect(g).connect(filtr); o.start(t); o.stop(t + dl + 0.05); }
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gr, t + 0.25); g.gain.linearRampToValueAtTime(0.0001, t + dl); o.connect(lp).connect(g).connect(filtr); o.start(t); o.stop(t + dl + 0.05); } zvuchit(t + dl);
   }
 
   // один шаг песни; слои — по числу башен игрока (главная не в счёт)
@@ -50,8 +52,12 @@ export function sozdatMuzyku(M) {
     filtr.frequency.setTargetAtTime(cel, AC.currentTime, 0.3);
   }
 
+  let tik = null;
   return {
-    sost, ochered, dolyaS,
+    sost, ochered, dolyaS, zvuchit, get son() { return son; },
+    budi() { // касание, начало партии или нужный звук: часы песни идут снова с той же доли такта; resume() зовёт main.js
+      if (!AC || !son) return; t0 -= performance.now() / 1000 - sonP - AC.currentTime; son = false; setka(); konec = AC.currentTime; if (!taimer) taimer = setTimeout(tik, 25);
+    },
     zapusk(ac) { // на первом касании
       if (AC) return; AC = ac;
       vyhod = AC.createDynamicsCompressor(); const obshch = AC.createGain(); obshch.gain.value = M.gromkost.obshchaya; vyhod.connect(obshch).connect(AC.destination);
@@ -59,8 +65,8 @@ export function sozdatMuzyku(M) {
       eho = AC.createGain(); const zad = AC.createDelay(1), obr = AC.createGain(); zad.delayTime.value = shagS * 3; obr.gain.value = 0.32; eho.connect(filtr); eho.connect(zad); zad.connect(obr).connect(zad); obr.connect(filtr);
       shum = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = shum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const faza = ((performance.now() / 1000 - t0) / dolyaS) % 1; t0 = AC.currentTime - faza * dolyaS; // часы такта не прыгают при включении звука
-      shag = 0; sledT = t0 + Math.ceil((AC.currentTime + 0.05 - t0) / dolyaS) * dolyaS; shag = Math.round((sledT - t0) / shagS) % 64;
-      const tik = () => { planirovat(); taimer = setTimeout(tik, sost.tiho ? M.tiho_ms || 500 : M.takt_ms || 25); }; taimer = setTimeout(tik, 25); /* песня выключена — часы такта сверяем редко (muz.tiho_ms), телефон не будим 40 раз в секунду */
+      setka(); konec = AC.currentTime;
+      tik = () => { taimer = null; if (M.son_s && AC.state === 'running' && AC.currentTime - konec > M.son_s) { sonP = performance.now() / 1000 - AC.currentTime; son = true; try { AC.suspend(); } catch (_) {} return; } /* тишина дольше muz.son_s: движок спит, часы песни не тикают — телефон не крутит звук впустую (нагрев 21.12) */ planirovat(); taimer = setTimeout(tik, sost.tiho ? M.tiho_ms || 500 : M.takt_ms || 25); }; taimer = setTimeout(tik, 25); /* песня выключена — часы такта сверяем редко (muz.tiho_ms), телефон не будим 40 раз в секунду */
     },
     oflajn(ac, shagov) { // проверка звука без колонок: вся песня сразу в OfflineAudioContext (tools: замер уровня)
       this.zapusk(ac); clearTimeout(taimer); shag = 0; sledT = 0.05; for (let i = 0; i < shagov; i++) { sygrat(shag, sledT); shag++; sledT += shagS; }

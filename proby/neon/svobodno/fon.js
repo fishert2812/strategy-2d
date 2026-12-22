@@ -13,14 +13,21 @@ export function sozdatFon(THREE, scene, V, profil) {
   // спад выпуклый (каждый следующий отрезок положе), поэтому он равен наибольшей из прямых своих отрезков и нуля: без ветвлений, дёшево для видеочипа. Невыпуклый спад так не посчитать — сверка кадров в test_svob_nagrev покраснеет
   const fl = n => n.toFixed(5), spad = p => p.slice(1).reduce((t, q, i) => { const k = (q[1] - p[i][1]) / (q[0] - p[i][0]); return `max(${t}, ${fl(p[i][1] - k * p[i][0])} + r * ${fl(k)})`; }, '0.0');
   // лист стоит точно по экрану (ходит за камерой); картинка паутины дышит внутри него, за её краем — цвет очистки экрана, как было у листа-картинки; свет пятен прибавляется после перевода в цвета экрана — так же, как его прибавляли листы
-  const sozdatZm = () => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: tex }, yarko: { value: V.pole_yarko ?? 1 }, pusto: { value: new THREE.Color() }, kart: { value: new THREE.Vector4() }, pyatno: { value: [new THREE.Vector4(), new THREE.Vector4()] }, cvet: { value: [new THREE.Color(), new THREE.Color()] } },
+  const sozdatZm = () => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: tex }, yarko: { value: V.pole_yarko ?? 1 }, pusto: { value: new THREE.Color() }, kart: { value: new THREE.Vector4() }, pyatno: { value: [new THREE.Vector4(), new THREE.Vector4()] }, cvet: { value: [new THREE.Color(), new THREE.Color()] }, svet: { value: null }, svetK: { value: new THREE.Vector2() } },
     vertexShader: 'uniform vec4 kart; uniform vec4 pyatno[2]; varying vec2 vK; varying vec4 vZ; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vK = (p.xy - kart.xy) / kart.zw + 0.5; vZ = vec4((p.xy - pyatno[0].xy) / pyatno[0].zw, (p.xy - pyatno[1].xy) / pyatno[1].zw); gl_Position = projectionMatrix * viewMatrix * p; }', // место точки в картинке и в каждом пятне считается в углах листа: по листу оно меняется ровно
     fragmentShader: `uniform sampler2D map; uniform float yarko; uniform vec3 pusto; uniform vec3 cvet[2]; varying vec2 vK; varying vec4 vZ;
+      #ifdef SVET
+      uniform sampler2D svet; uniform vec2 svetK;
+      #endif
       float spad(float r) { return ${spad(profil)}; }
       void main() { gl_FragColor = vec4(texture2D(map, vK).rgb * yarko, 1.0);
         #include <colorspace_fragment>
         if (vK.x < 0.0 || vK.x > 1.0 || vK.y < 0.0 || vK.y > 1.0) gl_FragColor.rgb = pusto;
-        gl_FragColor.rgb += cvet[0] * spad(length(vZ.xy)) + cvet[1] * spad(length(vZ.zw)); }` });
+        gl_FragColor.rgb += cvet[0] * spad(length(vZ.xy)) + cvet[1] * spad(length(vZ.zw));
+      #ifdef SVET
+        gl_FragColor.rgb += texture2D(svet, gl_FragCoord.xy * svetK).rgb;
+      #endif
+      }` });
   const doOtr = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
   // zapret — планеты поля в пикселях холста и пары соседей (связи): ядра фона туда не ставим, мосты мимо, чтобы фон не казался целью
   function narisovat(w, h, zapret = { pl: [], pary: [] }) {
@@ -72,5 +79,8 @@ export function sozdatFon(THREE, scene, V, profil) {
     zarevo(renderer, listy, kam) { if (!mesto || !listy || !profil) { if (mesto) prosto(); return false; }
       const u = (zm || (zm = sozdatZm())).uniforms; vid.material = zm; vid.position.set(kam.x, kam.y, 0); vid.scale.set(mesto.hw * 2, mesto.hh * 2, 1);
       u.kart.value.set(0, mesto.cy, mesto.hw * 2 * mesto.d, mesto.hh * 2 * mesto.d); renderer.getClearColor(u.pusto.value).convertLinearToSRGB();
-      listy.forEach((m, i) => { u.pyatno.value[i].set(m.position.x, m.position.y, m.scale.x / 2, m.scale.y / 2); u.cvet.value[i].copy(m.material.color).convertLinearToSRGB().multiplyScalar(m.material.opacity); }); return true; }, };
+      listy.forEach((m, i) => { u.pyatno.value[i].set(m.position.x, m.position.y, m.scale.x / 2, m.scale.y / 2); u.cvet.value[i].copy(m.material.color).convertLinearToSRGB().multiplyScalar(m.material.opacity); }); return true; },
+    // мягкий свет в малых точках (main.js → myagkijSloj): t — картинка малого слоя с уже сложенными мягкими листами (null — слоя нет), W, H — точек в кадре.
+    // Фон и так красит каждую точку: слой он читает с плавным растяжением и прибавляет после перевода в цвета экрана, как прибавлялись листы. Зовётся после zarevo. Отвечает, читает ли фон слой
+    svet(t, W, H) { if (!zm || vid.material !== zm) return false; if (!!zm.defines.SVET !== !!t) { if (t) zm.defines.SVET = 1; else delete zm.defines.SVET; zm.needsUpdate = true; } zm.uniforms.svet.value = t || null; if (t) zm.uniforms.svetK.value.set(1 / W, 1 / H); return !!t; }, };
 }
