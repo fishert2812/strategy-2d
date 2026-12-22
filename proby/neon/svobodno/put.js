@@ -12,6 +12,8 @@ export function sost(blk, zvezdy = {}, vsego = 15) {
   for (let q = 1; q <= strazhi; q++) gorit[klyuchStr(q)] = Math.max(1, Math.min(3, zvezdy[klyuchStr(q)] || 1));
   return { gorit, tek: konec ? null : blk.boss ? klyuchStr(blk.boss) : klyuch(blk.blok, blk.uroven), strazhi, konec };
 }
+// Сколько боёв осталось до конца похода, вместе со стражами; поход пройден — 0.
+export const ostalos = blk => { if (!blk) return 0; const M = model(), S = sost(blk); return S.konec ? 0 : M.zv.length + M.str.length - Object.keys(S.gorit).length; };
 // Какая звезда родилась этой победой: blk — состояние уже после победы, chto — ответ blok.js (uroven, uzel, blok, boss).
 export const rodilas = (blk, chto) => chto === 'boss' ? klyuchStr((blk.blok - 1) / 3) : chto === 'blok' ? klyuch(blk.blok - 1, 4) : chto === 'uroven' || chto === 'uzel' ? klyuch(blk.blok, blk.uroven - 1) : null;
 // Всего звёзд (плашка «★ N»): записи уровней и стражей; с blk — тот же счёт, что у галактики и итога блока: пройденное без записи даёт 1 ★.

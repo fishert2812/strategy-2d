@@ -6,7 +6,7 @@
 export function sozdat(GS, K) { // GS: THREE; K: blik(x, y, hex, r, a), teni (пачка bliki.js), radius(c), CV, S(), P()
   const cv = new GS.THREE.Color(), bel = new GS.THREE.Color(0xffffff), zh = [], dushi = [], drozh = [];
   const V = () => { const P = K.P(); return P && P.svob && P.svob.otklik && P.svob.otklik.vzyat && P.svob.otklik.vzyat.zaliv; };
-  function vypusk(Z, S, q, r, ux, uy, staryj) { const kuda = q.byl && S.doma.filter(p => p.vlad === q.byl && p !== q.d).sort((p, s) => Math.hypot(p.x - q.d.x, p.y - q.d.y) - Math.hypot(s.x - q.d.x, s.y - q.d.y))[0], x0 = q.d.x - ux * r, y0 = q.d.y - uy * r;
+  function vypusk(Z, S, q, r, ux, uy, staryj) { if (!Z.dusha[0]) return; /* круг 4: души нет — шар света у взятой планеты читался выстрелом */ const kuda = q.byl && S.doma.filter(p => p.vlad === q.byl && p !== q.d).sort((p, s) => Math.hypot(p.x - q.d.x, p.y - q.d.y) - Math.hypot(s.x - q.d.x, s.y - q.d.y))[0], x0 = q.d.x - ux * r, y0 = q.d.y - uy * r;
           if (kuda) dushi.push({ x: x0, y: y0, kuda, tx: kuda.x, ty: kuda.y, c: staryj, t: 0, T: Z.dusha[1], b: 0.6, r: Z.dusha[2], a: Z.dusha[3], hv: Z.dusha[0], do: Z.dusha[4] ?? 1 }); else for (let k = 0; k < Z.dusha[0]; k++) { const b = (k / Math.max(1, Z.dusha[0] - 1) - 0.5) * 1.2; dushi.push({ x: x0, y: y0, vx: (-ux + Math.cos(q.a + 1.57) * b) * Z.pyl[0], vy: (-uy + Math.sin(q.a + 1.57) * b) * Z.pyl[0], c: staryj, t: 0, T: Z.pyl[1], r: Z.dusha[2] * 0.8, a: Z.pyl[2] }); } }
   return {
     est: () => !!V(),
