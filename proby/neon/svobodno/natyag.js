@@ -12,6 +12,7 @@
 import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js';
 import * as UM from './um.js';
 import * as ST from './stavka.js';
+import * as YA from './yakor.js';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -115,6 +116,7 @@ export function shag(N, T, S, D, dt) {
   const uch = D.uchenik != null && (!S.bilYadro || S.t < S.bilT + (D.svob.bot.uchenik.otvet_s || 0)) && S.t < D.uchenik, /* otvet_s: после удара игрока соперник отвечает по Ядру не сразу */ bezHq = T.bezHqDo > S.t || uch; // «Соперник учится у тебя» (svob.bot.uchenik): на уроке Ядро игрока не цель, пока игрок сам не ударил в Ядро соперника или не прошло zhdet_s
   { const Pr = D.pristrel, c = Pr && uch && !S.bilYadro && !T.pristrel && S.poslano && S.t >= Pr.s && S.doma.find(q => q.tip === 'hq' && q.vlad === 1); if (c) for (const a of S.doma.filter(q => q.vlad === 2).sort((x, y) => (y.tip === 'hq') - (x.tip === 'hq') || y.n - x.n)) { const tk = pricel(S, D, a, c), z = zalp(D, a); if (tk && z >= Pr.iskr) { T.pristrel = true; hodP(S, D, a.id, -1, false, { ...tk, sila: Pr.iskr / z }); return; } } } // «Пристрелка» (svob.bot.uchenik.pristrel → D.pristrel, кладёт vUroven): на уроке соперник один раз бьёт в Ядро игрока малым залпом iskr искр — взять Ядро им нельзя, зато видно, что Ядра и есть цель; настоящий удар ждёт, как и раньше
   { const z = !uch && UM.zvezda(S, D, 2); if (z && UM.sdelat(S, D, z)) return; } // «Сверхновая»: спелую Звезду компьютер видит в каждый ход, не только в ходы ума
+  if (YA.est(D) && !uch && YA.hodBota(S, D, 2)) return; // «С якоря»: полная планета компьютера идёт на таран — это его ход
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, dob ? 0 : T.ruki, bezHq, dob); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (!dob && T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
