@@ -6,6 +6,7 @@
 // 3. Настоящая партия на sim.js: счёт идёт от logi.js → sily, игрок, который стоит с первой секунды, венца не получает.
 // 4. Часы живой игры: один ход сил на шести частотах кадров даёт один итог (счёт идёт через OC.kadr, как в main.js).
 // 5. Крючки main.js, галочка, тексты. Самопроверка: каждое сломанное число по одному обязано дать красное.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
@@ -67,7 +68,7 @@ if (K) { for (const b of pravilo(K)) ok(false, b);
   ok(OC.itog(hod(null, FX[1].sily), null, true, 60) === null, 'без чисел svob.ocenka оценка всё равно выдана');
   { const Pv = primenit(RAW, vybrat(RAW.opyty, { sv_ocenka: 'vykl' }, null)); ok(Pv.svob.ocenka && Pv.svob.ocenka.vkl === false, 'галочка sv_ocenka выключена, а svob.ocenka.vkl не false'); }
   // Крючки main.js, тексты, вид
-  const MJ = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), HT = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const MJ = kodMain(), HT = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
   for (const k of ["import('./ocenka.js", "'neon_zhiv_vecher', 'neon_oc_urovni']) localStorage.removeItem(k)", "if (ocK() && /^\\d/.test(kl))", 'LG.kadr(S); ocKadr();', 'OC.kadr(S.oc || (S.oc = OC.novaya()), K, S.t, () => ocSily(S))', 'ocenka: OC.vZhurnal(S.oc)', "svOcHtml('small')", "svOcHtml('p')", '!ON.idet() ? P.svob.ocenka', "S.itog === 1, S.t, !!(S.uderzhal || P.cel && P.cel.tip === 'uspej' && (S.zahvatov || 0) >= P.cel.n))", "(ocItog() || {}).dol || dol", "hran('neon_zv_urovni', zu2); ocZapisat(kl);", "hran('neon_zv_urovni', luchshe(zu, kl, novZv.n)); ocZapisat(kl);", 'venec: ocVenec(), venecTx: ocKartTx,', 'ocKart(zvKl)', "ocK() && !ocItog() ? 'ocenka.konec' : 'sozv.porazh_luch'"]) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(HT.includes('.svoc'), 'в index.html нет вида строки .svoc');
   const T = RAW.tekst.ocenka || {}; ok(/\{n\}/.test(T.venec || '') && /\{n\}/.test(T.ugol || '') && !!T.konec, 'в tekst.ocenka нет строк venec и ugol с числом {n}');

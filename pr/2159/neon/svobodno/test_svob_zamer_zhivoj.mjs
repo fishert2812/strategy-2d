@@ -5,6 +5,7 @@
 // 2. Семена постоянны: блок 1 робот берёт заметно чаще, чем поздний блок (6 и его страж) с мерой, какая бывает у него в походе.
 // 3. main.js зовёт соперника теми же словами, что замер. Игра поменяла вызов — поправь zhivoj.mjs и строку здесь.
 // Самопроверка: новичковый соперник обязан провалить пункты 1 и 2, испорченный main.js — пункт 3; одно семя дважды даёт одну партию.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { pohod, partiya, telefon, NASTR } from '../../../design/neon_svobodno/zamer_zhivoj/zhivoj.mjs';
 const T0 = Date.now(), SERIJ = 3, POZDNO = { th: 2.4, n: 25, temp: 3 }, RAZNICA = 0.25; // POZDNO — средняя мера Z12 в походе (README, базовые числа); на 16 походах разница около 0,6, у новичкового соперника — меньше 0,1
@@ -26,7 +27,7 @@ const VYZOVY = [ // слова main.js, которые повторяет zhivoj
   '{ p: pch, acc: zs.ruch ?? zs.acc, ur: PC.uroven(pch, P.pocherk) }', 'mk.r = { ...mk.r, zapas: 0 }', 'P.sop.start += mk.r.zapas',
   "hran('neon_zerkalo', DZ.zerkPosle(DJ, zkSost(), pobeda))", "hran('neon_pocherk', PC.nakopit(hran('neon_pocherk'), p, P.pocherk))",
 ];
-const net = tekst => VYZOVY.filter(v => !tekst.includes(v)), MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
+const net = tekst => VYZOVY.filter(v => !tekst.includes(v)), MAIN = kodMain();
 
 const zh = proverka({}); for (const k in zh.bed) ok(false, `живой соперник, ${k}: ${zh.bed[k]}`);
 for (const v of net(MAIN)) ok(false, 'в main.js больше нет вызова, который повторяет замер (сверь novaya() и событие konec с zhivoj.mjs): ' + v.slice(0, 90));
