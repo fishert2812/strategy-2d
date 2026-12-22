@@ -19,7 +19,7 @@ export function sozdat(GS, K) { // GS: THREE; K: S(), P(), kamni() (svVid.kamni:
     kadr(dt) { // между K.teni.nachat() и konec(), до BLIKI.konec()
       const Z = V(), S = K.S(), kam = K.kamni(); if (!Z || !S || !kam) { vt.length = 0; return; }
       pepel.setHex(Z.pepel_c);
-      for (const q of kam) { if (!q.c0) continue; q.vsp = Math.max(0, q.vsp - dt / Z.vsp_s); q.sjel = Math.max(0, q.sjel - dt * Z.zabyt); const g = q.sjel * Z.temn;
+      for (const q of kam) { if (!q.c0) continue; q.vsp = Math.max(0, q.vsp - dt / Z.vsp_s); q.sjel = Math.max(0, q.sjel - dt * Z.zabyt); const g = q.k.mest ? 0 : q.sjel * Z.temn; /* камень «Мести» — твой щит: ест искры и не гаснет */
         q.m[0].material.color.copy(q.c0).multiplyScalar(1 - g); q.m[1].material.opacity = q.a1 * (1 - q.vsp * Z.vsp_a); // тело темнеет, обод на миг гаснет
         if (g > 0.01 && q.m[0].visible) { const p = K.kamenXY(q.k, S.t); K.teni.blik(p.x, p.y, 0x000000, q.k.r * 2 * Z.ten[0], g * Z.ten[1]); } } // вокруг камня густеет тень: он ест свет поля
       for (let i = vt.length - 1; i >= 0; i--) { const o = vt[i]; o.t += dt; const f = o.t / Z.pepel[0]; if (f >= 1) { vt.splice(i, 1); continue; }
