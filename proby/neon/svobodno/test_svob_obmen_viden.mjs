@@ -1,7 +1,7 @@
 // Сторож «Обмен виден» (obmen_viden.js, neon.json → zakon_vid.obmen.viden, design/neon_svobodno/ariz_obmen_viden_2212.md).
 // Проверяющий 22.12: «Обмен не читается… Когда он будет и кто с кем поменяется, не видно», дышит только ореол, Ядра исключены.
-// На живой странице (страж 3, поле 1 и 2; бой 8.2): до отсчёта слоёв нет; в отсчёт свет меняется у обоих Ядер (богатое отдаёт, бедное берёт
-// тем же цветом) и у прочих пар слабее; уровень идёт вперёд, к нулю вид полный, на пустеющее Ядро соперника ложится кольцо цели;
+// На живой странице (страж 3, поле 1 и 2; бой 8.2): до отсчёта слоёв нет; в отсчёт свет меняется у обоих Ядер (богатое отдаёт, бедное берёт,
+// каждое своим цветом) и у прочих пар слабее; уровень идёт вперёд, к нулю вид полный, на пустеющее Ядро соперника ложится кольцо цели;
 // число на планете до обмена прежнее; после обмена всё снято, числа поменялись, подпись мига не закрывает ни одного числа;
 // отсчёт оборвали — следов нет; новая партия посреди отсчёта — следов нет. «Слоёв» — число видимых листов модуля: вне отсчёта ноль,
 // то есть вызовов рисования вид не прибавляет (общий счёт вызовов кадра шумит искрами и кольцами, его сторожит шаг 285).
@@ -22,7 +22,7 @@ const snimok = p => p.evaluate(() => new Promise(gotovo => requestAnimationFrame
   gotovo({ ot: S.obOtschet ?? null, byl: !!S.obmenByl, V, doma: S.doma.map(d => ({ id: d.id, tip: d.tip, vlad: d.vlad, n: Math.floor(d.n + 1e-6), metka: m[d.id] ? m[d.id].textContent : null })), chisla: m.filter(e => e.style.visibility !== 'hidden').map(rect), slava: getComputedStyle(sl).opacity > 0.05 && sl.textContent ? rect(sl) : null }); }))));
 // Проверки снимка. Возвращают список бед: пустой — зелёное.
 const vOtschete = (s, zhdem) => { const bed = [], hq = s.doma.filter(d => d.tip === 'hq'), moe = hq.find(d => d.vlad === 1), ego = hq.find(d => d.vlad === 2), P = s.V.pary, pm = moe && P.find(q => q.id === moe.id), pe = ego && P.find(q => q.id === ego.id);
-  if (!s.V.idet) bed.push('вид не идёт'); if (!pm || !pe) bed.push('Ядра в виде нет'); else { if (pe.rol !== 'otdaet' || pm.rol !== 'beret') bed.push(`роли Ядер ${pe.rol}/${pm.rol}, а богато Ядро соперника`); if (pe.cvet !== 2 || pm.cvet !== 2) bed.push('свет пары Ядер не одного цвета (цвет богатого)'); if (!(pe.a > 0.5 && pm.a > 0.5)) bed.push('свет Ядер не виден'); }
+  if (!s.V.idet) bed.push('вид не идёт'); if (!pm || !pe) bed.push('Ядра в виде нет'); else { if (pe.rol !== 'otdaet' || pm.rol !== 'beret') bed.push(`роли Ядер ${pe.rol}/${pm.rol}, а богато Ядро соперника`); if (pe.cvet !== 2 || pm.cvet !== 1) bed.push('свет Ядра не цвета хозяина: чужой цвет читается как захват'); if (!(pe.a > 0.5 && pm.a > 0.5)) bed.push('свет Ядер не виден'); }
   const pr = P.filter(q => !q.yadro); if (pr.length < 2) bed.push('прочих пар в виде нет'); else if (pe && !pr.every(q => q.a < pe.a)) bed.push('прочие пары не слабее Ядер');
   if (zhdem != null && Math.abs(s.V.f - zhdem) > 0.02) bed.push(`ход вида ${s.V.f}, ждём ${zhdem}`); if (s.V.sloev < 4) bed.push(`слоёв в кадре ${s.V.sloev}`);
   for (const d of s.doma) if (d.metka != null && String(d.n) !== d.metka.replace(/\D/g, '')) bed.push(`число планеты ${d.id}: на экране ${d.metka}, в правиле ${d.n}`); return bed; };
@@ -36,7 +36,7 @@ for (const [imya, blok] of Object.entries(BOI)) { const { c, p } = await stranic
   ok(hody[0].V.f < hody[1].V.f && hody[1].V.f < hody[2].V.f, `${imya}: вид не идёт вперёд: ${hody.map(s => s.V.f)}`);
   const urE = hody.map(s => (s.V.pary.find(q => q.yadro && q.rol === 'otdaet') || {}).ur), urM = hody.map(s => (s.V.pary.find(q => q.yadro && q.rol === 'beret') || {}).ur);
   ok(urE[0] > urE[1] && urE[1] > urE[2] && urE[2] < 0.2, `${imya}: Ядро соперника не пустеет: ${urE}`); ok(urM[0] < urM[1] && urM[1] < urM[2] && urM[2] > 0.8, `${imya}: моё Ядро не наполняется: ${urM}`);
-  ok(hody[2].V.pricel && !hody[0].V.pricel, `${imya}: кольцо цели: в последнюю секунду ${hody[2].V.pricel}, в начале ${hody[0].V.pricel}`);
+  ok(hody[2].V.pricel === 2 && !hody[0].V.pricel, `${imya}: одинаковое кольцо на обоих Ядрах: в последнюю секунду ${hody[2].V.pricel}, в начале ${hody[0].V.pricel}`);
   if (imya === 'страж 3, поле 1') { ok(pusto(hody[1]).length > 0, 'самопроверка: снимок посреди отсчёта прошёл проверку «следов нет»'); // сломанные примеры
     const bezYader = { ...hody[1], V: { ...hody[1].V, pary: hody[1].V.pary.filter(q => !q.yadro) } }, bezPar = { ...hody[1], V: { ...hody[1].V, pary: hody[1].V.pary.filter(q => q.yadro) } }, lozh = { ...hody[1], doma: hody[1].doma.map(d => d.tip === 'hq' ? { ...d, metka: '1' } : d) };
     ok(vOtschete(bezYader).length > 0, 'самопроверка: вид без Ядер (как было до правки) не пойман'); ok(vOtschete(bezPar).length > 0, 'самопроверка: вид без прочих пар не пойман'); ok(vOtschete(lozh).length > 0, 'самопроверка: число на Ядре, изменённое до обмена, не поймано'); }
