@@ -7,6 +7,8 @@
 // 2. Прогноз на полях руками: рост за время полёта, потолок, вес обхода, подмога в полёте, «−N» меньше числа Ядра (при полной заливке — «−» и всё число Ядра).
 // 3. Вид без экрана: заливка только на Ядре соперника и только от своего прицела; без ключа модуль молчит; фронт по доле площади.
 // 4. Крючки main.js (не больше 15 строк), числа и пояснение в neon.json, строка pole.iz_yadra на месте.
+// 5. Число под пальцем (design/neon_svobodno/ariz_pricel_yadra_palec_2212.md) на подставном слое: число на поле одно (копий нет), всплывает только под пальцем,
+//    на границе не дрожит, после выстрела возвращается, сторона одна за прицел, «−N» с другой стороны; без nakryl число стоит.
 // Самопроверка: испорченный прогноз (без времени полёта и роста, без веса искры) обязан дать красное.
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, rng, luch, pricel, svoyaVPustote, zalpS, zalp, poslat, bronya } from './sim.js';
@@ -92,11 +94,40 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   return bed; }
 const P0 = cfg(); for (const b of pravilo(P0)) ok(false, b);
 
+// 5. Число под пальцем. Экран подставной: клетка 40 точек, центр (195, 400); подпись Ядра — один объект chE, модуль обязан двигать его, а не заводить второй.
+function palec(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(chto); }, G = P.svob.vid.bronya.pricel, dok = globalThis.document, DT = 1 / 60;
+  class Cv { setHex() { return this; } lerp() { return this; } } class Vk { set(...a) { this.v = a; } } const THREE = { Mesh: class { constructor(g, m) { this.material = m; this.position = { set() {} }; this.scale = { setScalar() {} }; } }, ShaderMaterial: class { constructor(o) { Object.assign(this, o); } }, Color: Cv, Vector4: Vk, Vector3: Vk };
+  const S = pole(P), h = S.doma[1], src = S.doma[2], px = (x, y) => [195 + x * 40, 400 - y * 40], R = 40, c = px(h.x, h.y), sozdano = [], mesta = [], zan = []; let pal = null, palF = null; const stav = p => { palF = typeof p === 'function' ? p : null; if (!palF) pal = p; };
+  const chE = { style: {}, isConnected: true, textContent: '18', classList: { contains: k => k === 'v2' } }; globalThis.document = { createElement: () => { const e = { style: {}, isConnected: true }; sozdano.push(e); return e; } };
+  try { const M = sozdat({ THREE, scene: { add() {} }, geom: {}, sloj: { appendChild() {}, querySelectorAll: () => [chE] } }, { S: () => S, P: () => P, radius: () => 1, CV: [0, 1, 2], px, palec: () => pal, zanyato: r => zan.push(r),
+      mesto: (q, e, zaz, por) => { mesta.push({ e, por }); return { x: c[0] + por[0][0] * (R + 20), y: c[1] + por[0][1] * (R + 20) }; } });
+    const kadry = (n, k = 10, strel = true) => { let v = null, skachok = 0, p0 = null; for (let i = 0; i < n; i++) { if (palF) pal = palF(i); if (strel) { const L = luch(S, P, src, h.x, h.y, -1); M.zalp(src, { ...L, dom: 1 }, k); } M.kadr(strel ? 1 : -1, DT); v = M.vid(); if (p0) skachok = Math.max(skachok, Math.hypot(v.chislo.sdvig[0] - p0[0], v.chislo.sdvig[1] - p0[1])); p0 = v.chislo.sdvig; } return { ...v, skachok }; };
+    const na = (dx, dy) => ({ x: h.x + dx, y: h.y + dy }), sdvig = () => (chE.style.translate || '0px 0px').split(' ').map(parseFloat);
+    src.x = -3; src.y = h.y; /* вход залпа слева: число обязано уйти вправо и вверх, «−N» — встать слева */
+    stav({ x: src.x, y: src.y }); let v = kadry(40); nado(!v.chislo.nakryto && v.chislo.vsplylo === 0 && !chE.style.translate && /^−\d+$/.test(v.minus), `палец на своей планете, издалека: число Ядра сдвинуто (${chE.style.translate}) или нет «−N» (${v.minus})`);
+    stav(na(0, 0)); v = kadry(40); const s1 = sdvig(), mid = [c[0] + s1[0], c[1] + 0.3 * R + s1[1]], F = px(pal.x, pal.y), bok1 = v.chislo.bok && [...v.chislo.bok];
+    nado(v.chislo.nakryto && v.chislo.vsplylo === 1 && s1[1] < 0, `палец на Ядре: число не всплыло (${JSON.stringify(v.chislo)})`); nado(v.skachok < 0.25 * Math.hypot(...s1), `число всплывает рывком: ${v.skachok.toFixed(1)} точек за кадр из ${Math.hypot(...s1).toFixed(0)}`);
+    nado(mid[1] < F[1] && Math.hypot(mid[0] - F[0], mid[1] - F[1]) > G.ch_palec_px, `всплывшее число под пальцем или ниже него: ${mid.map(Math.round)} при пальце ${F.map(Math.round)}`);
+    nado(bok1 && bok1[0] > 0 && bok1[1] < 0, `вход слева, а число ушло не вправо-вверх: ${bok1}`); { const q = mesta.filter(m => m.e === sozdano[0]).pop(); nado(q && q.por[0][0] < 0, '«−N» встаёт с той же стороны, что и число, а не со стороны входа'); }
+    nado(sozdano.length === 1 && sozdano[0].className === 'kormetka', `модуль завёл подписей: ${sozdano.length} (можно одну — «−N»; число Ядра — живая подпись, копий нет)`); nado(zan.length > 0, 'место всплывшего числа не отдано раскладке подписей (K.zanyato): «−N» может лечь на него');
+    if (!G.nakryl) return bed; const g0 = G.nakryl[0] + 0.04, g1 = G.nakryl[1] - 0.04; stav(i => na(0, i % 2 ? g0 : g1)); v = kadry(90); nado(v.chislo.nakryto && v.chislo.vsplylo === 1 && v.skachok < 1.5, `палец дрожит между порогами: число дрожит (скачок ${v.skachok.toFixed(2)} точек, накрыто ${v.chislo.nakryto})`);
+    stav(i => na(0, i % 2 ? G.nakryl[1] + 0.1 : g0)); v = kadry(60); nado(v.chislo.nakryto && v.chislo.vsplylo === 1, 'палец на миг выходит за второй порог — число уже ушло (нет задержки)');
+    src.x = 3; stav(na(0.3, 0.2)); v = kadry(40); nado(v.chislo.bok && Math.abs(v.chislo.bok[0] - bok1[0]) < 1e-9 && Math.abs(v.chislo.bok[1] - bok1[1]) < 1e-9, `сторона числа сменилась за один прицел: ${bok1} → ${v.chislo.bok}`); src.x = -3;
+    stav(na(0, 0)); v = kadry(30, 10); const dMalo = Math.hypot(...sdvig()), fMalo = v.f; v = kadry(60, 400); const dPoln = Math.hypot(...sdvig()); nado(v.hvatit && fMalo < 0.9 && dPoln > dMalo + 3, `полная заливка не выталкивает число дальше неполной: ${dMalo.toFixed(1)} → ${dPoln.toFixed(1)} точек`); nado(chE.style.color === G.ch_cvet, `залито целиком, а число не цвета ch_cvet: ${chE.style.color}`);
+    stav(null); v = kadry(1, 0, false); nado(v.minus === '', `выстрел: «−N» не погасло (${v.minus})`); v = kadry(Math.ceil((G.ch_vystrel_s + 0.05) / DT), 0, false); nado(v.chislo.vsplylo === 0 && !chE.style.translate && !chE.style.color, `после выстрела число не вернулось в Ядро за ${G.ch_vystrel_s} с: ${JSON.stringify(v.chislo)}, цвет ${chE.style.color}`);
+    stav(na(0, 2.5)); v = kadry(40); nado(!v.chislo.nakryto && !chE.style.translate, 'палец в 2,5 радиуса от Ядра, а число всплыло');
+    stav(na(0, 0)); kadry(40); stav(na(0, 2.5)); v = kadry(Math.ceil((G.ch_zaderzhka_s + G.ch_vozvrat_s + 0.1) / DT)); nado(!v.chislo.nakryto && v.chislo.vsplylo === 0 && !chE.style.translate, 'палец ушёл с Ядра, а число не вернулось');
+  } finally { globalThis.document = dok; }
+  return bed; }
+for (const b of palec(P0)) ok(false, b);
+ok(palec(cfg(null, Q => { delete Q.svob.vid.bronya.pricel.nakryl; })).some(b => b.includes('не всплыло')), 'самопроверка: без ключа nakryl число всплыло (прежнее поведение потеряно) или сторож этого не видит');
+ok(palec(cfg(null, Q => { const G = Q.svob.vid.bronya.pricel; G.nakryl = [1.3, 1.3]; G.ch_zaderzhka_s = 0; })).some(b => b.includes('дрожит') || b.includes('нет задержки')), 'самопроверка: одинаковые пороги без задержки не пойманы');
+
 // 4. Крючки, числа, тексты
 { const MJ = kodMain(), G = RAW.svob.vid.bronya.pricel, stroki = MJ.split('\n').filter(s => s.includes('PRY')).length;
-  for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
+  for (const k of ["import('./pricel_yadra.js", 'px: vPx, palec: () => drag, zanyato: r => svZanyato.push(r)', 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(stroki >= 3 && stroki <= 15, `в main.js строк с PRY: ${stroki} (можно до 15)`);
-  ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8 && G.r_nep > 1 && G.r_nep < G.r && G.kegl_poln > G.kegl && G.cvet_poln !== G.cvet && G.ostatok.length === 5 && G.telo[4] < 1, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная; неполная — по телу, уже полной; «−N» полной крупнее и другого цвета; жар остатка — 5 чисел, голубой край неполной тусклее полной)');
+  ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8 && G.r_nep > 1 && G.r_nep < G.r && G.kegl_poln > G.kegl && G.cvet_poln !== G.cvet && G.ostatok.length === 5 && G.telo[4] < 1 && G.nakryl[0] < G.nakryl[1] && G.ch_zaderzhka_s > 0 && G.ch_vystrel_s < G.ch_vozvrat_s && G.ch_put[0] < G.ch_put[1] && G.ch_put[1] < 1 && G.ch_verh > 0 && G.ch_verh < 1 && G.yazyk[1] <= 0.5, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная; неполная — по телу, уже полной; «−N» полной крупнее и другого цвета; жар остатка — 5 чисел, голубой край неполной тусклее полной; пороги «накрыл» < «открыл», возврат после выстрела быстрее обычного, путь числа растёт с заливкой и до полной не доходит, язык не длиннее половины радиуса)');
   ok(RAW.tekst.pole.iz_yadra && EN.tekst.pole.iz_yadra, 'строка pole.iz_yadra пропала: она нужна прежнему пути без ключа');
   const kod = readFileSync(new URL('./pricel_yadra.js', import.meta.url), 'utf8'); ok(!kod.includes("'../") && !/from 'three'|three\.module/.test(kod), 'pricel_yadra.js тянет THREE или «../» сам, а не параметром'); }
 
