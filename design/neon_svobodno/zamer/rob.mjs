@@ -35,3 +35,4 @@ ROB.R = s => umnyj(1.6, 3, 0.8, s); ROB.RN = s => umnyj(1.6, 3, 0.8, s, false); 
 ROB.D18 = s => umnyj(1.8, 1, 1.0, s); ROB.H06 = s => umnyj(0.6, 1, 0.3, s); // думает и не спешит / спешит и думает редко
 ROB.Nic = () => () => 1e9; // не делает ничего
 ROB.Raz = () => { let k = 0; return (S, P) => { if (!k++) { const m = S.doma.filter(d => d.vlad === 1).sort((a, b) => b.n - a.n)[0], c = m && S.doma.filter(d => d.vlad !== 1).sort((a, b) => mezhdu(a, m) - mezhdu(b, m))[0]; if (c) poslat(S, P, m.id, c.id); } return 1e9; }; }; // один залп в ближнюю чужую планету и больше ничего: проверка «партия кончается» (test_svob_konec)
+ROB.Rom = s => umnyj(1.15, 3, 0.8, s); // рука Романа по журналам 21–22.12 (av4q9etw): пауза 1,2 с в середине, дрожь брать 8. Побед с первой попытки 77 % (у Романа в блоках 10–15 — 83 %)
