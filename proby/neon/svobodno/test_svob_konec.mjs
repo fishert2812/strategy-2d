@@ -22,7 +22,7 @@ const samo = bezdBez.filter(r => r.itog === 2).length < bezdBez.length; console.
 const slab = [], slabBez = []; for (let s = 0; s < 32; s++) { slab.push(boj(2, s, { robot: 'N18', drozh: 40 })); slabBez.push(boj(2, s, { robot: 'N18', drozh: 40, ...BEZ })); }
 /* 22.12 (PR 2185): норма «0 из 16» зависела от зёрен. На 96 зёрнах дольше 270 с идёт 1 партия и до правки (зерно 69, 295,8 с), и после (зерно 3, 274,9 с). Партий вдвое больше, допуск — одна не дольше DOPUSK_S */
 const DOPUSK_S = 300, dolgaya = a => Math.max(...a.map(r => r.t)), vis = a => a.filter(r => r.t > PREDEL_S).length;
-nado(vis(slab) <= 1 && dolgaya(slab) <= DOPUSK_S && vis(slabBez) >= 5, `слабая рука (дрожь 40), бой 1.3, ${slab.length} партий: дольше ${PREDEL_S} с — ${vis(slab)}, можно 1; самая долгая ${dolgaya(slab)} с, можно ${DOPUSK_S} (без правила ${vis(slabBez)})`);
+nado(vis(slab) <= 1 && dolgaya(slab) <= DOPUSK_S, /* «Часы соперника» (ariz_chasy_2212.md) сами убрали висящие партии слабой руки, поэтому «без правила висит» больше не норма; что правило работает, держит самопроверка нормы 1 */ `слабая рука (дрожь 40), бой 1.3, ${slab.length} партий: дольше ${PREDEL_S} с — ${vis(slab)}, можно 1; самая долгая ${dolgaya(slab)} с, можно ${DOPUSK_S} (без правила ${vis(slabBez)})`);
 // 4. Обычная рука
 let te = 0, vsego = 0; for (const u of [0, 1, 2, 3, 4]) for (let s = 0; s < 6; s++) { const a = boj(u, s, { robot: 'Z12' }), b = boj(u, s, { robot: 'Z12', ...BEZ }); if (b.t < DB.s) { vsego++; if (a.itog === b.itog && a.t === b.t) te++; } }
 nado(vsego >= 25 && te === vsego, `умелая рука: партии короче ${DB.s} с те же число в число — ${te} из ${vsego}`);
