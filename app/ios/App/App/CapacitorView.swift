@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import WebKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -11,7 +12,18 @@ public struct CapacitorView: UIViewControllerRepresentable {
 
 /// Свои плагины приложения (не из npm) подключаются здесь.
 class NeonViewController: CAPBridgeViewController {
+    private let zapas = Zapas()
+
+    /// Страница с первого мгновения получает окно во весь экран. Capacitor создаёт его 0×0 и растягивает позже;
+    /// в медленном запуске игра успевала нарисовать карту на холсте 0×0 и показывала InvalidStateError (проба в симуляторе, 22.12).
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        super.webView(with: UIScreen.main.bounds, configuration: configuration)
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(GameCenterPlugin())
+        guard let stranica = webView?.configuration.userContentController else { return }
+        stranica.add(zapas, name: "zapas")
+        if let s = zapas.scenarij() { stranica.addUserScript(s) }
     }
 }
