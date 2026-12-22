@@ -18,7 +18,7 @@
 // звуковой движок усыплён и часы песни не тикают; нужный звук будит его, и ноты ставятся. Самопроверки: тень в мигании и son_s 0 — красное.
 // Запуск: node proby/neon/svobodno/test_svob_nagrev.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
-const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3, ZAREVO = 6, OREOL = 2, OREOL_PL = 0.83, MYAG = 3, MYAG_SRED = 0.25, TMA = 0.4;
+const URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', TAJMEROV = 20, POTOLOK = 3, SEK = 3, ZAREVO = 6, OREOL = 4, /* машина CI дала 3 из 255 (округление наложения картинки; квадрат против квадрата 0, тесный многоугольник 77) */ OREOL_PL = 0.83, MYAG = 3, MYAG_SRED = 0.25, TMA = 0.4;
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); }, samo = (krasno, t) => { console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: ' + t); if (!krasno) plokho.push('самопроверка: ' + t); };
 async function zamer({ dobavka = '', podmena = null, dpr = 3 } = {}) { // одна страница: бой SEK секунд, потом пауза до сна поля и ещё SEK секунд
