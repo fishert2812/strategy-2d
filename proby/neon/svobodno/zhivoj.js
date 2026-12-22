@@ -2,7 +2,7 @@
 // Компьютер не ищет лучший ход. Он ходит рукой человека из журнала партий: когда ходить, сколькими планетами, во что бить,
 // бить ли снова туда же, мстить ли за отнятую планету — всё это числа почерка (zhivye.json, вечер 16.12, 25 партий Романа с Давидом).
 // Из правил боя модуль берёт только «можно ли так выстрелить» (vidno, pricel) и руку компьютера (фокус). Числа модуля — neon.json → svob.zhivoj.
-import { poslat, vidno, pricel, botFokus, zalp, bronya } from './sim.js';
+import { poslat, vidno, pricel, pricelZhesta, botFokus, zalp, bronya } from './sim.js';
 import * as UM from './um.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Чей почерк в этой партии: стоит одна галочка — он; обе — по очереди от номера партии. Нет галочек или файла — null (играет прежний соперник).
@@ -34,8 +34,8 @@ export function shag(T, S, D, dt) {
     const k = vidy[zhrebij(vidy.map(v => p.vid[v] * (Z.vid_k[v] || 1)), r)], a = hq || moi[0], hv = po[k].filter(hvatit), ryad = (r() < p.raschet && hv.length ? hv : po[k]).sort((x, y) => mezhdu(a, x) - mezhdu(a, y)); // расчёт: человек чаще бьёт туда, где искр хватит
     if (k === 'svoya') { const ugr = d => S.voiny.reduce((s, w) => s + (w.vlad !== kto && w.v === d.id ? 1 : 0), 0), vrag = S.doma.find(d => d.tip === 'hq' && d.vlad && d.vlad !== kto) || a; c = po[k].slice().sort((x, y) => ugr(y) - ugr(x) || mezhdu(x, vrag) - mezhdu(y, vrag))[0]; } // перелив: в планету под ударом, иначе — в переднюю
     else c = ryad[ryad.length < 2 || r() < Z.blizh ? 0 : 1 + Math.floor(r() * (ryad.length - 1))]; }
-  const iz = gotov || ist(c), f0 = c.vlad !== kto && iz.length && pricel(S, D, iz[0], c) ? botFokus(D, iz[0], pricel(S, D, iz[0], c)) : { derzhat: 0 }, f = f0.derzhat > Math.max(T.hodT, 0) + Z.tyk_s ? { rb: D.svob.fokus.veer, derzhat: 0 } : f0, /* пауза короче удержания — быстрый тычок широким залпом, как в серии у человека */ cherez = Math.max(T.hodT, f.derzhat, 0), drozh = Z.drozh_k * p.mimo; let n = 0;
-  for (const d of iz) { const t = pricel(S, D, d, c); if (!t) continue; const k = (r() * 2 - 1) * drozh, dx = t.x - d.x, dy = t.y - d.y; // рука дрожит: точка уходит вбок на долю расстояния; все планеты жеста стреляют разом, одной шириной
+  const iz = gotov || ist(c), f0 = c.vlad !== kto && iz.length && pricel(S, D, iz[0], c) ? botFokus(D, iz[0], pricel(S, D, iz[0], c)) : { derzhat: 0 }, f = f0.derzhat > Math.max(T.hodT, 0) + Z.tyk_s ? { rb: D.svob.fokus.veer, derzhat: 0 } : f0, /* пауза короче удержания — быстрый тычок широким залпом, как в серии у человека */ cherez = Math.max(T.hodT, f.derzhat, 0), drozh = Z.drozh_k * p.mimo, Tz = pricelZhesta(S, D, iz, c); let n = 0, kz = null; /* Tz — один жест, одна точка и одна дрожь на все планеты, как у человека (sim.js → pricelZhesta); null — правило выключено или перелив в свою */
+  for (const d of iz) { const t = Tz ? Tz.get(d.id) : pricel(S, D, d, c); if (!t) continue; const ot = Tz ? iz.find(e => Tz.get(e.id) && Tz.get(e.id).x === t.x) : d, k = Tz ? (kz == null ? kz = (r() * 2 - 1) * drozh : kz) : (r() * 2 - 1) * drozh, dx = t.x - ot.x, dy = t.y - ot.y; // рука дрожит: точка уходит вбок на долю расстояния; все планеты жеста стреляют разом, одной шириной
     const tk = { x: t.x - dy * k, y: t.y + dx * k, cel: c.vlad === kto ? c.id : -1, rb: f.rb }, zaryazhena = d.vystT == null || S.t + cherez - d.vystT >= (d.zar || 0); n++;
     if (cherez <= 0) poslat(S, D, d.id, -1, false, tk); else if (f.derzhat && zaryazhena) poslat(S, D, d.id, -1, false, { ...tk, pora: S.t + cherez }); /* держит палец: прицел виден, залп уйдёт в срок */ else T.zhdut.push({ t: S.t + cherez, iz: d.id, tk }); } // тычок или планета ещё заряжается: приказ уйдёт в срок сам (в перезарядке — как у человека)
   if (!n) { T.hodT = Z.zhdat_s; return 0; } T.cel = c.id; T.zhestov++; T.zhT = S.t + cherez; T.hodT = cherez + pauza(T, r); return n;
