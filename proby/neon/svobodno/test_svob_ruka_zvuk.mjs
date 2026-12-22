@@ -12,11 +12,12 @@
 // 9. Звук после сворачивания: zvuk() из main.js при спящем движке не создаёт осцилляторов (иначе пачка при пробуждении), после касания
 //    с resume() — создаёт; скрытая вкладка — нет; свернул — движок усыплён, вибрация оборвана. Нагрев: в ruka.js нет таймеров и осцилляторов, все ноты короче 0,3 с.
 // Самопроверка: сломанные числа и текст обязаны дать красное.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import * as RU from './ruka.js';
 import { otklik } from './otklik.js';
 const T0 = Date.now(), RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url), 'utf8'));
-const MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), RUKA = readFileSync(new URL('./ruka.js', import.meta.url), 'utf8');
+const MAIN = kodMain(), RUKA = readFileSync(new URL('./ruka.js', import.meta.url), 'utf8');
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const samo = (oshibki, t) => { const ok = oshibki.length > 0; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: ' + t + (ok ? ' — ' + oshibki[0] : '')); if (!ok) plokho.push('самопроверка: ' + t); };
 const kl = o => structuredClone(o);
