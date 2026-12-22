@@ -24,7 +24,9 @@ kniga_file() {
 neon_file() { case "$1" in proby/neon/*|proby/bashni/*) return 0 ;; *) return 1 ;; esac; }
 # Свои шаги копии (NNN_svob_*.sh), веса пачек, памятка исполнителю и список своих телефонов старую игру не меняют. 22.12: PR со своим
 # тестом (2146–2149, 2151, 2152) уходил в fast и гонял 50 шагов замороженной игры — 2630 с из 4033.
-svob_file() { case "$1" in proby/neon/svobodno/*|tools/checks/[0-9]*_svob_*.sh|tools/check_ves.txt|tools/logi_svoi.json|proby/neon/README_DLYA_ISPOLNITELYA.md) return 0 ;; *) return 1 ;; esac; }
+svob_file() { case "$1" in proby/neon/svobodno/*|app/*|tools/checks/[0-9]*_svob_*.sh|tools/check_ves.txt|tools/logi_svoi.json|proby/neon/README_DLYA_ISPOLNITELYA.md) return 0 ;; *) return 1 ;; esac; }
+# app/ — обёртка iPhone, в неё идёт только «Свободный выстрел» (276_sobrat). 22.12: main f61d2a3 ушёл в fast из-за одного
+# app/proba/proba.js и покраснел на шаге старой игры (test_veter).
 # Шаг основной игры «Неон» и её копий (210–282), который не проверяет «Свободный выстрел».
 staraya_shag() { local n; n=$(basename "$1"); n=${n%%_*}; [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 210 ] && [ "$n" -le 282 ] && ! grep -q svobodno "$1"; }
 # Режим по списку изменённых файлов (stdin): пустой список или хоть один файл не из книги и не из неона — fast.
