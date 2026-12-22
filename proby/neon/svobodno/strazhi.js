@@ -19,10 +19,11 @@ export function upal(S, D, c, vlad, iskra) { const V = D.strazh && D.strazh.vtor
   kolco(S, D); S.sob.push({ tip: 'strazh_vzryv', dom: c.id, vlad: 2, x: c.x, y: c.y }); return true; }
 export const podShchitom = (S, D) => !!(S.strazhT > 0 && S.t < S.strazhT + D.strazh.vtoroe.shchit_s);
 
-// «Пояс кормит Ядро» (kormit): Ядро стража само не растёт; раз в kazhdye_s секунд все его планеты разом отдают ему по искре из своих. Взял планету или заслонил дорогу своей — струйка кончилась.
+// «Пояс кормит Ядро» (kormit): Ядро стража само не растёт; раз в kazhdye_s секунд все его планеты разом отдают ему по искре из своих. Взял планету или заслонил дорогу своей — струйка кончилась. Между порциями Ядро голодает: тает на golod искр. Кормильцев больше — толстеет, меньше — худеет.
 export const rostYadra = (D, d) => D.strazh && D.strazh.kormit && d.vlad === 2 && d.tip === 'hq' ? 0 : 1;
 export function shag(S, D, dt, iskra) { const Z = D.strazh; if (!Z) return; const i = st(S), h = yadro(S, 2);
-  if (Z.kormit && h && (S.kormT = (S.kormT ?? Z.kormit.pervaya_s) - dt) <= 0) { S.kormT = Z.kormit.kazhdye_s[i]; let n = 0; for (const d of S.doma) if (d.vlad === 2 && d !== h && d.n >= Z.kormit.ot) { d.n -= 1; n++; iskra(S, D, d, { v: h.id, cel: h.id, tx: h.x, ty: h.y, vet: 0 }); } if (n) S.sob.push({ tip: 'strazh_korm', dom: h.id, vlad: 2, n }); }
+  if (Z.kormit && h && (S.kormT = (S.kormT ?? Z.kormit.pervaya_s) - dt) <= 0) { S.kormT = Z.kormit.kazhdye_s[i]; let n = 0; for (const d of S.doma) if (d.vlad === 2 && d !== h && d.n >= Z.kormit.ot) { d.n -= 1; n++; iskra(S, D, d, { v: h.id, cel: h.id, tx: h.x, ty: h.y, vet: 0 }); S.voiny[S.voiny.length - 1].korm = 1; } const g = Z.kormit.golod[i]; if (n) S.sob.push({ tip: 'strazh_korm', dom: h.id, vlad: 2, n }); if (n < g) S.sob.push({ tip: 'strazh_golod', dom: h.id, vlad: 2, n }); }
+  if (Z.kormit && h) h.n = Math.max(Math.min(1, h.n), h.n - Z.kormit.golod[i] / Z.kormit.kazhdye_s[i] * dt); // Ядро всё время голодает: golod искр за промежуток, порция возвращает
   if (Z.dyh) { const v = vdoh(D, S.t) > 0; if (v !== !!S.vdoh) { S.vdoh = v; if (h) S.sob.push({ tip: v ? 'strazh_vdoh' : 'strazh_vydoh', dom: h.id, vlad: 2 }); } }
   if (Z.ekho && S.ekho) { S.ekho = S.ekho.filter(e => { if (!e.d) return otvet(S, D, e, Z.ekho, i); const d = S.doma[e.d]; if (d.vlad !== 2 || S.t >= e.p.pora) return false; d.plan = e.p; return true; }); } } // ход соперника объявленное эхо не затирает
 
