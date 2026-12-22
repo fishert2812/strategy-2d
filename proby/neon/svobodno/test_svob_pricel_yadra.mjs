@@ -4,7 +4,7 @@
 //    даёт по чужому Ядру настоящий залп (1–3 планеты, ширина веера от иглы до веера — как жест в main.js: zalp.js → tochka, celVed, dolya).
 //    Дальше никто не ходит: прогноз обещает «если соперник не ответит». Полная заливка — Ядро взято не реже POLN; неполная — не взято не реже NEPOLN.
 //    Рядом те же доли для старого правила «N ≥ M» (искры залпа против гарнизон × броня + 1 сейчас).
-// 2. Прогноз на полях руками: рост за время полёта, потолок, вес обхода, подмога в полёте, «−N» меньше числа Ядра.
+// 2. Прогноз на полях руками: рост за время полёта, потолок, вес обхода, подмога в полёте, «−N» меньше числа Ядра (при полной заливке — «−» и всё число Ядра).
 // 3. Вид без экрана: заливка только на Ядре соперника и только от своего прицела; без ключа модуль молчит; фронт по доле площади.
 // 4. Крючки main.js (не больше 15 строк), числа и пояснение в neon.json, строка pole.iz_yadra на месте.
 // Самопроверка: испорченный прогноз (без времени полёта и роста, без веса искры) обязан дать красное.
@@ -84,6 +84,10 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
     const vid = (Pv, c, dk, kto = 1) => { const Sv = pole(Pv), M = sozdat({ THREE, scene: { add: m => scena.push(m) }, geom: {}, sloj: null }, { S: () => Sv, P: () => Pv, radius: () => 1, CV: [0, 1, 2], mesto: () => ({ x: 0, y: 0 }) }), src = Sv.doma[dk], cl = Sv.doma[c]; if (kto !== 1) src.vlad = kto; const L = luch(Sv, Pv, src, cl.x, cl.y, -1); M.zalp(src, { ...L, dom: c }, 10); const r = M.kadr(c, 0.1); return { r, ...M.vid() }; };
     const a = vid(P, 1, 2); nado(a.r === true && a.vidna && a.f > 0 && a.f < 1 && !a.hvatit, `прицел 10 искрами в чужое Ядро: заливки нет или она полная (${JSON.stringify(a)})`);
     nado(!vid(P, 0, 2).vidna, 'заливка на своём Ядре'); nado(!vid(P, 2, 0).vidna, 'заливка на планете, а не на Ядре'); nado(!vid(P, 1, 2, 2).vidna, 'заливка от чужого прицела');
+    { const Sv = pole(P), hv = Sv.doma[1], src = Sv.doma[2], dok = globalThis.document, G2 = P.svob.vid.bronya.pricel, podp = k => { globalThis.document = { createElement: () => ({ style: {}, isConnected: true }) }; // рядом всегда мой урон: подпись «−N» на подставном слое
+        try { const M = sozdat({ THREE, scene: { add() {} }, geom: {}, sloj: { appendChild() {}, querySelectorAll: () => [] } }, { S: () => Sv, P: () => P, radius: () => 1, CV: [0, 1, 2], mesto: () => ({ x: 0, y: 0 }) }), L = luch(Sv, P, src, hv.x, hv.y, -1); let e = null; globalThis.document.createElement = () => (e = { style: {}, isConnected: true }); M.zalp(src, { ...L, dom: 1 }, k); M.kadr(1, 0.1); return { ...M.vid(), kegl: e && e.style.fontSize, cvet: e && e.style.color }; } finally { globalThis.document = dok; } };
+      const mal = podp(10), pol = podp(400); nado(!mal.hvatit && /^−\d+$/.test(mal.minus) && +mal.minus.slice(1) >= 1 && +mal.minus.slice(1) < 18 && mal.kegl === G2.kegl + 'px' && mal.cvet === G2.cvet, `неполная заливка: подпись «${mal.minus}» (ждали «−N», N от 1 до 17, кегль и цвет неполной)`);
+      nado(pol.hvatit && pol.minus === '−18' && pol.kegl === G2.kegl_poln + 'px' && pol.cvet === G2.cvet_poln, `полная заливка Ядра на 18: подпись «${pol.minus}», кегль ${pol.kegl} (ждали «−18» — всё число Ядра, кегль и цвет полной)`); }
     const bez = cfg(null, Q => { delete Q.svob.vid.bronya.pricel; }), q = vid(bez, 1, 2); nado(q.r === false && !q.vidna, 'без ключа svob.vid.bronya.pricel модуль не молчит (прежний путь «M✦» закрыт)'); }
   return bed; }
 const P0 = cfg(); for (const b of pravilo(P0)) ok(false, b);
@@ -92,7 +96,7 @@ const P0 = cfg(); for (const b of pravilo(P0)) ok(false, b);
 { const MJ = kodMain(), G = RAW.svob.vid.bronya.pricel, stroki = MJ.split('\n').filter(s => s.includes('PRY')).length;
   for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(stroki >= 3 && stroki <= 15, `в main.js строк с PRY: ${stroki} (можно до 15)`);
-  ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная)');
+  ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8 && G.r_nep > 1 && G.r_nep < G.r && G.kegl_poln > G.kegl && G.cvet_poln !== G.cvet && G.ostatok.length === 5 && G.telo[4] < 1, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная; неполная — по телу, уже полной; «−N» полной крупнее и другого цвета; жар остатка — 5 чисел, голубой край неполной тусклее полной)');
   ok(RAW.tekst.pole.iz_yadra && EN.tekst.pole.iz_yadra, 'строка pole.iz_yadra пропала: она нужна прежнему пути без ключа');
   const kod = readFileSync(new URL('./pricel_yadra.js', import.meta.url), 'utf8'); ok(!kod.includes("'../") && !/from 'three'|three\.module/.test(kod), 'pricel_yadra.js тянет THREE или «../» сам, а не параметром'); }
 
