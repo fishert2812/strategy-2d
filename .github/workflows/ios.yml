@@ -36,11 +36,12 @@ jobs:
         run: |
           set -o pipefail
           ruby ../../proba/cel.rb
-          # самый новый iPhone из готовых симуляторов; при равных — iPhone 16, как у Романа
-          xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; v = sorted(([int(n) for n in k.split('iOS-')[1].split('-')], x['name'] == 'iPhone 16', x['udid']) for k in d if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone')); print(v[-1][2])" > udid.txt
+          # самый новый iOS из готовых симуляторов; из его iPhone — 16-й, как у Романа, иначе 17-й, иначе любой
+          xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; v = sorted(([int(n) for n in k.split('iOS-')[1].split('-')], ('iPhone 17', 'iPhone 16').index(x['name']) if x['name'] in ('iPhone 17', 'iPhone 16') else -1, x['udid']) for k in d if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone')); print(v[-1][2])" > udid.txt
           xcrun simctl boot "$(cat udid.txt)" || true
           xcodebuild build-for-testing -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
-            -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -40
+            -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:|error |FAILED" build.log | head -40; exit 1; }
+          tail -3 build.log
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy" && test -f "$APP/zapas.js"
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"

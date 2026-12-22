@@ -10,7 +10,7 @@ cel.add_file_references([gruppa.new_file("#{tut}/Proba.swift")])
 cel.add_resources([gruppa.new_file("#{tut}/proba.js")])
 cel.add_dependency(igra)
 cel.build_configurations.each do |k|
-  k.build_settings.merge!('TEST_TARGET_NAME' => 'App', 'GENERATE_INFOPLIST_FILE' => 'YES', 'SWIFT_VERSION' => '5.0',
+  k.build_settings.merge!('TEST_TARGET_NAME' => 'App', 'PRODUCT_NAME' => 'Proba', 'GENERATE_INFOPLIST_FILE' => 'YES', 'SWIFT_VERSION' => '5.0',
                           'PRODUCT_BUNDLE_IDENTIFIER' => 'com.fishert2812.neon.proba', 'TARGETED_DEVICE_FAMILY' => '1')
 end
 proekt.save
