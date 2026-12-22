@@ -48,6 +48,7 @@ console.log('\nвсе уровни'); for (const b of BOTY) console.log(b + ' | 
 console.log('\nзащиты: доля всех партий, где победа даёт широкий венец (≥50) / средний и шире (≥25)');
 for (const b of BOTY.slice(0, 6)) { const d = f => [50, 25].map(v => Math.round(1000 * vse[b].filter(q => q.itog === 1 && f(q) >= v).length / vse[b].length) / 10 + ' %').join(' / ');
   { const z = vse[b], n = z.length, pc = f => Math.round(1000 * z.filter(f).length / n) / 10 + ' %'; console.log(`ИТОГ ИГРЫ (ocenka.js → itog) ${b} | строка «Отыгрался» ${pc(q => q.oi && q.oi.vid === 'venec')} партий | средний и шире ${pc(q => q.oi && q.oi.shir >= 2)} | широкий ${pc(q => q.oi && q.oi.shir >= 3)} | строка «Ты вёл» ${pc(q => q.oi && q.oi.vid === 'ugol')}`); }
+  if (b === 'честный') console.log('ЯМЫ ЧЕСТНОГО (победы со строкой, по возрастанию): ' + vse[b].filter(q => q.oi && q.oi.vid === 'venec').map(q => q.oi.n).sort((x, y) => x - y).join(' '));
   console.log(`${b} | без защиты ${d(q => q.yama)} | яма только после 5-го хода ${d(q => q.yama5)} | ≥3 ходов до 15-й с ${d(q => q.hod15 >= 3 ? q.yama : 0)} | яма только после своего гребня ≥10 ${d(q => q.yamaG)} | то же ≥10: ${Math.round(1000 * vse[b].filter(q => q.itog === 1 && q.yamaG >= 10).length / vse[b].length) / 10} %`); }
 { const p = vse['честный'].filter(q => q.t >= STOP); console.log(`честных партий с <3 ходами до 15-й с: ${p.filter(q => q.hod15 < 3).length} из ${p.length}`); }
 console.log(`сверка робота с vypusknik.mjs: ${sverka} партий, расхождений ${rash}`);

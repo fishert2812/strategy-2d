@@ -56,12 +56,19 @@ if (K) { for (const b of pravilo(K)) ok(false, b);
     ok(o.yama === 0 || o.grebenDo >= K.porog, `стоящий игрок получил яму ${o.yama} без своего гребня`);
     { const o2 = OC.novaya(), S2 = novayaPartiya(P, 7), K0 = { ...K, porog: 0 }; while (!S2.itog && S2.t < 120) { shag(S2, P, 1 / 60); S2.sob.length = 0; OC.kadr(o2, K0, S2.t, () => sily(S2)); } ok(o2.yama >= yamaSyraya * 0.8, `счёт на часах 60 Гц не видит яму: сырая ${yamaSyraya}, засчитана ${o2.yama} (порог гребня снят для пробы)`); }
     console.log(`  партия на sim.js: ${kadrov} кадров, ${S.t.toFixed(0)} с игры, итог ${S.itog || 'не кончилась'}, сырая яма ${yamaSyraya}, засчитанная ${o.yama}`); }
+  // Ступень 2 «Затмение»: запись лучшей ямы уровня и ширины венцов для карты
+  { const v = n => ({ vid: 'venec', n }), L = OC.luchshaya; let z = L(null, '7.2', v(21)); ok(z['7.2'] === 21, 'победа из ямы 21 не записала венец уровня');
+    z = L(z, '7.2', null); ok(z['7.2'] === 21, 'ровная победа стёрла венец уровня'); z = L(z, '7.2', v(12)); ok(z['7.2'] === 21, 'яма мельче прежней сузила венец');
+    z = L(z, '7.2', v(40)); ok(z['7.2'] === 40, 'яма глубже прежней не расширила венец'); z = L(z, '7.2', { vid: 'ugol', n: 99 }); ok(z['7.2'] === 40, 'поражение с углём тронуло венец');
+    z = L(z, '7.3', null); ok(!('7.3' in z), 'ровная победа завела запись венца'); const [g1, g2, g3] = K.venec;
+    ok(JSON.stringify(OC.vency(K, { a: g1 - 1, b: g1, c: g2, d: g3, e: 0 })) === JSON.stringify({ b: 1, c: 2, d: 3 }), 'ширины венцов для карты не по границам: ' + JSON.stringify(OC.vency(K, { a: g1 - 1, b: g1, c: g2, d: g3, e: 0 })));
+    ok(JSON.stringify(OC.vency(null, { a: 99 })) === '{}' && JSON.stringify(OC.vency(K, null)) === '{}', 'без чисел или без записи венцы всё равно есть'); }
   // Без галочки оценки нет
   ok(OC.itog(hod(null, FX[1].sily), null, true, 60) === null, 'без чисел svob.ocenka оценка всё равно выдана');
   { const Pv = primenit(RAW, vybrat(RAW.opyty, { sv_ocenka: 'vykl' }, null)); ok(Pv.svob.ocenka && Pv.svob.ocenka.vkl === false, 'галочка sv_ocenka выключена, а svob.ocenka.vkl не false'); }
   // Крючки main.js, тексты, вид
   const MJ = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), HT = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  for (const k of ["import('./ocenka.js", 'LG.kadr(S); ocKadr();', 'OC.kadr(S.oc || (S.oc = OC.novaya()), K, S.t, () => ocSily(S))', 'ocenka: OC.vZhurnal(S.oc)', "svOcHtml('small')", "svOcHtml('p')", '!ON.idet() ? P.svob.ocenka', "S.itog === 1, S.t, !!(S.uderzhal || P.cel && P.cel.tip === 'uspej' && (S.zahvatov || 0) >= P.cel.n))", "(ocItog() || {}).dol || dol", "ocK() && !ocItog() ? 'ocenka.konec' : 'sozv.porazh_luch'"]) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
+  for (const k of ["import('./ocenka.js", 'LG.kadr(S); ocKadr();', 'OC.kadr(S.oc || (S.oc = OC.novaya()), K, S.t, () => ocSily(S))', 'ocenka: OC.vZhurnal(S.oc)', "svOcHtml('small')", "svOcHtml('p')", '!ON.idet() ? P.svob.ocenka', "S.itog === 1, S.t, !!(S.uderzhal || P.cel && P.cel.tip === 'uspej' && (S.zahvatov || 0) >= P.cel.n))", "(ocItog() || {}).dol || dol", "hran('neon_zv_urovni', zu2); ocZapisat(kl);", "hran('neon_zv_urovni', luchshe(zu, kl, novZv.n)); ocZapisat(kl);", 'venec: ocVenec(), venecTx: ocKartTx,', 'ocKart(zvKl)', "ocK() && !ocItog() ? 'ocenka.konec' : 'sozv.porazh_luch'"]) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(HT.includes('.svoc'), 'в index.html нет вида строки .svoc');
   const T = RAW.tekst.ocenka || {}; ok(/\{n\}/.test(T.venec || '') && /\{n\}/.test(T.ugol || '') && !!T.konec, 'в tekst.ocenka нет строк venec и ugol с числом {n}');
   ok(RAW.opyty.some(q => q.k === 'sv_ocenka' && q.vyklyuchatel === 'svob.ocenka'), 'нет галочки sv_ocenka с выключателем svob.ocenka');
