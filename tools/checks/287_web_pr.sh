@@ -46,6 +46,13 @@ grep -q 'bash tools/web/vylozhit_main.sh out/site' .github/workflows/web.yml || 
   echo "  склад проб: сайт занят — не тронут; свободен — ${b//$'\n'/: }"
   echo "  проба записала раньше main: $o; в ветке: $f"
 ) || exit 1
+# зелёная выкладка = игра на живом адресе: старая версия на сайте обязана дать красное
+grep -q 'sajt_dohodit.sh "$SITE"' .github/workflows/web.yml || { echo "ПРОВАЛ: web.yml не сверяет живой адрес"; exit 1; }
+mkdir -p "$T/zhivoj"; echo abc1234 > "$T/zhivoj/version.txt"
+( cd "$T/zhivoj" && exec python3 -m http.server 8797 --bind 127.0.0.1 >/dev/null 2>&1 ) & HS=$!; sleep 1
+d=$(RAZ=3 SHAG=1 NO_PROXY=127.0.0.1 bash tools/web/sajt_dohodit.sh http://127.0.0.1:8797 abc1234); n=$(RAZ=1 SHAG=0 NO_PROXY=127.0.0.1 bash tools/web/sajt_dohodit.sh http://127.0.0.1:8797 def5678) && n="зелёное: $n"; kill "$HS"
+[[ "$d" == "сайт обновился: abc1234"* ]] && [[ "$n" == "ПРОВАЛ: сайт отдаёт «abc1234»"* ]] || { echo "ПРОВАЛ: сверка живого адреса: «$d», «$n»"; exit 1; }
+echo "  живой адрес: своя версия — «$d»; старая — красное"
 # выкладка main не отменяется следующим слиянием и ждёт конца своей публикации
 python3 - <<'P' || exit 1
 import re, sys
