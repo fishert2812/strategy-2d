@@ -5,7 +5,7 @@
 // (фаза: диск заходит сбоку → сдвиг велик; полное → сдвиг около нуля) и свет короны (средняя яркость кольца 8–13 точек против той же звезды без записи).
 // Самопроверки: яма ниже порога и выключенная галочка затмения не дают; без записи карта прежняя. Сброс прогресса и стражей держит test_svob_ocenka.mjs.
 // Вторая часть — путь целиком: настоящая партия с победой из ямы → строка итога → запись → тёмный диск на итоге и на карте.
-// Запуск: node proby/neon/svobodno/test_svob_venec.mjs <адрес /neon/svobodno/>; PW — путь к playwright. ≈ 65 с.
+// Запуск: node proby/neon/svobodno/test_svob_venec.mjs <адрес /neon/svobodno/>; PW — путь к playwright. ≈ 95 с.
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m), URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], T0 = Date.now();
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
