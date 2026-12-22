@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# sobrat: в приложение для App Store идёт одна игра, без копий-проб (svobodno, galaktika, kniga…), и паспорт приватности на месте.
+# sobrat: в приложение для App Store идёт одна игра — «Свободный выстрел» (svobodno), без других копий-проб, и паспорт приватности на месте.
 # Собираем app/sobrat.sh во временную папку: только папки ik/shrift/zvuki, меньше 6 МБ, есть index.html и three.js;
 # PrivacyInfo.xcprivacy читается как plist и включён в ресурсы проекта Xcode.
+# Родной запас прогресса (Zapas.swift, zapas.js) включён в проект.
 # Самопроверка: та же проверка на нарочно испорченной сборке (подложена папка-проба) обязана дать красное.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -14,12 +15,17 @@ proverit() { # $1 — папка сборки; печатает причину �
   kb=$(du -sk "$w" | cut -f1); [ "$kb" -lt 6144 ] || { echo "  сборка $kb КБ, больше 6 МБ"; return 1; }
   echo "  сборка: $(find "$w" -type f | wc -l | tr -d ' ') файлов, $kb КБ, папки: $(cd "$w" && ls -d */ 2>/dev/null | tr -d '/' | tr '\n' ' ')"
 }
-# оба варианта игры: основная /neon/ и копия «Свободный выстрел» (IGRA=svobodno) — смена игры не требует других правок
+# оба варианта игры: по умолчанию «Свободный выстрел», прежняя основная игра — явным IGRA=neon; смена игры не требует других правок
 WWW=$T/www bash app/sobrat.sh >"$T/log" 2>&1 || { cat "$T/log"; echo "ПРОВАЛ: sobrat.sh упал"; exit 1; }
 proverit "$T/www" || { echo "ПРОВАЛ: sobrat"; exit 1; }
-IGRA=svobodno WWW=$T/svob bash app/sobrat.sh >"$T/log" 2>&1 || { cat "$T/log"; echo "ПРОВАЛ: sobrat.sh упал (IGRA=svobodno)"; exit 1; }
-proverit "$T/svob" || { echo "ПРОВАЛ: sobrat (IGRA=svobodno)"; exit 1; }
-cmp -s "$T/www/main.js" "$T/svob/main.js" && { echo "ПРОВАЛ: IGRA=svobodno собрал основную игру"; exit 1; }
+grep -q "imya: 'svobodno'" "$T/www/proba.js" 2>/dev/null || { echo "ПРОВАЛ: по умолчанию собран не «Свободный выстрел»"; exit 1; }
+IGRA=neon WWW=$T/neon bash app/sobrat.sh >"$T/log" 2>&1 || { cat "$T/log"; echo "ПРОВАЛ: sobrat.sh упал (IGRA=neon)"; exit 1; }
+proverit "$T/neon" || { echo "ПРОВАЛ: sobrat (IGRA=neon)"; exit 1; }
+cmp -s "$T/www/main.js" "$T/neon/main.js" && { echo "ПРОВАЛ: IGRA=neon собрал ту же игру"; exit 1; }
+grep -q "bash sobrat.sh" .github/workflows/ios.yml && ! grep -q "IGRA=" .github/workflows/ios.yml || { echo "ПРОВАЛ: ios.yml собирает не игру по умолчанию"; exit 1; }
+# родной запас в проекте Xcode
+X=app/ios/App/App.xcodeproj/project.pbxproj
+grep -q "Zapas.swift in Sources" $X && grep -q "zapas.js in Resources" $X || { echo "ПРОВАЛ: Zapas.swift или zapas.js не в проекте Xcode"; exit 1; }
 # паспорт приватности
 P=app/ios/App/App/PrivacyInfo.xcprivacy
 python3 -c "import plistlib,sys; d=plistlib.load(open(sys.argv[1],'rb')); assert d['NSPrivacyTracking'] is False; assert d['NSPrivacyAccessedAPITypes']" "$P" \
