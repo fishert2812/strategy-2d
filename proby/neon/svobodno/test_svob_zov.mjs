@@ -10,7 +10,7 @@ const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: 
 let n = 0, plohih = 0; const ok = (u, t) => { n++; console.log((u ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!u) plohih++; return u; };
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), osh = [];
 await ctx.addInitScript(() => { try { localStorage.setItem('sv_neon_opyty', JSON.stringify({ sv_dom: 'vkl' })); } catch (_) {} });
-const A = await ctx.newPage(), B = await ctx.newPage(), U = URL0 + (URL0.includes('?') ? '&' : '?') + 'svyaz=vkladki'; for (const [im, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(im + ': ' + e.message));
+const A = await ctx.newPage(), B = await ctx.newPage(), U = URL0 + (URL0.includes('?') ? '&' : '?') + 'nebo=0&svyaz=vkladki'; for (const [im, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(im + ': ' + e.message));
 await A.goto(U + '&profil=a&polya=karusel'); await A.waitForSelector('button[data-m="drug"]', { timeout: 60000, state: 'attached' }); await A.evaluate(() => { document.querySelector('#menu button[data-m="drug"]').click(); document.querySelector('#menu [data-m="d_pozvat"]').click(); });
 await A.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 15000 }); await B.goto(U + '&profil=b&drug=' + await A.evaluate(() => window.__onlajn.sost().kod));
 const idet = ms => Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8 && !document.querySelector('#konec').classList.contains('on'), null, { timeout: ms }))).then(() => true, () => false);

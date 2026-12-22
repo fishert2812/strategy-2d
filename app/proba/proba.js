@@ -5,7 +5,7 @@
   (function kadr() { if (ushla) kadrov++; requestAnimationFrame(kadr); })(); // сколько кадров страница нарисовала после заставки
   setInterval(function () {
     var N = window.__neon, S = N && N.S, m = document.querySelector('#menu'), zg = document.querySelector('#zagruzka'), vidno = !!m && /\bon\b/.test(m.className), kn = {}, zv = chitat('neon_zv_urovni');
-    [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (e.offsetParent) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });
+    [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (r.width) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });
     if (zv && !tZv) tZv = Date.now();
     var boj = !!S && !vidno && !S.itog, gotovo = ushla = !zg || zg.classList.contains('ushla'); // заставка загрузки ушла
     window.webkit.messageHandlers.proba.postMessage(JSON.stringify({

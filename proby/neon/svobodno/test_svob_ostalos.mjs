@@ -11,7 +11,7 @@ async function str(blk, slomat) { stranic++; const zu = {}, ctx = await b.newCon
   for (let q = 1; q <= Math.min(15, blk.blok); q++) for (let u = 0; u < (q < blk.blok ? 5 : blk.uroven); u++) zu[q + '.' + (u + 1)] = 2;
   await ctx.addInitScript(([blk, zu]) => { for (const [k, v] of Object.entries({ neon_blok: blk, neon_zv_urovni: zu, neon_partij: 300 })) if (!localStorage.getItem('sv_' + k)) localStorage.setItem('sv_' + k, JSON.stringify(v)); }, [blk, zu]);
   if (slomat) await ctx.route('**/main.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(BYLO)) throw new Error('в main.js нет счёта финала — обнови самопроверку'); podmen++; await r.fulfill({ response: o, body: t.replace(BYLO, STAROE) }); });
-  const p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message)); await p.goto(U + '?test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on.dom'), null, { timeout: 60000 });
+  const p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message)); await p.goto(U + '?test=1&nebo=0'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on.dom'), null, { timeout: 60000 });
   return { p, ctx, osh, podmen: () => podmen, stroka: () => p.evaluate(() => { const e = document.querySelector('#menu .ostalos'); return e && e.checkVisibility() ? e.textContent : ''; }) }; }
 const final = async s => { await s.p.click('#menu [data-m="dalshe"]'); await s.p.waitForFunction(() => window.__neon.konec && !document.querySelector('#menu.on'), null, { timeout: 20000 }); await s.p.evaluate(() => window.__neon.konec(1)); return s.p.waitForSelector('#menu .finz', { timeout: 20000 }).then(e => e.textContent(), () => 'финала нет'); };
 await Promise.all([
