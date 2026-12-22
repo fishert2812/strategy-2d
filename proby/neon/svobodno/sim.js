@@ -269,7 +269,7 @@ export function shag(S, D, dt) {
   const V = D.voin;
   for (const d of S.doma) {
     const T = D.doma[d.tip];
-    if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1) * (d.tip === 'hq' && D.svob && D.svob.dogon ? dogon(S, D, d.vlad) : 1) * osadaRost(S, D, d) * (d.tip === 'hq' && szhatie(D, S.t) ? 0 : 1));
+    if (d.vlad && d.n < T.potolok) d.n = Math.min(T.potolok, d.n + T.rost * dt * (d.vlad === 2 && S.rezhim === 'zlost' ? D.rezh.zlost_rost : 1) * (d.vlad === 2 && S.hod2 ? S.hod2 : 1) * (D.sop && d.vlad === 2 && d.tip === 'hq' ? D.sop.hq_rost : 1) * (d.tip === 'hq' && D.svob && D.svob.dogon ? dogon(S, D, d.vlad) : 1) * osadaRost(S, D, d) * (d.tip === 'hq' && szhatie(D, S.t) ? 0 : 1));
     if (d.udar > 0) d.udar -= dt;
     if (D.kipyatok && d.vlad && (!D.kipyatok.tolko || d.vlad === D.kipyatok.tolko) && d.n >= Math.min(T.potolok, D.kipyatok.potolok) - 0.01) { d.n = Math.min(d.n, Math.max(Math.min(T.potolok, D.kipyatok.potolok), d.n - dt * 3)); // кипяток: полная башня сама шлёт половину в ближайшую чужую
       if (!d.ochered.length && S.t - (d.kipT == null ? -99 : d.kipT) >= D.kipyatok.pauza_s) { const c = S.doma.filter(x => x.vlad !== d.vlad).sort((p, q) => mezhdu(p, d) - mezhdu(q, d))[0]; if (c) { d.kipT = S.t; const bylo = S.poslano; poslat(S, D, d.id, c.id); S.poslano = bylo; S.sob.push({ tip: 'kipit', dom: d.id, vlad: d.vlad }); } } }
