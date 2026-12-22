@@ -17,7 +17,7 @@ import { celPolya } from '../../../proby/neon/svobodno/cel.js';
 import { ROB, RUKA } from '../zamer/rob.mjs';
 
 const J = f => JSON.parse(readFileSync(new URL('../../../proby/neon/svobodno/' + f, import.meta.url)));
-const D0 = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), DJ = J('dirizher.json'), UJ = J('urovni.json');
+export const D0 = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), DJ = J('dirizher.json'), UJ = J('urovni.json');
 const NJm = { ...NJ, v_partii: { ...NJ.v_partii, sobran_k: 1 } }; // main.js: с «Меркой» ускорения «собран» нет
 export { DJ as DIRIZHER }; // числа «Дирижёра» этого процесса: тест меняет их, чтобы сравнить с правилом и без (test_svob_chasy.mjs)
 export const VERSIYA = D0.versiya;
