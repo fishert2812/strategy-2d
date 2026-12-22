@@ -36,7 +36,7 @@ export function sozdatFon(THREE, scene, V, profil) {
     const pyatno = (x, y, r, cvet, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${cvet},${a})`); q.addColorStop(1, `rgba(${cvet},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < V.gaz.n; i++) { const y = R() * h; pyatno(R() * w, y, (60 + R() * 140) * m, y < h / 2 ? C.tepl : C.hol, V.gaz.yarko * (0.4 + R() * 0.6)); } // газ: тёплый сверху (соперник), холодный снизу (ты)
-    const uzly = [], Z = V.zapret || { planeta: 0, svyaz: 0 }, zp = Z.planeta * m, zs = Z.svyaz * m, est = (x, y, d) => uzly.some(u => Math.hypot(u.x - x, u.y - y) < d) || zapret.pl.some(q => Math.hypot(q.x - x, q.y - y) < zp) || zapret.pary.some(([a, b]) => doOtr(x, y, a, b) < zs); // узлы: крупные (к ним сходятся пучки) и мелкие
+    const uzly = [], Z = V.zapret || { planeta: 0, svyaz: 0 }, zp = Z.planeta * m, zs = Z.svyaz * m, zk = (Z.kamen || 0) * m /* камень и круг, по которому он ходит: узлы паутины туда не ставим (22.12) */, est = (x, y, d) => uzly.some(u => Math.hypot(u.x - x, u.y - y) < d) || zapret.pl.some(q => Math.hypot(q.x - x, q.y - y) < zp) || zapret.pary.some(([a, b]) => doOtr(x, y, a, b) < zs) || (zapret.kam || []).some(q => Math.abs(Math.hypot(q.x - x, q.y - y) - q.R) < q.r + zk); // узлы: крупные (к ним сходятся пучки) и мелкие
     const sk = V.uzly.skoplenie || 0, gauss = () => (R() + R() + R() - 1.5) * 1.15; // мелкие узлы чаще жмутся к крупным: скопления и пустоты, как на образцах
     for (let t = 0; uzly.length < V.uzly.n && t < 3000; t++) { const krup = uzly.length < V.uzly.krupnyh, k = !krup && R() < sk ? uzly[Math.floor(R() * V.uzly.krupnyh)] : null, rr = V.uzly.razvesti * m * (V.uzly.rasbros || 1);
       const x = k ? k.x + gauss() * rr : R() * w * 1.1 - w * 0.05, y = k ? k.y + gauss() * rr : R() * h * 1.1 - h * 0.05;
@@ -63,9 +63,10 @@ export function sozdatFon(THREE, scene, V, profil) {
     g.globalCompositeOperation = 'source-over'; tex.needsUpdate = true;
   }
   const prosto = () => { vid.material = prostoj; vid.position.set(0, mesto.cy, 0); vid.scale.set(mesto.hw * 2 * mesto.d, mesto.hh * 2 * mesto.d, 1); }; // прежний лист-картинка без зарева
-  const zapretIz = (S, w, h, hw, hh, cy) => { const doma = (S && S.doma) || [], v = d => ({ x: (d.x + hw) / (2 * hw) * w, y: (cy + hh - d.y) / (2 * hh) * h }), pl = doma.map(v), pary = []; // связи: каждая планета к трём ближайшим
-    pl.forEach((a, i) => pl.map((b, j) => [Math.hypot(b.x - a.x, b.y - a.y), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([, j]) => pary.push([a, pl[j]]))); return { pl, pary }; };
+  const zapretIz = (S, w, h, hw, hh, cy) => { const doma = (S && S.doma) || [], v = d => ({ x: (d.x + hw) / (2 * hw) * w, y: (cy + hh - d.y) / (2 * hh) * h }), pl = doma.map(v), pary = []; const kam = V.zapret && V.zapret.kamen != null ? ((S && S.kamni) || []).map(k => ({ ...v({ x: k.cx, y: k.cy }), R: (k.R || 0) / (2 * hw) * w, r: (k.r || 0) / (2 * hw) * w })) : []; // связи: каждая планета к трём ближайшим
+    pl.forEach((a, i) => pl.map((b, j) => [Math.hypot(b.x - a.x, b.y - a.y), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([, j]) => pary.push([a, pl[j]]))); return { pl, pary, kam }; };
   return { // та же картинка — фоном под картой на главном экране
+    vKadre: () => vid.visible && !!byl && cv.width > 64, // сторож: лист паутины в кадре и картинка партии нарисована
     kartinka(W, H) { if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
     obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch) {
