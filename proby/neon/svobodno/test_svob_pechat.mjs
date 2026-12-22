@@ -1,5 +1,5 @@
 // test_svob_pechat: «Решающая зовёт», шаг 3 — печать первого залпа (АРИЗ design/neon_svobodno/reshayushchaya_2212/ariz_reshayushchaya_2212.md).
-// Две вкладки (?svyaz=vkladki). Партия 1 до итога: сет открыт. Оба открывают игру заново и кладут печать: кнопка в «Вдвоём» → поле последней партии стоит,
+// Две вкладки (?svyaz=vkladki). Партия 1 кончается сдачей друга: сет открыт, поле и сет у обоих одни. Оба открывают игру заново и кладут печать: кнопка в «Вдвоём» → поле последней партии стоит,
 // ход уходит в печать, а не в бой → «Поделиться» получает «{a}:{b}. Решающая запечатана.» и ссылку. Новая встреча новым кодом: поле то же (семя партии 1),
 // залпы обоих летят сами на первых тактах, руки никто не прикладывал.
 // Самопроверка: onlajn.js, где друг не говорит хозяину «печать есть», обязан дать красное на шаге «залпы обоих летят».
@@ -16,24 +16,19 @@ const LOM = "shliVezde({ t: 'pe', ot: moj });"; // друг говорит хо�
 async function para(slomat) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = [], Q = []; let podmen = 0;
   const nd = (ok, t, k) => Q.push([!!ok, t, k]);
   await ctx.addInitScript(() => { navigator.share = async d => { window.__podelilsya = d; }; }); // окно «Поделиться» в роботе не открыть: ловим, что в него ушло
-  if (slomat) await ctx.route('**/onlajn.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в onlajn.js нет слова друга «печать есть» — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replace(LOM, 'void 0;') }); });
+  if (slomat) await ctx.route('**/onlajn.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в onlajn.js нет слова друга «печать есть» — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replaceAll(LOM, 'void 0;') }); });
   const A = await ctx.newPage(), B = await ctx.newPage(), U = URL0 + (URL0.includes('?') ? '&' : '?') + 'svyaz=vkladki'; for (const [n, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(n + ': ' + e.message));
   const zvat = async () => { await A.goto(U + '&profil=a&polya=karusel'); await A.waitForSelector('button[data-m="drug"]', { timeout: 60000 }); await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
     await A.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 15000 }); const kod = await A.evaluate(() => window.__onlajn.sost().kod); await B.goto(U + '&profil=b&drug=' + kod); return kod; };
   const idet = ms => Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8 && !document.querySelector('#konec').classList.contains('on'), null, { timeout: ms }))).then(() => true, () => false);
   const kod1 = await zvat(); nd(await idet(40000), 'встреча 1: друг вошёл по коду, партия идёт', 'vhod');
-  // рука хозяина бьёт в Ядро, когда хватает сил; рука друга сливает Ядро каплями — партия кончается быстро (как test_svob_dvoe)
-  await A.evaluate(() => { window.__bot = setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.K, P = window.__neon.P, moi = S.doma.filter(d => d.vlad === 1 && d.n >= 4); if (!moi.length) return;
-    const hq = S.doma.find(d => d.tip === 'hq' && d.vlad !== 1), sila = moi.reduce((a, d) => a + Math.floor(d.n / 2), 0), slat = (d, c) => window.__onlajn.ON.poslat(S, null, d.id, -1, false, { x: c.x, y: c.y, cel: -1 });
-    if (hq && sila > (hq.n + 6) * (P.doma.hq.bronya || 1) * 1.4) { for (const d of moi) slat(d, hq); return; }
-    const cel = S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq').map(c => ({ c, L: Math.min(...moi.map(m => Math.hypot(m.x - c.x, m.y - c.y))) })).sort((p, q) => p.c.n + p.L * 2 - (q.c.n + q.L * 2))[0];
-    if (cel) for (const d of moi.slice().sort((p, q) => Math.hypot(p.x - cel.c.x, p.y - cel.c.y) - Math.hypot(q.x - cel.c.x, q.y - cel.c.y)).slice(0, 3)) slat(d, cel.c); else if (hq) for (const d of moi) slat(d, hq); }, 300); });
-  await B.evaluate(() => { window.__bot = setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.V, hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); if (!hq || hq.n < 2) return;
-    const c = S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq').sort((p, q) => Math.hypot(p.x - hq.x, p.y - hq.y) - Math.hypot(q.x - hq.x, q.y - hq.y))[0]; if (c) window.__onlajn.ON.poslat(S, null, hq.id, -1, false, { x: c.x, y: c.y, cel: -1 }); }, 350); });
-  const t0 = Date.now(); let kon = null;
-  while (Date.now() - t0 < 150000) { await A.waitForTimeout(500); const r = await Promise.all([A, B].map(p => p.evaluate(() => ({ on: document.querySelector('#konec').classList.contains('on'), kl: document.querySelector('#konec').className, z: window.__onlajn.sost().z })))); if (r[0].on && r[1].on) { kon = r; break; } }
-  await Promise.all([A, B].map(p => p.evaluate(() => clearInterval(window.__bot)))); const dl1 = Math.round((Date.now() - t0) / 1000);
-  const hPob = kon && /pobeda/.test(kon[0].kl); nd(kon && hPob !== /pobeda/.test(kon[1].kl), kon ? `партия 1 за ${dl1} с, итог разный, семя поля ${kon[0].z}` : 'партия 1 не кончилась за 150 с', 'itog'); const z1 = kon ? kon[0].z : -1;
+  // партия 1 кончается сдачей друга: быстро, и это самый хрупкий путь — сдавшийся обязан записать то же поле и тот же сет, что и оставшийся
+  const z1 = await A.evaluate(() => window.__onlajn.sost().z), t0 = Date.now(); await B.waitForTimeout(1500); let sdal = false;
+  for (let i = 0; i < 5 && !sdal; i++) { await B.waitForTimeout(600); await B.evaluate(() => document.getElementById('pz').click()); sdal = await B.waitForSelector('[data-m="d_sdatsya"]', { timeout: 2500 }).then(() => true, () => false); }
+  if (sdal) { await B.click('[data-m="d_sdatsya"]'); await B.waitForTimeout(900); await B.click('[data-m="d_sdatsya"]'); }
+  const kon = await A.waitForFunction(() => document.querySelector('#konec').classList.contains('on') && /pobeda/.test(document.querySelector('#konec').className), null, { timeout: 20000 }).then(() => true, () => false), dl1 = Math.round((Date.now() - t0) / 1000);
+  const pam = await Promise.all([A, B].map((p, i) => p.evaluate(pr => { try { const m = JSON.parse(localStorage.getItem('neon_pechat' + pr) || '{}'), z = JSON.parse(localStorage.getItem('neon_schet' + pr) || '{}'); return { semya: Object.values(m).map(x => x.semya).join(), set: Object.values(z.set || {}).map(v => v.join(':')).join() }; } catch (_) { return {}; } }, i ? 'b' : 'a')));
+  const hPob = true; nd(kon && pam[0].semya === String(z1) && pam[1].semya === String(z1) && pam[0].set === '1:0' && pam[1].set === '0:1', `друг сдался на ${dl1}-й с: у обоих записано одно поле (${pam[0].semya} / ${pam[1].semya}, ждали ${z1}) и один сет (${pam[0].set} / ${pam[1].set})`, 'itog');
   // оба открывают игру заново (другой день) и кладут печать
   const pechat = async (p, pr, im, zhdu) => { await p.goto(U + '&profil=' + pr + (pr === 'a' ? '&polya=karusel' : '')); await p.waitForSelector('button[data-m="drug"]', { timeout: 60000 }); await p.click('button[data-m="drug"]');
     const kn = await p.waitForSelector('button[data-m="d_pechat"]', { timeout: 8000 }).then(e => e.textContent(), () => null); if (!kn) { nd(false, `${im}: кнопки печати во «Вдвоём» нет`, 'knopka_' + pr); return; } await p.click('button[data-m="d_pechat"]');
