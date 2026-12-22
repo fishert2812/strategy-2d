@@ -80,8 +80,20 @@ final class Proba: XCTestCase {
                 usleep(20_000)
             }
         }
-        // бой: из самой полной своей планеты тянем в самую слабую чужую, пока приложение не убито.
-        // Кадр боя снимает сборка (ios.yml), когда в полёте не меньше 3 искр.
+        // кадр боя — тоже из соседнего потока, пока палец занят жестом: в полёте не меньше 3 искр до кадра и хоть одна после
+        DispatchQueue.global().async {
+            while self.tekst("ubit.txt").isEmpty {
+                usleep(50_000)
+                let n = Int(self.chislo(self.sost()["letit"]))
+                if n < 3 { continue }
+                let k = XCUIScreen.main.screenshot().pngRepresentation, m = Int(self.chislo(self.sost()["letit"]))
+                if m < 1 { continue }
+                try? k.write(to: URL(fileURLWithPath: self.papka + "/sim_boj.png"))
+                try? "до кадра летело \(n) искр, после \(m)".write(toFile: self.papka + "/boj.txt", atomically: true, encoding: .utf8)
+                return
+            }
+        }
+        // бой: из самой полной своей планеты тянем в самую слабую чужую, пока приложение не убито
         let konec = Date().addingTimeInterval(240), myagko = XCTExpectedFailure.Options()
         myagko.isStrict = false
         XCTExpectFailure("приложение убито посреди жеста", options: myagko) {
