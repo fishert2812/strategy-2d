@@ -1,0 +1,11 @@
+// Свод замера zamer_komp.mjs: node svod_komp.mjs <было.jsonl> <стало.jsonl> [по боям=1]. Победа робота, ничья (120 с), доля сил робота в конце; разброс — блоки по 20 семян и парная разница на тех же семенах.
+import { readFileSync } from 'node:fs';
+const L = f => readFileSync(f, 'utf8').trim().split('\n').map(JSON.parse), [A, B] = process.argv.slice(2, 4).map(L), pc = x => (100 * x).toFixed(1).replace('.', ',') + ' %';
+const st = q => { const n = q.length, p = q.filter(x => x.itog === 1).length / n; return { n, p, se: Math.sqrt(p * (1 - p) / n), nich: q.filter(x => !x.itog).length / n, por: q.filter(x => x.itog === 2).length / n, dol: q.reduce((s, x) => s + x.dol, 0) / n, zhN: q.reduce((s, x) => s + x.zhN, 0) / q.reduce((s, x) => s + x.zh, 0) }; };
+const a = st(A), b = st(B), bl = (Q, k) => { const o = []; const mx = Math.max(...Q.map(x => x.s)); for (let s = 1; s <= mx; s += k) o.push(st(Q.filter(x => x.s >= s && x.s < s + k)).p); return o; };
+const kl = x => x.m + ' ' + x.s, mb = new Map(B.map(x => [kl(x), x])); let n = 0, sd = 0, sd2 = 0, luch = 0, huzh = 0, razn = 0; for (const x of A) { const y = mb.get(kl(x)); if (!y) continue; const d = (y.itog === 1) - (x.itog === 1); n++; sd += d; sd2 += d * d; if (d > 0) luch++; if (d < 0) huzh++; if (x.itog !== y.itog || x.t !== y.t) razn++; }
+const sr = sd / n, se = Math.sqrt((sd2 / n - sr * sr) / n);
+console.log(`было:  партий ${a.n}, побед робота ${pc(a.p)} ± ${pc(a.se)}, ничьих ${pc(a.nich)}, поражений ${pc(a.por)}, доля сил робота в конце ${a.dol.toFixed(3)}, жестов компьютера с нескольких планет ${pc(a.zhN)}; блоки по 20 семян: ${bl(A, 20).map(pc).join(' ')}`);
+console.log(`стало: партий ${b.n}, побед робота ${pc(b.p)} ± ${pc(b.se)}, ничьих ${pc(b.nich)}, поражений ${pc(b.por)}, доля сил робота в конце ${b.dol.toFixed(3)}, жестов компьютера с нескольких планет ${pc(b.zhN)}; блоки по 20 семян: ${bl(B, 20).map(pc).join(' ')}`);
+console.log(`парная разница (то же место и семя): ${pc(sr)} ± ${pc(se)} (1 σ); партий, что пошли иначе: ${razn} из ${n}; робот выиграл вместо невыигрыша ${luch}, наоборот ${huzh}`);
+if (process.argv[4]) for (const m of [...new Set(A.map(x => x.m))]) { const x = st(A.filter(q => q.m === m)), y = st(B.filter(q => q.m === m)); console.log(`  ${m}: ${pc(x.p)} → ${pc(y.p)} (ничьих ${pc(x.nich)} → ${pc(y.nich)})`); }

@@ -1,0 +1,24 @@
+# Пробы PR со склада (ветка web-proby) — на сайт. Запускает web_pr.yml. Ждёт свободного сайта одно задание на всех, а не по одному на каждый PR:
+# 22.12 четыре ждущие пробы заняли машины GitHub, и публикации самой игры не на чем было идти.
+name: web_proby
+on:
+  workflow_dispatch:
+concurrency:
+  group: web-proby
+  cancel-in-progress: false # из ждущих остаётся последний, он забирает со склада всё
+permissions:
+  contents: write
+  actions: read # видеть, идёт ли публикация
+  pull-requests: read # какие PR открыты
+jobs:
+  proby:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          OTKRYTY=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].number' | tr '\n' ' ') || OTKRYTY=
+          export OTKRYTY
+          bash tools/web/vylozhit_proby.sh "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" claude/project-thread-8epzcj-web

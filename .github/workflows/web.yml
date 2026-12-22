@@ -5,21 +5,26 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-concurrency:
-  group: web
-  cancel-in-progress: true
+# Выкладка (задание web) идёт до конца и новым слиянием не отменяется: следующая ждёт, из ждущих остаётся последняя.
+# Проверку в WebKit (10 минут) новая отменяет: проверять старую версию незачем.
 permissions:
   contents: write
+  actions: read  # видеть, идёт ли публикация
+  pull-requests: read  # какие PR открыты: папки закрытых убираем
 env:
   PAGES_BRANCH: claude/project-thread-8epzcj-web
   SITE: https://fishert2812.github.io/strategy-2d
 jobs:
   web:
+    concurrency:
+      group: web-vykladka
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main  # всегда свежий main: перезапуск старой выкладки не вернёт игроку старую игру
           fetch-depth: 0  # номер версии «Свободного выстрела» считается по истории
       - run: bash tools/install_godot.sh
       - run: bash tools/web/build.sh out/site
@@ -30,16 +35,16 @@ jobs:
       - run: cp -r proby/neon1 out/site/neon1  # первая версия неона (main 97fdda2), для сравнения, подадресом /neon1/
       - run: bash tools/web/svob_versiya.sh out/site/neon/svobodno  # растущий номер версии: плашка «Вышла новая версия» и защита от старой страницы
       - name: Выложить в ветку Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Папки проб открытых PR (web_pr.yml, …/pr/<N>/) переживают выкладку main: берём их из прежней ветки Pages.
-          U="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          if git clone -q --depth 1 -b "$PAGES_BRANCH" "$U" out/pages_bylo 2>/dev/null && [ -d out/pages_bylo/pr ]; then cp -r out/pages_bylo/pr out/site/pr; fi
-          rm -rf out/pages_bylo
-          cd out/site
-          git init -q -b "$PAGES_BRANCH"
-          git add -A
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Веб-сборка $(cat version.txt) из main"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$PAGES_BRANCH"
+          OTKRYTY=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].number' | tr '\n' ' ') || OTKRYTY=
+          export OTKRYTY
+          bash tools/web/vylozhit_main.sh out/site "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$PAGES_BRANCH"
+      - name: Дождаться публикации # пока задание идёт, пробы PR и следующая выкладка ждут и эту публикацию не отменяют
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sleep 10; TOLKO_PUBLIKACIYA=1 bash tools/web/zhdat_vykladku.sh || true
       - uses: actions/upload-artifact@v4
         with:
           name: site
@@ -47,6 +52,9 @@ jobs:
           include-hidden-files: true
   webkit:
     needs: web
+    concurrency:
+      group: web-webkit
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     container: mcr.microsoft.com/playwright:v1.56.1-noble
