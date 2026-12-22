@@ -33,7 +33,7 @@ gh workflow run ios.yml --ref main
 
 ## Для исполнителя
 
-- Нужны Node 24+ и, для сборки, Mac с Xcode 26+ (минимум iOS 16). Облачная сборка — `.github/workflows/ios.yml`: на каждый push в `app/**` и `proby/neon/**` собирает для симулятора без подписи.
+- Нужны Node 24+ и, для сборки, Mac с Xcode 26+ (минимум iOS 16). Облачная сборка — `.github/workflows/ios.yml`: собирает для симулятора без подписи на PR с правкой `app/`, на main после любой правки игры и вручную. PR только с правкой игры машину macOS не занимает.
 - У себя: `cd app && npm ci && bash sobrat.sh && npx cap sync ios`, на Mac дальше `npx cap open ios`.
 - `sobrat.sh` копирует игру и `three.module.min.js` в `app/www/`, заменяет два пути `../` на внутренние и падает, если путь наружу остался. Номер версии игры ставит тот же сценарий, что и выкладка сайта (`tools/web/svob_versiya.sh`: 160 + число коммитов игры), в `app/www`, не в исходники; нужна полная история git — в неполной копии остаётся номер из исходников.
 - Настройки приложения: только вертикально, только iPhone, строка состояния скрыта, прокрутка и отскок выключены, фон запуска `#070818` (`ios/App/App/Info.plist`, `App.swift`, `LaunchScreen.storyboard`, `capacitor.config.json`). Иконка увеличена из `proby/neon/icon-512.png`.
