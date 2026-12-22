@@ -19,6 +19,7 @@ import { ROB, RUKA } from '../zamer/rob.mjs';
 const J = f => JSON.parse(readFileSync(new URL('../../../proby/neon/svobodno/' + f, import.meta.url)));
 const D0 = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), DJ = J('dirizher.json'), UJ = J('urovni.json');
 const NJm = { ...NJ, v_partii: { ...NJ.v_partii, sobran_k: 1 } }; // main.js: с «Меркой» ускорения «собран» нет
+export { DJ as DIRIZHER }; // числа «Дирижёра» этого процесса: тест меняет их, чтобы сравнить с правилом и без (test_svob_chasy.mjs)
 export const VERSIYA = D0.versiya;
 export const ROBOTY = Object.keys(ROB);
 export const GALKI = D0.opyty.map(o => o.k), NE_UMEET = ['sv_duelz', 'sv_koloda', 'sv_zhiv_david', 'sv_zhiv_roman', 'sv_zhiv_ten', 'sv_zhiv_vecher', 'konstr', 'recept', 'etalon', 'novichok', 'merka']; // эти галочки main.js обслуживает кодом, которого здесь нет: замер с ними мерил бы другую игру
@@ -85,7 +86,7 @@ export function partiya(b, semya, tel, nastr = {}) { const o = { ...NASTR, ...na
       const p = pcZ && PC.itog(pcZ, P.pocherk); if (p) n.pocherk = PC.nakopit(tel.pocherk, p, P.pocherk);
     }
     // dir — секунд, в которые DZ.shag на деле считал натяг: 0 у новичкового соперника. zerk — точность копии в этой партии, 0 — без зеркала.
-    return { tel: n, r: { kl: UR.klyuch(b), ...(b.boss ? { faza: b.faza || 0 } : {}), semya, itog: S.itog, t: +S.t.toFixed(1), th: +sost.th.toFixed(2), dir: nt.dz ? +nt.dz.st.toFixed(1) : 0, zerk: mk.zerk ? +mk.zerk.acc.toFixed(3) : 0, um: +(nt.um || 0).toFixed(2), minDol: +nt.minDol.toFixed(2), sily } };
+    return { tel: n, r: { kl: UR.klyuch(b), ...(b.boss ? { faza: b.faza || 0 } : {}), semya, itog: S.itog, t: +S.t.toFixed(1), th: +sost.th.toFixed(2), dir: nt.dz ? +nt.dz.st.toFixed(1) : 0, zerk: mk.zerk ? +mk.zerk.acc.toFixed(3) : 0, um: +(nt.um || 0).toFixed(2), minDol: +nt.minDol.toFixed(2), isp: nt.dz && nt.dz.isT ? 1 : 0, sily } };
   } finally { Math.random = bylR; Object.assign(RUKA, bylRuka); }
 }
 

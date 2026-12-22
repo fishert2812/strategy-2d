@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   actions: read  # видеть, идёт ли публикация
+  pull-requests: read  # какие PR открыты: папки закрытых убираем
 env:
   PAGES_BRANCH: claude/project-thread-8epzcj-web
   SITE: https://fishert2812.github.io/strategy-2d
@@ -19,7 +20,7 @@ jobs:
       group: web-vykladka
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,11 +35,18 @@ jobs:
       - run: cp -r proby/neon1 out/site/neon1  # первая версия неона (main 97fdda2), для сравнения, подадресом /neon1/
       - run: bash tools/web/svob_versiya.sh out/site/neon/svobodno  # растущий номер версии: плашка «Вышла новая версия» и защита от старой страницы
       - name: Выложить в ветку Pages
-        run: bash tools/web/vylozhit_main.sh out/site "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$PAGES_BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OTKRYTY=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].number' | tr '\n' ' ') || OTKRYTY=
+          export OTKRYTY
+          bash tools/web/vylozhit_main.sh out/site "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$PAGES_BRANCH"
       - name: Дождаться публикации # пока задание идёт, пробы PR и следующая выкладка ждут и эту публикацию не отменяют
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sleep 10; TOLKO_PUBLIKACIYA=1 ZHDAT_S=300 bash tools/web/zhdat_vykladku.sh
+        run: |
+          sleep 10; TOLKO_PUBLIKACIYA=1 bash tools/web/zhdat_vykladku.sh || true
+          bash tools/web/sajt_dohodit.sh "$SITE" "$(cat out/site/version.txt)" # зелёное задание = игра у игрока, а не только в ветке
       - uses: actions/upload-artifact@v4
         with:
           name: site
