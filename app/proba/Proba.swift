@@ -78,7 +78,7 @@ final class Proba: XCTestCase {
             }
         }
         // бой: из самой полной своей планеты тянем в самую слабую чужую, пока партия не кончится.
-        // Кадр боя снимает сборка (ios.yml), когда в полёте не меньше 4 искр. Жест по убитому приложению — не провал.
+        // Кадр боя снимает сборка (ios.yml), когда в полёте не меньше 3 искр. Жест по убитому приложению — не провал.
         var zalpov = 0
         let konec = Date().addingTimeInterval(240), myagko = XCTExpectedFailure.Options()
         myagko.isStrict = false
@@ -101,8 +101,10 @@ final class Proba: XCTestCase {
         if !boj.contains("после") || !FileManager.default.fileExists(atPath: papka + "/sim_boj.png") { proval("залп в полёте в кадр не попал: \(boj)") }
         pishi("бой 1.1: победа за \(zalpov) залпов настоящим пальцем, \(Int(chislo(s["t"]))) с партии; кадр боя: \(boj)")
         pishi("приложение убито (SIGKILL) через \(Int(ubitMs)) мс после того, как сценарий увидел запись звёзд (сценарий смотрит раз в 100 мс)")
-        sleep(2)
-
+        sleep(3)
+        if Int32(dom().last ?? "") != pid {  // незаконченный жест XCUITest сам поднял убитое приложение: это и есть первый запуск после убийства
+            proverit(zhdat("главный экран после убийства") { (($0["menu"] as? String) ?? "").contains("dom") }, "после убийства (приложение поднял незаконченный жест)")
+        }
         s = zapustit()
         proverit(s, "запуск 2, после убийства")
         kadr("sim_karta_do")
