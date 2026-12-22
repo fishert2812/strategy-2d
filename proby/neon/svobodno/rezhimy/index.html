@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06071a">
+<title>Neon — разные игры</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="rezhim.css">
+<style>
+html, body { margin: 0; min-height: 100%; background: #06071a; color: #fff; font-family: Unbounded, system-ui, sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+main { box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 36px) 20px calc(env(safe-area-inset-bottom) + 24px); display: flex; flex-direction: column; gap: 12px; }
+h1 { font-size: 26px; font-weight: 800; margin: 0 0 10px; }
+main button { text-align: left; border: 0; border-radius: 22px; padding: 18px 20px; color: #fff; font: inherit; background: linear-gradient(100deg, #10244a, #1a1440); } main button b { display: block; font-size: 20px; font-weight: 700; margin-bottom: 6px; color: #a9f3ff; } main button span { font-size: 14px; line-height: 1.4; color: #c5cdf0; } main button:active { scale: .98; } main button.sr { background: #0e1029; } main button.sr b { font-size: 15px; color: #c5cdf0; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+// Проба: ?r=<режим> открывает его сразу, без ?r — выбор. В меню игры режим встанет через nachat(k, { konec }).
+import { nachat } from './rezhim.js';
+const q = new URLSearchParams(location.search), m = document.querySelector('main'), { rezhimy } = await (await fetch('spisok.json')).json();
+const otkryt = async k => { m.hidden = true; window.rz = await nachat(k, { seed: +q.get('seed') || 0, konec: () => { m.hidden = false; m.style.display = ''; window.rz = null; } }); m.style.display = 'none'; };
+const h = document.createElement('h1'); h.textContent = 'Во что играем?'; m.append(h);
+for (const r of rezhimy) { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'); n.textContent = r.imya; s.textContent = r.sut; b.append(n, s); if (r.sravnenie) b.className = 'sr'; b.onclick = () => otkryt(r.k); m.append(b); }
+if (rezhimy.some(r => r.k === q.get('r'))) otkryt(q.get('r'));
+</script>
+</body>
+</html>
