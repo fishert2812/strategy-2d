@@ -165,6 +165,7 @@ stolknovenie 1
 stop 1
 strategiya_kopiya 5
 svob_dom 118
+svob_duel_vid 100
 svob_dvoe 209
 svob_nagrev 285
 svob_otkat 68
