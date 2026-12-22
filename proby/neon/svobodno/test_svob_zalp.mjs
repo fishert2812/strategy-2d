@@ -18,12 +18,13 @@
 // Проверки 5, 5б, 5г, 5ж, 5з, 5о исполняют настоящие строки main.js (участок «палец» и кадр прицела) без браузера: экран заменён тождеством, звук и вид — заглушки.
 // 5е задания (кадр 390 × 844 с усом раскола) нужен браузер — здесь вместо него мерка «свет уса» (pricel.js → svetUsa) на тех же числах.
 // node proby/neon/svobodno/test_svob_zalp.mjs — без браузера, секунды.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import * as SIM from './sim.js';
 import * as ZL from './zalp.js';
 import * as PV from './pricel.js';
 import { vybrat, primenit } from './opyty.js';
-const J = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), RAW = J('./neon.json'), POLYA = J('./test_svob_zalp_polya.json').polya, MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8').split('\n');
+const J = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), RAW = J('./neon.json'), POLYA = J('./test_svob_zalp_polya.json').polya, MAIN = kodMain().split('\n');
 // «Было» на этих 5 полях (main 31c4261, прежняя точка встречи, ветер, палец в центр цели): перемерено копией zamer_zalp.mjs при сборке сторожа 21.12.
 const BYLO = { par: 311, razosh: 182 }; // круг 3: поле 7.1 — другой снимок, каждое поле при ветре в обе стороны (было 94 из 146 на прежнем наборе)
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; console.log('  ПРОВАЛ: ' + chto); } }, pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + ' %';
