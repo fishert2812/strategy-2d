@@ -86,7 +86,7 @@ export function partiya(b, semya, tel, nastr = {}) { const o = { ...NASTR, ...na
       const p = pcZ && PC.itog(pcZ, P.pocherk); if (p) n.pocherk = PC.nakopit(tel.pocherk, p, P.pocherk);
     }
     // dir — секунд, в которые DZ.shag на деле считал натяг: 0 у новичкового соперника. zerk — точность копии в этой партии, 0 — без зеркала.
-    return { tel: n, r: { kl: UR.klyuch(b), ...(b.boss ? { faza: b.faza || 0 } : {}), semya, itog: S.itog, t: +S.t.toFixed(1), th: +sost.th.toFixed(2), dir: nt.dz ? +nt.dz.st.toFixed(1) : 0, zerk: mk.zerk ? +mk.zerk.acc.toFixed(3) : 0, um: +(nt.um || 0).toFixed(2), minDol: +nt.minDol.toFixed(2), isp: nt.dz && nt.dz.isT ? 1 : 0, sily } };
+    return { tel: n, r: { kl: UR.klyuch(b), ...(b.boss ? { faza: b.faza || 0, ...(S.strazhT != null ? { vtoraya: +S.strazhT.toFixed(1) } : {}) } : {}), semya, itog: S.itog, t: +S.t.toFixed(1), th: +sost.th.toFixed(2), dir: nt.dz ? +nt.dz.st.toFixed(1) : 0, zerk: mk.zerk ? +mk.zerk.acc.toFixed(3) : 0, um: +(nt.um || 0).toFixed(2), minDol: +nt.minDol.toFixed(2), isp: nt.dz && nt.dz.isT ? 1 : 0, sily } };
   } finally { Math.random = bylR; Object.assign(RUKA, bylRuka); }
 }
 
@@ -96,7 +96,7 @@ export function pohod(s, nastr = {}, bloki = [1, BL.BLOKOV], { sdvig = 0, nachal
   let tel = nov(), b = { blok: bloki[0], uroven: 0, proigr: 0, vBloke: 0, boss: 0, faza: 0 }, k = 0;
   while (!BL.konec(b) && MK.blokNomer(b) <= bloki[1]) { const mesto = b.boss ? 74 + b.boss : 5 * (b.blok - 1) + b.uroven; // номер места 0…79, как в MESTA
     const sem = sdvig + s * 131 + mesto * 7 + k + (b.faza ? 400009 : 0), z = partiya(b, sem, tel, o), pob = z.r.itog === 1, r = { s, pop: k, ...z.r }; tel = o.mera === 'nol' ? nov() : z.tel; vse.push(r); if (kazhdaya) kazhdaya(r);
-    k++; const dalshe = pob || k >= o.popytok; b = BL.posle(b, dalshe).sost; if (b.boss && b.faza && !o.faza2) b = BL.posle(b, true).sost;
+    k++; if (z.r.vtoraya != null) b.faza = 1; /* страж взорвался: в телефоне вторая жизнь (main.js, событие strazh_vzryv) */ const dalshe = pob || k >= o.popytok; b = BL.posle(b, dalshe).sost; if (b.boss && b.faza && !o.faza2) b = BL.posle(b, true).sost;
     if (dalshe) k = 0; if (o.mera === 'nol') b.proigr = 0;
   }
   return { partii: vse, tel };
