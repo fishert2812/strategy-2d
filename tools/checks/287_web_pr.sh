@@ -23,7 +23,29 @@ bash tools/web/pr_sborka.sh 12x abc "$T/site" >/dev/null 2>&1 && { echo "ПРО�
 cp -r "$T/site" "$T/isp"; cp proby/neon/svobodno/proba.js "$T/isp/pr/9999/neon/svobodno/proba.js"
 proverit "$T/isp" 9999 >/dev/null && { echo "ПРОВАЛ: самопроверка — общая приставка сохранений не поймана"; exit 1; }
 # выкладка main возвращает папки pr/ до своего пуша, а web_pr не пушит силой
-grep -q 'cp -r out/pages_bylo/pr out/site/pr' .github/workflows/web.yml || { echo "ПРОВАЛ: web.yml стирает пробы PR"; exit 1; }
+grep -q 'bash tools/web/vylozhit_main.sh out/site' .github/workflows/web.yml || { echo "ПРОВАЛ: web.yml выкладывает не через vylozhit_main.sh"; exit 1; }
+# Сцена 22.12: между чтением ветки и пушем main проба PR 2 записала свою папку. Подставной git делает это перед первым пушем main.
+(
+  R=$T/pages.git; git init -q --bare "$R"; export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+  proba() { rm -rf "$T/k"; git clone -q "$R" "$T/k" -b pages 2>/dev/null || git init -q -b pages "$T/k"; mkdir -p "$T/k/pr/$1"; echo "$1" > "$T/k/pr/$1/f"; git -C "$T/k" add -A; git -C "$T/k" commit -qm "$1"; git -C "$T/k" push -q "$R" pages; }
+  proba 1; NAST=$(command -v git); mkdir -p "$T/gb" "$T/main"; echo novyj > "$T/main/version.txt"
+  export R T NAST; export -f proba
+  printf '%s\n' '#!/usr/bin/env bash' 'case " $* " in *" push "*) [ -f "$T/bylo" ] || { touch "$T/bylo"; PATH=${PATH#*:} proba 2; } ;; esac' 'exec "$NAST" "$@"' > "$T/gb/git"; chmod +x "$T/gb/git"
+  o=$(PATH=$T/gb:$PATH PAUZA_S=0 bash tools/web/vylozhit_main.sh "$T/main" "$R" pages 2>/dev/null)
+  f=$(git -C "$R" ls-tree -r --name-only pages | tr '\n' ' ')
+  [ "$o" = "main выложен, попытка 2" ] && [ "$f" = "pr/1/f pr/2/f version.txt " ] || { echo "ПРОВАЛ: столкновение main и пробы: «$o», в ветке: $f"; exit 1; }
+  echo "  проба записала раньше main: $o; в ветке: $f"
+) || exit 1
+# выкладка main не отменяется следующим слиянием и ждёт конца своей публикации
+python3 - <<'P' || exit 1
+import re, sys
+s = open('.github/workflows/web.yml', encoding='utf-8').read()
+def plokho(s):
+    web = s[s.index('\n  web:\n'):s.index('\n  webkit:\n')]
+    return 'cancel-in-progress: false' not in web or 'TOLKO_PUBLIKACIYA=1' not in web or re.search(r'^concurrency:', s, re.M) is not None
+if plokho(s): sys.exit('ПРОВАЛ: web.yml — новое слияние отменит идущую выкладку main')
+if not plokho(s.replace('cancel-in-progress: false', 'cancel-in-progress: true')): sys.exit('ПРОВАЛ: самопроверка — отмена выкладки не поймана')
+P
 grep -q 'push -q --force' .github/workflows/web_pr.yml && { echo "ПРОВАЛ: web_pr.yml пушит силой"; exit 1; }
 grep -q 'bash tools/web/pr_sborka.sh "\$N" "\$SHA" out/pages' .github/workflows/web_pr.yml || { echo "ПРОВАЛ: web_pr.yml не зовёт pr_sborka.sh"; exit 1; }
 # проба ждёт свободного сайта (zhdat_vykladku.sh). Вместо GitHub — подставной gh: первые $T/zan ответов «идёт публикация», потом свободно.
@@ -33,7 +55,7 @@ mkdir -p "$T/bin"; cat > "$T/bin/gh" <<'G'
 case "$2" in *"/runs?per_page=40") k=$(cat "$ZAN"); [ "$k" -gt 0 ] && { echo $((k - 1)) > "$ZAN"; echo 1; } || echo 0 ;; *workflows/web.yml*) [ "${MAIN:-0}" = 1 ] && echo 7 || true ;; *"/runs/7/jobs") echo 0 ;; *) echo "неожиданный запрос $2" >&2; exit 1 ;; esac
 G
 chmod +x "$T/bin/gh"; zh() { echo "$1" > "$T/zan"; ZAN=$T/zan PATH=$T/bin:$PATH GITHUB_REPOSITORY=a/b ZHDAT_SHAG_S=1 ZHDAT_S=3 MAIN=${2:-0} bash tools/web/zhdat_vykladku.sh | tail -1; }
-a=$(zh 0); b=$(zh 2); v=$(zh 99); g=$(zh 0 1)
-[ "$a" = "сайт свободен, ждал 0 с" ] && [ "$b" = "сайт свободен, ждал 2 с" ] && [[ "$v" == *"дольше 3 с (идёт публикация)"* ]] && [[ "$g" == *"дольше 3 с (main собирает сайт)"* ]] || { echo "ПРОВАЛ: ожидание публикации: свободно «$a», занято дважды «$b», занято всегда «$v», main собирает «$g»"; exit 1; }
+a=$(zh 0); b=$(zh 2); v=$(zh 99); g=$(zh 0 1); d=$(TOLKO_PUBLIKACIYA=1 zh 0 1)
+[ "$a" = "сайт свободен, ждал 0 с" ] && [ "$b" = "сайт свободен, ждал 2 с" ] && [[ "$v" == *"дольше 3 с (идёт публикация)"* ]] && [[ "$g" == *"дольше 3 с (main собирает сайт)"* ]] && [ "$d" = "сайт свободен, ждал 0 с" ] || { echo "ПРОВАЛ: ожидание публикации: свободно «$a», занято дважды «$b», занято всегда «$v», main собирает «$g»"; exit 1; }
 echo "  проба ждёт сайт: свободно «$a»; занято дважды «$b»; занято всегда «$v»; main собирает «$g»"
 echo "web_pr: ок"
