@@ -5,6 +5,14 @@
 import { bot } from './natyag.js';
 const sig = x => 1 / (1 + Math.exp(-x)), lg = p => Math.log(p / (1 - p)), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 export const novoe = M => ({ th: M.th0, n: 0, temp: M.temp.start_s });
+// Партия вне похода — переигровка звезды и ссылка «Побей моё время» (АРИЗ design/neon_svobodno/ariz_sila_pereigrovki_2212.md): сила соперника идёт
+// по мере игрока, как в походе. Чью меру берёт партия: pohod — мера похода с телефона (neon_merka), gost — мера гостя (KLYUCH_VNE).
+// Есть мера похода — партия её только читает (klyuch пуст): переигровка знакомого поля не сбивает поход. Меры похода нет — телефон ведёт меру гостя
+// от vne.th0; первые vne.partij партий её шаг вверх шире в vne.shag_k раз: сильного гостя видно по первой победе, держать его на мягком сопернике незачем.
+// Вниз шаг обычный, как в походе: одно поражение не возвращает гостю мягкого соперника.
+export const KLYUCH_VNE = 'neon_merka_vne';
+export const vne = (M, pohod, gost) => pohod ? { sost: pohod, klyuch: null } : { sost: gost || { ...novoe(M), th: M.vne.th0 }, klyuch: KLYUCH_VNE };
+export const posleVne = (M, bylo, stalo) => ({ ...stalo, th: cl(bylo.th + (stalo.th > bylo.th && bylo.n < M.vne.partij ? M.vne.shag_k : 1) * (stalo.th - bylo.th), M.xMin, M.xMax) });
 // Трудность узла st для уровня: vid — 'u' урок, 'p' обычный, 'c' с целью, 'b' босс.
 // kl — ключ уровня блока («5.3», страж «с2»): трудность, замеренная роботами на авторском поле (izmerit_urovni.mjs → trudnost_ur), важнее трудности узла.
 export const trudnost = (M, st, vid, kl) => { const u = kl && M.trudnost_ur ? M.trudnost_ur[kl] : null; return u != null ? cl(u, -M.bMaxUr, M.bMaxUr) * M.sz : cl(M.trudnost[st + vid] ?? M.trudnost[st + 'p'] ?? 0, -M.bMax, M.bMax) * M.sz; };
