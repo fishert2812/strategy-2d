@@ -1,6 +1,6 @@
 // Сторож места подписи (mesto.js, круг 6): подпись «» Турбо» встаёт ближе к своей планете, чем к любой другой.
 // Кадр критика-новичка 390/03_1.1_start: урок 1.1, подпись Турбо стояла у Фермы +3. node proby/neon/svobodno/test_svob_mesto.mjs
-import { mesto, blizheSvoej, STORONY } from './mesto.js';
+import { mesto, opora, blizheSvoej, STORONY } from './mesto.js';
 let osh = 0; const nado = (da, t) => { if (!da) { osh++; console.log('ОШИБКА:', t); } };
 const R = 34, pl = [[195, 692, 45], [195, 206, 45], [91, 588, R], [303, 536, R], [156, 475, R]];
 const ekr = (svoj, extra = {}) => ({ w: 180, h: 22, px: pl[svoj][0], py: pl[svoj][1], r: pl[svoj][2] + 6, W: 390, H: 844, planety: pl.map(([x, y, r], i) => ({ x, y, r, svoya: i === svoj })), ...extra });
@@ -18,4 +18,11 @@ for (let n = 0; n < 400; n++) {
 }
 // 3. самопроверка: при штрафе 40 (как было) кадр критика воспроизводится — сторож обязан это видеть
 { const o = ekr(3, { zanyato: [[200, 470, 190, 30]] }); const st = (l, t) => blizheSvoej(l, t, o.w, o.h, o.px, o.py, o.planety); nado(!st(303 - 40 - 180, 536 - 11), 'самопроверка: место слева от Турбо должно быть ближе к Ферме'); }
+// 4. прыжок цифры урона: в любом месте и при любой ширине число в прыжке целиком на экране, вдали от края растёт из середины
+const J = JSON.parse((await import('node:fs')).readFileSync(new URL('./neon.json', import.meta.url), 'utf8')), sk = J.svob.otklik.popal.skok; nado(sk > 1, 'svob.otklik.popal.skok: ' + sk);
+const kraj = (l, w, W, o) => [l - (sk - 1) * w * o, l + w + (sk - 1) * w * (1 - o)]; let srez = 0;
+for (const W of [375, 390, 430]) for (const w of [30, 45, 70, 110]) for (let l = 4; l <= W - 4 - w; l++) {
+  const [a, b] = kraj(l, w, W, opora(l, w, W, sk)); nado(a >= 0 && b <= W, `прыжок за край: W ${W}, w ${w}, l ${l} → ${a.toFixed(1)}…${b.toFixed(1)}`);
+  const [c, d] = kraj(l, w, W, 0.5); if (c < 0 || d > W) srez++; }
+nado(opora(150, 45, 390, sk) === 0.5, 'вдали от края число растёт из середины'); nado(srez > 0, 'самопроверка: рост из середины обязан срезаться у края');
 console.log(osh ? `test_svob_mesto: ${osh} ошибок` : 'test_svob_mesto: ок — подпись у своей планеты'); process.exit(osh ? 1 : 0);
