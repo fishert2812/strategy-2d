@@ -1,6 +1,8 @@
 // Звуки режимов: короткие удары и всплески, без музыки. Контекст рождается от первого касания.
 let A = null, g = null; const tih = {};
-export const zavesti = () => { try { if (!A) { A = new (window.AudioContext || window.webkitAudioContext)(); g = A.createGain(); g.gain.value = 0.32; const k = A.createDynamicsCompressor(); g.connect(k); k.connect(A.destination); } if (A.state !== 'running') A.resume(); } catch { A = null; } };
+// Звук один на всю игру: выключен в настройках или в паузе — молчат и режимы
+export const tiho = () => { try { return !!JSON.parse(localStorage.getItem('neon_tiho')); } catch { return false; } };
+export const zavesti = () => { if (tiho()) return; try { if (!A) { A = new (window.AudioContext || window.webkitAudioContext)(); g = A.createGain(); g.gain.value = 0.32; const k = A.createDynamicsCompressor(); g.connect(k); k.connect(A.destination); } if (A.state !== 'running') A.resume(); } catch { A = null; } };
 export const usypit = () => { try { A && A.suspend(); } catch {} };
 const ton = (f, f2, dl, gr, vid = 'sine', cherez = 0) => { if (!A || A.state !== 'running') return; const t = A.currentTime + cherez, o = A.createOscillator(), v = A.createGain(); o.type = vid; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dl); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(gr, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + dl); o.connect(v); v.connect(g); o.start(t); o.stop(t + dl + 0.02); };
 const redko = (k, s) => { const t = performance.now() / 1000; if (t - (tih[k] || 0) < s) return false; tih[k] = t; return true; };
