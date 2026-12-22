@@ -1,0 +1,32 @@
+# Архивный «Заплыв» в движке Safari (tools/web/check_zaplyv.sh): идёт, когда меняется он сам, общий с ним three.js
+# (proby/zaplyv/three.module.min.js) или его проверка, и по запросу (Actions → zaplyv → Run workflow).
+# До 22.12 шаг стоял в web.yml и шёл на каждой выкладке «Свободного выстрела»: 17 красных за 12–22.12, из них 14 на
+# одном замере цвета test_L062, а игра и проверка с 18.12 не менялись. Живой сайт и «Неон» проверяет web.yml.
+name: zaplyv
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'proby/zaplyv/**'
+      - 'tools/web/check_zaplyv.sh'
+      - 'tools/web/zaplyv_tap.mjs'
+      - '.github/workflows/zaplyv.yml'
+  pull_request:
+    paths:
+      - 'proby/zaplyv/**'
+      - 'tools/web/check_zaplyv.sh'
+      - 'tools/web/zaplyv_tap.mjs'
+      - '.github/workflows/zaplyv.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zaplyv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v python3 >/dev/null || { apt-get update -qq && apt-get install -y -qq python3 >/dev/null; }
+      - run: mkdir -p out/site && cp -r proby/zaplyv out/site/zaplyv
+      - run: bash tools/web/check_zaplyv.sh out/site

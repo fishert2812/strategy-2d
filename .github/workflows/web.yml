@@ -69,8 +69,8 @@ jobs:
       - run: command -v python3 >/dev/null && command -v curl >/dev/null || { apt-get update -qq && apt-get install -y -qq python3 curl >/dev/null; }
       - run: bash tools/web/test_L002.sh out/site
       - run: bash tools/web/check_site.sh "$SITE" "$(cat out/site/version.txt)"
-      - run: bash tools/web/check_zaplyv.sh out/site
-      - if: ${{ !cancelled() }} # сверка адреса со сборкой не ждёт пробу скорости: версию подтверждаем, даже если проба красная
+      # Архивный «Заплыв» проверяется отдельно, когда меняется он сам: .github/workflows/zaplyv.yml.
+      - if: ${{ !cancelled() }} # сверка адреса со сборкой идёт, даже если проверка сайта красная
         run: bash tools/web/check_proby.sh out/site "$SITE"
       - if: ${{ !cancelled() }} # карта «Неона» в движке Safari: три глубины касаниями, картина не пустая, партия начинается
         run: bash tools/web/check_neon.sh out/site
