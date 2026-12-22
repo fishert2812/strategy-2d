@@ -1,6 +1,7 @@
 {
  "_": "English for Neon: same keys as neon.json -> tekst. A missing string falls back to Russian (yazyk.js). Game words: Core, planet, sparks, block, level, Guardian, sector, Heart of the Galaxy; sectors: Rim, Belt, Currents, Gravity, Blaze.",
  "tekst": {
+  "vecher": {"esche": "fights left: {n}", "poslednij": "new law next fight", "poroh": "Powder", "kleshchi": "Pincers", "shram": "Scar", "volosok": "Hairline", "final": "Armor strikes", "mest": "Revenge", "ryad": "Row", "promah": "Misses charge"},
   "ramka": {"gk_sektor": "Sector", "gk_moya": "My star", "blok":"Block {n} · level {u} of 5","strazh1":"Rim Guardian","strazh2":"Belt Guardian","strazh3":"Currents Guardian","strazh4":"Gravity Guardian","strazh5":"Blaze Guardian","vdvoem":"Friend","set":"Network","faza":"{s} · fight {n} of {m}","blok_zv":"Block total: {z} of 15 ★"},
   "ocenka": {"venec":"Came back from −{n}✦","ugol":"You led by {n}✦","konec":"Forces at the end"},
   "svzn": {"korzina":"Farm: grows faster","korobok":"Turbo: fast sparks","katushka":"⊙ Cannon: shoots sparks nearby"},
