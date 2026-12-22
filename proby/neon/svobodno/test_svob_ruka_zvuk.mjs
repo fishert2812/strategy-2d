@@ -102,7 +102,7 @@ nav({ vibrate: x => { vyz.push(x); return true; } }); globalThis.window = {};
 // 9. Звук после сворачивания: живая функция zvuk() из main.js на подставном движке.
 const i0 = MAIN.indexOf('function zvuk(imya'), i1 = MAIN.indexOf('\n}\n', i0), ZSRC = MAIN.slice(i0, i1 + 2);
 function zvukIz(src, AC, skryto, t) {
-  const ctx = { AC, posl: {}, P: { zvuk8: null }, gromkost: () => 1, muz: {}, zvukMozhno: () => RU.mozhno(AC, skryto, t, RAW.svob.zhest) };
+  const ctx = { AC, posl: {}, P: { zvuk8: null }, gromkost: () => 1, muz: { zvuchit() {} }, zvukMozhno: () => RU.mozhno(AC, skryto, t, RAW.svob.zhest) };
   return new Function(...Object.keys(ctx), src + '\nreturn zvuk;')(...Object.values(ctx));
 }
 const dvizhok = state => { const A = { state, currentTime: 3, osc: 0, destination: {}, susp: 0, suspend() { this.susp++; this.state = 'suspended'; } }; const uzel = () => ({ connect: x => x || uzel(), start() {}, stop() {}, frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {}, value: 0 } }); A.createOscillator = () => { A.osc++; return uzel(); }; A.createGain = uzel; return A; };

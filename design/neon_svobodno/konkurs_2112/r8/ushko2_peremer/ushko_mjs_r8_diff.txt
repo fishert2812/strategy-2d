@@ -1,0 +1,21 @@
+--- ushko.mjs.r5	2026-12-21 15:27:41.413005266 +0000
++++ ushko.mjs	2026-12-21 15:28:21.710608673 +0000
+@@ -34,7 +34,8 @@
+   const [osn, strat] = rezhim.split('.');
+   RUKA.on = !!process.env.DROZH; if (RUKA.on) { RUKA.drozh = +process.env.DROZH; let z = (seed * 2654435761 + 12345) >>> 0; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let x = Math.imul(z ^ (z >>> 15), z | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+   const { S, P, nt } = sobrat(blk, seed, {});
+-  P.svob = { ...P.svob, usil: { ...P.svob.usil, ushko: osn === 'ush' ? USH : 1, shchel: SHCH } };
++  P.svob = { ...P.svob, usil: { ...P.svob.usil, ushko: osn === 'ush' ? USH : 1, shchel: SHCH }, ...(osn === 'prav' ? { ushko: { shchel: SHCH, korm: +(process.env.KORM || 1), kraj: +(process.env.KRAJ || 0.5), kroshit: +(process.env.KROSH || 1), kraj_hi: +(process.env.KHI || 0), cr_min: +(process.env.CRMIN || 0) } } : {}) }; // r8: правило «Ушко-2» по тексту карточки
++  if (process.env.UM) nt.um = +process.env.UM; // r8: ум компьютера, как в poroh_1712/razrush.mjs
+   const rb0 = ROB.Z12(seed * 3 + 1), F = P.svob.fokus, OH = { der: null, n: [0, 0, 0, 0, 0], z: new Map() };
+   const rb = strat === 'Z' ? rb0 : strat === 'ush' ? (S, P) => { const l = vybor(S, P); if (!l) return rb0(S, P); OH.n[0]++; OH.der = { ...l, t0: S.t }; return 0.85; } : null; if (!rb) throw new Error('нет стратегии ' + strat);
+   const zl = { 1: new Set(), 2: new Set() }, zu = { 1: new Set(), 2: new Set() }, zh = [0, 0, 0];
+@@ -53,7 +54,7 @@
+   }
+   const igly = []; for (const h of OH.z.values()) { if (h.n && h.ok * 2 >= h.n) OH.n[2]++; OH.n[3] += h.n; OH.n[4] += h.ok; igly.push([+h.p.toFixed(2), h.n && h.ok * 2 >= h.n ? 1 : 0, h.hq ? 1 : 0]); }
+   let mel = 0; for (let i = 0; i < zah.length; i++) { let k = 0; for (let j = i; j < zah.length && zah[j][0] - zah[i][0] <= 15; j++) if (zah[j][1] === zah[i][1]) k++; mel = Math.max(mel, k); }
+-  return { zl: [zl[1].size, zl[2].size], zu: [zu[1].size, zu[2].size], zh: [zh[1], zh[2]], oh: OH.n, igly, wall, por, mel, itog: S.itog, t: +S.t.toFixed(1), vol, ots, para: null, mestOk: null, kip, ves, sily };
++  return { korm: S._korm || 0, kormV: S._kormV || [0, 0, 0], krosh: S._kroshit || 0, krZalp: S._krZalp || 0, krZbez: S._krZbez || 0, zl: [zl[1].size, zl[2].size], zu: [zu[1].size, zu[2].size], zh: [zh[1], zh[2]], oh: OH.n, igly, wall, por, mel, itog: S.itog, t: +S.t.toFixed(1), vol, ots, para: null, mestOk: null, kip, ves, sily };
+ }
+ const [cmd, rezhim, m0, m1, s0, s1, out] = process.argv.slice(2);
+ if (cmd === 'p') { const im = rezhim + (process.env.TAG ? '.' + process.env.TAG : ''); for (const blk of MESTA.slice(+m0, +m1)) for (let s = +s0; s < +s1; s++) { const r = partiya(blk, 9000 + s * 101, rezhim); appendFileSync(out, JSON.stringify({ kl: klyuch(blk), seed: 9000 + s * 101, rezhim: im, ...r }) + '\n'); } }
