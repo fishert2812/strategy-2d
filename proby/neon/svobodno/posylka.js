@@ -51,6 +51,10 @@ export const uderzhanie = (dni, segodnya) => { const r = {}; for (const n of [1,
 // Имён и адресов в письмах нет: случайный номер телефона, версия, номер захода, сколько партий сыграно, сколько уровней взято, язык.
 export const zapuskPismo = o => ({ v: o.v, id: o.id, t: o.t, vid: 'zapusk', n: o.n | 0, partij: o.partij | 0, urovnej: o.urovnej | 0, yazyk: String(o.yazyk || '').slice(0, 5), proba: String(o.proba || '').slice(0, 12), ua: o.ua });
 export const hod1Pismo = o => ({ v: o.v, id: o.id, t: o.t, vid: 'hod1', sek: Math.round(o.sek * 10) / 10, proba: String(o.proba || '').slice(0, 12) });
+// Письмо «выход» (design/neon_svobodno/ariz_vyhod_2212.md): игру свернули или закрыли. n — номер захода (как в письме «запуск»); ekran — что было на экране: boj, pauza, itog, dom и другие окна меню;
+// knopka — последняя нажатая кнопка меню; ur — бой, который стоит следующим (или идёт); itog — чем кончилась последняя партия захода (1 победа, 2 поражение, 0 — партий не было), brosil — её бросили;
+// posle_s — секунд от конца последней партии до ухода (−1 — партий не было); partij — партий за заход; boj_s — секунда идущего боя (0 — бой не идёт); dvoe — последняя партия была с другом по сети.
+export const vyhodPismo = o => ({ v: o.v, id: o.id, t: o.t, vid: 'vyhod', n: o.n | 0, ekran: String(o.ekran || '').slice(0, 12), knopka: String(o.knopka || '').slice(0, 16), ur: String(o.ur || '').slice(0, 24), itog: o.itog | 0, brosil: !!o.brosil, posle_s: Math.round(o.posle_s ?? -1), partij: o.partij | 0, boj_s: Math.round(o.boj_s || 0), ...(o.dvoe ? { dvoe: true } : {}) });
 // Воронка новичков. zapuski — письма «запуск» и «первый ход» [{ id, t, m }], partii — письма партий [{ id, t, m }] (m.itog 1 — победа).
 // Новичок — телефон, у которого есть письмо «запуск» с partij 0. День — сутки по времени Романа (UTC+8).
 // Ступени: открыл → первый ход → первая победа → pobed_n побед; вернулся — открыл игру или сыграл в другой день (только у тех, чей следующий день уже наступил).
@@ -91,7 +95,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   const SK = schetchikKadrov(K ? K.vne_razryv_ms : 1000), tik = SK.tik, nash = SK.nash; // зовётся каждый кадр: boj — идёт бой (не пауза, не меню)
   const tr = (t, k) => `${TRUBKA}${q === 'test' ? '_test' : ''}/${id}/${t}${k ? '/' + k : ''}`, trOk = `${TRUBKA}_ok${q === 'test' ? '_test' : ''}/${id}`, ls = localStorage;
   const zapas = () => { try { return JSON.parse(ls.getItem('neon_logi')) || []; } catch (_) { return []; } }, zapasV = z => { try { ls.setItem('neon_logi', JSON.stringify(z)); } catch (_) { try { ls.setItem('neon_logi', JSON.stringify(z.slice(-3))); } catch (_) {} } };
-  const poluchil = m => { if (m && Array.isArray(m.est)) { const z = zapas(), z2 = zapasPosle(z, m.est); if (z2.length !== z.length) zapasV(z2); } }; // сборщик ответил: эти письма у него
+  const poluchil = m => { if (m && Array.isArray(m.est)) { const z = zapas(), z2 = zapasPosle(z, m.est); if (z2.length !== z.length) zapasV(z2); const v = vyhZ(), v2 = v.filter(x => !m.est.includes(x.t)); if (v2.length !== v.length) vyhV(v2); } }; // сборщик ответил: эти письма у него
   function otpravit(slushat = false) { // slushat — открыть связь и без писем: забрать ответ сборщика; // связь по требованию: открыли, отдали очередь, закрыли через zhdat_s
     if (!ochered.length && !slushat) return; clearTimeout(zakrytT);
     if (!s) s = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[K.broker || 0], trOk, tr('x'), poluchil, st => { gotov = st === 'svyaz'; if (gotov) otpravit(); });
@@ -104,10 +108,10 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   // или самому старому pachka_min минут, или игру свернули или закрыли, или связь всё равно нужна (отчёт игрока, ошибка, запуск) — и отдаёт все разом.
   // Не успело уйти (закрыли вкладку) — письмо лежит в запасе и уходит при следующем запуске игры.
   const neposl = () => zapas().filter(z => !z[2]);
-  function vse() { clearTimeout(pachkaT); pachkaT = 0; for (const x of neposl()) if (!ochered.some(y => y[0] === x[0])) ochered.push([x[0], x[1], () => ushli.push(x[1].t)]); ochered.push(...kadry.splice(0)); otpravit(); }
+  function vse() { clearTimeout(pachkaT); pachkaT = 0; vyhodVOchered(); for (const x of neposl()) if (!ochered.some(y => y[0] === x[0])) ochered.push([x[0], x[1], () => ushli.push(x[1].t)]); ochered.push(...kadry.splice(0)); otpravit(); }
   function partiya(o, holst) { // o — как в pismo, без L/id/v; holst — поле после render()
     if (!mozhno) return null; const t = Date.now(), p = pismo(K, { ...o, t, id, v: c.D.versiya, L: c.OT.spisok(), oshibok: c.OT.oshibok(), ua: navigator.userAgent.slice(0, 140) });
-    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash, k.hvost, k.zator, k.pred); p.plavn_vne = plavnost(k.vne); if (k.dolgie.length) p.dolgie = k.dolgie; if (o.sost) p.sost = o.sost; if (typeof window !== 'undefined' && window.__proba) p.proba = String(window.__proba.imya || '').slice(0, 12); /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, 0)); else ochered.push([tr(t), p]); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) { kadry.push([tr(t, 'kadr'), { t, kadr: k }]); while (kadry.length > K.hranit) kadry.shift(); } } /* снимок ждёт пачку в памяти вкладки: в запас телефона он не идёт, как и раньше */
+    { const k = SK.zabrat(); p.plavn = plavnost(k.boj, k.nash, k.hvost, k.zator, k.pred); p.plavn_vne = plavnost(k.vne); if (k.dolgie.length) p.dolgie = k.dolgie; if (o.sost) p.sost = o.sost; { const zh = +ls.getItem('neon_zahodov') || 0; if (zh) p.zahod = zh; /* номер захода: партии одного открытия игры собираются вместе и сходятся с письмами «запуск» и «выход» */ } if (typeof window !== 'undefined' && window.__proba) p.proba = String(window.__proba.imya || '').slice(0, 12); /* состояние телефона в конце партии: звук, сворачивания, потери видеочипа */ } if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t), p, 0)); else ochered.push([tr(t), p]); if (holst && (o.itog !== 1 || p.sob.some(e => e[1] === 'ОШИБКА'))) { const k = kadr(holst, K); if (k) { kadry.push([tr(t, 'kadr'), { t, kadr: k }]); while (kadry.length > K.hranit) kadry.shift(); } } /* снимок ждёт пачку в памяти вкладки: в запас телефона он не идёт, как и раньше */
     const z = neposl(); if (!K.hranit || z.length >= (K.pachka || 1)) vse(); else if (!pachkaT) pachkaT = setTimeout(vse, Math.max(0, z[0][1].t + (K.pachka_min || 0) * 60000 - Date.now())); return p;
   }
   function oshibka(holst) { // ошибка скрипта вне конца партии: события и снимок сразу, не больше oshibok_max за запуск
@@ -134,7 +138,16 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
     if (!mozhno || !K.zapusk) return null; try { if (ls.getItem('neon_hod1')) return null; ls.setItem('neon_hod1', '1'); } catch (_) {}
     const t = Date.now(), m = hod1Pismo({ ...o, v: c.D.versiya, id, t }); ochered.push([tr(t, 'hod1'), m]); otpravit(); return m;
   }
-  if (mozhno && K.hranit) { const ujti = () => { if (neposl().length || kadry.length) vse(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) ujti(); }); window.addEventListener('pagehide', ujti); } // игру свернули или закрыли: успеть отдать пачку
+  // «Выход»: игру свернули или закрыли — одна короткая запись о том, где игрок был и после чего ушёл. Кто расскажет, даёт main.js (vyhodKto).
+  // Запись лежит в своей коробке neon_vyhod (не в запасе партий: мест у партий не занимает, в счёт пачки не идёт) и сама связь не открывает:
+  // едет, когда связь открылась по другой причине (пачка партий при сворачивании, запуск игры, отчёт), и лежит, пока сборщик не ответил «получил».
+  // Один заход — одна запись, каждое сворачивание её обновляет; записей разных заходов не больше vyhod_max. Закрытие даёт два события подряд
+  // (visibilitychange и pagehide), между ними main.js сам ставит паузу: пишем по первому, второе пропускаем.
+  let vyhF = null, ushel = false; const vyhodKto = f => { vyhF = f; }, vyhZ = () => { try { return JSON.parse(ls.getItem('neon_vyhod')) || []; } catch (_) { return []; } }, vyhV = z => { try { ls.setItem('neon_vyhod', JSON.stringify(z)); } catch (_) {} };
+  function vyhod() { if (!mozhno || !K.hranit || !K.vyhod || !vyhF) return null; let o = null; try { o = vyhF(); } catch (_) {} if (!o) return null;
+    const t = Date.now(), n = +ls.getItem('neon_zahodov') || 0, m = vyhodPismo({ ...o, v: c.D.versiya, id, t, n }); vyhV([...vyhZ().filter(z => z.n !== n), m].slice(-(K.vyhod_max || 1))); return m; }
+  const vyhodVOchered = () => { for (const m of vyhZ()) if (!ochered.some(y => y[1] === m || (y[1].vid === 'vyhod' && y[1].t === m.t && y[1].n === m.n))) ochered.push([tr(m.t, 'vyhod'), m]); };
+  if (mozhno && K.hranit) { const ujti = zakryli => { if (!ushel || !zakryli) vyhod(); ushel = true; if (neposl().length || kadry.length) vse(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) ujti(false); else ushel = false; }); window.addEventListener('pagehide', () => ujti(true)); } // игру свернули или закрыли: успеть отдать пачку
   if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
-  return { partiya, oshibka, otchet, tik, nash, hvost: SK.hvost, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1 };
+  return { partiya, oshibka, otchet, tik, nash, hvost: SK.hvost, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1, vyhod, vyhodKto, vyhody: () => vyhZ() };
 }
