@@ -11,7 +11,8 @@ import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, pricel } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import { ishod, potoki, vkl } from './ishod.js';
-const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), plokho = [];
+import { kodMain } from './kod_main.mjs';
+const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), MAIN = kodMain(), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo;
 // 0 моё Ядро (0, −5.6), 1 Ядро соперника (0, 5.6); дальше: 2 розовая на прямой Ядро — моя 3; 4 моя, 5 розовая, 6 ничья, 7 розовая
