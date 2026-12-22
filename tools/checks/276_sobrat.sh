@@ -2,8 +2,8 @@
 # sobrat: в приложение для App Store идёт одна игра — «Свободный выстрел» (svobodno), без других копий-проб, и паспорт приватности на месте.
 # Собираем app/sobrat.sh во временную папку: только папки ik/shrift/zvuki, меньше 6 МБ, есть index.html и three.js;
 # PrivacyInfo.xcprivacy читается как plist и включён в ресурсы проекта Xcode.
-# Родной запас прогресса (Zapas.swift, zapas.js) включён в проект; сценарий пробы PROBA_JS живёт только под #if DEBUG.
-# Самопроверка: та же проверка на нарочно испорченной сборке (подложена папка-проба) и на коде без #if DEBUG обязана дать красное.
+# Родной запас прогресса (Zapas.swift, zapas.js) включён в проект.
+# Самопроверка: та же проверка на нарочно испорченной сборке (подложена папка-проба) обязана дать красное.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -23,13 +23,9 @@ IGRA=neon WWW=$T/neon bash app/sobrat.sh >"$T/log" 2>&1 || { cat "$T/log"; echo 
 proverit "$T/neon" || { echo "ПРОВАЛ: sobrat (IGRA=neon)"; exit 1; }
 cmp -s "$T/www/main.js" "$T/neon/main.js" && { echo "ПРОВАЛ: IGRA=neon собрал ту же игру"; exit 1; }
 grep -q "bash sobrat.sh" .github/workflows/ios.yml && ! grep -q "IGRA=" .github/workflows/ios.yml || { echo "ПРОВАЛ: ios.yml собирает не игру по умолчанию"; exit 1; }
-# родной запас в проекте Xcode; сценарий пробы — только в сборке Debug
+# родной запас в проекте Xcode
 X=app/ios/App/App.xcodeproj/project.pbxproj
 grep -q "Zapas.swift in Sources" $X && grep -q "zapas.js in Resources" $X || { echo "ПРОВАЛ: Zapas.swift или zapas.js не в проекте Xcode"; exit 1; }
-v_debug() { awk '/^#if DEBUG/ { d = 1 } /^#endif/ { d = 0 } /PROBA_JS|Pisar\(/ { n++; if (!d) plokho = 1 } END { exit (n && !plokho) ? 0 : 1 }' "$1"; }
-v_debug app/ios/App/App/CapacitorView.swift || { echo "ПРОВАЛ: сценарий пробы (PROBA_JS) вне #if DEBUG — попадёт в магазин"; exit 1; }
-grep -v '^#if DEBUG' app/ios/App/App/CapacitorView.swift > "$T/bez.swift"
-if v_debug "$T/bez.swift"; then echo "ПРОВАЛ: самопроверка — код без #if DEBUG прошёл"; exit 1; fi
 # паспорт приватности
 P=app/ios/App/App/PrivacyInfo.xcprivacy
 python3 -c "import plistlib,sys; d=plistlib.load(open(sys.argv[1],'rb')); assert d['NSPrivacyTracking'] is False; assert d['NSPrivacyAccessedAPITypes']" "$P" \

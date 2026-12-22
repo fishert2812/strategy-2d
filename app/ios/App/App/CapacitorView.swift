@@ -25,26 +25,5 @@ class NeonViewController: CAPBridgeViewController {
         guard let stranica = webView?.configuration.userContentController else { return }
         stranica.add(zapas, name: "zapas")
         if let s = zapas.scenarij() { stranica.addUserScript(s) }
-#if DEBUG
-        // Проба в симуляторе (app/proba/): сценарий из окружения читает состояние игры и пишет его в файл для теста.
-        // В сборке Release этого кода нет.
-        let okr = ProcessInfo.processInfo.environment
-        if let js = okr["PROBA_JS"], let fajl = okr["PROBA_FAJL"] {
-            try? "\(NSHomeDirectory())\n\(ProcessInfo.processInfo.processIdentifier)".write(toFile: fajl + ".dom", atomically: true, encoding: .utf8)
-            stranica.add(Pisar(fajl), name: "proba")
-            stranica.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        }
-#endif
     }
 }
-
-#if DEBUG
-/// Пишет в файл последнее сообщение сценария пробы.
-final class Pisar: NSObject, WKScriptMessageHandler {
-    private let fajl: String
-    init(_ fajl: String) { self.fajl = fajl }
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        try? "\(message.body)".write(toFile: fajl, atomically: true, encoding: .utf8)
-    }
-}
-#endif
