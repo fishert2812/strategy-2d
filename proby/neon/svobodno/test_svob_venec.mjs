@@ -45,7 +45,7 @@ if (ZV.every(z => S.r[z] && P.r[z])) { const s = S.r, p0 = P.r, D = 12;
 // строка на итоге → запись в телефоне → тёмный диск на карте итога (карта там притушена: диск обязан остаться тёмным) → после перезагрузки затмение на карте.
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(String(e)));
   await ctx.addInitScript(() => { if (sessionStorage.getItem('raz')) return; sessionStorage.setItem('raz', 1); const z = { neon_blok: { blok: 2, uroven: 2, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: { '1.1': 3, '1.2': 2, '1.3': 3, '1.4': 1, '1.5': 2, '2.1': 1, '2.2': 2 } }; for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); });
-  await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 30000 }); await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 500);
+  await p.goto(URL0 + '?seed=5&test=1&nebo=0'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 30000 }); await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 500);
   const oc = await p.evaluate(() => new Promise(ok => { const N = window.__neon; let shag = 0;
     const tik = () => { const S = N.S; if (!S || S.t < 0.1) return requestAnimationFrame(tik); const ya = S.doma.find(d => d.vlad === 1 && d.tip === 'hq') || S.doma.find(d => d.vlad === 1);
       if (shag === 0 && S.t > 10.2) { for (const d of S.doma) if (d.vlad === 2 && d.tip !== 'hq') d.vlad = 1; shag = 1; }
