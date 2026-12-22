@@ -9,6 +9,7 @@
 //   snimki — раз в snimok_s секунд всё поле: [t, [цвет, искр] по планетам в порядке id];
 //   sob   — редкие события: [t, вид, планета или -1, цвет или 0, прочее];
 //   schet — частые события счётом: { 'вид.цвет': сколько };
+//   chasy — скорость роста у соперника на тех же секундах, что sily, пока работает «Дирижёр» (dirizher.js → chasy);
 //   itog  — конец партии — даёт main.js.
 const okr = (x, n = 1) => Math.round(x * 10 ** n) / 10 ** n;
 const dom = d => [d.id, okr(d.x, 2), okr(d.y, 2), d.tip, d.vlad, Math.floor(d.n), d.para == null ? -1 : d.para];
@@ -42,7 +43,7 @@ export function sozdatLog() {
       if (Object.keys(dop).length) z.push(dop); L.sob.push(z);
     }
     for (; domov < S.doma.length; domov++) L.pole.push([...dom(S.doma[domov]), okr(S.t)]); // планета родилась в бою: в поле с временем рождения
-    if (S.t >= silT) { L.sily.push([okr(S.t), ...sily(S)]); silT = S.t + K.shag_s; }
+    if (S.t >= silT) { if (S.hod2) (L.chasy = L.chasy || []).push(okr(S.hod2, 2)); L.sily.push([okr(S.t), ...sily(S)]); silT = S.t + K.shag_s; }
     if (S.t >= snT) { L.snimki.push(snimok(S)); snT = S.t + K.snimok_s; }
   }
   // Конец партии: последний замер и итог. Отдаёт лог и забывает его (вторая отдача той же партии — null).

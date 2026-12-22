@@ -2,6 +2,7 @@
 // node proby/neon/svobodno/test_svob_mig.mjs — без браузера, ≈ 6 с. Поля руками: «Вдох» (залп по весу берёт Ядро и входит), тон по остатку к октаве, «Выдох» (спасла моя подмога), «Щит треснул» (одно начало Осады, у ученика — ноль).
 // Роботы с дрожью руки (noch_1812/prikoly/r3/mig_zamer.mjs): частоты в коридорах, партии с «Мигом» и без совпадают (боя он не трогает). Крючки в main.js и shchit.js на месте.
 // Самопроверка: на нарочно сломанных числах проверки полей обязаны дать красное.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, bronya, vesVoina, rPop } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
@@ -48,7 +49,7 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   ok(s.vydohNa <= 2, `«Выдох» ${s.vydohNa.toFixed(2)} на бой — звенит на каждый тычок`); ok(s.osada <= 2 && s.osadaMax <= 3, `Осада трещит ${s.osada.toFixed(2)} на бой (наиб. ${s.osadaMax}) — дребезг`);
   ok(z0.every(([a, b]) => a.itog === b.itog && a.t === b.t && a.sily.join() === b.sily.join()), '«Миг» изменил ход партии — он только вид');
   // Крючки: main.js зовёт mig.js, оболочка щита берёт mash
-  const MJ = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), SJ = readFileSync(new URL('./shchit.js', import.meta.url), 'utf8');
+  const MJ = kodMain(), SJ = readFileSync(new URL('./shchit.js', import.meta.url), 'utf8');
   for (const k of ["import('./mig.js", 'MIG.sob(e, d)', 'MIG.ton(d, e)', 'MIG.kadr(dt)', 'mash: c => MIG.mash(c)']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(SJ.includes('K.mash(c)'), 'оболочка щита не слушает «Миг» (shchit.js → K.mash)');
   ok(!/setTimeout|setInterval|blur\(|style\.filter|backdrop/.test(readFileSync(new URL('./mig.js', import.meta.url), 'utf8')), 'в mig.js таймер или размытие — нагрев');

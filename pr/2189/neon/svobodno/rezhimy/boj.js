@@ -3,7 +3,7 @@
 export const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const mezh = (a, b, k) => a + (b - a) * k, zazhat = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), dal = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function novyj(K, r_, seed, sila = 0.3) {
+export function novyj(K, r_, seed, sila = 0.3, sled = 0) {
   const r = rng(seed), P = K.pole, pl = [], S = { K, R: r_, r, t: 0, sila, pl, iskry: [], sob: [], itog: 0, nomer: 1, botT: K.bot.start_s, zamahi: [], luch: { 1: 0, 2: 0 } };
   const post = (x, y, tip, vlad, n, q) => pl.push({ id: pl.length, x, y, tip, vlad, n, r: tip === 'hq' ? K.yadro.r : mezh(...K.planeta.r, q), rost: tip === 'hq' ? K.yadro.rost : mezh(...K.planeta.rost, q), potolok: tip === 'hq' ? K.yadro.potolok : K.planeta.potolok, zar: 0, och: [], udar: 0, zamah: 0, q });
   post(0, -P.hq_y, 'hq', 1, K.yadro.start, 1); post(0, P.hq_y, 'hq', 2, K.yadro.start, 1);
@@ -13,6 +13,7 @@ export function novyj(K, r_, seed, sila = 0.3) {
   if (!centr && r() < 0.5 && mesto(0, 1e-9 + P.mezhdu / 2) !== null && pl.every(d => Math.hypot(d.x, d.y) >= P.mezhdu)) post(0, 0, 'pl', 0, 14, 1);
   if (r_ === 'sverhnovaya') S.zv = { x: 0, y: 0, m: 0, q: 0, gaz: -1, r: K.sverhnovaya.r[0], och: null };
   if (r_ === 'roj') S.ruki = { 1: ruka(), 2: ruka() };
+  if (r_ === 'brosok' && K.brosok.shchit && !otStoroni(S, pl[0], pl[1]) && sled < 400) return novyj(K, r_, (seed + 7919) >>> 0, sila, sled + 1); // от своего Ядра всегда есть чистый отскок в чужое
   return S;
 }
 const ruka = () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, n: 0, plod: 0 });
@@ -82,7 +83,7 @@ function vZvezdu(S, w) { const V = S.zv, K = S.K.sverhnovaya, zn = w.vlad === 1 
 const krest = (a, b, c) => { const L = dal(a, b) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, s = (c.x - a.x) * ux + (c.y - a.y) * uy; return s > 0 && s < L ? Math.abs((c.x - a.x) * uy - (c.y - a.y) * ux) : 1e9; }; // как близко прямая a → b проходит к c
 export const vidno = (S, a, b, svoiMeshayut = true) => S.pl.every(c => c === a || c === b || !svoiMeshayut && c.vlad === a.vlad || krest(a, b, c) > c.r + 0.12) && !(S.zv && S.zv.gaz < 0 && b !== S.zv && krest(a, b, S.zv) < S.zv.r + 0.1);
 // Куда бросить, чтобы попасть в c отскоком: отражение цели за стеной. Обе половины дороги должны быть свободны.
-export function otStoroni(S, a, c) { const W = S.K.pole.shir; let b = null, L = 1e9; for (const z of [1, -1]) { const m = { x: z * W - c.x, y: c.y }, k = (z * W / 2 - a.x) / (m.x - a.x || 1e-6), u = { x: z * W / 2, y: a.y + (m.y - a.y) * k }, l = dal(a, m); if (l < L && S.pl.every(q => q === a || q === c || q.vlad === a.vlad || Math.min(krest(a, u, q), krest(u, c, q)) > q.r + 0.12)) { L = l; b = m; } } return b; }
+export function otStoroni(S, a, c) { const W = S.K.pole.shir; let b = null, L = 1e9; for (const z of [1, -1]) { const m = { x: z * W - c.x, y: c.y }, k = (z * W / 2 - a.x) / (m.x - a.x || 1e-6), u = { x: z * W / 2, y: a.y + (m.y - a.y) * k }, l = dal(a, m); if (l < L && S.pl.every(q => q === a || q === c || Math.min(krest(a, u, q), krest(u, c, q)) > q.r + 0.12)) { L = l; b = { ...m, u }; } } return b; }
 const letit = (S, d) => { let s = 0; for (const w of S.iskry) { if (w.roj) continue; const v = Math.hypot(w.vx, w.vy) || 1, ax = d.x - w.x, ay = d.y - w.y, p = (ax * w.vx + ay * w.vy) / v; if (w.dom === d.id || p > 0 && p < 7 && Math.abs(ax * w.vy - ay * w.vx) / v < d.r * 0.9) s += (w.vlad === d.vlad ? 1 : -1) * w.ves; } return s; }; // что летит в планету: свои плюс, чужие минус
 export const sily = S => { const s = { 1: 0, 2: 0 }; for (const d of S.pl) if (d.vlad) s[d.vlad] += d.n; for (const w of S.iskry) s[w.vlad] += 1; return s; };
 export const nuzhno = (S, c, kto, t) => (Math.max(0, c.n) + (c.vlad ? c.rost * t : 0)) * bronya(S, c) + 1 + (c.vlad === kto ? 0 : letit(S, c) * (c.vlad ? 1 : -1) * (c.vlad ? 1 : 1));
