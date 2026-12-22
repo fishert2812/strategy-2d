@@ -115,3 +115,4 @@
 | art/zapas/hq_nabok_blue.png | кружка набок с трещиной; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
 | art/zapas/porter_meshok_poza_blue.png | носильщик с полным мешком, одна поза; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
 | art/zapas/porter_upal_blue.png | носильщик упал с мешком; нарисовал Роман в GPT 24.11.2026, ужато до 512, запас на будущие уровни и постройки | права у Романа, для Strategy 2d |
+| proby/neon/svobodno/znaki.js (контуры sprout и zap внутри файла) | Lucide 1.95.0 (lucide.dev, npm lucide-static) | ISC, © Lucide Icons and Contributors |
