@@ -7,11 +7,12 @@
 //  4. мой залп в розовую планету — хватает: прогноз «моя»;   5. розовый залп в ничью: прогноз «розовая»;
 //  6. ничего не летит — прогноз равен нынешним хозяевам;   7. числа раздела svob.vid.ishod на месте, main.js зовёт модуль.
 // Самопроверка: сломанный прогноз (не видит очередь и полёт; не видит свою подмогу) обязан разойтись с игрой в случаях 1 и 3.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, pricel } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import { ishod, potoki, vkl } from './ishod.js';
-const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), plokho = [];
+const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), MAIN = kodMain(), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo;
 // 0 моё Ядро (0, −5.6), 1 Ядро соперника (0, 5.6); дальше: 2 розовая на прямой Ядро — моя 3; 4 моя, 5 розовая, 6 ничья, 7 розовая
