@@ -1,7 +1,7 @@
 // test_svob_set_pary: «Решающая зовёт», шаг 1 — сет пары по номеру друга и «баг подсчёта» Давида 21.12 (АРИЗ design/neon_svobodno/reshayushchaya_2212/ariz_reshayushchaya_2212.md).
 // Часть 1, без браузера: schet.js — сет до 2 закрывается на 2:0 и 2:1, следующая партия открывает 0:0, порченая запись не ломает счёт, гость берёт сет зеркалом.
 // Часть 2, две вкладки (?svyaz=vkladki): партия 1 до итога; на итоге у обоих точки сета зеркально и «Всего»; хозяин зовёт заново НОВЫМ кодом —
-//   у обоих счёт вечера 1:0 / 0:1, а не 0:0 (было 0:0 — «баг подсчёта»), сет едет в письме «старт».
+//   у обоих счёт вечера 1:0 / 0:1, а не 0:0 (было 0:0 — «баг подсчёта»); хозяин с пустой памятью сета не стирает сет друга, а берёт его.
 // Самопроверка: onlajn.js с прежним поиском счёта вечера (только по коду встречи) обязан дать красное на шаге «новый код».
 // Запуск: node proby/neon/svobodno/test_svob_set_pary.mjs [адрес /neon/svobodno/]; PW — путь к playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
@@ -51,11 +51,11 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
     nd(kon[0].vs === (hPob ? 'Всего 1:0' : 'Всего 0:1') && kon[1].vs === (hPob ? 'Всего 0:1' : 'Всего 1:0'), `счёт за всё время мелко: «${kon[0].vs}» / «${kon[1].vs}»`, 'vsego'); }
   // встреча 2: хозяин открывает игру заново и зовёт новым кодом (как Роман и Давид на другой вечер)
   let kod2 = '', sch = null;
-  if (kon) { kod2 = await zvat(); const v2 = await idet(40000); sch = v2 ? await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().schet.join(':')))) : null;
+  if (kon) { if (!slomat) await A.evaluate(() => { const z = JSON.parse(localStorage.getItem('neon_scheta')); delete z.set; localStorage.setItem('neon_scheta', JSON.stringify(z)); }); /* телефон хозяина забыл сет (новый телефон): сет обязан вернуться с телефона друга */ kod2 = await zvat(); const v2 = await idet(40000); sch = v2 ? await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().schet.join(':')))) : null;
     const zh = hPob ? ['1:0', '0:1'] : ['0:1', '1:0'];
     nd(v2 && kod2 !== kod1 && sch && sch[0] === zh[0] && sch[1] === zh[1], `новая встреча новым кодом (${kod1} → ${kod2}): счёт вечера продолжается — хозяин ${sch ? sch[0] : '—'}, друг ${sch ? sch[1] : '—'} (ждали ${zh.join(' / ')})`, 'novyj_kod');
-    if (v2 && !slomat) { const st = await Promise.all([A, B].map((p, i) => p.evaluate(pr => { try { const z = JSON.parse(localStorage.getItem('neon_schet' + pr)); return Object.entries(z.set || {}).map(([k, v]) => v.join(':')).join(','); } catch (_) { return '?'; } }, i ? 'b' : 'a')));
-      nd(st[0] === (hPob ? '1:0' : '0:1') && st[1] === (hPob ? '0:1' : '1:0'), `сет пары лежит у обоих зеркально после письма «старт»: хозяин ${st[0]}, друг ${st[1]}`, 'set_zerkalo'); } }
+    if (v2 && !slomat) { await A.waitForTimeout(1500); const st = await Promise.all([A, B].map((p, i) => p.evaluate(pr => { try { const z = JSON.parse(localStorage.getItem('neon_schet' + pr)); return Object.entries(z.set || {}).map(([k, v]) => v.join(':')).join(','); } catch (_) { return '?'; } }, i ? 'b' : 'a')));
+      nd(st[0] === (hPob ? '1:0' : '0:1') && st[1] === (hPob ? '0:1' : '1:0'), `хозяин забыл сет — сет вернулся с телефона друга, у обоих зеркально: хозяин ${st[0]}, друг ${st[1]}`, 'set_zerkalo'); } }
   nd(!osh.length, 'ошибок страниц нет' + (osh.length ? ': ' + [...new Set(osh)].slice(0, 2).join(' | ') : ''), 'oshibki'); await ctx.close(); return { Q, dl1, podmen }; }
 const q = await para(false); R.push(...q.Q);
 let samo = 'пропущена (BEZ_SAMO)', samoOk = true;
