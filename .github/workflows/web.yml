@@ -44,7 +44,9 @@ jobs:
       - name: Дождаться публикации # пока задание идёт, пробы PR и следующая выкладка ждут и эту публикацию не отменяют
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sleep 10; TOLKO_PUBLIKACIYA=1 bash tools/web/zhdat_vykladku.sh || true
+        run: |
+          sleep 10; TOLKO_PUBLIKACIYA=1 bash tools/web/zhdat_vykladku.sh || true
+          bash tools/web/sajt_dohodit.sh "$SITE" "$(cat out/site/version.txt)" # зелёное задание = игра у игрока, а не только в ветке
       - uses: actions/upload-artifact@v4
         with:
           name: site
