@@ -28,21 +28,22 @@ function nebo(dt) {
   const t = S.nebo, z = S.zum, R0 = W * 0.47, S1 = K.R / K.rw, mas = R0 * Math.pow(S1 / R0, z), c = S.i < 0 ? [0, 0] : kuda(S.i), q = S.i < 0 ? 0 : (1 / R0 - 1 / mas) / (1 / R0 - 1 / S1), kx = c[0] * q, ky = c[1] * q, cx = W / 2, cy = mix(H * 0.43, H * 0.42, z), px = cx - kx * mas, py = cy - ky * mas;
   X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; X.fillStyle = '#020107'; X.fillRect(0, 0, W, H); const ya = mezh(t, 0.7, K.vzryv_s);
   X.globalAlpha = 0.5 * ya; X.drawImage(tumannost(5), -W * 0.1, -H * 0.1, W * 1.2, H * 1.2); X.globalAlpha = ya; X.drawImage(zv, 0, 0, W, H);
-  if (z < 0.55) G.ris(X, px, py, mas, K.szh, S.pov, 0.95 * (1 - mezh(z, 0.1, 0.55)));
+  if (z < 0.55) G.ris(X, px, py, mas, K.szh, S.pov, 0.95 * (1 - mezh(z, 0.08, 0.46)));
   X.globalCompositeOperation = 'lighter'; const vz = lim(t / K.vzryv_s, 0, 1);
   if (t > 0 && vz < 1) { const v = Math.exp(-t * 2.1); svet(cx, cy, 60 + 900 * (1 - Math.exp(-t * 5)), '#cfeeff', v); svet(cx, cy, 30 + 260 * (1 - Math.exp(-t * 3)), '#ffffff', v * 1.4); svet(cx, cy, 300, '#7a5cff', 0.5 * mezh(t, 0.1, 0.8) * (1 - vz)); }
   if (S.vid === 'tma') { const d = 0.6 + 0.4 * Math.sin(S.t * 2.2); svet(cx, cy, 5 + d * 3, '#ffffff', 0.9); svet(cx, cy, 34 + 12 * d, '#7fd8ff', 0.3 * d); }
   while (S.gor < B.length - 1 && t >= B[S.gor + 1].g1 - 0.02) { S.gor++; G.zazhech(S.gor, 3, 0.55 + 0.45 * B[S.gor].sila); Z.mir(S.gor, B[S.gor].p); }
-  if (z < 0.8) for (let i = 0; i < B.length; i++) { const b = B[i]; if (t < b.g0) break; const [u, v] = kuda(i), x = px + u * mas, y = py + v * mas, vid = 1 - mezh(z, 0.35, 0.8);
-    if (t < b.g1) { const f = (t - b.g0) / K.nojetraz_s; if (f < b.p) svet(x, y, 22, '#ff3d8b', 0.9 * (1 - f % 1)); } else { const v0 = Math.exp(-(t - b.g1) * 3.2), r = (3.2 + 4 * b.sila); svet(x, y, r * (1 + 7 * v0 * b.sila), v0 > 0.25 ? '#e8faff' : cvet(i), (0.75 + v0) * vid); svet(x, y, r * 0.55, '#ffffff', vid); if (b.p > 2) svet(x, y, r * 3.2, '#ffcf6a', 0.55 * vid);
-      const e = (t - b.g1) / K.eho_s; if (e < 1.9) for (const j of b.eho) { const [u2, w2] = kuda(j), X2 = px + u2 * mas, Y2 = py + w2 * mas, nx = (y - Y2) * 0.22, ny = (X2 - x) * 0.22; for (let n = 0; n < 16; n++) { const q = e - n * 0.013; if (q <= 0 || q >= 1) continue; const h = 4 * q * (1 - q); svet(mix(x, X2, q) + nx * h, mix(y, Y2, q) + ny * h, 6 - n * 0.26, n ? '#8fdcff' : '#ffffff', (1 - n / 16) * 0.8 * vid); } if (e >= 1) svet(X2, Y2, 17, '#dff6ff', Math.exp(-(e - 1) * 5) * vid); } } }
+  if (z < 0.8) for (let i = 0; i < B.length; i++) { const b = B[i]; if (t < b.g0) break; const [u, v] = kuda(i), x = px + u * mas, y = py + v * mas, vid = i === S.i ? 1 - mezh(z, 0.62, 0.8) : 1 - mezh(z, 0.2, 0.55);
+    if (t < b.g1) { const f = (t - b.g0) / K.nojetraz_s; if (f < b.p) svet(x, y, 22, '#ff3d8b', 0.9 * (1 - f % 1)); } else { const v0 = Math.exp(-(t - b.g1) * 3.2), r = 1.6 + 5.2 * Math.min(1.6, b.sila * b.sila) * (0.5 + (i * 0.618 % 1)); svet(x, y, r * (1 + 7 * v0 * b.sila), v0 > 0.25 ? '#e8faff' : cvet(i), (0.75 + v0) * vid); svet(x, y, r * 0.55, '#ffffff', vid); if (b.p > 2) svet(x, y, 13 + b.p, '#ffcf6a', 0.5 * vid);
+      const e = (Math.max(t, 0) - (t > konec + 1 && b.g2 ? b.g2 : b.g1)) / K.eho_s; if (t > konec + 1 && e > 0 && e < 3) svet(x, y, 26, '#e8faff', Math.exp(-e * 2) * vid); if (e < 1.9) for (const j of b.eho) { const [u2, w2] = kuda(j), X2 = px + u2 * mas, Y2 = py + w2 * mas, nx = (y - Y2) * 0.22, ny = (X2 - x) * 0.22; for (let n = 0; n < 16; n++) { const q = e - n * 0.013; if (q <= 0 || q >= 1) continue; const h = 4 * q * (1 - q); svet(mix(x, X2, q) + nx * h, mix(y, Y2, q) + ny * h, 6 - n * 0.26, n ? '#8fdcff' : '#ffffff', (1 - n / 16) * 0.8 * vid); } if (e >= 1) svet(X2, Y2, 17, '#dff6ff', Math.exp(-(e - 1) * 5) * vid); } } }
+  if (S.i >= 0 && S.vid === 'mir') { const x = px + c[0] * mas, y = py + c[1] * mas, k = mezh(z, 0, 0.3) * (1 - mezh(z, 0.7, 0.9)); svet(x, y, 14 + 90 * z, cvet(S.i), k); svet(x, y, 6 + 30 * z, '#ffffff', k); } // выбранный мир не пропадает: он растёт и раскрывается в поле
   L.ris({ px, py, mas, pov: S.pov, vz, gt: t, vid: 1 - mezh(z, 0.05, 0.4), mal: t > konec ? 0.35 : 1 });
   return [px + c[0] * mas, py + c[1] * mas, mas * K.rw];
 }
 function mir(x, y, r) {
   const m = S.m, b = B[S.i], hod = S.avto ? lim((m - M.hod) / K.hod_s, 0, 1) : S.u, ras = S.avto ? lim((m - M.rassvet) / K.rassvet_s, 0, 1) : 0, tish = S.avto && m < M.rassvet + 1 ? mezh(m, M.tish, M.tish + 0.14) : 0, posle = S.avto ? m - M.rassvet : 9, vsp = S.avto && m > M.rassvet ? Math.exp(-(m - M.rassvet) * 3.4) : 0;
   X.globalCompositeOperation = 'lighter'; svet(x, y, r * (1.6 + 3.4 * (1 - Math.exp(-(m - M.rassvet) * 4))), '#bfefff', vsp * 0.8); svet(x, y, r * 1.55, cvet(S.i), (0.1 + 0.25 * ras) * mezh(m, M.zamer, M.hod));
-  L.risMir({ x, y, r, hod, ras, tish, vsp, shar: mezh(m, M.shar, M.hod), posle, pole: mezh(m, 0.1, 0.45), udar: m > M.zamer ? Math.exp(-(m - M.zamer) * 6) : 0, kletka: W / 9.6 * r / K.R, t: S.t, cv: cvet(S.i), spin: 0.16 * Math.sin(Math.max(0, m - M.vse) * 0.35) });
+  L.risMir({ x, y, r, hod, ras, tish, vsp, shar: mezh(m, M.shar, M.hod), posle, pole: mezh(r / K.R, 0.12, 0.4), udar: m > M.zamer ? Math.exp(-(m - M.zamer) * 6) : 0, kletka: W / 9.6 * r / K.R, t: S.t, cv: cvet(S.i), spin: 0.16 * Math.sin(Math.max(0, m - M.vse) * 0.35) });
   if (S.avto) { const n = (q, f) => { if (S.zvuk === q && m >= M[f]) { S.zvuk++; return true; } }; if (n(0, 'zamer')) Z.udar(); if (n(1, 'shar')) Z.svorot(K.shar_s); if (n(2, 'hod')) S.j = 0; if (n(3, 'tish')) Z.tish(); if (n(4, 'rassvet')) Z.vzryv(0.8);
     if (S.zvuk === 3) while (S.j < b.z.length && b.z[S.j] / b.T * 0.93 + K.impuls_s / K.hod_s <= hod) { Z.iskra(b.z[S.j + 1] === 1); S.j += 5; } }
   if (m > M.rassvet + 0.5) { slovo(`${imya(b)}<small>${vr(b.T)}, ${pyt(b.p)}</small>`); knopki('Ко всем мирам', 'Следующий мир'); }
@@ -51,10 +52,11 @@ let p0 = performance.now(); function kadr(z) { requestAnimationFrame(kadr); if (
 function shag(dt) {
   S.t += dt; S.pov += dt * (NEM ? 0 : S.vid === 'nebo' && S.nebo < konec ? 0.045 : 0.012) * (1 - S.zum);
   if (S.vid === 'nebo') { const do_ = S.nebo; S.nebo += dt; const b = B[lim(S.gor + 1, 0, 79)]; if (S.nebo > K.vzryv_s && S.nebo < konec) slovo(`${den(b)}<small>${imya(b)}${b.p ? ', ' + pyt(b.p) : ''}</small>`); else if (S.nebo > konec + 0.6) { slovo('Это твой поход<small>Коснись любого мира: он помнит твой бой</small>'); if (do_ <= konec + 0.6) knopki('Снова взрыв', 'Бой 4.2'); } }
+  if (S.vid === 'nebo' && S.nebo > konec + 1.5 && S.nebo > (S.dum || 0)) { S.dum = S.nebo + K.pokoj_s * (0.6 + Math.random() * 0.8); B[20 + Math.floor(Math.random() * 60)].g2 = S.nebo; } // и в покое небо думает: прежний бой вспыхнул и разбудил похожие
   if (S.vid === 'mir') { S.m += dt; S.zum = S.blizko ? 1 : mezh(S.m, 0, K.nalet_s * 0.92); } if (S.vid === 'uhod') { S.zum = Math.max(0, S.zum - dt / 1.1); if (!S.zum) { S.vid = 'nebo'; S.i = -1; S.nebo = konec + 0.6; knopki('Снова взрыв', 'Бой 4.2'); } }
   const zz = S.zum, q = nebo(dt); if (S.i >= 0) { if (S.vid === 'uhod') { S.zum = zz; X.globalAlpha = 1; S.m = Math.max(S.m, M.vse); L.risMir({ x: q[0], y: q[1], r: q[2], hod: 1, ras: 1, tish: 0, vsp: 0, posle: 9, shar: 1, pole: 1, udar: 0, kletka: W / 9.6, t: S.t, cv: cvet(S.i), spin: 0 }); } else mir(...q); }
 }
-const nachat = () => { S.vid = 'nebo'; S.nebo = 0; S.gor = -1; S.i = -1; S.zum = 0; G.chisto(); knopki(); slovo(''); Z.vzryv(1.2); };
+const nachat = () => { S.vid = 'nebo'; S.nebo = 0; S.gor = -1; S.i = -1; S.zum = 0; S.dum = 0; for (const b of B) b.g2 = 0; G.chisto(); knopki(); slovo(''); Z.vzryv(1.2); };
 $('fon').addEventListener('pointerdown', e => { zavesti(); if (S.vid === 'tma') return nachat(); S.palec = { x: e.clientX, u: S.avto ? 1 : S.u, t: S.t }; if (S.vid === 'nebo') { if (S.nebo < konec) return;
   const R = W * 0.47; let l = -1, dl = 34; B.forEach((b, i) => { const [u, v] = kuda(i), d = Math.hypot(W / 2 + u * R - e.clientX, H * 0.43 + v * R - e.clientY); if (d < dl) { dl = d; l = i; } }); if (l >= 0) vmir(l); } });
 // Палец по миру: влево — мысль идёт назад, вправо — вперёд. До конца вправо — снова вспышка.
