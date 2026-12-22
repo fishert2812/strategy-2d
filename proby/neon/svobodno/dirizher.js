@@ -15,7 +15,7 @@ export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
-  T.dz = { pg, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
+  T.dz = { pg, volny: J.volny && (o.blok || 99) >= (J.volny.s_bloka || 0) ? J.volny : null, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
   return T.dz;
 }
 const temp = (J, Z, S) => cl(Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу
@@ -34,7 +34,7 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   if (S.itog) return; const Z = T.dz, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1), urok = D.urok && D.urok.temp_k;
   if (S.poslano !== Z.posl) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.posl = S.poslano; Z.poslT = S.poslT; }
   const zapas = Z.pg ? J.neudachi.cel * Z.pg : 0; // после поражений на этом бою соперник раньше пугается за игрока и отпускает выше
-  const W = J.volny; // волны: испуг → отпустил → снова давит; помощь после испуга не ползёт до победы сама, развязку решает рука игрока
+  const W = Z.volny; // волны: испуг → отпустил → снова давит; помощь после испуга не ползёт до победы сама, развязку решает рука игрока
   if (Z.faza === 'davit' && (d <= J.strah + zapas && (!W || S.t >= W.ne_ranshe_s) || S.t - (Z.davT || 0) >= (Z.nv ? W.davit_s : J.davit_s))) { Z.faza = 'razv'; Z.razvT = S.t; Z.ispug = d <= J.strah + zapas; if (Z.ispug) Z.isT = S.t; }
   else if (W && Z.faza === 'razv' && Z.ispug && (Z.nv || 0) < W.raz && (d >= W.otpustil + zapas || S.t - Z.razvT >= W.s && d >= W.rovno)) { Z.faza = 'davit'; Z.davT = S.t; Z.nv = (Z.nv || 0) + 1; }
   const cel = Math.min(J.dMax, zapas + (Z.faza === 'davit' ? J.dDavit : Z.ispug ? Math.min(W ? W.do : 1, Z.dRazv + J.dRost * (S.t - Z.razvT)) : J.dRovno + J.dRost * Math.max(0, S.t - J.dolgo_s))), spit = S.t - Z.poslT > J.spit_s;
