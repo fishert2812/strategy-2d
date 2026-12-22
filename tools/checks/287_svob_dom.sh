@@ -22,6 +22,7 @@ for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodn
 node proby/neon/svobodno/test_svob_koloda.mjs || exit 1 # «Колода законов дуэли»: модуль без браузера, два телефона
 node proby/neon/svobodno/test_svob_pochta.mjs || exit 1 # почта у моей звезды: правила писем без браузера (доска, строка 20)
 PW=$PW CHROME=${CHROME:-} timeout 300 node proby/neon/svobodno/test_svob_dom.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # «Дом-галактика»: жест от моей звезды запускает бой и зов друга
+PW=$PW CHROME=${CHROME:-} timeout 280 node proby/neon/svobodno/test_svob_nebo.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # дом «Взял — твоё»: касание до боя, победа и след поражения на доме, карта и назад, друг, кнопки, нагрев
 PW=$PW CHROME=${CHROME:-} timeout 120 node proby/neon/svobodno/test_svob_ostalos.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # сколько боёв до конца похода и верный счёт финала
 PW=$PW CHROME=${CHROME:-} timeout 200 node proby/neon/svobodno/test_svob_final.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # новый финал похода: путь разгорается в кадре, слова, бой по кнопке, показ один раз
 PW=$PW CHROME=${CHROME:-} timeout 200 node proby/neon/svobodno/test_svob_lab.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # лаборатория только включившему: новый телефон без переключателя режима (доска, строка 14)
