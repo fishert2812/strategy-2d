@@ -2,11 +2,12 @@
 // Поле честное: планеты, камни, порталы и зеркала переходят сами в себя при повороте (x, y) → (−x, −y), силы сторон равны;
 // планеты не налезают друг на друга и не выходят за поле; камни и порталы стоят по правилам авторских полей (test_svob_polya → bedy).
 // Правила боя поля не меняют. node proby/neon/svobodno/test_svob_vdvoem.mjs — без браузера. Самопроверка: сдвинутая планета и камень на планете дают красное.
+import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, rPop, luch } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), PL = JSON.parse(readFileSync(new URL('./polya_vdvoem.json', import.meta.url)));
-const MAIN = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), ONL = readFileSync(new URL('./onlajn.js', import.meta.url), 'utf8');
+const MAIN = kodMain(), ONL = readFileSync(new URL('./onlajn.js', import.meta.url), 'utf8');
 let oshibok = 0, shagov = 0; const ok = (da, t) => { shagov++; if (!da) { oshibok++; console.log('  ПРОВАЛ:', t); } };
 const partiya = (pole, semya = 1) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, { svob: 'vkl' }, null)); P.ur = { doma: pole.doma, chervo: null }; P.svUr = pole.sv; return { P, S: novayaPartiya(P, semya, 0) }; };
 const bl = (a, b) => Math.abs(a - b) < 1e-6;

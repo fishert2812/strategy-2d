@@ -5,6 +5,9 @@
 #   kniga — PR трогает только книгу и документы: только книжные шаги и сторожа, 2–3 минуты.
 #   neon  — PR трогает только «Неон» и «Башни» (proby/neon, proby/bashni) и книгу: как fast, но без шагов 50–209
 #           поставленных на паузу «Заплыва» и «Капли» (Роман 04.12: версии неона шли по 20 минут и падали на чужих тестах).
+#   svob  — PR трогает только «Свободный выстрел» (proby/neon/svobodno) и книгу: как neon, но ещё и без шагов 210–282
+#           замороженной основной игры и её копий (18.12, доска design/doska.md, строка 3: 40 шагов из 56 проверяли
+#           игру, которую правка не трогает, и давали 4 красных прогона из 7 за сутки). Шаг идёт, если в нём есть слово svobodno.
 #   fast  — всё остальное: тесты, игра, кнопки, паспорт, без selftest; до 10 минут. Шаги 50–209 «Заплыва» и «Капли»
 #           на паузе — только если правка трогает proby/zaplyv (см. pauza_nuzhna).
 
@@ -19,20 +22,24 @@ kniga_file() {
   esac
 }
 neon_file() { case "$1" in proby/neon/*|proby/bashni/*) return 0 ;; *) return 1 ;; esac; }
+svob_file() { case "$1" in proby/neon/svobodno/*) return 0 ;; *) return 1 ;; esac; }
+# Шаг основной игры «Неон» и её копий (210–282), который не проверяет «Свободный выстрел».
+staraya_shag() { local n; n=$(basename "$1"); n=${n%%_*}; [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 210 ] && [ "$n" -le 282 ] && ! grep -q svobodno "$1"; }
 # Режим по списку изменённых файлов (stdin): пустой список или хоть один файл не из книги и не из неона — fast.
 mode_of_files() {
-  local f n=0 neon=0
+  local f n=0 neon=0 svob=0
   while IFS= read -r f; do
     [ -z "$f" ] && continue
-    n=$((n + 1)); if neon_file "$f"; then neon=1; elif ! kniga_file "$f"; then echo fast; return; fi
+    n=$((n + 1)); if svob_file "$f"; then svob=1; elif neon_file "$f"; then neon=1; elif ! kniga_file "$f"; then echo fast; return; fi
   done
   [ $n -eq 0 ] && { echo fast; return; }
-  [ $neon = 1 ] && echo neon || echo kniga
+  [ $neon = 1 ] && { echo neon; return; }
+  [ $svob = 1 ] && echo svob || echo kniga
 }
 # Шаги 50–209 — «Заплыв» и «Капля», на паузе с 01.12.
 pauza_shag() { local n; n=$(basename "$1"); n=${n%%_*}; [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 50 ] && [ "$n" -le 209 ]; }
 # Режим коммита в main по списку его файлов (stdin): только neon или fast.
-push_mode() { [ "$(mode_of_files)" = neon ] && echo neon || echo fast; }
+push_mode() { case "$(mode_of_files)" in neon) echo neon ;; svob) echo svob ;; *) echo fast ;; esac; }
 check_mode() {
   [ "${CHECK_FULL:-}" = 1 ] && { echo full; return; }
   [ -n "${CHECK_MODE:-}" ] && { echo "$CHECK_MODE"; return; }
@@ -64,6 +71,10 @@ izmeneno() { # список изменённых файлов, как его в�
 run_in() {
   local m; m=$(check_mode)
   [ "$m" = full ] && return 0
+  if [ "$m" = svob ]; then
+    if staraya_shag "${BASH_SOURCE[1]:-}"; then echo "  пропущен: режим svob (правка только «Свободного выстрела», шаг проверяет основную игру)"; return 1; fi
+    m=neon
+  fi
   if [ "$m" = neon ]; then
     if pauza_shag "${BASH_SOURCE[1]:-}"; then echo "  пропущен: режим neon (правка только неона, шаг «Заплыва» или «Капли» на паузе)"; return 1; fi
     m=fast
