@@ -26,16 +26,15 @@ export function shag(o, K, t, moi, ego) {
 export const shirina = (K, yama) => K.venec.filter(g => yama >= g).length;
 
 // Итог партии. Победа из ямы — «venec». Поражение после гребня в длинной партии — «ugol». Иначе null.
-// «Отыгрался» — правда, только если в конце игрок не позади. Победа по цели («Продержись» по таймеру, «Успей» по числу планет)
-// может прийти в яме: тогда строки нет. dostoyal — победа по таймеру, её main.js называет сам.
-export function itog(o, K, pobeda, dlit, dostoyal = false) {
+// poCeli — победа по цели уровня («Продержись» по таймеру, «Успей» по числу планет), её называет main.js. Она может прийти в яме,
+// слово «отыгрался» было бы неправдой: строки нет. Обычная победа — взято Ядро соперника: это и есть «отыгрался», даже из отставания.
+export function itog(o, K, pobeda, dlit, poCeli = false) {
   if (!K || !o) return null;
-  const konec = o.okno.length ? o.okno[o.okno.length - 1][1] : 0; // перевес игрока на последнем замере
-  if (pobeda) return !dostoyal && konec >= 0 && shirina(K, o.yama) ? { vid: 'venec', n: o.yama, shir: shirina(K, o.yama), greben: o.grebenDo } : null;
+  if (pobeda) return !poCeli && shirina(K, o.yama) ? { vid: 'venec', n: o.yama, shir: shirina(K, o.yama), greben: o.grebenDo } : null;
   return o.greben >= K.ugol_porog && dlit >= K.ugol_s ? { vid: 'ugol', n: o.greben, dol: o.grebenDol } : null;
 }
-// Победа-кадр для проверки вида: состояние «вёл, упал, вышел вперёд» без партии.
-export function dlyaKadra(o) { return { ...novaya(), sled: 1e9, okno: [[0, 1]], ...o };
+// Кадр итога для проверки вида: гребень и яма поставлены рукой, счёт дальше не идёт.
+export function dlyaKadra(o) { return { ...novaya(), sled: 1e9, ...o };
 }
 
 // Поля для журнала партии: по ним разбор сверяет оценку с ходом сил.

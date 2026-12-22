@@ -30,7 +30,9 @@ function pravilo(Kx) { const bed = [], nado = (u, chto) => { if (!u) bed.push(ch
   nado(ravno(por([[12, 50, 30], [20, 40, 80], [34, 5, 90]], 34), { vid: 'ugol', n: 20 }), 'вёл +20 и проиграл на 34-й с: нужен уголь 20');
   nado(por([[12, 50, 38], [20, 40, 80], [34, 5, 90]], 34) === null, 'вёл только +12 и был разбит: уголь дан (нужен гребень от 15)');
   nado(Math.abs((por([[12, 60, 40], [34, 5, 90]], 34) || {}).dol - 0.6) < 1e-9, 'уголь не помнит долю сил в миг гребня (полоса поражения)');
-  nado(pob([[12, 60, 40], [20, 30, 80]], 40) === null, '«Успей»: победа по числу планет, игрок в конце позади на 50, а строка «Отыгрался» дана');
+  nado(ravno(pob([[12, 60, 40], [20, 30, 60]], 40), { vid: 'venec', n: 30, shir: 2, greben: 20 }), 'вёл +20, упал на −30 и взял Ядро из отставания: строки «Отыгрался с −30» нет');
+  nado(OC.itog(hod(Kx, stup([[12, 60, 40], [20, 30, 80]], 40)), Kx, true, 40, true) === null, '«Успей»: победа по числу планет в яме дала «Отыгрался»');
+  { const z = OC.vZhurnal(hod(Kx, stup([[12, 60, 40], [20, 30, 60]], 40))); nado(z.greben === 20 && z.yama === 30 && z.grebenT >= 12 && z.grebenT <= 13.5 && z.yamaT >= 20 && z.yamaT <= 21.5, 'в журнал партии ушли не те гребень и яма: ' + JSON.stringify(z)); }
   nado(OC.itog(hod(Kx, stup([[12, 50, 38], [20, 30, 60], [40, 200, 10]], 60)), Kx, true, 60, true) === null, '«Продержись»: победа по таймеру дала «Отыгрался»');
   nado(pob([[12, 60, 40], [16, 40, 55], [16.5, 60, 40], [40, 200, 10]]) === null, 'провал на один замер (залп в полёте) дал венец');
   nado(por([[10, 70, 40], [10.5, 40, 40], [34, 5, 90]], 34) === null, 'перевес на первом же замере (залп в полёте на 10-й с) дал уголь без удержания');
@@ -59,7 +61,7 @@ if (K) { for (const b of pravilo(K)) ok(false, b);
   { const Pv = primenit(RAW, vybrat(RAW.opyty, { sv_ocenka: 'vykl' }, null)); ok(Pv.svob.ocenka && Pv.svob.ocenka.vkl === false, 'галочка sv_ocenka выключена, а svob.ocenka.vkl не false'); }
   // Крючки main.js, тексты, вид
   const MJ = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), HT = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  for (const k of ["import('./ocenka.js", 'LG.kadr(S); ocKadr();', 'OC.kadr(S.oc || (S.oc = OC.novaya()), K, S.t, () => ocSily(S))', 'ocenka: OC.vZhurnal(S.oc)', "svOcHtml('small')", "svOcHtml('p')", '!ON.idet() ? P.svob.ocenka', 'S.itog === 1, S.t, !!S.uderzhal)', "(ocItog() || {}).dol || dol", "ocK() && !ocItog() ? 'ocenka.konec' : 'sozv.porazh_luch'"]) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
+  for (const k of ["import('./ocenka.js", 'LG.kadr(S); ocKadr();', 'OC.kadr(S.oc || (S.oc = OC.novaya()), K, S.t, () => ocSily(S))', 'ocenka: OC.vZhurnal(S.oc)', "svOcHtml('small')", "svOcHtml('p')", '!ON.idet() ? P.svob.ocenka', "S.itog === 1, S.t, !!(S.uderzhal || P.cel && P.cel.tip === 'uspej' && (S.zahvatov || 0) >= P.cel.n))", "(ocItog() || {}).dol || dol", "ocK() && !ocItog() ? 'ocenka.konec' : 'sozv.porazh_luch'"]) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(HT.includes('.svoc'), 'в index.html нет вида строки .svoc');
   const T = RAW.tekst.ocenka || {}; ok(/\{n\}/.test(T.venec || '') && /\{n\}/.test(T.ugol || '') && !!T.konec, 'в tekst.ocenka нет строк venec и ugol с числом {n}');
   ok(RAW.opyty.some(q => q.k === 'sv_ocenka' && q.vyklyuchatel === 'svob.ocenka'), 'нет галочки sv_ocenka с выключателем svob.ocenka');

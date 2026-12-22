@@ -29,7 +29,7 @@ function partiya(M, seed, bot, do_ = DO) { const { S, P, nt } = sobrat(UJ, { ...
     if (vidno(S, P, iz, hq2) && z >= 0.5 * hq2.n * bronya(S, P, hq2)) c = hq2;
     else { const vid = S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq' && vidno(S, P, iz, d)).sort((a, b) => dal(a) - dal(b)); c = vid.find(d => d.n * bronya(S, P, d) < z) || vid.slice().sort((a, b) => a.n - b.n)[0] || (vidno(S, P, iz, hq2) ? hq2 : null); }
     const tk = c && pricel(S, P, iz, c) || c; if (c) shlju(iz, tk.x + RAZB * (r() + r() + r() - 1.5), tk.y + RAZB * (r() + r() + r() - 1.5)); S.sob.length = 0; }
-  return { itog: S.itog || 0, t: S.t, yama, greben, tStop, pl15, hod15, yama5, yamaG }; }
+  return { itog: S.itog || 0, t: S.t, yama, greben, tStop, pl15, hod15, yama5, yamaG, oi: OC.itog(oc, P.svob.ocenka, S.itog === 1, S.t) }; }
 const sr = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN, f1 = x => Number.isNaN(x) ? '—' : x.toFixed(1).replace('.', ',');
 function svod(z) { const n = z.length, W = z.filter(q => q.itog === 1), L = z.filter(q => q.itog === 2), U = L.filter(q => q.t >= 30 && q.greben >= 10), k = v => W.filter(q => q.yama >= v).length;
   return [n, `${W.length} (${Math.round(100 * W.length / n)} %)`, n - W.length - L.length, f1(sr(z.map(q => q.t))), k(10), k(25), k(50), f1(sr(W.map(q => q.yama))), `${U.length} (${Math.round(100 * U.length / n)} %)`, f1(sr(U.map(q => q.t))), f1(sr(z.filter(q => q.pl15).map(q => q.pl15[0])))].join(' | '); }
@@ -47,6 +47,7 @@ console.log('\nвсе уровни'); for (const b of BOTY) console.log(b + ' | 
   const U = vse['копит угли'].filter(q => q.itog === 2 && q.t >= 30 && q.greben >= 10), T = vse['копит угли'].reduce((s, q) => s + q.t, 0); console.log(`один нарочный уголь: ${f1(T / U.length)} с игры на уголь (все партии), из них от остановки до поражения ${f1(sr(U.map(q => q.t - q.tStop)))} с`); }
 console.log('\nзащиты: доля всех партий, где победа даёт широкий венец (≥50) / средний и шире (≥25)');
 for (const b of BOTY.slice(0, 6)) { const d = f => [50, 25].map(v => Math.round(1000 * vse[b].filter(q => q.itog === 1 && f(q) >= v).length / vse[b].length) / 10 + ' %').join(' / ');
+  { const z = vse[b], n = z.length, pc = f => Math.round(1000 * z.filter(f).length / n) / 10 + ' %'; console.log(`ИТОГ ИГРЫ (ocenka.js → itog) ${b} | строка «Отыгрался» ${pc(q => q.oi && q.oi.vid === 'venec')} партий | средний и шире ${pc(q => q.oi && q.oi.shir >= 2)} | широкий ${pc(q => q.oi && q.oi.shir >= 3)} | строка «Ты вёл» ${pc(q => q.oi && q.oi.vid === 'ugol')}`); }
   console.log(`${b} | без защиты ${d(q => q.yama)} | яма только после 5-го хода ${d(q => q.yama5)} | ≥3 ходов до 15-й с ${d(q => q.hod15 >= 3 ? q.yama : 0)} | яма только после своего гребня ≥10 ${d(q => q.yamaG)} | то же ≥10: ${Math.round(1000 * vse[b].filter(q => q.itog === 1 && q.yamaG >= 10).length / vse[b].length) / 10} %`); }
 { const p = vse['честный'].filter(q => q.t >= STOP); console.log(`честных партий с <3 ходами до 15-й с: ${p.filter(q => q.hod15 < 3).length} из ${p.length}`); }
 console.log(`сверка робота с vypusknik.mjs: ${sverka} партий, расхождений ${rash}`);

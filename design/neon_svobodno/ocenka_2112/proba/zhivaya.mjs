@@ -1,5 +1,5 @@
 // Настоящая партия в браузере, счёт идёт своим ходом (тестовой руки ocenka нет). Игрок не ходит; с 11-й по 16-ю с его Ядру
-// доливаем искры (он «ведёт»), потом забираем. Соперник побеждает. Строка итога обязана совпасть с ходом сил, снятым снаружи.
+// доливаем искры (он «ведёт»), потом забираем. На 32-й с скрипт сам кончает партию поражением (__neon.konec). Строка итога обязана совпасть с ходом сил, снятым снаружи.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const PROBY = '/home/user/strategy-2d/proby', MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webp': 'image/webp' };
