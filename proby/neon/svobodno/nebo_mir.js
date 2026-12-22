@@ -3,7 +3,7 @@
 import { fbm } from './nebo_dyra.js';
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const LENTY = [['#141a42', '#3a4fae', '#8ea4ff', '#eef1ff'], ['#1f0d08', '#73371c', '#cc7d43', '#ffe3b8'], ['#04202f', '#0c5f72', '#3dcdb6', '#ecfff5'], ['#2f1a06', '#94601f', '#e6b65c', '#fff2d4'], ['#14070b', '#38101a', '#e2452c', '#ffd98a']].map(l => l.map(hex));
-const TW = 512, TH = 256, lica = new Map(), MAKS = 8; // помним лица восьми миров, старые уходят
+const TW = 512, TH = 256, lica = new Map(), MAKS = 14; // помним лица 14 миров (по 0,5 МБ), старые уходят; на доме их бывает 10: соперник, друг, 4 режима, завтрашняя пара — меньше места, и лица считались бы заново без конца
 function ryad(T, v) { // одна строка лица: полосы, камень, океан, золото, лава — по сектору; семя — номер боя
   const { i, sek, d } = T, L = LENTY[sek], s = i * 5.37 + 2, ch = 5 + (i * 7 % 5), kr = 1.6 + (i * 3 % 4) * 0.25, la = (v / TH - 0.5) * Math.PI, y = Math.sin(la), c = Math.cos(la);
   for (let u = 0, q = v * TW * 4; u < TW; u++, q += 4) {
