@@ -3,7 +3,7 @@
 // Поле — список планет как у узлов-уроков: [x, y, тип, гарнизон, зеркально, хозяин]. Механику игры уровни не меняют: только поле, закон из тех, что есть, и цель.
 export function uroven(U, blk, v) { // blk — состояние блока (blok.js): { blok, uroven, boss }; v — вариант поля конструктора (myagkij | rovnyj | tugoj), без него — тот, что развёрнут в U
   if (!U || !U.bloki || !blk) return null; const var_ = s => s && v && s.varianty && s.varianty[v] ? { ...s, ...s.varianty[v], konstr: true } : s;
-  if (blk.boss) { const s = var_(U.strazhi && U.strazhi[blk.boss - 1] || null); return s && blk.faza && s.doma2 ? { ...s, doma: s.doma2, norma_s: s.norma2_s || s.norma_s, ...('sv2' in s ? { sv: s.sv2 } : {}) } : s; } // sv2 — камни и порталы второго поля (свободный выстрел) // второе поле стража: он отступил, Ядро и закон те же
+  if (blk.boss) { const s = var_(U.strazhi && U.strazhi[blk.boss - 1] || null); if (s && s.strazh && blk.faza) return { ...s, norma_s: s.norma2_s || s.norma_s }; /* вторая жизнь стража (strazhi.js) — то же поле, норма времени своя */ return s && blk.faza && s.doma2 ? { ...s, doma: s.doma2, norma_s: s.norma2_s || s.norma_s, ...('sv2' in s ? { sv: s.sv2 } : {}) } : s; } // sv2 — камни и порталы второго поля (свободный выстрел) // второе поле стража: он отступил, Ядро и закон те же
   const b = U.bloki[blk.blok - 1]; return var_(b && b.urovni[blk.uroven] || null);
 }
 // Файл конструктора (urovni_k.json: у уровня varianty и pasport) → тот же вид, что urovni.json: doma и doma2 варианта v лежат прямо в уровне. Все, кто читает u.doma (партия, малое поле в звезде), работают как раньше.
@@ -14,6 +14,7 @@ export function vUroven(P, D, U, u, blk, zapas = 0) {
   if (!u) return P;
   if (u.doma) P.ur = { doma: u.doma, chervo: u.chervo || null }; else delete P.ur;
   { const Uc = P.svob && P.svob.bot && P.svob.bot.uchenik; if (Uc && blk && !blk.boss && blk.blok <= Uc.blok_do) P.uchenik = Uc.zhdet_s; else delete P.uchenik; if (P.uchenik != null && Uc.pristrel) P.pristrel = Uc.pristrel; else delete P.pristrel; } // «Соперник учится у тебя»: на уроках блоков до blok_do соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро (natyag.js → shag)
+  if (u.strazh) P.strazh = { ...u.strazh, faza: blk && blk.faza || 0 }; else delete P.strazh; // правило стража и его вторая жизнь (strazhi.js)
   if ('sv' in u) P.svUr = u.sv; else delete P.svUr; // свободный выстрел: камни и порталы уровня ставит автор (sv, design/neon_svobodno/polya/polya.md); sv: null — поле чистое
   for (const k of u.dop || []) if (k !== 'popkorn' && D[k] && !P[k]) P[k] = JSON.parse(JSON.stringify(D[k]));
   if (u.obmen && P.obmen) P.obmen = { ...P.obmen, ...u.obmen }; // свой порог обмена у боя (страж 3, design/neon_svobodno/ariz_strazh3_2212.md): числа закона те же по именам, что neon.json → obmen; метки на полосе сил читают их же
