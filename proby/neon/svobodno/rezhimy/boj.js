@@ -21,12 +21,13 @@ const ruka = () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, n: 0, plod: 0 });
 
 export const szhatie = S => { const Z = S.K.szhatie; return zazhat((S.t - Z.s) / Z.za_s); };
 export const bronya = (S, d) => d.tip === 'hq' ? mezh(S.bronYa ?? S.K.yadro.bronya_r[S.R] ?? S.K.yadro.bronya, S.K.szhatie.bronya, szhatie(S)) : 1;
-export const vZalpe = (S, d) => Math.floor(d.n * S.K.zalp.dolya);
-export const gotova = (S, d) => S.t >= d.zar && !d.och.length;
+export const zaryad = (S, d) => zazhat(1 - (d.zar - S.t) / S.K.zalp.zaryad_s); // 0 — только что выстрелила, 1 — заряжена
+export const vZalpe = (S, d) => Math.floor((d.n - d.och.reduce((s, z) => s + z.ost, 0)) * S.K.zalp.dolya * zaryad(S, d)); // незаряженная бросает сразу, но слабее — как в походе
+export const gotova = (S, d) => S.t >= d.zar && !d.och.length; // полный залп; компьютер ждёт его
 
 // Залп планеты: dolya гарнизона по направлению (ux, uy). o: скорость, ширина веера, вес искры.
 export function zalp(S, id, ux, uy, o = {}) {
-  const d = S.pl[id], Z = S.K.zalp, k = vZalpe(S, d); if (S.itog || !d.vlad || !gotova(S, d) || k < 1) return 0; const L = Math.hypot(ux, uy) || 1;
+  const d = S.pl[id], Z = S.K.zalp, k = vZalpe(S, d); if (S.itog || !d.vlad || k < 1) return 0; const L = Math.hypot(ux, uy) || 1;
   const z = { nomer: S.nomer++, vlad: d.vlad, ux: ux / L, uy: uy / L, ost: k, k, t: 0, shag: Z.za_s / k, sk: o.sk ?? Z.skor, shir: o.shir ?? Z.shir, ves: o.ves ?? 1, sila: o.sila ?? 0, zv: S.zv ? gotovaZv(S) && cvetZv(S) === d.vlad : false };
   d.och.push(z); d.zar = S.t + Z.zaryad_s; S.sob.push({ tip: 'zalp', id, vlad: d.vlad, k, ux: z.ux, uy: z.uy, sila: z.sila, nomer: z.nomer, x: d.x, y: d.y }); return k;
 }

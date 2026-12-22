@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#05060d"><canvas id="c" width="1560" height="900"></canvas><script type="module">
+// Проба вида: модуль игры korona.js на победах Романа 21.12 (sledy.json). Не игра. Адрес: …/korona_proba.html#{"zv":[…],"faza":1}
+import { risovat } from '/proby/neon/svobodno/korona.js';
+const S = JSON.parse(decodeURIComponent(location.hash.slice(1))), K = (await (await fetch('/proby/neon/svobodno/galaktika.json')).json()).vid.sled, x = document.getElementById('c').getContext('2d');
+x.fillStyle = '#05060d'; x.fillRect(0, 0, 1560, 900); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 260; i++) { x.globalAlpha = 0.15 + rnd() * 0.5; x.fillStyle = '#cfd8ff'; x.beginPath(); x.arc(rnd() * 1560, rnd() * 900, rnd() * 1.6 + 0.3, 0, 7); x.fill(); } x.globalAlpha = 1;
+for (const z of S.zv) { risovat(x, z.x, z.y, z.R, z.zapis, z.c, K, z.faza == null ? 1 : z.faza, 0); if (z.tx) { x.textAlign = 'center'; x.fillStyle = z.zapis && z.zapis.y ? '#ffd98a' : '#aab6d8'; x.font = '500 26px system-ui'; x.fillText(z.tx, z.x, z.y + 330); } }
+document.title = 'gotovo';
+</script>
