@@ -5,7 +5,7 @@
 // Партия сама меряет игрока: где x нашёл равновесие — там мера для следующей партии (posle). Ходы делает natyag.shag.
 import * as NT from './natyag.js';
 import * as MK from './merka.js';
-import { poslat, sila, vesVoina } from './sim.js';
+import { poslat, sila, vesVoina, botZhest } from './sim.js';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // o: { th — мера игрока (по ней сила ума соперника), x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
 export function nachalo(J, M, T, S, D, o) {
@@ -23,7 +23,7 @@ export function ryvok(J, S, D, ost) {
   const svoi = hq.ochered.reduce((a, q) => a + q.ost, 0), mozhno = (Math.min(hq.n - svoi - ost, (hq.n - svoi) * V.dolya - 1)) * br - letit, ist = []; let n = 0; // игрок может тут же услать половину Ядра — рывок и тогда его не берёт
   for (const d of S.doma.filter(d => d.vlad === 2 && d.n >= V.min).sort((a, b) => (a === moe ? -1 : b === moe ? 1 : mezhdu(a, hq) - mezhdu(b, hq)))) { const k = Math.ceil(Math.floor(d.n) * D.posyl.dolya) * ves; if (n + k <= mozhno) { ist.push(d); n += k; } }
   if (n < V.minUdar * hq.n * br) return 0; // слабый тычок не страшен и не тратит бота
-  for (const d of ist) poslat(S, D, d.id, hq.id); S.sob.push({ tip: 'volosok', n }); return n;
+  const g = botZhest(S, D, ist, hq); for (const d of ist) poslat(S, D, d.id, hq.id, false, g ? g.t(d) : null); S.sob.push({ tip: 'volosok', n }); return n;
 }
 // Зовётся после каждого sim.shag вместо natyag.shag.
 export function shag(J, M, NJ, T, S, D, dt) {
