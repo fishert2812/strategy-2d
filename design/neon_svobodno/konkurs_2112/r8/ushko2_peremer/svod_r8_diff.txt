@@ -1,0 +1,18 @@
+--- svod_ushko.mjs.r5	2026-12-21 15:27:41.414554639 +0000
++++ svod_ushko.mjs	2026-12-21 15:27:41.429769665 +0000
+@@ -9,7 +9,7 @@
+ const sr = a => a.reduce((x, y) => x + y, 0) / a.length, se = a => { const m = sr(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1) / a.length); };
+ const med = a => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+ function otst(a) { let n = 0, w = 0; for (const q of a) { const r = q.sily.find(r => r[0] >= q.t * 2 / 3); if (r && r[1] !== r[2]) { n++; if (q.itog === (r[1] < r[2] ? 1 : 2)) w++; } } return { n, w, p: w / Math.max(1, n), se: Math.sqrt((w / n) * (1 - w / n) / n) }; }
+-const z = process.argv.slice(2).flatMap(f => readFileSync(f, 'utf8').trim().split('\n').map(l => JSON.parse(l))), gr = {}; for (const q of z) (gr[q.rezhim] = gr[q.rezhim] || []).push(q);
++const POL = process.env.POL; const z = process.argv.slice(2).flatMap(f => readFileSync(f, 'utf8').trim().split('\n').map(l => JSON.parse(l))).filter(q => !POL || (POL === '1') === (q.seed < 9000 + 9 * 101)), gr = {}; for (const q of z) (gr[q.rezhim] = gr[q.rezhim] || []).push(q);
+ const R = {};
+ for (const k of Object.keys(gr).sort()) { const a = gr[k], N = a.length, u = udivlenie(a), o = otst(a), win = a.filter(q => q.itog === 1).length / N, S = f => a.reduce((x, q) => x + f(q), 0);
+   const igl = a.flatMap(q => q.igly || []), hit = igl.filter(x => x[1]).length, ighq = igl.filter(x => x[2]);
+@@ -18,5 +18,5 @@
+ const f1 = x => (100 * x).toFixed(1), f3 = x => x.toFixed(3);
+ console.log(['режим', 'партий', 'побед 1 %', '±2σ', 'медиана, с', 'Σδ²', 'доля в посл. трети', '±2σ', 'победа отстающего на 2/3 %', '(из)', '±2σ', 'залпов 1/мин', 'залпов через ушко 1 %', 'залпов через ушко 2 %', 'партий с ушком %', 'искр ушка в Ядро 1/2', 'игл охотника', 'в цель %', '±2σ', 'ср. оценка p', 'игл в Ядро (в цель)', 'искр в цель %', 'оборвано по времени', 'ничьих'].join('\t'));
+ for (const [k, r] of Object.entries(R)) console.log([k, r.N, f1(r.win), f1(2 * r.winSe), r.med, f3(r.ss), f3(r.tret), f3(2 * r.tretSe), f1(r.otst.p), r.otst.n, f1(2 * r.otst.se), r.tempo.toFixed(1), f1(r.zu1 / r.zl1), f1(r.zu2 / r.zl2), f1(r.bojU), `${r.zh1} / ${r.zh2}`, r.igl, r.igl ? f1(r.hit / r.igl) : '—', r.igl ? f1(2 * Math.sqrt((r.hit / r.igl) * (1 - r.hit / r.igl) / r.igl)) : '—', r.igl ? r.pSr.toFixed(2) : '—', `${r.iglHq} (${r.hitHq})`, r.iskr ? f1(r.iskrOk / r.iskr) : '—', r.wall, r.ni].join('\t'));
+-const b = R['baza.Z.-']; if (b) for (const [k, r] of Object.entries(R)) { if (k === 'baza.Z.-') continue; const dT = r.tret - b.tret, sT = Math.hypot(r.tretSe, b.tretSe), dO = r.otst.p - b.otst.p, sO = Math.hypot(r.otst.se, b.otst.se), dW = r.win - b.win;
++const BZ = process.env.BAZA || 'baza.Z.-', b = R[BZ]; if (b) for (const [k, r] of Object.entries(R)) { if (k === BZ) continue; const dT = r.tret - b.tret, sT = Math.hypot(r.tretSe, b.tretSe), dO = r.otst.p - b.otst.p, sO = Math.hypot(r.otst.se, b.otst.se), dW = r.win - b.win;
+   console.log(`${k} против базы: доля в посл. трети ${dT >= 0 ? '+' : ''}${f3(dT)} (σ разницы ${f3(sT)}, ${(dT / sT).toFixed(1)}σ); победа отстающего ${dO >= 0 ? '+' : ''}${f1(dO)} п. (σ ${f1(sO)}, ${(dO / sO).toFixed(1)}σ); побед 1 ${dW >= 0 ? '+' : ''}${f1(dW)} п.; темп ${((r.tempo / b.tempo - 1) * 100).toFixed(1)} %`); }
