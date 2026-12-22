@@ -23,14 +23,14 @@ function pravilo(Kx) { const bed = [], nado = (u, chto) => { if (!u) bed.push(ch
   const stup = (ryad, konec) => { const z = []; for (let t = 0; t <= konec + 1e-9; t += 0.5) { const q = ryad.filter(x => x[0] <= t + 1e-9).pop(); if (q) z.push([t, q[1], q[2]]); } return z; };
   const pob = (ryad, konec = 60) => OC.itog(hod(Kx, stup(ryad, konec)), Kx, true, konec), por = (ryad, dlit) => OC.itog(hod(Kx, stup(ryad, dlit)), Kx, false, dlit);
   nado(pob([[12, 20, 60], [20, 30, 90], [40, 200, 10]]) === null, 'позади с начала и победил: венец дан без своего гребня');
-  nado(ravno(pob([[12, 50, 38], [20, 30, 60], [40, 200, 10]]), { vid: 'venec', n: 30, shir: 2, greben: 12 }), 'вёл +12, упал на −30, победил: нужен средний венец 30');
+  nado(ravno(pob([[12, 50, 38], [20, 30, 60], [40, 200, 10]]), { vid: 'venec', n: 30, shir: 3, greben: 12 }), 'вёл +12, упал на −30, победил: нужно полное затмение 30');
   nado(pob([[12, 50, 41], [20, 30, 60], [40, 200, 10]]) === null, 'вёл только +9 (меньше порога): венец дан');
   nado(pob([[2, 50, 30], [6, 30, 70], [9.5, 60, 58], [40, 200, 10]]) === null, 'гребень и яма до 10-й секунды посчитаны');
   nado(pob([[12, 50, 30], [20, 40, 49], [40, 200, 10]]) === null, 'яма 9 (меньше порога) дала венец');
   nado(ravno(por([[12, 50, 30], [20, 40, 80], [34, 5, 90]], 34), { vid: 'ugol', n: 20 }), 'вёл +20 и проиграл на 34-й с: нужен уголь 20');
   nado(por([[12, 50, 38], [20, 40, 80], [34, 5, 90]], 34) === null, 'вёл только +12 и был разбит: уголь дан (нужен гребень от 15)');
   nado(Math.abs((por([[12, 60, 40], [34, 5, 90]], 34) || {}).dol - 0.6) < 1e-9, 'уголь не помнит долю сил в миг гребня (полоса поражения)');
-  nado(ravno(pob([[12, 60, 40], [20, 30, 60]], 40), { vid: 'venec', n: 30, shir: 2, greben: 20 }), 'вёл +20, упал на −30 и взял Ядро из отставания: строки «Отыгрался с −30» нет');
+  nado(ravno(pob([[12, 60, 40], [20, 30, 60]], 40), { vid: 'venec', n: 30, shir: 3, greben: 20 }), 'вёл +20, упал на −30 и взял Ядро из отставания: строки «Отыгрался с −30» нет');
   nado(OC.itog(hod(Kx, stup([[12, 60, 40], [20, 30, 80]], 40)), Kx, true, 40, true) === null, '«Успей»: победа по числу планет в яме дала «Отыгрался»');
   { const z = OC.vZhurnal(hod(Kx, stup([[12, 60, 40], [20, 30, 60]], 40))); nado(z.greben === 20 && z.yama === 30 && z.grebenT >= 12 && z.grebenT <= 13.5 && z.yamaT >= 20 && z.yamaT <= 21.5, 'в журнал партии ушли не те гребень и яма: ' + JSON.stringify(z)); }
   nado(OC.itog(hod(Kx, stup([[12, 50, 38], [20, 30, 60], [40, 200, 10]], 60)), Kx, true, 60, true) === null, '«Продержись»: победа по таймеру дала «Отыгрался»');
@@ -40,12 +40,12 @@ function pravilo(Kx) { const bed = [], nado = (u, chto) => { if (!u) bed.push(ch
   // Часы живой игры: один и тот же ход сил на разных частотах кадров обязан дать один итог (счёт идёт через OC.kadr, как в main.js)
   { const sil = t => t < 20 ? [60, 40] : t < 30 ? [40, 62] : [200, 10], chasy = { '60 Гц': () => 1 / 60, '60 Гц с дрожью': i => 1 / 60 + ((i * 7919) % 13 - 6) * 1e-4, '16/17 мс': i => i % 3 ? 0.017 : 0.016, '30 Гц': () => 1 / 30, '120 Гц': () => 1 / 120, 'рывки 0,2 с': i => i % 50 ? 1 / 60 : 0.2 };
     for (const imya in chasy) { const o = OC.novaya(); let t = 0; for (let i = 0; t < 40; i++) { t += chasy[imya](i); OC.kadr(o, Kx, t, () => sil(t)); } const r = OC.itog(o, Kx, true, 40);
-      nado(ravno(r, { vid: 'venec', n: 22, shir: 1, greben: 20 }), `часы «${imya}»: вёл +20, яма −22, победа — вышло ${JSON.stringify(bezDol(r))}`); } }
+      nado(ravno(r, { vid: 'venec', n: 22, shir: 2, greben: 20 }), `часы «${imya}»: вёл +20, яма −22, победа — вышло ${JSON.stringify(bezDol(r))}`); } }
   { const o1 = JSON.parse(JSON.stringify(hod(Kx, stup([[12, 50, 38], [20, 30, 60]], 20.5)))), r = OC.itog(stup([[21, 30, 60], [40, 200, 10]], 60).reduce((o, [t, a, b]) => OC.shag(o, Kx, t, a, b), o1), Kx, true, 60);
-    nado(ravno(r, { vid: 'venec', n: 30, shir: 2, greben: 12 }), 'счёт не пережил сохранение партии (JSON туда и обратно): ' + JSON.stringify(r)); }
+    nado(ravno(r, { vid: 'venec', n: 30, shir: 3, greben: 12 }), 'счёт не пережил сохранение партии (JSON туда и обратно): ' + JSON.stringify(r)); }
   nado(por([[12, 50, 30], [20, 5, 90]], 22) === null, 'поражение на 22-й с дало уголь');
   nado(por([[12, 30, 50], [34, 5, 90]], 34) === null, 'поражение без гребня дало уголь');
-  nado(ravno([9, 10, 24, 25, 49, 50].map(y => OC.shirina(Kx, y)), [0, 1, 1, 2, 2, 3]), 'ширина венца не по границам 10 / 25 / 50');
+  nado(ravno([9, 10, 17, 18, 25, 26].map(y => OC.shirina(Kx, y)), [0, 1, 1, 2, 2, 3]), 'фаза затмения не по границам 10 / 18 / 26');
   return bed; }
 
 ok(!!(K && K.vkl), 'в neon.json нет svob.ocenka или галочка sv_ocenka выключена');
