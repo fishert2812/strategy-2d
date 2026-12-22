@@ -7,7 +7,7 @@
   var sob = []; ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click'].forEach(function (t) { addEventListener(t, function (e) { var b = e.target && e.target.closest && e.target.closest('[data-m]'); sob.push(t + ':' + (b ? b.dataset.m : (e.target && (e.target.id || e.target.tagName)) || '?')); if (sob.length > 20) sob.shift(); }, true); });
   setInterval(function () {
     var N = window.__neon, S = N && N.S, m = document.querySelector('#menu'), zg = document.querySelector('#zagruzka'), vidno = !!m && /\bon\b/.test(m.className), kn = {}, zv = chitat('neon_zv_urovni');
-    [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (e.offsetParent) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });
+    [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (r.width) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });
     if (zv && !tZv) tZv = Date.now();
     var boj = !!S && !vidno && !S.itog, gotovo = ushla = !zg || zg.classList.contains('ushla'); // заставка загрузки ушла
     window.webkit.messageHandlers.proba.postMessage(JSON.stringify({
