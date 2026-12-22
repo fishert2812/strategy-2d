@@ -21,10 +21,10 @@ if (!URL0) { // свой сервер, если адрес не дали (как
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' })).newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
-// Урок 1.4 «Отскок» (blok 1, uroven 3; до 18.12 сцены шли на 1.5 — у нового 1.5 зеркал нет): без строки урока (svob.uroki_slova), партия 50-я — подсказок нет (podskazka.partij), значки уже подписаны.
-const zap = { neon_prolet: 1, neon_blok: { blok: 1, uroven: 3, proigr: 0, vBloke: 0, boss: 0 }, neon_partij: 50, neon_sv_znachki: { korzina: 1, korobok: 1, katushka: 1 } };
+// Бой 13.2 (blok 13, uroven 1; зеркало у края, от которого луч из Ядра входит в планету; до 18.12 вечера сцены шли на 1.4 «Отскок», до утра 18.12 — на 1.5; у новых 1.x зеркал нет, design/neon_svobodno/ariz_urovni_metodika_1812.md): без строки урока (svob.uroki_slova), партия 50-я — подсказок нет (podskazka.partij), значки уже подписаны.
+const zap = { neon_prolet: 1, neon_blok: { blok: 13, uroven: 1, proigr: 0, vBloke: 0, boss: 0 }, neon_partij: 50, neon_sv_znachki: { korzina: 1, korobok: 1, katushka: 1 } };
 await p.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, zap);
-await p.goto(URL0 + '?seed=5&test=1'); await p.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
+await p.goto(URL0 + '?seed=5&test=1&lab=1'); await p.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
 const stratPozdno = await p.evaluate(() => { const e = document.getElementById('stratP'); return e ? e.textContent.trim() : null; });
 await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 30);
 await p.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 2, null, { timeout: 30000 });
@@ -40,7 +40,7 @@ async function scena() { const luch = { nad: [] }, bez = { nad: [] }, luchshe = 
 const ekr = (x, y) => p.evaluate(([x, y]) => window.__sv.vEkran(x, y), [x, y]);
 const vedi = async (a, c) => { for (let i = 1; i <= 3; i++) await p.mouse.move(a[0] + (c[0] - a[0]) * i / 3, a[1] + (c[1] - a[1]) * i / 3); };
 const pole = await p.evaluate(() => { const S = window.__neon.S, ya = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); return { ya: ya && { id: ya.id, x: ya.x, y: ya.y }, chuzh: S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq').map(d => ({ id: d.id, x: d.x, y: d.y })), zerk: (S.zerkala || []).length }; });
-nado(pole.ya && pole.chuzh.length && pole.zerk > 0, `поле урока 1.4: своё Ядро ${pole.ya ? 'есть' : 'нет'}, чужих планет (не Ядро) ${pole.chuzh.length}, зеркал ${pole.zerk}`);
+nado(pole.ya && pole.chuzh.length && pole.zerk > 0, `поле боя 13.2: своё Ядро ${pole.ya ? 'есть' : 'нет'}, чужих планет (не Ядро) ${pole.chuzh.length}, зеркал ${pole.zerk}`);
 const S = {}, cel = pole.chuzh[0] || { id: 1, x: 0, y: 5.6 }, ZK = await p.evaluate(() => { const S = window.__neon.S, hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 1); for (const z of S.zerkala || []) for (let y = z.y0 + 0.1; y < z.y1; y += 0.1) { const x = z.s * 4.3, l = window.__sv.luch(hq.id, x, y); if (l && l.w && l.w.otsk >= 1 && l.konec === 'dom') return [x, y]; } return [4.3, 0]; }); // точка на зеркале, от которой луч из Ядра отскоком входит в планету
 S.a = await scena();
 const A = await ekr(pole.ya.x, pole.ya.y), B = await ekr(cel.x, cel.y), C = await ekr(...ZK);
@@ -71,7 +71,7 @@ const porazh = async pg => { await pg.evaluate(() => window.__neon.konec(2)); aw
 const sovPozdno = await porazh(p);
 const p2 = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' })).newPage(); p2.on('pageerror', e => osh.push(e.message));
 await p2.addInitScript(z => { if (sessionStorage.getItem('k')) return; sessionStorage.setItem('k', 1); for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { ...zap, neon_partij: 2 });
-await p2.goto(URL0 + '?seed=5&test=1'); await p2.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
+await p2.goto(URL0 + '?seed=5&test=1&lab=1'); await p2.waitForFunction(() => window.__neon && window.__sv && document.querySelector('#menu.on'), null, { timeout: 20000 });
 const stratRano = await p2.evaluate(() => { const e = document.getElementById('stratP'); return e ? e.textContent.trim() : null; });
 await p2.click('[data-m="dalshe"]'); await p2.waitForTimeout(1200); await p2.mouse.click(195, 30); await p2.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 2, null, { timeout: 30000 });
 await p2.mouse.move(...A); await p2.mouse.down(); for (let i = 1; i <= 3; i++) await p2.mouse.move(A[0] + (B[0] - A[0]) * i / 3, A[1] + (B[1] - A[1]) * i / 3); await p2.waitForTimeout(300); await p2.mouse.up(); await p2.waitForTimeout(1200); // залп: журнал причин поражения заводится с первым событием

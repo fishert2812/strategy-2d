@@ -74,9 +74,11 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   ok(posle >= 12 + U.zhdat_zalpa - 0.1 && posle < 12 + U.zhdat_zalpa + 3, 'урок 1.1: после залпа на 12 с соперник пошёл на ' + posle.toFixed(1) + ' с, ждали ~' + (12 + U.zhdat_zalpa));
   ok(sam >= 0 && sam < 12, 'самопроверка: без zhdat_zalpa соперник урока не пошёл сам (' + sam + ')'); }
 
-// 11. Поле урока 1.1 разнесено (критик-новичок круга 2: колонка в 70 точек, палец закрывал соседей): от Ядра до каждой цели прямая не задевает другую (зазор ≥ 2 радиусов планеты). С 18.12 цели урока — Ядро соперника и своя планета, поэтому Ядро соперника идёт в счёт, а ширину поля меряем по всем целям (≥ 1,5 клетки: планета не под пальцем, ведущим к Ядру). Самопроверка: прежняя колонка — красная
-{ const pr = (doma0, hy) => { const r = RAW.svob.r_pop, doma = [...doma0, [0, hy]]; let min = 9; for (const a of doma) for (const b of doma) if (a !== b) { const dx = a[0], dy = a[1] + hy, L2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, (b[0] * dx + (b[1] + hy) * dy) / L2)); min = Math.min(min, Math.hypot(b[0] - t * dx, b[1] + hy - t * dy)); } const xs = doma.map(d => d[0]); return min >= 2 * r && Math.max(...xs) - Math.min(...xs) >= 1.5; };
-  ok(pr(RAW.uroki.uzly['1'].doma, RAW.pole.hq_y), 'урок 1.1: цели на одной прямой от Ядра или поле узкое');
-  ok(!pr([[0, -3.4], [0, -1.2], [0, 1.0]], RAW.pole.hq_y), 'самопроверка: колонка урока 1.1 прошла проверку разнесённости'); }
+// 11. Поле урока 1.1 «Шашлык» (18.12, design/neon_svobodno/ariz_urovni_metodika_1812.md): две ничьи планеты стоят на прямой «Ядро — Ядро» — один залп из Ядра прошивает обе (момент боя).
+// Колонка не тесная (критик-новичок круга 2: в колонке через 2 клетки палец закрывал соседей): между ничьими на прямой не меньше 3 клеток; свои планеты с прямой убраны (зазор ≥ 2 радиусов).
+{ const sh = doma => { const r = RAW.svob.r_pop, os = doma.filter(d => !d[5] && Math.abs(d[0]) < 1e-6).map(d => d[1]).sort((a, b) => a - b), svoi = doma.filter(d => d[5] === 1);
+    return os.length >= 2 && os.every((y, i) => !i || y - os[i - 1] >= 3) && svoi.every(d => Math.abs(d[0]) >= 2 * r); };
+  ok(sh(RAW.uroki.uzly['1'].doma), 'урок 1.1: нет двух ничьих на прямой «Ядро — Ядро» через ≥ 3 клетки или своя планета на прямой');
+  ok(!sh([[0, -3.4, 'korzina', 2, false, 0], [0, -1.2, 'korzina', 2, false, 0], [0, 1.0, 'korzina', 2, false, 0]]), 'самопроверка: тесная колонка урока 1.1 прошла проверку'); }
 
 console.log(oshibok ? `svobodno: ПРОВАЛОВ ${oshibok} из ${shagov}` : `svobodno: ок, проверок ${shagov}`); process.exit(oshibok ? 1 : 0);

@@ -2,6 +2,7 @@
 Лицензия: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ . Изменено: заливка белым (цвет и свечение задаёт игра).
 Файлы:
 asteroid.svg
+envelope.svg
 black-hole-bolas.svg
 boiling-bubbles.svg
 cycle.svg
