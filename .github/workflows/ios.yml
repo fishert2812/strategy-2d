@@ -1,10 +1,12 @@
 # Сборка приложения для iPhone (обёртка Capacitor, папка app/): игра «Свободный выстрел» (app/sobrat.sh, умолчание).
-# Сейчас: сборка для симулятора без подписи — доказывает, что проект собирается на Xcode 26 (требование App Store с 28.04.2026).
+# Сейчас: сборка для симулятора без подписи на Xcode 26 и проба в симуляторе (app/proba/): настоящий палец проходит бой 1.1,
+# приложение убивают сразу после записи прогресса, потом стирают данные сайта WKWebView — прогресс обязан уцелеть оба раза.
+# Красное, если что-то из этого не вышло. Паспорт (игра, версия, симулятор, что увидели) — в журнале шага, кадры — артефакт «proba».
 # После покупки Apple Developer: положить секреты (app/README.md), раскомментировать задание testflight внизу.
 name: ios
 # Когда идёт: PR, который меняет app/ или этот файл; main после любой правки игры или обёртки; ручной запуск.
 # PR только с правкой игры машину macOS не занимает (22.12 очередь к ним доходила до отмены): сборку игры для приложения на таком PR
-# проверяет 276_sobrat на Linux, а сборку Xcode — это же задание на main сразу после слияния.
+# проверяет 276_sobrat на Linux, а WebKit и симулятор — эта же проба на main сразу после слияния.
 on:
   workflow_dispatch:
   push:
@@ -14,7 +16,7 @@ on:
     paths: ['app/**', '.github/workflows/ios.yml']
 concurrency:
   group: ios-${{ github.ref }}
-  # на main идущую сборку не рвём: при частых слияниях она иначе не дошла бы до конца; ждёт только самый свежий коммит
+  # на main идущую пробу не рвём: при частых слияниях она иначе не дошла бы до конца; ждёт только самый свежий коммит
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   simulyator:
@@ -40,12 +42,46 @@ jobs:
         working-directory: app/ios/App
         run: |
           set -o pipefail
-          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+          ruby ../../proba/cel.rb
+          # самый новый iOS из готовых симуляторов; из его iPhone — 16-й, как у Романа, иначе 17-й, иначе любой
+          xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; v = sorted(([int(n) for n in k.split('iOS-')[1].split('-')], ('iPhone 17', 'iPhone 16').index(x['name']) if x['name'] in ('iPhone 17', 'iPhone 16') else -1, x['udid']) for k in d if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone')); print(v[-1][2])" > udid.txt
+          xcrun simctl boot "$(cat udid.txt)" || true
+          xcodebuild build-for-testing -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
+            -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:|error |FAILED" build.log | head -40; exit 1; }
+          tail -3 build.log
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy" && test -f "$APP/zapas.js"
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
+      - name: Проба в симуляторе — бой и прогресс
+        working-directory: app/ios/App
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          rm -rf /tmp/neon_proba; mkdir -p /tmp/neon_proba
+          xcrun simctl bootstatus "$(cat udid.txt)" -b | tail -1
+          P=/tmp/neon_proba
+          xcodebuild test-without-building -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
+            -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > $P/xcodebuild.log 2>&1 || { tail -60 $P/xcodebuild.log; echo "ПРОВАЛ: проба в симуляторе"; exit 1; }
+      - name: Паспорт пробы
+        if: always()
+        run: |
+          echo "ПАСПОРТ ПРОБЫ, коммит $(git rev-parse --short=7 HEAD)"; cat /tmp/neon_proba/pasport.txt 2>/dev/null; echo
+          ls -l /tmp/neon_proba 2>/dev/null
+          grep -q "ИТОГ: зелёное" /tmp/neon_proba/pasport.txt || { echo "ПРОВАЛ: проба не дошла до конца"; exit 1; }
+          for k in sim_boj sim_karta_do sim_karta_posle; do test -s /tmp/neon_proba/$k.png || { echo "ПРОВАЛ: нет кадра $k"; exit 1; }; done
+      - name: Сборка для магазина (Release, настоящий iPhone) без подписи
+        working-directory: app/ios/App
+        run: |
+          xcodebuild build -project App.xcodeproj -scheme Proba -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > release.log 2>&1 || { grep -E "error:|error |FAILED" release.log | head -40; exit 1; }
+          P=build/Build/Products; test -f $P/Release-iphoneos/App.app/public/index.html
+          # класс пробы Pisar обязан быть в Debug (самопроверка поиска) и не должен попасть в Release
+          grep -rq 5Pisar $P/Debug-iphonesimulator/App.app || { echo "ПРОВАЛ: поиск не видит класс пробы даже в Debug"; exit 1; }
+          if grep -rq 5Pisar $P/Release-iphoneos/App.app; then echo "ПРОВАЛ: код пробы попал в сборку для магазина"; exit 1; fi
+          echo "Release собран: $(du -sh $P/Release-iphoneos/App.app | cut -f1), кода пробы нет"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: proba, path: /tmp/neon_proba, if-no-files-found: warn }
 
 # ---------- Задел: подпись и TestFlight. Включить, когда у Романа будет Apple Developer. ----------
 # Секреты репозитория (Settings → Secrets and variables → Actions), подробно — app/README.md:
