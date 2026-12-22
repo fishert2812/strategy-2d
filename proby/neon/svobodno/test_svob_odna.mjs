@@ -9,7 +9,7 @@ const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: pro
 const HOD = { hod: [0.06, 0.16, 0.19, 0.23, 0.35, 0.34, 0.43, 0.58, 0.66, 0.8, 0.98, 0.99], hodS: 0, hodN: 0 };
 async function pobeda(galka) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = [];
-  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: { '1.1': 2, '1.2': 2, '1.3': 2, '1.4': 2, '1.5': 2, '2.1': 2, '2.2': 2 }, neon_blok: { blok: 2, uroven: 2, boss: 0, proigr: 0 }, ...(galka ? { neon_opyty: { sv_odna_zvezda: 'vkl' } } : {}) });
+  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: { '1.1': 2, '1.2': 2, '1.3': 2, '1.4': 2, '1.5': 2, '2.1': 2, '2.2': 2 }, neon_blok: { blok: 2, uroven: 2, boss: 0, proigr: 0 }, neon_opyty: { sv_odna_zvezda: galka ? 'vkl' : 'vykl' } });
   const p = await c.newPage(); p.on('pageerror', e => osh.push(e.message)); await p.goto(U + '?test=1');
   await p.waitForFunction(() => window.__neon && window.__neon.nebo && window.__neon.nebo.A && window.__neon.nebo.A.info().rezhim === 'dom' && !window.__neon.nebo.A.info().dvizh, null, { timeout: 30000 }); await p.waitForTimeout(1200);
   const i = await p.evaluate(() => window.__neon.nebo.A.info()); await p.touchscreen.tap(i.ya.x, i.ya.y); await p.waitForFunction(() => !document.querySelector('#menu.on'), null, { timeout: 15000 }); await p.waitForTimeout(900);
