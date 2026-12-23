@@ -1,9 +1,10 @@
 // Сторож вида (урок L168, test_L168). Роман 23.12 12:25 о меню 3.0: «выполнили ровно как ты рисовал эскизы еще хуже !!».
 // Слепой судья меню был, но сравнивал с прежним домом, а не с эскизом. Теперь экран, который заметно изменился против прошлой версии,
-// выходит только с паспортом design/**/vid_*.json: кадр этого самого экрана, образец и два чужих вердикта «не хуже образца».
+// выходит только с паспортом design/**/vid_*.json: кадр этого самого экрана, соперник (эскиз или прежний экран), картинка Романа как образец
+// и два чужих вердикта «к образцу не дальше соперника и сделан не хуже».
 // Экран не изменился — сторож молчит. Как получить паспорт: tools/vid/README.md
 //   node vid.mjs storozh <адрес прошлой версии> <адрес новой> <папка с паспортами> [папка кадров]
-//   node vid.mjs listy <кадр> <образец> <папка>     — два листа для двух судей, стороны перемешаны
+//   node vid.mjs listy <кадр> <соперник> <картинка Романа> <папка> — два листа для двух судей: образец в середине, стороны перемешаны
 //   node vid.mjs samoproverka <папка брака>         — испорченные паспорта обязаны дать красное
 import { createHash } from 'crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'fs';
@@ -13,7 +14,9 @@ import { createRequire } from 'module';
 // Мерка: кадр сжат до 24×52 клеток, клетка изменилась при сдвиге цвета больше 20 из 255. Замер 23.12: одна и та же версия — до 3 % клеток,
 // новое меню — 32–80 %. Сдвинутая кнопка или другое слово порога не достигают.
 const POROG = 10;
-const CHEJ = ['картинка Романа', 'эскиз, показанный Роману', 'прежний экран'];
+const CHEJ = ['эскиз, показанный Роману', 'прежний экран'];
+const KARTINKI = JSON.parse(readFileSync(new URL('./kartinki.json', import.meta.url), 'utf8'));
+const otpechatok = f => createHash('sha256').update(readFileSync(f)).digest();
 const PROGRESS = {
   novichok: {},
   seredina: { neon_blok: { blok: 7, uroven: 3, boss: 0 }, neon_partij: 60 },
@@ -69,13 +72,16 @@ async function snyat(url, papka) {
 }
 
 /** На листе 1 кадр слева, если первый байт отпечатка чётный; на листе 2 наоборот. Судья видит только лист. */
-const kadrSleva = (kadr, list) => (createHash('sha256').update(readFileSync(kadr)).digest()[0] % 2 === 0) === (list === 1);
+const kadrSleva = (kadr, list) => (otpechatok(kadr)[0] % 2 === 0) === (list === 1);
 
-async function listy(kadr, obrazec, papka) {
+async function listy(kadr, sopernik, kartinka, papka) {
+  if (!Object.values(KARTINKI).includes(otpechatok(kartinka).toString('hex'))) throw Error('образец — только картинка Романа из tools/vid/kartinki.json');
   mkdirSync(papka, { recursive: true });
+  await stol.setViewportSize({ width: 2000, height: 852 });
   for (const list of [1, 2]) {
-    const para = kadrSleva(kadr, list) ? [kadr, obrazec] : [obrazec, kadr];
-    await stol.setContent(`<body style="margin:0;background:#444;display:flex;gap:16px;width:max-content">${para.map(f => `<img src="${dannye(f)}" style="height:852px">`).join('')}`);
+    const [lev, prav] = kadrSleva(kadr, list) ? [kadr, sopernik] : [sopernik, kadr];
+    const im = (f, stil = '') => `<img src="${dannye(f)}" style="height:852px;${stil}">`;
+    await stol.setContent(`<body style="margin:0;background:#444;display:flex;gap:16px;width:max-content">${im(lev)}${im(kartinka, 'max-width:700px;object-fit:contain;outline:6px solid #fff')}${im(prav)}`);
     await stol.locator('body').screenshot({ path: join(papka, `list_${list}.png`) });
   }
   console.log(`  листы: ${papka}/list_1.png и list_2.png. Каждый отдай своему судье, вопрос — в tools/vid/README.md`);
@@ -84,15 +90,16 @@ async function listy(kadr, obrazec, papka) {
 /** Почему паспорт не годен для этого кадра; пустая строка — годен. */
 async function izyan(put, bylo, stalo) {
   const p = JSON.parse(readFileSync(put, 'utf8')), f = n => join(dirname(put), n || '-');
-  if (!existsSync(f(p.kadr)) || !existsSync(f(p.obrazec))) return 'нет файла кадра или образца';
+  if (!existsSync(f(p.kadr)) || !existsSync(f(p.sopernik))) return 'нет файла кадра или соперника';
+  if (!/^\d+\.jpg$/.test(p.kartinka || '') || !KARTINKI[p.kartinka]) return 'не названа картинка Романа (kartinka, список в tools/vid/kartinki.json)';
   if (await raznica(f(p.kadr), stalo) > POROG) return 'кадр в паспорте не с этого экрана: сними заново';
   if (!CHEJ.includes(p.chej)) return `«chej» — одно из: ${CHEJ.join('; ')}`;
-  if (p.chej === 'прежний экран' && await raznica(f(p.obrazec), bylo) > POROG) return 'образец назван прежним экраном, но это другая картинка';
-  if (await raznica(f(p.kadr), f(p.obrazec)) <= POROG) return 'образец и кадр — одна и та же картинка';
+  if (p.chej === 'прежний экран' && await raznica(f(p.sopernik), bylo) > POROG) return 'соперник назван прежним экраном, но это другая картинка';
+  if (await raznica(f(p.kadr), f(p.sopernik)) <= POROG) return 'соперник и кадр — одна и та же картинка';
   for (const list of [1, 2]) {
     const s = (p.sudi || []).find(q => q.list === list);
     if (!s || !['левая', 'правая', 'равны'].includes(s.luchshe) || (s.pochemu || '').length < 20) return `нет ответа судьи по листу ${list} с причиной`;
-    if (s.luchshe !== 'равны' && (s.luchshe === 'левая') !== kadrSleva(f(p.kadr), list)) return `судья ${list}: хуже образца — ${s.pochemu}`;
+    if (s.luchshe !== 'равны' && (s.luchshe === 'левая') !== kadrSleva(f(p.kadr), list)) return `судья ${list}: проиграл сопернику — ${s.pochemu}`;
   }
   return '';
 }
@@ -108,7 +115,7 @@ async function storozh(bylo, stalo, spisok) {
     const svoi = spisok.filter(f => JSON.parse(readFileSync(f, 'utf8')).ekran === ekran), prichiny = [];
     let goden = '';
     for (const f of svoi) { const q = await izyan(f, bylo[ekran] || stalo[ekran], stalo[ekran]); if (!q) { goden = f; break; } prichiny.push(q); }
-    if (goden) { console.log(`  ок ${ekran}: вид новый (${r.toFixed(0)} %), не хуже образца — ${goden}`); continue; }
+    if (goden) { console.log(`  ок ${ekran}: вид новый (${r.toFixed(0)} %), соперник не лучше — ${goden}`); continue; }
     plokho++;
     console.log(`  ПРОВАЛ test_L168: ${ekran}: вид новый (${r.toFixed(0)} % клеток), ${prichiny.join('; ') || 'паспорта вида нет'}. Кадр: ${stalo[ekran]}. Что делать: tools/vid/README.md`);
   }
@@ -129,18 +136,19 @@ async function samoproverka(papka) {
     await zhdu('исправный паспорт не принят', { sudi: horosho }, false);
     await zhdu('один судья вместо двух прошёл', { sudi: horosho.slice(0, 1) }, true);
     await zhdu('кадр с другого экрана прошёл', { sudi: horosho, kadr: 'prezhnij_dom.jpg' }, true);
-    await zhdu('сравнение картинки с самой собой прошло', { sudi: horosho, obrazec: p.kadr }, true);
+    await zhdu('сравнение картинки с самой собой прошло', { sudi: horosho, sopernik: p.kadr }, true);
+    await zhdu('паспорт без картинки Романа прошёл', { sudi: horosho, kartinka: '' }, true);
     await zhdu('чужая картинка под именем прежнего экрана прошла', { sudi: horosho, chej: 'прежний экран' }, true);
   } finally { (await import('fs')).rmSync(proba, { force: true }); }
   if (await raznica(prezhnij, kadr) <= POROG) oshibki.push('новое меню принято за прежний вид');
   oshibki.forEach(o => console.log('  ПРОВАЛ test_L168_samoproverka: ' + o));
-  if (!oshibki.length) console.log('  ок test_L168_samoproverka: меню 3.0 и 4 испорченных паспорта дали красное, исправный прошёл');
+  if (!oshibki.length) console.log('  ок test_L168_samoproverka: меню 3.0 и 5 испорченных паспортов дали красное, исправный прошёл');
   return oshibki.length;
 }
 
 const [chto, ...a] = process.argv.slice(2);
 let kod = 0;
-if (chto === 'listy') await listy(a[0], a[1], a[2]);
+if (chto === 'listy') await listy(a[0], a[1], a[2], a[3]);
 else if (chto === 'samoproverka') kod = await samoproverka(a[0]);
 else if (chto === 'storozh') {
   const kuda = a[3] || 'out/vid', [bylo, stalo] = await Promise.all([snyat(a[0], join(kuda, 'bylo')), snyat(a[1], join(kuda, 'stalo'))]);
