@@ -2,13 +2,13 @@
 // Игры берёт из rezhimy/spisok.json (gotov: true): новый режим проверяется сам, без правки теста. Дальше — обычный бой, случайная карта, карта пройденного похода.
 // Законы одни для всех: 1. с дома до боя доводят касания; 2. поле живое: время или ход идёт; 3. потянул — ушло туда, куда тянул, или не ушло вовсе; длинный потяг без ответа не остаётся;
 // 4. конец боя даёт итог, кнопка итога — новое живое поле, «Домой» — дом с кнопкой игры; 5. ошибок страницы нет.
-// Самопроверка: три настоящие поломки обязаны дать красное — «Трудно повернуть башню» (Роман 23.12), «не выбирается уровень никакой» (Роман 22.12), случайная карта застыла после боя (23.12).
+// Самопроверка: четыре поломки обязаны дать красное — «Трудно повернуть башню» (Роман 23.12), «не выбирается уровень никакой» (Роман 22.12), случайная карта застыла после боя (23.12), после учебного поля не растёт следующее.
 // Чего не ловит: рывки, мигание, звук, силу соперника, живой Safari.
 // Запуск: PW=…/playwright/index.mjs node test_svob_dezhurnyj.mjs <адрес /neon/svobodno/> [игра]. Адрес может быть и сборкой «Пробы 3.0».
 const t00 = Date.now(), URL0 = process.argv[2], ODNA = process.argv[3], pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const VSE = {}; for (let i = 1; i <= 15; i++) for (let u = 1; u <= 5; u++) VSE[i + '.' + u] = 3; for (let q = 1; q <= 5; q++) VSE['с' + q] = 3; VSE['7.3'] = 1;
 const PROSHEL = { sv_neon_blok: { blok: 16, uroven: 0, boss: 0 }, sv_neon_zv_urovni: VSE, sv__gotovo: 1, sv_neon_rezhimy: { grozd: { sila: 0, partij: 3, uroki: 4, pobed: 1, luchshee: 60 } }, /* первые поля «Грозди» берутся одним залпом: три жеста мерить не на чем */ sv_neon_final: '2026-12-22', sv_neon_final_vid: 1, sv_neon_prolet: 1, sv_neon_zahodov: 90, sv_neon_partij: 90 }, SEREDINA = { ...PROSHEL, sv_neon_blok: { blok: 5, uroven: 1, boss: 0 }, sv_neon_zv_urovni: { '1.1': 3, '1.2': 3, '1.3': 3, '1.4': 3 } };
-const LOMKI = { ruka: ['rezhimy/rezhim.js', '? { id: o.d.id, a: ug }', '? { id: o.d.id, a: ug + 1 }'] /* башня встаёт не туда, куда вёл палец */, zvezda: ['main.js', `, button[data-m="lyubaya"]'), knIgrTx`, `'), knIgrTx`], karta: ['main.js', 'if (mkVne && partiya.urBlk)', 'if (mkVne)'] };
+const LOMKI = { ruka: ['rezhimy/rezhim.js', '? { id: o.d.id, a: ug }', '? { id: o.d.id, a: ug + 1 }'] /* башня встаёт не туда, куда вёл палец */, zvezda: ['main.js', `, button[data-m="lyubaya"]'), knIgrTx`, `'), knIgrTx`], urok: ['rezhimy/rezhim.js', 'sudba.kto === 1 ? partiya()', 'sudba.kto === 1 ? 0'], karta: ['main.js', 'if (mkVne && partiya.urBlk)', 'if (mkVne)'] };
 
 async function telefon(pamyat, lomka) {
   const c = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = [];
@@ -59,6 +59,11 @@ async function igra(im, pamyat, vhod, lomka) {
       if (!o) break; if (L > 60 && !r) beda(`потяг ${L} точек ${otkaz ? '12 с получает отказ' : 'остался без ответа'}`); if (r && raznica(r.u, o.u) > 30) beda(`потянул на ${L} точек, а ${r.chto} ушёл в сторону на ${raznica(r.u, o.u).toFixed(0)}°`); }
     if (!await zhivoe(g)) beda('поле стоит');
     for (const kn of [DO_ITOGA, '.rz-fin.on [data-k="domoj"], #konec.on #vmenu, #konec.on .ity [data-k="domoj"], #menu.on.itog [data-m="dom"]']) { await g.zhdi(() => window.__dz.moj()); const dobit = await g.p.evaluate(() => window.__dz.konec()); if (dobit) await g.palec(dobit);
+      // учебное поле — не победа: экрана конца у него нет, следующее поле обязано вырасти само, пока не начнётся настоящий бой
+      let net = false; for (let u = 0; u < 9 && await g.p.evaluate(() => { const s = window.rz && window.rz.S; window.__pole = s; return !!s && s.urok != null; }); u++) {
+        if (!await g.zhdi(s => window.rz && window.rz.S !== window.__pole || document.querySelector(s), DO_ITOGA, lomka ? 12000 : 30000) || await g.p.evaluate(s => !!document.querySelector(s), DO_ITOGA)) { net = true; break; }
+        await g.p.waitForTimeout(900); await g.zhdi(() => window.__dz.moj()); const dob = await g.p.evaluate(() => window.__dz.konec()); if (dob) await g.palec(dob); }
+      if (net) { beda('учебное поле взято, следующее не выросло'); break; }
       if (!await g.zhdi(s => document.querySelector(s), DO_ITOGA, lomka ? 20000 : 60000)) { beda('бой кончился, итога нет'); break; } await g.p.waitForTimeout(900); if (!await g.zhat(kn)) { beda('кнопка итога не нажимается'); break; }
       if (kn === DO_ITOGA) { /* новый бой; у пройденного похода кнопка ведёт на карту — тогда второй бой начинаем оттуда */ if (!await g.zhdi(s => !document.querySelector(s) && ((window.rz || !document.querySelector('#menu.on')) && !window.__dz.itog() || document.querySelector('#menu.on.dom button')), DO_ITOGA)) { beda('после кнопки итога нет ни боя, ни дома'); break; } if (await g.p.evaluate(() => !window.rz && !!document.querySelector('#menu.on.dom'))) { if (!await g.dom()) beda('после итога дом без кнопки игры'); break; } } else if (!await g.dom()) beda('«Домой» не привёл на дом с кнопкой игры'); }
   } catch (e) { beda('проход упал: ' + e.message.split('\n')[0].slice(0, 160)); }
@@ -79,7 +84,7 @@ const VHOD = {
 
 const REZH = (await (await fetch(new URL('rezhimy/spisok.json', URL0))).json()).rezhimy.filter(r => r.gotov).map(r => r.k);
 const PLAN = [...REZH.map(k => [k, SEREDINA, VHOD.rezhim(k)]), ['обычный бой', SEREDINA, VHOD.boj], ['случайная карта', SEREDINA, VHOD.karta], ['пройденный поход', PROSHEL, VHOD.zvezda]].filter(q => !ODNA || q[0] === ODNA);
-const LOM = ODNA ? [] : [['«Трудно повернуть башню», Роман 23.12', SEREDINA, VHOD.rezhim('zagovor'), 'ruka', /ушёл в сторону/], ['«не выбирается уровень никакой», Роман 22.12', PROSHEL, VHOD.zvezda, 'zvezda', /не дойти/], ['случайная карта застыла, 23.12', SEREDINA, VHOD.karta, 'karta', /reading 'boss'/]];
+const LOM = ODNA ? [] : [['«Трудно повернуть башню», Роман 23.12', SEREDINA, VHOD.rezhim('zagovor'), 'ruka', /ушёл в сторону/], ['«не выбирается уровень никакой», Роман 22.12', PROSHEL, VHOD.zvezda, 'zvezda', /не дойти/], ['случайная карта застыла, 23.12', SEREDINA, VHOD.karta, 'karta', /reading 'boss'/], ['после учебного поля игра замерла', SEREDINA, VHOD.rezhim('zagovor'), 'urok', /следующее не выросло/]];
 const vse = [...PLAN, ...LOM], itogi = []; let sl = 0; await Promise.all([0, 1, 2].map(async () => { while (sl < vse.length) { const i = sl++; itogi[i] = await igra(...vse[i]); } })); await b.close();
 let plokho = 0; itogi.forEach((r, i) => { const lom = i >= PLAN.length, ok = lom ? r.bedy.some(q => vse[i][4].test(q)) /* красное именно по своей причине */ : !r.bedy.length && r.zhestov === 3; if (!ok) plokho++; console.log(`${ok ? '  ok  ' : '  ПРОВАЛ  '}${lom ? 'test_L171_samoproverka: ' : 'test_L171: '}${r.im} — ${r.bedy.join('; ') || (lom ? 'НЕ поймана' : `жестов ${r.zhestov}, итог дважды, дом`)}`); });
 console.log(`ПАСПОРТ: заказано игр ${PLAN.length} (${PLAN.map(q => q[0]).join(', ')}) и поломок ${LOM.length}; вышло ${itogi.length}, провалов ${plokho}, время ${Math.round((Date.now() - t00) / 1000)} с`); process.exit(plokho || PLAN.length < (ODNA ? 1 : 5) ? 1 : 0);
