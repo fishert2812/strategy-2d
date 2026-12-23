@@ -24,4 +24,8 @@ nado(nachalo(undefined, 20, 20) === 20 && nachalo(undefined, 0, 80) === 80, 'с 
 nado(nachalo(25, 20, 20) === 20 && nachalo(0, 20, 20) === 20 && nachalo(92, 0, 80) === 80 && nachalo(1.5, 20, 20) === 20, 'номера нет в списке (дальнее поле, ноль, дробь): как с главного');
 { const plohoj = (k, sled, posl) => sled || posl; nado(plohoj(12, 0, 80) !== nachalo(12, 0, 80), 'самопроверка: итог боя 12, открывший бой 80, — красное'); }
 { const plohoj = (k, s) => k && k.t ? 7 : 0; nado(plohoj(kop, t0 + 9 * SUTKI) !== dnejVernut(kop, t0 + 9 * SUTKI), 'самопроверка: вечная копия — красное'); }
+{ const { nuzhen, KLYUCH } = await import('./final_igry.js'); const net = () => null, byl = k => k === KLYUCH ? '2026-12-23' : null;
+  nado(nuzhen(net, 80, 80, true) && !nuzhen(net, 79, 80, true) && !nuzhen(net, 80, 80, false), 'конец похода: только победа в бою 80');
+  nado(!nuzhen(byl, 80, 80, true), 'конец похода показан: повтор боя 80 кончается обычным итогом');
+  { const plohoj = (h, n, p, pob) => pob && n >= p; nado(plohoj(byl, 80, 80, true) !== nuzhen(byl, 80, 80, true), 'самопроверка: финал при каждом повторе боя 80 — красное'); } }
 console.log(`хозяева экранов: проверок ${vsego}, плохо ${plohih}`); process.exit(plohih ? 1 : 0);
