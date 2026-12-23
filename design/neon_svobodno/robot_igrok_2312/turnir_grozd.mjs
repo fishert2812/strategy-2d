@@ -7,7 +7,7 @@ const K = JSON.parse(fs.readFileSync(path.join(dir, 'rezhimy.json'))), POLYA = J
 Object.assign(K.loza, JSON.parse(process.env.LOZA || '{}')); // проба других чисел: LOZA='{"yadro":60}'
 const zerno = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const norm = r => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(6.2832 * r()), med = m => m.length ? m.sort((a, b) => a - b)[m.length >> 1] : null;
-const kop = S => ({ ...S, r: () => 0.5, pl: S.pl.map(d => ({ ...d, plyt: d.plyt && { ...d.plyt }, letit: d.letit && { ...d.letit }, rana: d.rana && { ...d.rana } })), iskry: S.iskry.map(w => ({ ...w })), sob: [], botT: { ...S.botT }, zam: { 1: null, 2: null }, bezBota: true });
+const kop = S => ({ ...S, vUme: true, r: () => 0.5, pl: S.pl.map(d => ({ ...d, plyt: d.plyt && { ...d.plyt }, letit: d.letit && { ...d.letit }, rana: d.rana && { ...d.rana } })), iskry: S.iskry.map(w => ({ ...w })), sob: [], botT: { ...S.botT }, zam: { 1: null, 2: null }, bezBota: true });
 const svoi = (S, k) => S.pl.filter(d => d.vlad === k && L.spela(S, d)), chuzh = (S, k) => S.pl.filter(d => d.vlad !== k && !d.letit), rast = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const dostanet = (S, a, c) => rast(a, c) - c.r <= L.dalnost(S) && L.popadanie(S, a, c.x - a.x, c.y - a.y)?.q === c;
 // Жест: планеты ist, последняя — откуда вылетает; палец отпущен у цели с промахом ruka (клетки).
@@ -40,9 +40,9 @@ export const IGROKI = {
   kopit: [() => 1, (S, k, r) => { const R = svoi(S, k), p = R.filter(d => d.tip !== 'hq'), v = S.pl[2 - k]; if (p.length < 6 || p.filter(d => d.n >= 18).length < p.length * 0.8) return; const a = p.sort((x, y) => rast(x, v) - rast(y, v))[0], c = dostanet(S, a, v) ? v : blizh(S, a, k); if (c) zhest(S, sobrat(S, a, p, 1e9)[0], c, r, 0.2); }],
   sidit: [() => 5, () => {}],
 };
-for (const [i, s] of [['um0', 0], ['um03', 0.3], ['um06', 0.6], ['um1', 1]]) IGROKI[i] = [null, s];
+for (const [i, s] of [['um0', 0], ['um03', 0.3], ['um04',0.4],['um05',0.5],['um08',0.8],['um06', 0.6], ['um1', 1]]) IGROKI[i] = [null, s];
 function partiya(a, b, seed) { const S = L.novyj(K, seed, 0.5, VERS), r = zerno(seed * 31 + 7), kto = [null, IGROKI[a], IGROKI[b]], T = [0, 1, 1]; S.bezBota = true; let lid = 0, smen = 0, l40 = 0, yama = [0, 0, 0], sled = 0; const zalpov = [0, 0, 0];
-  while (!S.itog && S.t < PREDEL) { for (const k of (S.takt % 2 ? [1, 2] : [2, 1])) { const [p, f] = kto[k]; if (!p) L.bot(S, k, f); else if (S.t >= T[k]) { T[k] = S.t + p(r); f(S, k, r); } } for (const e of S.sob) if (e.tip === 'zalp') zalpov[e.vlad]++; S.sob.length = 0; L.shag(S, DT); for (const e of S.sob) if (e.tip === 'zalp') zalpov[e.vlad]++; S.sob.length = 0;
+  while (!S.itog && S.t < PREDEL) { for (const k of (S.takt % 2 ? [1, 2] : [2, 1])) { const [p, f] = kto[k]; if (!p) L.bot(S, k, f); else if (S.t >= T[k]) { T[k] = S.t + p(r); f(S, k, r); } } for (const e of S.sob) if (e.tip === "zalp") zalpov[e.vlad]++; S.sob.length = 0; L.shag(S, DT); for (const e of S.sob) if (e.tip === 'zalp') zalpov[e.vlad]++; S.sob.length = 0;
     if (S.t >= sled) { sled += 0.5; const [m] = sily(S), p = (m[1] - m[2]) / (m[1] + m[2] || 1); yama[1] = Math.max(yama[1], -p); yama[2] = Math.max(yama[2], p); if (Math.abs(p) >= 0.1) { const l = p > 0 ? 1 : 2; if (lid && l !== lid) smen++; lid = l; } if (!l40 && S.t >= 40) l40 = p > 0 ? 1 : 2; } }
   return { itog: S.itog, t: S.t, smen, l40, yama: yama[S.itog] >= 0.1, zalpov }; }
 const VSE = ['strateg:novichok', 'strateg:um1', 'strateg:um06', 'strateg:strateg_sl', 'novichok:um0', 'novichok:um03', 'novichok:um06', 'novichok:um1', 'novichok:novichok', 'strateg:strateg', 'um06:um06', ...['spam', 'polnaya', 'v_yadro', 'vsem', 'hvatat', 'kopit', 'sidit'].flatMap(p => [`${p}:novichok`, `${p}:um06`, `${p}:strateg`])];
