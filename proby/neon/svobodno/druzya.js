@@ -6,7 +6,7 @@
 // Друзья появляются сами — кто сыграл с тобой вдвоём; второй путь — ссылка «Добавь меня» (?drug_id=).
 // «В сети»: открытый телефон кладёт в ящик записку «я тут» (с хранением) в трубку s2d-neon/u/<номер>/s, а ящику
 // оставлено «завещание» — пропал без слов, ящик сам кладёт «не в сети». «Позвать» — письмо в трубку друга …/zov.
-import { svyaz, vkladki } from './svyaz.js';
+import { svyaz, vkladki, KOREN } from './svyaz.js';
 
 import { tx } from './teksty.js';
 import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js';
@@ -21,9 +21,9 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   if (!godno(ya.im)) { ya.im = nabor ? sluchajnoe() : chislo(null, ya.id); pisat(KY, ya); } const moe = () => nabor ? nm(ya) : ya.imya; // своё имя, как его видят другие в этом режиме
   let druzya = chitat(KD, []), sv = null, gotov = false, vidno = !document.hidden; const sost = {}; // sost[id] — последняя записка друга
   const rek = {}; let rekMoj = null, naRek = null; /* рекорды уровней: rek[id] — { ключ уровня: секунды } из трубки друга …/rek; rekMoj — своё письмо, ждёт связи */ const vyz = {}; let vyzMoj = null, naVyz = null; // вызов дня: vyz[id] — письмо друга { den, t, imya } из его трубки …/vyzov; vyzMoj — своё письмо, ждёт связи
-  const DS = O.doska, DT = 's2d-neon/doska/', doska = {}, naDosku = !!DS && (c.Q.get('svyaz') === 'vkladki' || !navigator.webdriver); let vse = false, obT = 0, bylo = ''; // доска игроков: doska[id] — записка { v, imya, t }; роботы проверки на общую доску не пишут и не читают её (живой игрок в сети удлинял шторку и красил сторож рамки)
+  const DS = O.doska, DT = KOREN + '/doska/', doska = {}, naDosku = !!DS && (c.Q.get('svyaz') === 'vkladki' || !navigator.webdriver); let vse = false, obT = 0, bylo = ''; // доска игроков: doska[id] — записка { v, imya, t }; роботы проверки на общую доску не пишут и не читают её (живой игрок в сети удлинял шторку и красил сторож рамки)
   const planObn = () => { if (!obT) obT = setTimeout(() => { obT = 0; const h = igrokiHtml(); if (h !== bylo) c.obnovit(); }, 200); }; // пачка записок — одна перерисовка, и только если список изменился
-  const tr = (id, k) => `s2d-neon/u/${id}/${k}`, esc = s => String(s).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]);
+  const tr = (id, k) => `${KOREN}/u/${id}/${k}`, esc = s => String(s).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]);
   const svoe = () => !!ya.svoe || !/^\D*\d{4}$/.test(ya.imya); /* блок 5, 5.7: имя «Игрок 1234» игрок не выбирал — в поле зовём «Твоё имя», друг видит прежнее */
   const zapiska = () => { if (!gotov) return; const m = { v: vidno ? 1 : 0, im: ya.im, imya: moe(), t: Date.now() }; sv.poslat(m, tr(ya.id, 's'), true); if (naDosku) sv.poslat(m, DT + ya.id, true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей

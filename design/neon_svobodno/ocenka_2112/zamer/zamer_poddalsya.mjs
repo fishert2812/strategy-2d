@@ -29,7 +29,7 @@ function partiya(M, seed, bot, do_ = DO) { const { S, P, nt } = sobrat(UJ, { ...
     if (vidno(S, P, iz, hq2) && z >= 0.5 * hq2.n * bronya(S, P, hq2)) c = hq2;
     else { const vid = S.doma.filter(d => d.vlad !== 1 && d.tip !== 'hq' && vidno(S, P, iz, d)).sort((a, b) => dal(a) - dal(b)); c = vid.find(d => d.n * bronya(S, P, d) < z) || vid.slice().sort((a, b) => a.n - b.n)[0] || (vidno(S, P, iz, hq2) ? hq2 : null); }
     const tk = c && pricel(S, P, iz, c) || c; if (c) shlju(iz, tk.x + RAZB * (r() + r() + r() - 1.5), tk.y + RAZB * (r() + r() + r() - 1.5)); S.sob.length = 0; }
-  return { itog: S.itog || 0, t: S.t, yama, greben, tStop, pl15, hod15, yama5, yamaG, oi: OC.itog(oc, P.svob.ocenka, S.itog === 1, S.t) }; }
+  return { itog: S.itog || 0, t: S.t, yama, greben, tStop, pl15, hod15, yama5, yamaG, oi: OC.itog(oc, P.svob.ocenka, S.itog === 1, S.t), sl: S.itog === 1 ? OC.sled(oc, P.svob.ocenka) : null, dno: oc.hodDno }; }
 const sr = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN, f1 = x => Number.isNaN(x) ? '—' : x.toFixed(1).replace('.', ',');
 function svod(z) { const n = z.length, W = z.filter(q => q.itog === 1), L = z.filter(q => q.itog === 2), U = L.filter(q => q.t >= 30 && q.greben >= 10), k = v => W.filter(q => q.yama >= v).length;
   return [n, `${W.length} (${Math.round(100 * W.length / n)} %)`, n - W.length - L.length, f1(sr(z.map(q => q.t))), k(10), k(25), k(50), f1(sr(W.map(q => q.yama))), `${U.length} (${Math.round(100 * U.length / n)} %)`, f1(sr(U.map(q => q.t))), f1(sr(z.filter(q => q.pl15).map(q => q.pl15[0])))].join(' | '); }
@@ -40,6 +40,7 @@ if (process.env.RABOTNIK) { const k = UR, [b, u] = k.split('.').map(Number), M =
   await new Promise(ok => process.stdout.write(JSON.stringify(o), ok)); process.exit(0); }
 const uroven1 = k => new Promise((ok, net) => { let t = ''; const p = spawn(process.execPath, [fileURLToPath(import.meta.url), N, k, DO], { env: { ...process.env, RABOTNIK: '1' }, stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.on('data', d => t += d); p.on('close', c => c ? net(new Error(k + ': код ' + c)) : ok(JSON.parse(t))); });
 const urovni = UR.split(','), gotovo = await Promise.all(urovni.map(uroven1));
+if (process.env.VYGRUZ) (await import('node:fs')).writeFileSync(process.env.VYGRUZ, JSON.stringify(gotovo.map((o, i) => ({ ur: urovni[i], z: o.z })))); /* выгрузка следов для замера памяти узла (pamyat_uzla.mjs) */
 console.log('кто | партий | побед | не кончились | ср. длина, с | побед с ямой ≥10 | ≥25 | ≥50 | ср. яма в победах | углей | длина угольной партии, с | мой перевес на 15-й с');
 gotovo.forEach((o, i) => { console.log(`\n${urovni[i]} ${o.imya}`); sverka += o.sverka; rash += o.rash; for (const b of BOTY) { vse[b].push(...o.z[b]); console.log(b + ' | ' + svod(o.z[b])); } });
 console.log('\nвсе уровни'); for (const b of BOTY) console.log(b + ' | ' + svod(vse[b]));

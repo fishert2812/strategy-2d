@@ -14,10 +14,10 @@ const SEREDINA = {
   klad(m) { m.dom(0, 0, m.odin(['korzina', 'korzina', 'korobok']), m.cel(...m.G.klad), false); },
   dva(m) { m.dom(m.znak() * m.mezh(2, 3.4), m.mezh(-0.7, 0), m.odin(['korzina', 'korzina', 'korobok']), m.cel(...m.G.klad) - 2, true); },
   pushka(m) { m.dom(0, 0, 'katushka', m.cel(9, 14), false); if (m.da(0.6)) m.dom(m.znak() * m.mezh(2.9, 3.5), m.mezh(-0.6, 0), 'korzina', m.cel(...m.G.daleko), true); },
-  mayak(m) { m.dom(0, 0, 'korzina', m.cel(9, 14), false); const n = m.odin([4, 5]), w = m.znak() * m.mezh(0.5, 0.8), f = m.mezh(0, 6.28); for (let i = 0; i < n; i++) m.kamen({ cx: 0, cy: 0, R: 1.55, f: f + i * 0.51, w, r: 0.4 }); }, // кольцо с двумя воротами: ждёшь окно
-  orekh(m) { m.dom(0, 0, m.odin(['korobok', 'korzina']), m.cel(...m.G.klad), false); const w = m.znak() * m.mezh(0.3, 0.55), f = m.mezh(0, 6.28), r = m.mezh(0.45, 0.55); for (const j of [0, m.odin([0, 0.6])]) if (!j || j > 0) m.kamen({ cx: 0, cy: 0, R: 1.7, f: f + j, w, r }); }, // две челюсти кружат вокруг богатой планеты
-  turniket(m) { const w = m.znak() * m.mezh(0.35, 0.55), f = m.mezh(0, 3.14); m.kamen({ cx: 0, cy: 0, r: 0.5 }); for (const R of [0.95, 1.9]) m.kamen({ cx: 0, cy: 0, R, f, w, r: 0.5 }); m.dom(m.znak() * m.mezh(3.3, 3.5), m.mezh(-0.5, 0), m.odin(['korzina', 'korobok']), m.cel(10, 15), true); }, // балка ходит через середину
-  vihri(m) { const x = m.znak() * m.mezh(2.2, 2.5), y = -m.mezh(0.2, 0.7), w = m.znak() * m.mezh(0.5, 0.75), f = m.mezh(0, 6.28); for (const j of [0, PI]) m.kamen({ cx: x, cy: y, R: 1, f: f + j, w, r: 0.42 }); if (m.da(0.7)) m.dom(0, 0, m.odin(['korzina', 'korobok']), m.cel(9, 15), false); }, // два вихря по бокам, прямая тропа свободна
+  mayak(m) { m.dom(0, 0, 'korzina', m.cel(9, 14), false); const n = m.odin([4, 5]), w = 0, f = m.mezh(0, 6.28); for (let i = 0; i < n; i++) m.kamen({ cx: 0, cy: 0, R: 1.55, f: f + i * 0.51, w, r: 0.4 }); }, // кольцо с двумя воротами: дорога внутрь только с их стороны. Стоит: крутящееся съело 12 залпов из 58 у трёх слепых игроков (23.12), окно закрывалось, пока искры летят
+  orekh(m) { m.dom(0, 0, m.odin(['korobok', 'korzina']), m.cel(...m.G.klad), false); const w = 0, f = m.mezh(0, 6.28), r = m.mezh(0.45, 0.55); for (const j of [0, m.odin([0, 0.6])]) if (!j || j > 0) m.kamen({ cx: 0, cy: 0, R: 1.7, f: f + j, w, r }); }, // богатая планета в скорлупе: две челюсти стоят, бить надо между ними
+  turniket(m) { const w = m.znak() * m.mezh(0.21, 0.33), f = m.mezh(0, 3.14); m.kamen({ cx: 0, cy: 0, r: 0.5 }); for (const R of [0.95, 1.9]) m.kamen({ cx: 0, cy: 0, R, f, w, r: 0.5 }); m.dom(m.znak() * m.mezh(3.3, 3.5), m.mezh(-0.5, 0), m.odin(['korzina', 'korobok']), m.cel(10, 15), true); }, // балка ходит через середину
+  vihri(m) { const x = m.znak() * m.mezh(2.2, 2.5), y = -m.mezh(0.2, 0.7), w = m.znak() * m.mezh(0.3, 0.45), f = m.mezh(0, 6.28); for (const j of [0, PI]) m.kamen({ cx: x, cy: y, R: 1, f: f + j, w, r: 0.42 }); if (m.da(0.7)) m.dom(0, 0, m.odin(['korzina', 'korobok']), m.cel(9, 15), false); }, // два вихря по бокам, прямая тропа свободна
   skala(m) { const f = okr(m.znak() * m.mezh(0, 0.5)), n = 2, r = 0.42; m.sv.kamni.push({ cx: 0, cy: 0, r }); for (let i = 1; i <= n; i++) for (const q of [0, 1]) m.sv.kamni.push({ cx: 0, cy: 0, R: okr(i * r * 1.9), f: okr(f + q * PI), w: 0, r }); m.dom(m.znak() * m.mezh(3.3, 3.5), m.mezh(-0.4, 0), 'korzina', m.cel(8, 13), true); }, // стена посередине: в лоб нельзя, дорога по краю
 };
 const PODSTUP = {
@@ -36,7 +36,7 @@ const KRAJ_ = {
   net() {},
   zerkala(m) { const d = m.mezh(1.4, 2), y = m.znak() * m.mezh(d + 0.7, 4.2); m.zerkalo(m.znak(), y - d, y + d); }, // зеркало не достаёт до середины края: иначе Ядро с первой секунды бьёт отскоком в Ядро и бой кончается за 19 с
   spina(m) { const x = m.znak() * m.mezh(1.4, 1.7); m.portal([m.yx + x, -7], [x - m.yx, 7]); m.duga(m.yx, -YADRO, m.mezh(2.7, 2.9), PI / 2, m.mezh(0.4, 0.55), 0.4); }, // спереди Ядро прикрыто щитом, за спиной портал
-  lift(m) { const x = m.znak() * m.mezh(3.3, 3.7), y = m.mezh(3.4, 4.6); m.portal([x, -y], [x, y]); },
+  lift(m) { const x = m.znak() * m.mezh(3.3, 3.7), y = m.mezh(3.4, 4.6); m.portal([x, -y], [-x, y]); }, // выход крест-накрест: залп прямо из Ядра в портал выходит точно на чужое Ядро. Прежний выход на той же стороне выпускал искры за край поля
   vorota(m) { const R = m.mezh(2.75, 3.1), g = m.mezh(0.36, 0.42), p = m.mezh(0.13, 0.2); for (const q of [-1, 1]) m.duga(m.yx, -YADRO, R, PI / 2 + q * (g + p), p, 0.34, 2); }, // створки перед Ядром: прямая узкая, бока закрыты
 };
 // «Россыпь»: поле крошек под закон «Попкорн». Крошки стоят фигурой, а не шумом.
