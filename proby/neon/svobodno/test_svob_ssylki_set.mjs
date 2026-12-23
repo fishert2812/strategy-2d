@@ -115,9 +115,9 @@ console.log('2) приложение: ссылки начинаются с ад�
   nado(new RegExp('^' + METKA.replace(/[.]/g, '\\.') + '\\?drug=\\d{5}(&b=\\d)?$').test(vOkne) && del.url === vOkne && String(del.text).includes(vOkne) && !/capacitor:|127\.0\.0\.1/.test(vOkne + del.text), `«Позвать», касание своей сети на мосту: ссылка «${vOkne}», в письме другу «${del.text}»`);
   pasp.pozvat = vOkne; nado(!p.osh.length, `ошибок нет${p.osh.length ? ': ' + p.osh.join(' | ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1, metka: 1 }); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.4, null, { timeout: 15000 });
-  await p.evaluate(() => window.__neon.konec(1, 2)); await p.waitForSelector('[data-m="pobej"]', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500); await p.click('[data-m="pobej"]').catch(() => {}); await p.waitForTimeout(300);
-  const u = await p.evaluate(() => window.__neon.pobej || ''), del = await p.evaluate(() => window.__del[0] || {}), im = +(new URL(u || METKA).searchParams.get('im') || -1);
-  nado(u.startsWith(METKA + '?pobej=4.0.') && IM.godno(im) && del.url === u, `«Побей моё время» после победы: ${u.slice(0, 60)}… число имени ${im}, в окно «Поделиться» ушла она же`); await p.zakryt(); }
+  await p.evaluate(() => window.__neon.konec(1, 2)); await p.waitForSelector('#menu.itog button, #konec.on button', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500);
+  const r = await p.evaluate(() => ({ knopok: document.querySelectorAll('#menu.itog button, #konec.on button').length, drugu: document.querySelectorAll('[data-m="pobej"]').length }));
+  nado(r.knopok > 0 && r.drugu === 0, `после победы кнопок ${r.knopok}, «Отправить уровень другу» нет (описание игры, 06_itog): ${r.drugu}`); await p.zakryt(); }
 
 console.log('3) браузер: ссылки с адреса страницы, даже когда в данных есть ssylki.veb');
 { const p = await otkryt({ metka: 1, pam: '1' }); const cap = await p.evaluate(() => !!window.Capacitor), dr = await p.evaluate(() => window.__onlajn.DR.ssylka()); await vdvoem(p, false);

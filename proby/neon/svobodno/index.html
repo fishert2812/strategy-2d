@@ -522,6 +522,9 @@ body.nebkarta #menu .dokk[data-m="nebdom"] img { width: 34px; height: 34px; bord
 body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } body.dom3 #menu .dokk[data-m="drug"], body.dom3 #menu .dokk[data-m="obzor"] { visibility: hidden !important; }
 #celb { position: fixed; left: 122px; right: 122px; top: calc(env(safe-area-inset-top) + 38px); height: 3px; border-radius: 2px; background: #ffd28a; box-shadow: 0 0 6px rgba(255, 200, 110, 0.7); pointer-events: none; } body:has(#menu.on) #celb, body:has(#konec.on) #celb { visibility: hidden; }
 #peremeshat { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); width: 56px; height: 56px; padding: 0; border: 0; border-radius: 28px; background: rgba(15, 18, 48, 0.78); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; font-size: 28px; z-index: 5; } #peremeshat.on { display: flex; } #peremeshat .ik { transition: rotate 0.35s cubic-bezier(.3, 1.4, .5, 1); } #peremeshat.krut .ik { animation: peremes 0.4s cubic-bezier(.3, 1.3, .5, 1); } @keyframes peremes { from { rotate: -180deg; scale: 0.8; } } #peremeshat:active { scale: 0.94; } body:has(:is(#menu, #konec).on) #peremeshat { display: none; } /* случайный бой: другая карта до первого выстрела */
+/* Новый главный экран (glavnyj_igry.js): прежнее меню под ним без вида, окна поверх него — на весь экран */
+body.glvk #igry { display: none; } body.glvk #menu.dom { background: #04060c; } body.glv #menu.dom > * { visibility: hidden; pointer-events: none; } body.glv #menu.dom::before { content: ''; position: fixed; left: 50%; top: 41%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #bff4ff; box-shadow: 0 0 18px #35c7e0; display: block !important; animation: glvd 1.6s ease-in-out infinite alternate; } @keyframes glvd { from { opacity: 0.4; } }
+body.glv #menu.list { z-index: 80; background: #04060c !important; } body.glv #menu.list > *:not(.shtorka) { display: none; } body.glv #menu.list .shtorka { top: 0; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(90% 50% at 50% 100%, #0a2233, #04060c); padding-top: calc(env(safe-area-inset-top) + 62px); overflow-y: auto; animation: none; } body.glv #menu.list .ruchka { display: none; } body.glv .glvn { position: fixed; z-index: 2; left: 16px; top: calc(env(safe-area-inset-top) + 8px); width: 44px; height: 44px; border: 0; background: none; color: #e9edf7; font: 500 34px/1 Inter, system-ui, sans-serif; }
 </style>
 </head>
 <body>
@@ -676,6 +679,10 @@ imena.js
 ishod.js
 karty.js
 koloda.js
+ekran_glavnyj.js
+glavnyj_igry.js
+ekran_igry.js
+ekran_igry_sceny.js
 dvoih.js
 polya_dvoih.js
 ekran_dvoih.js
