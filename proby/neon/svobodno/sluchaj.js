@@ -3,11 +3,11 @@
 // Прогресс похода, звёзды и меру игрока случайный бой не трогает (itog.js → schet: партия с karta не в счёт).
 import { sozdat as sozdatKarty } from './karty.js';
 const PAMYAT = 'neon_karty', NACHATA = 'neon_karta_boj'; // NACHATA — карта, которую показали и не доиграли: перезагрузка и «Домой» её не теряют. PAMYAT — последние зёрна этого телефона: новая карта на них не похожа
-export function sozdat({ KJ, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk }) {
+export function sozdat({ KJ, bezZakonov = false, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk }) {
   const K = sozdatKarty(KJ); let kn = null, zhdu = null, tochka = null; // tochka — бой открыт точкой на сети: одно поле до ухода домой, кнопки «другая карта» нет
   const pov = zerno => { const k = K.karta(zerno), stol = k.zakony.find(z => D.opyty.some(o => o.k === z && o.zakon)) || ''; // закон стола (ветер, ком…) игра берёт как zakon, законы выстрела — галочками zk
     return { semya: zerno % 1e9, stupen: KJ.igra.stupen, uzel: 0, zakon: stol, stol: '', ur: 0, karta: zerno, imyaKarty: k.imya, pole: { doma: k.doma, sv: k.sv, yadro: k.yadro }, zk: k.zakony.filter(z => z !== stol) }; };
-  function nachat(zerno = null) { if (tochka && zerno == null) zerno = tochka.zerno; if (zerno == null && !zhdu && !partiyaKarty()) { zerno = hran(NACHATA) || null; if (zerno != null && !K.karta(zerno)) zerno = null; /* поле ушло из запаса после обновления: берём новое, а не пустой экран */ } const ist = hran(PAMYAT) || []; if (zerno == null) { zerno = K.sleduyushchaya(ist, 'boj', Math.floor(Math.random() * 2 ** 32)); hran(PAMYAT, [...ist, zerno].slice(-KJ.dalshe)); }
+  function nachat(zerno = null) { if (tochka && zerno == null) zerno = tochka.zerno; if (zerno == null && !zhdu && !partiyaKarty()) { zerno = hran(NACHATA) || null; if (zerno != null && !K.karta(zerno)) zerno = null; /* поле ушло из запаса после обновления: берём новое, а не пустой экран */ } const ist = hran(PAMYAT) || []; if (zerno == null) { zerno = K.sleduyushchaya(ist, 'boj', Math.floor(Math.random() * 2 ** 32), { bezZakonov }); /* проба одного закона: карта без своих законов */ hran(PAMYAT, [...ist, zerno].slice(-KJ.dalshe)); }
     novaya(pov(zerno)); zhdu = S(); zhdu.zhdet = vystrel; if (!tochka) hran(NACHATA, zerno); knopka(); return zerno; }
   const partiyaKarty = () => { const p = partiya(); return p && p.karta != null; };
   const stoit = () => !!(zhdu && zhdu === S() && !zhdu.poslano && !zhdu.itog);
