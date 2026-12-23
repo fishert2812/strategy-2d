@@ -31,14 +31,21 @@ export function sozdatFon(THREE, scene, V, profil, tkan = null) {
       }` });
   // Ткань поля. Чёрного фона не бывает: пока новая считается (доли секунды) или картина ещё едет, стоит прежняя картинка — ткань прошлого поля или паутина; готовая проступает поверх неё за poyav_s.
   // Поле то же (партия приготовлена, пока игрок на главном экране) — ткань уже стоит, с первого кадра боя. Не посчиталась — прежняя паутина с прежней яркостью
-  let yar = V.pole_yarko ?? 1, yarT = null, yarOt = 0, novaya = null, shag = 0, pole = '', kadrT = 0; const SHAGOV = 8, yarkost = k => { yar = k; prostoj.color.setScalar(k); if (zm) zm.uniforms.yarko.value = k; };
+  let yar = V.pole_yarko ?? 1, yarT = null, yarOt = 0, novaya = null, shag = 0, pole = '', kadrT = 0, svetla = null, svT = 0, svN = 0, svY = 1, svKuda = 1; const SHAGOV = 8, yarkost = k => { yar = k; prostoj.color.setScalar(k); if (zm) zm.uniforms.yarko.value = k; };
   const razmer = (w, h) => { if (cv.width !== w || cv.height !== h) tex.dispose(); /* лист другого размера (поворот телефона, окно открылось без размера): видеочип держит место под прежний, без этого фон остаётся старым и растянутым */ cv.width = w; cv.height = h; };
-  const tkat = (S, w, h, hw, hh, cy, radius, put) => { const T = V.tkan, W = Math.min(w, T.shirina), H = Math.round(W * h / w), staraya = () => { pole = ''; yarT = null; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(S, w, h, hw, hh, cy)); };
+  const tkat = (S, w, h, hw, hh, cy, radius, put) => { const T = V.tkan, W = Math.min(w, T.shirina), H = Math.round(W * h / w), staraya = () => { pole = ''; svetla = null; yarT = null; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(S, w, h, hw, hh, cy)); };
     const doma = S.doma.map(d => [(d.x + hw) / (2 * hw), (cy + hh - d.y) / (2 * hw), radius(d) / (2 * hw)]), z = { doma, tiho: (S.portaly || []).map(p => [(p.x + hw) / (2 * hw), (cy + hh - p.y) / (2 * hw), T.portal]), W, H, put: put ? S.doma.findIndex(d => d.tip === 'hq' && d.vlad === 1) : -1, zerno: doma.reduce((s, d) => (s * 31 + Math.round(d[0] * 997) + Math.round(d[1] * 991)) % 1e6, 7) };
     const eto = JSON.stringify([z, w, h]); if (eto === pole) return; if (cv.width !== w || cv.height !== h) staraya(); pole = eto;
-    tkan.zovi(z, k => { novaya = document.createElement('canvas'); novaya.width = k.width; novaya.height = k.height; novaya.getContext('2d').putImageData(k, 0, 0); yarOt = yar; yarT = 0; shag = 0; if (performance.now() - kadrT > 250) proyavit(V.tkan.poyav_s); /* поле не на экране (игрок дома): ткань встаёт сразу, бой открывается уже на ней */ }, staraya); };
+    svetla = null; const list = k => { const o = document.createElement('canvas'); o.width = k.width; o.height = k.height; o.getContext('2d').putImageData(k, 0, 0); return o; };
+    tkan.zovi(z, (k, k2) => { novaya = list(k); if (k2) { svetla = list(k2); svT = 0; svY = 1; svKuda = z.doma[z.put][1] * w / h; } yarOt = yar; yarT = 0; shag = 0; if (performance.now() - kadrT > 250) proyavit(V.tkan.poyav_s); /* поле не на экране (игрок дома): ткань встаёт сразу, бой открывается уже на ней */ }, staraya); };
   const proyavit = dt => { yarT = Math.min(1, yarT + dt / V.tkan.poyav_s); yarkost(yarOt + (V.tkan.yarkost - yarOt) * yarT); const n = Math.floor(yarT * SHAGOV); if (n <= shag) return; // лист уходит в видеочип SHAGOV раз, а не каждый кадр
     const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = (n - shag) / (SHAGOV - shag); g.drawImage(novaya, 0, 0, cv.width, cv.height); g.globalAlpha = 1; tex.needsUpdate = true; shag = n; if (yarT === 1) novaya = null; };
+  // Свет прошлой победы приходит: корни под моим Ядром тёмные, от нижнего края вверх по ним бежит импульс, за ним они остаются голубыми. Один раз за бой. Отвечает true в миг, когда импульс вошёл в Ядро
+  const impuls = dt => { const I = V.tkan.put, g = cv.getContext('2d'), w = cv.width, h = cv.height, sw = svetla.width, sh = svetla.height, st = (a, b, y) => Math.min(1, Math.max(0, (y - a) / (b - a)));
+    svT = Math.min(1, svT + dt / I.impuls_s); const n = Math.floor(svT * I.shagov); if (n <= svN && svT < 1) return false; svN = n; const y = 1 + (svKuda - 1) * svT * (2 - svT) /* доля высоты: влетает быстро, у Ядра мягче */, gl = I.golova, polosa = (a, b, alfa) => { if (b > a && alfa > 0) { g.globalAlpha = alfa; g.drawImage(svetla, 0, a * sh, sw, (b - a) * sh, 0, a * h, w, (b - a) * h); } };
+    g.globalCompositeOperation = 'source-over'; polosa(y, Math.min(1, svY + gl), 1); // пройденное — голубое, прежняя голова стёрта
+    if (svT < 1) { g.globalCompositeOperation = 'lighter'; const N = 10; for (let i = 0; i < N; i++) { const a = y + gl * i / N; polosa(a, Math.min(1, a + gl / N), 0.98 * st(0, 0.25, (i + 0.5) / N) * (1 - st(0.25, 1, (i + 0.5) / N))); polosa(a, Math.min(1, a + gl / N), 0.98 * st(0, 0.25, (i + 0.5) / N) * (1 - st(0.25, 0.7, (i + 0.5) / N))); } }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; tex.needsUpdate = true; svY = y; if (svT < 1) return false; svetla = null; svN = 0; return true; };
   const doOtr = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
   // zapret — планеты поля в пикселях холста и пары соседей (связи): ядра фона туда не ставим, мосты мимо, чтобы фон не казался целью
   function narisovat(w, h, zapret = { pl: [], pary: [] }) {
@@ -80,13 +87,13 @@ export function sozdatFon(THREE, scene, V, profil, tkan = null) {
     vKadre: () => vid.visible && !!byl && cv.width > 64, // сторож: лист паутины в кадре и картинка партии нарисована
     kartinka(W, H) { if (!W || !H) return ''; /* окно ещё без размера: картинку не запоминаем */ if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
-    obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch, radius = null, put = false) { // radius — размер планеты: дан, значит включена ткань поля; put — показать свет прошлой победы
-      vid.visible = !!vkl; mesto = null; if (!vkl) return; kadrT = performance.now();
+    obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch, radius = null, put = false, boj = false) { // radius — размер планеты: дан, значит включена ткань поля; put — показать свет прошлой победы, boj — партия идёт, пора ему прийти. Отвечает true, когда свет вошёл в Ядро
+      vid.visible = !!vkl; mesto = null; if (!vkl) return false; kadrT = performance.now();
       const w = Math.max(64, Math.round(W * V.melko)), h = Math.max(64, Math.round(H * V.melko));
-      if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; if (tkan && radius && kluch && kluch.doma) tkat(kluch, w, h, hw, hh, cy, radius, put); else { if (tkan) tkan.stop(); yarT = null; pole = ''; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); } }
-      if (yarT !== null && yarT < 1) proyavit(dt);
+      if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; if (tkan && radius && kluch && kluch.doma) tkat(kluch, w, h, hw, hh, cy, radius, put); else { if (tkan) tkan.stop(); yarT = null; svetla = null; pole = ''; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); } }
+      if (yarT !== null && yarT < 1) proyavit(dt); const prishel = !!svetla && boj && yarT === 1 && impuls(dt);
       const d = 1 + Math.sin(chas * V.dyhanie.skorost) * V.dyhanie.razmah; // фон медленно дышит
-      mesto = { hw, hh, cy, d }; prosto();
+      mesto = { hw, hh, cy, d }; prosto(); return prishel;
     },
     // listy — два прежних листа зарева (их место, размер, цвет и яркость правит игра, сами они скрыты); null — фон без зарева, прежний материал. Зовётся после obnovit. Отвечает, считает ли фон зарево
     zarevo(renderer, listy, kam) { if (!mesto || !listy || !profil) { if (mesto) prosto(); return false; }
