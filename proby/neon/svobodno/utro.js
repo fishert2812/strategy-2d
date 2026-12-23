@@ -1,5 +1,6 @@
 // utro.js — «Утро»: сеть помнит вчерашний бой и утром возвращает его миг, но с другой стороны (АРИЗ design/neon_svobodno/utro_2312/ariz_utro_2312.md).
 // Здесь только правило: снять миг, повернуть поле, хранить день. Экрана модуль не касается. Числа — neon.json → svob.utro.
+import * as N from './nedelya.js';
 const KEY = 'neon_utro';
 export const dolya = S => { let a = 0, b = 0; for (const d of S.doma) if (d.vlad === 1) a += d.n; else if (d.vlad === 2) b += d.n; for (const w of S.voiny) if (!w.ubit) { if (w.vlad === 1) a++; else if (w.vlad === 2) b++; } return a + b ? a / (a + b) : 0.5; };
 const o2 = x => Math.round(x * 100) / 100;
@@ -42,7 +43,7 @@ export const klyuch = KEY;
 // o.vec — миги, ждущие своего утра; o.sp — миг, что зовёт сейчас: ключ боя, заход n, день прихода; o.vz — { ключ: сколько заходов взято }; o.ruka — почерк игрока (ten.js).
 export function sozdat(K) {
   const sut = t => Math.floor((t - new Date(t).getTimezoneOffset() * 60000 - K.V().granica_ch * 3600000) / 86400000), seg = () => sut(K.chas());
-  const chit = () => { const o = K.hran(KEY) || {}; return { vec: Array.isArray(o.vec) ? o.vec : [], sp: o.sp || null, vz: o.vz || {}, ruka: o.ruka || null, fora: +(o.fora ?? K.V().fora[2]) }; }, pisat = o => K.hran(KEY, o);
+  const chit = () => { const o = K.hran(KEY) || {}; return { vec: Array.isArray(o.vec) ? o.vec : [], sp: o.sp || null, vz: o.vz || {}, ruka: o.ruka || null, fora: +(o.fora ?? K.V().fora[2]), nd: Array.isArray(o.nd) ? o.nd : [], polya: Array.isArray(o.polya) ? o.polya : [] }; }, pisat = o => K.hran(KEY, o);
   // Самый острый миг из прошлых дней, сначала новые места. Сегодняшние ждут утра
   const luchshij = (o, d) => o.vec.filter(x => x.d < d).sort((a, b) => (o.vz[a.k] || 0) - (o.vz[b.k] || 0) || b.nak - a.nak)[0] || null;
   const polozhit = (o, x) => { o.vec = [...o.vec.filter(q => q.k !== x.k), x].sort((a, c) => c.d - a.d || c.nak - a.nak).slice(0, K.V().pomnit); };
@@ -52,6 +53,8 @@ export function sozdat(K) {
     // Миг, который ждёт сейчас; null — звать некуда. pob: 1 — вчера победил игрок (зовём с той стороны), 2 — проиграл (верни этот миг)
     tochka() { const s = utro().sp; return s && { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob }; },
     zavtra() { const o = utro(), s = o.sp ? null : luchshij(o, seg() + 1); return s && { k: s.k, n: s.n || 1, m: s.m, pob: s.pob }; }, // что придёт завтра, если сегодня звать больше некуда
+    nedelya: () => { const o = chit(); return { nd: o.nd.map(q => q.p), polya: o.polya }; }, // планеты взятых мигов и собранные поля, новое первым
+    svoe(pobeda, t) { const o = chit(), f = o.polya[0]; if (!f) return; if (pobeda && (!f.t || t < f.t)) f.t = Math.round(t); f.igral = 1; pisat(o); },
     vzyatye: () => chit().vz, ruka: () => chit().ruka, fora: () => chit().fora,
     // Обычный бой кончился: L — перелом (perelom), r — почерк после боя
     boj(b, L, r) { const o = chit(); if (r) o.ruka = r; if (L && !(o.sp && o.sp.k === b.k)) { const byl = o.vec.find(q => q.k === b.k); if (!byl || byl.nak <= L.nak) polozhit(o, { ...b, m: L.m, nazad: L.nazad, pob: L.pob, nak: o2(L.nak), d: seg() }); } pisat(o); },
@@ -59,7 +62,7 @@ export function sozdat(K) {
     itog(pobeda, L) {
       const V = K.V(), o = chit(), s = o.sp; if (!s) return null; o.fora = o2(Math.max(V.fora[0], Math.min(V.fora[1], o.fora + V.shag * (pobeda ? 1 - V.dolya_igroka : -V.dolya_igroka))));
       if (!pobeda) { s.pop++; s.pd = seg(); if (s.pop % V.posle_popytok === 0 && s.nazad && s.nazad.length) s.m = s.nazad.shift(); /* не выходит — миг отступает раньше, туда, где ты был сильнее */ pisat(o); return { vzyal: false, k: s.k, n: s.n }; }
-      o.vz[s.k] = Math.max(o.vz[s.k] || 0, s.n); o.sp = null; const otvet = !!L && s.n < V.zahodov; if (otvet) { const { pd, ...b } = s; polozhit(o, { ...b, m: povernut(L.m), nazad: L.nazad.map(povernut), pob: 1, n: s.n + 1, nak: o2(L.nak || 0), d: seg() }); } pisat(o); return { vzyal: true, k: s.k, n: s.n, otvet };
+      o.vz[s.k] = Math.max(o.vz[s.k] || 0, s.n); const Vn = V.nedelya, pl = Vn && N.planeta(s.m, o.nd.map(q => q.p), Vn); let sobrano = null; if (pl) { o.nd.push({ p: pl, k: s.k, m: s.m, b: s.b, zk: s.zk, zakon: s.zakon, semya: s.semya }); if (o.nd.length >= Vn.migov) { sobrano = { p: o.nd.map(q => q.p), migi: o.nd.map(({ p, ...q }) => q), t: 0 }; o.polya = [sobrano, ...o.polya].slice(0, Vn.pomnit); o.nd = []; } } o.sp = null; const otvet = !!L && s.n < V.zahodov; if (otvet) { const { pd, ...b } = s; polozhit(o, { ...b, m: povernut(L.m), nazad: L.nazad.map(povernut), pob: 1, n: s.n + 1, nak: o2(L.nak || 0), d: seg() }); } pisat(o); return { vzyal: true, k: s.k, n: s.n, otvet, sobrano: !!sobrano };
     },
   };
 }
