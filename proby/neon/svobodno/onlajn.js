@@ -103,7 +103,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function vosstanovit(m) { // вернулся после вылета: друг прислал точно известное поле, ходы после него и свой такт
     vozvrat = false; if (rol === 'h') gost = m.ot; svR = !!m.sv; zkK = zkProv(m.zk); msK = 0; kzK = kzDa() ? KOL.prinyat(kod, m.kz) : null; vzK = vzDa() && Array.isArray(m.vz) ? VC().prinyat(kod, m.vz) : null; start(m.semya, m.pl || ''); /* месть вернувшегося лежит в присланном поле */
     Kc = rng(m.s); Kc.sob = []; SV.sbros(); dozhd = []; tc = m.tc; sled[tc] = otp(Kc); vvod = {}; for (const [T, kto, iz, v, t] of m.vv) (vvod[T] = vvod[T] || []).push([kto, iz, v, t]);
-    K = klon(Kc); tik = tc; vpered(K, Math.max(0, m.k - tc), null); chuzhK = m.k; znaet = true; schet = [m.schet[1], m.schet[0]]; V.poslano = 1; V.sob.length = 0; vid([]);
+    K = klon(Kc); tik = tc; vpered(K, Math.max(0, m.k - tc), null); chuzhK = m.k; znaet = true; schet = [m.schet[1] | 0, m.schet[0] | 0]; V.poslano = 1; V.sob.length = 0; vid([]);
     $('podskazka').textContent = TX('vernulsya'); OT.z('вдвоём', 'вернулся в партию', 'т' + tc, 'друг на т' + m.k);
   }
   function zaderzhatNazad() { // Андроид: жест «назад» с края экрана не закрывает партию, а открывает паузу (запись в истории ставится по касанию)
