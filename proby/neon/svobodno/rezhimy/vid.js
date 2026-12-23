@@ -1,5 +1,6 @@
 // Экран режимов: фон, планеты и свет (искры, лучи, кольца). Правил здесь нет. Три вызова рисования на кадр: фон, планеты, свет.
 import * as THREE from '../../../zaplyv/three.module.min.js';
+import { sozdatTkanRezhima } from './tkan_rezhima.js';
 
 export const CVET = [[0.56, 0.54, 0.74], [0.1, 0.89, 1.0], [1.0, 0.24, 0.5]];
 const SHUM = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -22,7 +23,7 @@ float gr=smoothstep(-.12,.12,zal*3.2-1.6-dot(p,vec2(cos(D.x),sin(D.x)))+(f-.5)*.
 float in_=smoothstep(1.,.965,e),nz=sqrt(max(0.,1.-min(e,1.)*min(e,1.))),sv=max(0.,dot(vec3(p/kr,nz),normalize(vec3(-.5,.65,.6))));
 vec3 m=kol*(.09+.95*f*f)+vec3(.02,.02,.06);m*=.45+1.05*sv;m*=mix(.55,1.,smoothstep(.15,.75,e));m+=kol*pow(e,7.)*(.75+.5*en);m+=mix(kol,vec3(1.),.75)*smoothstep(.9,.98,e)*.55;m+=kol*.35*en*(1.-e)*(.6+.4*sin(t*2.6+se));
 if(kl>0.)m+=mix(kol,vec3(1.),.6)*smoothstep(1.02,1.45,r)*(1.1+D.z);
-if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=0.;if(e<1.)y=fbm(p*2.6-normalize(p+1e-4)*t*.5);m=mix(kol,vec3(1.,.95,.85),.1+.18*y)*(.4+1.*en)*(.5+.95*y)+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.25),1.6)*en*1.3;}
+if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=0.;if(e<1.){vec2 n=p/(r+.35);float a=fract(t*.12),b=fract(a+.5);y=mix(fbm(p*2.6-n*a*1.6+3.),fbm(p*2.6-n*b*1.6+11.),abs(a*2.-1.));}float zh=pow(clamp(y*1.5-.25,0.,1.),1.4);m=mix(kol*vec3(.55,.22,.1),kol,zh)*(.75+.7*en)+mix(kol,vec3(1.,.97,.88),.6)*zh*zh*(.35+.6*en)+kol*pow(e,5.)*.8+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.15),2.)*(.12+1.2*en);}
 m+=vec3(1.)*min(ud,1.)*.7;float ar=max(0.,e-1.);vec3 o=kol*exp(-ar*5.5)*(.34+.3*en+ud*.6+D.z*.45)*step(.96,e);
 if(tip>.5&&tip<1.5){float g=abs(r-1.34);o+=kol*(exp(-g*g*900.)*.75+exp(-g*9.)*.12);}
 o*=smoothstep(2.2,1.7,r);vec3 z=m*in_+o*(1.-in_);z=mix(z,vec3(dot(z,vec3(.3,.5,.2)))*(kol*.6+.4),son*.45)*(1.-.58*son);gl_FragColor=vec4(z,in_*.97);}`;
@@ -44,9 +45,12 @@ export function sozdat(koren, P, chetkost = 1.5) {
   const cel = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), fonM = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: FON, uniforms: { razm: { value: new THREE.Vector2(9, 19) } }, depthTest: false, depthWrite: false });
   const kop = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;uniform vec2 sd;void main(){u=uv+sd;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'precision mediump float;varying vec2 u;uniform sampler2D k;uniform float v;void main(){gl_FragColor=vec4(texture2D(k,u).rgb*(1.+v),1.);}', uniforms: { k: { value: cel.texture }, sd: { value: new THREE.Vector2() }, v: { value: 0 } }, depthTest: false, depthWrite: false });
   const fon = new THREE.Mesh(kv, kop); fon.frustumCulled = false; fon.renderOrder = 0; sc.add(fon);
-  const V = { chastichki: [], kolca: [], luchi: [], tryas: 0, vsp: 0, sdvig: [0, 0], W: 1, H: 1, m: 1, n: 0, el: r.domElement };
+  const V = { chastichki: [], kolca: [], luchi: [], tryas: 0, vsp: 0, sdvig: [0, 0], W: 1, H: 1, m: 1, n: 0, el: r.domElement }, tkan = sozdatTkanRezhima(); let tkT = null, pole = null, poyav = 1, yarko = 0, tkS = 0; // tkT — фон из картины сети, yarko — насколько он проступил; прежний фон (cel) виден, только если ткань не посчиталась
   V.razmer = () => { const W = koren.clientWidth || innerWidth, H = koren.clientHeight || innerHeight; if (!W || !H) return; V.W = W; V.H = H; r.setPixelRatio(Math.min(chetkost, devicePixelRatio || 1)); r.setSize(W, H, false); const vys = Math.max(P.shir * H / W, P.vys + 1.2); V.m = H / vys; kam.top = vys / 2; kam.bottom = -vys / 2; kam.right = vys * W / H / 2; kam.left = -kam.right; kam.updateProjectionMatrix();
-    cel.setSize(Math.ceil(W), Math.ceil(H)); fonM.uniforms.razm.value.set(vys * W / H, vys); const s = new THREE.Scene(), q = new THREE.Mesh(kv, fonM); q.frustumCulled = false; s.add(q); r.setRenderTarget(cel); r.render(s, kam); r.setRenderTarget(null); };
+    cel.setSize(Math.ceil(W), Math.ceil(H)); fonM.uniforms.razm.value.set(vys * W / H, vys); const s = new THREE.Scene(), q = new THREE.Mesh(kv, fonM); q.frustumCulled = false; s.add(q); r.setRenderTarget(cel); r.render(s, kam); r.setRenderTarget(null); if (pole) sotkat(); };
+  const sotkat = () => { const e = d => { const q = V.naEkran(d.x, d.y); return [q.x / V.W, q.y / V.W, d.R * V.m / V.W]; }, z = pole.pl.find(d => d.tip === 2); tkan.zovi({ k: pole.k, doma: pole.pl.map(e), zvezda: z ? e(z) : [0.5, V.H / V.W / 2], steny: [-1, 1].map(s => V.naEkran(s * P.shir / 2, 0).x / V.W), v: V.H / V.W }, (holst, s) => { if (tkT) tkT.dispose(); tkT = new THREE.CanvasTexture(holst); tkT.generateMipmaps = false; tkT.minFilter = THREE.LinearFilter; kop.uniforms.k.value = tkT; poyav = s; if (!yarko) tkS = performance.now(); }, () => { kop.uniforms.k.value = cel.texture; tkT = null; poyav = 1; tkS = 0; pole.staryj = true; }); };
+  // Новое поле: k — игра, pl — планеты экрана. Фон темнеет и проступает заново: сеть сходится к новому полю
+  V.pole = (k, pl) => { pole = { k, pl }; yarko = 0; if (tkT) tkT.dispose(); tkT = null; sotkat(); };
   V.vPole = (x, y) => ({ x: (x - V.W / 2) / V.m, y: (V.H / 2 - y) / V.m }); V.naEkran = (x, y) => ({ x: V.W / 2 + x * V.m, y: V.H / 2 - y * V.m });
   // Свет кадра: положить одно пятно. yarch больше 1 — почти белое.
   V.svet = (x, y, ug, dl, sh, k, yarch, tip = 0) => { const i = V.n; if (i >= sv.n) return; V.n++; sv.A.a.setXYZW(i, x, y, ug, 0); sv.A.b.setXYZW(i, dl, sh, yarch, tip); sv.A.c.setXYZ(i, k[0], k[1], k[2]); };
@@ -58,6 +62,6 @@ export function sozdat(koren, P, chetkost = 1.5) {
     for (const c of V.kolca) { c.t += dt; const o = Math.min(1, c.t / c.z), q = 1 - Math.pow(1 - o, 3), R = (c.r0 + (c.r1 - c.r0) * q) * 2.32; V.svet(c.x, c.y, 0, R, R, c.k, (1 - o) * c.yarch, 1); } V.kolca = V.kolca.filter(c => c.t < c.z);
     planety.forEach((d, i) => { pl.A.a.setXYZW(i, d.x, d.y, d.R, d.son || 0); pl.A.b.setXYZW(i, d.vlad, d.klyuv || 0, d.a || 0, d.ud || 0); pl.A.c.setXYZW(i, d.tip, d.seed, d.en, d.zal); pl.A.d.setXYZ(i, d.zug || 0, d.byl, d.svetit || 0); });
     pl.g.instanceCount = planety.length; sv.g.instanceCount = V.n; for (const o of [pl, sv]) for (const k in o.A) o.A[k].needsUpdate = true;
-    V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); kop.uniforms.v.value = V.vsp * 1.6; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
-  V.ubrat = () => { pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
+    V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); if (pole && (tkT || pole.staryj)) yarko = Math.min(1, (performance.now() - tkS) / 1000 / poyav); /* по часам, а не по времени боя: замедление и пауза проявку не держат */ kop.uniforms.v.value = (pole ? yarko * yarko * (3 - 2 * yarko) : 1) * (1 + V.vsp * 1.6) - 1; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
+  V.ubrat = () => { tkan.stop(); if (tkT) tkT.dispose(); pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
   V.razmer(); return V; }
