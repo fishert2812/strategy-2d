@@ -1,7 +1,7 @@
 // «Бросок» и «Сверхновая»: чем кончится залп, если отпустить палец сейчас. Пробные искры летят по настоящим правилам boj.js, счёт — общий с походом (../schet_zalpa.js).
 // Руку не ведёт и линию не рисует: только говорит, каким станет число на каждой планете, куда искры придут, — и на тех, что съедят их по дороге. АРИЗ: design/rezhimy_2212/ariz_ishod_zalpa_2312.md
-import { probnaya, tverdo } from '../schet_zalpa.js';
-import { shag, iskra, vZalpe, gotovaZv, cvetZv, bronya, brosokChisla, zazhat, dal } from './boj.js';
+import { tverdo } from '../schet_zalpa.js';
+import { shag, zalp, rng, bronya, szhatie, gotovaZv, brosokChisla, zazhat } from './boj.js';
 
 // Кто и куда бросает: один расчёт для броска и для прогноза. o — ответ руки (zhest.js): ist, kuda, d, vx, vy, sk; p — палец.
 // «Бросок»: собранное сбегается в последнюю планету и летит одной горстью точно по руке. В «Сверхновой» каждая планета бьёт в точку пальца, как в походе.
@@ -9,21 +9,18 @@ export function vystrely(K, k, o, p) { const sv = o.kuda, ist = o.ist, br = k ==
   for (const d of ist) { const kuda = sv || (gorst ? v0 : p), l = gorst && d === v0, ux = l ? ruk.ux : kuda.x - d.x, uy = l ? ruk.uy : kuda.y - d.y; if (Math.hypot(ux, uy) < 0.2) continue; ven.push({ id: d.id, ux, uy, o: gorst && !l ? { ...bros, sk: K.ruka.gorst_skor, shir: 0.03, mimo, gorst: { id: v0.id, ...ruk, sk: bros.sk, shir: bros.shir } } : { ...bros, mimo } }); }
   return ven; }
 
-// Поле для пробы: те же планеты на тех же местах, но их нельзя взять, — видно, кто какую искру поймал. Случай заменён ровными точками; sdvig меняет, какая искра долетит первой.
-function pole(S, n, sdvig) { let c = 0, z = null; const r = () => { const j = Math.floor(c / 4), m = c++ % 4; if (!m) z = probnaya((j + sdvig) % n, n); if (m === 2) return (z.b + 1) / 2; if (m === 3) return 0.5; return z.u < 0 ? Math.sqrt(1 + z.u) / 2 : 1 - Math.sqrt(1 - z.u) / 2; };
-  return { K: S.K, R: S.R, r: () => zazhat(r()), t: S.t, pl: S.pl.map(d => ({ ...d, n: 1e6, potolok: 1e9, rost: 0, och: [], vzyal: null })), iskry: [], sob: [], itog: 0, nomer: 1, bezBota: true, zv: S.zv && { ...S.zv, och: null }, luch: { 1: 0, 2: 0 }, zamahi: [] }; }
-function proba(S, v, n, sdvig) { const d = S.pl[v.id], Z = S.K.zalp, o = v.o || {}, L = Math.hypot(v.ux, v.uy) || 1, T = pole(S, n, sdvig), z = { nomer: 1, vlad: d.vlad, ux: v.ux / L, uy: v.uy / L, sk: o.sk ?? Z.skor, shir: o.shir ?? Z.shir, ves: 1, sila: 0, mimo: o.mimo, gorst: o.gorst, zv: !!S.zv && gotovaZv(S) && cvetZv(S) === d.vlad, iz: d.id };
-  for (let j = 0; j < n; j++) { const w = iskra(T, z, d.x, d.y, 0.22); if (!j) { w.x += w.vx / 60; w.y += w.vy / 60; } T.iskry.push(w); }
-  const zalp = {}, vzryv = {}; let t = 0, vz = 0; for (; t < 300 && (T.iskry.length || T.zv && T.zv.och); t++) { shag(T, 1 / 60); for (const e of T.sob) { if (e.tip === 'vzryv') vz = e.k; if (e.tip !== 'udar' && e.tip !== 'svoj') continue; const m = e.vz ? vzryv : zalp, q = m[e.id] || (m[e.id] = { k: 0, t: t / 60 }); q.k++; } T.sob.length = 0; }
-  return { zalp, vzryv, vz }; }
+// Проба: тот же залп по тем же правилам, все планеты жеста разом и в свой срок, — иначе не видно, чья искра первой войдёт в Звезду и куда повернёт взрыв. Искры, что уже летят по полю, летят и в пробе: их видно, значит число их знает.
+// Планеты в пробе нельзя взять: видно, кто какую искру поймал. Случай у пробы свой и всегда один и тот же: палец стоит — число стоит. Экран пускает одну пробу за кадр, чтобы бой не дёргался.
+export function proba(S, vys, i) { const novye = S.nomer, T = { K: S.K, R: S.R, r: rng(7919 * (i + 1)), t: S.t, pl: S.pl.map(d => ({ ...d, och: d.och.map(z => ({ ...z })), vzyal: null })), iskry: S.iskry.map(w => ({ ...w })), sob: [], itog: 0, nomer: novye, bezBota: true, bronYa: S.bronYa, zv: S.zv && { ...S.zv, och: S.zv.och && { ...S.zv.och } }, luch: { 1: 0, 2: 0 }, zamahi: [] }, N = new Map(); let k = 0;
+  for (const v of vys) k += zalp(T, v.id, v.ux, v.uy, v.o); for (const d of T.pl) { d.n = 1e6; d.potolok = 1e9; d.rost = 0; } T.sob.length = 0;
+  for (let t = 0; t < 300 && (T.iskry.length || T.zv && T.zv.och || T.pl.some(d => d.och.length)); t++) { shag(T, 1 / 60); for (const e of T.sob) if (e.tip === 'udar' || e.tip === 'svoj' || e.tip === 'zv_est') { const id = e.tip === 'zv_est' ? 'zv' : e.id, moya = e.vlad === 1 && e.z >= novye, q = N.get(id) || { k: 0, vz: 0, bylo: 0, chuzh: 0, t: 0 }; q[!moya ? e.vlad === 1 ? 'bylo' : 'chuzh' : e.vz ? 'vz' : 'k']++; if (moya) q.t = t / 60; N.set(id, q); } T.sob.length = 0; }
+  return { N, k }; }
 
-// vys — выстрелы из vystrely. Вернёт массив по планетам: null или { n, vlad, k } — каким станет число, чья она будет, сколько искр в неё придёт (не меньше).
-export function ishod(S, vys) { const C = S.K.ishod, K = new Map(), plus = (id, k, d2, t) => { const q = K.get(id) || { k: 0, d2: 0, t }; q.k += k; q.d2 += d2; q.t = Math.max(q.t, t); K.set(id, q); }; let bylVzryv = false;
-  for (const v of vys) { const d = S.pl[v.id], k = vZalpe(S, d); if (!d.vlad || k < 1) continue; const M = S.zv && gotovaZv(S) && cvetZv(S) === 1 && !bylVzryv ? C.vzryvov : 1, P = Array.from({ length: M }, (_, i) => proba(S, v, C.luchej, Math.round(i * C.luchej / M))), sr = {}, vz = {};
-    for (const p of P) { for (const id in p.zalp) (sr[id] || (sr[id] = [])).push(p.zalp[id]); for (const id in p.vzryv) (vz[id] || (vz[id] = [])).push(p.vzryv[id]); }
-    for (const id in sr) { const p = sr[id].reduce((s, q) => s + q.k, 0) / (M * C.luchej); plus(+id, k * p, k * p * (1 - p), sr[id][0].t); }
-    for (const id in vz) { const e = vz[id].map(q => q.k).concat(Array(M - vz[id].length).fill(0)), m = e.reduce((a, b) => a + b, 0) / M; plus(+id, m, e.reduce((s, q) => s + (q - m) ** 2, 0) / M, vz[id][0].t); } /* луч Звезды узкий, а поворачивает его первая искра: разброс — между пробами */
-    if (P.some(p => p.vz)) bylVzryv = true; }
-  const ven = S.pl.map(() => null); for (const [id, q] of K) { const d = S.pl[id], k = tverdo(q.k, q.d2, C.sigma); if (k < 1) continue; if (d.vlad === 1) { ven[id] = { n: Math.floor(d.n) + k, vlad: 1, k }; continue; }
-    const n = Math.min(Math.max(d.potolok, d.n), d.n + (d.vlad ? d.rost * (q.t + S.K.zalp.za_s) : 0)), u = k / bronya(S, d); ven[id] = u > n ? { n: Math.max(1, Math.floor(u - n)), vlad: 1, k } : { n: Math.ceil(n - u), vlad: d.vlad, k }; }
+// P — пробы одного прицела. Вернёт массив по планетам, последняя — Звезда: null или { n, vlad, k } — каким станет число, когда долетит последняя искра, чья она будет, сколько искр этого залпа придёт (не меньше).
+export function svesti(S, P) { const C = S.K.ishod, M = P.length, sr = (q, f) => q.reduce((s, e) => s + f(e), 0) / M, k0 = P.reduce((s, p) => s + p.k, 0) / M, ven = S.pl.map(() => null); if (S.zv) ven.push(null); if (!k0) return ven;
+  const chto = id => { const q = P.map(p => p.N.get(id)).filter(Boolean), k = sr(q, e => e.k), vz = sr(q, e => e.vz), p = Math.min(1, k / k0), d2 = k0 * p * (1 - p) + sr(q, e => (e.vz - vz) ** 2) + (M - q.length) * vz * vz / M; return { k: tverdo(k + vz, d2, C.sigma), bylo: Math.round(sr(q, e => e.bylo)), chuzh: Math.round(sr(q, e => e.chuzh)), t: Math.max(0, ...q.map(e => e.t)) }; }; /* луч взрыва узкий, а поворачивает его одна искра: разброс — между пробами */
+  for (const d of S.pl) { const { k, bylo, chuzh, t } = chto(d.id); if (k < 1) continue; const n = d.vlad ? Math.min(Math.max(d.potolok, d.n), d.n + d.rost * t * (d.tip === 'hq' ? 1 - szhatie(S) : 1)) : d.n, moi = (k + bylo) / (d.vlad === 2 ? bronya(S, d) : 1), za = d.vlad === 1 ? moi : d.vlad === 2 ? chuzh : 0, protiv = d.vlad === 1 ? chuzh : d.vlad === 2 ? moi : moi + chuzh, ost = Math.floor(n) + za - protiv;
+    if (ost >= 0) ven[d.id] = { n: Math.round(n + za - protiv), vlad: d.vlad, k }; else if (d.vlad) ven[d.id] = { n: Math.max(1, Math.floor(-ost)), vlad: 3 - d.vlad, k }; else { const m = -ost * (moi - chuzh) / protiv; ven[d.id] = { n: Math.max(1, Math.floor(Math.abs(m))), vlad: m >= 0 ? 1 : 2, k }; } } /* ничью взяли обе стороны: спорят искры, что остались после её запаса */
+  if (S.zv && S.zv.gaz < 0 && !gotovaZv(S)) { const { k, bylo, chuzh } = chto('zv'), K = S.K.sverhnovaya, q = S.zv.q + k + bylo - chuzh; if (k >= 1) ven[S.pl.length] = { n: Math.max(0, Math.ceil(K.predel * K.zapal - S.zv.m - k - bylo - chuzh)), vlad: q > 0 ? 1 : q < 0 ? 2 : 0, k }; } /* на Звезде — сколько искр ей ещё не хватает */
   return ven; }
+export const ishod = (S, vys) => svesti(S, Array.from({ length: S.K.ishod.prob }, (_, i) => proba(S, vys, i)));

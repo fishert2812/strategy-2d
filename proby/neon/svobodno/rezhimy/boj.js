@@ -32,16 +32,16 @@ export function zalp(S, id, ux, uy, o = {}) {
   const z = { nomer: S.nomer++, vlad: d.vlad, ux: ux / L, uy: uy / L, ost: k, k, t: 0, shag: Z.za_s / k, sk: o.sk ?? Z.skor, shir: o.shir ?? Z.shir, ves: o.ves ?? 1, sila: o.sila ?? 0, mimo: o.mimo, gorst: o.gorst, zv: S.zv ? gotovaZv(S) && cvetZv(S) === d.vlad : false };
   d.och.push(z); d.zar = S.t + Z.zaryad_s; S.sob.push({ tip: 'zalp', id, vlad: d.vlad, k, ux: z.ux, uy: z.uy, sila: z.sila, nomer: z.nomer, x: d.x, y: d.y, mimo: z.mimo, gorst: !!z.gorst }); return k;
 }
-export const iskra = (S, z, x, y, r = 0) => { const a = (S.r() + S.r() - 1) * z.shir * 1.6, c = Math.cos(a), s = Math.sin(a), b = (S.r() * 2 - 1) * r, sk = z.sk * (0.95 + S.r() * 0.1), ux = z.ux * c - z.uy * s, uy = z.uy * c + z.ux * s; return { id: S.nomer++, z: z.nomer, vlad: z.vlad, x: x - uy * b, y: y + ux * b, vx: ux * sk, vy: uy * sk, ves: z.ves, sila: z.sila, iz: z.iz, zv: z.zv, mimo: z.mimo, gorst: z.gorst, otsk: 0, put: 0 }; };
+const iskra = (S, z, x, y, r = 0) => { const a = (S.r() + S.r() - 1) * z.shir * 1.6, c = Math.cos(a), s = Math.sin(a), b = (S.r() * 2 - 1) * r, sk = z.sk * (0.95 + S.r() * 0.1), ux = z.ux * c - z.uy * s, uy = z.uy * c + z.ux * s; return { id: S.nomer++, z: z.nomer, vlad: z.vlad, x: x - uy * b, y: y + ux * b, vx: ux * sk, vy: uy * sk, ves: z.ves, sila: z.sila, iz: z.iz, zv: z.zv, mimo: z.mimo, gorst: z.gorst, otsk: 0, put: 0 }; };
 
 // «Бросок»: Ядро закрыто щитом, его берут только искры, отбитые от стены.
 export const cherezStenu = (S, d) => S.R === 'brosok' && d.tip === 'hq' && S.K.brosok.shchit;
 export const radius = (S, d) => d.r * (cherezStenu(S, d) ? S.K.brosok.shchit_r : 1); // чужая искра бьёт в щит там, где он нарисован
 // Искра вошла в планету: своя прибавляет, чужая бьёт (Ядро держит броню). Залп взял планету — proshivka искр остаются, остальные летят дальше по прямой.
 function voshla(S, w, d) {
-  if (d.vlad === w.vlad) { if (d.vzyal === w.z && d.n >= S.K.zalp.proshivka && S.t - d.vzT < 1.2) { w.skvoz = d.id; return false; } d.n += 1; /* закон похода: сама растёт до предела, свои искры поднимают выше и не пропадают */ S.sob.push({ tip: 'svoj', id: d.id, x: w.x, y: w.y, vlad: w.vlad, vz: w.izZv }); return true; }
+  if (d.vlad === w.vlad) { if (d.vzyal === w.z && d.n >= S.K.zalp.proshivka && S.t - d.vzT < 1.2) { w.skvoz = d.id; return false; } d.n += 1; /* закон похода: сама растёт до предела, свои искры поднимают выше и не пропадают */ S.sob.push({ tip: 'svoj', id: d.id, x: w.x, y: w.y, vlad: w.vlad, vz: w.izZv, z: w.z }); return true; }
   if (cherezStenu(S, d) && !w.otsk) { S.sob.push({ tip: 'shchit', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
-  d.n -= w.ves / (w.izZv && d.tip === 'hq' ? Math.min(S.K.sverhnovaya.bronya, bronya(S, d)) : bronya(S, d)); d.udar = 0.25; S.sob.push({ tip: 'udar', id: d.id, x: w.x, y: w.y, vlad: w.vlad, ves: w.ves, vx: w.vx, vy: w.vy, vz: w.izZv });
+  d.n -= w.ves / (w.izZv && d.tip === 'hq' ? Math.min(S.K.sverhnovaya.bronya, bronya(S, d)) : bronya(S, d)); d.udar = 0.25; S.sob.push({ tip: 'udar', id: d.id, x: w.x, y: w.y, vlad: w.vlad, ves: w.ves, vx: w.vx, vy: w.vy, vz: w.izZv, z: w.z });
   if (d.n < 0) { const byl = d.vlad; d.vlad = w.vlad; d.n = 1; d.och = []; d.zar = S.t + 0.4; d.zamah = 0; d.vzyal = w.z; d.vzT = S.t; S.sob.push({ tip: 'zahvat', id: d.id, vlad: w.vlad, byl, x: w.x, y: w.y, hq: d.tip === 'hq' }); if (d.tip === 'hq') { S.itog = w.vlad; S.sob.push({ tip: 'konec', kto: w.vlad }); } }
   return true;
 }
@@ -82,7 +82,7 @@ function zvShag(S, dt) { const V = S.zv, K = S.K.sverhnovaya; if (V.och) { const
   const b = gotovaZv(S); V.m = Math.min(K.predel, V.m + K.rost * dt); V.r = mezh(...K.r, V.m / K.predel); if (!b && gotovaZv(S)) S.sob.push({ tip: 'zv_gotova', x: 0, y: 0, vlad: cvetZv(S) }); }
 function vZvezdu(S, w) { const V = S.zv, K = S.K.sverhnovaya, zn = w.vlad === 1 ? 1 : -1;
   if (w.zv && gotovaZv(S) && V.q * zn > 0) { const k = Math.floor(V.m), s = Math.hypot(w.vx, w.vy); V.och = { nomer: S.nomer++, vlad: w.vlad, ux: w.vx / s, uy: w.vy / s, ost: k, k, t: 0, shag: K.za_s / k, sk: K.skor, shir: K.shir, ves: 1, sila: 1, zv: false }; V.gaz = K.pauza_s; S.luch[w.vlad]++; S.sob.push({ tip: 'vzryv', x: 0, y: 0, vlad: w.vlad, k, ux: V.och.ux, uy: V.och.uy, nomer: V.och.nomer }); return; }
-  const b = gotovaZv(S); V.m = Math.min(K.predel, V.m + 1); const q0 = Math.sign(V.q); V.q = zazhat(V.q + zn, -K.zaryad_maks, K.zaryad_maks); S.sob.push({ tip: 'zv_est', x: w.x, y: w.y, vlad: w.vlad }); if (q0 !== Math.sign(V.q) && V.q) S.sob.push({ tip: 'zv_cvet', x: 0, y: 0, vlad: w.vlad }); if (!b && gotovaZv(S)) S.sob.push({ tip: 'zv_gotova', x: 0, y: 0, vlad: cvetZv(S) }); }
+  const b = gotovaZv(S); V.m = Math.min(K.predel, V.m + 1); const q0 = Math.sign(V.q); V.q = zazhat(V.q + zn, -K.zaryad_maks, K.zaryad_maks); S.sob.push({ tip: 'zv_est', x: w.x, y: w.y, vlad: w.vlad, z: w.z }); if (q0 !== Math.sign(V.q) && V.q) S.sob.push({ tip: 'zv_cvet', x: 0, y: 0, vlad: w.vlad }); if (!b && gotovaZv(S)) S.sob.push({ tip: 'zv_gotova', x: 0, y: 0, vlad: cvetZv(S) }); }
 
 // ── Ум компьютера ── видит то же, что игрок. Сила меняет паузу и дрожь руки, правил не меняет.
 const krest = (a, b, c) => { const L = dal(a, b) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, s = (c.x - a.x) * ux + (c.y - a.y) * uy; return s > 0 && s < L ? Math.abs((c.x - a.x) * uy - (c.y - a.y) * ux) : 1e9; }; // как близко прямая a → b проходит к c
