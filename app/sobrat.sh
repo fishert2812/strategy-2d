@@ -7,17 +7,17 @@
 set -euo pipefail
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); KOREN=$(cd "$APP/.." && pwd)
 IMYA=${IGRA:-svobodno}; IGRA=$KOREN/proby/neon; [ "$IMYA" = neon ] || IGRA=$IGRA/$IMYA; THREE=$KOREN/proby/zaplyv/three.module.min.js; WWW=${WWW:-$APP/www}
-# Папки внутри игры, которые нужны ей самой: значки, шрифты, звуки, режимы кнопки «Игры». Любая другая папка — отдельная страница-проба.
-PAPKI_IGRY="ik shrift zvuki rezhimy"
+# Папки внутри игры, которые нужны ей самой: значки, шрифты, звуки, режимы кнопки «Игры», картины сети. Любая другая папка — отдельная страница-проба.
+PAPKI_IGRY="ik shrift zvuki rezhimy kartiny"
 [ -f "$IGRA/index.html" ] && [ -f "$THREE" ] || { echo "нет игры или three.js: $IGRA, $THREE"; exit 1; }
 rm -rf "$WWW"; mkdir -p "$WWW"
-# только то, что нужно игре на телефоне: без тестов, прогонов, документов и служебных файлов Godot
+# только то, что нужно игре на телефоне: без тестов, прогонов, документов и служебных файлов Godot; два больших значка нужны только сайту (manifest)
 LISHNIE=()
 for d in "$IGRA"/*/; do d=$(basename "$d"); case " $PAPKI_IGRY " in *" $d "*) ;; *) LISHNIE+=(--exclude="./$d"); esac; done
-(cd "$IGRA" && tar -cf - ${LISHNIE[@]+"${LISHNIE[@]}"} --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' --exclude='rezhimy/index.html' .) | (cd "$WWW" && tar -xf -)
+(cd "$IGRA" && tar -cf - ${LISHNIE[@]+"${LISHNIE[@]}"} --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' --exclude='rezhimy/index.html' --exclude='./icon-512.png' --exclude='./icon-maskable-512.png' .) | (cd "$WWW" && tar -xf -)
 cp "$THREE" "$WWW/three.module.min.js"
-# два пути наружу из папки игры: three.js и номер сборки
-sed -i.bak -E -e "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'./three.module.min.js'#" -e "s#'(\.\./)+version\.txt'#'./version.txt'#" "$WWW/main.js"; rm -f "$WWW/main.js.bak"
+# два пути наружу из папки игры: three.js и номер сборки; three.js зовёт не только main.js
+sed -i.bak -E -e "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'./three.module.min.js'#" -e "s#'(\.\./)+version\.txt'#'./version.txt'#" "$WWW"/*.js; rm -f "$WWW"/*.js.bak
 # режимы лежат папкой глубже, список загрузки в index.html зовёт three.js тоже снаружи
 [ ! -f "$WWW/rezhimy/vid.js" ] || { sed -i.bak -E "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'../three.module.min.js'#" "$WWW/rezhimy/vid.js"; rm -f "$WWW/rezhimy/vid.js.bak"; }
 sed -i.bak -E "s#(\.\./)+zaplyv/three\.module\.min\.js#three.module.min.js#" "$WWW/index.html"; rm -f "$WWW/index.html.bak"

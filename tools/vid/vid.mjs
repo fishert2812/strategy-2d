@@ -76,7 +76,7 @@ async function snyat(url, papka) {
       kadry[ekran] = put;
     };
     await p.goto(url);
-    await p.waitForFunction(() => { const n = window.__neon && window.__neon.nebo; return n && n.A && n.A.info().rezhim === 'dom' && n.A.info().vse === 1; }, null, { timeout: 60000 });
+    await p.waitForFunction(() => { const n = window.__neon && window.__neon.nebo; const i = n && n.A && n.A.info(), k = i && i.set && i.set.tkan; return i && i.rezhim === 'dom' && i.vse === 1 && (!k || (k.celaya && k.mir_ms > 0)); /* ткань сети считается в стороне: судим готовую, а не набросок */ }, null, { timeout: 60000 });
     await p.waitForTimeout(1500);
     await kadr('dom_' + kto);
     const obzor = p.locator('#menu [data-m="obzor"]');
