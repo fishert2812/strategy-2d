@@ -537,7 +537,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js?b=09f02c9"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=9546ddf"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -659,30 +659,30 @@ zvuk_vspyshki.js
 zvuki.js
 `;
 const B = `../../zaplyv/three.module.min.js
-dom.js?b=09f02c9
-dom_neba_dannye.js?b=09f02c9
-druzya.js?b=09f02c9
-imena.js?b=09f02c9
-koloda.js?b=09f02c9
-merka.js?b=09f02c9
-natyag.js?b=09f02c9
-nebo_dyra.js?b=09f02c9
-nebo_igroka.js?b=09f02c9
-nebo_mir.js?b=09f02c9
-pochta.js?b=09f02c9
-pryamo.js?b=09f02c9
-schet.js?b=09f02c9
-sim.js?b=09f02c9
-ssylki.js?b=09f02c9
-stavka.js?b=09f02c9
-strazhi.js?b=09f02c9
-sverhnovaya.js?b=09f02c9
-sverka.js?b=09f02c9
-svyaz.js?b=09f02c9
-teksty.js?b=09f02c9
-um.js?b=09f02c9
-urovni.js?b=09f02c9
-vhody.js?b=09f02c9`;
+dom.js?b=9546ddf
+dom_neba_dannye.js?b=9546ddf
+druzya.js?b=9546ddf
+imena.js?b=9546ddf
+koloda.js?b=9546ddf
+merka.js?b=9546ddf
+natyag.js?b=9546ddf
+nebo_dyra.js?b=9546ddf
+nebo_igroka.js?b=9546ddf
+nebo_mir.js?b=9546ddf
+pochta.js?b=9546ddf
+pryamo.js?b=9546ddf
+schet.js?b=9546ddf
+sim.js?b=9546ddf
+ssylki.js?b=9546ddf
+stavka.js?b=9546ddf
+strazhi.js?b=9546ddf
+sverhnovaya.js?b=9546ddf
+sverka.js?b=9546ddf
+svyaz.js?b=9546ddf
+teksty.js?b=9546ddf
+um.js?b=9546ddf
+urovni.js?b=9546ddf
+vhody.js?b=9546ddf`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }

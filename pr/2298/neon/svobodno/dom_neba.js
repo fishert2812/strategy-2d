@@ -3,15 +3,15 @@
 // Победил — его мир опускается под палец, прежний падает в галактику. Проиграл — на чужом мире остаётся твой свет (neon_dom_dolya).
 // Кнопки — те же, что в меню (main.js): модуль только ставит их на тела неба, поэтому все правила запуска боя остаются в main.js.
 // Числа — neon.json → nebo_dom, слова — tekst.nebo_dom. Рисование: nebo_mir.js, nebo_dyra.js, nebo_igroka.js; данные боя и друга — dom_neba_dannye.js.
-import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=09f02c9';
-import { dyra, DK } from './nebo_dyra.js?b=09f02c9';
-import { tumannost, zvezdy, galaktika, pyatno, kaplya, CVS } from './nebo_igroka.js?b=09f02c9';
-import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=09f02c9';
-import { sozdat as vhody } from './vhody.js?b=09f02c9'; import { svetUzla } from './oblik.js?b=09f02c9';
-import { sozdat as sozdatVsk } from './vspyshka.js?b=09f02c9';
-import { sozdat as sozdatIshod, mera } from './dom_ishod.js?b=09f02c9';
-import { sozdat as sozdatNyrok } from './nyrok.js?b=09f02c9';
-import { sozdatItogDoma } from './dom_itog.js?b=09f02c9';
+import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=9546ddf';
+import { dyra, DK } from './nebo_dyra.js?b=9546ddf';
+import { tumannost, zvezdy, galaktika, pyatno, kaplya, CVS } from './nebo_igroka.js?b=9546ddf';
+import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=9546ddf';
+import { sozdat as vhody } from './vhody.js?b=9546ddf'; import { svetUzla } from './oblik.js?b=9546ddf';
+import { sozdat as sozdatVsk } from './vspyshka.js?b=9546ddf';
+import { sozdat as sozdatIshod, mera } from './dom_ishod.js?b=9546ddf';
+import { sozdat as sozdatNyrok } from './nyrok.js?b=9546ddf';
+import { sozdatItogDoma } from './dom_itog.js?b=9546ddf';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a)), vyhod = t => 1 - Math.pow(1 - t, 3);
 const tyazh = t => { const s = 1 - Math.pow(1 - t, 1.55); return s * s * s * (s * (6 * s - 15) + 10); }; // тяжёлый разгон, долгая посадка
 const ROZ = [255, 61, 139], GOL = [37, 224, 255], ZOL = [255, 200, 110], cvet = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -117,7 +117,7 @@ export function sozdat(o) {
   let itogSet = 0; // насколько сеть видна под путём, пока он стоит на поле
   function kadrIshoda(dt) { const J = N.ishod, u = si.u, itog_ = rezhim === 'itog'; if (itog_ && u < 0.01 && !dv.some(a => a.q === ya && 'y' in a.k)) [K.sd, K.sk] = [ya.y - Y.ya, SE.vlez(ya.y, moment())]; if (si.k && t0 - (si.mt || -9) > 0.25) { si.mt = t0; mestaSlov(si.k); } SE.sdvig(K.sd, K.sk);
     const C = si.k ? SE.vetv(d, si.k) : SE.stvol(0, J.do_vraga), q = mix(1, J.naezd, gl(u)), f = C[0], c = [mix(f[0], si.A.x, u), mix(f[1], si.A.y, u)], nz = p => [c[0] + q * (p[0] - f[0]), c[1] + q * (p[1] - f[1])]; poloz(q > 1.001 ? { q, f, c } : null);
-    if (itog_ && u > 0.99) itogSet = Math.max(itogSet, lim(K.nebo, 0, 1) * J.set_pod); SE.kadr(dt, { ...PUSTO, d: itog_ ? d : { ...d, boj: { ...d.boj, pod: '', dolya: 0 } }, a: lim(K.nebo, 0, 1) * lim(K.vse, 0, 1) * Math.max(itog_ ? J.set_pod : J.set_pod_por, gl(lim((0.85 - u) / 0.65, 0, 1))), ta: K.dal, vseSlovo: o.TX('nebo_dom.vse_tvoi'), vragA: si.vrag, puls: si.puls, upr: SE.kartiny() ? { imp: si.sl ? si.do : si.imp, sled: si.sl, vzyat: si.vz, volna: si.vo, pereezd: si.pe } : null, obhod: si.k ? [...SE.kletka(d, si.k), N.korona_r] : null }); X.restore();
+    if (itog_ && u > 0.99) itogSet = Math.max(itogSet, lim(K.nebo, 0, 1) * J.set_pod); SE.kadr(dt, { ...PUSTO, pod: itog_ && !d.konec ? o.TX('nebo_dom.sled_boj') : '', d: itog_ ? d : { ...d, boj: { ...d.boj, pod: '', dolya: 0 } }, a: lim(K.nebo, 0, 1) * lim(K.vse, 0, 1) * Math.max(itog_ ? J.set_pod : J.set_pod_por, gl(lim((0.85 - u) / 0.65, 0, 1))), ta: K.dal, vseSlovo: o.TX('nebo_dom.vse_tvoi'), vragA: si.vrag, puls: si.puls, upr: SE.kartiny() ? { imp: si.sl ? si.do : si.imp, sled: si.sl, vzyat: si.vz, volna: si.vo, pereezd: si.pe } : null, obhod: si.k ? [...SE.kletka(d, si.k), N.korona_r] : null }); X.restore();
     if (itog_) koren.style.opacity = si.ten < 0.999 ? si.ten : ''; /* поле гаснет, а не пропадает */ else koren.style.opacity = ''; X.globalAlpha = lim(K.vse, 0, 1); risVsk(v => v.V.pole(X, v.u, si.B)); { const f = itog_ ? si.fok : mix(J.fok_polya * si.ten, si.fok, gl((0.75 - u) / 0.75)); if (f > 0.01) { X.globalAlpha = f * lim(K.vse, 0, 1); X.fillStyle = '#04030f'; X.fillRect(0, 0, W, H); X.globalAlpha = lim(K.vse, 0, 1); } } /* всё, кроме пути боя, притухает: глаз идёт за ним */ si.sled = ISH.ris(dt, { C: C.map(nz), u, a: si.put * lim(K.vse, 0, 1), do_: si.do, zol: si.zol, chuzhoj: si.chuzhoj }) || si.sled; if (si.metka) { const p = nz(ISH.tochka(C, si.metka)), g = si.do >= si.metka ? 1 : 0.7; svet(...p, 17, '#8fdcff', 0.8 * si.put * g * (1 - u)); svet(...p, 6, '#ffffff', si.put * g * (1 - u)); }
     if (si.vs >= 0) { si.vs += dt * skor; ISH.vzryv(si.V.x, si.V.y, si.vs, si.vk, si.vc || (SE.kartiny() ? '#2f7dff' : undefined)); } if (si.beg > 0 && si.beg < 1) { const D_ = [...C].reverse(); ISH.kometa([...D_, ...SE.stvol(0, 1).slice(1)], si.beg * 1.12); } vspyshki(dt); }
   const spit = () => dok.hidden || !koren.isConnected || menu.classList.contains('list') && rezhim !== 'let' || rezhim !== 'final' && !!dok.getElementById('finpoh') || !!dok.querySelector('#opyty.on');
@@ -238,4 +238,4 @@ export function sozdat(o) {
     info: () => ({ set: SE && SE.info(), tleet: rezhim === 'dom' && tlP ? tlP[0] : 0, set_vidno: itogSet, kletka: si && { u: si.u, do: si.do, put: si.put, beg: si.beg, vz: si.vz, vo: si.vo, pe: si.pe, vrag: si.vrag, metka: si.metka, sled: si.sled, x: si.x, y: si.y, k: si.k, gde: si.k && SE.kletka(d, si.k), konec: si.ish && (si.k ? SE.vetv(d, si.k) : SE.stvol(0, N.ishod.do_vraga)).at(-1) }, rezhim, kadrov, vse: K.vse, dvizh: dv.length, vhody: VH && VH.info(), ochered: och.length, ya: ya && { k: ya.k, vid: ya.vid, x: ya.x, y: ya.y, r: ya.r }, op: op && { k: op.k, vid: op.vid, x: op.x, y: op.y, r: op.r, zarya: op.zarya, para: op.para && op.para.map(t => t.k), sliv: op.sliv }, utr: utr && { x: utr.x, y: utr.y, para: utr.para.map(t => t.k) }, orb: orbN, slovo: t0 - slovoT < N.zavtra.slovo_s ? slovo : '', vzyata: vzT && vzT.s, gor: { ...gor }, luny: luny.map(q => ({ tip: q.tip, rk: q.rk, imya: q.imya, pod: q.pod, x: q.x, y: q.y })), imya: d && d.boj.imya, pod: d && d.boj.pod, n: d && d.n, pole: pole.length, ne: K.nebo, vsk: !!vsk }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['09f02c9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9546ddf'] = 1;
