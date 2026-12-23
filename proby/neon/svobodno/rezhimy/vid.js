@@ -1,5 +1,6 @@
 // Экран режимов: фон, планеты и свет (искры, лучи, кольца). Правил здесь нет. Три вызова рисования на кадр: фон, планеты, свет.
 import * as THREE from '../../../zaplyv/three.module.min.js';
+import { sozdatTkanRezhima } from './tkan_rezhima.js';
 
 export const CVET = [[0.56, 0.54, 0.74], [0.1, 0.89, 1.0], [1.0, 0.24, 0.5]];
 const SHUM = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -44,9 +45,12 @@ export function sozdat(koren, P, chetkost = 1.5) {
   const cel = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), fonM = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: FON, uniforms: { razm: { value: new THREE.Vector2(9, 19) } }, depthTest: false, depthWrite: false });
   const kop = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u;uniform vec2 sd;void main(){u=uv+sd;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'precision mediump float;varying vec2 u;uniform sampler2D k;uniform float v;void main(){gl_FragColor=vec4(texture2D(k,u).rgb*(1.+v),1.);}', uniforms: { k: { value: cel.texture }, sd: { value: new THREE.Vector2() }, v: { value: 0 } }, depthTest: false, depthWrite: false });
   const fon = new THREE.Mesh(kv, kop); fon.frustumCulled = false; fon.renderOrder = 0; sc.add(fon);
-  const V = { chastichki: [], kolca: [], luchi: [], tryas: 0, vsp: 0, sdvig: [0, 0], W: 1, H: 1, m: 1, n: 0, el: r.domElement };
+  const V = { chastichki: [], kolca: [], luchi: [], tryas: 0, vsp: 0, sdvig: [0, 0], W: 1, H: 1, m: 1, n: 0, el: r.domElement }, tkan = sozdatTkanRezhima(); let tkT = null, pole = null, poyav = 1, yarko = 0, tkS = 0; // tkT — фон из картины сети, yarko — насколько он проступил; прежний фон (cel) виден, только если ткань не посчиталась
   V.razmer = () => { const W = koren.clientWidth || innerWidth, H = koren.clientHeight || innerHeight; if (!W || !H) return; V.W = W; V.H = H; r.setPixelRatio(Math.min(chetkost, devicePixelRatio || 1)); r.setSize(W, H, false); const vys = Math.max(P.shir * H / W, P.vys + 1.2); V.m = H / vys; kam.top = vys / 2; kam.bottom = -vys / 2; kam.right = vys * W / H / 2; kam.left = -kam.right; kam.updateProjectionMatrix();
-    cel.setSize(Math.ceil(W), Math.ceil(H)); fonM.uniforms.razm.value.set(vys * W / H, vys); const s = new THREE.Scene(), q = new THREE.Mesh(kv, fonM); q.frustumCulled = false; s.add(q); r.setRenderTarget(cel); r.render(s, kam); r.setRenderTarget(null); };
+    cel.setSize(Math.ceil(W), Math.ceil(H)); fonM.uniforms.razm.value.set(vys * W / H, vys); const s = new THREE.Scene(), q = new THREE.Mesh(kv, fonM); q.frustumCulled = false; s.add(q); r.setRenderTarget(cel); r.render(s, kam); r.setRenderTarget(null); if (pole) sotkat(); };
+  const sotkat = () => { const e = d => { const q = V.naEkran(d.x, d.y); return [q.x / V.W, q.y / V.W, d.R * V.m / V.W]; }, z = pole.pl.find(d => d.tip === 2); tkan.zovi({ k: pole.k, doma: pole.pl.map(e), zvezda: z ? e(z) : [0.5, V.H / V.W / 2], v: V.H / V.W }, (holst, s) => { if (tkT) tkT.dispose(); tkT = new THREE.CanvasTexture(holst); tkT.generateMipmaps = false; tkT.minFilter = THREE.LinearFilter; kop.uniforms.k.value = tkT; poyav = s; if (!yarko) tkS = performance.now(); }, () => { kop.uniforms.k.value = cel.texture; tkT = null; poyav = 1; tkS = 0; pole.staryj = true; }); };
+  // Новое поле: k — игра, pl — планеты экрана. Фон темнеет и проступает заново: сеть сходится к новому полю
+  V.pole = (k, pl) => { pole = { k, pl }; yarko = 0; if (tkT) tkT.dispose(); tkT = null; sotkat(); };
   V.vPole = (x, y) => ({ x: (x - V.W / 2) / V.m, y: (V.H / 2 - y) / V.m }); V.naEkran = (x, y) => ({ x: V.W / 2 + x * V.m, y: V.H / 2 - y * V.m });
   // Свет кадра: положить одно пятно. yarch больше 1 — почти белое.
   V.svet = (x, y, ug, dl, sh, k, yarch, tip = 0) => { const i = V.n; if (i >= sv.n) return; V.n++; sv.A.a.setXYZW(i, x, y, ug, 0); sv.A.b.setXYZW(i, dl, sh, yarch, tip); sv.A.c.setXYZ(i, k[0], k[1], k[2]); };
@@ -58,6 +62,6 @@ export function sozdat(koren, P, chetkost = 1.5) {
     for (const c of V.kolca) { c.t += dt; const o = Math.min(1, c.t / c.z), q = 1 - Math.pow(1 - o, 3), R = (c.r0 + (c.r1 - c.r0) * q) * 2.32; V.svet(c.x, c.y, 0, R, R, c.k, (1 - o) * c.yarch, 1); } V.kolca = V.kolca.filter(c => c.t < c.z);
     planety.forEach((d, i) => { pl.A.a.setXYZW(i, d.x, d.y, d.R, d.son || 0); pl.A.b.setXYZW(i, d.vlad, d.klyuv || 0, d.a || 0, d.ud || 0); pl.A.c.setXYZW(i, d.tip, d.seed, d.en, d.zal); pl.A.d.setXYZ(i, d.zug || 0, d.byl, d.svetit || 0); });
     pl.g.instanceCount = planety.length; sv.g.instanceCount = V.n; for (const o of [pl, sv]) for (const k in o.A) o.A[k].needsUpdate = true;
-    V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); kop.uniforms.v.value = V.vsp * 1.6; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
-  V.ubrat = () => { pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
+    V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); if (pole && (tkT || pole.staryj)) yarko = Math.min(1, (performance.now() - tkS) / 1000 / poyav); /* по часам, а не по времени боя: замедление и пауза проявку не держат */ kop.uniforms.v.value = (pole ? yarko * yarko * (3 - 2 * yarko) : 1) * (1 + V.vsp * 1.6) - 1; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
+  V.ubrat = () => { tkan.stop(); if (tkT) tkT.dispose(); pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
   V.razmer(); return V; }
