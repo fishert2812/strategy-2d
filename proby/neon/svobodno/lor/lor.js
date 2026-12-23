@@ -2,7 +2,7 @@
 // Всё из настоящих 80 побед похода (boi.json). Небо: от Большого взрыва до сейчас. Мир: поле конца боя сворачивается в шар, на нём твои ходы идут заново.
 import { galaktika, mesto, pyatno, rnd, zvezdy, tumannost, CVS } from '../nebo_igroka.js';
 import { krupinki, sozdatGL } from './svet.js';
-import { Z, zavesti } from './zvuk.js';
+import { Z, zavesti } from '../zvuk_vspyshki.js';
 const [K, D] = await Promise.all(['lor.json', 'boi.json'].map(f => fetch(f).then(r => r.json()))), B = D.boi, $ = i => document.getElementById(i);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a));
 const cv = $('fon'), X = cv.getContext('2d'), L = sozdatGL($('gl'), K), G = galaktika(), NEM = matchMedia('(prefers-reduced-motion: reduce)').matches;
