@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06071a">
+<title>Neon — разные игры</title>
+<link rel="icon" href="../icon-192.png">
+<style>html, body { margin: 0; height: 100%; background: #06071a; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }</style>
+</head>
+<body>
+<script type="module">
+// Страница проб: ?r=<режим> открывает его сразу, ?seed= — то же поле, ?yaz=en — английский. В игре режимы открывает кнопка на главном экране (vybor.js).
+import { otkryt } from './vybor.js';
+const q = new URLSearchParams(location.search);
+otkryt({ vse: true, srazu: q.get('r'), seed: +q.get('seed') || 0, yaz: q.get('yaz') || 'ru' });
+</script>
+</body>
+</html>
