@@ -6,7 +6,7 @@
 // vhod(готово) — поле растёт до экрана за s.vhod, потом зовётся готово: хозяин включает бой.
 import { holst } from './holst_ekranov.js';
 import { berechKasanie } from './kasanie.js';
-for (const f of ['ekran_dvoih.css', 'ekran_projdennye.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+for (const f of ['ekran_dvoih.css', 'ekran_projdennye.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), ugol = d => `<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, VLEVO = ugol('M11 2 2 11l9 9'), VPRAVO = ugol('m2 2 9 9-9 9');
 
 // c: { K — ekran_projdennye.json, yaz, kasanie(что), chas?, stop? }

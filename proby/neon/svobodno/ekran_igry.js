@@ -4,7 +4,7 @@
 import { holst } from './holst_ekranov.js';
 import { berechKasanie } from './kasanie.js';
 import { SCENY } from './ekran_igry_sceny.js';
-for (const f of ['ekran_dvoih.css', 'ekran_igry.css']) if (!document.querySelector(`link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+for (const f of ['ekran_dvoih.css', 'ekran_igry.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 
 // тот же знак, что у огонька игры на главном: спит — пустое колечко, горит — точка и десятая колечка за победу (описание, 09)

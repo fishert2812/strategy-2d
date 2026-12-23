@@ -5,7 +5,7 @@
 //   vdvoem: { net, imya, schet: [мои, его] — сегодня, bylo: [мои, его] — в прошлый раз, druzya } , igry: { zhdet: имя | null, eshche } или null — строки нет }
 import { holst } from './holst_ekranov.js'
 import { berechKasanie } from './kasanie.js';
-for (const f of ['ekran_dvoih.css', 'ekran_glavnyj.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+for (const f of ['ekran_dvoih.css', 'ekran_glavnyj.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const SHEST = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c3d0e2" stroke-width="2" stroke-linecap="round"><path d="M3 7h3M12 7h9M3 17h9M18 17h3"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg>';
 

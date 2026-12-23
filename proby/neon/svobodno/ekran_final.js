@@ -7,7 +7,7 @@
 //   ot: { x, y, r } — откуда въезжает моё Ядро (нет — клетка уже на месте), srazu: вернулся в игру — без въезда }
 // Клетка — тот же рисовальщик, что на главном (kletka.js через holst_ekranov.js); ветви, искры, точки и свет — на своём холсте обычной прозрачностью.
 import { holst } from './holst_ekranov.js';
-if (!document.querySelector('link[data-ekr="ekran_final.css"], link[href$="ekran_final.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = 'ekran_final.css'; l.href = new URL('ekran_final.css', import.meta.url).href; document.head.append(l); }
+if (!document.querySelector('link[data-ekr="ekran_final.css"], link[href*="ekran_final.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = 'ekran_final.css'; l.href = new URL('ekran_final.css' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
 const dolya = v => Math.max(0, Math.min(1, v)), pl = v => (v = dolya(v), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q, rgba = (c, a) => `rgba(${c},${dolya(a).toFixed(3)})`;
 const sluch = z => { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 

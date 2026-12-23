@@ -6,7 +6,7 @@
 // Касания: 'glav' + номер следующего боя, 'eshche', 'novoe', 'drugoe', 'domoj', 'projdennye'. Главная кнопка шлёт то, что на ней написано.
 import { holst } from './holst_ekranov.js';
 import { KONTUR } from './znaki_nabor.js';
-for (const f of ['ekran_dvoih.css', 'ekran_itog.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+for (const f of ['ekran_dvoih.css', 'ekran_itog.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const dolya = v => Math.max(0, Math.min(1, v)), pl = v => (v = dolya(v), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q, mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const KORONA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${KONTUR.crown.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 
