@@ -219,14 +219,14 @@ function kadry(podmena, f) { const r = { n: 0, cel: 0, rsk: 0, rskN: 0, rskVed: 
     const vr = (d, tq, w, c0) => { const q = SIM.svoyaVPustote(S, P, d, tq) || tq; return SIM.veer(S, P, d, q.x, q.y, q.cel == null ? -1 : q.cel, w, N).luchi.filter(l => l.konec === 'dom' && l.dom === c0).length / N; };
     for (const a of moi) for (const b of moi) if (a !== b) for (const c of S.doma) if (c.vlad !== 1) for (const sd of [0, 0.3]) { const L = Math.hypot(c.x - a.x, c.y - a.y) || 1, tx = c.x + sd * -(c.y - a.y) / L, ty = c.y + sd * (c.x - a.x) / L;
       const T = stend(S, P, podmena); T.down(a.x, a.y); T.zhdat(0.016); T.vedi(a.x, a.y, b.x, b.y); T.vedi(b.x, b.y, tx, ty); T.zhdat(0.15); const g = T.api.drag; if (!g || !g.tk || g.tk.dom || g.ist.size !== 2 || !g.ist.has(b.id)) continue; /* путь пальца взял третью планету или палец в зоне своей — другой случай */
-      const K = T.api.kadrZn(), zn = g.zn, w = T.api.svFok(g), c0 = ZL.celVed(S, P, a, g.tk, w), prav = [], strel = []; let chislo = 0, est = false, pust = false;
+      const K = T.api.kadrZn(), zn = g.zn, w = T.api.svFok(g), c0 = ZL.celVed(S, P, a, g.tk, w), prav = [], strel = []; let est = false, pust = false; const zlp = [];
       for (const d of [a, b]) { const tq = ZL.tochka(S, P, g.ist, d.id, g.tk, w); if (!tq) continue; const k = ZL.kuda(S, P, d, tq); if (k.q.cel != null && k.q.cel >= 0) pust = true; const dl = c0 >= 0 ? vr(d, tq, w, c0) : 0, rs = d === a ? c0 >= 0 && dl < Vu.raskol_dolya_ved : (c0 >= 0 ? k.dom !== c0 || dl < Vu.raskol_dolya : k.dom >= 0);
-        if (rs) prav.push(d.id); if (k.dom === c0 && c0 >= 0) { est = true; chislo += Math.round(SIM.zalpS(S, P, d) * dl); } strel.push({ d, k, rs, dl }); }
+        if (rs) prav.push(d.id); if (k.dom === c0 && c0 >= 0) { est = true; const z = ZL.dojdet(S, P, d, tq, w, c0, SIM.zalpS(S, P, d)); if (z) zlp.push(z); } strel.push({ d, k, rs, dl }); }
       if (pust || strel.length !== 2) continue; /* залп сел в свою планету («пустота») — веер пополнения уже, это меряет 5а */ r.n++; if (zn && zn.cel === c0) r.cel++;
       if (zn && zn.rsk.length === prav.length && prav.every(id => zn.rsk.includes(id))) r.rsk++; if (prav.length) { r.rskN++; r.zvukN++; if (T.zap.zvuk.includes('otkaz')) r.zvuk++; } if (prav.includes(a.id) && strel[0].dl >= Vu.raskol_dolya) r.rskVed++;
       strel.forEach((q, i) => { const Vk = q.rs ? { ...Vu, yarko: [Vu.yarko[0] * Vu.raskol, Vu.yarko[1] * Vu.raskol] } : q.k.dom >= 0 ? Vu : { ...Vu, dlina: Vu.dlina * Vu.mimo[0], yarko: [Vu.yarko[0] * Vu.mimo[1], Vu.yarko[1] * Vu.mimo[1]] }, mx = U => Math.max(0, ...U.map(z => z.a)), zhdu = mx(PV.us(q.k.L.tochki, R(q.d), w, fq(P, w), Vk)), vyshlo = mx(K.us[2 * i] || []);
         r.usN++; if (q.rs) r.usRs++; if (Math.abs(zhdu - vyshlo) < 1e-9) r.us++; });
-      r.chisloN++; if (est ? K.zahv === c0 && K.svDo[c0] === chislo : K.zahv === -1) r.chislo++; if (zn && zn.ved === a.id && K.ved && K.ved.length > 2 && K.us.length === 4) r.ved++; } }
+      r.chisloN++; if (est ? K.zahv === c0 && (K.svDo[c0] || 0) === ZL.chisloZhesta(P, zlp) : K.zahv === -1) r.chislo++; if (zn && zn.ved === a.id && K.ved && K.ved.length > 2 && K.us.length === 4) r.ved++; } }
   return r; }
 const Kd = kadry();
 ok(Kd.n >= 300 && Kd.cel === Kd.n, `кадр прицела: цель залпа (drag.zn.cel) — планета, куда придёт залп ведущей: ${Kd.cel} из ${Kd.n} жестов`);
@@ -236,7 +236,7 @@ const starVed = P => { P.svob.vid.us.raskol_dolya_ved = 0.8; }, KdS = kadry(null
 ok(RAW.svob.vid.us.raskol_dolya_ved === RAW.svob.vid.us.raskol_dolya && Kd.rskVed === 0, `порог знака раскола у ведущей (raskol_dolya_ved ${RAW.svob.vid.us.raskol_dolya_ved}) не равен общему (raskol_dolya ${RAW.svob.vid.us.raskol_dolya}), или ведущая отмечена при доле веера выше общего порога: ${Kd.rskVed}`);
 ok(KdS.rskVed >= 5 && KdS.rsk === KdS.n, `свой порог ведущей за ключом raskol_dolya_ved 0,8: знак как по прямому счёту ${KdS.rsk} из ${KdS.n}, у ведущей при доле от 0,5 до 0,8 — ${KdS.rskVed}`);
 ok(Kd.usRs >= 30 && Kd.us === Kd.usN, `кадр прицела: яркость уса по собственному пути планеты, со знаком раскола — тусклый: ${Kd.us} из ${Kd.usN} усов (со знаком ${Kd.usRs})`);
-ok(Kd.chislo === Kd.chisloN, `кадр прицела: число над целью залпа — сумма искр × доля веера, первая мимо — числа нет: ${Kd.chislo} из ${Kd.chisloN}`);
+ok(Kd.chislo === Kd.chisloN, `кадр прицела: число над целью залпа — сколько искр дойдёт (zalp.js → dojdet, правду числа против боя меряет test_svob_chislo), первая мимо — числа нет: ${Kd.chislo} из ${Kd.chisloN}`);
 ok(Kd.ved === Kd.n, `кадр прицела: ведущая отмечена дугой, у каждой планеты жеста свой ус: ${Kd.ved} из ${Kd.n}`);
 // Тон раскола по умолчанию молчит (звучал в 67 % жестов стенда — шум; знак — тусклый ус — остался); с числами в raskol_zvuk звучит, как прежде.
 { const KdZ = kadry(null, P => { P.svob.vid.us.raskol_zvuk = [240, 170, 0.1, 0.05]; });
@@ -371,7 +371,7 @@ const RYAD = (podmena, ryad = true, tet = true) => { const o = [], zh = [[2, 3, 
   for (const g of zh) { const P = cfg(false); P.svob.ryad.vkl = ryad; P.svob.tetiva.vkl = tet; Object.assign(P.svob.fokus, { veer: 0.002, igla: 0.001 }); /* игла: в цель идёт весь залп */ const S = pole({ doma: [[0, 0, -6, 'hq', 1, 24], [1, 3.4, 6.4, 'hq', 2, 15], [2, 0, -3.6, 'korzina', 1, 20], [3, 0, -1.4, 'korzina', 1, 21], [4, 0, 0.8, 'korzina', 1, 25], [5, 0, 3.6, 'korzina', 2, 60]], sv: null }, P), T = stend(S, P, podmena), a = S.doma[g[0]], c = S.doma[5];
     T.down(a.x, a.y); T.move(c.x, c.y); const d = T.api.drag; T.zhdat(3); T.api.kadrZn(); /* палец встал: путь дособран */ d.ist.clear(); for (const id of g) d.ist.add(id); T.zhdat(1); const K = T.api.kadrZn(), n = K.svDo[5] || 0, rb = T.api.svFok(d);
     for (const id of g) SIM.poslat(S, P, id, -1, false, { ...ZL.tochka(S, P, d.ist, id, d.tk), rb }); o.push({ g, n, vsego: S.doma.reduce((s, q) => s + (q.vlad === 1 ? q.ochered.reduce((x, z) => x + z.ost, 0) : 0), 0) }); } return o; };
-const Ry = [RYAD(), RYAD(null, false), RYAD(null, true, false)].flat(), RySt = RYAD(['const zan = new Map();', 'const zan = { has: () => false, get: () => 0, set() {} };']);
+const Ry = [RYAD(), RYAD(null, false), RYAD(null, true, false)].flat(), RySt = RYAD([' zan = new Map();', ' zan = { has: () => false, get: () => 0, set() {} };']);
 ok(Ry.length === 18 && Ry.every(q => q.vsego > 0 && q.n === q.vsego), 'ряд своих планет: «N✦» не равно числу вылетевших искр: ' + Ry.filter(q => q.n !== q.vsego).map(q => `${q.g.join('+')} показано ${q.n}, вылетело ${q.vsego}`).join('; '));
 ok(RySt[0].n > RySt[0].vsego * 1.5, `самопроверка: прежний счёт (планета ряда за каждую позади неё) не завысил число: ${RySt[0].n} и ${RySt[0].vsego} — проверка 5п не краснеет`);
 console.log(`ПАСПОРТ «Ряд»: жестов ${Ry.length}, «N✦» = вылетело в ${Ry.filter(q => q.n === q.vsego).length}; первый жест ${Ry[0].n} из ${Ry[0].vsego}, прежний счёт показал бы ${RySt[0].n}`);
