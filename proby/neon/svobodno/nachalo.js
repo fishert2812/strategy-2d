@@ -31,7 +31,7 @@ export function sozdat(c) {
     const g = SX.createRadialGradient(x, y, 0, x, y, R); for (const [q, a] of teplo) g.addColorStop(q, `rgba(0,0,0,${a})`); SX.fillStyle = g; SX.fillRect(0, 0, W, H); return true;
   }
   const UGOL = [[0, 1], [0.25, 0.8], [0.6, 0.3], [1, 0]], VOLNA = [[0, 0.8], [0.6, 0.8], [0.8, 1], [0.9, 0.55], [1, 0]]; // сила света от середины к краю: ткань вокруг искры и ткань за волной
-  const list = a => { for (; a > 0.004; a -= 1) { X.globalAlpha = Math.min(1, a); X.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(sloj, 0, 0); } X.setTransform(pl, 0, 0, pl, 0, 0); };
+  const list = a => { if (!sloj.width || !sloj.height) return; /* окно в первый миг 0×0: рисовать пустой слой нельзя, ждём размер */ for (; a > 0.004; a -= 1) { X.globalAlpha = Math.min(1, a); X.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(sloj, 0, 0); } X.setTransform(pl, 0, 0, pl, 0, 0); };
   function vspyhnut(x, y) {
     o = [x, y]; tk = 0; if (palec) { palec.remove(); palec = null; }
     // Отъезд (Роман 23.12: «ещё чутка полета - и как будто ты отдалишься потом замедляешься»): поле рождается крупнее от середины моего Ядра и встаёт на место, пока идёт волна.
