@@ -15,7 +15,8 @@ export function sozdatGlavnyj(o) {
     const p = (z.p || {})[posl.id]; return p && Array.isArray(p.s) && p.s[0] + p.s[1] && new Date(p.t).toDateString() === new Date().toDateString() ? { schet: p.s } : { druzya: 1 }; }
   function strokaIgr(n) { if (n < 1) return null; const z = Object.keys(chit('neon_rezhimy_boj') || {}).filter(k => !k.includes('#')).pop(); return z ? { zhdet: o.imyaIgry(z) } : { eshche: 3 }; }
   const sluchajnyh = () => Object.keys((chit('neon_dalshe') || {}).L || {}).length;
-  function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, nov: Math.max(0, n - m.n), volna: s > m.s, zhdet: o.idet() || !!o.otl() || o.slZhdet(), zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n) }; }
+  let tiho = false;
+  function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, nov: tiho ? 0 : Math.max(0, n - m.n), /* пришёл домой с поражения (bezNagrady): свет прежних побед не приходит как награда, номер боя сразу верный */ volna: s > m.s, zhdet: o.idet() || !!o.otl() || o.slZhdet(), zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n) }; }
   const pole = () => ({ doma: o.S().doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) });
   // «Играть»: поле собирается вокруг двух клеток, потом тот же бой открывает прежняя кнопка
   async function igrat() { if (zanyat) return; zanyat = true; try { const zhdet = o.idet() || o.otl(); if (!o.slZhdet() && (zhdet || !o.konec())) { /* ждёт случайный бой — «Играть» возвращает в него, поход на своём месте */ E.vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
@@ -29,9 +30,9 @@ export function sozdatGlavnyj(o) {
   function nazad() { const p = o.menu.classList.contains('list') && o.menu.querySelector('.shtorka'); if (!p || p.querySelector('.glvn')) return; const b = document.createElement('button'); b.className = 'glvn'; b.dataset.m = 'dom'; b.textContent = '‹'; b.setAttribute('aria-label', o.yaz === 'en' ? 'Back' : 'Назад'); p.prepend(b); }
   const chuzhoj = () => !!document.querySelector('.dv:not(.gv):not([hidden])'); // открыт экран «Вдвоём» или «С кем играть»: общий холст у него
   function pokazat(zanovo) { if (!zanovo && E && chuzhoj()) { E.zakryt(); return; } const v = o.vid(), nado = v === 'dom' && !o.karta() && !o.menu.classList.contains('drug'); telo.toggle('glv', !!v && !o.karta() && v !== 'itog' && v !== 'pauza'); nazad(); if (!E) return; if (!nado) { if (E.otkryt() && v !== 'igrok' && v !== 'kak' && v !== 'kopiya') E.zakryt(); byl = ''; return; }
-    if (window.__rezhim) return; const n = sostoyanie(), k = JSON.stringify({ ...n, nov: 0, volna: 0 }); if (!zanovo && k === byl && E.otkryt()) return; byl = k; zanyat = false; E.vid(n); o.hran('neon_glavnyj', { n: n.vzyato, s: sluchajnyh() }); }
+    if (window.__rezhim) return; const n = sostoyanie(), k = JSON.stringify({ ...n, nov: 0, volna: 0 }); if (!zanovo && k === byl && E.otkryt()) return; byl = k; zanyat = false; E.vid(n); tiho = false; o.hran('neon_glavnyj', { n: n.vzyato, s: sluchajnyh() }); }
   E = sozdat({ K: o.K, yaz: o.yaz, kasanie: k => { o.zvukVkl(); const f = DELA[k]; if (f) f(); }, ton: n => o.zvon(n) });
   setInterval(() => { if (E.otkryt() && !zanyat && o.vid() === 'dom') pokazat(); }, 1500); // друг вошёл в сеть, связь пропала
   addEventListener('online', () => pokazat()); addEventListener('offline', () => pokazat());
-  return { menu: () => pokazat(true), igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
+  return { menu: () => pokazat(true), bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
