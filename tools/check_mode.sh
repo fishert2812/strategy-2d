@@ -11,6 +11,10 @@
 #   fast  — всё остальное: тесты, игра, кнопки, паспорт, без selftest; до 10 минут. Шаги 50–209 «Заплыва» и «Капли»
 #           на паузе — только если правка трогает proby/zaplyv (см. pauza_nuzhna).
 
+# 23.12 ветки трёх тредов застряли: GitHub оборвал отправку, но коммит запомнил, и повтор с push.negotiate=true не посылал ничего
+# («missing necessary objects»). Настройка своей копии, ставится один раз первым же шагом проверки.
+[ "$(git config --local push.negotiate 2>/dev/null)" = false ] || git config --local push.negotiate false 2>/dev/null || true
+
 # Файлы, правка которых не меняет игру. Тексты игры (kniga/teksty_*.json) читает сама игра — это не книга.
 kniga_file() {
   case "$1" in
