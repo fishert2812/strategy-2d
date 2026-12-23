@@ -47,8 +47,9 @@ export function sozdatLobbi(c) {
 
   const E = {
     mesto: kto => st && M && !kor.hidden ? M.mesta()[kto] : null, otkryt: () => !!st, zhiv: () => !!zhiv && performance.now() - zhiv < K.tiho_s * 1000, est: () => !!K && K.vkl, gotovo: gruz, sost: () => ({ st, L, moyo, est: !!st && !kor.hidden }),
-    zhdat(zval) { if (st || c.rol() !== 'h') return; ushel = false; slal = !!zval; // zval — друга уже позвали из списка
-      zhiv = 0; niti = []; igrany = []; L = null; novoe(3); sobrat(); pokazat(); }, // хозяин позвал: моя сеть горит, за разрывом темно
+    novoePole(ne) { for (let i = 0; i < 8; i++) { const k = razdat(1)[0]; if (k && k !== ne) return { k, ...pole(k) }; } return null; }, // поле для экрана до зова
+    zhdat(zval, kl) { if (st || c.rol() !== 'h') return; ushel = false; slal = !!zval; // zval — друга уже позвали из списка
+      zhiv = 0; niti = []; igrany = []; L = null; novoe(3); if (kl && L.vybor === 3 && (c.polya().some(p => p.k === kl) || c.najti && c.najti(kl))) { L.karty = [kl, ...L.karty.filter(k => k !== kl)].slice(0, K.kart); L.vyb = 0; } /* поле выбрали на экране до зова: оно стоит одно, крупно; касание открывает все три */ sobrat(); pokazat(); }, // хозяин позвал: моя сеть горит, за разрывом темно
     voshel() { zhiv = performance.now(); ushel = false; if (c.rol() === 'h') { if (dlVyb && !nitiIz().length) c.SCH.dlinaPostavit(c.drugId(), dlVyb, true); if (!st || !L) { L = null; niti = []; novoe(3); } else { L.niti = nitiIz().slice(); L.got = { 1: 0, 2: 0 }; moyo.g = 0; } /* друг вернулся: «готов» обоих заново, иначе бой начнётся от одного касания */ sobrat(); pokazat(); skazat(); } }, // друг на связи
     itog(pob) { const kto = pob ? yaKto() : drugKto(), s = c.SCH.set(c.drugId()), zakr = s && s.zakryt; niti.push(pob ? 1 : 2); const vse = niti.slice(), nov = c.rol() === 'h'; // мой 1, его 2 — в моём виде
       if (nov) { L = L || { nom: 1, karty: [] }; novoe(3 - kto, zakr ? (pob ? 1 : 2) : 0); L.niti = vse; } else { L = { ...(L || { karty: [''] }), nom: 0, niti: vse.map(zerk), vybor: 0, vyb: -1, karty: L ? L.karty.slice(0, 1) : [''] }; moyo = { g: 0, v: -1 }; } if (zakr) niti = [];
