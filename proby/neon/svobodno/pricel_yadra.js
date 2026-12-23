@@ -19,7 +19,7 @@ export function zalpPo(S, P, d, c, L, k, rb = 0, G = {}) { const C = P.svob, Tt 
   const zhdat = perezaryadVkl(P) && !gotova(S, P, d) && !(Tt && Tt.vkl) ? Math.max(0, (d.zar || 0) - (S.t - d.vystT)) : 0, e = L.tochki[L.tochki.length - 1]; // планета в перезарядке выстрелит, когда зарядится
   const e0 = L.tochki[L.tochki.length - 2] || d, le = Math.hypot(e.x - e0.x, e.y - e0.y) || 1; // с какой стороны залп войдёт в цель — для «Клещей»
   const shag = Math.min(P.voin.vyhod_s, (C.zalp_s || 99) / Math.max(1, vsego)), Tk = P.doma.katushka, sk = L.w.sk || P.voin.skorost, pushki = []; let zadenet = 0;
-  for (const q of S.doma) { if (q === d || q === c) continue; const pushka = q.tip === 'katushka' && q.vlad && q.vlad !== d.vlad && Tk, stoit = !(C.svoi_propuskayut && q.vlad === d.vlad) || padet(S, P, q); if (!pushka && !stoit) continue; // свою планету на пути уже берут чужие искры — она залп не пропустит
+  for (const q of S.doma) { if (q === d) continue; const pushka = q.tip === 'katushka' && q.vlad && q.vlad !== d.vlad && Tk; if (q === c && !pushka) continue; /* цель — сама чужая Пушка: она тоже сбивает искры, что летят в неё */ const stoit = q !== c && ( !(C.svoi_propuskayut && q.vlad === d.vlad) || padet(S, P, q)); if (!pushka && !stoit) continue; // свою планету на пути уже берут чужие искры — она залп не пропустит
     const Rq = pushka ? Tk.radius + rb * Math.hypot(q.x - d.x, q.y - d.y) + C.razbros : 0, Rp = rPop(P, q); let l = 0, do_ = 0, vhod = -1; // чужая Пушка на пути: когда залп идёт через её круг (веер шире — круг шире)
     for (let i = 1; i < L.tochki.length; i++) { const a = L.tochki[i - 1], b = L.tochki[i]; if (b.razryv) continue; const dx = b.x - a.x, dy = b.y - a.y, dl = Math.hypot(dx, dy) || 1e-9, s = ((q.x - a.x) * dx + (q.y - a.y) * dy) / dl, bok = Math.sqrt(Math.max(0, (q.x - a.x) ** 2 + (q.y - a.y) ** 2 - s * s));
       if (pushka && bok < Rq) { const h = Math.sqrt(Rq * Rq - bok * bok), s0 = Math.max(0, s - h), s1 = Math.min(dl, s + h); if (s1 > s0) { if (vhod < 0) vhod = do_ + s0; l += s1 - s0; } }
@@ -27,6 +27,11 @@ export function zalpPo(S, P, d, c, L, k, rb = 0, G = {}) { const C = P.svob, Tt 
       do_ += dl; }
     if (l > 0) pushki.push([q.id, zhdat + vhod / sk, zhdat + (vhod + l) / sk + (vsego - 1) * shag]); }
   return { k: Math.min(k, vsego * (1 - zadenet)), vsego, t: zhdat + L.t, shag, ves, x: e.x, y: e.y, ux: (e.x - e0.x) / le, uy: (e.y - e0.y) / le, iz: d.id, pushki }; }
+
+// Сколько попавших искр собьют чужие Пушки: по искре раз в pauza, пока залпы жеста идут через круг. Пушка одна на все залпы; сбитая искра попала бы с долей k / vsego.
+export function sbivayut(P, zalpy) { const pu = {}, sbito = new Map(); for (const z of zalpy) for (const q of z.pushki || []) (pu[q[0]] || (pu[q[0]] = [])).push([q[1], q[2], z]);
+  for (const id in pu) { const r = pu[id].sort((a, b) => a[0] - b[0]); let dl = 0, kon = -1e9; for (const [a, b] of r) { dl += Math.max(0, b - Math.max(a, kon)); kon = Math.max(kon, b); } const n = 1 + Math.floor(dl / P.doma.katushka.pauza); for (let i = 0; i < n; i++) { const z = r[i % r.length][2]; sbito.set(z, (sbito.get(z) || 0) + z.k / z.vsego); } }
+  return sbito; }
 
 // «Клещи» до выстрела (design/neon_svobodno/ponyatno_2212): то же правило, что в бою (sim.js → prishel), по ожидаемым прилётам. L — удары, что ещё ждут пары; вернёт долю угла g (0 — пары нет) и вынет пару из L.
 export function para(Kl, L, t, q) { const c0 = Math.cos(Kl.ugol_min * Math.PI / 180); for (let i = L.length - 1; i >= 0; i--) if (t - L[i].t > Kl.okno_s) L.splice(i, 1);
@@ -48,8 +53,7 @@ export function kleshchi(S, P, c, zalpy, ya = 1) { const C = P.svob, Kl = C && C
 // Запас осторожности: G.zapas — вес чужих искр считаем на эту долю меньше; G.sigma — из искр залпа вычитаем столько разбросов числа попавших (веер случаен).
 // Вернёт { dolya 0…1, hvatit, minus — на сколько упадёт число в c к концу залпа (с ростом за время полёта), t — секунд до последней искры }.
 export function prognoz(S, P, c, zalpy, G = {}) { const C = P.svob, T = P.doma[c.tip], hq = c.tip === 'hq', zap = 1 - (G.zapas || 0), dt0 = G.shag_s || 0.05, R = rPop(P, c), ya = 3 - c.vlad, sob = []; let tK = 0, ushlo = 0;
-  const Tk = P.doma.katushka, pu = {}, sbito = new Map(); for (const z of zalpy) for (const q of z.pushki || []) (pu[q[0]] || (pu[q[0]] = [])).push([q[1], q[2], z]);
-  for (const id in pu) { const r = pu[id].sort((a, b) => a[0] - b[0]); let dl = 0, kon = -1e9; for (const [a, b] of r) { dl += Math.max(0, b - Math.max(a, kon)); kon = Math.max(kon, b); } const n = 1 + Math.floor(dl / Tk.pauza); for (let i = 0; i < n; i++) { const z = r[i % r.length][2]; sbito.set(z, (sbito.get(z) || 0) + z.k / z.vsego); } } // Пушка одна на все залпы жеста; сбитая искра попала бы с долей k / vsego
+  const sbito = sbivayut(P, zalpy);
   for (const z of zalpy) { ushlo += z.vsego; const p = z.k / Math.max(1, z.vsego), kE = Math.max(0, z.k - (sbito.get(z) || 0) - (G.sigma || 0) * Math.sqrt(z.vsego * p * (1 - p))); for (let i = 0, n = Math.ceil(z.k); i < n; i++) { const t = z.t + (i + 0.5) * z.vsego / n * z.shag; /* вошедшие искры — равномерно по всему залпу */ sob.push({ t, v: z.ves * kE / n, moj: 1, z }); tK = Math.max(tK, t); } }
   if (!sob.length) return { dolya: 0, hvatit: false, minus: 0, t: 0 };
   const let_ = (w, t0) => t0 + Math.max(0, Math.hypot(w.x - c.x, w.y - c.y) - R) / ((w.sk || P.voin.skorost) * (w.kor >= 0 && C.koridor ? C.koridor.skor : 1)), vP = G.v_polete || 0, chuzh = w => vesVoina(P, w, c) * (hq && (w.usil || 1) > 1 && !w.zp && C.usil && C.usil.hq || 1);
