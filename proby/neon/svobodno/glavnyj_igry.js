@@ -14,7 +14,7 @@ export function sozdatGlavnyj(o) {
     const p = (z.p || {})[posl.id]; return p && Array.isArray(p.s) && p.s[0] + p.s[1] && new Date(p.t).toDateString() === new Date().toDateString() ? { schet: p.s } : { druzya: 1 }; }
   function strokaIgr(n) { if (n < 1) return null; const z = Object.keys(chit('neon_rezhimy_boj') || {}).filter(k => !k.includes('#')).pop(); return z ? { zhdet: o.imyaIgry(z) } : { eshche: 3 }; }
   const sluchajnyh = () => Object.keys((chit('neon_dalshe') || {}).L || {}).length;
-  function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, nov: Math.max(0, n - m.n), volna: s > m.s, zhdet: o.idet() || !!o.otl(), zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n) }; }
+  function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, nov: Math.max(0, n - m.n), volna: s > m.s, zhdet: o.idet() || !!o.otl() || o.slZhdet(), zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n) }; }
   const pole = () => ({ doma: o.S().doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) });
   // «Играть»: поле собирается вокруг двух клеток, потом тот же бой открывает прежняя кнопка
   async function igrat() { if (zanyat) return; zanyat = true; try { const zhdet = o.idet() || o.otl(); if (zhdet || !o.konec()) { E.vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
