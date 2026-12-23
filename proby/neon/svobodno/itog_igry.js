@@ -40,5 +40,5 @@ export function sozdatItog(o) {
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
     else if (chto === 'projdennye' && o.projdennye) { domoj(); o.projdennye(); }
     else domoj(); }
-  return { konec, snyat, pokazat, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };
+  return { konec, snyat, pokazat, ujti: () => { if (EI.otkryt()) { EI.zakryt(); chisto(); } }, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };
 }
