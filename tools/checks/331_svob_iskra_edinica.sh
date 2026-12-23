@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# svob_iskra_edinica (test_svob_iskra_edinica): без брони искра снимает единицу у любого Ядра; без «Догона» оба Ядра растут одинаково
+# svob_iskra_edinica (test_svob_iskra_edinica): без брони искра снимает единицу у любого Ядра
 # (АРИЗ design/neon_svobodno/ariz_iskra_edinica_2312.md). Без браузера. Самопроверка внутри: прежняя броня обязана не сойтись.
 # вес: 3
 set -u
