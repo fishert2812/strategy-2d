@@ -3,6 +3,8 @@
 # и уходит одним текстом с номерами пунктов, без файлов (урок флажка: файл вытеснил текст). Потом самопроверка:
 # с нарочно не загруженной панелью проверка обязана дать красное.
 set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast kniga || exit 0
+[ "$(check_mode)" = full ] || izmeneno | pauza_nuzhna || { echo "  пропущен: книгу «Заплыва» правка не трогает"; exit 0; }
 command -v node >/dev/null || { echo "  нет node — открыть книгу нечем"; exit 1; }
 PW=${PW:-}
 g=$(npm root -g 2>/dev/null)/playwright/index.mjs; [ -z "$PW" ] && [ -f "$g" ] && PW=$g
