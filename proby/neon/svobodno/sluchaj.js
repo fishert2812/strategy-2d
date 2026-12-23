@@ -20,10 +20,10 @@ export function sozdat({ KJ: KJ0, yasno = false, bezZakonov = false, D, novaya, 
   // Цель в бою без слов: золотая полоска под полосой сил тает ровно до времени, которое надо побить. Нет её — время вышло
   let pol = null; function poloska() { const s = S(), d = !yasno && tochka && tochka.dalshe && s && !s.itog ? stoit() ? 1 : Math.max(0, 1 - s.t / dalshe.cel(tochka.zerno)) : 0; /* до первого выстрела полоска полная: время ещё не идёт */ if (!pol) { if (!d) return; pol = document.createElement('i'); pol.id = 'celb'; document.body.appendChild(pol); } pol.style.display = d ? '' : 'none'; pol.style.transform = `scaleX(${d.toFixed(3)})`; }
   // лучший итог точки: победа остаётся победой, даже если то же поле переиграли и проиграли
-  function zapisat(s) { hran(ZHDET, 0); if (tochka.dalshe) tochka.cel = dalshe.itog(tochka.zerno, s); const pobeda = s.itog === 1, t = Math.round(s.t * 10) / 10, q = tochka.itog; if (!q || pobeda && (!q.pobeda || t < q.t)) tochka.itog = { pobeda, t }; if (pobeda) kopiya(); } // победа сразу уходит в копию прогресса
+  function zapisat(s) { hran(ZHDET, 0); tochka.bylo = { s, t: dalshe.luchshee(tochka.zerno) }; /* лучшее до этого боя: итог спросит его и после записи */ if (tochka.dalshe) tochka.cel = dalshe.itog(tochka.zerno, s); const pobeda = s.itog === 1, t = Math.round(s.t * 10) / 10, q = tochka.itog; if (!q || pobeda && (!q.pobeda || t < q.t)) tochka.itog = { pobeda, t }; if (pobeda) kopiya(); } // победа сразу уходит в копию прогресса
   return {
     otkryt(zerno, konec, iz = false, sohrS = null) { tochka = { zerno, konec, itog: null, dalshe: iz }; nachat(zerno, sohrS); }, // iz — бой после похода: у него есть цель, и победа растит сеть
-    dalshe, celBoya: () => tochka && tochka.cel || null,
+    dalshe, celBoya: () => tochka && tochka.cel || null, prezhde: () => tochka && tochka.bylo && tochka.bylo.s === S() ? tochka.bylo.t : partiyaKarty() ? dalshe.luchshee(partiya().karta) : null, // лучшее время поля до боя, который идёт или только что кончился
     naTochke: () => !!tochka,
     ujti() { const q = tochka; tochka = null; zhdu = null; poloska(); if (kn) kn.classList.remove('on'); q.konec(q.itog || { pobeda: false, vyhod: true }); },
     K, nachat, stoit, zerno: () => partiyaKarty() ? partiya().karta : null,

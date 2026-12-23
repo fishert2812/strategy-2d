@@ -38,7 +38,7 @@ export function sozdatItog(o) {
     if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b) : o.pohod());
     else if (chto === 'novoe' || chto === 'drugoe' || chto === 'glav' && n > K.pohod) vBoj(o.novoePole); // «Другое поле» после трёх поражений: случайное поле, бой похода ждёт
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
-    else if (chto === 'projdennye' && o.projdennye) { domoj(); o.projdennye(); }
+    else if (chto === 'projdennye' && o.projdennye) { domoj(); o.projdennye(z.nomer); } // «Пройденные бои» открываются на бою, с которого пришли
     else domoj(); }
   return { konec, snyat, pokazat, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };
 }
