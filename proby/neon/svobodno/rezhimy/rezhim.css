@@ -13,6 +13,7 @@
 .rz-cisla b.pust { opacity: .4; }
 .rz-cisla em.v1 { color: #aef4ff; } .rz-cisla em.v2 { color: #ffb3cb; }
 .rz-cisla b.plan { font-size: 27px; text-shadow: 0 0 7px #04051a, 0 0 3px #04051a, 0 1px 2px #04051a; } .rz-cisla b.plan.v1 { color: #d2fbff; } .rz-cisla b.plan.v2 { color: #ffd3e0; } /* прогноз под пальцем: каким станет число */
+.rz-cisla b.plan[data-bylo] { line-height: 26px; padding-top: 14px; } .rz-cisla b.plan[data-bylo]::before { content: attr(data-bylo); position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 15px; line-height: 15px; opacity: .8; color: #fff; } /* маленькое сверху — сколько сейчас */
 @keyframes rz-vs { 0% { opacity: 0; scale: .4; } 20% { opacity: 1; scale: 1.2; } 100% { opacity: 0; translate: 0 -34px; } }
 .rz-verh { position: absolute; top: calc(env(safe-area-inset-top) + 22px); left: 84px; right: 84px; height: 8px; border-radius: 4px; overflow: hidden; background: #ff3d7f; pointer-events: none; }
 .rz-verh i { display: block; height: 100%; background: #19e3ff; transform-origin: left; }
