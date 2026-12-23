@@ -33,14 +33,12 @@ float s=max(0.,i-cv.y)*cv.z;float ga=smoothstep(.42,.72,m)*ok;s=mix(s,.5+.62*max
 vec3 h=textureLod(kr,bu,0.).rgb;h=mix(h,vec3(.24,.17,.8),.8*exp(-rv*rv*2.4)*vr.w);
 float kb=smoothstep(.12,.95,B*(.72+.75*s))*step(.001,ya.w),kr=smoothstep(.12,.95,R*(.72+.75*s));vec3 c=mix(mix(osn(s,h),gol(s*.98),kb),mix(kra(s*1.05),gol(s*.98),vzyat),kr);
 c+=mix(mix(h*.45,vec3(.03,.2,.7),kb),mix(vec3(.7,.05,.14),vec3(.03,.2,.7),vzyat),kr)*si*si*2.;
-// Знаки боя на пройденном узле (первый узел пары; oblik.js → oblikPamyati). boj: x — коса к соседу 0…1, y — золотой шов 0…1, z — угол золотой нити (меньше нуля — нет), w — сила перевеса (0 — знаков нет).
+// Знаки боя на пройденном узле (первый узел пары; oblik.js → oblikPamyati). Знаков два, оба новичок называет сам: свет ткани вокруг узла — перевес, коса к соседу — скорость победы. boj: x — коса к соседу 0…1, w — сила перевеса (0 — знаков нет); y и z не читаются (шов и нить сняты: слепые игроки их не разгадали).
 // sk — 12 частей боя по кругу от дороги по часовой: где игрок вёл, ткань вокруг узла светит. Своих волокон нет: знаки это свет на той же ткани.
-if(boj.w>0.){float sf=fract(atan(l.x,l.y)/6.2832+1.)*12.;int a0=int(sf),a1=(a0+1)%12;float sv=mix(sk[a0/4][a0%4],sk[a1/4][a1%4],fract(sf)),rk=.5+.5*boj.w,zol=0.;
-c*=mix(1.,.1+1.5*sv*(.45+.55*boj.w),exp(-ry*ry/(rk*rk))*(1.-exp(-ry*ry*60.)));
-float ky=l.y*10.5,kz=boj.x*10.;c*=1.+1.4*exp(-l.x*l.x*500.)*step(0.,l.y)*smoothstep(kz+.6,kz,ky);c+=vec3(.6,.85,1.)*(.5+1.5*s)*exp(-(pow(fract(ky+.5)-.5,2.)*22.+l.x*l.x*1100.))*step(.5,ky)*step(ky,kz+.5);
-if(boj.y>0.){vec2 rr=pov(l,.5);float rp=rr.y+.012*sin(rr.x*38.)+.007*sin(rr.x*97.),ln=.22*boj.y,rw=.018*(.6+boj.y);c*=1.-.9*smoothstep(ln,ln-.02,abs(rr.x))*exp(-rp*rp/(rw*rw));zol=exp(-rr.x*rr.x/(ln*ln*.56)-rp*rp/(rw*rw*11.))*(1.-.5*exp(-rp*rp/(rw*rw*.6)));}
-if(boj.z>=0.){vec2 nn=pov(l,boj.z);float pp=nn.x+.03*sin(nn.y*9.);zol=max(zol,max(exp(-pp*pp*3000.)*step(0.,nn.y)*smoothstep(.45,.4,nn.y),exp(-(pp*pp+pow(nn.y-.45,2.))*700.)));}
-c=mix(c,vec3(1.,.8,.43)*(.3+1.7*s),clamp(zol,0.,1.));}
+if(boj.w>0.){float sf=fract(atan(l.x,l.y)/6.2832+1.)*12.;int a0=int(sf),a1=(a0+1)%12;float sv=mix(sk[a0/4][a0%4],sk[a1/4][a1%4],fract(sf)),rk=.5+.5*boj.w;
+c*=mix(1.,.05+2.*sv*(.35+.65*boj.w),exp(-ry*ry/(rk*rk))*(1.-exp(-ry*ry*60.)));
+float ky=l.y*10.5,kz=boj.x*10.;c*=1.+1.4*exp(-l.x*l.x*500.)*step(0.,l.y)*smoothstep(kz+.6,kz,ky)*smoothstep(.95,.8,l.y);float kn=floor(ky+.5),kh=fract(sin(kn*12.9898)*43758.5453),dy=ky-kn-(kh-.5)*.5,dx=l.x-(kh-.5)*.035;c*=1.+(1.6+3.4*kh)*exp(-(dy*dy*(9.+26.*kh)+dx*dx*(380.+900.*kh)))*step(.5,ky)*step(kn,kz+.01);/* сгустки самой ткани: разного размера и не по линейке */
+}
 o=vec4(c*smoothstep(.06,.42,g),min(1.,s));}`;
 // Второй проход, каждый кадр: один или два готовых снимка сети, сдвинутых и растянутых под камеру. Ткань чуть дышит, по дороге к бою бежит волна яркости, светятся я и бой.
 // Всё плавное считается в узлах сетки SX × SY, точке экрана остаётся одно-два чтения.
