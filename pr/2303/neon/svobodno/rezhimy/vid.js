@@ -1,6 +1,6 @@
 // Экран режимов: фон, планеты и свет (искры, лучи, кольца). Правил здесь нет. Три вызова рисования на кадр: фон, планеты, свет.
 import * as THREE from '../../../zaplyv/three.module.min.js';
-import { sozdatTkanRezhima } from './tkan_rezhima.js?b=43bc2b8';
+import { sozdatTkanRezhima } from './tkan_rezhima.js?b=00f87a0';
 
 export const CVET = [[0.56, 0.54, 0.74], [0.1, 0.89, 1.0], [1.0, 0.24, 0.5]];
 const SHUM = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -66,4 +66,4 @@ export function sozdat(koren, P, chetkost = 1.5) {
     V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); if (pole && (tkT || pole.staryj)) yarko = Math.min(1, (performance.now() - tkS) / 1000 / poyav); /* по часам, а не по времени боя: замедление и пауза проявку не держат */ kop.uniforms.v.value = (pole ? yarko * yarko * (3 - 2 * yarko) : 1) * (1 + V.vsp * 1.6) - 1; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
   V.ubrat = () => { tkan.stop(); if (tkT) tkT.dispose(); pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
   V.razmer(); return V; }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;

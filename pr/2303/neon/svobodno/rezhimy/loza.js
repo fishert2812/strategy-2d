@@ -4,7 +4,7 @@
 // 3. Полная планета, которую не тратят, пускает рядом новую: гроздь растёт сама. Частая пальба по пустякам этого лишает и роботу-терпению проигрывает.
 // Прежние правила (зрелость, хватка, корка) — ключ ?v=spelye.
 // Числа — rezhimy.json → loza. АРИЗ: design/rezhimy_2212/ariz_grozd_pravilo_2312.md
-import { rng, mezh, dal, zazhat } from './boj.js?b=43bc2b8';
+import { rng, mezh, dal, zazhat } from './boj.js?b=00f87a0';
 const Q = S => S.Z;
 
 export function novyj(K, seed, sila = 0.3, vers = null) { const Z = { ...K.loza, ...(vers && K.loza.versii[vers] || {}) }, P = K.pole, r = rng(seed), S = { K, Z, R: 'grozd', r, t: 0, sila, pl: [], iskry: [], sob: [], itog: 0, takt: 0, nomer: 1, botT: { 1: 1, 2: Z.start_s }, zam: { 1: null, 2: null } };
@@ -91,4 +91,4 @@ export const vozmyot = (S, d, c, k) => { const Z = Q(S), t = Math.max(0, Math.hy
 export const estCel = (S, d, ux, uy) => !!popadanie(S, d, ux, uy);
 export function bot(S, kto, sila = S.sila) { const Z = Q(S), q = S.zam[kto]; if (q && S.t >= q.t) { S.zam[kto] = null; const a = S.pl[q.a]; if (a.vlad === kto && spela(S, a)) { const u = Math.atan2(q.c.y - a.y, q.c.x - a.x) + (S.r() + S.r() + S.r() - 1.5) * mezh(...Z.drozh, sila); zalp(S, q.a, Math.cos(u), Math.sin(u), q.s.filter(i => S.pl[i].vlad === kto)); } }
   if (S.t < S.botT[kto] || S.zam[kto]) return; S.botT[kto] = S.t + mezh(...Z.pauza, sila) * (0.7 + S.r() * 0.6); const h = hod(S, kto, sila, { cena: mezh(...Z.terpit, sila), shchedr: mezh(...Z.shchedr, sila) }); if (h) { const p = mezh(...Z.pokaz, sila); h.a.zamah = p; for (const i of h.s) S.pl[i].zamah = p; S.zam[kto] = { a: h.a.id, c: h.c, s: h.s, t: S.t + p }; } /* замах виден: успеешь ударить по замахнувшейся — залпа не будет */ }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;

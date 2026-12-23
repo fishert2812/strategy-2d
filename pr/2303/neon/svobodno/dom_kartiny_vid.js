@@ -2,8 +2,8 @@
 // Тяжёлое (падение 33 миллионов частиц под тяготением) посчитано заранее на компьютере: tools/kartiny_seti. Игра хранит две-три чёрно-белые картины плотности
 // и на каждый бой только подтягивает ткань: узел картины встаёт на место боя, свет даёт сам бой. Кадр — один прямоугольник, сколько бы ни было побед.
 // Слои: даль — вся ткань, вблизи — крупная картина «я и следующий бой», она встаёт по двум точкам точно. Между ними плавный переход по масштабу.
-import { F3, sozdatPobedu } from './dom_kartiny_pobeda.js?b=43bc2b8';
-import { schitatPuti } from './dom_kartiny_puti.js?b=43bc2b8';
+import { F3, sozdatPobedu } from './dom_kartiny_pobeda.js?b=00f87a0';
+import { schitatPuti } from './dom_kartiny_puti.js?b=00f87a0';
 const V = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
 const F = `#version 300 es
@@ -178,4 +178,4 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
     E.snimkov = puti.filter(p => p.gotov).length; E.vsego = puti.length; return zhdet || smes < 1; };
   E.gl = g; return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;

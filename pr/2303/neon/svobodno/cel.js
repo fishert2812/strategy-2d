@@ -9,4 +9,4 @@ export function zvezdyCeli(zv, cel, S) {
   if (!cel || cel.tip !== 'derzhis' || !cel.zv_zahvatov) return { ...zv, tretya: { k: 'itog.zv_do', t: zv.norma } };
   const bystro = (S.zahvatov || 0) >= cel.zv_zahvatov;
   return { ...zv, bystro, n: 1 + (zv.bez_poter ? 1 : 0) + (bystro ? 1 : 0), tretya: { k: 'itog.zv_zahvati', n: cel.zv_zahvatov } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;

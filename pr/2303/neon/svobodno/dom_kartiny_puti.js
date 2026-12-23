@@ -18,4 +18,4 @@ export function schitatPuti(px, w, h, ya, vrag, C) {
   const doroga = []; for (let q = b; q >= 0; q = A.ot[q]) doroga.push([q % w, Math.floor(q / w), A.d[q] / D]);
   return { M, doroga: doroga.reverse() };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;

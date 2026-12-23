@@ -9,4 +9,4 @@ export function sozdat(GS, K) { // GS: renderer; K: ms() — сколько жд
   c.addEventListener('webglcontextrestored', () => clearTimeout(t));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && GS.renderer.getContext().isContextLost()) proverit(); });
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;

@@ -1,7 +1,7 @@
 // dom_mesta.js — где на сети живут режимы (дом «Сеть», числа neon.json → dom_set.mesta). Роман 23.12: «в ранжомный местах разные режимы - тогда будет стимул играть в них для того чтобы зажигать карту».
 // У каждого режима одно тёмное место на боковой ветви. Победил в нём — место зажглось побегом сети, а режим переехал на другое тёмное. Все открытые режимы всегда видны разом: искать не надо.
 // Места случайные, но свои и постоянные: телефон помнит зерно и дорогу каждого режима (neon_set_mesta). Режимы появляются понемногу, вместе с сетью.
-import { sluchaj } from './dom_rost.js?b=43bc2b8';
+import { sluchaj } from './dom_rost.js?b=00f87a0';
 const K = 'neon_set_mesta', chit = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } };
 export function sozdat(N) {
   let zap = chit(K); if (!zap.z) zap = { z: 1 + Math.floor(Math.random() * 1e6), r: {} };
@@ -17,4 +17,4 @@ export function sozdat(N) {
   const nach = {}; let zapB = null; function nachatye() { let t = ''; try { t = localStorage.getItem('neon_rezhimy_boj') || ''; } catch (_) {} if (t === zapB) return; zapB = t; for (const k in nach) delete nach[k]; let V = {}; try { V = JSON.parse(t || '{}') || {}; } catch (_) {} for (const k in V) try { const S = JSON.parse(V[k].S), P = S.pl.filter(q => isFinite(q.x + q.y + q.r)); if (P.length > 1) { const v = Math.max(...P.map(q => Math.abs(q.y) + q.r)); nach[k] = { P: P.map(q => [q.x / v, q.y / v, q.r / v, q.vlad || 0]), zv: S.zv ? [S.zv.x / v, S.zv.y / v, S.zv.r / v] : null }; } } catch (_) {} }
   return { nachatye, nachat: k => nach[k] || null, otkryt, sverit, mesto: k => zap.r[k] ? zap.r[k].s : 0, zazhgli: () => Object.entries(zap.r).flatMap(([k, q]) => q.h.map((s, i) => [k, s, i + (q.b || 0)])), zerno: () => zap.z, vse: () => zap };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['43bc2b8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['00f87a0'] = 1;
