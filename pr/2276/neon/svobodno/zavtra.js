@@ -29,3 +29,4 @@ export function sozdat(GS, K) {
     semya: k => 1000 + 37 * ([...k].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 10), // расклад постоянный и один из тех, что играл робот
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

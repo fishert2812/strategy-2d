@@ -1,11 +1,11 @@
 // dom_seti.js — дом «Сеть» (галочка sv_set, адрес ?set=1; АРИЗ design/neon_dom/ariz_set_v_dome_2312.md; числа neon.json → dom_set).
 // Внизу мой узел «Играть», из него вверх растёт сеть: одна победа — одна новая точка. Враг розовый и с именем. Режимы — тёмные места на боковых ветвях (dom_mesta.js): победа зажигает место, режим переезжает на другое.
 // Кнопки, запуск боя, итог победы и данные остаются в dom_neba.js: здесь только вид главного экрана и места входов.
-import { pyatno, zvezdy, tumannost, CVS } from './nebo_igroka.js';
-import { vyrastit, sluchaj } from './dom_rost.js';
-import { sozdatSet } from './dom_vetvi.js';
-import { sozdatSceny } from './dom_sceny.js';
-import { sozdat as sozdatMesta } from './dom_mesta.js';
+import { pyatno, zvezdy, tumannost, CVS } from './nebo_igroka.js?b=d75be55';
+import { vyrastit, sluchaj } from './dom_rost.js?b=d75be55';
+import { sozdatSet } from './dom_vetvi.js?b=d75be55';
+import { sozdatSceny } from './dom_sceny.js?b=d75be55';
+import { sozdat as sozdatMesta } from './dom_mesta.js?b=d75be55';
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t), t * t * (3 - 2 * t));
 export function sozdat({ N, koren, cv, X, NEM }) {
   const holst = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0'; koren.insertBefore(c, cv); return c; }, fonC = holst(), setC = holst(); cv.style.cssText += ';position:relative';
@@ -72,3 +72,4 @@ export function sozdat({ N, koren, cv, X, NEM }) {
   }
   return { razmer, kadr, sosedi, spisok: l => { spis = l; }, vysota: () => Math.floor(N.mesta.ryad * m) - 2 * Math.ceil(N.mesta.shat[1] * m) - 2, vrag: () => vrag, skryt() { for (const c of [fonC, setC]) c.style.display = 'none'; }, lico: () => ({ c: moj(), d: Y.rYa * 2.6 }), info: () => ({ gorit: byl, vse: VSE, vrag: [...vrag], ya: [Y.cx, Y.ya, Y.rYa], mesta: Ms.vse(), pobegov: pobegi ? pobegi.L.length : 0, vh: { ...vh }, zhdet: byl > 0 && C.T[byl - 1] > t }) };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

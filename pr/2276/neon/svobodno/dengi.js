@@ -11,6 +11,21 @@ const zapomnit = da => { try { da ? localStorage.setItem(KL, '1') : localStorage
 const moya = t => !!t && t.productIdentifier === G.tovar && !t.revocationDate;
 async function kupleno(N) { const r = await N.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true }); return zapomnit(((r && r.purchases) || []).some(moya)); }
 
+// «Настройки рекламы» (Европа, правило Google UMP; образец PR 2045): если Google ответил, что игроку нужна дверь к его выбору (privacyOptionsRequirementStatus = REQUIRED),
+// в настройках живёт строка; касание открывает окно Google. Ответ помним в телефоне (KLN): в следующий запуск строка есть без нового показа рекламы.
+const KLN = 'neon_rekl_nastr';
+function nastrZapomnit(s) { if (!s || !s.privacyOptionsRequirementStatus) return; try { if (s.privacyOptionsRequirementStatus === 'REQUIRED') localStorage.setItem(KLN, '1'); else if (s.privacyOptionsRequirementStatus === 'NOT_REQUIRED') localStorage.removeItem(KLN); } catch (_) {} } // UNKNOWN — Google не знает: память не трогаем
+export function nuzhnyNastrReklamy() { const A = plagin('AdMob'); if (!A || !A.showPrivacyOptionsForm) return false; try { return localStorage.getItem(KLN) === '1'; } catch (_) { return false; } }
+// Открыть окно Google с выбором игрока. true — окно показано и закрыто; false — Google не ответил (игра идёт дальше).
+export async function nastrReklamy() {
+  const A = plagin('AdMob'); if (!A || !A.showPrivacyOptionsForm) return false;
+  const srok = (p, ms) => Promise.race([p, new Promise((_, net) => setTimeout(() => net(new Error('srok')), ms))]);
+  try { if (A.requestConsentInfo) nastrZapomnit(await srok(A.requestConsentInfo(), G.zhdat_ms)); await A.showPrivacyOptionsForm(); if (A.requestConsentInfo) nastrZapomnit(await srok(A.requestConsentInfo(), G.zhdat_ms)); return true; } catch (_) { return false; }
+}
+// Строки настроек для main.js (как gamecenter.js → stroki): «Настройки рекламы» есть, только когда она нужна. t — подпись на языке игрока.
+export const strokiReklamy = t => nuzhnyNastrReklamy() ? [{ k: 'rekl_nastr', t }] : [];
+// Касание строки: кнопка b заперта, пока ждём Google; не ответил — net() (плашка «Нет связи»), кнопка снова живая.
+export async function nastrKasanie(b, net) { b.disabled = true; const da = await nastrReklamy(); b.disabled = false; if (!da) net(); return da; }
 export const estReklama = () => !!plagin('AdMob');      // можно предложить награду за рекламу
 export const estMagazin = () => !!plagin('NativePurchases'); // можно показать покупку и «Восстановить покупки»
 export function estBezReklamy() { try { return localStorage.getItem(KL) === '1'; } catch (_) { return false; } }
@@ -28,6 +43,7 @@ export async function nachalo(dengi) {
 async function soglasie(A, srok) {
   if (!A.requestConsentInfo) return true; let s;
   try { s = await srok(A.requestConsentInfo(), G.zhdat_ms); } catch (_) { return false; }
+  nastrZapomnit(s);
   if (s && s.canRequestAds === false && s.isConsentFormAvailable && A.showConsentForm) { try { s = await A.showConsentForm(); } catch (_) { return false; } if (s && s.canRequestAds === false) pochemu = 'soglasie'; }
   return !!s && s.canRequestAds !== false;
 }
@@ -57,3 +73,4 @@ export async function vosstanovitPokupki() {
   try { await N.restorePurchases(); await kupleno(N); } catch (_) {}
   return estBezReklamy();
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

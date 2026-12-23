@@ -3,8 +3,9 @@
 // 1) просим браузер не стирать память; 2) после узла 3 зовём поставить игру на экран;
 // 3) после каждой партии кладём копию прогресса в тот же ящик, что у друзей, под тайным кодом (сервер не нужен);
 // код и ссылка-перенос возвращают прогресс на новом телефоне или в игре с экрана «Домой». Числа — neon.json (kopiya).
-import { svyaz, vkladki } from './svyaz.js';
-import { tx } from './teksty.js';
+import { svyaz, vkladki } from './svyaz.js?b=d75be55';
+import { tx } from './teksty.js?b=d75be55';
+import { osnova } from './ssylki.js?b=d75be55';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // без похожих букв и цифр: код читают глазами
 export const novyjKod = (r = crypto.getRandomValues(new Uint8Array(12))) => [...r].map(x => ABC[x % ABC.length]).join('');
@@ -35,7 +36,7 @@ export function sozdatKopiyu(c) { // c: D, Q
   let android = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); android = e; }); // Android: своя кнопка «Поставить»
   return {
     kod: () => kod, sohranit, zabrat, naEkrane, pusto: () => pusto(ls, K.pusto_po), // свои ключи игра пишет при запуске (номер для друзей, трофеи), пустоту видно по узлам и звёздам
-    ssylka: () => location.origin + location.pathname + '?kopiya=' + kod,
+    ssylka: () => osnova(c.D.ssylki) + '?kopiya=' + kod,
     zvat: lest => !window.Capacitor && zvatNaEkran(K, lest, naEkrane(), ls.getItem('neon_naekran') === '1'),
     pozzhe() { try { ls.setItem('neon_naekran', '1'); } catch (_) {} },
     async postavit() { if (!android) return false; android.prompt(); try { await android.userChoice; } catch (_) {} android = null; this.pozzhe(); return true; },
@@ -51,3 +52,4 @@ export function sozdatKopiyu(c) { // c: D, Q
       + `<div class="kblok"><p>${TX('est_kod')}</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="${TX('vvedi')}">` + kn('kop_vvod', TX('zabrat')) + '<p id="kopsost"></p></div>' + kn('kop_nazad', TX('nazad'), true),
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

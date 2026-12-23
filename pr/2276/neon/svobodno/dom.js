@@ -76,10 +76,12 @@ export function sozdat(GS, K) {
 }
 // Данные и запуск дома для карты (main.js отдаёт это в obnovit({ dom })). c: Q — параметры адреса, vkl — галочка sv_dom, V — galaktika.json → dom,
 // mem — память телефона, igrat() — нажать «Играть», dok — document. Адрес ?dom3=1 — образцовые данные для кадров, ?dom3=nov — новичок. Нет галочки и адреса — null.
-import { sozdat as sozdatPochtu } from './pochta.js';
+import { sozdat as sozdatPochtu } from './pochta.js?b=d75be55';
+import { vNabore } from './imena.js?b=d75be55';
 export function opcii(c) {
   const q = c.Q.get('dom3'), obr = q && q !== '0' ? q : ''; if (!(obr || c.vkl) || !c.V) return null;
   const sfx = c.Q.get('profil') || '', chit = k => { try { return JSON.parse(c.mem.getItem(k + sfx) || 'null'); } catch (_) { return null; } }, klik = s => { const b = c.dok.querySelector(s); if (b) b.click(); return !!b; };
+  const imDr = q => { const w = c.dok.defaultView, DR = w && w.__onlajn && w.__onlajn.DR; return DR && DR.pokaz ? DR.pokaz(q) : vNabore(c.Q) ? '' : q.imya; }; // имя друга — через ворота druzya.js: в приложении оно из набора слов (правило Apple 1.2), чужой текст из памяти на дом не идёт
   let kesh = null, keshT = 0; const PCH = sozdatPochtu({}, { mem: c.mem, klyuch: 'neon_pochta' + sfx, chas: () => Date.now() }), pisma = () => PCH.spisok(c.V.pochta); /* почта у моей звезды (pochta.js): письма — тела на нижней дуге */
   const chas = t => { const q = new Date(t); return q.getHours() + ':' + String(q.getMinutes()).padStart(2, '0'); }, spK = 'domPochta', spisok = sp => { let b = c.dok.getElementById(spK); const nado = sp.length > 0 && !!c.dok.querySelector('body:is(.dom3, .nebo) #menu.on.dom'); if (!nado) { if (b) b.remove(); return; }
     if (!b) { b = c.dok.createElement('div'); b.id = spK; b.innerHTML = `<button class="vtor" data-p="" aria-label="${c.T.pochta}"><img src="ik/envelope.svg" alt=""></button><div class="sp"></div>`; c.dok.body.appendChild(b); b.onclick = e => { const k = e.target.closest('button'); if (!k) return; if (k.dataset.p === '') { b.classList.toggle('otkr'); return; } b.classList.remove('otkr'); api.zapusk(k.dataset.p); }; }
@@ -88,7 +90,7 @@ export function opcii(c) {
   const api = {
     dannye() { if (obr) return obr === 'nov' ? { drug: null, pisma: O.pisma.slice(1, 2) } : { drug: { imya: O.drug, schet: O.schet, vecher: O.schet }, pisma: O.pisma };
       if (kesh && Date.now() - keshT < 2000) return kesh; keshT = Date.now(); const dr = drug1(), v = chit('neon_vecher'), vch = v && Date.now() - v.t < c.V.vecher.chasov * 3600e3 ? par(v.s) : null, vse = dr ? par((chit('neon_schet') || {})[dr.id]) : null;
-      return kesh = { ya: (ya => ya && ya.svoe ? ya.imya : '')(chit('neon_ya')), drug: dr ? { imya: dr.imya, schet: vse || vch, vecher: vch } : null, pisma: (sp => { spisok(sp); return sp; })(pisma()) }; },
+      return kesh = { ya: (ya => ya && ya.svoe ? ya.imya : '')(chit('neon_ya')), drug: dr ? { imya: imDr(dr), schet: vse || vch, vecher: vch } : null, pisma: (sp => { spisok(sp); return sp; })(pisma()) }; },
     zapusk(k) { c.zapis && c.zapis(k); if (k === 'boj') return c.igrat();
       if (k[0] === 'p' && !obr) { const p = pisma()[+k.slice(1)]; if (!p) return; kesh = null; if (p.rod !== 'drug') { PCH.vzyat(p.id); return c.igrat(); } /* письмо студии: выстрел начинает бой */
         if (!klik('#menu [data-m="drug"]')) return; setTimeout(() => { if (klik(`#menu [data-m="dr_zov"][data-id="${p.ot}"]`)) { PCH.vzyat(p.id); kesh = null; } }, 60); return; } /* письмо друга: зовём его в ответ; его нет в сети — письмо остаётся */
@@ -98,3 +100,4 @@ export function opcii(c) {
     chas, novosti: sp => { const n = PCH.novosti(sp); if (n) kesh = null; return n; },
   }; return api;
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

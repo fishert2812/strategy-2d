@@ -78,3 +78,4 @@ export function sozdatMuzyku(M) {
     seichas
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

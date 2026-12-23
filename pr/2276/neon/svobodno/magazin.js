@@ -15,6 +15,8 @@ export function plashka(tekst, ms) {
   let e = document.getElementById('mgplashka'); if (!e) { e = document.createElement('div'); e.id = 'mgplashka'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
   e.textContent = tekst; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms);
 }
+// Без сети говорим почему молчим (образец PR 2045): плашка «Нет связи». true — сети нет и плашка показана.
+export function netSvyazi(tekst, ms) { if (typeof navigator === 'undefined' || navigator.onLine !== false) return false; plashka(tekst, ms); return true; }
 export function otkrytPokupku(gde, o) {
   const { TX, DN, nazad } = o; let zhdet = false;
   const ris = soob => { gde.innerHTML = (gde.classList.contains('shtorka') ? '<i class="ruchka"></i>' : '') + oknoPokupki(o); gde.dataset.mgokno = '1'; if (soob) gde.querySelector('.mgsoob').textContent = soob; };
@@ -26,3 +28,4 @@ export function otkrytPokupku(gde, o) {
     else if (k === 'vosst') { zhdat(b, TX('dengi.zhdem')); const da = await DN.vosstanovitPokupki(); zhdet = false; if (gde.dataset.mgokno) ris(da ? '' : TX('dengi.vosst_net')); /* нашлась — окно само станет «Куплено» */ } };
   ris(''); return { zhdet: () => zhdet };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;

@@ -24,3 +24,4 @@ export function pryamo(ice, poslatYashik, naPismo, naSost) {
     otkryt: () => otkryt, zakryt,
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;
