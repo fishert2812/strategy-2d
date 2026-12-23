@@ -1,0 +1,24 @@
+/* Экран «Вдвоём» (ekran_dvoih.js): один полный экран до боя и после. Своя разметка .dv, правила старых шторок сюда не попадают. */
+.dv { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #04060c; color: #e9edf7; font: 500 16px/1.3 Inter, -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dv[hidden] { display: none; }
+.dv > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dv > .sl { position: absolute; inset: 0; transition: opacity .15s; } .dv.vhod > .sl { opacity: 0; pointer-events: none; }
+.dv button { appearance: none; margin: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; letter-spacing: 0; cursor: pointer; } .dv button:active { scale: .97; filter: brightness(.9); }
+.dv .nz { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 8px); width: 48px; height: 48px; display: grid; place-items: center; z-index: 2; }
+.dv .im { position: absolute; left: 66px; right: 66px; top: calc(env(safe-area-inset-top) + 6px); min-height: 60px; display: block; text-align: center; }
+.dv .im b { display: block; font-size: 28px; font-weight: 650; line-height: 1.2; white-space: nowrap; } .dv .im b svg { margin-left: 9px; vertical-align: 2px; } .dv .im.st b svg { display: none; }
+.dv .im span { color: #93a0b8; } .dv .im span.v { color: #8fd0a8; }
+.dv .cf { position: absolute; right: 32px; width: 70px; text-align: right; font-size: 44px; font-weight: 700; line-height: 1; translate: 0 -50%; } .dv .cf.ya { color: #8fe0f2; } .dv .cf.dr { color: #f08cab; } .dv .cf.rast { animation: dvcf .45s cubic-bezier(.2, 1.6, .4, 1); } @keyframes dvcf { from { scale: 1.9; filter: brightness(2); } }
+.dv .sg { position: absolute; right: 32px; color: #93a0b8; translate: 0 -50%; }
+.dv .gl { position: absolute; left: 32px; right: 32px; height: 62px; border-radius: 31px; background: radial-gradient(75% 160% at 50% 45%, #d6f8fd, #7fdff1 55%, #2fb6d2); color: #07131c; font-size: 21px; font-weight: 700; box-shadow: 0 0 30px rgba(53, 199, 224, .4), inset 0 0 14px #eaffff; }
+.dv .gl.tih { background: rgba(150, 180, 220, .14); color: #e9edf7; box-shadow: none; }
+.dv .zh { position: absolute; left: 32px; right: 32px; height: 62px; display: grid; place-items: center; font-size: 21px; font-weight: 650; }
+.dv .nr { position: absolute; left: 32px; right: 32px; height: 48px; display: flex; align-items: center; justify-content: space-between; } .dv .nr.odin { justify-content: center; }
+.dv .dp { min-height: 48px; padding: 0 18px; border-radius: 24px; background: rgba(150, 180, 220, .14); font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+.dv .pr { display: flex; padding: 4px; border-radius: 24px; background: rgba(150, 180, 220, .1); } .dv .pr button { min-width: 62px; height: 44px; padding: 0 14px; border-radius: 22px; font-size: 17px; font-weight: 600; color: #93a0b8; } .dv .pr .on { background: rgba(170, 215, 235, .24); color: #fff; }
+.dv .kd { position: absolute; left: 0; right: 0; text-align: center; color: #93a0b8; }
+.dv .pl { position: absolute; border-radius: 26px; background: rgba(120, 170, 220, .09); box-shadow: inset 0 0 0 1px rgba(160, 205, 240, .2); animation: dvpl .3s both; } .dv button.pl.zv { animation: dvzv 1.2s ease-in-out 1; } .dv .pl.tus { opacity: .5; } @keyframes dvpl { from { opacity: 0; } } @keyframes dvzv { 50% { background: rgba(160, 225, 250, .32); } }
+.dv .sm { display: flex; justify-content: space-between; } .dv .sm button { width: 66px; height: 62px; font-size: 34px; border-radius: 24px; background: rgba(150, 180, 220, .12); }
+.dv .smz { position: absolute; font-size: 46px; translate: -50% -50%; animation: dvsm 1.8s both; pointer-events: none; } @keyframes dvsm { 0% { scale: .2; opacity: 0; } 12% { scale: 1.25; opacity: 1; } 20%, 80% { scale: 1; opacity: 1; } 100% { opacity: 0; translate: -50% -90%; } }
+@media (max-height: 740px) { .dv .im b { font-size: 24px; } .dv .cf { font-size: 36px; } }
+@media (prefers-reduced-motion: reduce) { .dv *, .dv { animation: none !important; } }
