@@ -10,7 +10,7 @@ export function sozdat(GS, K) { // GS: THREE; K: S(), P(), dogon(S, D, kto), szh
   return {
     kadr(dt) { // до BLIKI.konec()
       const Z = V(), S = K.S(), P = K.P(); if (!Z || !S || S.itog) { pyl.length = 0; return; }
-      const stop = K.szhatie(P, S.t) > 0, pot = (P.doma.hq || {}).potolok || 1e9;
+      const stop = K.szhatie(P, S.t - (S.tObmen || 0)) > 0, pot = (P.doma.hq || {}).potolok || 1e9;
       for (const d of S.doma) { if (d.tip !== 'hq' || !d.vlad) continue; const m = stop || d.n >= pot ? 1 : K.dogon(S, P, d.vlad);
         nakop[d.id] = Math.min(Z.max_kadr, (nakop[d.id] || 0) + Math.max(0, m - 1) * Z.chastota * Math.min(dt, 0.1)); // пылинок в секунду — от множителя; скрытая вкладка не даёт выброса
         for (let p = 0; nakop[d.id] >= 1 && pyl.length < Z.max && p < 6; p++) { const a = Math.random() * 6.283, R = Z.otkuda[0] + Math.random() * (Z.otkuda[1] - Z.otkuda[0]), px = d.x + Math.cos(a) * R, py = d.y + Math.sin(a) * R;
