@@ -6,7 +6,8 @@
 import path from 'node:path'; import { execSync } from 'node:child_process';
 const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
 const URL0 = process.argv[2]; if (!URL0) { console.log('нужен адрес'); process.exit(2); }
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+import { rukaV } from './most_ruka.mjs'; const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+rukaV(b); // мост включён: карту и «готов» жмёт рука
 let n = 0, plohih = 0; const ok = (u, t) => { n++; console.log((u ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!u) plohih++; return u; };
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), osh = [];
 await ctx.addInitScript(() => { try { localStorage.setItem('sv_neon_opyty', JSON.stringify({ sv_dom: 'vkl' })); } catch (_) {} });
