@@ -27,4 +27,4 @@ export function zvuki(A) {
   return bufer = { A, zalp: udar(0.2, t => 88 + 330 * Math.exp(-t / 0.022), 0.05, [0.9, 0.007]), udar: udar(0.09, t => 125 + 260 * Math.exp(-t / 0.01), 0.022, [0.8, 0.009]),
     vzyat: udar(0.32, t => t < 0.045 ? 150 + 9000 * t : 85 + 470 * Math.exp(-(t - 0.045) / 0.03), 0.085, [0.7, 0.02]) }; // пробка: тон подскакивает и проваливается
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['6dce283'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['45da6ca'] = 1;

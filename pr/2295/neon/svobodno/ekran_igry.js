@@ -1,9 +1,9 @@
 // ekran_igry.js — «Другие игры»: четыре живых окна, в каждом игра сама играет три секунды; коснулся окна — оно выросло в бой (описание игры, раздел 09_drugie_igry, пункт 2).
 // Только вид и касания. vid(состояние): { igry: { grozd: { s — лучшее в секундах | hodov — лучшее в ходах, nov — побил только что, zhdet — бой ждёт, net — не скачана и сети нет }, … }, vernulsya — имя игры, из которой пришёл }
 // c.kasanie: 'nazad'; 'igra' + имя ('grozd', 'sverhnovaya', 'brosok', 'zagovor'). vhod(имя, дальше): окно за 0,6 с растёт до экрана, потом зовёт «дальше».
-import { holst } from './holst_ekranov.js?b=6dce283';
-import { SCENY } from './ekran_igry_sceny.js?b=6dce283';
-for (const f of ['ekran_dvoih.css?b=6dce283', 'ekran_igry.css?b=6dce283']) if (!document.querySelector(`link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=45da6ca';
+import { SCENY } from './ekran_igry_sceny.js?b=45da6ca';
+for (const f of ['ekran_dvoih.css?b=45da6ca', 'ekran_igry.css?b=45da6ca']) if (!document.querySelector(`link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
 const pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 
 export function sozdat(c) {
@@ -31,4 +31,4 @@ export function sozdat(c) {
     vid(n) { X = holst(); if (!X) return false; const srazu = kor.hidden; st = n; vh = null; kor.classList.remove('vhod'); kor.hidden = false; if (srazu) { X.otkryt(kor, chas()); X.P.zabyt(); W = H = 0; t0 = chas(); voz = n.vernulsya ? { k: n.vernulsya, t: t0 } : null; razmer(); } else slova(); if (!kadrT && !c.stop) kadrT = requestAnimationFrame(kadr); },
     vhod(k, dalshe) { vh = { k, dalshe, t: chas() }; kor.classList.add('vhod'); },
     zakryt() { kor.hidden = true; st = null; vh = voz = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['6dce283'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['45da6ca'] = 1;
