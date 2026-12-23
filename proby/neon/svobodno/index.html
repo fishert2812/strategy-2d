@@ -521,8 +521,12 @@ body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } bo
 <div id="ver"></div>
 <div id="onl"></div>
 <div id="oshibka"></div>
+<style>/* первые пять минут (nachalo.js) */ #nachalo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 880; pointer-events: none; } .nachpalec { position: fixed; z-index: 890; font-size: 46px; line-height: 1; pointer-events: none; transform: translate(-50%, 0); animation: nachp 1.7s ease-in-out infinite; } @keyframes nachp { 0%, 100% { opacity: 0; translate: 14px 34px; } 30%, 60% { opacity: 0.92; translate: 0 0; } 42% { opacity: 0.92; translate: 0 0; scale: 0.86; } }
+html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj) > * { display: none; } html.tma #zagruzka:not(.sboj)::after { content: ''; position: absolute; left: 50%; top: 87%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: radial-gradient(#fff 0 7%, #bfefff66 14%, #4a8cff33 36%, #4a8cff00 70%); animation: nachz 1.7s ease-out infinite; } @keyframes nachz { 0% { transform: scale(1.5); } 40%, 100% { transform: scale(0.8); } }
+body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
+body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js"></script><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -578,6 +582,7 @@ merka.json
 mesto.js
 mig.js
 muzyka.js
+nachalo.js
 natyag.js
 natyag.json
 neon.json
@@ -629,6 +634,7 @@ zhivoj.js
 zhivye.json
 zhurnal.js
 znaki.js
+zvuk_vspyshki.js
 zvuki.js
 `;
 const B = `
