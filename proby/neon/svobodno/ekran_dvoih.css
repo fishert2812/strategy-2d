@@ -3,7 +3,8 @@
 .dv[hidden] { display: none; }
 .dv > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dv > .sl { position: absolute; inset: 0; transition: opacity .15s; } .dv.vhod > .sl { opacity: 0; pointer-events: none; }
-.dv button { appearance: none; margin: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; letter-spacing: 0; cursor: pointer; } .dv button:active { scale: .97; filter: brightness(.9); }
+.dv button { appearance: none; margin: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; letter-spacing: 0; cursor: pointer; } .dv button:active, .dv button.nzh { scale: .97; filter: brightness(.9); } /* .nzh держит holst_ekranov.js ещё 0,16 с после пальца: короткое касание тоже видно */
+@keyframes dvvhod { from { opacity: 0; } } .dv:not([hidden]):not(.vhod) > .sl { animation: dvvhod .2s ease-out; } /* слова любого экрана проявляются одинаково, а не встают склейкой */
 .dv .nz { position: absolute; left: 16px; top: max(var(--v), env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; z-index: 2; }
 .dv .im { position: absolute; left: 66px; right: 66px; top: max(var(--v), env(safe-area-inset-top)); min-height: 54px; display: block; text-align: center; }
 .dv .im b { display: block; font-size: 28px; font-weight: 650; line-height: 32px; white-space: nowrap; } .dv .im b svg { margin-left: 9px; vertical-align: 2px; } .dv .im.st b svg { display: none; }

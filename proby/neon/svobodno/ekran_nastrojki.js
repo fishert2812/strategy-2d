@@ -5,6 +5,7 @@
 //   predupr: 'pamyat' | 'safari' | null — строка над списком, okno: '' | 'napisat' | 'konf' | 'kak', pismo: '' | 'otpravlyaem' | 'otpravleno' | 'pozzhe' | 'ne_ushlo', tekst — разметка privacy.html, uroki: [{ k, t }] }
 // касания: 'nazad', 'zvuk', 'drozh', 'yazyk', 'kak', 'napisat', 'konf', 'versiya', 'sbros' — удержал до конца, 'vernut', 'predupr', 'otpravit' + текст, 'skopirovat', 'urok' + k
 import { holst } from './holst_ekranov.js';
+import { berechKasanie } from './kasanie.js';
 for (const f of ['ekran_dvoih.css', 'ekran_nastrojki.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), STREL = '<svg width="9" height="15" fill="none" stroke="#93a0b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 5 5.5L2 13"/></svg>';
 const NAZAD = '<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg>';
@@ -36,6 +37,7 @@ export function sozdat(c) {
   const brosit = () => { if (!zh) return; clearTimeout(zh.t); zh.b.classList.remove('zh'); zh = null; cel = 1; skor = 1 / K.s.vernulsya; kletka(false); pusk(); };
   kor.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k="sbros"]'); if (!b || b.disabled || !st) return; b.classList.add('zh'); svet = 1; cel = 0; skor = 1000 / K.derzhat_ms; kletka(true); zh = { b, t: setTimeout(() => { zh = null; kletka(false); c.kasanie('sbros'); }, K.derzhat_ms) }; });
   for (const q of ['pointerup', 'pointercancel']) addEventListener(q, brosit);
+  berechKasanie(kor, window, { sel: 'button[data-k]:not([data-k=sbros])', klyuch: 'k', zhiv: () => !kor.hidden }); /* браузер потерял касание — кнопка не молчит (kasanie.js); сброс на удержание — мимо */
   kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !st || b.disabled) return; const k = b.dataset.k; if (k === 'sbros') { b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); return; } /* короткое касание не стирает ничего */
     if (k === 'drozh' && !st.drozh) { b.classList.remove('kach'); void b.offsetWidth; b.classList.add('kach'); } if (k === 'skopirovat') { skop = chas(); setTimeout(() => { bylo = ''; if (st) slova(); }, K.s.slova * 1000 + 50); }
     if (k === 'vernut') { svet = 0; cel = 1; skor = 1 / K.s.zazhegsya; kletka(true); setTimeout(() => kletka(false), K.s.zazhegsya * 1000 + 300); }
