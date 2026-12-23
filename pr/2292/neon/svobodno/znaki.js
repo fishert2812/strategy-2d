@@ -36,7 +36,7 @@ export function sozdat(GS, K) { // GS: THREE, holst(w, h, ris); K: P(), S(), BEL
   return {
     tolk(d) { if (V()) puls[d.id] = 1; }, // Пушка выстрелила
     znak(v, d, r, dt) { // после прежней установки значка: место, размер, яркость, дело
-      const Z = V(), S = K.S(); if (!Z || d.tip === 'hq' || d.tip === 'chervo') return;
+      const Z = V(), S = K.S(); if (!Z || d.tip === 'hq' || d.tip === 'chervo') return; if (Z.net && Z.net.includes(d.tip)) { v.znak.visible = false; return; } // «Ясное поле»: вид планеты ничем не отличается — значка нет
       if (S.t < (S0 || 0) - 0.5) { bylo = {}; puls = {}; } S0 = S.t; // новая партия: время пошло с нуля
       const tes = K.P().popkorn && K.P().popkorn.znak ? Z.tesno : null; /* крошечные планеты «Попкорна»: число занимает весь диск, значок сидит на верхнем краю */
       const m = v.znak; if (Z.kartinki && LUCIDE[d.tip]) { const F = d.tip === 'korzina' && Z.ferma, faza = F && (d.vlad ? Math.floor((d.n - Math.floor(d.n)) * F.faz) : F.faz - 1), im = F ? (tes ? 'mal' : 'f') + faza : d.tip, k = kart[im] || (kart[im] = F ? vshod(F, faza / (F.faz - 1), tes) : kartinka(d.tip)); if (m.material.map !== k) { m.material.map = k; m.material.needsUpdate = true; } }
@@ -47,4 +47,4 @@ export function sozdat(GS, K) { // GS: THREE, holst(w, h, ris); K: P(), S(), BEL
     },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['22a760b'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8eadabb'] = 1;

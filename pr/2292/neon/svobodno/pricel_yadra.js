@@ -6,7 +6,7 @@
 // Тот же образ, что настоящий захват (zaliv.js): новый цвет идёт от точки входа, только до выстрела и бледно.
 // Обещание — «если соперник не ответит»: его ход и встречные искры прогноз не знает. Правил боя не трогает.
 // Числа — neon.json → svob.vid.bronya.pricel; без ключа у Ядра всё как раньше. Сторож — test_svob_pricel_yadra.mjs.
-import { bronya, vesVoina, dogon, szhatie, rPop, gotova, perezaryadVkl, zasadaVkl, zalpS, vesPromaha, vesFinala } from './sim.js?b=22a760b';
+import { bronya, porogNol, vesVoina, dogon, szhatie, rPop, gotova, perezaryadVkl, zasadaVkl, zalpS, vesPromaha, vesFinala } from './sim.js?b=8eadabb';
 
 // Планету q уже берут: чужих искр, что летят в неё и ждут в очередях, больше её гарнизона с бронёй.
 const padet = (S, P, q) => { let u = 0; for (const w of S.voiny) if (!w.ubit && w.vlad !== q.vlad && (w.cel ?? w.v) === q.id) u += vesVoina(P, w, q); for (const d of S.doma) if (d.vlad && d.vlad !== q.vlad) for (const o of d.ochered || []) if (o.v === q.id) u += o.ost; return u > Math.max(0, q.n) * bronya(S, P, q); };
@@ -68,7 +68,7 @@ export function prognoz(S, P, c, zalpy, G = {}) { const C = P.svob, T = P.doma[c
       if (e.t - t > 1e-9) continue; }
     i++; if (!e.v) { n += 1; if (zasadaVkl(P)) zas.push({ t: S.t + t, k: Zs.ves - 1 }); continue; } // подмога Ядру: +1 и свежая «Засада»
     const b = bronya({ t: S.t + t, osada: os }, P, c); let u = e.v * zap / b; if (Kl && e.z) { const p = para(Kl, klL, t, e.z); if (p) u *= klVes(C, p.g, e.z.ves || 1); } /* «Клещи»: удар с другой стороны тяжелее */ for (const q of zas) { if (u <= 0) break; if (S.t + t - q.t >= Zs.okno_s || q.k <= 0) continue; const m = Math.min(u, q.k); q.k -= m; u -= m; }
-    n -= u; if (e.moj) vkl += u; if (n < 0) return { dolya: 1, hvatit: true, minus: n0, t: tK }; }
+    n -= u; if (e.moj) vkl += u; if (n < porogNol(P)) return { dolya: 1, hvatit: true, minus: n0, t: tK }; }
   return { dolya: vkl / (vkl + Math.max(0, n) + 1e-6), hvatit: false, minus: vkl > 0 ? Math.max(0, n0 - Math.floor(n + 1e-6)) : 0, t: tK }; }
 
 // Фронт заливки — дуга с центром в точке входа на краю круга (как фронт настоящего захвата в zaliv.js): какого радиуса (0…2 радиуса Ядра) она должна быть,
@@ -123,4 +123,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1),
     vid: () => ({ vidna: !!(m && m.visible), a, f, dolya: pr && cel ? pr.dolya : 0, hvatit: !!(pr && cel && pr.hvatit), minus: el && el.style.display !== 'none' ? el.textContent : '', storona: [ux, uy] }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['22a760b'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8eadabb'] = 1;

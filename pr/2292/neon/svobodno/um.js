@@ -5,8 +5,8 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import * as ST from './stavka.js?b=22a760b';
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js?b=22a760b';
+import * as ST from './stavka.js?b=8eadabb';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, porogNol, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js?b=8eadabb';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -33,7 +33,7 @@ export function prognoz(D, c, sob, T, minus = 0, S = null) {
   for (const e of (sob || []).slice().sort((a, b) => a.t - b.t)) { if (e.t > T) break;
     if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (e.t - t)); t = e.t;
     if (e.vlad === vlad) { n += e.k; if (Z) zb.push({ t: e.t, k: e.k * (Z.ves - 1) }); } else { let u = e.k / br(e.t); if (Z) for (const z of zb) { if (u <= 0) break; if (e.t - z.t >= Z.okno_s || z.k <= 0) continue; const m = Math.min(u, z.k); z.k -= m; u -= m; }
-      n -= u; if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; zb = []; } } }
+      n -= u; if (n < porogNol(D)) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; zb = []; } } }
   if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (T - t));
   return { vlad, n, pal };
 }
@@ -92,4 +92,4 @@ export function botTeleg(S, D, kto) { const F = D.svob && D.svob.fokus; if (!F) 
   const q = ist[0].plan, ost = q.pora - S.t, rb = Math.min(F.veer, q.rb + ost * (F.veer - F.igla) / F.s);
   return { ist: ist.filter(d => d.plan.x === q.x && d.plan.y === q.y).map(d => d.id), cel: q.cel == null ? -1 : q.cel, x: q.x, y: q.y, rb, s: F.s * (F.veer - rb) / (F.veer - F.igla) }; }
 export const zvezda = (S, D, kto) => sn(D) && sn(D).hod(S, D, kto); // «Сверхновая»: ход через Звезду (natyag.js зовёт в каждый ход)
-;(globalThis.__sb || (globalThis.__sb = {}))['22a760b'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8eadabb'] = 1;
