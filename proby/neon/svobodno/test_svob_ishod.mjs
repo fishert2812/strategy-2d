@@ -41,6 +41,9 @@ nado(/ISH\.dlyaVida\(S, P\)/.test(MAIN) && /ISH\.chislo\(v, d, ishB && ishB\[i\]
   const rano = C(2, 0), cvet = C(2, 1), r = parseInt(cvet.slice(1, 3), 16), g = parseInt(cvet.slice(3, 5), 16), belo = C(1, 1);
   nado(rano === '' && r === 255 && g < 128 && belo === '', `7в. число: сразу «${rano}», через задержку ${cvet} (розовое), исход прежний — «${belo}»`);
   nado(ISHm.pushka(P) && I.pushka.pokoj < 0.5 && I.pushka.luch_a < 1 && ISHm.shchit(P, { skor: 4, max: 5 }).skor === 0 && ISHm.shchit(P, { skor: 4, max: 5 }).max === 5, '7г. круг Пушки в покое тише, луч выстрела тише, огни щита стоят'); }
+{ const ISHm = await import('./ishod.js'), Q = P.svob.vid.ishod.pushka, v = {}, d = { vlad: 0, x: 0, y: 0, strel: 0 }, S1 = { t: 5, voiny: [] }, mig = s => { let k = 0; for (let i = 0; i < s * 60; i++) { S1.t += 1 / 60; k = ISHm.zona(v, d, S1, P, 2, false, 1 / 60); } return k; };
+  const do_ = mig(1); d.vlad = 2; const srazu = mig(1), potom = mig(Q.smena_s + 2); S1.t = 0; const novaya = mig(1);
+  nado(do_ <= Q.pokoj + 0.01 && srazu > 0.9 && potom < Q.pokoj + 0.05 && novaya < Q.pokoj + 0.05, `7д. круг Пушки вспыхивает на захват и гаснет: до ${do_.toFixed(2)}, после захвата ${srazu.toFixed(2)}, потом ${potom.toFixed(2)}`); }
 // Самопроверка: сломанные прогнозы обязаны разойтись с игрой
 { const slep = sluchaj([[1, 3]], () => ({})), bezSvoih = sluchaj([[1, 3], [0, 3]], (S, D) => { const p = potoki(S, D); for (const k in p) p[k] = p[k].filter(e => e.vlad !== S.doma[k].vlad); return p; });
   const ok = slep.srazu[3] !== slep.pravda[3] && bezSvoih.srazu[3] !== bezSvoih.pravda[3]; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: прогноз, который не видит искр, в случае 1 говорит «${IM[slep.srazu[3]]}» при игре «${IM[slep.pravda[3]]}»; прогноз без своей подмоги в случае 3 говорит «${IM[bezSvoih.srazu[3]]}» при игре «${IM[bezSvoih.pravda[3]]}» — оба обязаны разойтись`); if (!ok) plokho.push('самопроверка не краснеет'); }
