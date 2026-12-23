@@ -21,4 +21,4 @@ export const Z = {
   shchit: () => redko('shchit', 0.06) && ton(1500, 1100, 0.09, 0.1, 'triangle'), stena: () => redko('stena', 0.05) && ton(640, 980, 0.07, 0.12),
   vzryv: () => { ton(120, 28, 0.9, 0.7); ton(700, 60, 0.6, 0.3, 'sawtooth'); },
   pobeda: () => { [0, 3, 5, 8].forEach((n, i) => ton(nota(n), nota(n), 0.5, 0.26, 'triangle', i * 0.08)); ton(100, 30, 0.9, 0.6); }, porazh: () => { ton(300, 70, 0.8, 0.35, 'triangle'); ton(90, 30, 0.9, 0.5); } };
-;(globalThis.__sb || (globalThis.__sb = {}))['49a9691'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['62f4b6c'] = 1;
