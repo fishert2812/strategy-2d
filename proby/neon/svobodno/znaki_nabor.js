@@ -16,9 +16,7 @@ export const KONTUR = {
   'orbit': ['M20.341 6.484A10 10 0 0 1 10.266 21.85', 'M3.659 17.516A10 10 0 0 1 13.74 2.152', 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0', 'M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', 'M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
   'hexagon': ['M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16'],
   'shield': ['M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'],
-  'corner-up-left': ['M20 20v-7a4 4 0 0 0-4-4H4', 'M9 14 4 9l5-5'],
-  'corner-down-left': ['M20 4v7a4 4 0 0 1-4 4H4', 'm9 10-5 5 5 5'],
-  'undo-2': ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11'],
+  'otskok': ['M4 3L19 12L5 20.4', 'M12.5 21.5L4.6 20.7L7.6 13.4'], // ломаная линия отскока: луч бьёт в стенку и уходит под углом (новички читали стрелку undo-2 кнопкой «отменить»)
 };
 // Рисунок знака на поле 24 × 24, tolsh — толщина линии в тех же долях; zalit — закрасить внутри.
 export function risunok(g, w, imya, tolsh, zalit) { g.scale(w / 24, w / 24); g.translate(12, 12); g.scale(0.86, 0.86); g.translate(-12, -12); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = tolsh; g.lineCap = g.lineJoin = 'round'; for (const p of KONTUR[imya]) { const q = new Path2D(p); if (zalit) g.fill(q); g.stroke(q); } }
