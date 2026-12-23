@@ -40,6 +40,10 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   let vozvrat = false, nazadT = 0, zapT = 0, prinyato = { 1: 0, 2: 0 }; // vozvrat — вернулся после вылета и ждёт поле от друга
   let pr = null, put = 'yashik', rtcT = 0, rtcN = 0, putN = { pryamo: 0, yashik: 0 }; // прямая связь: put — по какой дороге идут письма сейчас
   const shli = o => { if (pr && pr.poslat(o)) { putN.pryamo++; if (sv && performance.now() - slyshal > O.tiho_s * 1000) sv.poslat(o); return true; } putN.yashik++; return sv && sv.poslat(o); }; // письмо партии: напрямую, а нет — через ящик; друг притих — и через ящик тоже (прямая дорога могла умереть, пока телефон был свёрнут)
+  // Быстрый канал (АРИЗ design/neon_svobodno/duel_sport_2312/ariz_bystryj_kanal.md): письмо несёт такт и мои последние ходы b = [[номер, ход]…]. Потерялось — следующее принесёт то же.
+  // pred — номер моего хода перед первым в b (0 — таких не было): друг верит такту k, только если знает все мои ходы до него. znayu — до какого номера я знаю ходы друга без пропусков.
+  let svezhie = [], pred = 0, znayu = 0, hodTik = -99, nadT = 0; const BK = O.bystryj || null, bystryjEst = () => !!(BK && pr && pr.bystryj && pr.bystryj() && performance.now() - slyshal < O.tiho_s * 1000);
+  const bystro = m => { while (svezhie.length > BK.hodov) pred = svezhie.shift()[0]; return pr.bystro({ ...m, b: svezhie, pr: pred }); };
   const shliVezde = o => { if (pr) pr.poslat(o); return sv && sv.poslat(o); }; // «вышел», «пропал» — обеими дорогами
 
   let brI = 0, brFix = false, nenajden = false, mayak = 0, gProb = 0, gSv = false, mayT = 0; /* блок 5, 5.6: mayak — что гость знает об игре с этим кодом: 0 ищу, 1 маяк хозяина найден, -1 игры нет, -2 нет связи; gProb — сколько ящиков гость уже спросил */
@@ -92,7 +96,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function start(semya, pl = '') { igra = true; start0(semya, pl); }
   function start0(semya, pl = '') { // новая партия у обоих (igra ставит start; печать зовёт start0 сама — поле стоит, партии нет): одни и те же числа, расклад по semya
     ushel = false; smP = false; propalT = 0; pechLetel = 0; pechZhdu = null; pechOtv = null; if (rol !== 'p' && !schet[0] && !schet[1]) vechVzyat(); z = semya; tc = tik = 0; chuzhP = null; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
-    chasy = []; snimki = {}; sled = {}; prinyato = { 1: 0, 2: 0 }; ya = on = false; slyshal = performance.now(); vidal = new Set(); zametka = '';
+    chasy = []; snimki = {}; sled = {}; prinyato = { 1: 0, 2: 0 }; ya = on = false; slyshal = performance.now(); vidal = new Set(); svezhie = []; pred = znayu = 0; hodTik = -99; zametka = '';
     plK = pl && plNajti(pl) ? pl : ''; c.novaya({ semya, ur: 0, zakon: '', stol: '', ...(kzK ? { kz: kzK[0] } : {}), ...(vzK ? { vz: vzK } : {}), pole: plK ? plNajti(plK) : null, onlajn: { ...Object.fromEntries(O.vkl.map(k => [k, true])), ...(svR ? { svob: true, ...Object.fromEntries(zkK.map(k => [k, true])) } : {}) } }); P = c.P();
     V = c.S(); V.botT = 1e12; if ((msK === 1 || msK === 2) && P.svob && P.svob.mest && P.svob.mest.vkl) V.mest = { kto: msK }; else delete V.mest; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); SV.sbros(); dozhd = []; delo = [0, 0, null]; V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
     document.body.classList.add('onl'); c.menu(''); tekst(''); $('podskazka').textContent = schet[0] + schet[1] ? '' : TX('start');
@@ -102,7 +106,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function vosstanovit(m) { // вернулся после вылета: друг прислал точно известное поле, ходы после него и свой такт
     vozvrat = false; if (rol === 'h') gost = m.ot; svR = !!m.sv; zkK = zkProv(m.zk); msK = 0; kzK = kzDa() ? KOL.prinyat(kod, m.kz) : null; vzK = vzDa() && Array.isArray(m.vz) ? VC().prinyat(kod, m.vz) : null; start(m.semya, m.pl || ''); /* месть вернувшегося лежит в присланном поле */
     Kc = rng(m.s); Kc.sob = []; SV.sbros(); dozhd = []; tc = m.tc; sled[tc] = otp(Kc); vvod = {}; for (const [T, kto, iz, v, t] of m.vv) (vvod[T] = vvod[T] || []).push([kto, iz, v, t]);
-    K = klon(Kc); tik = tc; vpered(K, Math.max(0, m.k - tc), null); chuzhK = m.k; znaet = true; schet = [m.schet[1], m.schet[0]]; V.poslano = 1; V.sob.length = 0; vid([]);
+    K = klon(Kc); tik = tc; vpered(K, Math.max(0, m.k - tc), null); chuzhK = m.k; znayu = m.hn | 0; znaet = true; schet = [m.schet[1], m.schet[0]]; V.poslano = 1; V.sob.length = 0; vid([]);
     $('podskazka').textContent = TX('vernulsya'); OT.z('вдвоём', 'вернулся в партию', 'т' + tc, 'друг на т' + m.k);
   }
   function zaderzhatNazad() { // Андроид: жест «назад» с края экрана не закрывает партию, а открывает паузу (запись в истории ставится по касанию)
@@ -135,9 +139,10 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
       OT.z('РАСХОЖДЕНИЕ', 'т' + sk, 'у меня ' + sled[sk], 'у хозяина ' + otp(s)); const do_ = tc; Kc = rng(s); Kc.sob = []; tc = sk; sled[tc] = otp(Kc); while (tc < do_ && !Kc.itog) { tc++; hody(Kc, tc); c.shag(Kc, P, DT); Kc.sob.length = 0; sled[tc] = otp(Kc); } gryaz = true; }
   }
   function otchet(sejchas = false) { // «я на такте tik, все мои ходы до него ты уже получил»; друг раз в секунду меряет дорогу
-    const t = performance.now(); if (!sejchas && tik - poslK < O.paket_tikov && t - poslT < 300) return;
+    const t = performance.now(); if (!sejchas && (tik - poslK < O.paket_tikov && !(bystryjEst() && tik > poslK && tik - hodTik <= BK.povtor_tikov)) && t - poslT < 300) return; // сразу после хода быстрые письма идут каждый такт: потеря одного не видна
     const m = { t: rol, ot: moj, z, k: tik }; if (rol === 'g' && t - pingT > 1000) { pingT = t; m.p = t; } if (rol === 'h' && pingE) { m.e = pingE; pingE = 0; }
-    shli(m); poslK = tik; poslT = t;
+    if (sejchas || !bystryjEst() || !bystro(m)) { shli(m); nadT = tik; } else if (tik - nadT >= BK.nadezhno_tikov) { nadT = tik; shli({ t: rol, ot: moj, z, k: tik }); }
+    poslK = tik; poslT = t;
   }
   function pismo(m) {
     if (m.t === 'zanyato') { if (rol === 'g' && !K && m.komu === moj && mayak !== -3) { clearTimeout(mayT); mayak = -3; ekran(); } return; } // по этой ссылке уже играют двое
@@ -149,7 +154,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'rtc') { if (pr) pr.pismo(m); return; } // знакомство для прямой связи
     if (m.t === 'privet' && m.v && igra && !itog && K && (rol === 'g' || m.ot === gost)) { // друг вернулся после вылета: шлём ему поле
       const vv = []; for (const T in vvod) if (+T > tc) for (const [kto, iz, v, t] of vvod[T]) vv.push(t ? [+T, kto, iz, v, t] : [+T, kto, iz, v]);
-      rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, semya: z, s: snimok(), tc, k: tik, vv, schet, ver: D.versiya, ...(svR ? { sv: 1 } : {}), ...(plK ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}), ...(kzK ? { kz: kzK } : {}), ...(vzK ? { vz: vzK } : {}) }); return; }
+      znayu = 0; /* у вернувшегося номера ходов новые */ rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, semya: z, s: snimok(), tc, k: tik, vv, hn: hodN, schet, ver: D.versiya, ...(svR ? { sv: 1 } : {}), ...(plK ? { pl: plK } : {}), ...(zkK.length ? { zk: zkK } : {}), ...(kzK ? { kz: kzK } : {}), ...(vzK ? { vz: vzK } : {}) }); return; }
     if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) { stat = TX('versiya'); OT.z('ОШИБКА', 'версия друга ' + m.ver); } vosstanovit(m); return; }
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }
@@ -169,9 +174,10 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     // повтор «старта» той же партии (хозяин отвечает на каждый «привет») партию друга не обнуляет
     else if (rol === 'g' && m.t === 'start' && m.komu === moj && !(igra && m.semya === z)) { if (m.ver !== D.versiya) { stat = TX('versiya'); OT.z('ОШИБКА', 'версия друга ' + m.ver); } if (m.e) rtt = t - m.e; svR = !!m.sv; zkK = zkProv(m.zk); msK = m.ms === 1 || m.ms === 2 ? m.ms : 0; kzK = kzDa() ? KOL.prinyat(kod, m.kz) : null; vzK = vzDa() && Array.isArray(m.vz) ? VC().prinyat(kod, m.vz) : null; if (Array.isArray(m.sch)) schet = [m.sch[1] | 0, m.sch[0] | 0]; if (O.reshayushchaya && Array.isArray(m.st) && drugId) { const moy = SCH.setOtkrytyj(drugId), ego = [m.st[1] | 0, m.st[0] | 0]; if (moy[0] + moy[1] > ego[0] + ego[1]) shli({ t: 'st', ot: moj, st: moy }); else SCH.setPostavit(drugId, ego); } /* сет пары один на двоих: правда — тот, в котором сыграно больше партий (телефон с пустой памятью не стирает сет друга); при равенстве — сет хозяина зеркалом */ /* счёт вечера у друга — зеркало счёта хозяина: после «Позвать снова» он не расходится */ start(m.semya, m.pl || ''); { const zl = m.pe ? pcZal(drugId, m.semya) : null; pechZhdu = zl ? pechKanon(zl) : null; if (pechZhdu && !pechZhdu.length) pechZhdu = null; } pechZhduT = performance.now(); if (pechZhdu) shliVezde({ t: 'pe', ot: moj, h: pechZhdu }); /* печать у обоих: говорю хозяину; мой залп полетит, когда хозяин ответит тем же словом — потерянное письмо не даёт залп одному */ }
     else if ((m.t === 'h' || m.t === 'g') && m.t !== rol && igra && m.z === z) {
-      znaet = true; if (m.k > chuzhK) chuzhK = m.k;
-      if (m.n && vidal.has(m.n)) m.c = null; else if (m.n) vidal.add(m.n);
-      for (const [T0, iz, v, tk] of m.c || []) { const T = Math.max(T0, tc + 1); (vvod[T] = vvod[T] || []).push([rol === 'h' ? 2 : 1, iz, v, tk]); if (T <= tik) gryaz = true; OT.z('ход друга', iz + '→' + v, 'т' + T0, T0 < T ? 'сдвинут на т' + T : '', 'у меня т' + tik); }
+      znaet = true; let hodyDr = m.c || []; if (m.b) { if (m.pr <= znayu && m.b.length) znayu = Math.max(znayu, m.b[m.b.length - 1][0]); hodyDr = m.b.filter(q => !vidal.has(q[0])).map(q => { vidal.add(q[0]); return q[1]; }); }
+      else if (m.n) { znayu = Math.max(znayu, m.n); if (vidal.has(m.n)) hodyDr = []; else vidal.add(m.n); }
+      if (m.k > chuzhK && (!m.b || (m.b.length ? m.b[m.b.length - 1][0] : m.pr) <= znayu)) chuzhK = m.k; // в быстром письме есть пропуск — такту пока не верим: подтвердит надёжное
+      for (const [T0, iz, v, tk] of hodyDr) { const T = Math.max(T0, tc + 1); (vvod[T] = vvod[T] || []).push([rol === 'h' ? 2 : 1, iz, v, tk]); if (T <= tik) gryaz = true; OT.z('ход друга', iz + '→' + v, 'т' + T0, T0 < T ? 'сдвинут на т' + T : '', 'у меня т' + tik); }
       if (rol === 'h' && m.p) pingE = m.p;
       if (rol === 'g') { if (m.e) { rtt = t - m.e; rtty = [...rtty.slice(-9), rtt]; } chasy = [...chasy.filter(q => t - q[0] < 3000), [t, m.k * DT * 1000 - t]]; if (m.s) snimki[m.sk] = m.s; if (m.i) fin = { i: m.i, k: m.sk, s: m.s }; }
     }
@@ -193,7 +199,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function shagPartii(dtR) {
     const t = performance.now();
     if (igra && t - zapT > 5000) { zapT = t; zapomnit(); }
-    if (pr && rol === 'h' && znaet && !pr.otkryt() && rtcN < O.pryamo.popytok && t - rtcT > O.pryamo.zhdat_s * 1000) { rtcT = t; rtcN++; pr.pozvat(); } // хозяин зовёт напрямую; не вышло — ещё раз, потом остаёмся на ящике
+    if (pr && rol === 'h' && znaet && !pr.otkryt() && t - rtcT > (rtcN < O.pryamo.popytok ? O.pryamo.zhdat_s : O.pryamo.snova_s || 1e9) * 1000) { rtcT = t; rtcN++; pr.pozvat(); } // хозяин зовёт напрямую; не вышло — ещё раз, потом реже, но весь вечер: 18.12 после трёх попыток игра 17 минут шла через ящик
     if (itog && rol === 'h' && Kc.itog && sv && t - konecT > 1000) { konecT = t; shli({ t: 'h', ot: moj, z, k: tik, s: snimok(), sk: itogK, i: itog }); } // конец повторяем: ящик может потерять письмо
     if (!igra || itog) return V; pechOgonShag();
     if (rol === 'g' && fin) { podtverdit(); /* дела закона последних тактов */ Kc = rng(fin.s); Kc.sob = []; itog = fin.i; itogK = fin.k; obyavit(); return V; }
@@ -283,7 +289,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     poslat(S, P_, iz, v, _takt = false, tk = null) { if (rol === 'p') return pechHod(S, iz, v, tk); const k = dolya(S, iz); if (!k || S.doma[iz].vlad !== 1 || !igra) return 0;
       if (itog || !znaet) return 0; const T = tik + 1, m = rol === 'g' ? -1 : 1, t = tk && P.svob ? [(m * tk.x) || 0, (m * tk.y) || 0, tk.cel == null ? -1 : tk.cel, tk.rb == null ? -1 : tk.rb] : null; // t — точка свободного выстрела на поле хозяина: у друга поле повёрнуто, точку поворачиваем обратно; id планет те же
       const h = t ? [T, iz, v, t] : [T, iz, v]; (vvod[T] = vvod[T] || []).push([svoj(), iz, v, t]); // свой ход — на следующий такт, сразу у себя и сразу другу
-      shli({ t: rol, ot: moj, z, k: tik, c: [h], n: ++hodN }); OT.z('мой ход', iz + '→' + (t && t[2] >= 0 ? 'своя ' + t[2] : v), t ? '(' + t[0].toFixed(2) + ', ' + t[1].toFixed(2) + ')' + (t[3] >= 0 ? ' веер ' + t[3].toFixed(3) : '') : '', 'т' + T + (c.S().doma[iz].vystT != null && c.S().t - c.S().doma[iz].vystT < (c.S().doma[iz].zar || 0) ? ' ждёт зарядки' : '')); poslK = tik; poslT = performance.now(); V.poslano++; V.poslT = V.t; return k; },
+      svezhie.push([++hodN, h]); hodTik = tik; if (bystryjEst()) bystro({ t: rol, ot: moj, z, k: tik }); shli({ t: rol, ot: moj, z, k: tik, c: [h], n: hodN }); /* ход идёт обоими каналами: какой раньше, тот и сыграет, второй узнают по номеру */ OT.z('мой ход', iz + '→' + (t && t[2] >= 0 ? 'своя ' + t[2] : v), t ? '(' + t[0].toFixed(2) + ', ' + t[1].toFixed(2) + ')' + (t[3] >= 0 ? ' веер ' + t[3].toFixed(3) : '') : '', 'т' + T + (c.S().doma[iz].vystT != null && c.S().t - c.S().doma[iz].vystT < (c.S().doma[iz].zar || 0) ? ' ждёт зарядки' : '')); poslK = tik; poslT = performance.now(); V.poslano++; V.poslT = V.t; return k; },
     konec(S) { const pob = S.itog === 1; if ($('menu').classList.contains('pauza')) { c.menu(''); $('konec').style.pointerEvents = 'none'; setTimeout(() => { $('konec').style.pointerEvents = ''; }, O.pauza_itog_ms); } /* партия кончилась под открытой паузой: шторка уходит, итог виден; касание, нацеленное в «Продолжить», кнопку итога не нажимает */ igra = false; zabyt(); schet[pob ? 0 : 1]++; vechZap(); SCH.dobavit(drugId, pob); pcPolePis(); pechLetel = 0; /* поле этой партии — поле решающей; старая печать с прежнего поля стёрта */ ya = on = false; const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
       $('ktitul').textContent = tx(D.tekst, pob ? 'itog.pobeda' : 'itog.pogaslo'); $('konec').className = 'on ' + (pob ? 'pobeda' : 'porazh'); $('esche').textContent = TX('revansh');
       $('ktext').innerHTML = `<small>${TX(m ? 'itog_min' : 'itog', { m, s, n: S.zahvatov || 0 })}</small><br>${TX('schet', { a: schet[0], b: schet[1] })}${setStroka()}<br><span class="drzh"></span>${vzK && VC() ? '<br>' + VC().imya(VC().poKarte(vzK[0]), vzK[1]) : ''}${(kzK || vzK) && !pob ? `<br><span class="kzsm" style="display:inline-block;padding:14px 18px;text-decoration:underline">${TX('smenit_zakon')}</span>` : ''}`; },
