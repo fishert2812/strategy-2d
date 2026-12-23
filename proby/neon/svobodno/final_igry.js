@@ -9,8 +9,8 @@ export async function pokazat(o) {
   if (!M) { const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './final_zalp80.css?v=' + o.ver; document.head.appendChild(css);
     [M, K] = await Promise.all([import('./final_zalp80.js?v=' + o.ver), fetch('./final_zalp80.json?v=' + o.ver).then(r => r.json())]); }
   const pustoe = { doma: [] }, pole = n => { try { return (n <= 80 ? o.pole(n) : o.pole81()) || pustoe; } catch (e) { o.sboj && o.sboj(e); return pustoe; } };
-  F = M.sozdat({ K, pole, ton: o.ton, drozh: o.drozh, konec: () => { setTimeout(() => { const f = F; F = null; try { o.vBoj(); } finally { if (f) f.zakryt(); } }, (K.vhod_s + 0.3) * 1000); } });
-  F.pokazat({ voshlo: 0 }); o.hran(KLYUCH, new Date().toISOString().slice(0, 10)); return true;
+  F = M.sozdat({ K, pole, ton: o.ton, drozh: o.drozh, konec: () => { o.hran(KLYUCH, new Date().toISOString().slice(0, 10)); setTimeout(() => { const f = F; F = null; try { o.vBoj(); } finally { if (f) f.zakryt(); } }, (K.vhod_s + 0.3) * 1000); } });
+  F.pokazat({ voshlo: 0 }); /* ключ «показан» пишется, когда игрок вошёл в зовущее поле: закрыл игру посреди сцены — повтор боя 80 покажет её снова */ return true;
 }
 export const idet = () => !!F;
 export const sost = () => F ? F.sost() : null;
