@@ -51,6 +51,7 @@ export function sozdat(koren, P, chetkost = 1.5) {
   const sotkat = () => { const e = d => { const q = V.naEkran(d.x, d.y); return [q.x / V.W, q.y / V.W, d.R * V.m / V.W]; }, z = pole.pl.find(d => d.tip === 2); tkan.zovi({ k: pole.k, doma: pole.pl.map(e), zvezda: z ? e(z) : [0.5, V.H / V.W / 2], steny: [-1, 1].map(s => V.naEkran(s * P.shir / 2, 0).x / V.W), v: V.H / V.W }, (holst, s) => { if (tkT) tkT.dispose(); tkT = new THREE.CanvasTexture(holst); tkT.generateMipmaps = false; tkT.minFilter = THREE.LinearFilter; kop.uniforms.k.value = tkT; poyav = s; if (!yarko) tkS = performance.now(); }, () => { kop.uniforms.k.value = cel.texture; tkT = null; poyav = 1; tkS = 0; pole.staryj = true; }); };
   // Новое поле: k — игра, pl — планеты экрана. Фон темнеет и проступает заново: сеть сходится к новому полю
   V.pole = (k, pl) => { pole = { k, pl }; yarko = 0; if (tkT) tkT.dispose(); tkT = null; sotkat(); };
+  V.sotkan = () => !!tkT || !!(pole && pole.staryj); V.srazu = () => { tkS = -1e9; }; // ткань готова; показать её сразу, без проявки (поле снимают для нырка)
   V.vPole = (x, y) => ({ x: (x - V.W / 2) / V.m, y: (V.H / 2 - y) / V.m }); V.naEkran = (x, y) => ({ x: V.W / 2 + x * V.m, y: V.H / 2 - y * V.m });
   // Свет кадра: положить одно пятно. yarch больше 1 — почти белое.
   V.svet = (x, y, ug, dl, sh, k, yarch, tip = 0) => { const i = V.n; if (i >= sv.n) return; V.n++; sv.A.a.setXYZW(i, x, y, ug, 0); sv.A.b.setXYZW(i, dl, sh, yarch, tip); sv.A.c.setXYZ(i, k[0], k[1], k[2]); };
