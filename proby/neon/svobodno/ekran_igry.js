@@ -2,6 +2,7 @@
 // Только вид и касания. vid(состояние): { igry: { grozd: { s — лучшее в секундах | hodov — лучшее в ходах, nov — побил только что, zhdet — бой ждёт, net — не скачана и сети нет }, … }, vernulsya — имя игры, из которой пришёл }
 // c.kasanie: 'nazad'; 'igra' + имя ('grozd', 'sverhnovaya', 'brosok', 'zagovor'). vhod(имя, дальше): окно за 0,6 с растёт до экрана, потом зовёт «дальше».
 import { holst } from './holst_ekranov.js';
+import { berechKasanie } from './kasanie.js';
 import { SCENY } from './ekran_igry_sceny.js';
 for (const f of ['ekran_dvoih.css', 'ekran_igry.css']) if (!document.querySelector(`link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
 const pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
@@ -29,6 +30,7 @@ export function sozdat(c) {
     const a = { x: -900, y: H * .7, r: 40, cvet: [.1, .72, .88], rost: 0, svet: .4 }; X.G.ris([a, { ...a, y: H * .2, cvet: [.95, .2, .44] }], t); X.P.smena = 1e-4; X.P.ris(tela, t); X.P.smena = 0; X.G.iskry(iskry);
     if (vh && t - vh.t >= K.vhod) { const d = vh.dalshe; vh.dalshe = null; if (d) d(); if (!c.stop) return; } if (!c.stop) kadrT = requestAnimationFrame(kadr); }
   let pal = null; kor.addEventListener('pointerdown', e => { pal = { x: e.clientX, y: e.clientY, daleko: false }; }); kor.addEventListener('pointermove', e => { if (pal && Math.hypot(e.clientX - pal.x, e.clientY - pal.y) > K.sdvig_palca) pal.daleko = true; });
+  berechKasanie(kor, window, { sel: 'button[data-k]', klyuch: 'k', zhiv: () => !kor.hidden }); /* браузер потерял касание — кнопка не молчит (kasanie.js) */
   kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'), dal = pal && (pal.daleko || Math.hypot(e.clientX - pal.x, e.clientY - pal.y) > K.sdvig_palca); pal = null; if (!b || !st || vh || dal && b.dataset.n) return; /* увёл палец дальше sdvig_palca — это не касание окна */ const k = b.dataset.n; if (k && ((st.igry || {})[k] || {}).net) { b.classList.remove('drozh'); void b.offsetWidth; b.classList.add('drozh'); return; } c.kasanie(b.dataset.k, k); }); addEventListener('resize', razmer);
   return { kor, kadr, otkryt: () => !kor.hidden, sost: () => { const o = st ? ochered(chas()) : {}; return { igraet: o.k || null, u: o.u, vhod: !!vh }; },
     vid(n) { X = holst(); if (!X) return false; const srazu = kor.hidden; st = n; vh = null; kor.classList.remove('vhod'); kor.hidden = false; if (srazu) { X.otkryt(kor, chas()); X.P.zabyt(); W = H = 0; t0 = chas(); voz = n.vernulsya ? { k: n.vernulsya, t: t0 } : null; razmer(); } else slova(); if (!kadrT && !c.stop) kadrT = requestAnimationFrame(kadr); },

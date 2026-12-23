@@ -5,6 +5,9 @@ import { sozdatPole } from './pole.js';
 import { risunok } from './znaki_nabor.js';
 // PLOT — плотность холста, как у боя: на 2 экран весит вдвое больше, а глаз разницы не видит. SON_S — столько секунд после касания или перемены экран рисует каждый кадр, потом через один (30 в секунду).
 const PLOT = 1.5, SON_S = 1.2;
+// Отклик на палец один на все экраны: кнопка остаётся нажатой ещё 0,16 с после пальца (.nzh, вид в ekran_dvoih.css) — короткое касание видно, пока следующий экран догружается
+if (typeof document !== 'undefined' && !document.documentElement.dataset.nzh) { document.documentElement.dataset.nzh = '1'; let b = null, t = 0; const snyat = () => { const e = b; b = null; if (e) t = setTimeout(() => e.classList.remove('nzh'), 160); };
+  addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('.dv button'); clearTimeout(t); document.querySelectorAll('.dv button.nzh').forEach(q => q.classList.remove('nzh')); if (k && !k.disabled) { b = k; k.classList.add('nzh'); } }, true); addEventListener('pointerup', snyat, true); addEventListener('pointercancel', snyat, true); }
 let H = null; const mz = (a, b, q) => a + (b - a) * q, pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v));
 export function holst() { if (H) return H; const cv = document.createElement('canvas'), G = sozdatKletki(cv); if (!G) return null; const P = sozdatPole(cv, { risunok }); let posl = null, ot = null, t0 = -9, bodr = 0, chet = 0, razm = [innerWidth, innerHeight]; const sejchas = () => performance.now() / 1000, budi = (s = SON_S) => { bodr = Math.max(bodr, sejchas() + s); };
   // Телефон отнял видеочип: без preventDefault браузер контекст не вернёт. Вернулся — шейдеры и ветви собираем заново в тот же G (поле собирает себя само).

@@ -5,6 +5,7 @@
 // касания: 'nazad', 'sled', 'pred' (удержал стрелку — идут по v_sek в секунду), 'glav'. Поле, слова и пустое место касаний не отдают.
 // vhod(готово) — поле растёт до экрана за s.vhod, потом зовётся готово: хозяин включает бой.
 import { holst } from './holst_ekranov.js';
+import { berechKasanie } from './kasanie.js';
 for (const f of ['ekran_dvoih.css', 'ekran_projdennye.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), ugol = d => `<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, VLEVO = ugol('M11 2 2 11l9 9'), VPRAVO = ugol('m2 2 9 9-9 9');
 
@@ -35,6 +36,7 @@ export function sozdat(c) {
     else if (r) smah = { x: e.clientX, id: e.pointerId }; });
   addEventListener('pointerup', e => { if (smah && smah.id === e.pointerId && !kor.hidden) { const d = e.clientX - smah.x; if (Math.abs(d) > K.smah) list(d < 0 ? 'sled' : 'pred'); } smah = null; const b = pov && pov.bylo; brosit(); if (b) listal = -chas(); /* удержание уже листало: касание в конце не считается */ });
   addEventListener('pointercancel', () => { smah = null; brosit(); });
+  berechKasanie(kor, window, { sel: 'button[data-k]:not(.ud):not(.str)', klyuch: 'k', zhiv: () => !kor.hidden }); /* браузер потерял касание — кнопка не молчит (kasanie.js); кнопка на удержание и стрелки с повтором — мимо */
   kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !st || b.disabled || vhodT) return; const k = b.dataset.k;
     if (k === 'sled' || k === 'pred') { if (listal < 0) { listal = -listal; return; } list(k); return; }
     if (k === 'glav' && b.classList.contains('ud')) { b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); return; } /* короткое касание ждущий повтор не стирает */

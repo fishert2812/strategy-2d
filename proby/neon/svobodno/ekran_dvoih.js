@@ -8,6 +8,7 @@
 // касания: 'nazad', 'imya', 'glav' (главная кнопка), 'otmena', 'pole' (другое поле), 'vybor' + номер, 'igra' + 'boj' | 'grozd', 'zalp' — палец дёрнул от своей клетки, 'moe_imya', 'odin', 'napisat', 'predlozhit'
 // zalp('ya' | 'drug') — искры этой стороны бьют в чужую клетку и возвращаются (до боя раз в 3 с, после боя один раз за паузу); свой залп экран показывает сам, залп друга зовёт хозяин
 import { holst } from './holst_ekranov.js';
+import { berechKasanie } from './kasanie.js';
 if (!document.querySelector('link[data-dvoih]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css', import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const STROKA = { D1: 'po_ssylke', D2: 'ne_v_seti', D3: 'v_seti', D4: 'zovem', D5: 'zhdem_ssylku', D6: 'na_meste', D7: 'na_meste', D8: 'zhdet_tebya', P1: 'pobeda_zdes', P2: 'vybiraet', B1: 'ne_zdes', B2: 'svyaz', B6: 'net_inet', D9: 'vernetsya' };
@@ -63,6 +64,7 @@ export function sozdat(c) {
   const vya = e => Math.hypot(e.clientX - W / 2, e.clientY - yaY()) < 80 * k(), vesti = e => { const x = e.clientX - taga.x, y = e.clientY - taga.y, l = Math.hypot(x, y) || 1, s = Math.min(26 * k(), l * .35) / l; taga.dx = x * s; taga.dy = y * s; taga.l = l; };
   kor.addEventListener('pointerdown', e => { if (st && !vhodT && !e.target.closest('button') && vya(e)) taga = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, l: 0 }; }); kor.addEventListener('pointermove', e => { if (taga) vesti(e); }); addEventListener('pointercancel', () => { taga = null; });
   addEventListener('pointerup', e => { if (!taga) return; vesti(e); const l = taga.l; taga = null; if (!st || vhodT || l < K.zalp_ot || !ZALP[st.s] || !isk || isk.chi !== 'ya' || st.zamok || posle(st.s) && palil || chas() - zal.ya < K.s.zalp_pauza) return; palil = true; E.zalp('ya'); c.kasanie('zalp'); });
+  berechKasanie(kor, window, { sel: 'button[data-k]', klyuch: 'k', zhiv: () => !kor.hidden }); /* браузер потерял касание — кнопка не молчит (kasanie.js) */
   kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!st || vhodT) return; if (!b) { const y = e.clientY, z = 80 * k(); if (Math.abs(y - yaY()) < z) udar.ya = chas(); else if (Math.abs(y - m2(M.drug_y)) < z) udar.drug = chas(); else if (y > m2(M.pole[0]) && y < m2(M.pole[1]) && !posle(st.s)) vzdrog = chas(); return; }
     if (b.dataset.k === 'vybor' && st.zamok) return; if (b.dataset.k === 'glav') udar.ya = chas(); c.kasanie(b.dataset.k, b.dataset.k === 'vybor' ? +b.dataset.n : b.dataset.n); });
   addEventListener('resize', razmer);
