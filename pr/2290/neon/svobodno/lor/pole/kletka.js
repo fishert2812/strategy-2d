@@ -44,11 +44,9 @@ c+=C*(.05+.16*df)+mix(C,vec3(1),.18)*kr*(1.25+.5*df)+C*pow(r,3.)*.16+vec3(.9,1.,
 const FV = `#version 300 es
 precision highp float;precision highp sampler3D;uniform vec2 N;uniform float U,t,L,vo,Yr;uniform sampler3D S;uniform vec3 C;out vec4 o;
 void main(){vec2 q=(gl_FragCoord.xy/Yr*2.-1.)/(1.-1./Yr);float r2=min(dot(q,q),1.06);float z=sqrt(max(0.,1.-r2)),vs=vo<1.4?exp(-vo*3.2):0.;
-float a=-(U+N.x),b=-N.y,ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);vec3 c=vec3(0),p=vec3(q,z);float T=1.,h=2.*z/16.;p.z-=h*.5;
-for(int i=0;i<16;i++){vec3 k=p;k.yz=mat2(cb,-sb,sb,cb)*k.yz;k.xz=mat2(ca,-sa,sa,ca)*k.xz;
-float nz=texture(S,k*.42+vec3(0,t*.012,0)).r,m=texture(S,k*.95+nz*.35).r,f=pow(1.-abs(2.*m-1.),7.),d2=dot(p,p),ya=exp(-d2*(15.-9.*nz));
-float den=f*(.9-.5*d2)+.05*nz;vec3 sv=mix(C,vec3(1.,.95,.86),.25+.6*ya)*(.10+1.5*exp(-d2*2.6)*(.75+.35*L+vs));
-c+=T*sv*(den*2.3+ya*(1.5+1.0*L+2.*vs)*(.35+1.1*nz))*h;T*=exp(-(den*1.2+.35)*h);p.z-=h;}o=vec4(sqrt(min(c,4.)*.25),1);}`;
+vec3 n=vec3(q,z),c=vec3(0);float T=1.;const int Ns=9;float h=2.*z/float(Ns),al=-(U+N.x),be=-N.y;mat2 mb=mat2(cos(be),-sin(be),sin(be),cos(be)),ma=mat2(cos(al),-sin(al),sin(al),cos(al));vec3 k=n,dk=vec3(0,0,-h);k.z-=h*.5;k.yz=mb*k.yz;k.xz=ma*k.xz;dk.yz=mb*dk.yz;dk.xz=ma*dk.xz;vec3 sd=vec3(0,t*.012,0);
+for(int i=0;i<Ns;i++){float nz=texture(S,k*.42+sd).r,m=1.-abs(2.*texture(S,k*.95+nz*.35).r-1.),f=m*m*m;f*=f;float d2=dot(k,k),ya=exp(-d2*(15.-9.*nz)),den=f*(.9-.5*d2)+.05*nz;vec3 sv=mix(C,vec3(1.,.95,.86),.25+.6*ya)*(.10+1.5*exp(-d2*2.6)*(.75+.35*L+vs));
+c+=T*sv*(den*2.3+ya*(1.5+1.0*L+2.*vs)*(.35+1.1*nz))*h;T*=exp(-(den*1.2+.35)*h);k+=dk;}o=vec4(sqrt(min(c,4.)*.25),1);}`;
 const VP = OB + `layout(location=0)in vec3 p;layout(location=2)in vec4 q;out float z,s,id;void main(){vec3 a=mesto(p,q.z,q.w);z=a.z;s=q.z;id=q.w;vec2 g=ekr(a);gl_Position=vec4(g.x,-g.y,0,1);gl_PointSize=max(3.,q.y*M.z*2.6);}`;
 const FP = `#version 300 es
 precision highp float;in float z,s,id;out vec4 o;uniform vec3 C;uniform float t,G;void main(){vec2 u=gl_PointCoord*2.-1.;float d=dot(u,u),x=fract(t*.23+id*3.7)*5.2-.3,b=exp(-pow(s-x-.1,2.)*5.);float g=exp(-d*5.)-.007;o=vec4(mix(C,vec3(1),.5)*max(g,0.)*(.28+1.6*b)*(.35+.65*smoothstep(-2.,1.4,z))*G,0.);}`;
