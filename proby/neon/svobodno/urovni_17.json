@@ -1,0 +1,214 @@
+{
+ "_":"Поля похода 17 декабря (галочка sv_pravila17; АРИЗ design/neon_svobodno/ariz_pravila17_2312.md, Роман 23.12: «Нужно вернуть старые правила !!!»). Ложатся поверх urovni.json. Нет здесь: 10.4, 12.4, страж 4 и блоки 13–15 — стояли на «Кипятке», его Роман забраковал 22.12; страж 3 — старое поле было стеной (0 побед из 6).",
+ "bloki":{
+  "1":{
+   "1":{"imya":"Первая нить","prikol":"три планеты разнесены по полю: тяни к любой и держи — веер сходится в иглу","cel":null,"urok":true,"norma_s":40,"sv":null,"imya_en":"First Thread"},
+   "2":{"imya":"Тень","prikol":"жирная Ферма в середине закрывает прямую «Ядро — Ядро»: прямо из Ядра искры гаснут в ней; бей в Ядро сбоку со своей Фермы","doma":[[0,0,"korzina",10,false,0],[-2.6,-3.4,"korzina",6,false,1],[2.6,3.4,"korzina",6,false,2],[2.6,-2.2,"korobok",3,true,0]],"cel":null,"norma_s":35,"sv":null,"imya_en":"Head-On"},
+   "3":{"imya":"Свои пропускают","prikol":"твоя Ферма стоит на прямой от Ядра к жирной Ферме слева: залп из Ядра летит сквозь свою и берёт жирную; прямая «Ядро — Ядро» открыта (критик-новичок круга 5: колонка с Турбо соперника на пути не показывала правило)","doma":[[-1.4,-3.5,"korzina",4,true,1],[-2.8,-1.4,"korzina",9,false,0],[2.6,-2.4,"korobok",3,true,0]],"cel":null,"norma_s":35,"sv":null,"imya_en":"Two Farms"},
+   "4":{"imya":"Отскок","prikol":"серый камень закрывает прямой путь к правой Ферме; отскок от светлого правого края обходит камень и бьёт ×1,5; слева Турбо берётся прямо (критик-новичок круга 5: поле проще — без Ферм в углах)","doma":[[-3,-3.6,"korzina",2,false,1],[3,3.6,"korzina",2,false,2],[-2.6,-2.2,"korobok",5,true,0],[3,-1,"korzina",5,true,0]],"cel":null,"norma_s":40,"sv":{"motivy":["valun"],"kamni":[{"cx":1.3,"cy":-3.2,"r":0.5}],"portaly":[],"zerkala":[{"s":1,"y0":-3.35,"y1":-0.95,"put":{"iz":[0,-5.6],"v":[3,-1],"m":"start"}}]},"imya_en":"Two Roads"},
+   "5":{"imya":"Ферма у ворот","prikol":"перед каждым Ядром жирная Ферма: взял чужую — растишь искры у самого Ядра соперника; твою он занял первым — отбей","doma":[[0,3,"korzina",19,false,0],[0,-3,"korzina",1,false,2],[-2.8,-2,"korzina",6,true,0],[2.8,-2,"korobok",7,true,0],[0,0,"korzina",21,false,0]],"cel":null,"norma_s":60,"sv":{"motivy":["valun","valun"],"kamni":[{"cx":1.7,"cy":-4,"r":0.5},{"cx":-1.7,"cy":-4,"r":0.5}],"portaly":[],"zerkala":[{"s":1,"y0":-4.19,"y1":-1.79,"put":{"iz":[0,-5.6],"v":[2.8,-2],"m":"start"}},{"s":-1,"y0":-4.19,"y1":-1.79,"put":{"iz":[0,-5.6],"v":[-2.8,-2],"m":"start"}}]},"imya_en":"Farm at the Gate"}
+  },
+  "2":{
+   "1":{"imya":"Ядро со звездой","prikol":"первый портал: искра входит в портал у тебя и выходит у соперника","cel":null,"urok":true,"norma_s":55,"sv":{"motivy":["lift"],"kamni":[],"portaly":[{"a":[-2.65,-1],"b":[-2.65,4]}],"zerkala":[]},"imya_en":"Starred Core"},
+   "2":{"imya":"Трасса","prikol":"Турбо вдоль краёв, камень закрывает Ядро соперника с середины: бей с края","doma":[[-3.2,-3.8,"korobok",9,true,0],[-3.2,-1.2,"korobok",12,true,0],[3.3,-2.6,"korzina",6,true,0],[0,-1.6,"korzina",5,true,0],[0.9,-3.6,"korzina",5,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["shchit"],"kamni":[{"cx":1.9,"cy":2.8,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"Speedway"},
+   "3":{"imya":"Пушка у дороги","prikol":"Пушка сбоку: возьми её, и Ядро соперника видно в обход камня","doma":[[-2.2,-1.3,"katushka",5,true,0],[1.4,-3.4,"korzina",4,true,0],[2.9,-1.6,"korobok",6,true,0],[-3,-3.6,"korzina",5,true,0]],"cel":null,"novoe":"Пушка","norma_s":50,"sv":{"motivy":["shchit"],"kamni":[{"cx":-0.1,"cy":2.2,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"Roadside Cannon"},
+   "4":{"imya":"Перевал","prikol":"Пушка ровно посередине: кто её держит, тот держит всю середину","doma":[[0,0,"katushka",6,false,0],[-2.8,-2.6,"korobok",9,true,0],[2.8,-2.6,"korzina",8,true,0],[0,-3.2,"korzina",6,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["shchit"],"kamni":[{"cx":-0.1,"cy":1.6,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"The Pass"},
+   "5":{"imya":"Два фланга","prikol":"у каждого Ядра две полные Фермы по краям и Пушка посередине: прямо не пройти, только флангом; у твоих ворот его малая Пушка","doma":[[-2.7,-3,"korzina",6,true,0],[2.7,-3,"korzina",6,true,0],[0,0,"katushka",8,false,0],[0,2.6,"korobok",3,false,0],[0,-2.6,"katushka",1,false,2]],"cel":null,"norma_s":55,"sv":{"motivy":["shchit","lift"],"kamni":[{"cx":-1.5,"cy":2,"r":0.5}],"portaly":[{"a":[-3.25,-4.8],"b":[-3.25,0.8]}],"zerkala":[]},"imya_en":"Two Flanks"}
+  },
+  "3":{
+   "1":{"imya":"Спираль","prikol":"возьми спираль и тяни из неё во вторую","cel":null,"urok":true,"norma_s":35,"sv":{"motivy":["vrata"],"kamni":[],"portaly":[{"a":[3.76,-2.3],"b":[-3.76,2.3]}],"zerkala":[]},"imya_en":"Spiral"},
+   "2":{"imya":"Короткий путь","prikol":"один конец спирали у тебя за спиной, другой — у Ядра соперника","doma":[[0,-2.8,"korzina",8,true,0],[2.8,-1.8,"korobok",10,true,0],[-2.9,-1.2,"korzina",12,true,0]],"cel":null,"chervo":[-2.4,-4.4,9],"norma_s":45,"sv":{"motivy":["vrata"],"kamni":[],"portaly":[{"a":[-3.8,-2.76],"b":[3.3,5.96]}],"zerkala":[]},"imya_en":"Shortcut"},
+   "3":{"imya":"Спирали посередине","prikol":"спирали по краям середины: прыжок переносит бой с одного края на другой","doma":[[-2.6,-3.2,"korzina",6,true,0],[2.6,-3.2,"korzina",9,true,0],[0,0,"korzina",18,false,0]],"cel":null,"chervo":[2.9,-0.9,14],"norma_s":40,"sv":{"motivy":["vrata","kamen"],"kamni":[{"cx":0.05,"cy":1.6,"r":0.45}],"portaly":[{"a":[-3.07,-4.94],"b":[-2.13,4.94]}],"zerkala":[]},"imya_en":"Midfield Spirals"},
+   "4":{"imya":"Чужой порог","prikol":"выход спирали прямо у жирной Фермы соперника — прыжок забирает её с ходу","doma":[[0,-3.1,"korzina",15,true,0],[-2.9,-2.9,"korobok",9,true,0],[2.9,-2.8,"korzina",8,true,0]],"cel":null,"chervo":[-2.3,-0.8,12],"norma_s":65,"sv":{"motivy":["vrata"],"kamni":[],"portaly":[{"a":[-1.63,-4.17],"b":[-2.12,5.22]}],"zerkala":[]},"imya_en":"Rival's Doorstep"},
+   "5":{"imya":"Прыжок в тыл","prikol":"две полные Фермы у Ядра: одна у края, другая у выхода спирали — бери ту, что ближе по прыжку","doma":[[-2.8,-3.2,"korzina",6,true,0],[2.6,-2,"korzina",6,true,0],[0,-2.6,"korobok",4,true,0]],"cel":null,"chervo":[-1.8,-0.9,15],"norma_s":65,"sv":{"motivy":["vrata","shchit"],"kamni":[{"cx":-1.9,"cy":3.4,"r":0.5}],"portaly":[{"a":[0.4,-0.9],"b":[-2.2,5.6]}],"zerkala":[]},"imya_en":"Jump to the Rear"}
+  },
+  "4":{
+   "1":{"imya":"Крошки","prikol":"хватай мелкие планеты быстрее соперника","cel":null,"urok":true,"norma_s":40,"sv":{"motivy":["perekrestok"],"kamni":[],"portaly":[{"a":[3.75,-2.6],"b":[-3.75,2.6]}],"zerkala":[]},"imya_en":"Crumbs"},
+   "2":{"imya":"Дорожка крошек","prikol":"крошки цепочкой ведут к середине — по ней бежать навстречу","doma":[[0,-3.6,"korzina",1,true,0],[0,-2.15,"korzina",1,true,0],[0,-0.7,"korzina",1,true,0],[-2,-3.6,"korzina",1,true,0],[2,-3.6,"korzina",1,true,0],[-2.6,-0.6,"korzina",1,true,0],[2.6,-0.6,"korzina",1,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["lift"],"kamni":[],"portaly":[{"a":[-3.05,-4.6],"b":[-3.05,4.6]}],"zerkala":[]},"imya_en":"Crumb Trail"},
+   "3":{"imya":"Островки","prikol":"крошки кучками по три: взял одну — бери и соседей, пока не отняли","doma":[[-1.45,-3,"korzina",1,true,0],[-2.58,-3.65,"korzina",1,true,0],[2.61,-2.37,"korzina",1,true,0],[1.45,-2.96,"korobok",1,true,0],[2.54,-3.67,"korzina",1,true,0],[0.66,-1.14,"korzina",1,true,0],[-0.64,-1.11,"korobok",1,true,0],[-3.4,-1,"korzina",1,true,0],[3.4,-1,"korzina",1,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["lift","kamen"],"kamni":[{"cx":1.85,"cy":1.2,"r":0.45}],"portaly":[{"a":[-3.85,-3],"b":[-3.85,4.2]}],"zerkala":[]},"imya_en":"Islets"},
+   "4":{"imya":"Разгон","prikol":"время партии ускоряется каждые 15 секунд — чем дольше тянешь, тем быстрее всё","doma":[[-1.45,-2.8,"korzina",1,true,0],[-2.58,-2.15,"korobok",1,true,0],[2.61,-2.17,"korzina",1,true,0],[1.45,-2.76,"korobok",1,true,0],[-1.2,-1,"korzina",1,true,0],[1.2,-1,"korzina",1,true,0],[-1.6,-4.6,"korzina",6,true,0],[1.6,-4.6,"korzina",6,true,0]],"cel":null,"dop":["razgon"],"norma_s":45,"sv":{"motivy":["lift","kamen"],"kamni":[{"cx":2.05,"cy":0.2,"r":0.45}],"portaly":[{"a":[-3.25,-4.8],"b":[-3.25,4.8]}],"zerkala":[]},"imya_en":"Overdrive"},
+   "5":{"imya":"Успей в поясе","prikol":"за 45 секунд зажги нужное число крошек — спираль с края пояса прыгает к чужим крошкам","doma":[[-3.2,-3.8,"korzina",1,true,0],[-1.6,-3.8,"korzina",1,true,0],[0,-3.8,"korzina",1,true,0],[1.6,-3.8,"korzina",1,true,0],[3.2,-3.8,"korzina",1,true,0],[-3.2,-2.4,"korzina",1,true,0],[-1.07,-2.4,"korzina",1,true,0],[1.07,-2.4,"korzina",1,true,0],[3.2,-2.4,"korzina",1,true,0],[-2.4,-1.1,"korzina",1,true,0],[0,-1.2,"korzina",1,true,0],[2.4,-1.1,"korzina",1,true,0]],"cel":{"tip":"uspej","n":7,"t_s":45},"chervo":[-3.6,-0.5,3],"norma_s":25,"sv":{"motivy":["lift","kamen"],"kamni":[{"cx":2.25,"cy":4.8,"r":0.45}],"portaly":[{"a":[-3.85,-5.2],"b":[-3.85,1]}],"zerkala":[]},"imya_en":"Belt Race"}
+  },
+  "5":{
+   "1":{"imya":"Держись","prikol":"сбереги своё Ядро до конца секунд","cel":null,"urok":true,"norma_s":35,"sv":{"motivy":["lift"],"kamni":[],"portaly":[{"a":[-2.85,-3],"b":[-2.85,2]}],"zerkala":[]},"imya_en":"Hold Out"},
+   "2":{"imya":"Решето","prikol":"крошки сеткой с просветом в середине: дорога сбоку проходит через чужие огоньки, середина открыта для удара из Ядра","doma":[[-3,-3.7,"korobok",1,true,0],[-3,-2.3,"korzina",1,true,0],[-1.5,-3,"korzina",1,true,0],[1.5,-3,"korobok",1,true,0],[3,-3.7,"korobok",1,true,0],[3,-2.3,"korzina",1,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["perekrestok"],"kamni":[],"portaly":[{"a":[-3.65,-0.6],"b":[3.65,0.6]}],"zerkala":[]},"imya_en":"Sieve"},
+   "3":{"imya":"Кольцо крошек","prikol":"крошки кольцом вокруг середины: середина пустая, бой идёт по кругу","doma":[[-1.4,-0.9,"korzina",1,true,0],[1.4,-0.9,"korzina",1,true,0],[-2.6,-1.6,"korzina",1,true,0],[2.6,-1.6,"korzina",1,true,0],[-3.2,-2.9,"korzina",1,true,0],[3.2,-2.9,"korzina",1,true,0],[-1.9,-3.7,"korzina",1,true,0],[1.9,-3.7,"korzina",1,true,0],[-0.7,-3.8,"korzina",3,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["perekrestok"],"kamni":[],"portaly":[{"a":[-1.25,-2.4],"b":[1.25,2.4]}],"zerkala":[]},"imya_en":"Crumb Ring"},
+   "4":{"imya":"Подарок посередине","prikol":"над парой планет посередине подарок: +15 искр, взрыв или пустышка; на твоей половине уже стоит его Ферма","doma":[[-2.8,-3,"korzina",4,true,0],[2.8,-3,"korobok",9,true,0],[0,-0.9,"korzina",3,false,2],[-2.2,-0.9,"korzina",14,true,0],[0,-3.1,"korzina",15,true,0]],"cel":null,"novoe":"Сюрприз","norma_s":50,"sv":{"motivy":["perekrestok"],"kamni":[],"portaly":[{"a":[3.15,-1.2],"b":[-3.15,1.2]}],"zerkala":[]},"imya_en":"Gift in the Middle"},
+   "5":{"imya":"Продержись с подарком","prikol":"у соперника в Ядре больше искр, а у твоих ворот его Пушка; продержись 40 секунд, подарок может всё перевернуть","doma":[[-2.6,-3.4,"korzina",3,true,0],[2.6,-3.4,"katushka",9,true,0],[0,2.6,"korzina",8,false,0],[0,-2.8,"katushka",2,false,2],[-2.4,-1,"korobok",12,true,0]],"cel":{"tip":"derzhis","k":1.6,"t_s":40},"norma_s":45,"sv":{"motivy":["perekrestok","perekrestok"],"kamni":[],"portaly":[{"a":[2.95,-1.4],"b":[-2.95,1.4]},{"a":[1.35,-1.2],"b":[-1.35,1.2]}],"zerkala":[]},"imya_en":"Hold Out with a Gift"}
+  },
+  "6":{
+   "1":{"imya":"Две реки","prikol":"две реки крошек по краям, между ними пусто — каждая река ведёт к Ферме у Ядра","doma":[[-3.2,-3.9,"korzina",1,true,0],[-2.9,-2.3,"korzina",1,true,0],[-2.6,-0.7,"korzina",1,true,0],[3.2,-3.9,"korzina",1,true,0],[2.9,-2.3,"korzina",1,true,0],[2.6,-0.7,"korzina",1,true,0],[-1.4,-2.2,"korzina",1,true,0],[1.4,-2.2,"korzina",1,true,0],[-1.2,-3.6,"korzina",6,true,0],[1.2,-3.6,"korzina",6,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["valun"],"kamni":[{"cx":-2.1,"cy":-4.8,"r":0.5}],"portaly":[],"zerkala":[{"s":1,"y0":-6.17,"y1":-3.77,"put":{"iz":[0,-5.6],"v":[-3.2,-3.9],"m":"start"}}]},"imya_en":"Two Rivers"},
+   "2":{"imya":"Стена крошек","prikol":"поперёк поля стена крошек: прорвёшь её в одном месте — дорога к Ядру открыта","doma":[[-2.04,-1.4,"korzina",1,true,0],[-0.68,-1.4,"korzina",1,true,0],[0.68,-1.4,"korzina",1,true,0],[2.04,-1.4,"korzina",1,true,0],[-1.8,-3.4,"korzina",1,true,0],[1.8,-3.4,"korzina",1,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["koridor"],"kamni":[{"cx":1.45,"cy":0.4,"r":0.45},{"cx":2.65,"cy":0.4,"r":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Crumb Wall"},
+   "3":{"imya":"Разгон по кругу","prikol":"крошки по кругу и разгон: бой ускоряется с каждой четвертью минуты","doma":[[-1.4,-0.9,"korzina",1,true,0],[1.4,-0.9,"korzina",1,true,0],[-2.7,-1.5,"korzina",1,true,0],[2.7,-1.5,"korzina",1,true,0],[-3.2,-2.9,"korzina",1,true,0],[3.2,-2.9,"korzina",1,true,0],[-1.7,-3.9,"korzina",6,true,0],[1.7,-3.9,"korzina",6,true,0]],"cel":null,"dop":["razgon"],"norma_s":45,"sv":{"motivy":["koridor","lift"],"kamni":[{"cx":-3.95,"cy":0.2,"r":0.45},{"cx":-2.75,"cy":0.2,"r":0.45}],"portaly":[{"a":[-1.45,-2.4],"b":[-1.45,2.4]}],"zerkala":[]},"imya_en":"Overdrive Loop"},
+   "4":{"imya":"Мост","prikol":"посередине одна крупная Пушка, вокруг крошки: мост через пояс","doma":[[0,0,"katushka",10,false,0],[-1.6,-0.8,"korzina",1,true,0],[1.6,-0.8,"korzina",1,true,0],[-3,-1.6,"korzina",1,true,0],[3,-1.6,"korzina",1,true,0],[-2,-2.9,"korzina",1,true,0],[2,-2.9,"korzina",1,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["koridor"],"kamni":[{"cx":-3.95,"cy":0.4,"r":0.45},{"cx":-2.75,"cy":0.4,"r":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Bridge"},
+   "5":{"imya":"Успей вдоль стены","prikol":"за 45 секунд зажги крошки: стена посередине — самые быстрые очки","doma":[[-3.2,-2,"korzina",1,true,0],[-1.6,-2,"korzina",1,true,0],[0,-2,"korzina",1,true,0],[1.6,-2,"korzina",1,true,0],[3.2,-2,"korzina",1,true,0],[-2.4,-0.8,"korzina",1,true,0],[-0.8,-0.7,"korzina",1,true,0],[2.4,-0.8,"korzina",1,true,0],[-2.4,-3.4,"korzina",1,true,0],[2.4,-3.4,"korzina",1,true,0],[0,-3.5,"korzina",6,true,0]],"cel":{"tip":"uspej","n":8,"t_s":45},"norma_s":25,"sv":{"motivy":["valun","perekrestok"],"kamni":[{"cx":-1.2,"cy":-3.6,"r":0.4}],"portaly":[{"a":[-3.85,-0.6],"b":[3.85,0.6]}],"zerkala":[{"s":-1,"y0":-4.61,"y1":-2.21,"put":{"iz":[0,-5.6],"v":[-1.6,-2],"m":"start"}}]},"imya_en":"Wall Race"}
+  },
+  "7":{
+   "1":{"imya":"Ветер","prikol":"ветер сносит искры вбок — целься с запасом","cel":null,"urok":true,"norma_s":50,"sv":{"motivy":["rikoshet"],"kamni":[{"cx":-0.15,"cy":3.4,"r":0.45},{"cx":-1.55,"cy":4,"r":0.45}],"portaly":[],"zerkala":[{"s":1,"y0":0.29,"y1":2.69,"put":{"iz":[-1.4,-3.9],"v":[0,5.6],"m":"svoi"}}]},"imya_en":"Wind"},
+   "2":{"imya":"Слалом","prikol":"планеты лесенкой: прямая дорога, но ветер то помогает, то сносит","doma":[[-2.8,-3.6,"korzina",6,true,0],[-1,-2.4,"korobok",10,true,0],[1,-3.4,"korzina",8,true,0],[2.9,-2,"katushka",14,true,0],[-2.6,-1,"korzina",12,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["shchit"],"kamni":[{"cx":0.9,"cy":0.8,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"Slalom"},
+   "3":{"imya":"Против ветра","prikol":"Фермы у самых краёв: к одной ветер несёт, к другой — мимо","doma":[[-3.4,-2.2,"korzina",9,true,0],[3.4,-2.2,"korzina",9,true,0],[0,-3,"korobok",10,true,0],[0,0,"korzina",22,false,0]],"cel":null,"norma_s":45,"sv":{"motivy":["rikoshet","valun"],"kamni":[{"cx":2.05,"cy":6.4,"r":0.45},{"cx":1.65,"cy":4,"r":0.45},{"cx":1.5,"cy":-3.6,"r":0.5}],"portaly":[],"zerkala":[{"s":1,"y0":1.67,"y1":4.07,"put":{"iz":[3.4,2.2],"v":[0,5.6],"m":"svoi"}},{"s":1,"y0":-4.07,"y1":-1.67,"put":{"iz":[0,-5.6],"v":[3.4,-2.2],"m":"start"}}]},"imya_en":"Against the Wind"},
+   "4":{"imya":"Сквозняк","prikol":"дальняя дорога по краю: искры летят долго, ветер успевает сменить сторону","doma":[[-3.3,-3.9,"korobok",8,true,0],[-3.3,-1,"korzina",12,true,0],[0,-2.6,"korzina",6,true,0],[2.4,-1.6,"katushka",8,true,0]],"cel":null,"norma_s":65,"sv":{"motivy":["rikoshet"],"kamni":[{"cx":-2.75,"cy":4.4,"r":0.45},{"cx":-1.55,"cy":3,"r":0.45}],"portaly":[],"zerkala":[{"s":1,"y0":1.99,"y1":4.39,"put":{"iz":[-3.3,-1],"v":[0,5.6],"m":"svoi"}}]},"imya_en":"Draft"},
+   "5":{"imya":"Успей по ветру","prikol":"за 45 секунд зажги планеты: ветер решает, какие ближе","doma":[[-3,-3.6,"korzina",4,true,0],[-1,-3,"korzina",6,true,0],[1,-3.6,"korobok",6,true,0],[3,-2.8,"korzina",8,true,0],[-2.9,-1.4,"korzina",8,true,0],[0.6,-1.4,"korobok",9,true,0]],"cel":{"tip":"uspej","n":8,"t_s":45},"norma_s":30,"sv":{"motivy":["shchit","koridor"],"kamni":[{"cx":-2.3,"cy":1.4,"r":0.5},{"cx":2.65,"cy":-0.2,"r":0.45},{"cx":3.85,"cy":-0.2,"r":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Wind Race"}
+  },
+  "8":{
+   "1":{"imya":"Тяжёлые соседи","prikol":"у Ядер полные Фермы; задавишь — обмен отдаст их сопернику","doma":[[-2.4,-4.4,"korzina",14,true,1],[2.6,-2.6,"korobok",9,true,0],[-1.2,-1.6,"korzina",12,true,0],[0,0,"katushka",18,false,0]],"cel":null,"dop":["obmen"],"novoe":"Великий обмен","norma_s":50,"sv":{"motivy":["okno"],"kamni":[{"cx":-2.1,"cy":0.4,"r":0.45,"R":0.55,"f":0.6,"w":0.35}],"portaly":[],"zerkala":[]},"imya_en":"Heavy Neighbors"},
+   "2":{"imya":"Качели","prikol":"пустые планеты у тебя, полные у соперника: обмен качает поле туда-сюда","doma":[[-2.8,-3.4,"korzina",4,true,0],[2.8,-3.6,"korzina",4,true,0],[0,-2.6,"korobok",6,true,0],[-2.4,-0.9,"korzina",21,true,0],[3,-1.3,"katushka",18,true,0]],"cel":null,"dop":["obmen"],"norma_s":50,"sv":{"motivy":["shchit"],"kamni":[{"cx":-1.7,"cy":2.4,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"Seesaw"},
+   "3":{"imya":"Обмен на ветру","prikol":"обмен и ветер вместе: полная Ферма стоит там, куда сносит","doma":[[-3.2,-2.8,"korzina",15,true,0],[1.6,-3.4,"korzina",8,true,0],[2.8,-1.4,"korobok",10,true,0],[0,0,"korzina",21,false,0]],"cel":null,"dop":["obmen"],"norma_s":115,"sv":{"motivy":["okno","shchit"],"kamni":[{"cx":-1.9,"cy":-0.8,"r":0.45,"R":0.55,"f":0.6,"w":0.45},{"cx":-0.9,"cy":1.8,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"Swap in the Wind"},
+   "4":{"imya":"Сюрприз на ветру","prikol":"подарок в середине, ветер решает, кто долетит первым","doma":[[-2.8,-3.2,"korzina",8,true,0],[2.8,-3.2,"korobok",9,true,0],[0,-2.6,"katushka",12,true,0],[-2.2,-1,"korzina",12,true,0]],"cel":null,"norma_s":75,"sv":{"motivy":["okno"],"kamni":[{"cx":-1.9,"cy":1.2,"r":0.45,"R":0.55,"f":0.6,"w":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Surprise in the Wind"},
+   "5":{"imya":"Продержись в буре","prikol":"у соперника больше искр, а его Пушка стоит у твоих ворот: держись 40 секунд, ветер мешает обоим","doma":[[-2.6,-3.4,"katushka",12,true,0],[2.6,-3.6,"korzina",6,true,0],[-2.6,-1,"korobok",12,true,0],[0,-2.8,"katushka",5,false,2],[0,1.7,"katushka",6,false,2]],"cel":{"tip":"derzhis","k":1.6,"t_s":40},"norma_s":45,"sv":{"motivy":["okno","shchit"],"kamni":[{"cx":-2.1,"cy":1,"r":0.45,"R":0.55,"f":0.6,"w":0.6},{"cx":1.5,"cy":2.2,"r":0.5}],"portaly":[],"zerkala":[]},"imya_en":"Hold Out in the Storm"}
+  },
+  "9":{
+   "1":{"imya":"Жаркая дорога","prikol":"где летает больше всего искр, там рождается новый узел — гоняй по одной дороге","doma":[[-2.8,-3,"korzina",8,true,0],[2.8,-3,"korzina",8,true,0],[0,-2.4,"korobok",10,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["okno"],"kamni":[{"cx":0,"cy":0,"r":0.45,"R":0.9,"f":0.6,"w":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Hot Road"},
+   "2":{"imya":"Два вихря","prikol":"две пары Пушек по краям середины: середина простреливается с обеих сторон","doma":[[-3,-1.2,"katushka",14,true,0],[3,-1.2,"katushka",14,true,0],[0,-3,"korzina",8,true,0],[2.1,-3.6,"korobok",9,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["chasovoj"],"kamni":[{"cx":1.9,"cy":3.6,"r":0.42,"R":0.5,"f":0,"w":0.7}],"portaly":[],"zerkala":[]},"imya_en":"Twin Vortices"},
+   "3":{"imya":"Обмен в вихре","prikol":"обмен на поле из полных планет: первый, кто задавит, получит обмен","doma":[[-2.8,-3,"korzina",15,true,0],[2.8,-3,"korzina",15,true,0],[0,-2.3,"katushka",18,true,0],[0,0,"korzina",27,false,0]],"cel":null,"dop":["obmen"],"norma_s":70,"sv":{"motivy":["lift"],"kamni":[],"portaly":[{"a":[-3.25,-4.8],"b":[-3.25,0.8]}],"zerkala":[]},"imya_en":"Swap in the Vortex"},
+   "4":{"imya":"Пушки на краю","prikol":"полные Фермы у самых краёв, к ним ведут Турбо — ветер сносит прямо в Пушки","doma":[[-3.3,-3.4,"korzina",8,true,0],[3.3,-3.4,"korzina",8,true,0],[-1.4,-2.2,"korobok",9,true,0],[1.4,-1,"katushka",8,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["okno"],"kamni":[{"cx":-2.7,"cy":-0.6,"r":0.45,"R":0.55,"f":0.6,"w":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Cannons on the Edge"},
+   "5":{"imya":"Фермы на ветру","prikol":"две Фермы, ветер и Пушка у Ядра: прорыв только с запасом","doma":[[-2.9,-2.6,"korzina",10,true,0],[2.6,-3.6,"korzina",10,true,0],[0,-3.2,"katushka",10,true,0],[-1,-1.1,"korobok",10,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["okno","rikoshet"],"kamni":[{"cx":-2.9,"cy":0,"r":0.45,"R":0.55,"f":0.6,"w":0.45},{"cx":2.05,"cy":6.4,"r":0.45},{"cx":1.65,"cy":4,"r":0.45}],"portaly":[],"zerkala":[{"s":1,"y0":2.19,"y1":4.59,"put":{"iz":[2.9,2.6],"v":[0,5.6],"m":"svoi"}}]},"imya_en":"Farms in the Wind"}
+  },
+  "10":{
+   "1":{"imya":"Издалека","prikol":"бей издалека: дальняя искра бьёт сильнее","cel":null,"urok":true,"norma_s":45,"sv":{"motivy":["seif"],"kamni":[{"cx":-2.89,"cy":-0.42,"r":0.48}],"portaly":[],"zerkala":[]},"imya_en":"From Afar"},
+   "2":{"imya":"Длинная дорога","prikol":"всё самое ценное далеко: короткие удары слабы","doma":[[-3.2,-4.2,"korzina",6,true,0],[3.2,-1,"korobok",12,true,0],[-3.2,-1.2,"korzina",15,true,0],[0.6,-3,"korzina",5,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["seif"],"kamni":[{"cx":2.09,"cy":0.09,"r":0.48}],"portaly":[],"zerkala":[]},"imya_en":"Long Road"},
+   "3":{"imya":"Ком с края","prikol":"Ферма в углу копит, а удар из угла через всё поле — самый тяжёлый","doma":[[-3.3,-4.6,"korzina",6,true,1],[2.8,-2.6,"korobok",8,true,0],[0,-1.4,"katushka",14,true,0],[-1.4,-3,"korzina",6,true,0]],"cel":null,"norma_s":55,"sv":{"motivy":["seif"],"kamni":[{"cx":-0.41,"cy":2.92,"r":0.48}],"portaly":[],"zerkala":[]},"imya_en":"Edge Snowball"},
+   "5":{"imya":"Успей издалека","prikol":"за 45 секунд зажги планеты; дальние берутся одним тяжёлым ударом","doma":[[-3,-3.8,"korzina",4,true,0],[3,-3.6,"korzina",5,true,0],[-1.4,-2.6,"korobok",5,true,0],[1.6,-2,"korzina",6,true,0],[-2.8,-1,"korzina",9,true,0]],"cel":{"tip":"uspej","n":8,"t_s":45},"norma_s":30,"sv":{"motivy":["seif","vrata"],"kamni":[{"cx":1.23,"cy":1,"r":0.48},{"cx":2.01,"cy":-0.36,"r":0.48}],"portaly":[{"a":[2.53,-5.34],"b":[3.47,5.54]}],"zerkala":[]},"imya_en":"Long-Range Race"}
+  },
+  "11":{
+   "1":{"imya":"Почкование","prikol":"держи планету полной — рядом проклюнется новая; у соперника тоже","doma":[[-2.6,-4.3,"korzina",22,true,1],[2.6,-2.8,"korzina",8,true,0],[0,-2.2,"korobok",10,true,0]],"cel":null,"norma_s":45,"sv":{"motivy":["karusel"],"kamni":[{"cx":-1.7,"cy":1,"r":0.42,"R":0.55,"f":0.3,"w":0.4},{"cx":-1.9,"cy":-1.4,"r":0.42,"R":0.55,"f":1.9,"w":-0.55}],"portaly":[],"zerkala":[]},"imya_en":"Budding"},
+   "2":{"imya":"Сад","prikol":"много Ферм — много почек: поле растёт быстрее, чем его успевают брать","doma":[[-2.8,-3.2,"korzina",5,true,0],[2.8,-3.2,"korzina",5,true,0],[0,-2.4,"korzina",8,true,0],[-2,-0.9,"korzina",10,true,0]],"cel":null,"norma_s":50,"sv":{"motivy":["okno"],"kamni":[{"cx":-2.9,"cy":1,"r":0.45,"R":0.55,"f":0.6,"w":0.45}],"portaly":[],"zerkala":[]},"imya_en":"Garden"},
+   "3":{"imya":"Сад у Ядра","prikol":"полная Ферма прямо перед Ядром: она почкуется к середине — срезай чужие почки","doma":[[0,-3,"korzina",12,true,0],[-2.8,-2.6,"korzina",6,true,0],[2.8,-2,"korobok",9,true,0],[0,0,"katushka",18,false,0]],"cel":null,"norma_s":50,"sv":{"motivy":["chasovoj","valun"],"kamni":[{"cx":-2.3,"cy":4,"r":0.42,"R":0.6,"f":0,"w":0.7},{"cx":-1.7,"cy":-4.2,"r":0.5}],"portaly":[],"zerkala":[{"s":-1,"y0":-4.62,"y1":-2.22,"put":{"iz":[0,-5.6],"v":[-2.8,-2.6],"m":"start"}}]},"imya_en":"Garden by the Core"},
+   "4":{"imya":"Подарок в саду","prikol":"подарок над Фермами посередине — почки растут и вокруг него; у твоих ворот вместо Фермы стоит его Пушка","doma":[[-2.8,-3.2,"korobok",6,true,0],[2.8,-3.4,"korzina",6,true,0],[0,2.8,"korzina",12,false,0],[-2.2,-0.9,"korzina",10,true,0],[0,-2.8,"katushka",4,false,2]],"cel":null,"norma_s":45,"sv":{"motivy":["karusel"],"kamni":[{"cx":0,"cy":0,"r":0.42,"R":0.9,"f":0.3,"w":0.55},{"cx":-2.3,"cy":1.2,"r":0.42,"R":0.55,"f":1.9,"w":-0.75}],"portaly":[],"zerkala":[]},"imya_en":"Gift in the Garden"},
+   "5":{"imya":"Продержись в саду","prikol":"у соперника больше искр, а его Пушка стоит у твоих ворот: держись 40 секунд, пока сад растёт","doma":[[-2.4,-4.4,"korzina",6,true,0],[2.6,-3.2,"katushka",8,true,0],[-2.6,-1.2,"korobok",10,true,0],[0,-2.8,"katushka",6,false,2],[0,1.7,"katushka",6,false,2]],"cel":{"tip":"derzhis","k":1.6,"t_s":40},"norma_s":45,"sv":{"motivy":["karusel","lift"],"kamni":[{"cx":-1.1,"cy":0,"r":0.3,"R":0.55,"f":0.3,"w":0.4},{"cx":-2.7,"cy":1.2,"r":0.3,"R":0.55,"f":1.9,"w":-0.55}],"portaly":[{"a":[-3.45,-2.8],"b":[-3.45,4.8]}],"zerkala":[]},"imya_en":"Hold Out in the Garden"}
+  },
+  "12":{
+   "1":{"imya":"Тяжёлый сад","prikol":"три Фермы треугольником: средняя ближе к врагу, бить по ней издалека тяжелее всего","doma":[[-2.6,-3,"korzina",11,true,0],[2.6,-3,"korzina",11,true,0],[0,-2.3,"katushka",12,true,0]],"cel":null,"norma_s":70,"sv":{"motivy":["bastion"],"kamni":[{"cx":-1.56,"cy":4.04,"r":0.3}],"portaly":[],"zerkala":[]},"imya_en":"Heavy Garden"},
+   "2":{"imya":"Гравитация","prikol":"всё стянуто к середине: длинные удары из тыла самые тяжёлые","doma":[[-1.3,-1,"korzina",11,true,0],[1.6,-1.4,"korobok",11,true,0],[0,-3.2,"korzina",8,true,0],[-3.2,-4,"korzina",5,true,0]],"cel":null,"norma_s":55,"sv":{"motivy":["bastion"],"kamni":[{"cx":-1.56,"cy":4.04,"r":0.3},{"cx":1.91,"cy":4.49,"r":0.3}],"portaly":[],"zerkala":[]},"imya_en":"Gravity"},
+   "3":{"imya":"Дальние углы","prikol":"Фермы в дальних углах: их бьют только тяжёлым комом через всё поле","doma":[[-3.3,-4.2,"korzina",6,true,0],[3.3,-4.2,"korzina",6,true,0],[0,-2.4,"korobok",9,true,0],[-1.6,-1,"katushka",10,true,0]],"cel":null,"norma_s":65,"sv":{"motivy":["bastion","lift"],"kamni":[{"cx":-1.11,"cy":3.69,"r":0.46},{"cx":1.11,"cy":3.69,"r":0.46}],"portaly":[{"a":[-3.85,-2.4],"b":[-3.85,2.4]}],"zerkala":[]},"imya_en":"Far Corners"},
+   "5":{"imya":"Пушки тяготения","prikol":"Пушка между Фермами, ком катится только у соперника: держи дальнюю дорогу; Пушка и Ферма у твоего Ядра ничьи — возьми их раньше него","doma":[[-3.4,-3.2,"korzina",12,true,0],[3.4,-3.2,"korzina",12,true,0],[-0.9,-2.2,"katushka",10,true,0],[1.2,-1,"korobok",10,true,0],[-1.6,-4.35,"katushka",8,false,0],[1.6,-4.35,"korzina",8,false,0]],"cel":null,"norma_s":50,"sv":{"motivy":["bastion","perekrestok"],"kamni":[{"cx":-0.68,"cy":3.08,"r":0.46}],"portaly":[{"a":[3.15,-1.2],"b":[-3.15,1.2]}],"zerkala":[]},"imya_en":"Gravity Cannons"}
+  }
+ },
+ "strazhi":{
+  "1":{
+   "imya":"Страж Окраины",
+   "prikol":"у стража две свои Пушки у Ядра: они бьют твои искры на подходе — сперва погаси их",
+   "doma":[[-2.4,3.6,"katushka",10,false,2],[2.4,3.6,"katushka",10,false,2],[0,1.4,"korzina",12,false,0],[2.6,1,"korobok",10,false,0],[-2.4,-3.6,"korzina",6,false,1],[2.4,-3.6,"korzina",6,false,1],[-2.8,-1.4,"korzina",8,false,0],[0.6,-2,"korobok",9,false,0],[-2.4,0.6,"korzina",14,false,0]],
+   "cel":null,
+   "doma2":[[-2.3,4.1,"katushka",10,false,2],[2.3,4.1,"katushka",10,false,2],[0,2,"korzina",12,false,0],[-2.8,1.6,"korobok",10,false,0],[-2.4,-3.6,"korzina",6,false,1],[2.4,-3.6,"korzina",6,false,1],[2.8,-1.6,"korzina",8,false,0],[-0.6,-2,"korobok",9,false,0],[2.4,0.4,"korzina",14,false,0]],
+   "norma_s":50,
+   "sv":{"motivy":["shchit","vrata","kamen"],"kamni":[{"cx":0.3,"cy":3.4,"r":0.5},{"cx":-0.95,"cy":0.2,"r":0.45}],"portaly":[{"a":[-3.78,-5.07],"b":[-1.52,6.88]}],"zerkala":[]},
+   "sv2":{"motivy":["shchit","vrata","kamen"],"kamni":[{"cx":2.3,"cy":2,"r":0.5},{"cx":-0.55,"cy":0.6,"r":0.45}],"portaly":[{"a":[3.78,-5.27],"b":[-3.08,7]}],"zerkala":[]}
+  },
+  "2":{
+   "imya":"Страж Пояса",
+   "prikol":"крошки, а у стража три свои крошки за стеной крошек",
+   "doma":[[-2,4.2,"korzina",3,false,2],[2,4.2,"korzina",3,false,2],[-3.4,1,"korzina",2,false,0],[3.4,1,"korzina",2,false,0],[-1.4,2.2,"korobok",2,false,0],[1.4,2.2,"korzina",2,false,0],[-2,-1,"korzina",1,false,0],[-0.7,-1,"korzina",1,false,0],[0.7,-1,"korzina",1,false,0],[2,-1,"korzina",1,false,0],[-2,-3,"korzina",1,false,0],[2,-3,"korzina",1,false,0],[-2,-4.2,"korzina",3,false,1],[2,-4.2,"korzina",3,false,1]],
+   "cel":null,
+   "doma2":[[-2.6,4.6,"korzina",3,false,2],[2.6,4.6,"korzina",3,false,2],[-3.4,2,"korzina",2,false,0],[3.4,2,"korzina",2,false,0],[-1.4,0.4,"korobok",2,false,0],[1.4,0.4,"korzina",2,false,0],[-3.4,-1,"korzina",1,false,0],[-2,-1,"korzina",1,false,0],[-0.7,-1,"korzina",1,false,0],[0.7,-1,"korzina",1,false,0],[2,-1,"korzina",1,false,0],[3.4,-1,"korzina",1,false,0],[-2,-3,"korzina",1,false,0],[2,-3,"korzina",1,false,0],[-2,-4.2,"korzina",3,false,1],[2,-4.2,"korzina",3,false,1]],
+   "norma_s":50,
+   "sv":{"motivy":["koridor","lift"],"kamni":[{"cx":-2.75,"cy":0,"r":0.45},{"cx":-1.35,"cy":0,"r":0.45}],"portaly":[{"a":[3.55,-2.6],"b":[3.55,2.4]}],"zerkala":[]},
+   "sv2":{"motivy":["koridor","lift"],"kamni":[{"cx":-4,"cy":0,"r":0.4},{"cx":-2.8,"cy":0,"r":0.4}],"portaly":[{"a":[-3.85,-3.4],"b":[-3.85,3.4]}],"zerkala":[]}
+  },
+  "3":{
+   "imya":"Страж Течений",
+   "prikol":"Фермы стража у краёв, ветер и обмен: задавишь — обмен вернёт силы ему; Пушка стража уже стоит у твоего Ядра",
+   "doma":[[-3.2,3,"korzina",9,false,2],[3.2,3,"korzina",9,false,2],[0,2.6,"katushka",8,false,0],[1.2,0.6,"korobok",7,false,0],[-3.4,-2.2,"korzina",8,false,0],[3.2,-3,"korzina",8,false,1],[1.2,-3.4,"korobok",6,false,1],[-1.4,-1,"korzina",8,false,0],[-1.4,-3.4,"katushka",5,false,2]],
+   "cel":null,
+   "dop":["obmen"],
+   "doma2":[[-2,4,"korzina",9,false,2],[2,4,"korzina",9,false,2],[0,1.8,"katushka",8,false,0],[-2.6,1,"korobok",7,false,0],[-3.4,-2.2,"korzina",8,false,0],[3.2,-3,"korzina",8,false,1],[1.2,-3.4,"korobok",6,false,1],[1.4,-1,"korzina",8,false,0],[-1.4,-3.4,"katushka",6,false,2]],
+   "norma_s":50,
+   "sv":{"motivy":["shchit","okno","chasovoj"],"kamni":[{"cx":-0.3,"cy":1,"r":0.5},{"cx":-2.5,"cy":1,"r":0.45,"R":0.55,"f":0.6,"w":0.45},{"cx":-2.7,"cy":4.8,"r":0.3,"R":0.5,"f":0,"w":0.7}],"portaly":[],"zerkala":[]},
+   "sv2":{"motivy":["shchit","shchit","kamen"],"kamni":[{"cx":1.7,"cy":1.8,"r":0.5},{"cx":2.7,"cy":0.8,"r":0.5},{"cx":0.65,"cy":0.4,"r":0.45}],"portaly":[],"zerkala":[]}
+  },
+  "5":{
+   "imya":"Сердце галактики",
+   "prikol":"у Сердца свои Пушка, Ферма и Турбо с начала; ком на его стороне",
+   "doma":[[-2.6,3.6,"katushka",10,false,2],[0,2.8,"korzina",10,false,2],[2.6,3.6,"korobok",10,false,2],[-1.6,0.8,"korzina",9,false,0],[2,1.2,"katushka",8,false,0],[-2.6,-3.6,"korzina",12,false,1],[2.6,-3.6,"korobok",12,false,1],[0,-1.2,"katushka",10,false,0],[0,-3.4,"korzina",5,false,0],[-2.8,-1.4,"korzina",7,false,0]],
+   "cel":null,
+   "dop":["kom"],
+   "doma2":[[2.6,3.6,"katushka",10,false,2],[0,3.4,"korzina",10,false,2],[-2.6,3.6,"korobok",10,false,2],[1.6,0.8,"korzina",9,false,0],[-2,1.2,"katushka",8,false,0],[-2.6,-3.6,"korzina",12,false,1],[2.6,-3.6,"korobok",12,false,1],[0,-1.2,"katushka",10,false,0],[0,-3.4,"korzina",5,false,0],[2.8,-1.4,"korzina",7,false,0]],
+   "norma_s":50,
+   "sv":{"motivy":["shchit","okno","vrata"],"kamni":[{"cx":-1.5,"cy":2.4,"r":0.5},{"cx":-3.5,"cy":1.6,"r":0.45,"R":0.55,"f":0.6,"w":0.45}],"portaly":[{"a":[-3.78,-5.07],"b":[-2.13,5.34]}],"zerkala":[]},
+   "sv2":{"motivy":["shchit","okno","vrata","kamen"],"kamni":[{"cx":1.3,"cy":2.4,"r":0.5},{"cx":3.7,"cy":0.6,"r":0.45,"R":0.55,"f":0.6,"w":0.45},{"cx":-1.35,"cy":2.6,"r":0.45}],"portaly":[{"a":[3.78,-5.07],"b":[2.13,5.34]}],"zerkala":[]}
+  }
+ },
+ "uzly":{
+  "1":{
+   "bronya_hq":1,
+   "_bronya_hq":"круг 7: броня обоих Ядер урока 1 — 1 вместо svob.bronya_hq (критик-новичок: 104 искры против 29–41, а Ядро «13» не бралось, урок шёл 70–80 с при звезде 0:40)",
+   "slovo":"Тяни к планете. Держи дольше — точнее",
+   "zhest":true,
+   "son_s":8,
+   "temp_k":1.6,
+   "temp_min_s":3.2,
+   "doma":[[-2.4,-3.2,"korzina",3,false],[2.5,-2.0,"korobok",5,false],[-0.9,-0.6,"korzina",4,false]],
+   "zhdat_zalpa":3,
+   "ruka":true
+  },
+  "2":{
+   "slovo":"Бей туда, где у соперника мало искр",
+   "son_s":10,
+   "doma":[[0,-3.2,"korzina",4,true],[2.3,-1.5,"korobok",7,true]]
+  },
+  "3":{
+   "slovo":"Бей в портал: искра выйдет у соперника",
+   "son_s":6,
+   "doma":[[-1.4,-3.9,"korzina",3,true],[2.4,-2.2,"katushka",8,true]]
+  },
+  "5":{
+   "slovo":"Возьми спираль и тяни из неё во вторую",
+   "doma":[[-2.0,-3.0,"korzina",4,true]],
+   "chervo":[2.2,-3.2,2]
+  },
+  "7":{
+   "slovo":"Хватай мелкие планеты быстрее соперника",
+   "doma":[[-2.6,-3.6,"korzina",1,false],[-1.3,-2.6,"korobok",1,false],[0,-3.4,"korzina",1,false],[1.3,-2.6,"korzina",1,false],[2.6,-3.6,"korobok",1,false],[-1.8,-1.2,"korzina",1,false],[1.8,-1.2,"korzina",1,false],[0,-1.0,"korobok",2,true]]
+  },
+  "8":{
+   "slovo":"Успей зажечь планеты, пока идут секунды",
+   "doma":[[-2.8,-3.8,"korzina",1,false],[-1.4,-3.0,"korzina",1,false],[0,-3.6,"korobok",1,false],[1.4,-3.0,"korzina",1,false],[2.8,-3.8,"korobok",1,false],[-0.9,-2.0,"korobok",1,false],[0.9,-2.0,"korzina",1,false],[2.6,-2.0,"korzina",1,false],[0,-1.2,"korzina",1,false],[-1.9,-0.8,"korzina",1,true],[1.9,-0.8,"korobok",1,true],[-3.1,-0.4,"korzina",1,true]],
+   "chervo":[-2.6,-2.0,2]
+  },
+  "9":{
+   "slovo":"Держись: сбереги своё Ядро до конца секунд",
+   "doma":[[0,-3.6,"katushka",12,false,1],[-2.2,-4.4,"korzina",3,true],[2.2,-4.4,"korzina",3,true]]
+  },
+  "13":{
+   "slovo":"Ветер сносит искры вбок — целься с запасом",
+   "doma":[[-1.4,-3.9,"korzina",3,true],[2.4,-2.2,"katushka",8,true],[-3.0,-2.6,"korzina",2,false],[3.2,-3.9,"korzina",2,false],[-1.2,-1.2,"korobok",6,true]]
+  },
+  "19":{
+   "slovo":"Бей издалека: дальняя искра бьёт сильнее",
+   "doma":[[-1.6,-4.0,"korzina",3,true],[-3.3,1.1,"korzina",14,false],[1.8,-2.0,"korobok",6,true]]
+  },
+  "25":{
+   "slovo":"Полная планета кипит и сама шлёт искры",
+   "doma":[[-1.6,-3.4,"korzina",25,false,1],[-2.2,-1.4,"korobok",8,true],[1.8,-2.6,"korzina",5,true]]
+  }
+ },
+ "uzly_en":{
+  "1":"Drag to a planet. Hold longer to aim better",
+  "2":"Strike where the rival has few sparks",
+  "3":"Hit the portal: the spark exits at the rival",
+  "5":"Take a spiral and drag from it into the other",
+  "7":"Grab small planets before your rival does",
+  "8":"Light the planets before time runs out",
+  "9":"Hold out: guard your Core until time runs out",
+  "13":"Wind pushes sparks sideways: aim ahead",
+  "19":"Strike from afar: a distant spark hits harder",
+  "25":"A full planet boils and fires sparks on its own"
+ },
+ "slova":{
+  "_":"уровень-урок говорит своё правило одной строкой над полем (ключ блок.уровень), только первые novichku.podsk_partij партий; гаснет с первым выстрелом",
+  "1.2":"Путь закрыт планетой — стреляй с другой",
+  "1.3":"Бей из Ядра сквозь свою планету — пропустит",
+  "1.4":"Серый камень гасит искры. Бей в светлый край"
+ },
+ "slova_en":{
+  "1.2":"A planet blocks the way — shoot from another",
+  "1.3":"Shoot from the Core through your planet — it lets sparks pass",
+  "1.4":"Grey stones eat sparks. Bounce off the bright edge"
+ },
+ "slova_do":{
+  "_":"до какого события держится строка урока (main.js → urDo): otskok — до первой искры, что от края дошла до чужой планеты; нет ключа — гаснет с первым выстрелом",
+  "1.4":"otskok"
+ },
+ "dirizher":{"chasy_vkl":0,"vnizBoss":[0,1,0,2.5,2.5]},
+ "trudnost_ur":{"1.1":-7.97,"1.2":-3.72,"1.3":-6.48,"1.4":-8,"1.5":-8,"2.1":1.91,"2.2":-8,"2.3":-8,"2.4":-5.07,"2.5":-8,"3.1":2.07,"3.2":-5.78,"3.3":-6.96,"3.4":-7.6,"3.5":-8,"4.1":-1.53,"4.2":-2.23,"4.3":-5.89,"4.4":-0.28,"4.5":-0.22,"5.1":-0.53,"5.2":-1.7,"5.3":-3.08,"5.4":-8,"5.5":-7.25,"6.1":1.25,"6.2":-1.97,"6.3":-2.4,"6.4":-1.92,"6.5":2.6,"7.1":-6.2,"7.2":-8,"7.3":-4.6,"7.4":-8,"7.5":-8,"8.1":-7.39,"8.2":-7.49,"8.3":-8,"8.4":-8,"8.5":-8,"9.1":-5.2,"9.2":-5.18,"9.3":-4.52,"9.4":-8,"9.5":-8,"10.1":-3.42,"10.2":-5.42,"10.3":-8,"10.5":0.79,"11.1":-3.37,"11.2":-4.55,"11.3":-2.72,"11.4":-8,"11.5":-8,"12.1":4.5,"12.2":-5.02,"12.3":-3.07,"12.5":-8,"с1":-0.56,"с2":0}
+}
