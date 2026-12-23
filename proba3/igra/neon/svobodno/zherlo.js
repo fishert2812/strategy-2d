@@ -14,6 +14,7 @@ export function sozdat(GS, K) { // GS: THREE; K: blik(x, y, hex, r, a), teni (п
       if (V && V.zakryl) for (const id in byl) if (!est[id]) { const b = byl[id]; delete byl[id]; if (S && !S.itog && b.d.vlad) { const [x, y] = tochka(b.d, b.ug, K.radius(b.d) * V.r); K.blik(x, y, cv.setHex(K.CV[b.d.vlad]).lerp(bel, 0.6).getHex(), V.zakryl[0], V.zakryl[1]); } } // щель сомкнулась — вспышка в месте разрыва (один кадр яркий блик)
     },
     shchel(d, a0, a, rb, V, chas) { // a — сколько осталось (1 → 0), rb — ширина залпа: щель шире у веера, уже у иглы
+      if (V.stoit) a = 1; // щель стоит во всю ширину до конца перезарядки и закрывается разом: без сужения (Роман 23.12: «что то сужается… отвлекает»)
       const R = K.radius(d) * V.r, shir = Math.min(V.ugol[1], V.ugol[0] + (rb || 0) * V.ugol[2]) * Math.PI / 180 * a, n = Math.max(2, Math.round(V.tenej * a * (K.telo && K.telo(d, a0, R) ? 2 : 1) + 1)); // у живого тела край ярче: тени чаще, иначе между ними бусы
       for (let j = 0; j < n; j++) { const t = n > 1 ? j / (n - 1) * 2 - 1 : 0, [x, y] = tochka(d, a0 + t * shir / 2, R); K.teni.blik(x, y, 0x000000, V.ten * (1 - 0.3 * t * t), 1); } // щель: обод гаснет на угол shir
       const h = cv.setHex(K.CV[d.vlad]).lerp(bel, V.bel).getHex(), pu = 1 + V.puls[1] * Math.sin(chas * V.puls[0] * 2 * Math.PI);

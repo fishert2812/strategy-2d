@@ -7,6 +7,8 @@
 //    «Вдвоём» без сети: экран открыт, под именем строка «нет интернета» ru/en, главная кнопка заперта; с сетью строки нет.
 //    Строка «Настройки рекламы»: браузер — нет; приложение без памяти — нет; с памятью sv_neon_rekl_nastr — есть, касание зовёт окно Google один раз;
 //    окно упало — плашка, кнопка снова живая.
+// Новый экран настроек (.dv.ns, body.glvk): строк ровно восемь (описание, 11_nastrojki, таблица 3а; коммиты a879baa93 и 65c8b6e43), строки рекламы среди них нет, потому что в версии 3.5 нет самих роликов и покупок (описание, 00_perechen, «Чего в готовой игре НЕТ»).
+//    Проверяем взамен: восемь строк во всех трёх случаях, рекламы нет и на итоге поражения, Google за всё это время не спрошен, память о согласии цела. Вернётся ролик на итог — тест покраснеет и потребует строку.
 // Самопроверка: судьи бракуют старую osnova (адрес страницы в приложении), osnova «всегда сайт» (ломает пробы), исходник с location.origin,
 // чужой текст в приложении, плашку с сетью и строку в браузере. Кадры: out/svob_net_svyazi.png, out/svob_rekl_nastr.png (402×874, ×2).
 // Запуск: node proby/neon/svobodno/test_svob_ssylki_set.mjs [адрес /neon/svobodno/]; без адреса — только часть 1. PW — путь к playwright, CHROME — свой браузер.
@@ -80,7 +82,7 @@ const B4 = { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 0 };
 // Окно игры. o: { app: 1 — поддельный Capacitor с AdMob, pam: '1' — память neon_rekl_nastr (копия кладёт её под sv_), forma: 'pada', metka: 1 — подмена ssylki.veb,
 // yazyk, q — хвост адреса, bezKarty — не ждать главный экран, dsf }
 async function otkryt(o) {
-  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: o.dsf || 1, serviceWorkers: 'block' /* иначе neon.json идёт через sw.js, и Playwright 1.56 (он в CI) подмену не видит */ }), p = await ctx.newPage(); p.osh = []; p.ctx = ctx;
+  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: o.dsf || 1, hasTouch: NOV, serviceWorkers: 'block' /* иначе neon.json идёт через sw.js, и Playwright 1.56 (он в CI) подмену не видит */ }), p = await ctx.newPage(); p.osh = []; p.ctx = ctx;
   p.on('pageerror', e => { p.osh.push(e.message); oshibki.push(e.message); });
   if (o.metka) await ctx.route(/\/svobodno\/neon\.json/, async r => { const resp = await r.fetch(), j = await resp.json(); j.ssylki.veb = 'https://metka.example/igra/'; await r.fulfill({ response: resp, json: j }); });
   await p.addInitScript(o => {
@@ -105,6 +107,11 @@ const soSsylkoj = async p => { await p.click('.dv:not(.gv):not(.sk):not([hidden]
 async function nastr(p) { await p.click('#menu [data-m="nastr"]'); await p.waitForSelector('#menu [data-m="yazyk"]', { timeout: 10000 }); await p.waitForTimeout(500);
   return p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); if (!e) return { est: false, t: '' }; const q = e.getBoundingClientRect();
     return { est: true, t: e.innerText.split('\n')[0].trim(), h: q.height, vOkne: q.top >= -0.5 && q.left >= -0.5 && q.bottom <= innerHeight + 0.5 && q.right <= innerWidth + 0.5 }; }); }
+// Новые настройки: по знаку с главного. Строки по порядку, все ли на экране или в списке, что листается, и что ещё можно нажать
+const D_ = await import('./dom_ruka.mjs'), STROKI = 'zvuk,drozh,yazyk,kak,napisat,konf,versiya,sbros';
+const nastrN = async p => { await D_.zhat(p, D_.GV + ' [data-k="nastrojki"]'); await D_.vidno(p, D_.NS + ' .sr'); await p.waitForTimeout(500); return p.evaluate(q => { const L = [...document.querySelectorAll(q + ' .sr')]; return { k: L.map(e => e.dataset.k).join(), t: document.querySelector(q).innerText, h: Math.min(...L.map(e => e.getBoundingClientRect().height)), pravo: Math.max(...L.map(e => e.getBoundingClientRect().right)) }; }, D_.NS); };
+const sudNastr = (st, t) => { const z = []; if (st.k !== STROKI) z.push('строки ' + st.k); if (st.t.includes(t)) z.push(`строка «${t}» на экране`); if (!(st.h >= 44)) z.push('строка ниже 44'); if (st.pravo > 402) z.push('строка за краем'); return z; };
+const NOV = await D_.novyj(b, ADRES);
 const STR = ADRES.split('?')[0]; // адрес страницы без вопроса: с него ссылки в браузере
 const pasp = {};
 
@@ -117,8 +124,8 @@ console.log('2) приложение: ссылки начинаются с ад�
   nado(new RegExp('^' + METKA.replace(/[.]/g, '\\.') + '\\?drug=\\d{5}(&b=\\d)?&i=[a-z0-9]+$').test(vOkne) && del.url === vOkne && String(del.text).includes(vOkne) && !/capacitor:|127\.0\.0\.1/.test(vOkne + del.text), `«Отправить ссылку» на «Вдвоём»: ссылка «${vOkne}», в письме другу «${del.text}»`);
   pasp.pozvat = vOkne; nado(!p.osh.length, `ошибок нет${p.osh.length ? ': ' + p.osh.join(' | ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1, metka: 1 }); await p.click(await p.evaluate(() => document.body.classList.contains('glvk') ? '.dv.gv:not([hidden]) [data-k="glav"]' : '#menu [data-m="dalshe"]')); /* «Играть»: на новом главном экране своя кнопка, она же зовёт прежнюю */ await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.4, null, { timeout: 15000 });
-  await p.evaluate(() => window.__neon.konec(1, 2)); await p.waitForSelector('#menu.itog button, #konec.on button', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500);
-  const r = await p.evaluate(() => ({ knopok: document.querySelectorAll('#menu.itog button, #konec.on button').length, drugu: document.querySelectorAll('[data-m="pobej"]').length }));
+  await p.evaluate(() => window.__neon.konec(1, 2)); const KNI = NOV ? D_.IT + ' button' : '#menu.itog button, #konec.on button'; await p.waitForSelector(KNI, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500);
+  const r = await p.evaluate(q => ({ knopok: document.querySelectorAll(q).length, drugu: document.querySelectorAll('[data-m="pobej"]').length + [...document.querySelectorAll(q)].filter(e => /друг(у|ом)/i.test(e.textContent)).length }), KNI);
   nado(r.knopok > 0 && r.drugu === 0, `после победы кнопок ${r.knopok}, «Отправить уровень другу» нет (описание игры, 06_itog): ${r.drugu}`); await p.zakryt(); }
 
 console.log('3) браузер: ссылки с адреса страницы, даже когда в данных есть ssylki.veb');
@@ -140,6 +147,12 @@ for (const [app, yaz, tekst, kadr] of [[1, 'ru', VNET_RU, 'svob_net_svyazi.png']
   if (yaz === 'en') pasp.enNet = r.pl; await p.zakryt(); }
 
 console.log('6) строка «Настройки рекламы»');
+if (NOV) { for (const [app, pam, yaz, t] of [[0, '1', 'ru', STR_RU], [1, '', 'ru', STR_RU], [1, '1', 'ru', STR_RU], [1, '1', 'en', STR_EN]]) { const im = `${app ? 'приложение' : 'браузер'} ${pam ? 'с памятью' : 'без памяти'}, ${yaz}`, p = await otkryt({ app, pam, yazyk: yaz, dsf: app && pam && yaz === 'ru' ? 2 : 1 }); await D_.glavnyj(p); const st = await nastrN(p), z = sudNastr(st, t); if (app && pam && yaz === 'ru') { await p.screenshot({ path: OUT + 'svob_rekl_nastr.png' }); const dr = await p.evaluate(() => window.__onlajn.DR.ssylka()); nado(dr.startsWith(VEB + '?drug_id='), `настоящие данные: ссылка из приложения начинается с ${VEB}`); }
+    nado(!z.length, `${im}: в настройках восемь строк, строки рекламы нет${z.length ? ' — ' + z.join(', ') : ''}`); if (!app) { await p.zakryt(); continue; }
+    await D_.zhat(p, D_.NS + ' .nz'); await D_.glavnyj(p); await D_.zhat(p, D_.GL); const igra = await D_.vBoyu(p); let kn = []; for (let i = 0; i < 3; i++) { if (i) { await D_.zhat(p, D_.IT + ' .gl'); await D_.vBoyu(p); } await D_.konec(p, 2); await p.waitForTimeout(400); kn.push(await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(), t = r.width && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)); }).map(e => e.dataset.k || e.dataset.m || e.id).sort().join())); }
+    const rk = await p.evaluate(() => [window.__rk.slice(), localStorage.getItem('neon_rekl_nastr')]); nado(igra && kn.join('|') === 'domoj,eshche|domoj,eshche|domoj,drugoe,eshche' && !rk[0].length && rk[1] === (pam || null) && !p.osh.length, `${im}: три поражения подряд — ролика на итоге нет (${kn.join(' | ')}), Google не спрошен (${rk[0].join(',') || 'вызовов нет'}), память о согласии ${rk[1]}${p.osh.length ? ' — ' + p.osh.join(' | ') : ''}`); if (yaz === 'ru' && pam) pasp.put = 'рекламы в новых экранах нет'; await p.zakryt(); }
+  const o = { k: STROKI, t: 'Звук', h: 54, pravo: 402 }; nado(!sudNastr(o, STR_RU).length && sudNastr({ ...o, k: STROKI + ',rekl_nastr', t: STR_RU }, STR_RU).length === 2 && sudNastr({ ...o, h: 30 }, STR_RU).length === 1, 'самопроверка: судья восьми строк бракует лишнюю строку, строку рекламы и низкую строку'); }
+else {
 { const p = await otkryt({ pam: '1' }); const st = await nastr(p), z = sudStroka(false, '1', st); nado(!z.length, `браузер с памятью: строки нет${z.length ? ' — ' + z.join(', ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1 }); const zv = await p.evaluate(() => window.__rk.slice()), st = await nastr(p), z = sudStroka(true, '', st); nado(!z.length && !zv.length, `приложение без памяти: строки нет, Google при запуске не спрошен (${zv.join(',') || 'вызовов нет'})${z.length ? ' — ' + z.join(', ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1, pam: '1', dsf: 2 }); const kl = await p.evaluate(() => Object.keys(localStorage).filter(k => k.includes('rekl_nastr')).join(',')), dr = await p.evaluate(() => window.__onlajn.DR.ssylka()), st = await nastr(p), z = sudStroka(true, '1', st);
@@ -154,6 +167,7 @@ console.log('6) строка «Настройки рекламы»');
   const zanyat = await p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); return !!e && e.disabled; }); await p.waitForFunction(() => document.querySelector('#mgplashka.on'), null, { timeout: 8000 }).catch(() => {});
   const pl = await plashkaT(p), zhiv = await p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); return !!e && !e.disabled; });
   nado(st.t === STR_EN && zanyat && pl === NET_EN && zhiv && !p.osh.length, `en, окно Google падает: строка «${st.t}», пока ждём кнопка заперта (${zanyat}), плашка «${pl}», кнопка снова живая (${zhiv})`); await p.zakryt(); }
+}
 
 console.log('7) самопроверка судей экрана');
 { const r = RV || { okno: true, zaperta: true, pl: VNET_RU }, a = sudPlashka(true, { ...r, pl: '' }, VNET_RU), c = sudPlashka(false, r, VNET_RU), d = sudPlashka(true, { ...r, okno: false }, VNET_RU), e = sudStroka(false, '1', { est: true, t: STR_RU }), f = sudStroka(true, '', { est: true, t: STR_RU }), g = sudStroka(true, '1', { est: false });

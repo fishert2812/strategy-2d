@@ -5,7 +5,7 @@
 import { sozdat } from './ekran_itog.js';
 import { nuzhen as nuzhenFinal } from './final_igry.js';
 import { sozdatLiniyu, snimok } from './posled_liniya.js';
-import { vzyatoBoev } from './glavnyj_igry.js';
+import { vzyatoBoev, dalnih } from './glavnyj_igry.js';
 // Бой похода по номеру 1–80: тем же шагом, каким поход идёт сам
 export function bojPoNomeru(BL, n) { let b = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }; for (let i = 1; i < n; i++) { b = BL.posle(b, true).sost; if (b.faza) b = BL.posle(b, true).sost; } return b; }
 const SCHET = 'neon_itog_schet', zhdat = s => new Promise(f => setTimeout(f, s * 1000)), telo = document.body.classList;
@@ -23,7 +23,7 @@ export function sozdatItog(o) {
     const podryad = bylo.p + (pobeda ? 0 : 1), b = L.blizhe; /* у победы — сколько поражений было перед ней */ o.hran(SCHET, pobeda ? 0 : { k: z.klyuch, p: podryad, b: b == null ? bylo.b : bylo.b == null ? b : Math.min(b, bylo.b) });
     const vzyato = o.vzyato(), nomer = z.sluch ? undefined : vzyatoBoev(z.b, false) + 1, dalshe = !z.sluch && !z.pere && pobeda && o.chto() === 'faza'; tek = { ...z, pobeda, nomer };
     if (!dalshe && pobeda && !z.sluch && o.final && nuzhenFinal(o.hran, nomer, K.pohod, pobeda)) { zanyat = true; o.final().then(da => { zanyat = false; if (!da) pokazatItog(); /* поля для сцены не пришли: обычный итог, сцена в следующий раз с главного */ }, () => { zanyat = false; pokazatItog(); }); return; } // последний бой похода взят: вместо итога конец похода, один раз; не загрузился — обычный итог
-    const pokazatItog = () => EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, pochemu: pobeda || !o.pochemu ? '' : o.pochemu(), prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' });
+    const pokazatItog = () => EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, dalnee: K.pohod + dalnih(o.hran) + 1 /* после повтора боя 80 кнопка зовёт в тот же бой, что и главный: 81 плюс взятые дальние поля */, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, pochemu: pobeda || !o.pochemu ? '' : o.pochemu(), prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' });
     if (!dalshe && pokazatItog()) return;
     otlet(pobeda, pobeda && !dalshe && nomer >= K.pohod, dalshe); } // экрана нет только у последнего боя похода (домой, к финалу) и у стража, отступившего на второе поле: оно встаёт само
   let tek = null;
