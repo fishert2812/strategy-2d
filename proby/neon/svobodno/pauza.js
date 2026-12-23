@@ -17,9 +17,9 @@ export const vid = ({ zag, pod = '', glav, prochie = [], zvuk, bag }) => { if (z
 
 let idet = null; // отсчёт один: новый снимает прежний
 // mesto() → { x, y, r } своего Ядра на экране, pusk() пускает время. Возвращает отмену (открыли паузу снова, ушли домой).
-export function vernut({ mesto, ms, pusk }) {
+export function vernut({ mesto, ms, pusk, tverdo = false }) { // tverdo — касание отсчёт не сокращает: бой вдвоём, кольцо у обоих одно
   if (idet) idet();
   const { x, y, r } = mesto(), k = document.createElement('i'); k.className = 'pzk'; k.style.cssText = `left:${x}px;top:${y}px;width:${2 * r}px;height:${2 * r}px;animation-duration:${ms}ms`;
   let t = 0; const snyat = () => { clearTimeout(t); k.remove(); removeEventListener('pointerdown', srazu, true); if (idet === snyat) idet = null; }, srazu = () => { snyat(); pusk(); };
-  idet = snyat; document.body.append(k); addEventListener('pointerdown', srazu, true); t = setTimeout(srazu, ms); return snyat;
+  idet = snyat; document.body.append(k); if (!tverdo) addEventListener('pointerdown', srazu, true); t = setTimeout(srazu, ms); return snyat;
 }

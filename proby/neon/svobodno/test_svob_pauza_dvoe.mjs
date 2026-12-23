@@ -2,7 +2,7 @@
 // Самопроверка: шторку на конце партии не закрываем — обязано дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_pauza_dvoe.mjs <адрес игры>
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1'; let upalo = [], tiho = false, vsego = 0;
 const ok = (t, v, q = '') => { if (!v) upalo.push(t); if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); } };
-import { rukaV } from './most_ruka.mjs'; const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+import { rukaV, derzhat } from './most_ruka.mjs'; const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 rukaV(b); // мост включён: карту и «готов» жмёт рука
 const LOM = "if ($('menu').classList.contains('pauza') || MN.ubrano())";
 async function progon(kto, konchit, slom) {
@@ -15,8 +15,8 @@ async function progon(kto, konchit, slom) {
   const m = await X.evaluate(() => { const r = document.querySelector('[data-m="d_dalshe"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   // касание на месте «Продолжить» в том же кадре, где кончилась партия
   await X.evaluate(([x, y]) => { new MutationObserver((_, o) => { if (!document.querySelector('#konec').classList.contains('on')) return; o.disconnect(); setTimeout(() => { const e = document.elementFromPoint(x, y); window.__pod = e && e.closest('#konec') ? 'итог' : 'мимо'; }, 60); setTimeout(() => { const q = document.querySelector('#esche').getBoundingClientRect(); window.__vid = { konec: document.querySelector('#konec').classList.contains('on'), knopok: [...document.querySelectorAll('#konec button')].filter(e => e.getBoundingClientRect().width).length, menu: document.querySelector('#menu').className, sverhu: (document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2) || {}).id }; }, 900); /* меряет сама страница: через 1,6 с итог уступает мосту, а медленная машина спрашивала позже */ }).observe(document.querySelector('#konec'), { attributes: true }); }, m);
-  if (konchit === 'друг сдался') { await Y.tap('[data-m="d_sdatsya"]'); await Y.waitForTimeout(900); await Y.tap('[data-m="d_sdatsya"]'); }
-  else { await Y.tap('[data-m="mn_sdayus"]'); await Y.waitForTimeout(900); await Y.tap('[data-m="mn_sdayus"]'); } // сдался и остался: бой доходит до конца, хотя у X меню открыто
+  if (konchit === 'друг сдался') { await derzhat(Y, 'd_sdatsya'); }
+  else { await derzhat(Y, 'mn_sdayus'); } // сдался и остался: бой доходит до конца, хотя у X меню открыто
   const k = await X.waitForFunction(() => document.querySelector('#konec').classList.contains('on'), null, { timeout: 200000 }).then(() => true, () => false); await X.waitForTimeout(1200);
   const v = await X.evaluate(() => ({ ...window.__vid, pod: window.__pod }));
   // друг сдался и ушёл: на итоге стоит «Позвать снова». Оба на месте: кнопок нет, следующий бой готовит мост (23.12 «Реванш» с итога обгонял его и давал то же поле)

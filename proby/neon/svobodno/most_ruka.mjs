@@ -4,3 +4,5 @@ export const RUKA = () => { window.__ruka = 1; setInterval(() => { const L = win
   const s = q.st, moj = q.L && (q.L.vybor === 3 || q.L.vybor === (window.__onlajn.sost().rol === 'h' ? 1 : 2)), vybor = !s.pobeda && s.karty.length > 1 && s.vybral < 0; if (vybor && !moj) return;
   document.querySelector('#most').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: innerWidth / 2, clientY: vybor ? innerHeight / 2 : innerHeight * 0.83 })); }, 150); };
 export const rukaV = b => { const n = b.newContext.bind(b); b.newContext = async o => { const c = await n(o); await c.addInitScript(RUKA); return c; }; return b; };
+// Опасные кнопки меню («Сдаться», «Домой») срабатывают удержанием 0,55 с (pauza.js): держим настоящим нажатием.
+export const derzhat = async (p, k, ms = 750) => { const q = await (await p.waitForSelector(`#menu [data-m="${k}"]`)).boundingBox(); await p.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };
