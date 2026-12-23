@@ -6,6 +6,7 @@
 import datetime as dt, glob, json, os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import prosby  # урок L175: просьбы Романа без хозяина или без движения
 import povtory  # урок L048: повтор просьбы Романа без хозяина, урока и защиты; урок L169: виды ошибок Романа
 
 REPO = os.environ.get("REPO", "fishert2812/strategy-2d")
@@ -149,6 +150,8 @@ for b in bugs:
         if not DRY:
             path = "issues/%d/labels" % b["number"]
             api(path + "/stop-tema", "DELETE") if est else api(path, "POST", {"labels": ["stop-tema"]})
+spisok = issues("roman-prosby", "open")
+zabyto = prosby.bedy(spisok[0].get("body") if spisok else "", NOW)
 do = povtory.razobrano(razbor)
 razbor_txt = do.strftime("%d.%m %H:%M") if do else "никогда"
 if do is None or NOW - do > 3 * DAY:
@@ -183,6 +186,7 @@ rows = [("Слито PR за 7 дней", len(week)), ("Из них с метк�
         ("Красных прогонов check на main", sum(1 for r in runs if r["name"] == "check" and r["conclusion"] == "failure")),
         ("Слова Романа разобраны до (UTC+8)", razbor_txt),
         ("Ошибки Романа без защиты", "; ".join("%s, срок %s" % (t, s.strftime("%d.%m")) for t, s in povtory.vidy(bugs, lessons, code)) or "нет"),
+        ("Просьбы Романа", "**ВНИМАНИЕ, КООРДИНАТОР:** " + "; ".join(zabyto).replace("|", "/") if zabyto else "у каждой есть хозяин и движение"),
         ("Открытых черновиков уроков", sum(1 for d in drafts if d["state"] == "open")),
         ("Новых черновиков сегодня", new), ("Правок main ждут выкладки", len(waiting)),
         ("Остановка", "; ".join(causes) or "нет")]
@@ -195,3 +199,5 @@ if not DRY:
         api("issues/%d" % old[0]["number"], "PATCH", {"body": page})
     else:
         api("issues", "POST", {"title": "Мерила", "body": page})
+if zabyto:  # красный прогон metrics виден на GitHub; чужие PR он не держит
+    sys.exit("просьбы Романа без присмотра: " + "; ".join(zabyto))
