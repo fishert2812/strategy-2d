@@ -6,7 +6,7 @@
 // 4) обычной руке до срока ничего не меняется: партии короче dobit.s совпадают с партиями без правила число в число.
 // Самопроверка: без правила dobit бросивший не проигрывает — норма 1 обязана быть красной.
 import { readFileSync } from 'node:fs';
-import { molchit } from './natyag.js';
+import { molchit, yavno } from './natyag.js';
 import { partiya, telefon, NASTR } from '../../../design/neon_svobodno/zamer_zhivoj/zhivoj.mjs';
 const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), B = D.svob.bot, DB = B.dobit, PREDEL_S = 270, MOLCHUN_S = 120, plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
@@ -25,6 +25,10 @@ nado(rano >= B.uchenik.zhdet_s, `защита новичка цела: само�
     ['впереди и копит искры', kto(V, 0.6), false], ['Ядро стража взорвалось 10 с назад', kto({ ...V, strazhT: 90 }), false], ['вернулся в отложенную партию 5 с назад', kto(V, 0.3, 95), false],
     ['ни разу не стрелял, 30 с', kto({ t: 30, poslano: 0, poslT: -99 }), false], ['ни разу не стрелял, 100 с', kto({ t: 100, poslano: 0, poslT: -99 }), true], ['урок, ни разу не стрелял', kto({ t: 100, poslano: 0, poslT: -99 }, 0.3, 0, { uchenik: 40 }), false]];
   const mimo = sluchai.filter(q => q[1] !== q[2]).map(q => q[0]); nado(!mimo.length, `молчание узнаётся верно: ${sluchai.length - mimo.length} случаев из ${sluchai.length}${mimo.length ? ' — мимо: ' + mimo.join('; ') : ''}`); }
+{ // Явный перевес: ведём долю сил игрока по секундам, ждём, на какой секунде соперник начнёт добивать (-1 — не начнёт)
+  const kogda = (doli, b = 150, dop = {}, db = DB) => { const T = {}, Q = { svob: { bot: { dobit: db } }, ...dop }; for (let i = 0; i < doli.length * 10; i++) if (yavno({}, T, Q, b, doli[Math.floor(i / 10)], 0.1)) return +(i / 10).toFixed(1); return -1; }, m = (d, n) => Array(n).fill(d);
+  const t = kogda(m(0.1, 12)), sl = [['сразу не добивает', t >= DB.yav_s - 0.2 && t <= DB.yav_s + 0.2], ['у игрока треть сил — не добивает', kogda(m(0.33, 30)) === -1], ['искр у соперника мало — начало боя', kogda(m(0.1, 30), 60) === -1], ['урок блока 1', kogda(m(0.1, 30), 150, { uchenik: 40 }) === -1], ['игрок вырвался — отсчёт сначала', kogda([...m(0.1, 3), ...m(0.3, 1), ...m(0.1, 3), ...m(0.3, 9)]) === -1], ['самопроверка: без yav_s правила нет', kogda(m(0.1, 30), 150, {}, { ...DB, yav_s: 0 }) === -1]], mimo = sl.filter(q => !q[1]).map(q => q[0]);
+  nado(!mimo.length, `явный перевес: соперник добивает на ${t} с; случаев верно ${sl.length - mimo.length} из ${sl.length}${mimo.length ? ' — мимо: ' + mimo.join('; ') : ''}`); }
 const samo = bezdBez.filter(r => r.itog === 2).length < bezdBez.length; console.log((samo ? '  ok  ' : '  ПРОВАЛ  ') + `самопроверка: без правила бросивший проигрывает ${bezdBez.filter(r => r.itog === 2).length} из ${bezdBez.length} партий за 400 с — норма 1 красная`); if (!samo) plokho.push('самопроверка');
 { const a = boj(2, 0, { robot: 'Nic' }), b = boj(2, 0, { robot: 'Nic', ...BEZ }); nado(a.itog === b.itog && a.t === b.t, `кто не стрелял вовсе, того правило не трогает: партия та же (${a.t} с, итог ${a.itog})`); }
 // 3. Слабая рука в 1.3
