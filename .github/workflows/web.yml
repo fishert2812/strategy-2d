@@ -34,6 +34,7 @@ jobs:
       - run: cp -r proby/neon out/site/neon  # «Башни · неон» (Three.js), форк «Башен» подадресом /neon/, three берёт из ../zaplyv/
       - run: cp -r proby/neon1 out/site/neon1  # первая версия неона (main 97fdda2), для сравнения, подадресом /neon1/
       - run: bash tools/web/svob_versiya.sh out/site/neon/svobodno  # растущий номер версии: плашка «Вышла новая версия» и защита от старой страницы
+      - run: python3 tools/web/svob_zapas.py out/site/neon/svobodno "$(git rev-parse --short=7 HEAD)"  # файлы одной выкладки приходят на телефон вместе, старый запас Safari не подмешивается
       - name: Выложить в ветку Pages
         env:
           GH_TOKEN: ${{ github.token }}
