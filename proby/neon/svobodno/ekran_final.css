@@ -1,0 +1,5 @@
+/* ekran_final.css — конец похода пальцем: темнота, клетка (общий холст экранов) и мой холст света поверх неё. Смешивания слоёв нет: Safari. */
+.dv.fn { position: fixed; inset: 0; z-index: 40; background: #04060c; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dv.fn[hidden] { display: none; }
+.dv.fn > canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.dv.fn > canvas.fnsv { z-index: 1; }

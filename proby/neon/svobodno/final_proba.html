@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Проба: конец похода пальцем</title>
+<style>html, body { margin: 0; height: 100%; background: #04060c; overflow: hidden; }</style></head>
+<body>
+<script type="module">
+// Страница-проба: грузит ekran_final.js на тёмном фоне. ?vetvej=2 — две ветви уже выпущены; ?vzyatye=83,90 — взятые дальние поля; ?v=1 — с въездом Ядра из боя.
+import { sozdat } from './ekran_final.js';
+const Q = new URLSearchParams(location.search), K = await (await fetch('./ekran_final.json')).json(), sob = window.__sob = [];
+let A = null; const ton = (f, d) => { try { A = A || new (window.AudioContext || window.webkitAudioContext)(); const o = A.createOscillator(), v = A.createGain(), t = A.currentTime; o.frequency.value = f; v.gain.setValueAtTime(.12, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(A.destination); o.start(t); o.stop(t + d); } catch (_) {} };
+const F = window.__final = sozdat({ K, ton: (f, d) => { sob.push(['ton', f, Math.round(performance.now())]); ton(f, d); }, zvuk: k => { sob.push(['zvuk', k, Math.round(performance.now())]); ton(196, .5); ton(784, .35); }, drozh: p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} },
+  zalp: (n, v) => sob.push(['zalp', n, v.join(''), Math.round(performance.now())]), konec: k => { sob.push(['konec', k, Math.round(performance.now())]); document.body.dataset.konec = k; } });
+F.pokazat({ vypushcheno: +(Q.get('vetvej') || 0), vzyatye: (Q.get('vzyatye') || '').split(',').filter(Boolean).map(Number), sled: +(Q.get('sled') || 81), ot: Q.get('v') ? { x: innerWidth / 2, y: innerHeight * .84, r: innerWidth * .061 } : null });
+window.__gotovo = true;
+</script>
+</body></html>
