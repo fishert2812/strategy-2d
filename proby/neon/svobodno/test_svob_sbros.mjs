@@ -7,7 +7,7 @@
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m), URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/';
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], T0 = Date.now();
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
-const KL = ['neon_blok', 'neon_zv_urovni', 'neon_oc_urovni', 'neon_zvezdy', 'neon_set_boi', 'neon_iskra'];
+const KL = ['neon_blok', 'neon_zv_urovni', 'neon_oc_urovni', 'neon_zvezdy', 'neon_set_boi', 'neon_dalshe', 'neon_iskra'];
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block' }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(String(e)));
 await ctx.addInitScript(() => { if (sessionStorage.getItem('raz')) return; sessionStorage.setItem('raz', 1); const z = { neon_blok: { blok: 2, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: { '1.1': 3, '1.2': 2, '1.3': 3, '1.4': 1, '1.5': 2, '2.1': 1, '2.2': 2, '2.3': 3 }, neon_oc_urovni: { '2.1': 12, '2.3': 40 }, neon_zvezdy: 17, neon_set_boi: { '1.1': { t: 41 }, '2.3': { t: 63 } }, neon_iskra: { k: '2.4', x: 0.5, y: 1.2 } }; for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); });
 const gotova = () => p.waitForFunction(() => window.__neon && document.querySelector('#menu.on'), null, { timeout: 30000 });
