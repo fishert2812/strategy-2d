@@ -56,3 +56,4 @@ export function sozdat(GS, K) {
     },
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['edc6290'] = 1;

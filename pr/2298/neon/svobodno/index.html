@@ -494,7 +494,7 @@ body.vhlet #menu > :not(#domneb), body.vhlet #zvezdy { opacity: 0 !important; tr
 .vidk { position: absolute; left: 14px; height: 44px; min-width: 84px; padding: 0 14px; border: 1.5px solid #5f7fd8; border-radius: 22px; background: rgba(4, 8, 28, 0.8); color: #dfe8ff; font: 600 15px Inter, sans-serif; z-index: 4; } body.setkarta #menu > :is(.gl, .nebrezh, .naekran, .schet, .ugol, .finsn, .dokk.lv) { opacity: 0 !important; pointer-events: none !important; } .setkart { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 8px); transform: translate(-50%, 24px); width: min(404px, calc(100vw - 28px)); box-sizing: border-box; padding: 16px 12px 12px; display: grid; grid-template-columns: 64px 1fr 64px; justify-items: center; align-items: center; gap: 8px 4px; border: 1.5px solid #3558c4; border-radius: 28px; background: rgba(5, 9, 32, 0.94); color: #fff; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.2s, transform 0.25s, visibility 0s 0.25s; z-index: 5; } .setkart.est { opacity: 1; pointer-events: auto; visibility: visible; transform: translate(-50%, 0); transition: opacity 0.2s, transform 0.25s; } .setkart > :is(b, i, small) { grid-column: 1 / 4; } .setkart > b { font: 700 20px/1.15 Unbounded, system-ui, sans-serif; text-align: center; } .setkart > i { font: 600 16px/1 Inter, system-ui, sans-serif; color: #ffd75a; min-height: 16px; } .setkart > small { font: 500 13px/1 Inter, system-ui, sans-serif; color: #9fb0e6; } #menu#menu .setkart > button { all: unset; box-sizing: border-box; width: 64px; height: 60px; text-align: center; font: 700 34px/56px Inter, system-ui, sans-serif; color: #dfe8ff; touch-action: manipulation; } #menu#menu .setkart > button:disabled { opacity: 0.25; } #menu#menu .setkart > .ig { width: 100%; max-width: 200px; height: 56px; border-radius: 28px; background: linear-gradient(#fff, #8cc8ff); color: #06153f; font: 800 19px/56px Unbounded, system-ui, sans-serif; } html > body.nebset #menu#menu.velk:not(.itog) > .gl.gl { border-color: transparent !important; box-shadow: none !important; outline-color: transparent; color: #fff !important; text-shadow: 0 0 10px #04103a, 0 1px 3px #04103a, 0 0 22px #04103a !important; font-weight: 800; } /* карточка боя на сети (dom_karta.js) */
 body.nebo #menu#menu.itog { justify-content: flex-end; } body.nebo #menu#menu.velk.itog .pob2.pob2 { position: relative; display: flex; flex-flow: row wrap; justify-content: center; align-items: center; align-content: flex-end; gap: 0 10px; width: min(360px, 100%); padding-bottom: 6px; animation: none; } body.nebo #menu#menu.velk .pob2::before { height: 150px; background: linear-gradient(rgba(4, 3, 16, 0), rgba(4, 3, 16, 0.75)) !important; }
 body.nebo #menu#menu .pob2 > * { flex: 1 0 100%; order: 0; text-shadow: 0 1px 6px rgba(4, 3, 16, 0.9); } body.nebo #menu#menu .pob2 > :is(.strokaBl, .zvlet, .ur5), body.nebo #menu#menu.itog > .zvlet, body.nebo #menu#menu .pob2 > .tih:empty { display: none !important; } body.nebo #menu#menu .pob2 > .zv3 { justify-content: center; } body.nebo #menu#menu .pob2 > :is(h1, p) { text-align: center; }
-body.nebo.nebset #menu#menu.itog .pob2 .zv3.odz { transform: translate(var(--kx, 0px), var(--ky, 0px)) scale(var(--ks, 1)); pointer-events: none; } body.nebo.nebset #menu#menu.itog .pob2 .uslr { transform: translateY(var(--uy, 0px)); } body.nebo.nebset #menu#menu.itog .pob2 .svmom { transform: translateY(var(--my, 0px)) scale(var(--ms, 1)); transform-origin: 50% 0; } /* дом «Сеть»: звезда боя стоит на его клетке, слова вверху */
+body.nebo.nebset #menu#menu.itog .pob2 .zv3.odz { transform: translate(var(--kx, 0px), var(--ky, 0px)) scale(var(--ks, 1)); pointer-events: none; } body.nebo.nebset #menu#menu.itog .pob2 .uslr { transform: translateY(var(--uy, 0px)); } body.nebo.nebset #menu#menu.itog .pob2 .svmom { transform: translateY(var(--my, 0px)) scale(var(--ms, 1)); transform-origin: 50% 0; } /* дом «Сеть»: звезда боя стоит на его клетке, слова вверху */ body.nebo.nebset #menu#menu.velk:not(.itog) > .gl.gl { padding-top: 88px; transition: opacity 0.3s 0.75s; } body.setkarta.nebset #menu#menu.velk > .gl.gl { transition: opacity 0.12s; } /* «Играть» под горячей серединой, кругом для пальца остаётся вся клетка; после «Домой» слово ждёт, пока подъедет камера */
 body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { order: 1; flex: 0 0 132px; width: 132px !important; height: 132px; min-width: 0; min-height: 0; max-width: none; margin: 8px 100px 14px; padding: 0; border: 0; transform: none; border-radius: 50%; background: none !important; box-shadow: none !important; animation: none !important; color: #fff !important; font: 700 18px/1 'Unbounded', system-ui, sans-serif; text-shadow: 0 0 10px #012, 0 1px 3px #012 !important; } body.nebo #menu#menu .pob2 > .gl::before, body.nebo #menu#menu .pob2 > .gl::after { display: none !important; }
 body.nebo #menu#menu .pob2 > button:not(.gl) { order: 2; transform: none; margin: 0 0 8px; } body.nebo #menu#menu .pob2 > button:not(.gl):is([data-m="ureshche"], [data-m="dom"], [data-m="pere"]) { order: 3; flex: 0 1 158px; width: 158px !important; min-width: 0; min-height: 48px; font-size: 16px; }
 @media (max-height: 640px) { body.nebo #menu#menu.itog > .schet { display: none; } }
@@ -506,6 +506,7 @@ body.nebo #igry, body.nebkarta #igry { display: none !important; } /* на но�
 @keyframes nebvid { from { opacity: 0; visibility: hidden; } } @keyframes nebkn { from { opacity: 0; } }
 body.nebo #menu#menu.itog .pob2 > *:not(.gl):not(.otkr) { animation: nebvid 0.3s var(--nebp, 0s) both; } /* пока мир летит, слов на пути нет */ body.nebset #menu#menu.itog > .vchi { animation: nebvid 0.3s calc(var(--nebp, 0s) + 0.3s) both; } body.nebset #menu#menu.itog .pob2 > button.vtor[data-m="pobej"]:not(.gl) { position: fixed; left: 6px; bottom: 170px; width: min(118px, calc(50vw - 76px)) !important; min-width: 0 !important; min-height: 64px; margin: 0; padding: 0 4px; font-size: 13px; line-height: 1.25; white-space: normal; } /* «Побей» стоит слева от шара: под ним места нет */
 /* итог в сети: на экране сеть, время и три кнопки. Касание времени открывает остальное: лучший миг, «Побей», закон */ body.nebset #menu#menu.itog:not(.podr) :is(.pob2 > .svmom, .pob2 > [data-m="pobej"], .vchi) { display: none !important; } body.nebset #menu#menu.itog .pob2 > .uslr { pointer-events: auto; cursor: pointer; touch-action: manipulation; } body.nebset #menu#menu.itog .uslr .korvr::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid #9fb0e6; border-width: 0 2px 2px 0; transform: rotate(45deg); } body.nebset #menu#menu.itog.podr .uslr .korvr::after { transform: rotate(225deg) translate(-3px, -3px); }
+/* ясный итог (dom_itog.js): слова и кнопки одного слоя поверх сети; прежние стоят под ним невидимые и держат место для камеры */ body.nebset #menu#menu.itog.ityes > :is(.pob2, .schet, .vchi), body.porset #konec#konec.ityes > :not(.ity):not(.ryad), body.porset #konec#konec.ityes > .ryad > *, body.porset #konec#konec.ityes #ktext > :not(.isbl) { opacity: 0 !important; pointer-events: none !important; } body.nebset #menu#menu.itog.ityes .pob2 *, body.porset #konec#konec.ityes > .ryad * { pointer-events: none !important; } body.porset #konec#konec.ityes > #ktext { opacity: 1 !important; } .ity.ity { position: fixed; z-index: 5; } .ity.ity-pob > div { animation: nebvid 0.3s var(--nebp, 0s) both; } .ity.ity-por > div { animation: nebvid 0.3s var(--isk, 0s) both; } body.pokoj :is(#menu#menu, #konec#konec) .ity > div { animation-play-state: running !important; } #menu#menu .ity-gl, #konec#konec .ity-gl { min-height: 0; margin: 0; } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 30px; animation: none; } .ity.ity-por { --ity-kn-niz: calc(var(--isn) - var(--ity-kl) / 2 - var(--ity-bz)) !important; } .ity.ity-por .ity-niz { justify-content: flex-end; } /* на поражении кнопка стоит на моей клетке */ .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 28px); } @media (max-height: 700px) { .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 22px); } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 24px; } .ity .ity-verh .ity-sd { margin-top: 4px; font-size: 15px; } }
 body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { animation: nebkn 0.2s var(--nebp, 0s) both !important; }
 @media (max-height: 700px) { body.nebo #menu#menu.velk:not(.itog) > .gl.gl, body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { font-size: 14px; } }
 body.nebo.gk #menu#menu.itog .pob2 .zv3 .slot { --zd: calc(var(--nebp, 0s) + 0.2s + var(--k, 0) * var(--gk-zv-shag)); }
@@ -531,7 +532,7 @@ body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } bo
 <div id="onl"></div>
 <div id="oshibka"></div>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js"></script><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=edc6290"></script><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -544,6 +545,17 @@ window.addEventListener('error', e => { document.getElementById('oshibka').textC
 window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
 document.addEventListener('gesturestart', e => e.preventDefault());
 (function zhdat() { const z = document.getElementById('zagruzka'); if (window.__neon) { z.classList.add('ushla'); setTimeout(() => z.remove(), 400); } else requestAnimationFrame(zhdat); })(); // игра готова — экран загрузки гаснет
+</script>
+<script>
+// Печати выкладок (tools/web/svob_zapas.py): две разные — файлы пришли из разных выкладок. Берём все файлы мимо запаса и открываем заново, до трёх раз. Бой не прерываем: только с дома.
+window.__svezho = function () { var u = performance.getEntriesByType('resource').map(function (r) { return r.name; }).filter(function (x) { return x.indexOf(location.origin) === 0 && /\.(js|json|css)(\?|$)/.test(x) && !/three\.module/.test(x); });
+  var gotovo = function () { location.reload(); }; setTimeout(gotovo, 15000);
+  return Promise.all([location.href].concat(u).map(function (x) { return fetch(x, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {}); })).then(gotovo, gotovo); };
+(function () { var K = 'svob_smes', n = 0, t0 = Date.now(); try { n = +sessionStorage.getItem(K) || 0; } catch (_) {}
+  var T = setInterval(function () { if (!window.__neon) return; var m = document.getElementById('menu');
+    if (Object.keys(window.__sb || {}).length < 2) { if (n && Date.now() - t0 > 8000) { n = 0; try { sessionStorage.removeItem(K); } catch (_) {} } return; }
+    if (n >= 3 || navigator.onLine === false || window.__rezhim || !m || !m.classList.contains('on') || !m.classList.contains('dom')) return;
+    clearInterval(T); try { sessionStorage.setItem(K, n + 1); } catch (_) { return; } setTimeout(window.__svezho, 1000 + 2000 * n); }, 500); })();
 </script>
 <script type="module">
 const v = new URLSearchParams(location.search).get('v') || Date.now();
@@ -636,40 +648,38 @@ zhurnal.js
 znaki.js
 zvuki.js
 `;
-const B = `
-../../zaplyv/three.module.min.js
-dom.js
-dom_neba_dannye.js
-druzya.js
-imena.js
-koloda.js
-merka.js
-natyag.js
-nebo_dyra.js
-nebo_igroka.js
-nebo_mir.js
-pochta.js
-pryamo.js
-schet.js
-sim.js
-ssylki.js
-stavka.js
-strazhi.js
-sverhnovaya.js
-sverka.js
-svyaz.js
-teksty.js
-um.js
-urovni.js
-vhody.js
-`;
+const B = `../../zaplyv/three.module.min.js
+dom.js?b=edc6290
+dom_neba_dannye.js?b=edc6290
+druzya.js?b=edc6290
+imena.js?b=edc6290
+koloda.js?b=edc6290
+merka.js?b=edc6290
+natyag.js?b=edc6290
+nebo_dyra.js?b=edc6290
+nebo_igroka.js?b=edc6290
+nebo_mir.js?b=edc6290
+pochta.js?b=edc6290
+pryamo.js?b=edc6290
+schet.js?b=edc6290
+sim.js?b=edc6290
+ssylki.js?b=edc6290
+stavka.js?b=edc6290
+strazhi.js?b=edc6290
+sverhnovaya.js?b=edc6290
+sverka.js?b=edc6290
+svyaz.js?b=edc6290
+teksty.js?b=edc6290
+um.js?b=edc6290
+urovni.js?b=edc6290
+vhody.js?b=edc6290`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
 // Не дошёл файл самой игры: открываем заново сами, до двух раз; потом зовём коснуться. Без этого заставка висела вечно.
 const N = 'neon_zagr', n = () => +(sessionStorage.getItem(N) || 0), zanovo = () => location.reload();
 import('./main.js?v=' + v).then(() => sessionStorage.removeItem(N), e => { document.getElementById('oshibka').textContent += (e && e.message || e) + '\n'; const z = document.getElementById('zagruzka'); if (!z || window.__neon) return; const k = n(); sessionStorage.setItem(N, k + 1);
-  if (k < 2) { setTimeout(zanovo, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', zanovo, { once: true }); });
+  if (k < 2) { setTimeout(e instanceof SyntaxError ? window.__svezho : zanovo, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', zanovo, { once: true }); });
 </script>
 </body>
 </html>

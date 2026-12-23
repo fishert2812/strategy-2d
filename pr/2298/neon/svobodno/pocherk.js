@@ -2,7 +2,7 @@
 // Разбор по ТРИЗ — design/neon_zerkalo.md. Числа — neon.json → pocherk. Правил игры модуль не меняет: он только смотрит.
 // Каждый жест игрока оценивается прогнозом планеты из um.js: защита (своя планета падёт), перелив (подмога своей), перехват и удар в пустую
 // (ослабшая планета), захват; «расчёт» — хватило ли посланных искр; «зевок» — планету отняли, а подмоги ей не было.
-import * as UM from './um.js';
+import * as UM from './um.js?b=edc6290';
 
 export const novyj = () => ({ t0: null, tPosl: null, zhestov: 0, pauz: 0, pauzS: 0, ruk: 0, zashchita: 0, pereliv: 0, udar: 0, zahvat: 0, atak: 0, hvatilo: 0, zevkov: 0, pomog: {}, znaet: new WeakSet() });
 
@@ -46,3 +46,4 @@ export function uroven(p, K) {
   const skor = V.temp * mezh(p.temp, L.temp) + V.ruki * mezh(p.ruki, L.ruki), um = V.zashchita * mezh(p.zashchita, L.zashchita) + V.pereliv * mezh(p.pereliv, L.pereliv) + V.udar * mezh(p.udar, L.udar) + V.raschet * mezh(p.raschet, L.raschet);
   return Math.round(100 * cl((skor + um) / (V.temp + V.ruki + V.zashchita + V.pereliv + V.udar + V.raschet) - L.zevok * Math.min(p.zevki, L.zevok_do), 0, 1));
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['edc6290'] = 1;

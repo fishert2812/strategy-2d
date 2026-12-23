@@ -1,7 +1,7 @@
 // dom_geroj.js — два главных нейрона дома «Сеть»: мой и чужой (АРИЗ design/neon_dom/ariz_odin_mir_2312.md; числа neon.json → dom_set.geroj).
 // Рисуются один раз после победы на свой холст, кадр только ставит готовую картинку. Мой растёт из боёв: после первой победы росток, дальше каждая победа — своя ветвь или корень. Быстрый бой — длинная прямая, долгий — короткая толстая и кустистая, на волоске — с изломом, сторона ветви — сторона поля. Ветвь не меняет вида, только крепнет.
 // Объём без швов: всё дерево проходим слоями — край, тело, свет, блик. Слой сразу у всех ветвей, поэтому на развилках они срастаются.
-import { sluchaj } from './dom_rozhd.js';
+import { sluchaj } from './dom_rozhd.js?b=edc6290';
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, lim = v => Math.min(1, Math.max(0, v));
 export function sozdat(N) {
   // Ветвь: живая кривая. Сужается к концу, раздваивается, по дороге пускает веточки
@@ -52,14 +52,17 @@ export function sozdat(N) {
   function chuzhoj(zerno) { const r = sluchaj(zerno + 77), { L, vetv, g } = derevo(r), k = 8; for (let i = 0; i < k; i++) { const u = i / k * TAU + g() * 0.25; vetv(Math.cos(u) * 12, Math.sin(u) * 12, u, 46 + 34 * r(), 4 + 3.4 * r(), 1, { kon: 0.5, raskryv: 2.4 }); } return lepit(N.chW, N.chW, N.chW / 2, N.chW / 2, L, [[0, 0, N.ch_telo, N.ch_telo * 0.92]], N.chuzhoj, N.ch_svet, r, []); }
   let kM = '', M = null, C = null, byl = null;
   const naEkran = (a, b, p) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = l / N.D, u = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2; return [a[0] + (p[0] * Math.cos(u) - p[1] * Math.sin(u)) * k, a[1] + (p[0] * Math.sin(u) + p[1] * Math.cos(u)) * k]; };
+  // Рисуем, только когда нейрон понадобился: в «Картинах» его не видно, а сам он стоил 0,1 с в миг победы
+  let zhdu = null; const da = () => { if (zhdu) { const q = zhdu; zhdu = null; sobrat(...q); } }, sobrat = (zerno, boi) => { const a = zerno + JSON.stringify(boi); if (a !== kM) { kM = a; const novyj = moj(zerno, boi); byl = M && novyj.boev === M.boev + 1 ? M.c : null; /* прибавилась одна победа: её ветвь прорастёт на глазах */ M = novyj; C = chuzhoj(zerno + boi.length * 131); } };
   return {
-    zagruz(zerno, boi) { const a = zerno + JSON.stringify(boi); if (a !== kM) { kM = a; const novyj = moj(zerno, boi); byl = M && novyj.boev === M.boev + 1 ? M.c : null; /* прибавилась одна победа: её ветвь прорастёт на глазах */ M = novyj; C = chuzhoj(zerno + boi.length * 131); } }, info: () => M && { boev: M.boev, vetvi: M.vet.map(P => P.at(-1).map(Math.round)) },
+    zagruz(zerno, boi) { zhdu = [zerno, boi]; }, info: () => da() || M && { boev: M.boev, vetvi: M.vet.map(P => P.at(-1).map(Math.round)) },
     // Ветвь боя i на экране: точки от ствола к кончику
-    vetv: (i, a, b) => M && M.vet[i] ? M.vet[i].map(p => naEkran(a, b, p)) : [],
+    vetv: (i, a, b) => da() || M && M.vet[i] ? M.vet[i].map(p => naEkran(a, b, p)) : [],
     // Поставить мой нейрон так, чтобы тело стояло в a, а конец ствола смотрел в b
-    moj(X, a, b, al, novaya = 1) { if (!M || al < 0.01) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = l / N.D; X.save(); X.globalCompositeOperation = 'source-over'; X.globalAlpha = al; X.translate(a[0], a[1]); X.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2); X.scale(k, k); if (byl && novaya < 1) X.drawImage(byl, -N.W / 2, -N.cy, N.W, N.H); else byl = null; X.globalAlpha = al * novaya; X.drawImage(M.c, -N.W / 2, -N.cy, N.W, N.H); X.restore(); }, // novaya — насколько проросла ветвь последней победы
-    chuzhoj(X, b, k, al, u) { if (!C || al < 0.01) return; X.save(); X.globalCompositeOperation = 'source-over'; X.globalAlpha = al; X.translate(b[0], b[1]); X.rotate(u); X.scale(k, k); X.drawImage(C, -N.chW / 2, -N.chW / 2, N.chW, N.chW); X.restore(); },
+    moj(X, a, b, al, novaya = 1) { da(); if (!M || al < 0.01) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = l / N.D; X.save(); X.globalCompositeOperation = 'source-over'; X.globalAlpha = al; X.translate(a[0], a[1]); X.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2); X.scale(k, k); if (byl && novaya < 1) X.drawImage(byl, -N.W / 2, -N.cy, N.W, N.H); else byl = null; X.globalAlpha = al * novaya; X.drawImage(M.c, -N.W / 2, -N.cy, N.W, N.H); X.restore(); }, // novaya — насколько проросла ветвь последней победы
+    chuzhoj(X, b, k, al, u) { da(); if (!C || al < 0.01) return; X.save(); X.globalCompositeOperation = 'source-over'; X.globalAlpha = al; X.translate(b[0], b[1]); X.rotate(u); X.scale(k, k); X.drawImage(C, -N.chW / 2, -N.chW / 2, N.chW, N.chW); X.restore(); },
     // Точка ствола на экране: s от 0 (я) до 1 (следующий бой)
-    naStvole(a, b, s) { const i = Math.min(0.999, s) * (M.put.length - 1), j = Math.floor(i), p = M.put[j], q = M.put[j + 1]; return naEkran(a, b, [mix(p[0], q[0], i - j), mix(p[1], q[1], i - j)]); },
+    naStvole(a, b, s) { da(); const i = Math.min(0.999, s) * (M.put.length - 1), j = Math.floor(i), p = M.put[j], q = M.put[j + 1]; return naEkran(a, b, [mix(p[0], q[0], i - j), mix(p[1], q[1], i - j)]); },
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['edc6290'] = 1;
