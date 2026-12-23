@@ -20,7 +20,7 @@ export function novyj(K, seed, sila = 0.3) {
   return novyj(K, seed + 7919, sila); }
 // Первые поля без слов (zagovor.uroki): [x, y, чья, искр, взгляд в градусах], первые две — Ядра. Соперник там только поворачивает: рука видит, что ходят по очереди и что ходы у обоих одни и те же.
 export function novyjUrok(K, i) { const u = K.zagovor.uroki[i], S = { K, r: rng(i + 1), sila: 0, hod: 1, chej: 1, itog: 0, R: 'zagovor', istoriya: [], urok: i, pl: u.pl.map(([x, y, vlad, n, a], id) => ({ id, x, y, tip: id < 2 ? 'hq' : 'pl', vlad, n, r: id < 2 ? K.yadro.r : 0.76, a: a * Math.PI / 180 })) }; S.nach = snimok(S); return S; }
-export const umUroka = S => { const m = hody(S).filter(h => h.a != null); return m.length ? m[Math.floor(S.r() * m.length)] : { mimo: true }; };
+export const umUroka = S => { const u = S.K.zagovor.uroki[S.urok], o = u.otvet && u.otvet[(S.hod - 2) / 2]; if (o && mozhno(S, o.id, o.a == null)) return o; /* ответ записан в поле: повернул — это ход, соперник сразу бьёт */ const m = hody(S).filter(h => h.a != null); return m.length ? m[Math.floor(S.r() * m.length)] : { mimo: true }; };
 export const snimok = S => ({ pl: S.pl.map(d => ({ ...d })), hod: S.hod, chej: S.chej, itog: S.itog });
 export const vernut = (S, s) => { s.pl.forEach((d, i) => Object.assign(S.pl[i], d)); S.hod = s.hod; S.chej = s.chej; S.itog = 0; };
 const kopiya = S => ({ ...S, ...snimok(S) });
@@ -45,7 +45,7 @@ export function volna(S, kto, id = null, proba = false, glub = 99) {
 // Дорога волны до хода: что будет, если зажечь планету id (a — если сперва повернуть). Ничего не меняет. Пустая планета показывает только свой взгляд.
 export function doroga(S, id, a = null) { const T = kopiya(S), d = T.pl[id]; if (a != null) d.a = a; if (gorit(T, d)) return volna(T, d.vlad || S.chej, id); const c = kuda(T, d); return [{ ot: id, do: c ? c.id : -1, k: 0, a: d.a, chto: 'vzglyad' }]; }
 // Поле после выстрела планеты id: для прогноза под пальцем. Ничего не меняет.
-export function budet(S, id) { const T = kopiya(S); if (gorit(T, T.pl[id])) volna(T, T.pl[id].vlad || S.chej, id); return T.pl; }
+export function budet(S, id) { const T = kopiya(S); if (gorit(T, T.pl[id])) volna(T, T.pl[id].vlad || S.chej, id); for (const d of T.pl) if (d.tip === 'hq' && d.n <= 0 && T.itog) d.vlad = T.itog; /* погасло — знак «хватит», а не неполная дуга */ return T.pl; }
 export const mozhno = (S, id, zazhech) => { const d = S.pl[id]; return !S.itog && d.vlad === S.chej && (d.tip !== 'hq' || SV.est(S)) && (!zazhech || gorit(S, d)); };
 // Ход: { id, a } — повернуть, { id } — зажечь, { mimo } — огонь хода догорел, ход ушёл. Вернёт звенья волны ([] — поворот).
 export function hoditi(S, h) { let zv = []; if (h.mimo) S.istekli = (S.istekli || 0) + 1; else if (h.a != null) S.pl[h.id].a = h.a; else zv = volna(S, S.chej, h.id); S.hod++; if (!S.itog && !SV.est(S) && !S.pl.some(d => d.vlad === 3 - S.chej && d.tip !== 'hq')) S.itog = S.chej; /* планет не осталось — ходить нечем, партия взята */ if (!S.itog) { S.chej = 3 - S.chej; if (S.hod % 2 === 0) { (SV.est(S) ? SV.rost : rost)(S); if (S.urok == null && S.hod >= S.K.zagovor.konec_hod) sgorelo(S); } } return zv; }
