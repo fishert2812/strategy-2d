@@ -8,11 +8,10 @@ import * as MK from './merka.js';
 import { poslat, sila, vesVoina, botZhest, bronya } from './sim.js';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Выключатель: dirizher.json → chasy_vkl. 1 — «Часы соперника» и всё, что с ними пришло (волны, память поражений, защита Ядра в начале, широкий ход «Зеркала»); 0 — подстройка как до 22.12 (ariz_chasy_2212.md).
-// Правила 17 декабря (sv_pravila17): планеты соперника растут ровно, как у игрока, — тайной скорости роста нет; приёмы соперника остаются (ariz_rost_kak_1712_2312.md).
-const PREZHNIE = new WeakMap(), ROVNO = new WeakMap();
-const chisla = (J, D) => { if (J.chasy_vkl) { if (!(D.svob && D.svob.pravila17)) return J; let R = ROVNO.get(J); if (!R) ROVNO.set(J, R = { ...J, chasy: null }); return R; } let P = PREZHNIE.get(J); if (!P) { P = { ...J, chasy: null, volny: null, neudachi: null, razmen: null, kiVniz: J.ki, yadro_s: 0, yadro_rano: null, zerk: J.zerk && { ...J.zerk, strah: J.zerk.strah_bylo } }; PREZHNIE.set(J, P); } return P; };
+const PREZHNIE = new WeakMap();
+const chisla = J => { if (J.chasy_vkl) return J; let P = PREZHNIE.get(J); if (!P) { P = { ...J, chasy: null, volny: null, neudachi: null, razmen: null, kiVniz: J.ki, yadro_s: 0, yadro_rano: null, zerk: J.zerk && { ...J.zerk, strah: J.zerk.strah_bylo } }; PREZHNIE.set(J, P); } return P; };
 // o: { th — мера игрока (по ней сила ума соперника), x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
-export function nachalo(J, M, T, S, D, o) { J = chisla(J, D);
+export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
@@ -31,7 +30,7 @@ export function ryvok(J, S, D, ost) {
   const g = botZhest(S, D, ist, hq); for (const d of ist) poslat(S, D, d.id, hq.id, false, g ? g.t(d) : null); S.sob.push({ tip: 'natisk', n }); /* не «volosok»: так зовётся событие закона «Волосок», и знак закона вечера загорался зря */ return n;
 }
 // Зовётся после каждого sim.shag вместо natyag.shag.
-export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J, D);
+export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   if (S.itog) return; const Z = T.dz, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1), urok = D.urok && D.urok.temp_k;
   if (S.poslano !== Z.posl) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.posl = S.poslano; Z.poslT = S.poslT; }
   const zapas = Z.pg ? J.neudachi.cel * Z.pg : 0; // после поражений на этом бою соперник раньше пугается за игрока и отпускает выше
