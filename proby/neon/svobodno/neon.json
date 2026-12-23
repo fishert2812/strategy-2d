@@ -232,7 +232,7 @@
  "niz":152,
  "verh":128,
  "r":56,
- "mesta":{"ot_kraya":77,"kraj":57,"ot_stvola":100,"niz":138,"verh":86,"ryad":124,"ryadov":4,"shat":[8,5],"otkr":[5,8,11,14],"ryad_boev":13,"pobegov":12},
+ "mesta":{"ot_kraya":77,"kraj":57,"ot_stvola":100,"niz":138,"verh":104,"ryad":124,"ryadov":4,"shat":[8,5],"otkr":[5,8,11,14],"ryad_boev":13,"pobegov":12},
  "R":38,
  "drug_r":50,
  "utro":{"_":"вчерашний миг рядом с «Играть» (utro_igra.js): y — ниже середины «Играть», r — радиус места, его ткань — uzel.polya.mig; для каждого вида [размер, яркость]: dogovori — проигранный миг, storona — взятый, с той стороны, zavtra — ждёт завтра","y":4,"r":36,"dogovori":[1.08,1],"storona":[1,0.9],"zavtra":[0.85,0.45]},
