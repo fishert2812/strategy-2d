@@ -1,6 +1,6 @@
 // Вход в другие игры с главного экрана: круглая кнопка справа вверху, напротив ⚙. Появляется, когда есть звёзды (spisok.json → vhod_zvezd): новичка от похода не уводит.
 // Новое меню заменит этот файл своим входом и позовёт vybor.js само.
-const FAJLY = ['vybor.js', 'rezhim.js', 'boj.js', 'grozd.js', 'loza.js', 'zagovor.js', 'zagovor_svod.js', 'drug_hod.js', 'vid.js', 'zvuk.js', 'zhurnal.js', 'rezhim.css', 'rezhimy.json', 'spisok.json', 'zerna.json', '../pauza.js', '../pauza.css'];
+const FAJLY = ['vybor.js', 'rezhim.js', 'boj.js', 'grozd.js', 'loza.js', 'zagovor.js', 'zagovor_svod.js', 'drug_hod.js', 'vid.js', 'zvuk.js', 'zhurnal.js', 'rezhim.css', 'rezhimy.json', 'spisok.json', 'zerna.json', '../pauza.js', '../pauza.css', 'tkan_rezhima.js', 'tkan_rezhimov.json', '../tkan_polya.js', '../tkan_uzly.json', '../kartiny/dal.webp'];
 // zvezd() — число ★ из записи телефона (его даёт main.js). С экрана число не читаем: надпись «★ N» меняется на лету и уйдёт с новым счётом.
 // boev() — число взятых боёв, если включена одна звезда боя (иначе 0): тогда кнопку открывают и бои (vhod_boev).
 export async function vhod({ menu, znak, yaz, zvezd, boev }) {
