@@ -6,11 +6,13 @@ import { F3, sozdatPobedu } from './dom_kartiny_pobeda.js';
 const V = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
 const F = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D dal,dom,p0,p1;uniform vec4 cam,ek,fr,ug,ya,vr,cv,box;uniform vec2 nk[2];uniform sampler2D kr;uniform float mx,per,okno,vzyat,flip,zhil,melko,krup;uniform vec3 lod;uniform vec4 boj,sk[3];
+precision highp float;out vec4 o;uniform sampler2D dal,dom,p0,p1;uniform vec4 cam,ek,fr,ug,ya,vr,cv,box;uniform vec2 nk[2];uniform sampler2D kr;uniform float mx,per,okno,vzyat,flip,zhil,melko,krup;uniform vec3 lod;uniform vec4 boj,sk[3],dm,ru[4];uniform float mut,doma,pole;uniform vec2 zhar;
 // cam: точка мира, масштаб (точек холста на единицу), поворот; ek: холст, середина; fr: угол ткани даль, сдвиг, ширина куска
 vec3 osn(float i,vec3 U){vec3 c=mix(vec3(.012,.008,.035),U*.24,smoothstep(0.,.2,i));c=mix(c,U*.62,smoothstep(.16,.42,i));c=mix(c,mix(U*1.08,vec3(1.,.6,.86),.24),smoothstep(.38,.62,i));c=mix(c,vec3(1.,.66,.42),smoothstep(.62,.84,i));return mix(c,vec3(1.,.95,.8),smoothstep(.76,.94,i));}
 vec3 gol(float i){vec3 c=mix(vec3(.004,.01,.04),vec3(.02,.1,.32),smoothstep(0.,.2,i));c=mix(c,vec3(.07,.36,.92),smoothstep(.16,.42,i));c=mix(c,vec3(.42,.8,1.),smoothstep(.38,.64,i));return mix(c,vec3(.97,1.,1.),smoothstep(.66,1.12,i));}
 vec3 kra(float i){vec3 c=mix(vec3(.035,.004,.012),vec3(.26,.015,.08),smoothstep(0.,.2,i));c=mix(c,vec3(.85,.07,.2),smoothstep(.16,.44,i));c=mix(c,vec3(1.,.36,.36),smoothstep(.42,.66,i));return mix(c,vec3(1.,.93,.86),smoothstep(.7,1.12,i));}
+// Цвета поля боя: ядро и ближние ветви моей клетки бирюзовеют, у врага розовеют
+vec3 polem(vec3 c,vec3 t,float r){return mix(c,t*max(c.r,max(c.g,c.b))+max(0.,min(c.r,min(c.g,c.b))-.2)*.8,pole*exp(-r*r*5.));}
 vec2 pov(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 void main(){vec2 q=vec2(gl_FragCoord.x,ek.y-gl_FragCoord.y)-ek.zw;q.y=-q.y;vec2 w=cam.xy+pov(q,-cam.w)/cam.z;
 vec2 bu=(w-box.xy)/box.zw;vec4 P=textureLod(p1,bu,0.);if(mx<1.)P=mix(textureLod(p0,bu,0.),P,mx);float L=P.z,G=P.w;
@@ -18,6 +20,8 @@ vec2 u=pov(w+P.xy,fr.x)/fr.w*vec2(flip,-.5)+fr.yz;
 float i=textureLod(dal,u,lod.x).r,m=textureLod(dal,u,4.5).r;
 // Середина приближения: у ткани проступает следующий, мелкий слой волокон — та же картина, взятая мельче
 if(melko>.01){vec2 u2=pov(u*vec2(1.,2.),1.1)*vec2(3.3,1.65);i+=melko*(textureLod(dal,u2,lod.y).r-textureLod(dal,u2,4.5).r*.9)*smoothstep(.08,.35,m)*(1.-smoothstep(.45,.7,i));}
+// Ещё ближе своих точек у дали уже нет: туман расчёсывают на нити волокна ближней картины, взятые мелко
+if(mut>.01){vec2 u3=pov(u*vec2(1.,2.),2.3)*vec2(8.,4.);float a3=textureLod(dom,u3,lod.y).r-textureLod(dom,u3,4.8).r;float t3=smoothstep(.05,.3,m);i=mix(i,min(i,.5+(i-.5)*.35)*mix(.42,1.05,smoothstep(-.05,.1,a3))+a3*.75*t3,mut*t3);}
 // Рама «я → следующий бой»: y вдоль дороги от 0 до 1
 vec2 e=vr.xy-ya.xy,f=w-ya.xy;float d=length(e);e/=d;vec2 l=vec2(f.x*e.y-f.y*e.x,dot(f,e))/d;
 vec2 n=nk[1]-nk[0];n.y*=2.;vec2 k=vec2(n.y,-n.x);vec2 z=n*l.y+k*l.x*-1.*ug.y;z.y*=.5;z+=nk[0];
@@ -25,13 +29,14 @@ float r2=mix(.34,1.45,okno),oy=length(l),ov=length(l-vec2(0.,1.)),st=0.,ok=smoot
 if(ok>.004){float a=textureLod(dom,z,lod.z).r,b=textureLod(dom,z,4.8).r;
 // Крупные стволы и узлы дали стоят на своих местах и вблизи; ближняя картина только расчёсывает их на нити и добавляет мелкое между ними
 st=smoothstep(.13,.27,m)*smoothstep(.04,.2,min(oy,ov));float kn=min(i,.36+(i-.36)*.3);i=mix(i,mix(a,max(a*1.12,kn*mix(mix(.75,.35,okno),1.,smoothstep(-.05,.1,a-b))+(a-b)*1.1),st),ok);m=mix(m,max(b,min(m,.4)*st),ok);}
-float gu=(.3+5.*m*m+.7*i)*krup,ry=length(l),rv=length(l-vec2(0.,1.)),bB=exp(-ry*ry*ya.z)*ya.w,bR=exp(-rv*rv*vr.z)*vr.w,B=exp(-ry*ry*3.4/gu)*ya.w,R=exp(-rv*rv*4.4/gu)*vr.w;
-float D=exp(-l.x*l.x*6.76)*smoothstep(-.3,.1,l.y)*smoothstep(1.3,.9,l.y)*min(ya.w,vr.w);L=1.-(1.-L)*(1.-bB)*(1.-bR)*(1.-D*.9);
+float gu=(.3+5.*m*m+.7*i)*krup,ry=length(l),rv=length(l-vec2(0.,1.)),sek=fract(atan(l.x,l.y)/6.2832+1.)*16.,se=fract(sek);int s0=int(sek),s1=(s0+1)%16;float ruka=mix(ru[s0/4][s0%4],ru[s1/4][s1%4],smoothstep(.2,.8,se))*smoothstep(.05,.3,ry),da=dm.x*(1.+dm.w*ruka),bB=exp(-ry*ry*ya.z/(da*da))*ya.w,bR=exp(-rv*rv*vr.z)*vr.w,B=exp(-ry*ry*3.4/(gu*da*da))*ya.w,R=exp(-rv*rv*4.4/gu)*vr.w;
+float D=exp(-l.x*l.x*6.76)*smoothstep(-.3,.1,l.y)*smoothstep(1.3,.9,l.y)*min(ya.w,vr.w);L=mix(L,dm.z*smoothstep(dm.y,dm.y*.45,min(ry,rv)*(1.+.12*sin(sek*2.4)+.08*sin(sek*5.5))),per*doma);L=1.-(1.-L)*(1.-bB)*(1.-bR)*(1.-D*.9);
 // Свет решает, сколько ткани видно: где его мало, остаются только самые крепкие жгуты
-float g=clamp(L,0.,1.);G*=1.-ok*(1.-st*.6);i=i*(1.+.28*G)+.06*G*smoothstep(.3,.6,i)+zhil*(m-.17)*(1.-ok);i=(i-(1.-g)*.62)*cv.x;m=(m-(1.-g)*.62)*cv.x;
+float g=clamp(L,0.,1.);G*=1.-ok*(1.-st*.6);i=i*(1.+.28*G)+.06*G*smoothstep(.3,.6,i)+zhil*(m-.17)*(1.-ok);i-=(1.-smoothstep(.09,.2,m))*(1.-g)*.5*ok*doma;i=(i-(1.-g)*.62)*cv.x;m=(m-(1.-g)*.62)*cv.x;
 float s=max(0.,i-cv.y)*cv.z;float ga=smoothstep(.42,.72,m)*ok;s=mix(s,.5+.62*max(m,.42)*max(m,.42)*1.25+2.*(i/cv.x-m*.97+.02),ga);s=min(s,.74+(s-.74)*.5);float si=clamp(m-.16,0.,.5);
-vec3 h=textureLod(kr,bu,0.).rgb;h=mix(h,vec3(.24,.17,.8),.8*exp(-rv*rv*2.4)*vr.w);
-float kb=smoothstep(.12,.95,B*(.72+.75*s))*step(.001,ya.w),kr=smoothstep(.12,.95,R*(.72+.75*s));vec3 c=mix(mix(osn(s,h),gol(s*.98),kb),mix(kra(s*1.05),gol(s*.98),vzyat),kr);
+s*=1.+.3*ruka*exp(-ry*ry*2.2)*smoothstep(.12,.4,ry)*doma*step(.001,ya.w);vec3 h=textureLod(kr,bu,0.).rgb;h=mix(h,vec3(.24,.17,.8),.8*exp(-rv*rv*2.4)*vr.w);
+float se0=exp(-ry*ry/(zhar.x*zhar.x))*doma*step(.001,ya.w);s=mix(s,s*zhar.y,doma*exp(-ry*ry*1.6)*step(.001,ya.w))+se0*(s-.35)*.75;
+float kb=smoothstep(.12,.95,B*(.72+.75*s))*step(.001,ya.w),kr=smoothstep(.12,.95,R*(.72+.75*s));vec3 c=mix(mix(osn(s,h),polem(gol(s*.98),vec3(.12,.92,1.),ry),kb),mix(polem(kra(s*1.05),vec3(1.,.24,.5),rv),gol(s*.98),vzyat),kr);
 c+=mix(mix(h*.45,vec3(.03,.2,.7),kb),mix(vec3(.7,.05,.14),vec3(.03,.2,.7),vzyat),kr)*si*si*2.;
 // Знаки боя на пройденном узле (первый узел пары; oblik.js → oblikPamyati). Знаков два, оба новичок называет сам: свет ткани вокруг узла — перевес, коса к соседу — скорость победы. boj: x — коса к соседу 0…1, w — сила перевеса (0 — знаков нет); y и z не читаются (шов и нить сняты: слепые игроки их не разгадали).
 // sk — 12 частей боя по кругу от дороги по часовой: где игрок вёл, ткань вокруг узла светит. Своих волокон нет: знаки это свет на той же ткани.
@@ -50,9 +55,9 @@ vec2 p=a*ek.xy,q=vec2(p.x,ek.y-p.y)-ek.zw;q.y=-q.y;vec2 e=vr.xy-ya.xy,f=q-ya.xy;
 q+=ek.x*.0022*vec2(sin(v.y+t*.6),cos(v.x*.9-t*.5));uv=vec4(gde(q,s1,rz.xy),gde(q,s2,rz.zw));u0=gde(q,s0,r0);float cs=cos(cam.w),sn=sin(cam.w);um=(cam.xy+vec2(cs*q.x+sn*q.y,cs*q.y-sn*q.x)/cam.z-box.xy)/box.zw;
 float b=l.y-imp,vol=exp(-b*b*50.-l.x*l.x*16.)*smoothstep(.03,.22,l.y)*smoothstep(1.02,.9,l.y),ry=dot(l,l),rv=dot(l-vec2(0.,1.),l-vec2(0.,1.));vol=max(vol,sled*exp(-l.x*l.x*40.)*smoothstep(.03,.12,l.y)*smoothstep(imp+.02,imp-.04,l.y));vec2 w=a-.5;float vi=1.-.35*dot(w,w);
 sv=(vec3(.5,.8,1.)*exp(-ry*yadro*2.6)*zar*1.5*ya.w+vec3(1.,.28,.36)*exp(-rv*yadro*2.)*(zar*.8+.16*sin(t*2.6))*vr.w)*vi;yr=vec2(1.+vol*.35,vol*.9)*vi;}`, F2 = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D dalshe,gotovo,blizhe,kr;uniform float dolya,est0,do_;in vec2 um;in vec4 uv;in vec2 u0;in vec3 sv;in vec2 yr;
+precision highp float;out vec4 o;uniform sampler2D dalshe,gotovo,blizhe,kr;uniform float dolya,est0,do_,rovno;in vec2 um;in vec4 uv;in vec2 u0;in vec3 sv;in vec2 yr;
 float kraj(vec2 a,float z){a=min(a,1.-a);return clamp((min(a.x,a.y)+z)*60.,0.,1.);} // z — запас за край: только когда под снимком ничего нет, иначе видны полосы
-void main(){vec4 c;float k=0.;if(dolya>0.){vec2 b=min(uv.zw,1.-uv.zw)*10.;k=dolya*clamp(min(b.x,b.y),0.,1.);}
+void main(){vec4 c;float k=0.;if(dolya>0.){vec2 b=min(uv.zw,1.-uv.zw)*10.;k=dolya*clamp(min(b.x,b.y)+rovno*1.2,0.,1.);}
 if(k>.996)c=textureLod(blizhe,uv.zw,0.);else{float z=kraj(uv.xy,est0>0.?0.:.02);if(z>0.)c=textureLod(gotovo,uv.xy,0.);if(z<1.){vec4 d=vec4(.004,.004,.012,0.);if(est0>0.){float y=kraj(u0,0.);if(y>0.)d=mix(d,textureLod(dalshe,u0,0.),y);}c=z>0.?mix(d,c,z):d;}if(k>.004)c=mix(c,textureLod(blizhe,uv.zw,0.),k);}
 // Финал: бои зажигаются по порядку, номер ближних боёв лежит в прозрачности цвета участков
 if(do_<1.){vec2 n=um+.006*vec2(sin(um.y*47.+1.)+.7*sin(um.y*113.+um.x*71.),sin(um.x*43.+2.)+.7*sin(um.x*101.-um.y*67.));float d=do_*1.24-textureLod(kr,n,0.).a+.06*smoothstep(.1,.7,c.a)-.02;c.rgb*=mix(.1,1.,smoothstep(0.,.22,d))+.9*exp(-(d-.12)*(d-.12)*121.);}
@@ -84,9 +89,12 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
     for (let y = -0.8; y <= 1.8; y += 0.07) for (let x = -1; x <= 1; x += 0.07) { if (Math.min(Math.hypot(x, y), Math.hypot(x, y - 1)) < 0.2) continue; const X = a[0] + d * (x * ey + y * ex), Y = a[1] + d * (-x * ex + y * ey), q = (Math.min(NY - 1, Math.max(0, Math.floor((Y - by) / bh * NY))) * NX + Math.min(NX - 1, Math.max(0, Math.floor((X - bx) / bw * NX)))) * 4, px = X + sdvigi[q], py = Y + sdvigi[q + 1]; T.push(mD((cs * px - sn * py) / S * fl + sd[0], (sn * px + cs * py) / S * -0.5 + sd[1]));
       for (let v = 0; v < 2 * n; v++) { const o = K.dom[v % n], nx = o.vrag[0] - o.ya[0], ny = (o.vrag[1] - o.ya[1]) * 2, t = -x * (v >= n ? -1 : 1); C[v].push(mB[v % n](nx * y + ny * t + o.ya[0], (ny * y - nx * t) / 2 + o.ya[1])); } }
     const sr = m => m.reduce((p, c) => p + c, 0) / m.length, sT = sr(T); let l = 0, lc = -9; C.forEach((m, v) => { const s = sr(m); let p = 0, q = 1e-9; m.forEach((c, i) => { p += (c - s) * (T[i] - sT); q += (c - s) ** 2; }); const c = p / Math.sqrt(q); if (c > lc) { lc = c; l = v; } }); vybrano.set(kl, l); return l; };
+  // Ветви моей клетки: 16 сторон, по ним дом растёт — победа удлиняет ветвь, сначала быстро, потом медленнее; к восьмидесятой горят все. Первыми самые толстые стволы картины.
+  const poryadok = [], ruki = v => poryadok[v] ??= (() => { const n = K.dom.length, o = K.dom[v % n], nx = o.vrag[0] - o.ya[0], ny = (o.vrag[1] - o.ya[1]) * 2, S = Array.from({ length: 16 }, (_, j) => { let s = j ? 0 : 99; for (let a = -0.4; a <= 0.4; a += 0.2) for (let q = 0.3; q < 0.8; q += 0.05) { const f = (j + a) / 16 * 6.2832, x = Math.sin(f) * q, y = Math.cos(f) * q, t = -x * (v >= n ? -1 : 1); s += mB[v % n](nx * y + ny * t + o.ya[0], (ny * y - nx * t) / 2 + o.ya[1]); } return [s, j]; }); return S.sort((a, b) => b[0] - a[0]).map(q => q[1]); })(); let pobed = 1;
   const vzyal = []; // бой → его узел; раз выбранный узел за боем остаётся
   // boi: [x, y, размер]…, последний — следующий бой, он ткань тянет, но не светит. svyazi: [x0, y0, x1, y1, сила]…
-  E.zagruz = (boi, svyazi, srazu) => { const t0 = performance.now(), n = boi.length, zan = new Set(vzyal.slice(0, n)), T = K.tyaga; vzyal.length = Math.min(vzyal.length, n);
+  E.zagruz = (boi, svyazi, srazu) => { const t0 = performance.now(), n = boi.length; pobed = Math.max(1, n - 1);
+    const zan = new Set(vzyal.slice(0, n)), T = K.tyaga; vzyal.length = Math.min(vzyal.length, n);
     // Узел берём, только если ткань от этого не рвётся: соседние бои тянут её похоже
     const tyanut = vzyal.map((j, i) => j == null ? null : [boi[i][0], boi[i][1], uzly[j][0] - boi[i][0], uzly[j][1] - boi[i][1]]);
     for (let i = vzyal.length; i < n; i++) { let l = null, lc = 9; uzly.forEach((q, j) => { const dx = q[0] - boi[i][0], dy = q[1] - boi[i][1], d = Math.hypot(dx, dy); if (d > T.dal || zan.has(j)) return; const c = d - T.ves * Math.log(q[2]); if (c >= lc) return; for (const k of tyanut) if (k) { const r = Math.hypot(k[0] - boi[i][0], k[1] - boi[i][1]); if (r < T.shir * 3 && Math.hypot(k[2] - dx, k[3] - dy) > T.krut * r) return; } lc = c; l = j; }); vzyal.push(l); if (l != null) zan.add(l); tyanut.push(l == null ? null : [boi[i][0], boi[i][1], uzly[l][0] - boi[i][0], uzly[l][1] - boi[i][1]]); }
@@ -111,7 +119,8 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
     pod(o, Math.round(W * mel), Math.round(H * mel)); o.k = k; o.mel = mel; E.schitano++; g.viewport(0, 0, o.w, o.h); g.useProgram(P); g.bindFramebuffer(g.FRAMEBUFFER, o.f);
     const v = vybor(para, nomer), nd = v % K.dom.length, q = K.dom[nd], ot = v >= K.dom.length ? -1 : 1, C = K.cvet; [tD, tB[nd], pt[0], pt[1], kt].forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x); }); ['dal', 'dom', 'p0', 'p1', 'kr'].forEach((n, i) => g.uniform1i(U(n), i));
     g.uniform4f(U('cam'), k.x, k.y, k.mas * mel, k.krug); g.uniform4f(U('ek'), W * mel, H * mel, k.cx * mel, k.cy * mel); g.uniform4f(U('fr'), ug, sd[0], sd[1], S); g.uniform1f(U('flip'), fl); g.uniform4f(U('box'), bx, by, bw, bh); g.uniform4f(U('ug'), 0, ot, ton, C.yadro); g.uniform4f(U('ya'), ...para[0], mix(C.ya, polno), sily[0]); g.uniform4f(U('vr'), ...para[1], mix(C.vrag, polno), sily[1]); g.uniform4f(U('cv'), C.sila, C.nol, C.razmah, 0); g.uniform2fv(U('nk[0]'), [...q.ya, ...q.vrag]);
-    g.uniform4f(U('boj'), ...(boj ? [boj.kosa, boj.shov, boj.nit ?? -1, Math.max(0.01, boj.sila)] : [0, 0, -1, 0])); g.uniform4fv(U('sk[0]'), boj ? boj.s : ZS); g.uniform1f(U('mx'), smes * smes * (3 - 2 * smes)); g.uniform1f(U('per'), per); g.uniform1f(U('vzyat'), vzyat); g.uniform1f(U('okno'), okno); g.uniform1f(U('zhil'), C.zhil * (1 - okno));
+    g.uniform4f(U('boj'), ...(boj ? [boj.kosa, boj.shov, boj.nit ?? -1, Math.max(0.01, boj.sila)] : [0, 0, -1, 0])); g.uniform4fv(U('sk[0]'), boj ? boj.s : ZS); const D = K.dom_rost, doma = okno ** D.blizko, d1 = Math.min(1, Math.log(1 + pobed) / Math.log(81)), d2 = Math.min(1, pobed / 80), po = (a, t) => a[0] + (a[1] - a[0]) * t, ru = new Float32Array(16); ruki(v).forEach((j, i) => { ru[j] = Math.min(1, Math.max(0, 16 * d1 - i)); }); g.uniform4f(U('dm'), mix([1, po(D.kletka, d1)], doma), po(D.tkan, d1), po(D.svet, d2), D.ruka * doma); g.uniform1f(U('doma'), doma); g.uniform2f(U('zhar'), po(D.serdce, d1), po(D.yark, d1)); g.uniform1f(U('pole'), C.pole); g.uniform4fv(U('ru[0]'), ru); g.uniform1f(U('mut'), Math.min(1, Math.max(0, Math.log2(k.mas * S / kd.width / 1.3) / 1.6)));
+    g.uniform1f(U('mx'), smes * smes * (3 - 2 * smes)); g.uniform1f(U('per'), per); g.uniform1f(U('vzyat'), vzyat); g.uniform1f(U('okno'), okno); g.uniform1f(U('zhil'), C.zhil * (1 - okno));
     const L = n => Math.max(0, Math.log2(n / k.mas / mel) - 0.35), rs = Math.hypot(para[1][0] - para[0][0], para[1][1] - para[0][1]), nt = (q.ya[1] - q.vrag[1]) * razD[nd], kp = k.mas * S / kd.width; /* точек экрана на точку картины */ g.uniform3f(U('lod'), L(kd.width / S), L(kd.width * 3.3 / S), L(nt / rs)); g.uniform1f(U('melko'), C.melko * Math.min(1, Math.max(0, (kp - 0.55) / 0.6))); g.uniform1f(U('krup'), Math.max(1, Math.pow(C.vidno * W / (rs * k.mas), 1.6)));
     g.drawArrays(g.TRIANGLES, 0, 3); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W, H); };
   // Второй проход: три снимка (дальний, нынешний, ближе) под камерой k и всё живое. Дальше программа ставит свои веса и рисует
@@ -132,10 +141,10 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
     // Готовим по одному снимку, только в покое: сначала тот, что ближе к нынешней камере
     let zhdet = false; if (celo && put) { const net = puti.filter(p => !p.gotov); zhdet = net.length > 0; if (zhdet && pokoj > 1 && pokoj % 3 === 2) { const p = net.sort((a, b) => Math.abs(Math.log(a.k.mas / k.mas)) - Math.abs(Math.log(b.k.mas / k.mas)))[0]; tkan(p.o, p.k, para, nomer, 1, p.okno, sily, polno, p.mel, E.moya); p.gotov = true; zhdet = net.length > 1; } }
     // Что показать: снимок мельче нынешнего масштаба и поверх него следующий, крупнее. Едем — ткань не считаем.
-    let A = null, B = null, Z = null, dolya = 0; if (celo && put) { for (const p of puti) if (p.gotov && p.k.mas <= k.mas * 1.001) { Z = A; A = p; } if (A) { B = puti.find(p => p.gotov && p.k.mas > k.mas * 1.001); if (B) { const f = Math.log(k.mas / A.k.mas) / Math.log(B.k.mas / A.k.mas); dolya = f < 0.002 ? 0 : Math.min(1, f / 0.55); dolya *= dolya * (3 - 2 * dolya); } } else if (!stoit) A = puti.find(p => p.gotov) || null; }
-    const tochno = A && dolya === 0 && odin(A.k, k); let a = A && A.o; const b = B && B.o;
+    let A = null, B = null, Z = null, dolya = 0, rovno = 0; if (celo && put) { for (const p of puti) if (p.gotov && p.k.mas <= k.mas * 1.001) { Z = A; A = p; } if (A) { B = puti.find(p => p.gotov && p.k.mas > k.mas * 1.001); if (B) { const f = Math.log(k.mas / A.k.mas) / Math.log(B.k.mas / A.k.mas); dolya = f < 0.002 ? 0 : Math.min(1, f / 0.55); dolya *= dolya * (3 - 2 * dolya); rovno = Math.max(0, f * 40 - 39); } } else if (!stoit) A = puti.find(p => p.gotov) || null; }
+    const tochno = A && dolya === 0 && odin(A.k, k); if (tochno) Z = null; /* снимок ровно под камерой: из-под его края ничего не выглядывает */ let a = A && A.o; const b = B && B.o;
     if (!A || (pokoj > 6 && !tochno)) { a = zapas; Z = null; dolya = 0; const chetko = klyuch === kl; if (!chetko || (zapas.mel < 1 && pokoj > 1)) { if (!stoit) { sr += (dt - sr) * 0.15; if (sr > 0.021) hod = Math.max(K.dvizhenie[1], hod - 0.02); } else sr = 0.0166; /* растёт новая клетка, а кадр не успевает — холст ткани сам мельчает */ klyuch = kl; tkan(zapas, k, para, nomer, per, okno, sily, polno, stoit ? 1 : hod, E.moya); } }
-    const z = Z ? Z.o : a; vtoroj(p2, k, [z, a, b || a], para, okno, [sily[0], sily[1] * (1 - E.moya)], imp, t); /* moya 1 — чужих больше нет: вторая клетка пары тоже моя */ g.uniform1f(U2('est0'), Z && !tochno ? 1 : 0) /* камера стоит ровно на снимке: под его краем дальний не нужен, он светил пятнами у края экрана */; g.uniform1f(U2('dolya'), dolya); g.uniform1f(U2('do_'), E.zazhzheno); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, kt); g.uniform1i(U2('kr'), 3); g.drawArrays(g.TRIANGLES, 0, SX * SY * 6);
+    const z = Z ? Z.o : a; vtoroj(p2, k, [z, a, b || a], para, okno, [sily[0], sily[1] * (1 - E.moya)], imp, t); /* moya 1 — чужих больше нет: вторая клетка пары тоже моя */ g.uniform1f(U2('est0'), Z ? 1 : 0); g.uniform1f(U2('dolya'), dolya); g.uniform1f(U2('rovno'), rovno); g.uniform1f(U2('do_'), E.zazhzheno); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, kt); g.uniform1i(U2('kr'), 3); g.drawArrays(g.TRIANGLES, 0, SX * SY * 6);
     E.snimkov = puti.filter(p => p.gotov).length; E.vsego = puti.length; return zhdet || smes < 1; };
   E.gl = g; return E;
 }
