@@ -16,8 +16,8 @@ LISHNIE=()
 for d in "$IGRA"/*/; do d=$(basename "$d"); case " $PAPKI_IGRY " in *" $d "*) ;; *) LISHNIE+=(--exclude="./$d"); esac; done
 (cd "$IGRA" && tar -cf - ${LISHNIE[@]+"${LISHNIE[@]}"} --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' --exclude='rezhimy/index.html' .) | (cd "$WWW" && tar -xf -)
 cp "$THREE" "$WWW/three.module.min.js"
-# два пути наружу из папки игры: three.js и номер сборки
-sed -i.bak -E -e "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'./three.module.min.js'#" -e "s#'(\.\./)+version\.txt'#'./version.txt'#" "$WWW/main.js"; rm -f "$WWW/main.js.bak"
+# два пути наружу из папки игры: three.js и номер сборки; three.js зовёт не только main.js
+sed -i.bak -E -e "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'./three.module.min.js'#" -e "s#'(\.\./)+version\.txt'#'./version.txt'#" "$WWW"/*.js; rm -f "$WWW"/*.js.bak
 # режимы лежат папкой глубже, список загрузки в index.html зовёт three.js тоже снаружи
 [ ! -f "$WWW/rezhimy/vid.js" ] || { sed -i.bak -E "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'../three.module.min.js'#" "$WWW/rezhimy/vid.js"; rm -f "$WWW/rezhimy/vid.js.bak"; }
 sed -i.bak -E "s#(\.\./)+zaplyv/three\.module\.min\.js#three.module.min.js#" "$WWW/index.html"; rm -f "$WWW/index.html.bak"
