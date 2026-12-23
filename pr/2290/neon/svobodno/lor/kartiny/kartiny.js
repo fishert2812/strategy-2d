@@ -2,11 +2,11 @@
 // Тяжёлое (падение 33 миллионов частиц под тяготением) посчитано заранее на компьютере: tools/kartiny_seti. Игра хранит две-три чёрно-белые картины плотности
 // и на каждый бой только подтягивает ткань: узел картины встаёт на место боя, свет даёт сам бой. Кадр — один прямоугольник, сколько бы ни было побед.
 // Слои: даль — вся ткань, вблизи — крупная картина «я и следующий бой», она встаёт по двум точкам точно. Между ними плавный переход по масштабу.
-import { F3, sozdatPobedu } from './pobeda.js';
+import { F3, F4, sozdatPobedu } from './pobeda.js';
 const V = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
 const F = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D dal,dom,p0,p1;uniform vec4 cam,ek,fr,ug,ya,vr,cv,box;uniform vec2 nk[2];uniform sampler2D kr;uniform float mx,per,okno,vzyat,flip,zhil,melko,krup;uniform vec3 lod;
+precision highp float;out vec4 o;uniform sampler2D dal,dom,p0,p1;uniform vec4 cam,ek,fr,ug,ya,vr,cv,box;uniform vec2 nk[2];uniform sampler2D kr;uniform float mx,per,okno,vzyat,flip,zhil,melko,krup;uniform vec3 lod;uniform vec4 boj,sk[3];
 // cam: точка мира, масштаб (точек холста на единицу), поворот; ek: холст, середина; fr: угол ткани даль, сдвиг, ширина куска
 vec3 osn(float i,vec3 U){vec3 c=mix(vec3(.012,.008,.035),U*.24,smoothstep(0.,.2,i));c=mix(c,U*.62,smoothstep(.16,.42,i));c=mix(c,mix(U*1.08,vec3(1.,.6,.86),.24),smoothstep(.38,.62,i));c=mix(c,vec3(1.,.66,.42),smoothstep(.62,.84,i));return mix(c,vec3(1.,.95,.8),smoothstep(.76,.94,i));}
 vec3 gol(float i){vec3 c=mix(vec3(.004,.01,.04),vec3(.02,.1,.32),smoothstep(0.,.2,i));c=mix(c,vec3(.07,.36,.92),smoothstep(.16,.42,i));c=mix(c,vec3(.42,.8,1.),smoothstep(.38,.64,i));return mix(c,vec3(.97,1.,1.),smoothstep(.66,1.12,i));}
@@ -33,6 +33,14 @@ float s=max(0.,i-cv.y)*cv.z;float ga=smoothstep(.42,.72,m)*ok;s=mix(s,.5+.62*max
 vec3 h=textureLod(kr,bu,0.).rgb;h=mix(h,vec3(.24,.17,.8),.8*exp(-rv*rv*2.4)*vr.w);
 float kb=smoothstep(.12,.95,B*(.72+.75*s))*step(.001,ya.w),kr=smoothstep(.12,.95,R*(.72+.75*s));vec3 c=mix(mix(osn(s,h),gol(s*.98),kb),mix(kra(s*1.05),gol(s*.98),vzyat),kr);
 c+=mix(mix(h*.45,vec3(.03,.2,.7),kb),mix(vec3(.7,.05,.14),vec3(.03,.2,.7),vzyat),kr)*si*si*2.;
+// Знаки боя на пройденном узле (первый узел пары; oblik.js → oblikPamyati). boj: x — коса к соседу 0…1, y — золотой шов 0…1, z — угол золотой нити (меньше нуля — нет), w — сила перевеса (0 — знаков нет).
+// sk — 12 частей боя по кругу от дороги по часовой: где игрок вёл, ткань вокруг узла светит. Своих волокон нет: знаки это свет на той же ткани.
+if(boj.w>0.){float sf=fract(atan(l.x,l.y)/6.2832+1.)*12.;int a0=int(sf),a1=(a0+1)%12;float sv=mix(sk[a0/4][a0%4],sk[a1/4][a1%4],fract(sf)),rk=.5+.5*boj.w,zol=0.;
+c*=mix(1.,.1+1.5*sv*(.45+.55*boj.w),exp(-ry*ry/(rk*rk))*(1.-exp(-ry*ry*60.)));
+float ky=l.y*10.5,kz=boj.x*10.;c*=1.+1.4*exp(-l.x*l.x*500.)*step(0.,l.y)*smoothstep(kz+.6,kz,ky);c+=vec3(.6,.85,1.)*(.5+1.5*s)*exp(-(pow(fract(ky+.5)-.5,2.)*22.+l.x*l.x*1100.))*step(.5,ky)*step(ky,kz+.5);
+if(boj.y>0.){vec2 rr=pov(l,.5);float rp=rr.y+.012*sin(rr.x*38.)+.007*sin(rr.x*97.),ln=.22*boj.y,rw=.018*(.6+boj.y);c*=1.-.9*smoothstep(ln,ln-.02,abs(rr.x))*exp(-rp*rp/(rw*rw));zol=exp(-rr.x*rr.x/(ln*ln*.56)-rp*rp/(rw*rw*11.))*(1.-.5*exp(-rp*rp/(rw*rw*.6)));}
+if(boj.z>=0.){vec2 nn=pov(l,boj.z);float pp=nn.x+.03*sin(nn.y*9.);zol=max(zol,max(exp(-pp*pp*3000.)*step(0.,nn.y)*smoothstep(.45,.4,nn.y),exp(-(pp*pp+pow(nn.y-.45,2.))*700.)));}
+c=mix(c,vec3(1.,.8,.43)*(.3+1.7*s),clamp(zol,0.,1.));}
 o=vec4(c*smoothstep(.06,.42,g),min(1.,s));}`;
 // Второй проход, каждый кадр: один или два готовых снимка сети, сдвинутых и растянутых под камеру. Ткань чуть дышит, по дороге к бою бежит волна яркости, светятся я и бой.
 // Всё плавное считается в узлах сетки SX × SY, точке экрана остаётся одно-два чтения.
@@ -57,7 +65,7 @@ const kart = u => new Promise((ok, ne) => { const k = new Image(); k.onload = ()
 const sl = z => { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 export async function sozdatKartiny(cv, K, zerno, koren) {
   const g = cv.getContext('webgl2', { alpha: false, antialias: false }), r = sl(zerno * 7919 + 5);
-  const prog = (V, f) => { const P = g.createProgram(), u = {}; for (const [t, s] of [[g.VERTEX_SHADER, V], [g.FRAGMENT_SHADER, f]]) { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(q)); g.attachShader(P, q); } g.linkProgram(P); return { P, U: n => u[n] ??= g.getUniformLocation(P, n) }; }, { P, U } = prog(V, F), { P: P2, U: U2 } = prog(V2, F2), P3 = prog(V2, F3); let klyuch = '', proshlyj = '', hod = K.dvizhenie[0], sr = 0.0166;
+  const prog = (V, f) => { const P = g.createProgram(), u = {}; for (const [t, s] of [[g.VERTEX_SHADER, V], [g.FRAGMENT_SHADER, f]]) { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(q)); g.attachShader(P, q); } g.linkProgram(P); return { P, U: n => u[n] ??= g.getUniformLocation(P, n) }; }, { P, U } = prog(V, F), { P: P2, U: U2 } = prog(V2, F2), P3 = prog(V2, F3), P4 = prog(V, F4); let klyuch = '', proshlyj = '', hod = K.dvizhenie[0], sr = 0.0166;
   const teks = k => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, k); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); return t; };
   const [kd, ...kb] = await Promise.all([K.dal.f, ...K.dom.map(d => d.f)].map(f => kart(koren + f))), tD = teks(kd), tB = kb.map(teks), razD = kb.map(k => k.height), NX = K.pole[0], NY = K.pole[1], [bx, by, bw, bh] = K.mir;
   const pt = [0, 1].map(() => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, NX, NY, 0, g.RGBA, g.FLOAT, new Float32Array(NX * NY * 4)); for (const [a, b] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, a, b); return t; });
@@ -96,14 +104,16 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
   // Снимок — холст, на который ткань рисуется целиком. zapas — для нынешней камеры, puti — готовые снимки по дороге от всей сети до дома.
   const holst = () => { const t = g.createTexture(), f = g.createFramebuffer(); g.activeTexture(g.TEXTURE0 + 7); g.bindTexture(g.TEXTURE_2D, t); for (const [a, b] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, a, b); return { t, f, w: 0, h: 0 }; };
   const pod = (o, w, h) => { if (o.w === w && o.h === h) return; o.w = w; o.h = h; g.activeTexture(g.TEXTURE0 + 7); g.bindTexture(g.TEXTURE_2D, o.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, o.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, o.t, 0); g.bindFramebuffer(g.FRAMEBUFFER, null); };
-  let zapas = holst(); const sklad = []; let put = null, puti = [], pokoj = 0;
+  let zapas = holst(); const sklad = [], ZS = new Float32Array(12); let put = null, puti = [], pokoj = 0, boj = null;
+  // Знаки боя на первом узле пары: { kosa 0…1, shov 0…1, nit — угол или пусто, sila 0…1, s — 12 чисел 0…1 }; null — знаков нет. Снимки ткани делаются заново.
+  E.boj = b => { boj = b; klyuch = ''; for (const p of puti) p.gotov = false; };
   E.razmer = (w, h, d) => { W = Math.round(w * d); H = Math.round(h * d); cv.width = W; cv.height = H; klyuch = ''; put = null; puti = []; PB.brosit(); };
   // Нарисовать ткань на холст o для камеры k; mel — во сколько раз мельче экрана; vzyat 1 — второй бой пары только что взят, он уже мой, голубой
   const tkan = (o, k, para, nomer, per, okno, sily, polno, mel, vzyat = 0) => {
     pod(o, Math.round(W * mel), Math.round(H * mel)); o.k = k; o.mel = mel; E.schitano++; g.viewport(0, 0, o.w, o.h); g.useProgram(P); g.bindFramebuffer(g.FRAMEBUFFER, o.f);
     const v = vybor(para, nomer), nd = v % K.dom.length, q = K.dom[nd], ot = v >= K.dom.length ? -1 : 1, C = K.cvet; [tD, tB[nd], pt[0], pt[1], kt].forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x); }); ['dal', 'dom', 'p0', 'p1', 'kr'].forEach((n, i) => g.uniform1i(U(n), i));
     g.uniform4f(U('cam'), k.x, k.y, k.mas * mel, k.krug); g.uniform4f(U('ek'), W * mel, H * mel, k.cx * mel, k.cy * mel); g.uniform4f(U('fr'), ug, sd[0], sd[1], S); g.uniform1f(U('flip'), fl); g.uniform4f(U('box'), bx, by, bw, bh); g.uniform4f(U('ug'), 0, ot, ton, C.yadro); g.uniform4f(U('ya'), ...para[0], mix(C.ya, polno), sily[0]); g.uniform4f(U('vr'), ...para[1], mix(C.vrag, polno), sily[1]); g.uniform4f(U('cv'), C.sila, C.nol, C.razmah, 0); g.uniform2fv(U('nk[0]'), [...q.ya, ...q.vrag]);
-    g.uniform1f(U('mx'), smes * smes * (3 - 2 * smes)); g.uniform1f(U('per'), per); g.uniform1f(U('vzyat'), vzyat); g.uniform1f(U('okno'), okno); g.uniform1f(U('zhil'), C.zhil * (1 - okno));
+    g.uniform4f(U('boj'), ...(boj ? [boj.kosa, boj.shov, boj.nit ?? -1, Math.max(0.01, boj.sila)] : [0, 0, -1, 0])); g.uniform4fv(U('sk[0]'), boj ? boj.s : ZS); g.uniform1f(U('mx'), smes * smes * (3 - 2 * smes)); g.uniform1f(U('per'), per); g.uniform1f(U('vzyat'), vzyat); g.uniform1f(U('okno'), okno); g.uniform1f(U('zhil'), C.zhil * (1 - okno));
     const L = n => Math.max(0, Math.log2(n / k.mas / mel) - 0.35), rs = Math.hypot(para[1][0] - para[0][0], para[1][1] - para[0][1]), nt = (q.ya[1] - q.vrag[1]) * razD[nd], kp = k.mas * S / kd.width; /* точек экрана на точку картины */ g.uniform3f(U('lod'), L(kd.width / S), L(kd.width * 3.3 / S), L(nt / rs)); g.uniform1f(U('melko'), C.melko * Math.min(1, Math.max(0, (kp - 0.55) / 0.6))); g.uniform1f(U('krup'), Math.max(1, Math.pow(C.vidno * W / (rs * k.mas), 1.6)));
     g.drawArrays(g.TRIANGLES, 0, 3); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W, H); };
   // Второй проход: три снимка (дальний, нынешний, ближе) под камерой k и всё живое. Дальше программа ставит свои веса и рисует
@@ -113,6 +123,7 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
   const kluch = (k, nomer, per, okno, sily, polno) => [k.x, k.y, k.mas, k.krug, k.cx, k.cy, nomer, per, okno, ...sily, smes, polno].map(v => v.toFixed(4)).join();
   // Победа: E.pobeda(o, () => E.zagruz(…, true)), потом E.risPobedy(t, dt, upr) каждый кадр, пока q < 1. Подробно — pobeda.js
   const PB = sozdatPobedu(K, { razm: () => [W, H], holst, tkan, ubrat: o => { g.deleteTexture(o.t); g.deleteFramebuffer(o.f); }, kadr: (s, k, para, okno, sily, imp, t, ves, fr, vz) => { vtoroj(P3, k, s, para, okno, sily, imp, t); g.uniform4f(P3.U('ves'), ...ves); g.uniform4f(P3.U('fr'), ...fr); g.uniform3f(P3.U('vz'), ...vz); g.drawArrays(g.TRIANGLES, 0, SX * SY * 6); },
+    skleit: (a, b, kr) => { const o = holst(); pod(o, a.w, a.h); o.k = a.k; o.mel = a.mel; g.useProgram(P4.P); g.bindFramebuffer(g.FRAMEBUFFER, o.f); g.viewport(0, 0, o.w, o.h); [[a, 'novoe'], [b, 'staroe']].forEach(([s, n], i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, s.t); g.uniform1i(P4.U(n), i); }); g.uniform3f(P4.U('kr'), ...kr); g.drawArrays(g.TRIANGLES, 0, 3); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W, H); return o; },
     sest: (o, k, p, okno) => { g.deleteTexture(zapas.t); g.deleteFramebuffer(zapas.f); zapas = o; klyuch = proshlyj = kluch(k, p.nomer, 1, okno, [1, 1], p.polno); pokoj = 1; } }); E.pobeda = PB.nachat; E.risPobedy = PB.kadr; E.idetPobeda = PB.idet;
   // Дорога камеры: f(u) → [k, okno], u = 0 дом, 1 вся сеть. По ней заранее, пока камера стоит, делаются снимки, каждый примерно в K.shag_snimka раз крупнее прошлого.
   E.doroga = f => { put = f; const a = f(1)[0].mas, b = f(0)[0].mas, n = Math.min(6, Math.max(2, Math.ceil(Math.log(b / a) / Math.log(K.shag_snimka)) + 1)); puti = [{ o: sklad[6] ??= holst(), k: { ...f(1)[0], mas: a / K.zapas_dali }, okno: f(1)[1], mel: K.mel_dali, gotov: false }]; /* самый дальний снимок шире всей сети: он закрывает край, когда камера уходит вбок */ for (let i = 0; i < n; i++) { const [k, okno] = f(1 - i / (n - 1)), kraj = !i || i === n - 1; puti.push({ o: sklad[i] ??= holst(), k: kraj ? k : { ...k, mas: k.mas / K.zapas_kraya }, okno, mel: kraj ? 1 : K.mel_snimka, gotov: false }); } };
