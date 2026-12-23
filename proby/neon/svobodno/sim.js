@@ -1,5 +1,6 @@
 import { sozdat as sozdatSN } from './sverhnovaya.js';
 import * as STR from './strazhi.js'; // стражи: своё правило и вторая жизнь (D.strazh)
+import * as ZP from './zakony_polya.js'; // закон поля «Двойник»
 import * as ST from './stavka.js'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
@@ -48,7 +49,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   if (D.cel && D.cel.tip === 'derzhis') doma[1].n = Math.round(doma[1].n * D.cel.k); // «Продержись»: у соперника в Ядре в k раз больше
   const sv = D.svob ? svobPole(D, seed, doma) : null; // свободный выстрел: камни и портал ставит свой счётчик случая, планеты те же, что без пробы
   const S = { ...(sv || {}), t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.urok && D.urok.son_s != null ? D.urok.son_s : Math.max(D.bot.pervyj_hod_s, D.svob && D.svob.bot ? D.svob.bot.start_s : 0), uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
-  STR.postavit(S, D);
+  STR.postavit(S, D); ZP.start(S, D);
   if (sn(D)) sn(D).postavit(S, D); // «Сверхновая»: Звезда в середине
   return S;
 }
@@ -318,6 +319,7 @@ export function shag(S, D, dt) {
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
+  ZP.posle(S, D, dt);
   ST.shag(S, D, zahvatit); // «Ставка»: игла в Ядро кончилась, а Ядро стоит — стрелок уходит хозяину Ядра
   // бот соперника
   if (S.volny.length) { const gotovy = S.volny.filter(v => v.t <= S.t); if (gotovy.length) { S.volny = S.volny.filter(v => v.t > S.t); for (const v of gotovy) volna(S, D, v); } }
