@@ -3,6 +3,7 @@
 // письма снова идут через ящик (он не закрывается). Адреса STUN — neon.json, onlajn.ice.
 // Каналов два (АРИЗ design/neon_svobodno/duel_sport_2312/ariz_bystryj_kanal.md). Надёжный ничего не теряет, но одно потерянное
 // письмо держит все следующие до повтора: ход приходит рывком. Быстрый не ждёт потерянного: свежие ходы лежат в каждом его письме.
+import { razbor } from './svyaz.js';
 export function pryamo(ice, poslatYashik, naPismo, naSost) {
   let pc = null, dc = null, bk = null, otkryt = false, ochered = Promise.resolve();
   const sost = v => { if (otkryt !== v) { otkryt = v; naSost(v); } };
@@ -11,7 +12,7 @@ export function pryamo(ice, poslatYashik, naPismo, naSost) {
     p.onicecandidate = e => { if (e.candidate && pc === p) poslatYashik({ t: 'rtc', ice: e.candidate.toJSON() }); };
     p.onconnectionstatechange = () => { if (pc === p && (p.connectionState === 'failed' || p.connectionState === 'closed')) zakryt(); };
     return p; };
-  const slushat = d => { d.onmessage = e => { try { naPismo(JSON.parse(e.data)); } catch (_) {} }; };
+  const slushat = d => { d.onmessage = e => { try { naPismo(razbor(e.data)); } catch (_) {} }; };
   const kanal = d => { if (d.label === 'bystryj') { bk = d; return slushat(d); } dc = d; d.onopen = () => { if (dc === d) sost(true); }; d.onclose = () => { if (dc === d) sost(false); };
     slushat(d); };
   const shag = f => { ochered = ochered.then(f).catch(() => {}); }; // письма знакомства по порядку: адрес не раньше ответа
