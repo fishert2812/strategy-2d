@@ -9,6 +9,15 @@ const lim = v => Math.max(0, Math.min(1, v));
 // sled — запись следа или пусто; vremya — лучшее время боя в секундах или пусто; zapas — запас сил из записи сети (в облик пока не входит:
 // его уже показывает рост клетки, одно и то же дважды не мерим); K — svob.ocenka.
 // Старая победа без следа → null: такую клетку отличают от плохого боя, её облик не «нули», а «неизвестен».
+// Облик по памяти узла (ocenka.js → pamyat): крона и свет секторов — лучшее по каждой части боя, шрам — самое глубокое падение, нить — самая поздняя победа,
+// kosa — сколько узелков косы к соседнему узлу (по лучшему времени: быстрее победил — дальше дотянулся; все узелки — коса дошла и зажгла соседа); yama — золотой шов (вёл, упал, поднялся).
+// dolgo — самая долгая победа: хранится, но знаком не служит — стоянием её накручивают с первой попытки (замер роботом, design/neon_svobodno/ocenka_2112/zamer/pamyat_uzla.mjs).
+// Каждая новая победа может только прибавить: ни одно число узла не убывает (сторож test_svob_oblik, 300 цепочек побед).
+export function oblikPamyati(z, vremya, K) {
+  if (!z || !z.s || !z.s.length) return null; const p = z.p; if (!p) { const o = oblik(z, vremya, 0, K); return { ...o, kosa: Math.round(o.skoro * K.oblik.kosa_uzlov), dolgo: 0, pobed: 1 }; }
+  const O = K.oblik, o = oblik({ s: p.s, y: z.y }, vremya, 0, K);
+  return { ...o, kosa: Math.round(o.skoro * O.kosa_uzlov), dno: lim(p.dn / O.dno_poln), konec: p.kn, dolgo: lim((p.t - O.dlit_ot_s) / (O.dlit_do_s - O.dlit_ot_s)), pobed: p.n };
+}
 export function oblik(sled, vremya, zapas, K) {
   if (!sled || !sled.s || !sled.s.length) return null;
   const O = K.oblik, N = sled.s.length; let p = N; while (p > 0 && sled.s[p - 1] > 0) p--; // p — с какой части боя игрок вёл уже до конца
