@@ -526,7 +526,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'), b = JSON.parse(localStorage.getItem('neon_blok') || '{}'); if ((!z || z === '{}') && !(b.blok > 1 || b.uroven) && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=27862ec"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'), b = JSON.parse(localStorage.getItem('neon_blok') || '{}'); if ((!z || z === '{}') && !(b.blok > 1 || b.uroven) && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -539,6 +539,17 @@ window.addEventListener('error', e => { document.getElementById('oshibka').textC
 window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
 document.addEventListener('gesturestart', e => e.preventDefault());
 (function zhdat() { const z = document.getElementById('zagruzka'); if (window.__neon) { z.classList.add('ushla'); setTimeout(() => z.remove(), 400); } else requestAnimationFrame(zhdat); })(); // игра готова — экран загрузки гаснет
+</script>
+<script>
+// Печати выкладок (tools/web/svob_zapas.py): две разные — файлы пришли из разных выкладок. Берём все файлы мимо запаса и открываем заново, до трёх раз. Бой не прерываем: только с дома.
+window.__svezho = function () { var u = performance.getEntriesByType('resource').map(function (r) { return r.name; }).filter(function (x) { return x.indexOf(location.origin) === 0 && /\.(js|json|css)(\?|$)/.test(x) && !/three\.module/.test(x); });
+  var gotovo = function () { location.reload(); }; setTimeout(gotovo, 15000);
+  return Promise.all([location.href].concat(u).map(function (x) { return fetch(x, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {}); })).then(gotovo, gotovo); };
+(function () { var K = 'svob_smes', n = 0, t0 = Date.now(); try { n = +sessionStorage.getItem(K) || 0; } catch (_) {}
+  var T = setInterval(function () { if (!window.__neon) return; var m = document.getElementById('menu');
+    if (Object.keys(window.__sb || {}).length < 2) { if (n && Date.now() - t0 > 8000) { n = 0; try { sessionStorage.removeItem(K); } catch (_) {} } return; }
+    if (n >= 3 || navigator.onLine === false || window.__rezhim || !m || !m.classList.contains('on') || !m.classList.contains('dom')) return;
+    clearInterval(T); try { sessionStorage.setItem(K, n + 1); } catch (_) { return; } setTimeout(window.__svezho, 1000 + 2000 * n); }, 500); })();
 </script>
 <script type="module">
 const v = new URLSearchParams(location.search).get('v') || Date.now();
@@ -629,42 +640,41 @@ zhivoj.js
 zhivye.json
 zhurnal.js
 znaki.js
+zvuk_vspyshki.js
 zvuki.js
 `;
-const B = `
-../../zaplyv/three.module.min.js
-dom.js
-dom_neba_dannye.js
-druzya.js
-imena.js
-koloda.js
-merka.js
-natyag.js
-nebo_dyra.js
-nebo_igroka.js
-nebo_mir.js
-pochta.js
-pryamo.js
-schet.js
-sim.js
-ssylki.js
-stavka.js
-strazhi.js
-sverhnovaya.js
-sverka.js
-svyaz.js
-teksty.js
-um.js
-urovni.js
-vhody.js
-`;
+const B = `../../zaplyv/three.module.min.js
+dom.js?b=27862ec
+dom_neba_dannye.js?b=27862ec
+druzya.js?b=27862ec
+imena.js?b=27862ec
+koloda.js?b=27862ec
+merka.js?b=27862ec
+natyag.js?b=27862ec
+nebo_dyra.js?b=27862ec
+nebo_igroka.js?b=27862ec
+nebo_mir.js?b=27862ec
+pochta.js?b=27862ec
+pryamo.js?b=27862ec
+schet.js?b=27862ec
+sim.js?b=27862ec
+ssylki.js?b=27862ec
+stavka.js?b=27862ec
+strazhi.js?b=27862ec
+sverhnovaya.js?b=27862ec
+sverka.js?b=27862ec
+svyaz.js?b=27862ec
+teksty.js?b=27862ec
+um.js?b=27862ec
+urovni.js?b=27862ec
+vhody.js?b=27862ec`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
 // Не дошёл файл самой игры: открываем заново сами, до двух раз; потом зовём коснуться. Без этого заставка висела вечно.
 const N = 'neon_zagr', n = () => +(sessionStorage.getItem(N) || 0), zanovo = () => location.reload();
 import('./main.js?v=' + v).then(() => sessionStorage.removeItem(N), e => { document.getElementById('oshibka').textContent += (e && e.message || e) + '\n'; const z = document.getElementById('zagruzka'); if (!z || window.__neon) return; const k = n(); sessionStorage.setItem(N, k + 1);
-  if (k < 2) { setTimeout(zanovo, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', zanovo, { once: true }); });
+  if (k < 2) { setTimeout(e instanceof SyntaxError ? window.__svezho : zanovo, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', zanovo, { once: true }); });
 </script>
 </body>
 </html>
