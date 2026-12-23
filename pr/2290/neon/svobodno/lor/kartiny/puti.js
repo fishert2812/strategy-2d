@@ -15,6 +15,8 @@ export function schitatPuti(px, w, h, ya, vrag, C) {
   // Ветвь — всё, что выросло из одной точки у самой клетки; у каждой ветви своё число, по нему импульсы идут вразнобой
   const vetv = new Float32Array(n).fill(-1), M = new Float32Array(n * 4), sluch = i => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < n; i++) { const P = []; let q = i; while (vetv[q] < 0) { P.push(q); const x = q % w, o = A.ot[q]; if (o < 0 || Math.hypot(x - ya[0], (q - x) / w - ya[1]) < R) { vetv[q] = sluch(Math.floor((Math.atan2((q - x) / w - ya[1], x - ya[0]) / 6.2832 + 0.5) * C.vetvej)); break; } q = o; } for (const p of P) vetv[p] = vetv[q]; M[i * 4] = Math.min(9, A.d[i] / D); M[i * 4 + 1] = Math.min(9, B.d[i] / D); M[i * 4 + 2] = vetv[i]; }
+  // Последнее число — 1 внутри ветви и 0 на её границе: там своё число ветви скачет, и без этого видна лесенка карты
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; let odna = 1; for (let j = 0; j < 8; j++) if (vetv[i + DY[j] * w + DX[j]] !== vetv[i]) odna = 0; M[i * 4 + 3] = odna; }
   const doroga = []; for (let q = b; q >= 0; q = A.ot[q]) doroga.push([q % w, Math.floor(q / w), A.d[q] / D]);
   return { M, doroga: doroga.reverse() };
 }
