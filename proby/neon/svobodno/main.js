@@ -67,6 +67,9 @@ const obrProba = Q.get('strazh') === 'obratno'; if (obrProba) ruchnye.sv_obratno
 const CV = [0x8f8ab8, 0x19e3ff, 0xff3d7f], ZOLOTO = 0xffd24a, BELYJ = 0xffffff; // ничьи, игрок, соперник
 
 // ---------- сцена
+if (D.risovanie.cvet_kornyami) { // перевод цвета в цвета экрана красит каждую точку каждого листа: степень 1/2,4 заменена тремя корнями (отличие не больше 0,4 из 255) — design/neon_nagrev/ariz_goryachij_kadr_2312.md
+  const k = 'colorspace_pars_fragment', t = THREE.ShaderChunk[k]; THREE.ShaderChunk[k] = t.replace(/pow\(\s*value\.rgb,\s*vec3\(\s*0\.41666\s*\)\s*\)\s*\*\s*1\.055\s*-\s*vec3\(\s*0\.055\s*\)/, 'sqrt( value.rgb ) * 0.585122381 + sqrt( sqrt( value.rgb ) ) * 0.783140355 - sqrt( sqrt( sqrt( value.rgb ) ) ) * 0.368262736');
+  if (THREE.ShaderChunk[k] === t) console.warn('cvet_kornyami: в этой версии Three.js перевод цвета записан иначе, работает прежний'); }
 const renderer = new THREE.WebGLRenderer({ canvas: $('pole'), antialias: D.risovanie.sglazhivanie !== false, alpha: false }); /* сглаживание краёв — число risovanie.sglazhivanie (без него кадр легче на 12 %, но стыки отростков дают тёмные точки) */
 renderer.debug.checkShaderErrors = Q.has('test') || Q.has('lab'); /* игроку журнал шейдеров не нужен: его запрос ждёт видеочип, а если чип в этот миг потерян, журнал пуст и библиотека падала с ошибкой (iPhone 22.12, ariz_chip_vernut_1812.md) */
 (await import('./chip.js?v=' + VER)).sozdat({ renderer }, { ms: () => D.risovanie.chip_vernut_ms || 2500, mozhno: () => D.risovanie.chip_vernut_ms !== 0 }); /* поле погасло (телефон отнял видеочип) и не вернулось — перезагрузка (ariz_chip_vernut_1812.md) */

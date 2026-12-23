@@ -8,6 +8,7 @@
  "kadrov_max":60,
  "pustye_ne_risovat":true,
  "sglazhivanie":false,
+ "cvet_kornyami":true,
  "volna":null,
  "iskr_v_pachke":512,
  "blikov_v_pachke":256,
