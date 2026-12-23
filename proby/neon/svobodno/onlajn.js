@@ -127,6 +127,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     poslK = tik; poslT = t;
   }
   function pismo(m) {
+    if (!rol && m.t === 'lb') return; // я уже вышел с «Вдвоём»: опоздавшее письмо экрана друга не открывает его снова поверх главного
     if (m.t === 'zanyato') { if (rol === 'g' && !K && m.komu === moj && mayak !== -3) { clearTimeout(mayT); mayak = -3; ekran(); } return; } // по этой ссылке уже играют двое
     if (rol === 'h' && !igra && gost && m.t === 'privet' && m.ot !== gost && (!LB.naMeste() || m.ya && String(m.ya.id) === drugId)) gost = ''; // друг закрыл игру и вошёл заново: место свободно; тот же телефон узнаём по номеру сразу
     if (rol === 'h' && gost && m.t === 'privet' && m.ot !== gost && !m.v) { if (sv) sv.poslat({ t: 'zanyato', ot: moj, komu: m.ot }); return; }
