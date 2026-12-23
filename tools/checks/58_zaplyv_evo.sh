@@ -3,6 +3,7 @@
 # рост «Роста» без предела и выбор новой способности на каждом росте; умения семьи одной клетке не предлагают.
 # Самопроверка: те же заплывы в «Росте» (EVO_OFF=1) — доказательства test_evo_vybor, test_evo_glotat, test_evo_igla и test_evo_hudeet обязаны покраснеть.
 set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — режим «Эволюция» проверить нечем"; exit 1; }
 timeout 300 node proby/zaplyv/test_evo.mjs || exit 1
 off=$(EVO_OFF=1 timeout 300 node proby/zaplyv/test_evo.mjs 2>&1)
