@@ -67,7 +67,7 @@ final class Proba: XCTestCase {
         pishi("игра: \(s["igra"] ?? "?"), версия \(Int(chislo(s["versiya"]))), страница \(Int(chislo(s["shir"])))×\(Int(chislo(s["vys"]))) (в миг загрузки \(s["shir0"] ?? "?")), экран \(Int(app.frame.width))×\(Int(app.frame.height)); первый запуск: звёзды \(zvezdy(s)), запас \(s["zapas"] ?? "нет"), на экране «\(s["tekst"] ?? "")»")
         if (s["igra"] as? String) != "svobodno" || chislo(s["versiya"]) <= 195 { proval("собрана не та игра или номер версии застыл") }
         if !zvezdy(s).isEmpty { proval("первый запуск не чистый") }
-        kadr("sim_glavnyj")
+        // кадра главного экрана здесь нет нарочно: сразу после первого запуска служба снимков симулятора не отвечала и обрывала тест (прогоны 51230579449 и 51232768005)
         masshtab = app.frame.width / max(1, chislo(s["shir"]))
         let kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
         tochka(kn.first, kn.last).tap()
