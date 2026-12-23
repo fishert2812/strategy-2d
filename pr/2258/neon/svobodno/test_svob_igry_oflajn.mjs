@@ -5,14 +5,14 @@
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, URL0 = process.argv[2], plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' }), p = await c.newPage();
-const vZapase = () => p.evaluate(async () => (await (await caches.open('oflajn-1')).keys()).filter(r => /\/rezhimy\/(vybor|rezhim|boj|grozd|loza|zagovor|vid|zvuk|zhurnal)\.js$|rezhim\.css$|rezhimy\.json$/.test(r.url)).length);
+const vZapase = () => p.evaluate(async () => (await (await caches.open('oflajn-1')).keys()).filter(r => /\/rezhimy\/(vybor|rezhim|boj|grozd|loza|zagovor|vid|zvuk|zhurnal)\.js$|rezhim\.css$|rezhimy\.json$|zerna\.json$/.test(r.url)).length);
 // Кнопку «Игры» открывают ★ из записи телефона (надпись на экране её не открывает: сторож test_svob_igry_klyuch).
 const zvezdy = () => { localStorage.setItem('sv_neon_zv_urovni', JSON.stringify({ '1.1': 3, '1.2': 3, '1.3': 3, '1.4': 3 })); };
 const knopka = (p) => p.waitForFunction(() => { const e = document.getElementById('igry'); return e && !e.hidden; }, null, { timeout: 30000 });
 await c.addInitScript(zvezdy);
 const otkryt = async () => { await p.goto(URL0); await knopka(p); };
-await otkryt(); let n = 0; for (let i = 0; i < 40 && n < 11; i++) { await p.waitForTimeout(500); n = await vZapase(); }
-nado(n === 11, `игр не открывали, их файлы уже в запасе: ${n} из 11`);
+await otkryt(); let n = 0; for (let i = 0; i < 40 && n < 12; i++) { await p.waitForTimeout(500); n = await vZapase(); }
+nado(n === 12, `игр не открывали, их файлы уже в запасе: ${n} из 12`);
 await c.setOffline(true); await otkryt(); await p.evaluate(() => document.getElementById('igry').click());
 nado(await p.waitForSelector('.rz-vybor .r-grozd', { timeout: 15000 }).then(() => true, () => false), 'без сети окно «Другие игры» открылось');
 await p.evaluate(() => document.querySelector('.rz-vybor .r-grozd')?.click());
@@ -28,4 +28,4 @@ const IGRY = (await (await fetch(new URL('rezhimy/spisok.json', URL0))).json()).
   if (o.e === 0 && o.risoval === 480) stoyat++; nado(o.e === 0 && o.risoval === 480, `«${k}»: 8 с без касаний, кадров ${o.risoval} из 480, ошибок ${o.e}${o.t ? ' — ' + o.t : ''}`); await q.close(); })); }
 // «Бросок»: щит пробит — время не замирает (Роман 23.12: «Бросок лагает»; до починки каждое пробитие тормозило бой на четверть секунды)
 { const q = await b.newPage(); await q.goto(new URL('rezhimy/?seed=5&r=brosok', URL0).href); await q.waitForFunction(() => window.rz, null, { timeout: 60000 }); const d = await q.evaluate(() => { const r = window.rz, S = r.S; r.stop(); for (let i = 0; i < 60; i++) r.takt(1 / 60); const h = S.pl[1]; for (let i = 0; i < 4; i++) S.sob.push({ tip: 'udar', id: 1, x: h.x, y: h.y, vlad: 1, vx: 0, vy: 1, ves: 1 }); r.takt(1 / 60); const t = S.t; for (let i = 0; i < 12; i++) r.takt(1 / 60); return { d: S.t - t, razb: r.D[1].razb != null }; }); nado(d.razb && Math.abs(d.d - 0.2) < 0.001, `«Бросок»: щит пробит, бой идёт в полную скорость (${d.d.toFixed(3)} из 0.200 с)`); await q.close(); }
-await b.close(); console.log(`ПАСПОРТ: заказано — запас 11 файлов, вход и бой без сети, отказ, покой ${IGRY.length} игр; вышло — запас ${n}, покой ${stoyat}, провалов ${plokho.length}`); console.log('svob_igry_oflajn: ' + (plokho.length ? 'ПРОВАЛ' : 'ок')); process.exit(plokho.length ? 1 : 0);
+await b.close(); console.log(`ПАСПОРТ: заказано — запас 12 файлов, вход и бой без сети, отказ, покой ${IGRY.length} игр; вышло — запас ${n}, покой ${stoyat}, провалов ${plokho.length}`); console.log('svob_igry_oflajn: ' + (plokho.length ? 'ПРОВАЛ' : 'ок')); process.exit(plokho.length ? 1 : 0);

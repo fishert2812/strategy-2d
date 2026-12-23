@@ -11,8 +11,8 @@ vec3 c=vec3(.022,.024,.075);c+=vec3(.03,.24,.34)*smoothstep(.05,-.62,u.y-.5)*(.3
 vec2 g=floor(p*2.6),f=fract(p*2.6)-.5;float z=h21(g);if(z>.86){vec2 q=f-(vec2(h21(g+3.),h21(g+9.))-.5)*.7;c+=vec3(.8,.85,1.)*exp(-dot(q,q)*mix(260.,900.,h21(g+1.)))*(z-.8)*4.;}
 gl_FragColor=vec4(c,1.);}`;
 // Планета: живой край, поверхность с рельефом, свет сверху слева. klyuv вытягивает тело в сторону взгляда: форма сама показывает, куда она смотрит.
-const PLAN_V = `attribute vec4 a,b,c;attribute vec3 d;varying vec2 p;varying vec4 B,C;varying vec3 D;void main(){p=position.xy*4.4;B=b;C=c;D=d;gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+position.xy*4.4*a.z,0.,1.);}`;
-const PLAN_F = `precision highp float;varying vec2 p;varying vec4 B,C;varying vec3 D;uniform float t;${SHUM}
+const PLAN_V = `attribute vec4 a,b,c;attribute vec3 d;varying vec2 p;varying float son;varying vec4 B,C;varying vec3 D;void main(){p=position.xy*4.4;son=a.w;B=b;C=c;D=d;gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+position.xy*4.4*a.z,0.,1.);}`;
+const PLAN_F = `precision highp float;varying vec2 p;varying float son;varying vec4 B,C;varying vec3 D;uniform float t;${SHUM}
 vec3 cv(float v){return v<.5?vec3(.56,.54,.74):v<1.5?vec3(.1,.89,1.):vec3(1.,.24,.5);}
 void main(){float vz=B.x,kl=B.y,ug=B.z,ud=B.w,tip=C.x,se=C.y,en=C.z,zal=C.w,r=length(p),q=atan(p.y,p.x),dq=atan(sin(q-ug),cos(q-ug));
 float kr=1.+.018*sin(q*3.+t*1.1+se)+.014*sin(q*5.-t*1.7+se*2.)+ud*.05*sin(q*7.+t*30.)+kl*.62*exp(-pow(abs(dq)/.3,1.5)),e=r/kr;
@@ -25,7 +25,7 @@ if(kl>0.)m+=mix(kol,vec3(1.),.6)*smoothstep(1.02,1.45,r)*(1.1+D.z);
 if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=0.;if(e<1.)y=fbm(p*2.6-normalize(p+1e-4)*t*.5);m=mix(kol,vec3(1.,.95,.85),.1+.18*y)*(.4+1.*en)*(.5+.95*y)+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.25),1.6)*en*1.3;}
 m+=vec3(1.)*min(ud,1.)*.7;float ar=max(0.,e-1.);vec3 o=kol*exp(-ar*5.5)*(.34+.3*en+ud*.6+D.z*.45)*step(.96,e);
 if(tip>.5&&tip<1.5){float g=abs(r-1.34);o+=kol*(exp(-g*g*900.)*.75+exp(-g*9.)*.12);}
-o*=smoothstep(2.2,1.7,r);gl_FragColor=vec4(m*in_+o*(1.-in_),in_*.97);}`;
+o*=smoothstep(2.2,1.7,r);vec3 z=m*in_+o*(1.-in_);z=mix(z,vec3(dot(z,vec3(.3,.5,.2)))*(kol*.6+.4),son*.45)*(1.-.58*son);gl_FragColor=vec4(z,in_*.97);}`;
 // Свет: 0 искра и луч, 1 кольцо, 2 мягкое пятно.
 const SVET_V = `attribute vec4 a,b;attribute vec3 c;varying vec2 p;varying vec4 B;varying vec3 K;void main(){p=position.xy*2.;B=b;K=c;vec2 q=position.xy*b.xy;float s=sin(a.z),k=cos(a.z);gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+vec2(q.x*k-q.y*s,q.x*s+q.y*k),0.,1.);}`;
 const SVET_F = `precision mediump float;varying vec2 p;varying vec4 B;varying vec3 K;void main(){float y=B.w,v;vec3 k=K;
@@ -56,7 +56,7 @@ export function sozdat(koren, P, chetkost = 1.5) {
   V.kadr = (dt, planety) => { vr.value = (vr.value + dt) % 1000;
     for (const c of V.chastichki) { c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; const z = Math.exp(-dt * 3.2); c.vx *= z; c.vy *= z; const o = 1 - c.t / c.z; if (o > 0) V.svet(c.x, c.y, Math.atan2(c.vy, c.vx), 0.12 + Math.hypot(c.vx, c.vy) * 0.05, 0.13, c.k, o * 1.3); } V.chastichki = V.chastichki.filter(c => c.t < c.z);
     for (const c of V.kolca) { c.t += dt; const o = Math.min(1, c.t / c.z), q = 1 - Math.pow(1 - o, 3), R = (c.r0 + (c.r1 - c.r0) * q) * 2.32; V.svet(c.x, c.y, 0, R, R, c.k, (1 - o) * c.yarch, 1); } V.kolca = V.kolca.filter(c => c.t < c.z);
-    planety.forEach((d, i) => { pl.A.a.setXYZW(i, d.x, d.y, d.R, 0); pl.A.b.setXYZW(i, d.vlad, d.klyuv || 0, d.a || 0, d.ud || 0); pl.A.c.setXYZW(i, d.tip, d.seed, d.en, d.zal); pl.A.d.setXYZ(i, d.zug || 0, d.byl, d.svetit || 0); });
+    planety.forEach((d, i) => { pl.A.a.setXYZW(i, d.x, d.y, d.R, d.son || 0); pl.A.b.setXYZW(i, d.vlad, d.klyuv || 0, d.a || 0, d.ud || 0); pl.A.c.setXYZW(i, d.tip, d.seed, d.en, d.zal); pl.A.d.setXYZ(i, d.zug || 0, d.byl, d.svetit || 0); });
     pl.g.instanceCount = planety.length; sv.g.instanceCount = V.n; for (const o of [pl, sv]) for (const k in o.A) o.A[k].needsUpdate = true;
     V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); kop.uniforms.v.value = V.vsp * 1.6; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
   V.ubrat = () => { pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };

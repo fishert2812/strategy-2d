@@ -51,8 +51,9 @@ export function pod(pachka, P, byl = 11) { const r = vkl(P) ? P.svob.vid.ishod.p
 
 // Круг 2: Пушка и щит тише залпов. Числа — svob.vid.ishod.pushka и .shchit; нет их — вид прежний.
 export const pushka = P => vkl(P) && P.svob.vid.ishod.pushka || null;
-// Круг дальности Пушки нужен руке, когда игрок целится мимо чужой Пушки, когда рядом летят чужие для неё искры и когда она стреляет; в остальное время — доля pokoj.
-export function zona(v, d, S, P, R, celitsya, dt) { const Q = pushka(P); if (!Q) return 1; let nado = celitsya || d.strel > 0;
+// Круг дальности Пушки нужен руке, когда игрок целится мимо чужой Пушки, когда рядом летят чужие для неё искры и когда она стреляет, и smena_s секунд после захвата: ничья Пушка не бьёт, поэтому опасной она становится именно в этот миг; в остальное время — доля pokoj.
+export function zona(v, d, S, P, R, celitsya, dt) { const Q = pushka(P); if (!Q) return 1; if (v.zonV !== d.vlad) { v.zonT = v.zonV === undefined ? -99 : S.t; v.zonV = d.vlad; }
+  let nado = celitsya || d.strel > 0 || !!d.vlad && S.t >= v.zonT && S.t - v.zonT < (Q.smena_s || 0);
   if (!nado && d.vlad) for (const w of S.voiny) if (!w.ubit && w.vlad !== d.vlad && Math.hypot(w.x - d.x, w.y - d.y) < R + Q.ryadom) { nado = true; break; }
   const k0 = v.zonK ?? Q.pokoj; return (v.zonK = k0 + ((nado ? 1 : Q.pokoj) - k0) * Math.min(1, dt / Q.plavno_s)); }
 // Щит «Засады»: огни запаса стоят на месте и горят тускло — их не спутать с летящими искрами. Числа раздела shchit ложатся поверх svob.zasada.vid.

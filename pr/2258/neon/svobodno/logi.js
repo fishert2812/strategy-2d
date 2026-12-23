@@ -10,8 +10,11 @@
 //   snimki — раз в snimok_s секунд всё поле: [t, [цвет, искр] по планетам в порядке id];
 //   sob   — редкие события: [t, вид, планета или -1, цвет или 0, прочее];
 //   schet — частые события счётом: { 'вид.цвет': сколько };
+//   kas   — каждое касание экрана в бою: [t, исход, x, y, элемент]; исход — KAS ниже, x и y в клетках поля. Выстрел — только [t, 0]: точка лежит в hody.
+//           Элемент — что лежало поверх поля и забрало касание. Исход −1 до конца партии — браузер не сообщил, что палец отпущен;
 //   chasy — скорость роста у соперника на тех же секундах, что sily, пока работает «Дирижёр» (dirizher.js → chasy);
 //   itog  — конец партии — даёт main.js.
+export const KAS = { vystrel: 0, vybor: 1, otmena: 2, pusto: 3, chuzhaya: 4, net_iskr: 5, zaryad: 6, poteryan: 7, otnyali: 8, pauza: 9, vtoroj: 10, ne_pole: 11, predmet: 12 };
 const okr = (x, n = 1) => Math.round(x * 10 ** n) / 10 ** n;
 const dom = d => [d.id, okr(d.x, 2), okr(d.y, 2), d.tip, d.vlad, Math.floor(d.n), d.para == null ? -1 : d.para];
 // Силы сторон: искры на планетах и в полёте.
@@ -47,12 +50,30 @@ export function sozdatLog() {
     if (S.t >= silT) { if (S.hod2) (L.chasy = L.chasy || []).push(okr(S.hod2, 2)); L.sily.push([okr(S.t), ...sily(S)]); silT = S.t + K.shag_s; }
     if (S.t >= snT) { L.snimki.push(snimok(S)); snT = S.t + K.snimok_s; }
   }
+  // Касание экрана: отдаёт свою запись, её исход дописывает sledKasanij. Партии нет — null.
+  function kas(z) { if (!L) return null; if ((L.kas = L.kas || []).length >= K.kas_max) { L.obrezano++; return null; } L.kas.push(z); return z; }
+  let hodK = null; const hod = (k, zhdet) => { hodK = k ? KAS.vystrel : zhdet ? KAS.zaryad : KAS.net_iskr; }, vzyatHod = () => { const h = hodK; hodK = null; return h; }; // чем кончился последний ход пальца (main.js → otpravit)
   // Конец партии: последний замер и итог. Отдаёт лог и забывает его (вторая отдача той же партии — null).
   function konec(S, itog) {
     if (!L) return null; kadr(S); const r = L; L = null;
     r.sily.push([okr(S.t), ...sily(S)]); r.snimki.push(snimok(S)); r.itog = itog; return r;
   }
-  return { nachat, kadr, konec, idet: () => !!L };
+  return { nachat, kadr, konec, kas, hod, vzyatHod, idet: () => !!L };
+}
+
+// Наблюдатель касаний: стоит на окне, видит касание до поля и после него, сам ничего не отменяет и не решает.
+// sost() — что сейчас в игре: { S, pauza, drag, vybrano, pole (холст), mir (точка экрана → клетка), pod (клетка → планета), mest (палец ставит предмет) }.
+export function sledKasanij(okno, LG, sost) {
+  const zhivye = new Map(), imya = e => { const q = e && e.closest && e.closest('[id]'), k = e && typeof e.className === 'string' && e.className.trim().split(/\s+/)[0]; return ((q ? '#' + q.id : '') + (k && q !== e ? ' .' + k : '') || (e && e.tagName) || '?').slice(0, 32); };
+  const ishod = (z, i) => { z.r[1] = i; if (i === KAS.vystrel) z.r.length = 2; };
+  okno.addEventListener('pointerdown', e => { const q = sost(); zhivye.delete(e.pointerId); if (!q.S || q.S.itog || !LG.idet()) return; const naPole = e.target === q.pole; if (!naPole && q.pauza) return; // шторка паузы: её кнопки — не бой
+    const [x, y] = q.mir(e.clientX, e.clientY), r = LG.kas([okr(q.S.t), -1, okr(x), okr(y)]); if (!r) return; const z = { r, S: q.S, d: q.pod(x, y), mest: q.mest };
+    if (!naPole) { r[1] = KAS.ne_pole; r.push(imya(e.target)); return; } LG.vzyatHod(); if (q.pauza) ishod(z, KAS.pauza); else if (q.drag && !e.isPrimary && e.pointerId !== q.drag.id) ishod(z, KAS.vtoroj); else zhivye.set(e.pointerId, z); }, true);
+  okno.addEventListener('pointerdown', e => { const z = zhivye.get(e.pointerId), q = sost(); if (!z) return; if (q.drag && q.drag.id === e.pointerId) { z.g = q.drag; return; } // жест начат: исход скажет отрыв
+    zhivye.delete(e.pointerId); const h = LG.vzyatHod(); ishod(z, h != null ? h : z.mest ? KAS.predmet : z.d && z.d.vlad !== 1 ? KAS.chuzhaya : KAS.pusto); });
+  const konec = e => { const z = zhivye.get(e.pointerId); if (!z) return; zhivye.delete(e.pointerId); const q = sost(), h = LG.vzyatHod(); if (q.S !== z.S) return;
+    ishod(z, e.type === 'pointercancel' ? KAS.poteryan : h != null ? h : q.pauza ? KAS.pauza : z.g && !z.g.ist.size && z.g.otnyali != null ? KAS.otnyali : q.vybrano ? KAS.vybor : KAS.otmena); };
+  okno.addEventListener('pointerup', konec); okno.addEventListener('pointercancel', konec);
 }
 
 // Разбор одного лога в числа: кто вёл, сколько раз сменился лидер, темп, законы. Для сводки и сторожа.
