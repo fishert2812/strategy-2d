@@ -1,5 +1,5 @@
 // kletka.js — живая клетка: то же мягкое Ядро, что в бою (яркий край, полупрозрачное тело), только внутри видно ядро и нити, а наружу растут отростки с импульсами.
-// const K = sozdat(холст); K.razmer(ш, в, плотность); K.ris([{ x, y, r, cvet: [r,g,b], rost 0..1, svet 0..1, naklon: [x, y], palec: [x, y, сила], volna: секунд с касания, zerno, chisto — меньше и крупнее ветвей (клетка поменьше), tiho 0..1 }], t); K.iskry([{ x, y, r, cvet, a }]) — точки света поверх
+// const K = sozdat(холст); K.razmer(ш, в, плотность); K.ris([{ x, y, r, cvet: [r,g,b], rost 0..1, svet 0..1, naklon: [x, y], palec: [x, y, сила], volna: секунд с касания, zerno, chisto — меньше и крупнее ветвей (клетка поменьше), tiho 0..1, kraj: [верх, низ] — за этими высотами ветви гаснут, не ложатся на слова и кнопки }], t); K.iskry([{ x, y, r, cvet, a }]) — точки света поверх
 const TAU = Math.PI * 2;
 const sl = z => { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const nrm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
@@ -19,18 +19,18 @@ vec3 pov(vec3 p){float a=U+N.x,b=N.y;p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.x
 vec3 mesto(vec3 p,float s,float id){float k=min(s,2.4);p+=(id<.001?.008:.045)*k*k*vec3(sin(t*.8+id*31.+s*1.4),sin(t*.66+id*17.+s*1.7),cos(t*.73+id*23.+s));p=mix(normalize(p)*.8,p,G);if(id<.001)return p;p=pov(p);vec2 d=F.xy-p.xy;p.xy+=d*F.z*exp(-dot(d,d)*.9)*smoothstep(.1,1.2,s)*.55;return p;}
 vec2 ekr(vec3 p){return (M.xy+p.xy*M.z*vec2(1,-1)/(1.-p.z*.13))/E*2.-1.;}
 `;
-const VS = OB + `layout(location=0)in vec3 p;layout(location=1)in vec3 d;layout(location=2)in vec4 q;layout(location=3)in float ur;uniform float H;out float v,s,z,id,w,vn;
-void main(){vec3 a=mesto(p,q.z,q.w),b=mesto(p+d*.02,q.z+.02,q.w);vec2 e=normalize(b.xy-a.xy+1e-5);float rr=max(q.y*mix(.3,1.,G),1.1/M.z);if(H>1.5)rr=rr*1.3+.075;a.xy+=vec2(-e.y,e.x)*q.x*rr;v=q.x;s=q.z;z=a.z;id=q.w;vn=length(a.xy);w=min(1.,q.y*M.z/1.1);vec2 g=ekr(a);gl_Position=vec4(g.x,-g.y,0,1);}`;
+const VS = OB + `layout(location=0)in vec3 p;layout(location=1)in vec3 d;layout(location=2)in vec4 q;layout(location=3)in float ur;uniform float H;uniform vec2 Z;out float v,s,z,id,w,vn,kk;
+void main(){vec3 a=mesto(p,q.z,q.w),b=mesto(p+d*.02,q.z+.02,q.w);vec2 e=normalize(b.xy-a.xy+1e-5);float rr=max(q.y*mix(.3,1.,G),1.1/M.z);if(H>1.5)rr=rr*1.3+.075;a.xy+=vec2(-e.y,e.x)*q.x*rr;v=q.x;s=q.z;z=a.z;id=q.w;vn=length(a.xy);w=min(1.,q.y*M.z/1.1);vec2 g=ekr(a);float yy=M.y-a.y*M.z;kk=smoothstep(Z.x,Z.x+26.,yy)*smoothstep(Z.y,Z.y-26.,yy);gl_Position=vec4(g.x,-g.y,0,1);}`;
 const FSo = `#version 300 es
-precision highp float;in float v,s,z,id,w,vn;out vec4 o;uniform vec3 C;uniform float t,G,H,L,st,vo;uniform vec3 M;
+precision highp float;in float v,s,z,id,w,vn,kk;out vec4 o;uniform vec3 C;uniform float t,G,H,L,st,vo;uniform vec3 M;
 void main(){if(st*z<0.)discard;float gl=(.34+.66*smoothstep(-1.9,1.3,z))*(z>0.?mix(.12,1.,smoothstep(.78,1.08,vn)):1.),f=0.;
 for(int i=0;i<2;i++){float x=fract(t*.23+id*3.7+float(i)*.5)*5.2-.3;float d=s-x;f+=.8*exp(-d*d*(d>0.?110.:16.));}
 float dv=s-vo*4.6;f+=vo<1.4?.85*exp(-dv*dv*(dv>0.?60.:7.)):0.;
 float tl=exp(-s*.62)*L;vec3 c;float a;
-if(H>1.5){float g=exp(-v*v*4.5)-.011;a=g*(.10+.34*f+.12*tl)*gl;c=mix(C,vec3(1),.12)*a;o=vec4(c*G,0.);return;}
+if(H>1.5){float g=exp(-v*v*4.5)-.011;a=g*(.10+.34*f+.12*tl)*gl;c=mix(C,vec3(1),.12)*a;o=vec4(c*G*kk,0.);return;}
 float n=sqrt(max(0.,1.-v*v)),kr=pow(1.-n,1.4);
 c=C*(.24+.55*kr+.55*tl)+mix(C,vec3(1),.55)*(n*n*n)*(.10+.38*tl)+mix(C,vec3(1),.72)*f*(.5+.7*n);
-a=(1.-pow(abs(v),6.))*mix(.55,1.,w)*(.55+.45*G)*smoothstep(3.3,2.,s);o=vec4(c*gl*a,a*.62*gl)*smoothstep(0.,.25,G)*mix(smoothstep(3.2,1.2,s),1.,smoothstep(20.,60.,M.z));}`;
+a=(1.-pow(abs(v),6.))*mix(.55,1.,w)*(.55+.45*G)*smoothstep(3.3,2.,s);o=vec4(c*gl*a,a*.62*gl)*smoothstep(0.,.25,G)*mix(smoothstep(3.2,1.2,s),1.,smoothstep(20.,60.,M.z))*kk;}`;
 const VT = `#version 300 es
 precision highp float;layout(location=0)in vec2 p;uniform vec2 E;uniform vec3 M;out vec2 u;void main(){u=p*2.6;vec2 g=(M.xy+u*M.z*vec2(1,-1))/E*2.-1.;gl_Position=vec4(g.x,-g.y,0,1);}`;
 const FT = OB.replace('#version 300 es\n', '#version 300 es\nprecision highp sampler3D;') + `in vec2 u;out vec4 o;uniform sampler2D Y;uniform float Yr;uniform vec3 C;uniform float L,vo,st,A;
@@ -47,9 +47,9 @@ void main(){vec2 q=(gl_FragCoord.xy/Yr*2.-1.)/(1.-1./Yr);float r2=min(dot(q,q),1
 vec3 n=vec3(q,z),c=vec3(0);float T=1.;const int Ns=9;float h=2.*z/float(Ns),al=-(U+N.x),be=-N.y;mat2 mb=mat2(cos(be),-sin(be),sin(be),cos(be)),ma=mat2(cos(al),-sin(al),sin(al),cos(al));vec3 k=n,dk=vec3(0,0,-h);k.z-=h*.5;k.yz=mb*k.yz;k.xz=ma*k.xz;dk.yz=mb*dk.yz;dk.xz=ma*dk.xz;vec3 sd=vec3(0,t*.012,0);
 for(int i=0;i<Ns;i++){float nz=texture(S,k*.42+sd).r,m=1.-abs(2.*texture(S,k*.95+nz*.35).r-1.),f=m*m*m;f*=f;float d2=dot(k,k),ya=exp(-d2*(15.-9.*nz)),den=f*(.9-.5*d2)+.05*nz;vec3 sv=mix(C,vec3(1.,.95,.86),.25+.6*ya)*(.10+1.5*exp(-d2*2.6)*(.75+.35*L+vs));
 c+=T*sv*(den*2.3+ya*(1.5+1.0*L+2.*vs)*(.35+1.1*nz))*h;T*=exp(-(den*1.2+.35)*h);k+=dk;}o=vec4(sqrt(min(c,4.)*.25),1);}`;
-const VP = OB + `layout(location=0)in vec3 p;layout(location=2)in vec4 q;out float z,s,id;void main(){vec3 a=mesto(p,q.z,q.w);z=a.z;s=q.z;id=q.w;vec2 g=ekr(a);gl_Position=vec4(g.x,-g.y,0,1);gl_PointSize=max(3.,q.y*M.z*2.6);}`;
+const VP = OB + `layout(location=0)in vec3 p;layout(location=2)in vec4 q;uniform vec2 Z;out float z,s,id,kk;void main(){vec3 a=mesto(p,q.z,q.w);float yy=M.y-a.y*M.z;kk=smoothstep(Z.x,Z.x+26.,yy)*smoothstep(Z.y,Z.y-26.,yy);z=a.z;s=q.z;id=q.w;vec2 g=ekr(a);gl_Position=vec4(g.x,-g.y,0,1);gl_PointSize=max(3.,q.y*M.z*2.6);}`;
 const FP = `#version 300 es
-precision highp float;in float z,s,id;out vec4 o;uniform vec3 C;uniform float t,G;void main(){vec2 u=gl_PointCoord*2.-1.;float d=dot(u,u),x=fract(t*.23+id*3.7)*5.2-.3,b=exp(-pow(s-x-.1,2.)*5.);float g=exp(-d*5.)-.007;o=vec4(mix(C,vec3(1),.5)*max(g,0.)*(.28+1.6*b)*(.35+.65*smoothstep(-2.,1.4,z))*G,0.);}`;
+precision highp float;in float z,s,id,kk;out vec4 o;uniform vec3 C;uniform float t,G;void main(){vec2 u=gl_PointCoord*2.-1.;float d=dot(u,u),x=fract(t*.23+id*3.7)*5.2-.3,b=exp(-pow(s-x-.1,2.)*5.);float g=exp(-d*5.)-.007;o=vec4(mix(C,vec3(1),.5)*max(g,0.)*(.28+1.6*b)*(.35+.65*smoothstep(-2.,1.4,z))*G*kk,0.);}`;
 const FF = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 E;uniform vec2 N;uniform float t;uniform float D;uniform vec3 A,B;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float pyl(vec2 p,float m,float s){p*=m;vec2 i=floor(p),f=fract(p)-.5;float q=h(i+s);if(q<.72)return 0.;vec2 c=(vec2(h(i+7.+s),h(i+3.+s))-.5)*.6;float d=length(f-c);return exp(-d*d*(q>.96?130.:700.))*(.35+.65*sin(t*(.4+q)+q*40.)*.5+.3);}
@@ -69,7 +69,7 @@ export function sozdat(cv) { const g = cv.getContext('webgl2', { antialias: true
     g.activeTexture(g.TEXTURE0); if (q.sch++ % 2) return; g.bindFramebuffer(g.FRAMEBUFFER, q.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, q.x, 0); g.viewport(0, 0, n, n); g.disable(g.BLEND); g.bindVertexArray(kv); g.useProgram(pV.p);
     g.uniform2f(pV.u('N'), ...(k.naklon || [0, 0])); g.uniform1f(pV.u('U'), .6 * Math.sin(t * .27 + (k.zerno || 0))); g.uniform1f(pV.u('t'), t); g.uniform1f(pV.u('L'), k.svet ?? .5); g.uniform1f(pV.u('vo'), k.volna ?? 9); g.uniform1f(pV.u('Yr'), n); g.uniform3f(pV.u('C'), ...k.cvet); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, cv.width, cv.height); g.enable(g.BLEND); };
-  const obshch = (p, k, t) => { g.useProgram(p.p); g.uniform2f(p.u('E'), W, Hh); g.uniform3f(p.u('M'), k.x, k.y, k.r); g.uniform2f(p.u('N'), ...(k.naklon || [0, 0])); const f = k.palec || [0, 0, 0]; g.uniform3f(p.u('F'), ...f); g.uniform1f(p.u('t'), t); g.uniform1f(p.u('G'), k.rost ?? 1); g.uniform1f(p.u('U'), .6 * Math.sin(t * .27 + (k.zerno || 0))); g.uniform3f(p.u('C'), ...k.cvet); g.uniform1f(p.u('L'), k.svet ?? .5); g.uniform1f(p.u('vo'), k.volna ?? 9); };
+  const obshch = (p, k, t) => { g.useProgram(p.p); g.uniform2f(p.u('E'), W, Hh); g.uniform3f(p.u('M'), k.x, k.y, k.r); g.uniform2f(p.u('N'), ...(k.naklon || [0, 0])); const f = k.palec || [0, 0, 0]; g.uniform3f(p.u('F'), ...f); g.uniform2f(p.u('Z'), ...(k.kraj || [-1e4, 1e4])); g.uniform1f(p.u('t'), t); g.uniform1f(p.u('G'), k.rost ?? 1); g.uniform1f(p.u('U'), .6 * Math.sin(t * .27 + (k.zerno || 0))); g.uniform3f(p.u('C'), ...k.cvet); g.uniform1f(p.u('L'), k.svet ?? .5); g.uniform1f(p.u('vo'), k.volna ?? 9); };
   K.ris = (sp, t) => { g.disable(g.BLEND); g.useProgram(pF.p); g.bindVertexArray(kv); const a = sp[0], b = sp[1]; g.uniform2f(pF.u('E'), W, Hh); g.uniform1f(pF.u('D'), D); g.uniform1f(pF.u('t'), t); g.uniform2f(pF.u('N'), ...(a.naklon || [0, 0])); g.uniform3f(pF.u('A'), a.x, a.y, .55 + .45 * (a.svet ?? .5)); g.uniform3f(pF.u('B'), b ? b.x : 0, b ? b.y : 0, b ? .8 : 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
     let nom = 0; for (const k of sp) { const q = k.rost > .01 ? der(k.zerno || 1, k.niz, k.chisto) : null, otr = st => { if (!q) return; g.bindVertexArray(q.a); obshch(pO, k, t); g.uniform1f(pO.u('st'), st); for (const H of [7, 1]) { g.uniform1f(pO.u('H'), H); g.drawElements(g.TRIANGLES, q.n, g.UNSIGNED_SHORT, 0); } }, telo = st => { g.bindVertexArray(kv); obshch(pT, k, t); g.uniform1f(pT.u('st'), st); g.uniform1f(pT.u('A'), k.tiho ?? 1); g.uniform1i(pT.u('Y'), 2); g.uniform1f(pT.u('Yr'), nk); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
