@@ -52,7 +52,7 @@ export function sozdat(c) {
       if (zov.id && !zov.pismo && (zov.otv === 'net' ? t - zov.otvT > K.otkaz_s : e > (zov.otv === 'boj' ? K.zov_boj_s : K.zov_s))) { if (zov.ssylka) zov.pismo = true; else otmenit(); } }
     if (kodIshu && t > kodIshu) { kodIshu = 0; kodSt = 'net_koda'; ssyl = null; c.razojtis(); }
     vhodyashchij(t); if (t - pokazT > .2) { pokazT = t; pokazat(); } }
-  setInterval(shag, 100);
+  setInterval(shag, 100); setTimeout(() => gruz().catch(() => {}), 1500); // тексты экрана берём заранее: пропадёт интернет — экран всё равно откроется и скажет об этом
 
   // ——— мой зов ———
   function otmenit() { if (zov && zov.id && !zov.pismo) { c.zovi(zov.id, 'snyat'); otmT[zov.id] = T() + K.snova_s; } zov = null; if (!(V && V.byl)) { V = null; c.razojtis(); } pokazat(); }
