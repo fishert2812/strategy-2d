@@ -1,0 +1,16 @@
+{
+ "_": "Единые имена на всю игру (доска, 170; design/versiya_3/imena.md). net — слова, которых в текстах игрока быть не должно (регулярное выражение, регистр не важен); raven — ключи, где слово одно на всю игру; gde — разделы neon.json и en.json, которые видит игрок.",
+ "gde": ["tekst", "soperniki.spisok", "put", "svob.uroki_slova", "svob.kak_igrat", "kak_igrat"],
+ "net": {
+  "ru": ["узел|узл(а|у|ом|е|ы|ов|ам|ами|ах)", "босс\\p{L}*", "нейрон\\p{L}*", "переиграть", "повторить партию", "начать заново", "в меню", "на карту", "шашлык"],
+  "en": ["boss(es)?", "salvos?", "neurons?", "retry", "replay match", "with a friend", "skewer"]
+ },
+ "raven": {
+  "Ещё раз|Play again": ["sozv.pere3", "sozv.esche", "itog.kn_esche", "itog.kn_revansh", "menu.revansh", "menu.povtorit"],
+  "Заново|Restart": ["pauza.zanovo", "menu.zanovo"],
+  "Домой|Home": ["nebo_dom.domoj", "menu.v_menu", "sozv.fin_dom"],
+  "Вдвоём|2 Players": ["ramka.vdvoem", "vdvoem.zagolovok", "vdvoem.s_drugom"]
+ },
+ "pary": ["svob.uroki_slova"],
+ "bez_roda": ["itog.razbit", "itog.ustoyal", "menu.razbit", "menu.ustoyal"]
+}
