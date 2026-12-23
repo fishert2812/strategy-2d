@@ -13,7 +13,7 @@ export function novyj(K, seed, sila = 0.3) {
       if (!pl.every(d => Math.hypot(d.x - x, d.y - y) >= P.mezhdu) || Math.hypot(2 * x, 2 * y) < P.mezhdu) continue; const n = Math.round(mezh(...(svoi ? Z.nachalo : Z.nichyi), r()));
       post(x, y, 'pl', svoi ? 1 : 0, n); post(-x, -y, 'pl', svoi ? 2 : 0, n); i++; }
     if (i < par) continue;
-    for (let j = 2; j < pl.length; j += 2) { const c = videnie(S, pl[j]).filter(q => q.tip !== 'hq' && (pl[j].vlad !== 1 || q.vlad !== 2)); if (!c.length) break; const vp = pl[j].y < 0 ? 1 : -1, q = c.map(q => [q, (q.y - pl[j].y) * vp / dal(q, pl[j]) + r() * Z.vzglyad_shum]).sort((a, b) => b[1] - a[1])[0][0]; pl[j].a = Math.atan2(q.y - pl[j].y, q.x - pl[j].x); pl[j + 1].a = pl[j].a + Math.PI; } // начальные взгляды по порядку: нижние планеты смотрят вверх, верхние — вниз, зеркально. Поэтому за серединой волна поворачивает назад, и это видно заранее; в Ядро с порога никто не смотрит
+    for (let j = 2; j < pl.length; j += 2) { const c = videnie(S, pl[j]).filter(q => q.tip !== 'hq' && (pl[j].vlad !== 1 || q.vlad !== 2)); if (!c.length) break; const q = c[Math.floor(r() * c.length)]; pl[j].a = Math.atan2(q.y - pl[j].y, q.x - pl[j].x); pl[j + 1].a = pl[j].a + Math.PI; } // начальные взгляды: на соседа, зеркально; в Ядро с порога никто не смотрит
     if (pl.slice(2).some(d => { const q = kuda(S, d); return !q || q.tip === 'hq'; }) || volna(kopiya(S), 1, null, true) || pl.filter(d => d.vlad === 1 && d.tip !== 'hq').every(d => videnie(S, d).some(q => q.id === 1))) continue; // прямой дороги в Ядро со всех своих с порога нет
     pl[3].n += Z.vtoromu; S.nach = snimok(S); return S; }
   return novyj(K, seed + 7919, sila); }
@@ -37,8 +37,6 @@ export function volna(S, kto, id = null, proba = false, glub = 99) {
     k -= c.n; z.byl = c.vlad; c.vlad = kto; c.n = 0; z.chto = 'vzyal'; z.ost = k; gorel.add(c.id); d = c; }
   return zv; }
 
-// Дорога волны до хода: что будет, если зажечь планету id (a — если сперва повернуть). Ничего не меняет. Пустая планета показывает только свой взгляд.
-export function doroga(S, id, a = null) { const T = kopiya(S), d = T.pl[id]; if (a != null) d.a = a; if (d.n > 0) return volna(T, d.vlad || S.chej, id); const c = kuda(T, d); return [{ ot: id, do: c ? c.id : -1, k: 0, a: d.a, chto: 'vzglyad' }]; }
 export const mozhno = (S, id, zazhech) => { const d = S.pl[id]; return !S.itog && d.vlad === S.chej && d.tip !== 'hq' && (!zazhech || d.n > 0 && S.hod > 0); }; // первый ход партии — только поворот: замер, перевес первого хода 69 → 52 %
 // Ход: { id, a } — повернуть, { id } — зажечь. Вернёт звенья волны ([] — поворот).
 export function hoditi(S, h) { let zv = []; if (h.a != null) S.pl[h.id].a = h.a; else zv = volna(S, S.chej, h.id); S.hod++; if (!S.itog && !S.pl.some(d => d.vlad === 3 - S.chej && d.tip !== 'hq')) S.itog = S.chej; /* планет не осталось — ходить нечем, партия взята */ if (!S.itog) { S.chej = 3 - S.chej; if (S.hod % 2 === 0) { rost(S); if (S.hod >= S.K.zagovor.konec_hod) { sgorelo(S); } } } return zv; }

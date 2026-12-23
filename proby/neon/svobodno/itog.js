@@ -7,7 +7,7 @@ export function itogKnopki({ pobeda, tren, vyzov, zvezd, pere }, T = {}) { // г
 }
 // Что засчитывает партия (галочка pere): обычная и реванш на том же поле двигают узел и серию; переигровка зажжённого узла даёт
 // только звёзды; вызов дня и старый «Повторить партию» не засчитывают ничего.
-export const schet = p => !p ? { put: true, zvezdy: true } : p.karta != null || p.vyzov || p.povtor || p.vecher ? { put: false, zvezdy: false } : p.pere ? { put: false, zvezdy: true } : { put: true, zvezdy: true };
+export const schet = p => !p ? { put: true, zvezdy: true } : p.vyzov || p.povtor || p.vecher ? { put: false, zvezdy: false } : p.pere ? { put: false, zvezdy: true } : { put: true, zvezdy: true };
 export const luchshe = (zv, st, n) => n > (zv[st] || 0) ? { ...zv, [st]: n } : zv; // звёзды узла: в телефоне лучшее
 // o: pobeda, tren, vyzov (строка вызова дня), zv (звёзды строкой), zvPodsk (что даст следующую ☆), sobytie (что с узлом),
 // zvanie (новое звание), final, rekord (первый новый рекорд), stat (время и захваты). Вернёт [главная строка, мелкая строка].

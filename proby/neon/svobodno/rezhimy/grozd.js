@@ -16,14 +16,12 @@ export const dalnost = S => Q(S).dal + Math.max(0, S.t - Q(S).rastyot_s) * Q(S).
 // Дороги от Ядра по телу: id → id предыдущей. Чего нет в списке, то оторвано.
 export function telo(S, kto) { const k = S.pl[kto - 1], iz = new Map([[k.id, -1]]), och = [k]; while (och.length) { const a = och.shift(); for (const b of S.pl) if (b.vlad === kto && b.doma && !iz.has(b.id) && kasayutsya(a, b)) { iz.set(b.id, a.id); och.push(b); } } return iz; }
 export function doroga(S, id) { if (!S.pl[id].vlad || !S.pl[id].doma) return []; const iz = telo(S, S.pl[id].vlad), o = []; for (let i = id; i !== undefined && i >= 0; i = iz.get(i)) o.push(i); return o.reverse(); }
-// Собранные планеты бьют вместе с последней: берём дороги всех, каждую планету один раз. Последняя — та, откуда вылетит залп.
-export const vmeste = (S, id, eshche = []) => [...new Set([...eshche.flatMap(i => doroga(S, i)), ...doroga(S, id)])];
-export const vZalpe = (S, id, eshche) => vmeste(S, id, eshche).reduce((s, i) => s + Math.floor(S.pl[i].n * Q(S).dolya), 0);
+export const vZalpe = (S, id) => doroga(S, id).reduce((s, i) => s + Math.floor(S.pl[i].n * Q(S).dolya), 0);
 // Хватит ли залпа из a, чтобы взять c: считаем рост планеты за время полёта и броню Ядра.
-export const hvatit = (S, a, c, eshche) => { const Z = Q(S), hq = c.tip === 'hq', t = Z.razgon_s * vmeste(S, a.id, eshche).length / 4 + Z.za_s + dal(a, c) / Z.skor; return vZalpe(S, a.id, eshche) >= (c.n + (c.vlad ? t * (hq ? Z.rost_yadra : Z.rost) : 0)) * (hq ? Z.bronya : 1); };
+export const hvatit = (S, a, c) => { const Z = Q(S), hq = c.tip === 'hq', t = Z.razgon_s * doroga(S, a.id).length / 4 + Z.za_s + dal(a, c) / Z.skor; return vZalpe(S, a.id) >= (c.n + (c.vlad ? t * (hq ? Z.rost_yadra : Z.rost) : 0)) * (hq ? Z.bronya : 1); };
 export const gotova = (S, kto) => S.t >= S.zar[kto];
 
-export function zalp(S, id, ux, uy, eshche) { const d = S.pl[id], kto = d.vlad, Z = Q(S); if (S.itog || !kto || !d.doma || !gotova(S, kto)) return 0; const put = vmeste(S, id, eshche); let k = 0; for (const i of put) { const n = Math.floor(S.pl[i].n * Z.dolya); S.pl[i].n -= n; k += n; } if (!k) return 0; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L; S.zar[kto] = S.t + Z.zaryad_s; const z = S.nomer++, D = dalnost(S);
+export function zalp(S, id, ux, uy) { const d = S.pl[id], kto = d.vlad, Z = Q(S); if (S.itog || !kto || !d.doma || !gotova(S, kto)) return 0; const put = doroga(S, id); let k = 0; for (const i of put) { const n = Math.floor(S.pl[i].n * Z.dolya); S.pl[i].n -= n; k += n; } if (!k) return 0; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L; S.zar[kto] = S.t + Z.zaryad_s; const z = S.nomer++, D = dalnost(S);
   for (let j = 0; j < k; j++) { const a = (S.r() + S.r() - 1) * Z.shir, c = Math.cos(a), s = Math.sin(a), b = (S.r() * 2 - 1) * 0.3; S.iskry.push({ id: S.nomer++, z, vlad: kto, iz: id, x: d.x - uy * b, y: d.y + ux * b, vx: (ux * c - uy * s) * Z.skor, vy: (uy * c + ux * s) * Z.skor, put: 0, D, zhd: Z.razgon_s * put.length / 4 + j / k * Z.za_s, ves: 1 }); }
   S.sob.push({ tip: 'zalp', id, vlad: kto, k, ux, uy, x: d.x, y: d.y, sila: zazhat(k / 40), nomer: z, put }); return k; }
 
