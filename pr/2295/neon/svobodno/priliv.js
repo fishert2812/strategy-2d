@@ -3,8 +3,8 @@
 // Тело и край остаются цвета хозяина. Новых фигур вокруг планеты нет: кольцо судьи путали со щитом, заливка от края путала, чья планета.
 // Прогноз тот же, что у числа (ishod.js → potoki, um.js → prognoz); только вид, правил и прицела модуль не меняет.
 // Числа — neon.json → opyty, sv_priliv.pravka → svob.vid.priliv; раздела нет — вид прежний.
-import { prognoz } from './um.js?b=bd8a799';
-import { potoki } from './ishod.js?b=bd8a799';
+import { prognoz } from './um.js?b=90eaeb7';
+import { potoki } from './ishod.js?b=90eaeb7';
 
 // Видна ли сердцевина у планеты радиуса r: на крошке «Попкорна» от хозяина остался бы тонкий ободок, там судьбу говорит цвет числа (ishod.js).
 export const vidna = (P, r) => vkl(P) && r >= P.svob.vid.priliv.ot_r;
@@ -70,4 +70,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, holst; K: radius(d), CV
     vid: () => ({ n, zhar: +zhar.toFixed(2), ugrozy: Object.fromEntries(Object.entries(u).map(([id, q]) => [id, [q.kto, +q.f.toFixed(2)]])) }), // для сторожа и файла правды
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['bd8a799'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['90eaeb7'] = 1;
