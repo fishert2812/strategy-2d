@@ -22,12 +22,13 @@ export function sozdatItog(o) {
     const podryad = bylo.p + (pobeda ? 0 : 1), b = L.blizhe; /* у победы — сколько поражений было перед ней */ o.hran(SCHET, pobeda ? 0 : { k: z.klyuch, p: podryad, b: b == null ? bylo.b : bylo.b == null ? b : Math.min(b, bylo.b) });
     const vzyato = o.vzyato(), nomer = z.sluch ? undefined : vzyatoBoev(z.b, false) + 1, dalshe = !z.sluch && !z.pere && pobeda && o.chto() === 'faza'; tek = { ...z, pobeda, nomer };
     if (!dalshe && EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, pochemu: pobeda || !o.pochemu ? '' : o.pochemu(), prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' })) return;
-    otlet(pobeda, pobeda && !dalshe && nomer >= K.pohod); } // экрана нет только у последнего боя похода (домой, к финалу) и у стража, отступившего на второе поле: оно встаёт само
+    otlet(pobeda, pobeda && !dalshe && nomer >= K.pohod, dalshe); } // экрана нет только у последнего боя похода (домой, к финалу) и у стража, отступившего на второе поле: оно встаёт само
   let tek = null;
   const cvetno = f => { for (const e of polya()) if (e) f(e.style); };
   // Без экрана: победа относит поле к моему Ядру, поражение гасит его; следующее поле встаёт само. Дома — после пятого и после последнего боя
-  async function otlet(pobeda, dom) { zanyat = true; try { telo.add('itn'); await zhdat(.5); const m = o.S().doma.find(d => d.tip === 'hq' && d.y < 0) || { x: 0, y: -5 }, [x, y] = o.vPx(m.x, m.y);
-    cvetno(s => { s.transformOrigin = `${x}px ${y}px`; s.transition = 'transform 1.2s cubic-bezier(.2, .7, .2, 1), opacity 1.2s ease-in'; s.opacity = 0; if (pobeda) s.transform = 'scale(.17)'; }); await zhdat(1.2);
+  // Страж отступил на второе поле (faza): бой не кончен, поле никуда не летит — гаснет на месте за K.s.faza, иначе сжатая картинка на пустом экране читается как сбой
+  async function otlet(pobeda, dom, faza) { zanyat = true; try { telo.add('itn'); await zhdat(.5); const m = o.S().doma.find(d => d.tip === 'hq' && d.y < 0) || { x: 0, y: -5 }, [x, y] = o.vPx(m.x, m.y), t = faza ? K.s.faza : 1.2;
+    cvetno(s => { s.transformOrigin = `${x}px ${y}px`; s.transition = `transform ${t}s cubic-bezier(.2, .7, .2, 1), opacity ${t}s ease-in`; s.opacity = 0; if (pobeda && !faza) s.transform = 'scale(.17)'; }); await zhdat(t);
     if (dom) { o.domoj(); chisto(); return; } o.pohod(); cvetno(s => { s.transition = 'none'; s.transform = ''; }); void document.body.offsetWidth; cvetno(s => { s.transition = 'opacity .6s'; s.opacity = 1; }); telo.remove('itn'); o.gotovo(); setTimeout(chisto, 650); } catch (e) { chisto(); throw e; } finally { zanyat = false; } }
   function chisto() { telo.remove('itn', 'itnov'); cvetno(s => { s.transition = s.transform = s.transformOrigin = s.opacity = ''; }); }
   // Следующий бой: старое поле гаснет, новое собирается вокруг двух клеток, потом бой идёт
