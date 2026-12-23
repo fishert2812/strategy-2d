@@ -40,5 +40,5 @@ export function sozdatGlavnyj(o) {
   E = sozdat({ K: o.K, yaz: o.yaz, kasanie: k => { o.zvukVkl(); const f = DELA[k]; if (f) f(); }, ton: n => o.zvon(n) });
   setInterval(() => { if (E.otkryt() && !zanyat && o.vid() === 'dom') pokazat(); }, 1500); // друг вошёл в сеть, связь пропала
   addEventListener('online', () => pokazat()); addEventListener('offline', () => pokazat());
-  return { menu: () => pokazat(true), bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
+  return { menu: () => pokazat(true), igryVon: () => { if (I && I.otkryt()) I.zakryt(); }, bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
