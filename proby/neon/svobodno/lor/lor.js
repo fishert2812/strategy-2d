@@ -3,7 +3,7 @@
 // Адрес: ?k=smelo | ostorozhno | a | b — чьи бои растят сеть (zapisi.json, настоящие записи); ?slova=1 — подписи, какой бой что вырастил (для показа, в игре слов нет); ?ten=1 — у края сети видны почки, три возможных будущих; ?z=число — зерно.
 import { mesto, pyatno, zvezdy, tumannost } from '../nebo_igroka.js';
 import { krupinki, sozdatGL } from './svet.js';
-import { Z, zavesti } from './zvuk.js';
+import { Z, zavesti } from '../zvuk_vspyshki.js';
 import { sozdatSet } from './kset.js';
 import { sozdatRost, sluchaj } from './rozhdenie.js';
 const Q = new URLSearchParams(location.search), ZERNO = +(Q.get('z') || 3), CHI = ['smelo', 'ostorozhno', 'a', 'b'].includes(Q.get('k')) ? Q.get('k') : 'smelo', TEN = Q.get('ten') === '1', SLOVA = Q.get('slova') === '1', [K, D, ZP] = await Promise.all(['lor.json', 'boi.json', 'zapisi.json'].map(f => fetch(f).then(r => r.json()))), B = D.boi, $ = i => document.getElementById(i), P = K.polet, RS = K.risunok;

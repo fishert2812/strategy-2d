@@ -6,7 +6,7 @@
 // ус каждой планеты идёт по её пути к пальцу, знак раскола — планета придёт не туда, куда первая (zalp.js → celVed: большая часть веера первой), «N✦» — искры, что придут в цель первой.
 // Помощь осталась одна — пополнение своей планеты (палец на своей планете): каждая планета жеста сама берёт поправку на ветер (sim.js → pricel). Пополнение — не выстрел.
 // zalp_palec false — прежняя автонаводка от 21.12 (zalp_vstrecha): палец вёл только первую планету, каждая другая сама целила в планету, куда придёт залп первой, со своей поправкой на ветер.
-import { luch, pricel, svoyaVPustote, veer, rPop, zalp, zalpS, ryadKto, perezaryadVkl } from './sim.js';
+import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js';
 
 // Куда придут искры планеты d при точке tq — как sim.js → poslat: сначала «своя планета в пустоте», потом путь искр.
 export function kuda(S, P, d, tq) { const q = svoyaVPustote(S, P, d, tq) || tq, L = luch(S, P, d, q.x, q.y, q.cel == null ? -1 : q.cel); return { dom: L.konec === 'dom' ? L.dom : -1, konec: L.konec, L, q }; }
@@ -57,15 +57,6 @@ export const porogRaskola = (K, ved) => ved && K.raskol_dolya_ved != null ? K.ra
 export function dolya(S, P, d, tq, w, c0, n = 7) { if (c0 < 0 || !tq) return 0; const q = svoyaVPustote(S, P, d, tq) || tq, cel = q.cel == null ? -1 : q.cel, c = S.doma[cel], Sv = P.svob.svoya; let rb = w, k = 0;
   if (Sv && Sv.veer_k && !q.pust && c && c.vlad === d.vlad && c !== d) rb = Math.min(rb == null ? 0 : rb, Sv.veer_k * rPop(P, c) / (Math.hypot(c.x - d.x, c.y - d.y) || 1));
   for (const L of veer(S, P, d, q.x, q.y, cel, rb, n).luchi) if (L.dom === c0) k++; return k / n; }
-
-// Сколько искр вылетит из планеты d, когда палец отпустит жест: «N✦» у цели обязано показывать это же число.
-// zan — кто в этом жесте уже выстрелил (id → сколько искр): сам или его поднял «Ряд». Полный залп у планеты один; второй приказ того же жеста
-// по «Приказ не ждёт» (svob.tetiva) отдаёт долю min от остатка, без тетивы ждёт зарядки и в число не входит. Правило то же, что sim.js → poslat.
-export function zalpZhesta(S, P, d, zan) { if (!zan.has(d.id) || !perezaryadVkl(P)) return zalpS(S, P, d); const Tt = P.svob.tetiva; if (!Tt || !Tt.vkl) return 0;
-  const ost = Math.floor(d.n) - d.ochered.reduce((s, o) => s + o.ost, 0) - zan.get(d.id); return Math.max(0, Math.ceil(Math.ceil(ost * P.posyl.dolya) * Tt.min)); }
-// «Ряд»: кого поднимет выстрел планеты d жеста и сколько искр каждый даст. Кто уже выстрелил в этом жесте, второй раз не поднимается. Отмечает поднятых в zan.
-export function ryadZhesta(S, P, d, tq, zan) { const L = Math.hypot(tq.x - d.x, tq.y - d.y) || 1, ux = (tq.x - d.x) / L, uy = (tq.y - d.y) / L;
-  return ryadKto(S, P, d, tq, zan).map(id => { const c = S.doma[id], k = Math.ceil(zalp(P, c) * P.svob.ryad.sila); zan.set(id, k); return { d: c, k, tq: { ...tq, x: c.x + ux * 20, y: c.y + uy * 20, cel: -1 } }; }); }
 
 // Своя планета под пальцем. Палец в её круге — она. Иначе палец в круге другой планеты — касание той планеты, своей нет.
 // Иначе ближайшая своя, чей край не дальше kas клеток. Зона своей планеты одна и та же при живом выборе и без него: один палец — один ход.

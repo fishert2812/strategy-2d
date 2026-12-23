@@ -5,8 +5,8 @@ export const mezh = (a, b, k) => a + (b - a) * k, zazhat = (x, a = 0, b = 1) => 
 
 export function novyj(K, r_, seed, sila = 0.3, sled = 0, pervyj = false) {
   const r = rng(seed), P = K.pole, pl = [], S = { K, R: r_, r, t: 0, sila, pl, iskry: [], sob: [], itog: 0, nomer: 1, botT: K.bot.start_s, zamahi: [], luch: { 1: 0, 2: 0 } };
-  const post = (x, y, tip, vlad, n, q) => pl.push({ id: pl.length, x, y, tip, vlad, n, r: tip === 'hq' ? K.yadro.r : mezh(...K.planeta.r, q), rost: tip === 'hq' ? K.yadro.rost : mezh(...K.planeta.rost, q), potolok: tip === 'hq' ? K.yadro.potolok : K.planeta.potolok, zar: 0, och: [], udar: 0, zamah: 0, q });
-  post(0, -P.hq_y, 'hq', 1, K.yadro.start, 1); post(0, P.hq_y, 'hq', 2, K.yadro.start, 1);
+  const post = (x, y, tip, vlad, n, q) => pl.push({ id: pl.length, x, y, tip, vlad, n, r: tip === 'hq' ? K.yadro.r : mezh(...K.planeta.r, q), rost: tip === 'hq' ? K.yadro.rost_r?.[r_] ?? K.yadro.rost : mezh(...K.planeta.rost, q), potolok: tip === 'hq' ? K.yadro.potolok : K.planeta.potolok, zar: 0, och: [], udar: 0, zamah: 0, q });
+  const yad = K.yadro.start_r?.[r_] ?? K.yadro.start; post(0, -P.hq_y, 'hq', 1, yad, 1); post(0, P.hq_y, 'hq', 2, yad, 1);
   const par = P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1)), centr = r_ === 'sverhnovaya' ? K.sverhnovaya.svobodno : 0;
   const mesto = (x, y) => pl.every(d => Math.hypot(d.x - x, d.y - y) >= P.mezhdu) && Math.hypot(2 * x, 2 * y) >= P.mezhdu && Math.hypot(x, y) >= centr;
   if (pervyj && r_ === 'brosok') { const F = K.brosok.pervoe; for (const [x, y, n] of F.pl) { post(x, y, 'pl', 0, n, 0.5); if (x || y) post(-x, -y, 'pl', 0, n, 0.5); } S.botT = F.start_s; S.sila = F.sila; S.bronYa = F.bronya; S.mir_s = F.mir_s; S.medl = F.medl; pl[1].rost *= F.rost_sopernika; return S; } // первый бой: поле расставлено рукой, дорога к стене и от стены к Ядру свободна
@@ -20,7 +20,8 @@ export function novyj(K, r_, seed, sila = 0.3, sled = 0, pervyj = false) {
 const ruka = () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, n: 0, plod: 0 });
 
 export const szhatie = S => { const Z = S.K.szhatie; return zazhat((S.t - Z.s) / Z.za_s); };
-export const bronya = (S, d) => d.tip === 'hq' ? mezh(S.bronYa ?? S.K.yadro.bronya_r[S.R] ?? S.K.yadro.bronya, S.K.szhatie.bronya, szhatie(S)) : 1;
+// «Бросок» и «Сверхновая»: одна искра снимает единицу всегда, крепость Ядра — только его число и рост (АРИЗ design/rezhimy_2212/ariz_edinica_2312.md).
+export const bronya = (S, d) => d.tip === 'hq' && (S.bronYa ?? S.K.yadro.bronya_r[S.R]) !== 1 ? mezh(S.bronYa ?? S.K.yadro.bronya_r[S.R] ?? S.K.yadro.bronya, S.K.szhatie.bronya, szhatie(S)) : 1;
 export const zaryad = (S, d) => zazhat(1 - (d.zar - S.t) / S.K.zalp.zaryad_s); // 0 — только что выстрелила, 1 — заряжена
 export const vZalpe = (S, d) => Math.floor((d.n - d.och.reduce((s, z) => s + z.ost, 0)) * S.K.zalp.dolya * zaryad(S, d)); // незаряженная бросает сразу, но слабее — как в походе
 export const gotova = (S, d) => S.t >= d.zar && !d.och.length; // полный залп; компьютер ждёт его

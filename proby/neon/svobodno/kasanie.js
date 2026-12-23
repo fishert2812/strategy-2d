@@ -9,7 +9,7 @@ const SDVIG = 12, DERZHAT_MS = 700, ZHDAT_MS = 250, GASIT_MS = 1000; // пале
 export function berechKasanie(M, okno = window) { let z = null, gasit = 0, zhdem = 0;
   const knopka = e => { const b = e && e.closest && M.contains(e) ? e.closest('button[data-m]') : null; return b && !b.dataset.derzhi ? b : null; }, /* data-derzhi (pauza.js) — кнопка на удержание: касание её не нажимает, и мы не нажимаем */
     nazhat = b => { b.click(); gasit = performance.now() + GASIT_MS; };
-  const bezProkrutki = b => { for (let x = b; x; x = x.parentElement) { if (okno.getComputedStyle(x).touchAction === 'none') return true; if (x === M) return false; } return false; }, naEkrane = () => !M.ownerDocument.hidden, zabyt = () => { z = null; clearTimeout(zhdem); zhdem = 0; };
+  const bezProkrutki = b => { for (let x = b; x; x = x.parentElement) { const st = okno.getComputedStyle(x); if (/auto|scroll/.test(st.overflowY) && x.scrollHeight > x.clientHeight) return false; /* лист внутри меню едет сам: отмену дала прокрутка */ if (st.touchAction === 'none') return true; if (x === M) return false; } return false; }, naEkrane = () => !M.ownerDocument.hidden, zabyt = () => { z = null; clearTimeout(zhdem); zhdem = 0; };
   const otlozhit = (n, mozhno) => { clearTimeout(zhdem); zhdem = setTimeout(() => { zhdem = 0; if (n.b.isConnected && !n.b.disabled && M.classList.contains('on') && mozhno()) nazhat(n.b); }, ZHDAT_MS); };
   const otmenen = e => { const n = z; if (!n || !e.isPrimary) return; z = null; if (performance.now() - n.t0 < DERZHAT_MS && bezProkrutki(n.b)) otlozhit(n, naEkrane); };
   const otpustil = e => { const n = z; if (!n) return; const t = e.changedTouches ? e.changedTouches[0] : e; z = null; if (!t || Math.hypot(t.clientX - n.x, t.clientY - n.y) > SDVIG) return;
