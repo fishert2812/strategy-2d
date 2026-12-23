@@ -1,8 +1,0 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Neon, проба 3.0</title>
-<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#070818;color:#fff;font:700 20px -apple-system,system-ui,sans-serif}</style></head><body><p>Открываю свежую пробу</p><script>
-// Постоянный адрес пробы: узнаёт последний коммит ветки и открывает игру из него. GitHub не ответил за 3 с — открывает пачку, записанную здесь при выпуске.
-var ZAPAS = 'c748544e3266c097485c211be4e851c58d4bb294', kuda = function (s) { location.replace('https://rawcdn.githack.com/fishert2812/strategy-2d/' + s + '/proba3/igra/neon/svobodno/index.html' + location.search); }, byl = false,
-  raz = function (s) { if (!byl) { byl = true; kuda(/^[0-9a-f]{40}$/.test(s) ? s : ZAPAS); } };
-setTimeout(raz, 3000, ZAPAS);
-fetch('https://api.github.com/repos/fishert2812/strategy-2d/commits/claude%2Fproject-thread-48miiv', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ZAPAS; }).then(raz, function () { raz(ZAPAS); });
-</script></body></html>
