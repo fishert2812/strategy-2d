@@ -1,6 +1,6 @@
 // test_svob_final_proshedshij: игрок прошёл поход до версии с концом похода (метки neon_final_zalp нет). Первое «Играть» с главного показывает сцену «Залп из восьмидесяти», один раз;
 // после входа в зовущее поле метка стоит, идёт бой, и следующее «Играть» сцену не показывает. Тот же путь доигрывает сцену, закрытую посреди. АРИЗ: design/neon_dom/ariz_ekran_dvoih_2312.md
-// Самопроверка: с меткой «сцена показана» первое «Играть» сцену показать не должно. Запуск: node test_svob_final_proshedshij.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
+// Ждущий бой на случайном поле сцена не перебивает: сначала «Продолжить». Самопроверка: с меткой «сцена показана» первое «Играть» сцену показать не должно. Запуск: node test_svob_final_proshedshij.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const { chromium } = await import(process.env.PW), ADRES = process.argv[2], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 let plohih = 0, n = 0; const nado = (da, t, chto) => { n++; if (!da) plohih++; console.log(`  ${da ? 'ok ' : 'ПРОВАЛ'}  ${t}${da || chto === undefined ? '' : ' — ' + JSON.stringify(chto)}`); };
 const GALKI = ['sv_pravila17', 'sv_yasno_vid', 'sv_znaki', 'sv_glavnyj'];
@@ -23,4 +23,7 @@ const zhdat = async (p, da, s = 30) => { for (let i = 0; i < s * 4; i++) { const
   nado(!!s.metka && s.metka !== 'null', 'метка «сцена показана» стоит', s); nado(s.boj && !s.fin, 'после сцены идёт бой', s); nado(!osh.length, 'ошибок на странице нет', osh);
   await p.reload(); await p.waitForSelector('.gv [data-k="glav"]', { timeout: 30000 }); await p.waitForTimeout(2500); await p.tap('.gv [data-k="glav"]'); await p.waitForTimeout(2500); nado(!(await scena(p)), 'после перезапуска «Играть» сцену не повторяет'); await c.close(); }
 { const { c, p } = await otkryt(true); await p.tap('.gv [data-k="glav"]'); await p.waitForTimeout(3000); nado(!(await scena(p)), 'самопроверка: с меткой «сцена показана» первое «Играть» сцену не показывает'); await c.close(); }
+{ const { c, p, osh } = await otkryt(true); await p.tap('.gv [data-k="glav"]'); await p.waitForTimeout(4000); await p.tap('#pz'); await p.waitForTimeout(900); await p.locator('[data-m="dom"]').first().tap(); await p.waitForTimeout(3000);
+  await p.evaluate(() => localStorage.removeItem('neon_final_zalp')); /* бой на случайном поле ждёт, а сцену игрок ещё не видел */ const kn = (await p.locator('.gv [data-k="glav"]').textContent()).trim(); nado(kn === 'Продолжить', 'ждёт бой на случайном поле: на главном «Продолжить»', kn);
+  await p.tap('.gv [data-k="glav"]'); await p.waitForTimeout(3500); const s = await p.evaluate(() => ({ t: window.__neon.S.t, itog: window.__neon.S.itog, n: window.__neon.S.doma.length })); nado(!(await scena(p)) && s.n > 0 && !s.itog, '«Продолжить» возвращает в ждущий бой, сцена его не перебивает', s); nado(!osh.length, 'ошибок на странице нет (ждущий бой)', osh); await c.close(); }
 await b.close(); console.log(`прошедший поход и конец похода: проверок ${n}, плохо ${plohih}`); process.exit(plohih ? 1 : 0);
