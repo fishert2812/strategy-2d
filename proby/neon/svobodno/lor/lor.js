@@ -1,44 +1,56 @@
-// Проба лора «Вспышка» (АРИЗ design/neon_lor/ariz_vspyshka_2312.md): вселенная думает вспышками, и где вспыхнуло, остаётся свет.
-// Всё из настоящих 80 побед похода (boi.json). Небо: от Большого взрыва до сейчас. Мир: поле конца боя сворачивается в шар, на нём твои ходы идут заново.
-import { galaktika, mesto, pyatno, rnd, zvezdy, tumannost, CVS } from '../nebo_igroka.js';
+// Проба «Вспышка»: темнота, взрыв, полёт спиной вперёд, и сеть, которую игрок растит победами. АРИЗ: design/neon_lor/ariz_polet_i_set_2312.md. Прежняя версия навсегда в v1/.
+// Каждое касание импульса — одна победа. Коснулся зажжённого узла — внутри мир с настоящим боем похода (boi.json).
+// Адрес: ?k=smelo | ostorozhno | a | b — чьи бои растят сеть (zapisi.json, настоящие записи); ?slova=1 — подписи, какой бой что вырастил (для показа, в игре слов нет); ?ten=1 — у края сети видны почки, три возможных будущих; ?z=число — зерно.
+import { mesto, pyatno, zvezdy, tumannost } from '../nebo_igroka.js';
 import { krupinki, sozdatGL } from './svet.js';
 import { Z, zavesti } from '../zvuk_vspyshki.js';
-const [K, D] = await Promise.all(['lor.json', 'boi.json'].map(f => fetch(f).then(r => r.json()))), B = D.boi, $ = i => document.getElementById(i);
+import { sozdatSet } from './kset.js';
+import { sozdatRost, sluchaj } from './rozhdenie.js';
+const Q = new URLSearchParams(location.search), ZERNO = +(Q.get('z') || 3), CHI = ['smelo', 'ostorozhno', 'a', 'b'].includes(Q.get('k')) ? Q.get('k') : 'smelo', TEN = Q.get('ten') === '1', SLOVA = Q.get('slova') === '1', [K, D, ZP] = await Promise.all(['lor.json', 'boi.json', 'zapisi.json'].map(f => fetch(f).then(r => r.json()))), B = D.boi, $ = i => document.getElementById(i), P = K.polet, RS = K.risunok;
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a));
-const cv = $('fon'), X = cv.getContext('2d'), L = sozdatGL($('gl'), K), G = galaktika(), NEM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W, H, zv; const razmer = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; X.setTransform(d, 0, 0, d, 0, 0); L.razmer(W, H, d); zv = zvezdy(W, H, 190, 0.8, 5, 0.7); }; razmer(); addEventListener('resize', razmer);
-// Часы неба: бой за боем в настоящем порядке. Не вышло сразу — перед вспышкой столько же розовых проблесков, сколько было поражений.
-let konec = K.vzryv_s; for (const b of B) { b.g0 = konec; konec += K.mir_s * (0.45 + b.T / 700) + b.p * K.nojetraz_s; b.g1 = konec; b.sila = Math.min(2.2, 0.6 + b.h.length / 7 / 220 + b.p * 0.17); }
-// Новая победа будит похожие прежние: близкие по длине, числу ходов и упорству. Отклик летит искрой и гаснет.
-B.forEach((b, i) => { b.eho = B.slice(0, i).map((a, j) => [Math.abs(Math.log(a.T / b.T)) + Math.abs(a.h.length - b.h.length) / 500 + Math.abs(a.p - b.p) * 0.2 + (i - j < 5 ? 1 : 0), j]).sort((x, y) => x[0] - y[0]).slice(0, 3).map(q => q[1]); });
-L.pyl(B, mesto);
-const S = { vid: 'tma', t: 0, nebo: 0, i: -1, m: 0, zum: 0, palec: null, gor: -1, zvuk: -1, pov: 0.5, avto: true, u: 0 };
-const cvet = i => CVS[Math.floor(i / 16)], pyt = p => p ? `с ${['', '2-й', '3-й', '4-й', '5-й', '6-й', '7-й', '8-й', '9-й'][p]} попытки` : 'с первого раза', vr = t => `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}`, imya = b => b.k[0] === 'с' ? `Страж ${b.k[1]}` : `Бой ${b.k}`;
-const den = b => new Date(b.t + 288e5).getUTCDate() + ' декабря';
+const cv = $('fon'), X = cv.getContext('2d'), L = sozdatGL($('gl'), K); let R = sozdatRost(K.rost, ZERNO), POCH = []; const C = sozdatSet($('set'), R.G, RS, sluchaj(5)), VSE = K.rost.kletki.rozhd.boev, NEM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, zv; const razmer = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; X.setTransform(d, 0, 0, d, 0, 0); L.razmer(W, H, d); C.razmer(W, H, d); zv = zvezdy(W, H, 190, 0.8, 5, 0.7); }; razmer(); addEventListener('resize', razmer);
+for (const b of B) b.sila = Math.min(2.2, 0.6 + b.h.length / 7 / 220 + b.p * 0.17); // трудный бой горит ярче
+L.pyl(B.map(b => ({ ...b, g1: 1e6 })), mesto);
+const S = { vid: 'tma', t: 0, nebo: 0, i: -1, m: 0, zum: 0, palec: null, zvuk: -1, pov: 0, avto: true, u: 0, n: 0, sam: false, kam: null, volna: -99, zhd: 0 };
+const cvet = () => '#5cc4ff', pyt = p => p ? `с ${['', '2-й', '3-й', '4-й', '5-й', '6-й', '7-й', '8-й', '9-й'][p]} попытки` : 'с первого раза', vr = t => `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}`, imya = b => b.k[0] === 'с' ? `Страж ${b.k[1]}` : `Бой ${b.k}`;
+const tiho = () => $('kn').classList.toggle('tiho', S.vid === 'nebo' && S.n < VSE); // пока сеть растёт, кнопки не спорят с импульсом
 const slovo = (h, da = true) => { const e = $('pod'); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } e.classList.toggle('da', da && !!h); };
-const knopki = (a, b) => { $('kn').classList.toggle('da', !!b); if (b) { $('a').textContent = a; $('b').textContent = b; } };
+const knopki = (a, b) => { $('kn').classList.toggle('da', !!b); if (b) { $('a').textContent = a; $('b').textContent = b; $('b').style.display = ''; } };
 // Моменты мира в секундах от касания: налёт камеры, поле замерло, свернулось в шар, ходы, тишина, вспышка.
 const M = {}; { let s = K.nalet_s; for (const k of ['zamer', 'shar', 'hod', 'tish', 'rassvet']) { M[k] = s; s += K[k + '_s']; } M.vse = s; }
 const vmir = (i, ryadom) => { S.vid = 'mir'; S.i = i; S.blizko = ryadom; S.m = ryadom ? K.nalet_s - 0.4 : 0; /* соседний мир: камера уже близко */ S.avto = true; S.zvuk = 0; S.u = 0; L.mir(krupinki(B[i], i, K), B[i], Math.floor(i / 16)); knopki(); slovo(''); };
 const vnebo = () => { S.vid = 'uhod'; knopki(); slovo(''); };
 const svet = (x, y, r, c, a) => { if (a < 0.004) return; X.globalAlpha = Math.min(1, a); X.drawImage(pyatno(c), x - r, y - r, r * 2, r * 2); };
-const kuda = i => { const [u, v] = mesto(i), s = Math.sin(S.pov), c = Math.cos(S.pov); return [u * c - v * s, (u * s + v * c) * K.szh]; };
-
+const konec = K.vzryv_s + P.dl, zhivo = () => S.vid === 'nebo' && S.nebo > konec - 1.6, sled = () => S.n < VSE ? S.n : -1, vsp = i => S.nebo - C.T[i];
+// Готовой сети нет: пока бой не сыгран, известно только, откуда можно расти. Средняя почка — место, где дышит импульс.
+const zov = () => (POCH[1] || POCH[0] || { p: [0, 0, 0] }).p, putZ = s => { const p = (POCH[1] || POCH[0] || {}).put; if (!p) return zov(); const v = s * (p.length - 1), a = Math.min(p.length - 2, Math.floor(v)), f = v - a, U = R.G.U; return [0, 1, 2].map(k => U[p[a]][k] * (1 - f) + U[p[a + 1]][k] * f); };
+const rodit = () => { const b = ZP[CHI][S.n], h = R.nrav(b); R.rodit(b); POCH = R.pochki(); if (!TEN && POCH.length) { R.G.pusto = true; } C.zagruz(R.G); if (SLOVA && !S.sam && S.n < 12) slovo(`<small>${h.rana > 0.6 ? 'На волоске: излом' : h.skor > 0.62 ? 'Быстрая победа: далёкий прыжок' : h.skor < 0.42 ? 'Долгий бой: крупная клетка' : h.ohvat > 0.5 ? 'Много захватов: больше связей' : 'Победа: новая клетка'}</small>`); };
+// Победа: импульс уходит по ветви и через полсекунды зажигает узел.
+const pobeda = () => { const i = sled(); if (i < 0) return; rodit(); const p = C.put(i, 0), q = C.mesto(i), l = Math.hypot(p[0] - q[0], p[1] - q[1]); C.zazhech(i, S.nebo + (i ? Math.min(0.55, 0.12 + l / RS.skor) : 0.02)); S.n++; S.zhd = S.nebo; S.zvon = (S.zvon || []).concat(i); if (S.n === 1) knopki('Снова взрыв', 'Вырастить всю'); if (S.n === VSE) { S.sam = false; S.volna = S.nebo + 1; slovo('Это твой поход<small>Коснись узла: он помнит бой</small>'); knopki('Снова взрыв', 'Другой узор'); } };
+// Камера. Взрыв бросает нас назад: сначала быстро, потом всё медленнее. Затем её манит к импульсу, и дальше она отступает ровно настолько, насколько выросла сеть.
+const kam = dt => {
+  const t = S.nebo, F = H * P.f, u = Math.max(0, t - P.s), daleko = P.z0 + (P.z1 - P.z0) * (1 - Math.exp(-u * u / (u + 0.7) / P.tau)); let [x0, x1, y0, y1] = S.n ? C.kraj[S.n - 1] : [0, 0, 0, 0]; if (S.n < VSE) { const q = zov(), o = S.n ? 0.07 : 0; x0 = Math.min(x0, q[0] - o); x1 = Math.max(x1, q[0] + o); y0 = Math.min(y0, q[1] - o); y1 = Math.max(y1, q[1] + o); }
+  const cel = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.max(P.blizh, F * Math.max((x1 - x0) / 2 / (W * mix(0.46, P.polya[0], S.n / VSE)), (y1 - y0) / 2 / (H * P.polya[1]))) }, k = 1 - Math.exp(-dt * P.plav * mezh(t, konec - 1.8, konec + 0.4)); if (!S.kam || t < konec - 1.8) S.kam = { x: 0, y: 0, z: daleko }; else for (const q of ['x', 'y', 'z']) S.kam[q] += (cel[q] - S.kam[q]) * k;
+  const m = { ...S.kam, f: F, pov: S.pov, cy: mix(H * (0.43 + 0.04 * mezh(t, konec - 1.8, konec + 0.4)), H * 0.42, S.zum) }; if (S.i >= 0) { const q = C.mesto(S.i), c = Math.cos(S.pov), s = Math.sin(S.pov), e = 1 - Math.pow(1 - S.zum, 2.2), zz = q[2] * c - q[0] * s; m.x = mix(m.x, q[0] * c + q[2] * s, e); m.y = mix(m.y, q[1], e); m.z = zz + (m.z - zz) * Math.pow(P.nalet, S.zum); } return S.m_ = m;
+};
 function nebo(dt) {
-  const t = S.nebo, z = S.zum, R0 = W * 0.47, S1 = K.R / K.rw, mas = R0 * Math.pow(S1 / R0, z), c = S.i < 0 ? [0, 0] : kuda(S.i), q = S.i < 0 ? 0 : (1 / R0 - 1 / mas) / (1 / R0 - 1 / S1), kx = c[0] * q, ky = c[1] * q, cx = W / 2, cy = mix(H * 0.43, H * 0.42, z), px = cx - kx * mas, py = cy - ky * mas;
-  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; X.fillStyle = '#020107'; X.fillRect(0, 0, W, H); const ya = mezh(t, 0.7, K.vzryv_s);
-  X.globalAlpha = 0.5 * ya; X.drawImage(tumannost(5), -W * 0.1, -H * 0.1, W * 1.2, H * 1.2); X.globalAlpha = ya; X.drawImage(zv, 0, 0, W, H);
-  if (z < 0.55) G.ris(X, px, py, mas, K.szh, S.pov, 0.95 * (1 - mezh(z, 0.08, 0.46)));
+  const t = S.nebo, z = S.zum, m = kam(dt), cx = W / 2, cy = H * 0.43, ya = mezh(t, 0.7, K.vzryv_s);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; X.fillStyle = '#020107'; X.fillRect(0, 0, W, H); const mrak = 1 - (0.85 - 0.75 * S.n / VSE) * mezh(t, 2.6, konec - 1); /* после взрыва темнеет, победы снова зажигают небо */ X.globalAlpha = 0.42 * ya * mrak; X.drawImage(tumannost(5), -W * 0.1, -H * 0.1, W * 1.2, H * 1.2); X.globalAlpha = 0.5 * ya * mrak; X.drawImage(zv, 0, 0, W, H);
   X.globalCompositeOperation = 'lighter'; const vz = lim(t / K.vzryv_s, 0, 1);
   if (t > 0 && vz < 1) { const v = Math.exp(-t * 2.1); svet(cx, cy, 60 + 900 * (1 - Math.exp(-t * 5)), '#cfeeff', v); svet(cx, cy, 30 + 260 * (1 - Math.exp(-t * 3)), '#ffffff', v * 1.4); svet(cx, cy, 300, '#7a5cff', 0.5 * mezh(t, 0.1, 0.8) * (1 - vz)); }
   if (S.vid === 'tma') { const d = 0.6 + 0.4 * Math.sin(S.t * 2.2); svet(cx, cy, 5 + d * 3, '#ffffff', 0.9); svet(cx, cy, 34 + 12 * d, '#7fd8ff', 0.3 * d); }
-  while (S.gor < B.length - 1 && t >= B[S.gor + 1].g1 - 0.02) { S.gor++; G.zazhech(S.gor, 3, 0.55 + 0.45 * B[S.gor].sila); Z.mir(S.gor, B[S.gor].p); }
-  if (z < 0.8) for (let i = 0; i < B.length; i++) { const b = B[i]; if (t < b.g0) break; const [u, v] = kuda(i), x = px + u * mas, y = py + v * mas, vid = i === S.i ? 1 - mezh(z, 0.62, 0.8) : 1 - mezh(z, 0.2, 0.55);
-    if (t < b.g1) { const f = (t - b.g0) / K.nojetraz_s; if (f < b.p) svet(x, y, 22, '#ff3d8b', 0.9 * (1 - f % 1)); } else { const v0 = Math.exp(-(t - b.g1) * 3.2), r = 1.6 + 5.2 * Math.min(1.6, b.sila * b.sila) * (0.5 + (i * 0.618 % 1)); svet(x, y, r * (1 + 7 * v0 * b.sila), v0 > 0.25 ? '#e8faff' : cvet(i), (0.75 + v0) * vid); svet(x, y, r * 0.55, '#ffffff', vid); if (b.p > 2) svet(x, y, 13 + b.p, '#ffcf6a', 0.5 * vid);
-      const e = (Math.max(t, 0) - (t > konec + 1 && b.g2 ? b.g2 : b.g1)) / K.eho_s; if (t > konec + 1 && e > 0 && e < 3) svet(x, y, 26, '#e8faff', Math.exp(-e * 2) * vid); if (e < 1.9) for (const j of b.eho) { const [u2, w2] = kuda(j), X2 = px + u2 * mas, Y2 = py + w2 * mas, nx = (y - Y2) * 0.22, ny = (X2 - x) * 0.22; for (let n = 0; n < 16; n++) { const q = e - n * 0.013; if (q <= 0 || q >= 1) continue; const h = 4 * q * (1 - q); svet(mix(x, X2, q) + nx * h, mix(y, Y2, q) + ny * h, 6 - n * 0.26, n ? '#8fdcff' : '#ffffff', (1 - n / 16) * 0.8 * vid); } if (e >= 1) svet(X2, Y2, 17, '#dff6ff', Math.exp(-(e - 1) * 5) * vid); } } }
-  if (S.i >= 0 && S.vid === 'mir') { const x = px + c[0] * mas, y = py + c[1] * mas, k = mezh(z, 0, 0.3) * (1 - mezh(z, 0.7, 0.9)); svet(x, y, 14 + 90 * z, cvet(S.i), k); svet(x, y, 6 + 30 * z, '#ffffff', k); } // выбранный мир не пропадает: он растёт и раскрывается в поле
-  L.ris({ px, py, mas, pov: S.pov, vz, gt: t, vid: 1 - mezh(z, 0.05, 0.4), mal: t > konec ? 0.35 : 1 });
-  return [px + c[0] * mas, py + c[1] * mas, mas * K.rw];
+  C.ris(m, t, t - S.volna, mezh(t, P.s, P.s + 1.3) * (!S.n ? 1 - mezh(t, konec - 3, konec - 0.9) : 1) * (1 - mezh(z, 0.6, 0.92)), (t - P.gaz_s) * P.gaz_v);
+  L.ris({ px: cx, py: cy, mas: W * 0.47 * mix(1, 0.25, mezh(t, 2, 5)), pov: S.t * 0.03, vz, gt: -1, vid: 1 - mezh(t, 2.2, 4.2), mal: 1 }); // пыль взрыва остаётся вдали и тает
+  if (S.zvon) S.zvon = S.zvon.filter(i => { if (vsp(i) < 0) return true; if (!S.sam || i % 2) Z.mir(i, B[i].p); return false; });
+  let vy = [cx, m.cy]; for (let i = 0; i < S.n; i++) { const b = B[i], v = vsp(i), [x, y, d] = C.ekran(C.mesto(i), m); if (i === S.i) vy = [x, y]; if (v < 0 || d < 0.02) continue; const bl = Math.min(3.4, 1.7 / d + 0.35), vid = i === S.i ? 1 - mezh(z, 0.75, 0.95) : 1 - mezh(z, 0.3, 0.7), v0 = Math.exp(-v * 3), e = Math.max(0, t - S.volna - Math.hypot(...C.mesto(i)) * 1.25 / RS.skor), eh = t > S.volna && e > 0 ? Math.exp(-e * 3) * 0.6 : 0, r = (3.2 + 3.4 * Math.min(1.5, b.sila * b.sila) * (0.5 + i * 0.618 % 1)) * bl;
+    svet(x, y, W * 0.24 / d, '#1b4dff', (0.1 + (i ? 0 : 0.4 * S.n / VSE)) * vid * Math.min(1, v * 2)); svet(x, y, 9 * bl * v0 + C.telo(i) * m.f / d * (2.6 + 6 * v0 + 2 * eh), i === S.n - 1 ? '#ffb347' : '#4fb8ff', (0.4 + v0 + eh) * vid); svet(x, y, r * 0.62, '#ffffff', v0 * vid); }
+  if (C.rezh) C.rezh.forEach((o, q) => { if (o.hozyain >= S.n || S.nebo < C.T[o.hozyain]) return; if (S.sam && S.n > o.hozyain + 3 && C.T[o.n] > 1e5 && q % 2) C.zazhech(o.n, S.nebo); if (C.T[o.n] < 1e5) { const v = S.nebo - C.T[o.n], [x, y] = C.ekran(C.mestoR(q), m); if (v > 0) svet(x, y, 40 * Math.exp(-v * 3), '#ffffff', 0.9 * Math.exp(-v * 2)); return; } const [x, y] = C.ekran(C.mestoR(q), m), u = 0.5 + 0.5 * Math.sin(S.t * 2 + q * 1.7); svet(x, y, 17 + 5 * u, '#8a7bff', (0.35 + 0.35 * u) * (1 - z)); svet(x, y, 4, '#d9d2ff', 0.9 * (1 - z)); }); // тёмная клетка режима дышит: тут можно сыграть
+  if (TEN && !S.sam && S.n) for (const [k, o] of POCH.entries()) { const [x, y] = C.ekran(o.p, m), u = 0.5 + 0.5 * Math.sin(S.t * 1.3 + k * 2), a = mezh(t, S.zhd + 0.7, S.zhd + 1.8) * (1 - z); svet(x, y, 46 + 10 * u, '#3f6bff', 0.85 * a); svet(x, y, 11, '#bcd3ff', (0.5 + 0.3 * u) * a); } // почки: три возможных будущих
+  // манит: из живой сети к следующему узлу ползёт огонёк, и там зреет вспышка
+  const j = sled(), a = j >= 0 && zhivo() && !S.sam ? mezh(t, Math.max(konec - 1.4, S.zhd + 0.25), Math.max(konec - 0.4, S.zhd + 0.9)) * (1 - z) : 0; if (a > 0.01) { const [x, y] = C.ekran(zov(), m), f = (t % RS.ukaz_s) / RS.ukaz_s, u = 0.5 + 0.5 * Math.sin(t * 4.2 - 1.2); if (j) for (let k = 0; k < 14; k++) { const s = f * 1.25 - k * 0.03; if (s <= 0 || s >= 1) continue; const [X1, Y1] = C.ekran(putZ(s), m); svet(X1, Y1, 13 - k * 0.7, k ? '#ffb347' : '#fffaf0', a * (1 - k / 14) * 0.85); } svet(x, y, 52 + 26 * u, '#ffa030', a * (0.5 + 0.35 * u)); svet(x, y, 16 + 7 * u, '#ffffff', a); if (Math.sin(t * 4.2 - 1.2) > 0.2) { const q = (t * 4.2 - 1.4) % 6.283 / 2.74; if (q > 0 && q < 1) { X.globalAlpha = a * (1 - q) * 0.95; X.strokeStyle = '#ffe2ae'; X.lineWidth = 2.2; X.beginPath(); X.arc(x, y, 16 + 48 * q, 0, 7); X.stroke(); } } }
+  if (S.i >= 0 && S.vid === 'mir') { const k = mezh(z, 0, 0.3) * (1 - mezh(z, 0.8, 0.96)); svet(vy[0], vy[1], 14 + 90 * z, cvet(S.i), k); svet(vy[0], vy[1], 6 + 30 * z, '#ffffff', k); } // выбранный узел растёт и раскрывается в поле боя
+  return [vy[0], vy[1], K.R * Math.pow(0.017, 1 - z)];
 }
 function mir(x, y, r) {
   const m = S.m, b = B[S.i], hod = S.avto ? lim((m - M.hod) / K.hod_s, 0, 1) : S.u, ras = S.avto ? lim((m - M.rassvet) / K.rassvet_s, 0, 1) : 0, tish = S.avto && m < M.rassvet + 1 ? mezh(m, M.tish, M.tish + 0.14) : 0, posle = S.avto ? m - M.rassvet : 9, vsp = S.avto && m > M.rassvet ? Math.exp(-(m - M.rassvet) * 3.4) : 0;
@@ -46,21 +58,21 @@ function mir(x, y, r) {
   L.risMir({ x, y, r, hod, ras, tish, vsp, shar: mezh(m, M.shar, M.hod), posle, pole: mezh(r / K.R, 0.12, 0.4), udar: m > M.zamer ? Math.exp(-(m - M.zamer) * 6) : 0, kletka: W / 9.6 * r / K.R, t: S.t, cv: cvet(S.i), spin: 0.16 * Math.sin(Math.max(0, m - M.vse) * 0.35) });
   if (S.avto) { const n = (q, f) => { if (S.zvuk === q && m >= M[f]) { S.zvuk++; return true; } }; if (n(0, 'zamer')) Z.udar(); if (n(1, 'shar')) Z.svorot(K.shar_s); if (n(2, 'hod')) S.j = 0; if (n(3, 'tish')) Z.tish(); if (n(4, 'rassvet')) Z.vzryv(0.8);
     if (S.zvuk === 3) while (S.j < b.z.length && b.z[S.j] / b.T * 0.93 + K.impuls_s / K.hod_s <= hod) { Z.iskra(b.z[S.j + 1] === 1); S.j += 5; } }
-  if (m > M.rassvet + 0.5) { slovo(`${imya(b)}<small>${vr(b.T)}, ${pyt(b.p)}</small>`); knopki('Ко всем мирам', 'Следующий мир'); }
+  if (m > M.rassvet + 0.5) { slovo(`${imya(b)}<small>${vr(b.T)}, ${pyt(b.p)}</small>`); knopki('К сети', 'Следующий мир'); }
 }
 let p0 = performance.now(); function kadr(z) { requestAnimationFrame(kadr); if (document.hidden) { p0 = z; return; } shag(Math.min(0.05, (z - p0) / 1000)); p0 = z; }
 function shag(dt) {
-  S.t += dt; S.pov += dt * (NEM ? 0 : S.vid === 'nebo' && S.nebo < konec ? 0.045 : 0.012) * (1 - S.zum);
-  if (S.vid === 'nebo') { const do_ = S.nebo; S.nebo += dt; const b = B[lim(S.gor + 1, 0, 79)]; if (S.nebo > K.vzryv_s && S.nebo < konec) slovo(`${den(b)}<small>${imya(b)}${b.p ? ', ' + pyt(b.p) : ''}</small>`); else if (S.nebo > konec + 0.6) { slovo('Это твой поход<small>Коснись любого мира: он помнит твой бой</small>'); if (do_ <= konec + 0.6) knopki('Снова взрыв', 'Бой 4.2'); } }
-  if (S.vid === 'nebo' && S.nebo > konec + 1.5 && S.nebo > (S.dum || 0)) { S.dum = S.nebo + K.pokoj_s * (0.6 + Math.random() * 0.8); B[20 + Math.floor(Math.random() * 60)].g2 = S.nebo; } // и в покое небо думает: прежний бой вспыхнул и разбудил похожие
-  if (S.vid === 'mir') { S.m += dt; S.zum = S.blizko ? 1 : mezh(S.m, 0, K.nalet_s * 0.92); } if (S.vid === 'uhod') { S.zum = Math.max(0, S.zum - dt / 1.1); if (!S.zum) { S.vid = 'nebo'; S.i = -1; S.nebo = konec + 0.6; knopki('Снова взрыв', 'Бой 4.2'); } }
+  tiho(); S.t += dt; S.pov = NEM ? 0 : 0.16 * Math.sin(S.t * 0.17) * (1 - S.zum); // сеть чуть поворачивается, глубина видна, узлы не убегают из-под пальца
+  if (S.vid === 'nebo') { S.mot = S.mot && S.nebo < konec - 0.5; S.nebo += dt * (S.mot ? 6 : 1); if (S.sam && S.nebo > (S.sl || 0)) { S.sl = S.nebo + RS.sam_s; pobeda(); } if (S.n > 3 && !S.sam && S.nebo > S.volna + K.pokoj_s && S.nebo > S.zhd + 2) S.volna = S.nebo; /* в покое по всей сети проходит мысль */ if (!S.n && S.nebo > konec + 4) slovo('<small>Коснись импульса</small>'); }
+  if (S.vid === 'mir') { S.m += dt; S.zum = S.blizko ? 1 : mezh(S.m, 0, K.nalet_s * 0.92); } if (S.vid === 'uhod') { S.zum = Math.max(0, S.zum - dt / 1.1); if (!S.zum) { S.vid = 'nebo'; S.i = -1; knopki('Снова взрыв', S.n < VSE ? 'Вырастить всю' : 'Другой узор'); } }
   const zz = S.zum, q = nebo(dt); if (S.i >= 0) { if (S.vid === 'uhod') { S.zum = zz; X.globalAlpha = 1; S.m = Math.max(S.m, M.vse); L.risMir({ x: q[0], y: q[1], r: q[2], hod: 1, ras: 1, tish: 0, vsp: 0, posle: 9, shar: 1, pole: 1, udar: 0, kletka: W / 9.6, t: S.t, cv: cvet(S.i), spin: 0 }); } else mir(...q); }
 }
-const nachat = () => { S.vid = 'nebo'; S.nebo = 0; S.gor = -1; S.i = -1; S.zum = 0; S.dum = 0; for (const b of B) b.g2 = 0; G.chisto(); knopki(); slovo(''); Z.vzryv(1.2); };
-$('fon').addEventListener('pointerdown', e => { zavesti(); if (S.vid === 'tma') return nachat(); S.palec = { x: e.clientX, u: S.avto ? 1 : S.u, t: S.t }; if (S.vid === 'nebo') { if (S.nebo < konec) return;
-  const R = W * 0.47; let l = -1, dl = 34; B.forEach((b, i) => { const [u, v] = kuda(i), d = Math.hypot(W / 2 + u * R - e.clientX, H * 0.43 + v * R - e.clientY); if (d < dl) { dl = d; l = i; } }); if (l >= 0) vmir(l); } });
+const nachat = () => { Object.assign(S, { vid: 'nebo', nebo: 0, i: -1, zum: 0, n: 0, sam: false, mot: false, kam: null, volna: -99, zhd: 0, zvon: [], sl: 0 }); C.zanovo(); { R = sozdatRost(K.rost, ZERNO); POCH = []; C.zagruz(R.G); } knopki(); slovo(''); Z.vzryv(1.2); };
+$('fon').addEventListener('pointerdown', e => { zavesti(); if (S.vid === 'tma') return nachat(); S.palec = { x: e.clientX, u: S.avto ? 1 : S.u, t: S.t }; if (S.vid !== 'nebo') return; if (S.nebo < konec - 1) { if (S.nebo > 0.6) S.mot = true; return; } /* касание проматывает полёт */
+  const m = S.m_, j = sled(), d = i => { const [x, y] = C.ekran(i === S.n ? zov() : C.mesto(i), m); return Math.hypot(x - e.clientX, y - e.clientY); }; if (C.rezh && !S.sam) for (let q = 0; q < C.rezh.length; q++) { const o = C.rezh[q], [x, y] = C.ekran(C.mestoR(q), m); if (o.hozyain < S.n && C.T[o.n] > 1e5 && Math.hypot(x - e.clientX, y - e.clientY) < 26) { C.zazhech(o.n, S.nebo + 0.25); Z.iskra(true); slovo(`<small>${{ grozd: 'Гроздь', sverhnovaya: 'Сверхновая', zagovor: 'Заговор', brosok: 'Бросок' }[o.k]}</small>`); return; } } /* касание тёмной клетки режима — победа в нём */
+  let l = -1, dl = 30; for (let i = 0; i < S.n; i++) if (d(i) < dl) { dl = d(i); l = i; } if (j >= 0 && d(j) < 56 && d(j) < dl + 16) { slovo(''); pobeda(); } else if (l >= 0 && !S.sam) vmir(l); });
 // Палец по миру: влево — мысль идёт назад, вправо — вперёд. До конца вправо — снова вспышка.
 addEventListener('pointermove', e => { const p = S.palec; if (!p || S.vid !== 'mir' || S.m < M.rassvet + 0.5) return; const d = e.clientX - p.x; if (S.avto && Math.abs(d) < 8) return; const do_ = S.u; S.avto = false; S.u = lim(p.u + d / (W * 0.7), 0, 1); const b = B[S.i]; for (let j = 0; j < b.z.length; j += 5) { const q = b.z[j] / b.T; if ((q - do_) * (q - S.u) < 0) Z.iskra(b.z[j + 1] === 1); } });
 addEventListener('pointerup', () => { if (S.palec && S.vid === 'mir' && !S.avto) { S.avto = true; S.m = M.hod + S.u * K.hod_s; S.zvuk = 3; S.j = 0; const b = B[S.i]; while (S.j < b.z.length && b.z[S.j] / b.T <= S.u) S.j += 5; knopki(); slovo(''); } S.palec = null; });
-$('a').onclick = () => S.vid === 'mir' ? vnebo() : nachat(); $('b').onclick = () => { zavesti(); S.vid === 'mir' ? vmir((S.i + 1) % 80, true) : vmir(B.findIndex(b => b.k === '4.2')); };
-slovo('Коснись темноты'); window.__lor = { S, B, M, K, konec, shag, vmir, nachat, stop: () => { shag = null; } }; requestAnimationFrame(kadr);
+$('a').onclick = () => S.vid === 'mir' ? vnebo() : nachat(); $('b').onclick = () => { zavesti(); if (S.vid === 'mir') return vmir((S.i + 1) % S.n, true); if (S.n < VSE) { S.sam = true; slovo(''); $('b').style.display = 'none'; return; } location.search = `?k=${CHI}&z=${ZERNO + 1}${TEN ? '&ten=1' : ''}`; };
+window.__lor = { zov: () => C.ekran(zov(), S.m_), S, C, B, M, K, konec, vmir, nachat, pobeda }; requestAnimationFrame(kadr);
