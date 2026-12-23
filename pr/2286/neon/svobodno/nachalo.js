@@ -10,6 +10,9 @@ export function pora({ N, vkl, Q, hash, pobed, setevaya }) {
   return !pobed && !hash && !setevaya && (p === '1' || [...Q.keys()].every(k => N.adres_ok.includes(k)));
 }
 
+// Сколько боёв уже взято: по звёздам или по месту в походе. У старых сохранений звёзд может не быть, а поход пройден: это не новичок.
+export const projdeno = (zv, b) => Math.max(Object.keys(zv || {}).length, b ? ((b.blok || 1) - 1) * 5 + (b.uroven || 0) : 0);
+
 // c: N, S(), vPx, hran, pobed(), mt — удары и звон игры, tiho(), zvuk() — модуль звуков вспышки или null, NEM — «меньше движения»
 export function sozdat(c) {
   const N = c.N, B = document.body.classList; let cv = null, X, W, H, pl = 1, o = null, t = 0, tk = -1, p0 = 0, tkan = null, pyl = [], sloj, SX, videli = null, palec = null, sleditT = 0, byl = null, ZVU = null, molch = null;
@@ -62,20 +65,23 @@ export function sozdat(c) {
   }
   // Касание темноты. Рядом с Ядром оно достаётся и полю: тот же палец тянет выстрел. В другом месте поле его не видит.
   // За касанием приходит ещё и click, а под темнотой стоит пауза: в углу он открыл бы меню вместо боя. Гасим один ближайший.
-  function glushit() { const g = e => { e.stopPropagation(); e.preventDefault(); snyat(); }, snyat = () => removeEventListener('click', g, true); addEventListener('click', g, true); addEventListener('pointerup', () => setTimeout(snyat, 400), { once: true, capture: true }); }
+  function glushit() { const g = e => { e.stopPropagation(); e.preventDefault(); snyat(); }, snyat = () => removeEventListener('click', g, true); addEventListener('click', g, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => setTimeout(snyat, 400), { once: true, capture: true }); }
   const kas = e => { if (!cv || tk >= 0) return; const [yx, yy] = yadro(), rjadom = Math.hypot(e.clientX - yx, e.clientY - yy) < N.hvat; vspyhnut(rjadom ? yx : e.clientX, rjadom ? yy : e.clientY); if (!rjadom) { e.stopPropagation(); e.preventDefault(); glushit(); } else addEventListener('pointerup', () => setTimeout(c.snyat, 0), { once: true }); }; // первое касание без движения ничего не выбирает: иначе второе касание стреляет, а третье уже нет, и человек учится тыкать
   function ubrat() { if (!cv) return; cv.remove(); cv = null; sloj = null; tkan = null; pyl = []; if (palec) { palec.remove(); palec = null; } removeEventListener('pointerdown', kas, true); removeEventListener('resize', pererisovat); for (const d of c.S().doma) delete d.nachT; }
 
   // Слова боя ждут, пока рука молчит: N.slova_s секунд без выстрела при открытом поле. Повтор после поражения говорит сразу.
   function sledit() { clearInterval(sleditT); const S = c.S(); let s = 0; B.add('nachtiho'); sleditT = setInterval(() => { const S1 = c.S(); if (S1 !== S || S.poslano || S.itog) { clearInterval(sleditT); if (S1 === S) setTimeout(() => { if (c.S() === S) B.remove('nachtiho'); }, 700); /* строка гаснет невидимой */ return; } if (cv && tk < N.volna_s || document.querySelector('#menu.on')) return; s += 0.25; if (s >= N.slova_s) { clearInterval(sleditT); B.remove('nachtiho'); molch = S; } }, 250); }
+  // Итог перерисовывается (пришла картинка мига), и кнопка проявляется заново. Проявилась раз — касание уже не пропадает.
+  let gotov = null, zhdu = null; const dalshe = () => document.querySelector('#menu.itog button[data-m="dalshe"]'), vidna = k => +getComputedStyle(k).opacity > 0.9;
+  const zhdatKnopku = () => { const S = c.S(); if (gotov === S || zhdu === S) return; zhdu = S; const f = () => { const k = dalshe(); if (c.S() !== S) return; if (k && vidna(k)) gotov = S; else requestAnimationFrame(f); }; f(); }; // каждый кадр: на медленном телефоне кнопка бывает видна меньше десятой секунды
   // Первые итоги: слов и кнопок нет, поэтому касание в любом месте ведёт в следующий бой, как только кнопка проявилась.
-  addEventListener('click', e => { if (!B.contains('perv1') && !B.contains('perv2') || e.target.closest('button')) return; const k = document.querySelector('#menu.itog button[data-m="dalshe"]'); if (k && +getComputedStyle(k).opacity > 0.9) k.click(); });
+  addEventListener('click', e => { if (!B.contains('perv1') && !B.contains('perv2') || e.target.closest('button')) return; const k = dalshe(); if (k && (gotov === c.S() || vidna(k))) k.click(); });
   return {
     tma() { try { cv = document.createElement('canvas'); cv.id = 'nachalo'; sloj = document.createElement('canvas'); X = cv.getContext('2d'); SX = sloj.getContext('2d'); tkan = null; gruzi(); razmer(); document.body.appendChild(cv); addEventListener('pointerdown', kas, true); addEventListener('resize', pererisovat); p0 = performance.now(); ris(0); requestAnimationFrame(kadr); c.zvuk().then(z => { ZVU = z; }).catch(() => {}); return true; } catch (_) { try { ubrat(); } catch (_) {} return false; } },
     // Новая партия. nash — поход, урок до N.boev-й победы; proigr — сколько раз этот бой уже проигран.
     boj(nash, proigr) { const n = c.pobed(); B.toggle('nach1', nash && !n); B.remove('perv1', 'perv2'); clearInterval(sleditT); B.remove('nachtiho'); byl = nash ? n : null; if (nash && n < N.boev && !proigr) sledit(); },
     // Открылось меню v. Итоги первых N.itogov побед: первая — одна сеть, дальше ещё звезда и время.
-    menu(v) { const n = c.pobed(), it = v === 'itog' && c.S().itog === 1 && byl != null && n > byl; B.toggle('perv1', it && n === 1); B.toggle('perv2', it && n > 1 && n <= N.itogov); if (v !== 'itog') B.remove('nach1'); },
+    menu(v) { const n = c.pobed(), it = v === 'itog' && c.S().itog === 1 && byl != null && n > byl; if (it && n <= N.itogov) zhdatKnopku(); B.toggle('perv1', it && n === 1); B.toggle('perv2', it && n > 1 && n <= N.itogov); if (v !== 'itog') B.remove('nach1'); },
     pervyj: () => B.contains('nach1'), // бой до первой победы: рука ведёт до самого Ядра соперника
     molchit: () => molch === c.S(), // в этом бою рука молчала slova_s секунд: вместе со словом снова виден палец
     zhdet: () => !!cv && tk < 0, idet: () => !!cv, t: () => tk, ubrat,
