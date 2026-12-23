@@ -46,3 +46,5 @@ python3 tools/kartiny_seti/schet.py /tmp/s/dal.npz --nz 64 --rost 6 --melko 4.5 
 bash tools/kartiny_seti/dom.sh /tmp/s
 python3 tools/kartiny_seti/upakovka.py proby/neon/svobodno/lor/kartiny /tmp/s/dal.npz /tmp/s/dom21.npz /tmp/s/dom22.npz /tmp/s/dom23.npz
 ```
+
+Рост дома: вид сам берёт число побед из длины `boi` в `zagruz` (последний — следующий бой). Дом рисуется полностью, только если на дороге `okno` = 1; при меньшем рамка быстро исчезает. Числа — `dom_rost` в kartiny.json. `cvet.pole` 0…1 — цвета поля боя у моей клетки и врага, сейчас выключено.
