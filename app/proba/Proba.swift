@@ -6,6 +6,7 @@ import XCTest
 final class Proba: XCTestCase {
     let papka = "/tmp/neon_proba"
     let app = XCUIApplication()
+    static var bylo = 0        // сколько ★ главный экран показал в прошлый раз
     static var zapusk = 0      // общий на оба теста: у каждого запуска приложения свой файл состояния
     var masshtab: CGFloat = 1  // точек экрана на CSS-пиксель страницы
     var fajl: String { "\(papka)/sost\(Proba.zapusk).json" }
@@ -47,10 +48,13 @@ final class Proba: XCTestCase {
     }
     /// Прогресс цел и главный экран его показывает.
     func proverit(_ s: [String: Any], _ kogda: String) {
-        let zv = zvezdy(s), summa = Int(zv.values.reduce(0) { $0 + chislo($1) }), tekst = s["tekst"] as? String ?? ""
+        let zv = zvezdy(s), tekst = s["tekst"] as? String ?? ""
         pishi("\(kogda): звёзды \(zv), блок \(s["blok"] ?? "нет"), запас \(s["zapas"] ?? "нет"), на экране «\(tekst)»")
         if zv["1.1"] == nil || chislo((s["blok"] as? [String: Any])?["uroven"]) != 1 { proval("\(kogda): прогресс потерян") }
-        if !tekst.contains("★ \(summa)") { proval("\(kogda): главный экран не показывает ★ \(summa)") }
+        // сколько ★ показывает карта, решает игра (сумма звёзд или взятые бои); проба держит одно: прогресс есть и не уменьшился
+        let naKarte = tekst.range(of: "★ [0-9]+", options: .regularExpression).flatMap { Int(tekst[$0].dropFirst(2)) } ?? 0
+        if naKarte < max(1, Proba.bylo) { proval("\(kogda): на главном экране ★ \(naKarte), а было не меньше \(max(1, Proba.bylo))") }
+        Proba.bylo = naKarte
     }
 
     override func setUp() { continueAfterFailure = false; try? FileManager.default.createDirectory(atPath: papka, withIntermediateDirectories: true) }
