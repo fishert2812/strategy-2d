@@ -41,7 +41,7 @@ export function prochitatUhody(papka) {
 // partii — письма партий (prochitat): у захода без письма «выход» (связь не успела) конец виден по последней партии с тем же номером захода (m.zahod).
 export function uhody(uh, partii = [], novichok_do = 2) {
   const S = ['', '5. УХОДЫ (на каком экране и после чего игрок закрыл игру; последний «выход» каждого захода)'], posl = new Map();
-  for (const u of uh) if (u.m && u.m.vid === 'vyhod') posl.set(u.id + '/' + (u.m.n | 0), u);
+  for (const u of uh) if (u.m && u.m.vid === 'vyhod') { const k = u.id + '/' + (u.m.n | 0), b = posl.get(k); if (!b || u.t >= b.t) posl.set(k, u); } // две записи одного захода (перезагрузка страницы: у замера другая метка zamer.z) — один уход, позднейший
   const bez = new Map(); for (const p of partii) { const k = p.m && p.m.zahod ? p.id + '/' + p.m.zahod : '', u = k && posl.get(k); if (!k) continue; if (u && p.t > u.t) posl.delete(k); /* партия позже записи «выход»: запись устарела, новая не дошла */ if (!posl.has(k)) bez.set(k, p); }
   const hvost = () => { if (bez.size) { const b = [...bez.values()], n = f => b.filter(f).length; S.push(`  Заходов без письма «выход» (конец по последней партии захода): ${b.length} — победа ${n(p => p.m.itog === 1 && !p.m.brosil)}, поражение ${n(p => p.m.itog === 2 && !p.m.brosil)}, бросил ${n(p => p.m.brosil || !p.m.itog)}`); } return S.join('\n'); };
   if (!posl.size) { S.push('  Писем «выход» пока нет: они идут с версии игры, где есть posylka.vyhod.'); return hvost(); }

@@ -1,0 +1,46 @@
+// ekran_projdennye.js — экран «Пройденные бои», первый выпуск: поле боя по центру, каким оно стоит в миг начала, стрелки и смахивание листают бои, одна главная кнопка (описание игры, 07_pohod, раздел 7).
+// Только вид и касания. Хозяин зовёт vid(состояние) при каждой перемене, касания приходят в c.kasanie(что).
+// состояние: { sektor: 1…5 | 'dalnie', vzyato, iz — «взято 1 из 16», boj — номер, luchshee: '0:41' | '' (не взят), strazh, zhdet — этот бой ждёт («Продолжить»),
+//   sotretsya: номер ждущего повтора, который сотрёт вход в этот бой, | null, pervyj, posl — край списка (стрелка тусклая), pole: { doma: [{ x, y, r, vlad: 0|1|2 }] } — в клетках боя, мои внизу }
+// касания: 'nazad', 'sled', 'pred' (удержал стрелку — идут по v_sek в секунду), 'glav'. Поле, слова и пустое место касаний не отдают.
+// vhod(готово) — поле растёт до экрана за s.vhod, потом зовётся готово: хозяин включает бой.
+import { holst } from './holst_ekranov.js';
+for (const f of ['ekran_dvoih.css', 'ekran_projdennye.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), ugol = d => `<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, VLEVO = ugol('M11 2 2 11l9 9'), VPRAVO = ugol('m2 2 9 9-9 9');
+
+// c: { K — ekran_projdennye.json, yaz, kasanie(что), chas?, stop? }
+export function sozdat(c) {
+  const K = c.K, M = K.mesta, chas = c.chas || (() => performance.now() / 1000), kor = document.createElement('div'); kor.className = 'dv pb'; kor.style.cssText = 'position:fixed;inset:0'; /* высота экрана известна до прихода стилей */ kor.hidden = true; kor.innerHTML = '<div class="sl"></div>'; document.body.append(kor);
+  const sl = kor.firstChild; let X = null, W = 0, H = 0, st = null, bylo = '', kadrT = 0, vhodT = 0, gotovo = null, zh = null, pov = null, smah = null, listal = 0;
+  const t1 = (k, v = {}) => String((K[c.yaz] || K.ru)[k]).replace(/\{(\w+)\}/g, (_, n) => esc(v[n] ?? '')), m2 = a => a[1] + (a[0] - a[1]) * Math.max(-.35, Math.min(1.15, (H - 667) / 289));
+  const razmer = () => { if (kor.hidden || W === innerWidth && H === kor.clientHeight) return; W = innerWidth; H = kor.clientHeight; if (X) X.razmer(W, H); bylo = ''; if (st) slova(); pusk(); };
+  const nadpis = () => st.zhdet ? t1('prodolzhit') : st.strazh ? t1('strazh') : t1('igrat', { n: st.boj });
+  function slova() { sl.style.setProperty('--v', m2(M.verh) + 'px'); const ys = m2(M.strelki), st_ = st.sotretsya != null && !st.zhdet;
+    const h = `<button class="nz" data-k="nazad" aria-label="${t1('nazad')}">${VLEVO}</button><h1>${t1('zag')}</h1><p class="sk" style="top:${m2(M.sektor)}px">${t1(st.sektor === 'dalnie' ? 'dalnie' : 'sektor', { s: st.sektor, a: st.vzyato | 0, b: st.iz | 0 })}</p>`
+      + `<div class="ram" style="top:${m2(M.pole)}px;width:${m2(M.pole_sh)}px;height:${m2(M.pole_v)}px"></div><button class="str l" data-k="pred" aria-label="${t1('pred')}" style="top:${ys}px"${st.pervyj ? ' disabled' : ''}>${VLEVO}</button><button class="str p" data-k="sled" aria-label="${t1('sled')}" style="top:${ys}px"${st.posl ? ' disabled' : ''}>${VPRAVO}</button>`
+      + `<p class="bj${st_ ? ' st' : ''}" style="top:${m2(M.boj)}px">${st_ ? t1('sotretsya', { n: st.sotretsya }) : st.luchshee ? t1('luchshee', { n: st.boj, t: st.luchshee }) : t1('boj', { n: st.boj })}</p><button class="gl${st_ ? ' ud' : ''}" data-k="glav" style="top:${m2(M.glav)}px">${nadpis()}</button>`;
+    if (h !== bylo) { bylo = h; sl.innerHTML = h; } }
+  // поле: те же тела, что в бою, без чисел и знаков; на входе растёт от своей рамки до всего экрана
+  const tela = q => { const sh = m2(M.pole_sh), v = m2(M.pole_v), m0 = v / K.vys, m = m0 + (H / K.vys - m0) * q, y = m2(M.pole) + v / 2 + (H / 2 - m2(M.pole) - v / 2) * q, o = [];
+    for (const d of (st.pole || {}).doma || []) { const x = W / 2 + d.x * m; if (q || Math.abs(d.x * m) <= sh / 2) o.push({ x, y: y - d.y * m, r: (d.r || .62) * m * K.krupnee, vlad: d.vlad | 0, znak: null, chislo: null }); } return o; };
+  function kadr() { kadrT = 0; if (kor.hidden || !st || !X) return; const t = chas(), p = vhodT ? Math.min(1, (t - vhodT) / K.s.vhod) : 0, q = p * p * (3 - 2 * p);
+    if (X.moj(kor, t)) { X.G.ris([{ x: -900, y: 0, r: 10, cvet: [0, 0, 0], rost: 0, svet: 0, tiho: 0, zerno: 1 }, { x: -900, y: 0, r: 10, cvet: [0, 0, 0], rost: 0, svet: 0, tiho: 0, zerno: 2 }], t); X.P.smena = K.s.smena; X.P.ris(tela(q), t, 1); }
+    if (vhodT && p >= 1) { const g = gotovo; gotovo = null; if (g) g(); if (!c.stop) return; }
+    if (!c.stop && (vhodT || X.P.zhivo(t) || chas() - listal < K.s.smena + .1)) kadrT = requestAnimationFrame(kadr); }
+  const pusk = () => { if (c.stop) return; if (!kadrT) kadrT = requestAnimationFrame(kadr); }, list = k => { if (!st || vhodT || (k === 'sled' ? st.posl : st.pervyj)) return false; listal = chas(); c.kasanie(k); return true; };
+  const brosit = () => { if (pov) { clearTimeout(pov.t); clearInterval(pov.i); pov = null; } if (zh) { clearTimeout(zh.t); zh.b.classList.remove('zh'); zh = null; } };
+  kor.addEventListener('pointerdown', e => { if (!st || vhodT) return; const s = e.target.closest('.str'), g = e.target.closest('.gl.ud'), r = e.target.closest('.ram'); brosit();
+    if (s && !s.disabled) { const k = s.dataset.k; pov = { bylo: false, t: setTimeout(() => { pov.bylo = true; pov.i = setInterval(() => { if (!list(k)) brosit(); }, 1000 / K.v_sek); }, K.derzhat_ms) }; }
+    else if (g) { g.classList.add('zh'); zh = { b: g, t: setTimeout(() => { zh = null; c.kasanie('glav'); }, K.steret_ms) }; }
+    else if (r) smah = { x: e.clientX, id: e.pointerId }; });
+  addEventListener('pointerup', e => { if (smah && smah.id === e.pointerId && !kor.hidden) { const d = e.clientX - smah.x; if (Math.abs(d) > K.smah) list(d < 0 ? 'sled' : 'pred'); } smah = null; const b = pov && pov.bylo; brosit(); if (b) listal = -chas(); /* удержание уже листало: касание в конце не считается */ });
+  addEventListener('pointercancel', () => { smah = null; brosit(); });
+  kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !st || b.disabled || vhodT) return; const k = b.dataset.k;
+    if (k === 'sled' || k === 'pred') { if (listal < 0) { listal = -listal; return; } list(k); return; }
+    if (k === 'glav' && b.classList.contains('ud')) { b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); return; } /* короткое касание ждущий повтор не стирает */
+    c.kasanie(k); });
+  addEventListener('resize', razmer);
+  return { kor, kadr, otkryt: () => !kor.hidden, sost: () => ({ vhod: !!vhodT, tel: st && X ? tela(0).length : 0 }),
+    vid(n) { const srazu = kor.hidden; X = holst(); st = n; kor.hidden = false; if (srazu) { vhodT = 0; kor.classList.remove('vhod'); if (X) { X.otkryt(kor, chas()); X.P.zabyt(); } W = H = 0; razmer(); if (c.stop) kadr(); } else { slova(); pusk(); } },
+    vhod(g) { if (!st || vhodT) return; brosit(); gotovo = g; vhodT = chas(); kor.classList.add('vhod'); pusk(); },
+    zakryt() { brosit(); kor.hidden = true; kor.classList.remove('vhod'); st = null; bylo = ''; vhodT = 0; gotovo = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
