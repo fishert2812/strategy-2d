@@ -11,6 +11,8 @@ precision highp float;out vec4 o;uniform sampler2D dal,dom,p0,p1;uniform vec4 ca
 vec3 osn(float i,vec3 U){vec3 c=mix(vec3(.012,.008,.035),U*.24,smoothstep(0.,.2,i));c=mix(c,U*.62,smoothstep(.16,.42,i));c=mix(c,mix(U*1.08,vec3(1.,.6,.86),.24),smoothstep(.38,.62,i));c=mix(c,vec3(1.,.66,.42),smoothstep(.62,.84,i));return mix(c,vec3(1.,.95,.8),smoothstep(.76,.94,i));}
 vec3 gol(float i){vec3 c=mix(vec3(.004,.01,.04),vec3(.02,.1,.32),smoothstep(0.,.2,i));c=mix(c,vec3(.07,.36,.92),smoothstep(.16,.42,i));c=mix(c,vec3(.42,.8,1.),smoothstep(.38,.64,i));return mix(c,vec3(.97,1.,1.),smoothstep(.66,1.12,i));}
 vec3 kra(float i){vec3 c=mix(vec3(.035,.004,.012),vec3(.26,.015,.08),smoothstep(0.,.2,i));c=mix(c,vec3(.85,.07,.2),smoothstep(.16,.44,i));c=mix(c,vec3(1.,.36,.36),smoothstep(.42,.66,i));return mix(c,vec3(1.,.93,.86),smoothstep(.7,1.12,i));}
+// Золото ветви: та же лестница яркости, что у голубого, — тёмный янтарь, золото, белый узелок
+vec3 zol(float i){vec3 c=mix(vec3(.02,.02,.05),vec3(.3,.11,.03),smoothstep(0.,.2,i));c=mix(c,vec3(.93,.5,.09),smoothstep(.16,.42,i));c=mix(c,vec3(1.,.79,.33),smoothstep(.38,.7,i));return mix(c,vec3(1.,.97,.86),smoothstep(.68,1.02,i));}
 // Цвета поля боя: ядро и ближние ветви моей клетки бирюзовеют, у врага розовеют
 vec3 polem(vec3 c,vec3 t,float r){return mix(c,t*max(c.r,max(c.g,c.b))+max(0.,min(c.r,min(c.g,c.b))-.2)*.8,pole*exp(-r*r*5.));}
 vec2 pov(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
@@ -26,7 +28,7 @@ if(mut>.01){vec2 u3=pov(u*vec2(1.,2.),2.3)*vec2(8.,4.);float a3=textureLod(dom,u
 vec2 e=vr.xy-ya.xy,f=w-ya.xy;float d=length(e);e/=d;vec2 l=vec2(f.x*e.y-f.y*e.x,dot(f,e))/d;
 vec2 n=nk[1]-nk[0];n.y*=2.;vec2 k=vec2(n.y,-n.x);vec2 z=n*l.y+k*l.x*-1.*ug.y;z.y*=.5;z+=nk[0];
 float r2=mix(.34,1.45,okno),oy=length(l),ov=length(l-vec2(0.,1.)),st=0.,uz=0.,ok=smoothstep(r2,r2*.45,min(length((l-vec2(0.,clamp(l.y,0.,1.)))*vec2(1.,1.)),min(oy,ov)))*per;
-if(ok>.004){float a=textureLod(dom,z,lod.z).r,b=textureLod(dom,z,4.8).r;uz=smoothstep(.125,.2,b)*smoothstep(.12,.22,a);
+if(ok>.004){float a=textureLod(dom,z,lod.z).r,b=textureLod(dom,z,4.8).r;uz=smoothstep(.115,.22,b)*smoothstep(.1,.26,a);
 // В тени одинокие яркие точки не торчат: у них нет ствола рядом
 float te=doma*(1.-smoothstep(.45,.97,1.-(1.-L*.5)*(1.-exp(-oy*oy*ya.z/(dm.x*dm.x))*ya.w)*(1.-exp(-ov*ov*vr.z)*vr.w)));a=mix(a,b*.95+(a-b)*.4,te);
 // Крупные стволы и узлы дали стоят на своих местах и вблизи; ближняя картина только расчёсывает их на нити и добавляет мелкое между ними
@@ -41,7 +43,7 @@ float se0=exp(-ry*ry/(zhar.x*zhar.x))*doma*step(.001,ya.w);s=mix(s,s*zhar.y,doma
 s*=1.+.22*zl;float kb=smoothstep(.12,.95,B*(.72+.75*s))*step(.001,ya.w),kr=smoothstep(.12,.95,R*(.72+.75*s));vec3 c=mix(mix(osn(s,h),polem(gol(s*.98),vec3(.12,.92,1.),ry),kb),mix(polem(kra(s*1.05),vec3(1.,.24,.5),rv),gol(s*.98),vzyat),kr);
 c+=mix(mix(h*.45,vec3(.03,.2,.7),kb),mix(vec3(.7,.05,.14),vec3(.03,.2,.7),vzyat),kr)*si*si*2.;
 // После похода ветви зреют: на них один за другим загораются золотые узлы: золото там, где ткань плотная и яркая, тонкие нити остаются синими
-float zs=zl*ok*(1.-kr),zg=smoothstep(.28,.62,s)*uz*zs;c=mix(c,mix(vec3(1.,.56,.14),vec3(1.,.93,.7),smoothstep(.5,.95,s))*(.3+1.05*s),zg)+zg*(1.-zg)*s*.7+vec3(1.,.45,.08)*si*zs*uz*.55;
+float zs=zl*ok*(1.-kr),zg=zs*uz*smoothstep(.12,.5,s);c=mix(c,zol(s*1.02),zg)+zg*(1.-zg)*s*vec3(.55,.6,.65)+vec3(1.,.5,.12)*si*zs*uz*.35;
 // Знаки боя на пройденном узле (первый узел пары; oblik.js → oblikPamyati). Знаков два, оба новичок называет сам: свет ткани вокруг узла — перевес, коса к соседу — скорость победы. boj: x — коса к соседу 0…1, w — сила перевеса (0 — знаков нет); y и z не читаются (шов и нить сняты: слепые игроки их не разгадали).
 // sk — 12 частей боя по кругу от дороги по часовой: где игрок вёл, ткань вокруг узла светит. Своих волокон нет: знаки это свет на той же ткани.
 if(boj.w>0.){float sf=fract(atan(l.x,l.y)/6.2832+1.)*12.;int a0=int(sf),a1=(a0+1)%12;float sv=mix(sk[a0/4][a0%4],sk[a1/4][a1%4],fract(sf)),rk=.5+.5*boj.w;
