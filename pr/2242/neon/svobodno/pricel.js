@@ -30,6 +30,19 @@ function naPuti(T, s) { for (let k = 1; k < T.length; k++) { if (T[k].razryv) re
 export const dlinaUsa = R => { let d = 0; for (let i = 1; i < R.length; i++) d += Math.hypot(R[i].x - R[i - 1].x, R[i].y - R[i - 1].y); return d; };
 export const svetUsa = R => { let s = 0; for (let i = 1; i < R.length; i++) s += Math.hypot(R[i].x - R[i - 1].x, R[i].y - R[i - 1].y) * (R[i].h + R[i - 1].h) * (R[i].a + R[i - 1].a) / 2; return s; };
 
+// Плавный ус (23.12, design/neon_svobodno/miganie_pricela_2312): перемены уса идут долями секунды, а не за кадр. Точность и путь искр не трогает.
+// Z — память жеста по планетам, id — планета, cel — { dl — длина, ya — множитель яркости (мимо, раскол), w — ширина веера этого кадра, q — его фокус }, t — секунды, K — svob.vid.us.
+// Длина и множитель тянутся к цели за K.plavno.s. Ширина честная сразу: веер раскрылся — новый широкий ус проступает, а прежний узкий гаснет за ten_s.
+// Вернёт усы на рисование: [{ dl, ya, w, q }]; первый — честный, второй — гаснущий, пока он есть.
+export function plavno(Z, id, cel, t, K) {
+  const L = K.plavno, z = Z[id]; if (!L || !z || t < z.t || t - z.t > L.zabyt_s) { Z[id] = { ...cel, t, ten: null }; return [cel]; }
+  const dt = t - z.t, k = 1 - Math.exp(-dt / L.s); if (z.ten && ((z.ten.a -= dt / L.ten_s) <= 0 || cel.w <= z.ten.w)) z.ten = null;
+  if (cel.w - z.w > L.skachok && !z.ten) z.ten = { w: z.w, q: z.q, a: Math.max(0, 1 - dt / L.ten_s) };
+  z.t = t; z.w = cel.w; z.q = cel.q; z.dl += (cel.dl - z.dl) * k; z.ya += (cel.ya - z.ya) * k; const a = z.ten ? z.ten.a : 0, u = { dl: z.dl, ya: z.ya * (1 - a), w: cel.w, q: cel.q };
+  return a > 0 ? [u, { dl: z.dl, ya: z.ya * a, w: z.ten.w, q: z.ten.q }] : [u]; }
+// Какой длины ус встанет на этом пути: не длиннее dlina и не дальше цели.
+export const dlinaPuti = (T, r0, dlina, K) => { let put = 0; for (let k = 1; k < T.length; k++) { if (T[k].razryv) break; put += Math.hypot(T[k].x - T[k - 1].x, T[k].y - T[k - 1].y); } return Math.max(0, Math.min(dlina, put - r0 - K.do_celi)); };
+
 // Отзыв планет: luchi — лучи веера (sim.js → veer.luchi, у луча dom — куда войдёт), glav — планета оси залпа (−1 — мимо),
 // dalshe — куда пролетит прошивка (−1 — нет). Сила 0..1: главная цель — K.otzyv[0] и до 1 по доле лучей в неё;
 // планета, что ловит край веера, — K.otzyv[1] × (0,4 + 0,6 × её доля): видно и при одном луче; прошивка — K.otzyv[2]. Мимо — пусто: никто не отозвался.
