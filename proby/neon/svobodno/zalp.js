@@ -61,7 +61,7 @@ export function dolya(S, P, d, tq, w, c0, n = 7) { if (c0 < 0 || !tq) return 0; 
 // Своя планета под пальцем. Палец в её круге — она. Иначе палец в круге другой планеты — касание той планеты, своей нет.
 // Иначе ближайшая своя, чей край не дальше kas клеток. Зона своей планеты одна и та же при живом выборе и без него: один палец — один ход.
 export function svoyaPod(doma, x, y, radius, kas, vlad = 1) { let b = null, best = Infinity, chuzh = false;
-  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad !== vlad) { if (L < 0) chuzh = true; continue; } if (L < best && L < kas) { best = L; b = d; } }
+  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad !== vlad) { if (L < 0) chuzh = true; continue; } if (L < best && L < (typeof kas === 'function' ? kas(d) : kas)) { best = L; b = d; } } // kas — запас от края: число или функция планеты (правила 17 декабря меряют зону от центра)
   return b && (best < 0 || !chuzh) ? b : null; }
 
 // Сбор планет жеста: свои планеты, по кругу которых (r(d) — радиус сбора) прошёл путь пальца put [[x, y], …]. uzhe — кто уже в жесте.
