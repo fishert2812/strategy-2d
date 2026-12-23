@@ -23,7 +23,7 @@ function setka() { // круглая сетка: середина и кольц�
 
 export function sozdat(K) {
   let st = null, tela = {}, zalpN = 0, zalpIgla = 0, udarT = -9, udarN = 0, bufer = null, sch = { zalpov: 0, udarov: 0, vzyatij: 0, vdohov: 0, obman: 0, nalito: 0 };
-  const pT = [], pK = [], pV = [], pId = [], bel = new THREE.Color(0xffffff); let pN = 0; // искры у цели: время, вес, чьи, к кому; массивы одни на всю партию
+  const pT = [], pK = [], pV = [], pId = [], bel = new THREE.Color(0xffffff); let pN = 0, dolet = 0, itogT = 0; const vletela = new Set(); // искры у цели: время, вес, чьи, к кому; массивы одни на всю партию
   const cos = Float32Array.from({ length: N + 1 }, (_, i) => Math.cos(i * DU)), sin = Float32Array.from({ length: N + 1 }, (_, i) => Math.sin(i * DU));
   const novoe = () => ({ g: null, u: new Float32Array(N), w: new Float32Array(N), kraj: new Float32Array(N), x: 0, y: 0, vx: 0, vy: 0, m: 0, vm: 0, zhiv: false, rovno: false, pa: 0, pk: 0, pf0: -1, pt: 0, za: null, zs: 0, vz: null, cv: new THREE.Color(), novyj: new THREE.Color(), byl: false, X: 0, Y: 0, mv: 1, k: 1, n0: 0, tUd: -9, dol: 0, ub: 0, vd: 0, vdT: 0, zhdu: false, net: 0, tih: 1, rask: null, vsp: 0, vzT: -9, vzK: 0, naN: 0, nal: 0, naT: -9 });
   const Z = () => { const z = K.Z(), S = K.S(); if (z && S) { if (S.t < st - 0.5) for (const k in tela) { const g = tela[k].g; tela[k] = novoe(); tela[k].g = g; } st = S.t; } return z; }; // новая партия: время пошло с нуля
@@ -87,6 +87,10 @@ export function sozdat(K) {
     const B = b.rask, R = z.raskryt; if (B) { const q = 1 - B.t / R.staroe_s, r = K.radius(d); if (q > 0 && !S.itog) K.teni.blik(d.x - Math.cos(B.a) * r * (1 - q * 0.6), d.y - Math.sin(B.a) * r * (1 - q * 0.6), K.CV[B.byl], r * R.staroe * q, 0.8); if ((B.t += h) >= R.s) b.rask = null; } // прежний цвет вылетает к дальнему от удара краю
   }
 
+  function doletet(w, m) { // бой решён, счёт стоит — искры в полёте на вид долетают до первой планеты и вминают её; гарнизоны и итог не меняются
+    const S = K.S(); let L = dolet * (w.sk || K.P().voin.skorost), c = null; for (const d of S.doma) { if (d.id === w.izId || d.vlad === w.vlad && d.id !== w.cel) continue; const px = d.x - w.x, py = d.y - w.y, R = K.radius(d), b = px * w.ux + py * w.uy, h = R * R - (px * px + py * py - b * b); if (b < 0 || h <= 0) continue; const l = Math.max(0, b - Math.sqrt(h)); if (l < L) { L = l; c = d; } }
+    if (c) { m.scale.multiplyScalar(0); if (!vletela.has(w.id)) { vletela.add(w.id); const a = Math.atan2(w.y + w.uy * L - c.y, w.x + w.ux * L - c.x), U = K.Z().udar; vmyat(telo(c.id), a, -U.vmyat * U.menya, U.shir, -U.vmyat * U.menya * U.kopit); } } else { m.position.x += w.ux * L; m.position.y += w.uy * L; } }
+
   // Звук: три удара считаем один раз. Тон быстро падает и гнётся перегрузкой — низ слышен и на маленьком динамике.
   function zvuki(A) {
     if (bufer && bufer.A === A) return bufer; const sr = A.sampleRate; let zer = 1; const shum = () => (zer = zer * 16807 % 2147483647) / 1073741823.5 - 1;
@@ -117,8 +121,13 @@ export function sozdat(K) {
       v.obod.rotation.z = v.disk.rotation.z; // обод — ровное кольцо: берёт ту же форму
       if (b.vz || b.byl) { b.byl = !!b.vz; cvetVzyat(z, b, v); } if (!b.vz) b.cv.copy(v.disk.material.color); svet(z, b, v, d);
       if (b.zhiv || b.pk || !b.rovno) { vid(z, b, v, r); b.rovno = !b.zhiv && !b.pk; } },
-    iskra() {},
-    kadr(dt, dtR) { const z = Z(), S = K.S(); if (!z || !S) return; const h = Math.min(0.05, dtR), P = K.P(); podlet(S, P, z.vdoh.za_s); // время настоящее: в миг паузы взятия тело живёт
+    // Вылет: по правилам искра рождается в середине планеты и до края летит 0,1–0,2 с. На вид первые искры залпа стоят у края в кадре отпускания;
+    // запас сходит в ноль за put радиусов или у первой преграды на прямой: у цели искра на своём месте, удар виден в миг удара. opozd — насколько искра вышла позже первой, с.
+    iskra(w, m, cvet, opozd) { const z = K.Z(); if (z && dolet && w.sv && w.ux != null) doletet(w, m); const d = z && w.sv && K.S().doma[w.izId]; if (!d || w.ux == null) return; const V = z.vylet, a = 1 - opozd / V.pervye_s, R = K.radius(d), r = (w.x - d.x) * w.ux + (w.y - d.y) * w.uy; if (a <= 0 || r >= R * V.put || Math.abs((w.x - d.x) * w.uy - (w.y - d.y) * w.ux) > R) return;
+      let D = R * V.put; const pregrada = (x, y, q) => { const px = x - w.x, py = y - w.y, b = px * w.ux + py * w.uy, h = q * q - (px * px + py * py - b * b); if (b > 0 && h > 0) D = Math.min(D, r + Math.max(0, b - Math.sqrt(h))); };
+      for (const c of K.S().doma) if (c !== d) pregrada(c.x, c.y, K.radius(c)); for (const k of K.S().kamni || []) if (!k.R) pregrada(k.cx ?? k.x, k.cy ?? k.y, k.r);
+      const s = Math.min(R, D * 0.85) * a * Math.max(0, 1 - Math.max(0, r) / D); m.position.x += w.ux * s; m.position.y += w.uy * s; if (r < R) { const q = plav(((r + s) / R - 0.8) / 0.2), t = K.P().svob.vid.stroj; if (t && t.v_tele) cvet.multiplyScalar(1 + (1 / t.v_tele - 1) * q); } }, // в теле искры приглушены (stroj.v_tele), у края — в полную силу
+    kadr(dt, dtR) { const z = Z(), S = K.S(); if (!z || !S) return; const h = Math.min(0.05, dtR), P = K.P(); podlet(S, P, z.vdoh.za_s); if (!S.itog) { dolet = itogT = 0; vletela.clear(); } else if ((itogT += h) < (P.svob.otklik.final ? P.svob.otklik.final.itog_s : 1.3)) dolet += dt; // после взятия Ядра до экрана итога; дальше поле гасит он сам // время настоящее: в миг паузы взятия тело живёт
       for (const d of S.doma) { const b = tela[d.id]; if (!b || d.tip === 'zvezda') continue; zhdet(z, b, d, S, P, h); pricel(z, b, d, h); if (b.vz) b.vz.t += h; if (!b.zhiv) continue; let q = 1; const n = Math.max(1, Math.round(h / SHAG)); for (let i = 0; i < n; i++) q = shag(b, z.telo, h / n); if (q < 0.002) { b.zhiv = false; b.u.fill(0); b.w.fill(0); b.x = b.y = b.vx = b.vy = b.m = b.vm = 0; } }
       if (zalpN) { grom(z, 'zalp', Math.min(1, zalpN / z.polno) ** z.stepen, 1 + 0.2 * zalpIgla); zalpN = 0; }
       if (udarN && (S.t - udarT >= z.zvuk.udar.pauza || S.t < udarT)) { udarT = S.t; grom(z, 'udar', Math.min(1, udarN / 4), 0.95 + 0.1 * (sch.udarov * 0.618 % 1)); udarN = 0; } },
