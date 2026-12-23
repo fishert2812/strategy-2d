@@ -6,14 +6,13 @@
 // Как сделано: квадратный лист тела заменён круглой сеткой (вызовов рисования столько же). Край — N точек, каждая помнит
 // отклонение и скорость, соседние тянут друг друга. Углы края — в поле, а картинка листа вращается сама: колючки не дрожат.
 // Память по номеру планеты: вдвоём сами планеты каждый такт новые. Числа — neon.json → svob.sochno.
-import * as THREE from '../../zaplyv/three.module.min.js';
 import { bronya, vesVoina, rPop } from './sim.js';
 
 const N = 48, DU = Math.PI * 2 / N, SHAG = 1 / 240; // точек края; шаг счёта, с (волна не обгоняет сетку: volna · SHAG < DU)
 const KOLCA = [[0.2, 0.3], [0.34, 0.8], [0.42, 1], [0.503, 1]]; // [радиус в долях листа, насколько кольцо идёт за краем]: середина под числом почти стоит
 const mezhdu = (p, k) => p[0] + (p[1] - p[0]) * k, tesno = (x, m) => m * Math.tanh(x / m), plav = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), vsplesk = (t, V) => t < V.pik_s ? Math.sin(t / V.pik_s * 1.5708) : 1 - plav((t - V.pik_s) / (V.s - V.pik_s));
 
-function setka() { // круглая сетка: середина и кольца по N + 1 точек (последняя — шов, у неё та же картинка)
+function setka(THREE) { // круглая сетка: середина и кольца по N + 1 точек (последняя — шов, у неё та же картинка)
   const g = new THREE.BufferGeometry(), M = N + 1, n = 1 + KOLCA.length * M, uv = new Float32Array(n * 2), idx = []; uv[0] = uv[1] = 0.5;
   KOLCA.forEach(([r], j) => { for (let i = 0; i <= N; i++) { const q = 1 + j * M + i; uv[q * 2] = 0.5 + Math.cos(i * DU) * r; uv[q * 2 + 1] = 0.5 + Math.sin(i * DU) * r; if (i < N) { if (!j) idx.push(0, q, q + 1); else idx.push(q - M, q, q + 1, q - M, q + 1, q - M + 1); } } });
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
@@ -21,7 +20,7 @@ function setka() { // круглая сетка: середина и кольц�
   g.attributes.color.array.fill(1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1); return g;
 }
 
-export function sozdat(K) {
+export function sozdat(THREE, K) { // THREE даёт main.js: в приложении путь к нему другой (app/sobrat.sh)
   let st = null, tela = {}, zalpN = 0, zalpIgla = 0, udarT = -9, udarN = 0, bufer = null, sch = { zalpov: 0, udarov: 0, vzyatij: 0, vdohov: 0, obman: 0, nalito: 0 };
   const pT = [], pK = [], pV = [], pId = [], bel = new THREE.Color(0xffffff); let pN = 0, dolet = 0, itogT = 0; const vletela = new Set(); // искры у цели: время, вес, чьи, к кому; массивы одни на всю партию
   const cos = Float32Array.from({ length: N + 1 }, (_, i) => Math.cos(i * DU)), sin = Float32Array.from({ length: N + 1 }, (_, i) => Math.sin(i * DU));
@@ -117,7 +116,7 @@ export function sozdat(K) {
         if (moj && s > 0) { udarN += ur; sch.udarov++; } }
       else if (e.tip === 'zahvat') { const C = z.vzyat, s = e.vlad === 1 || e.byl === 1 ? 1 : 0.6; sch.vzyatij++; vmyat(b, a, -C.vmyat * s, 0.8); tolknut(b, a + Math.PI, 0.1 * s); b.m = b.vm = 0; b.rask = { t: 0, a, byl: e.byl || 0, s: Math.min(1, Math.max(b.n0, 1) / z.polno) ** z.stepen * (s < 1 ? z.chuzhoe : 1) }; b.vd = b.vdT = b.ub = b.dol = b.nal = b.naN = 0; b.zhdu = false; b.tUd = b.naT = -9; b.vzT = K.S().t; b.vzK = e.vlad; b.za = null; b.vz = { a, t: 0.02, staryj: b.cv.clone() }; if (e.vlad === 1) { udarN = 0; udarT = K.S().t; grom(z, 'vzyat', d.tip === 'hq' ? 1 : 0); } } },
     telo(v, d, r) { const z = Z(); if (!z || d.tip === 'zvezda') return; const b = telo(d.id);
-      if (v.disk.geometry !== b.g) { b.g = b.g || setka(); v.disk.geometry = v.obod.geometry = b.g; if (!v.disk.material.vertexColors) { v.disk.material.vertexColors = true; v.disk.material.needsUpdate = true; } b.rovno = false; }
+      if (v.disk.geometry !== b.g) { b.g = b.g || setka(THREE); v.disk.geometry = v.obod.geometry = b.g; if (!v.disk.material.vertexColors) { v.disk.material.vertexColors = true; v.disk.material.needsUpdate = true; } b.rovno = false; }
       v.obod.rotation.z = v.disk.rotation.z; // обод — ровное кольцо: берёт ту же форму
       if (b.vz || b.byl) { b.byl = !!b.vz; cvetVzyat(z, b, v); } if (!b.vz) b.cv.copy(v.disk.material.color); svet(z, b, v, d);
       if (b.zhiv || b.pk || !b.rovno) { vid(z, b, v, r); b.rovno = !b.zhiv && !b.pk; } },
