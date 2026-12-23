@@ -7,13 +7,13 @@
 //   node vid.mjs listy <кадр> <соперник> <картинка Романа> <папка> — два листа для двух судей: образец в середине, стороны перемешаны
 //   node vid.mjs samoproverka <папка брака>         — испорченные паспорта обязаны дать красное
 import { createHash } from 'crypto';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'fs';
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
 import { createRequire } from 'module';
 
 // Мерка: кадр сжат до 24×52 клеток, клетка изменилась при сдвиге цвета больше 20 из 255. Замер 23.12: одна и та же версия — до 3 % клеток,
 // новое меню — 32–80 %. Сдвинутая кнопка или другое слово порога не достигают.
-const POROG = 10;
+const POROG = 10, POKOJ = 6;
 const CHEJ = ['эскиз, показанный Роману', 'прежний экран'];
 const KARTINKI = JSON.parse(readFileSync(new URL('./kartinki.json', import.meta.url), 'utf8'));
 const otpechatok = f => createHash('sha256').update(readFileSync(f)).digest();
@@ -59,13 +59,28 @@ async function snyat(url, papka) {
       for (const pr of ['sv_', 'sv_proba3_']) for (const k in o) localStorage.setItem(pr + k, JSON.stringify(o[k]));
     }, { ...pamyat, neon_set_mesta: { z: 7, r: {} }, _gotovo: 1 });
     const p = await c.newPage();
-    const kadr = async ekran => { kadry[ekran] = join(papka, ekran + '.jpg'); await p.screenshot({ path: kadry[ekran], type: 'jpeg', quality: 85 }); };
+    // Снимаем, когда экран успокоился: два кадра подряд, между ними не меньше 20 нарисованных игрой, почти одинаковы.
+    // Живой дом сам меняет до 5 % клеток, проявление — 28–55 %. Просто ждать секунды нельзя: на занятой машине дом ещё проявлялся, и сторож дал ложное красное (пачка 12, 23.12).
+    const kadr = async ekran => {
+      const put = join(papka, ekran + '.jpg'), proshlyj = join(papka, ekran + '_pered.jpg'), snimok = path => p.screenshot({ path, type: 'jpeg', quality: 85 });
+      await snimok(put);
+      for (let i = 0, tiho = 0; tiho < 2; i++) {
+        if (i === 40) throw Error(`${ekran}: экран не успокоился, сравнивать нечего`);
+        renameSync(put, proshlyj);
+        await p.evaluate(() => new Promise(ok => { let n = 20; const f = () => --n > 0 ? requestAnimationFrame(f) : ok(); f(); }));
+        await p.waitForTimeout(700);
+        await snimok(put);
+        tiho = await raznica(proshlyj, put) <= POKOJ ? tiho + 1 : 0;
+      }
+      rmSync(proshlyj);
+      kadry[ekran] = put;
+    };
     await p.goto(url);
     await p.waitForFunction(() => { const n = window.__neon && window.__neon.nebo; return n && n.A && n.A.info().rezhim === 'dom' && n.A.info().vse === 1; }, null, { timeout: 60000 });
-    await p.waitForTimeout(3000);
+    await p.waitForTimeout(1500);
     await kadr('dom_' + kto);
     const obzor = p.locator('#menu [data-m="obzor"]');
-    if (kto === 'proshel' && await obzor.count()) { await obzor.first().tap(); await p.waitForTimeout(5000); await kadr('karta_' + kto); }
+    if (kto === 'proshel' && await obzor.count()) { await obzor.first().tap(); await p.waitForTimeout(2500); await kadr('karta_' + kto); }
     await c.close();
   }));
   return kadry;
@@ -139,7 +154,7 @@ async function samoproverka(papka) {
     await zhdu('сравнение картинки с самой собой прошло', { sudi: horosho, sopernik: p.kadr }, true);
     await zhdu('паспорт без картинки Романа прошёл', { sudi: horosho, kartinka: '' }, true);
     await zhdu('чужая картинка под именем прежнего экрана прошла', { sudi: horosho, chej: 'прежний экран' }, true);
-  } finally { (await import('fs')).rmSync(proba, { force: true }); }
+  } finally { rmSync(proba, { force: true }); }
   if (await raznica(prezhnij, kadr) <= POROG) oshibki.push('новое меню принято за прежний вид');
   oshibki.forEach(o => console.log('  ПРОВАЛ test_L168_samoproverka: ' + o));
   if (!oshibki.length) console.log('  ок test_L168_samoproverka: меню 3.0 и 5 испорченных паспортов дали красное, исправный прошёл');
