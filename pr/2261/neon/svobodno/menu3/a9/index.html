@@ -1,0 +1,64 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Посей небо</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#04050d">
+<style>
+@font-face{font-family:Unbounded;font-weight:200 900;src:url(../../shrift/unbounded-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Unbounded;font-weight:200 900;src:url(../../shrift/unbounded-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../../shrift/inter-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../../shrift/inter-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#04050d;color:#f2f4ff;font:500 14px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation;cursor:pointer}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{position:absolute;transition:opacity .45s}
+#ui button{pointer-events:auto}
+.net{opacity:0!important;pointer-events:none!important}
+.net *{pointer-events:none!important}
+#nastr,#vyhod{left:8px;width:48px;height:48px;font-size:21px;color:#c9d0f0}
+#vyhod{font-size:30px;font-weight:300}
+#zv{left:50%;transform:translateX(-50%);height:48px;line-height:48px;font-weight:700;font-size:17px;color:#ffdf9a}
+#shapka{left:16px;right:16px;text-align:center;text-shadow:0 2px 18px #04050d}
+#zag{font:700 25px/1.15 Unbounded,sans-serif;letter-spacing:-.01em}
+#pod{margin-top:8px;font-size:15px;color:#c6cdea;min-height:20px;text-wrap:balance}
+#stroka{left:20px;right:20px;text-align:center;font-size:15px;color:#d5dbf5;text-shadow:0 0 12px #04050d}
+#igrat{left:50%;width:min(292px,76vw);height:68px;margin-left:calc(min(292px,76vw)/-2);border-radius:34px;color:#04141a;
+ background:linear-gradient(#a6f5ff,var(--cv,#25e0ff) 62%);box-shadow:0 0 44px -6px var(--cv,#25e0ff),inset 0 1px 0 #ffffffb0;transition:opacity .45s,transform .12s}
+#igrat:active{transform:scale(.96)}
+#igrat b{display:block;font:700 19px/1.15 Unbounded,sans-serif}
+#igrat span{display:block;font-size:13px;font-weight:600;margin-top:3px;opacity:.82}
+#igrat.zoloto{background:linear-gradient(#fff3d2,#ffc766 66%);box-shadow:0 0 54px -4px #ffb84d,inset 0 1px 0 #fff;color:#241300}
+#igrat.tiho{background:#0b1026a8;box-shadow:inset 0 0 0 1px #9fb0ff3d;color:#dfe5ff}
+#boi{left:0;right:0;display:flex;justify-content:center;gap:4px}
+#boi button{min-width:52px;height:44px;border-radius:22px;font-weight:600;font-size:15px;color:#aeb7de}
+#boi button.on{color:#fff;background:#ffffff1c}
+.mesto{width:96px;height:112px;margin:-44px 0 0 -48px;padding-top:80px;text-align:center;line-height:1.2;font-weight:600;font-size:14px;text-shadow:0 0 10px #04050d,0 0 4px #04050d}
+.mesto i{display:block;font-style:normal;font-weight:500;font-size:12.5px;color:#aeb7de}
+.mesto i b{color:#25e0ff}.mesto i u{color:#ff6ba6;text-decoration:none}
+#final{left:0;right:0;text-align:center}
+#final h1{font:800 42px/1.06 Unbounded,sans-serif;letter-spacing:-.02em;color:#fff6e0;text-shadow:0 0 34px #ffb14a99,0 2px 20px #04050d;transition:opacity .8s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+#final p{margin-top:14px;font-size:16px;color:#e7dcc0;transition:opacity .8s}
+#final h1.net{transform:scale(1.25)}
+#vnebo{left:50%;width:140px;margin-left:-70px;height:44px;color:#c6cdea;font-size:15px}
+#fon{inset:0;background:#02030aa8;pointer-events:auto}
+#list{left:0;right:0;bottom:0;padding:18px 22px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#0a0e24fc;pointer-events:auto;transition:transform .3s,opacity .3s!important}
+#list.net{transform:translateY(60%)}
+#list h2{font:700 19px Unbounded,sans-serif;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#list h2 button{font:600 15px Inter;color:#25e0ff;min-width:60px;height:44px;text-align:right}
+#list>button{display:block;width:100%;height:52px;text-align:left;font-size:16px;border-top:1px solid #ffffff12}
+#list>button.pr{color:#8e97bf;font-size:14px}
+</style></head><body>
+<div id="ui">
+ <button id="nastr" aria-label="Настройки">⚙&#xFE0E;</button><button id="vyhod" class="net" aria-label="Выйти">×</button>
+ <div id="zv"></div>
+ <div id="shapka"><div id="zag"></div><div id="pod"></div></div>
+ <button class="mesto net" id="m_drug"></button><button class="mesto net" id="m_brosok"></button><button class="mesto net" id="m_roj"></button>
+ <div id="stroka"></div><div id="boi" class="net"></div>
+ <div id="final" class="net"><h1 class="net">Ты прошёл<br>поход</h1><p class="net"></p></div>
+ <button id="igrat"><b></b><span></span></button>
+ <button id="vnebo" class="net">В моё небо</button>
+ <div id="fon" class="net"></div>
+ <div id="list" class="net"><h2>Настройки<button id="gotovo">Готово</button></h2>
+  <button id="n_zvuk"></button><button id="n_final">Посмотреть финал</button><button id="n_zanovo">Собрать искры и посеять заново</button>
+  <button class="pr" id="n_zavtra">проба: завтра</button><button class="pr" id="n_snova">проба: с начала</button></div>
+</div>
+<script type="module" src="main.js"></script></body></html>
