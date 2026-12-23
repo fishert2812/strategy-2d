@@ -1,0 +1,8 @@
+// Как быстро видно человека: по первым 5 жестам боя и по прошлым боям предсказываем остаток этого же боя. node uznavanie.mjs <partii.json>
+import { readFileSync } from 'node:fs';
+import { zhesty } from './zhurnal.mjs';
+const J = JSON.parse(readFileSync(process.argv[2])), sr = a => a.reduce((s, x) => s + x, 0) / a.length, byl = {}, T = [];
+for (const j of J) { const z = zhesty(j), ln = z.slice(1).map((h, i) => Math.log(Math.max(0.1, h.t - z[i].t))), H = j.log.hody.filter(h => h[1] === 1), t5 = z[5] && z[5].t, mi = q => q.length ? q.filter(h => h[3] < 0).length / q.length : null, b = byl[j.id] ||= { ln: [], mi: [] };
+  if (ln.length >= 10) T.push({ kto: j.kto, pn: sr(ln.slice(0, 5)), po: sr(ln.slice(5)), pb: b.ln.length ? sr(b.ln.slice(-3)) : null, mn: mi(H.filter(h => h[0] <= t5)), mo: mi(H.filter(h => h[0] > t5)), mb: b.mi.length ? sr(b.mi.slice(-3)) : null }); if (ln.length) { b.ln.push(sr(ln)); b.mi.push(mi(H) ?? 0); } }
+const kor = (a, b) => { const x = sr(a), y = sr(b); let s = 0, p = 1e-12, q = 1e-12; a.forEach((v, i) => { s += (v - x) * (b[i] - y); p += (v - x) ** 2; q += (b[i] - y) ** 2; }); return (s / Math.sqrt(p * q)).toFixed(2); };
+for (const kto of ['novichok', 'roman']) { const z = T.filter(q => q.kto === kto && q.pb != null && q.mo != null && q.mn != null), v = k => z.map(q => q[k]); console.log(`${kto}: боёв ${z.length}. Темп остатка боя: связь с первыми 5 жестами ${kor(v('pn'), v('po'))}, с прошлыми 3 боями ${kor(v('pb'), v('po'))}, вместе ${kor(z.map(q => (q.pn + q.pb) / 2), v('po'))}. Промахи: с первыми 5 жестами ${kor(v('mn'), v('mo'))}, с прошлыми 3 боями ${kor(v('mb'), v('mo'))}`); }
