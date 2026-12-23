@@ -15,7 +15,8 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx; // profil — для проверки двумя окнами
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const nabor = !!window.Capacitor || c.Q.get('imena') === 'nabor', nm = q => imyaIz(c.D.imena, chislo(q.im, q.id)); // nabor — режим приложения: имена только из набора слов
-  const pokaz = q => nabor ? nm(q) : String(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24); // имя игрока q { id, im, imya } на экране: в приложении чужой текст не показываем
+  const chisto = s => String(s).replace(/[<>"']/g, ch => ({ '<': '‹', '>': '›', '"': '”', "'": '’' })[ch]); // имя друга — чужой текст: разметкой на экране не станет, даже если лежит в памяти с прежних версий
+  const pokaz = q => nabor ? nm(q) : chisto(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24); // имя игрока q { id, im, imya } на экране: в приложении чужой текст не показываем
   let ya = chitat(KY, null); if (!ya) { const r = crypto.getRandomValues(new Uint32Array(2)); ya = { id: r[0].toString(36) + r[1].toString(36), imya: tx(c.D.tekst, 'vdvoem.igrok', { n: 1000 + r[0] % 9000 }) }; pisat(KY, ya); }
   if (!godno(ya.im)) { ya.im = nabor ? sluchajnoe() : chislo(null, ya.id); pisat(KY, ya); } const moe = () => nabor ? nm(ya) : ya.imya; // своё имя, как его видят другие в этом режиме
   let druzya = chitat(KD, []), sv = null, gotov = false, vidno = !document.hidden; const sost = {}; // sost[id] — последняя записка друга

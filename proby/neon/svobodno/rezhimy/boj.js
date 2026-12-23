@@ -38,7 +38,7 @@ export const cherezStenu = (S, d) => S.R === 'brosok' && d.tip === 'hq' && S.K.b
 export const radius = (S, d) => d.r * (cherezStenu(S, d) ? S.K.brosok.shchit_r : 1); // чужая искра бьёт в щит там, где он нарисован
 // Искра вошла в планету: своя прибавляет, чужая бьёт (Ядро держит броню). Залп взял планету — proshivka искр остаются, остальные летят дальше по прямой.
 function voshla(S, w, d) {
-  if (d.vlad === w.vlad) { if (d.vzyal === w.z && d.n >= S.K.zalp.proshivka && S.t - d.vzT < 1.2) { w.skvoz = d.id; return false; } d.n = Math.min(Math.max(d.potolok, d.n), d.n + 1); S.sob.push({ tip: 'svoj', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
+  if (d.vlad === w.vlad) { if (d.vzyal === w.z && d.n >= S.K.zalp.proshivka && S.t - d.vzT < 1.2) { w.skvoz = d.id; return false; } d.n += 1; /* закон похода: сама растёт до предела, свои искры поднимают выше и не пропадают */ S.sob.push({ tip: 'svoj', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
   if (cherezStenu(S, d) && !w.otsk) { S.sob.push({ tip: 'shchit', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
   d.n -= w.ves / (w.izZv && d.tip === 'hq' ? Math.min(S.K.sverhnovaya.bronya, bronya(S, d)) : bronya(S, d)); d.udar = 0.25; S.sob.push({ tip: 'udar', id: d.id, x: w.x, y: w.y, vlad: w.vlad, ves: w.ves, vx: w.vx, vy: w.vy });
   if (d.n < 0) { const byl = d.vlad; d.vlad = w.vlad; d.n = 1; d.och = []; d.zar = S.t + 0.4; d.zamah = 0; d.vzyal = w.z; d.vzT = S.t; S.sob.push({ tip: 'zahvat', id: d.id, vlad: w.vlad, byl, x: w.x, y: w.y, hq: d.tip === 'hq' }); if (d.tip === 'hq') { S.itog = w.vlad; S.sob.push({ tip: 'konec', kto: w.vlad }); } }
