@@ -7,7 +7,7 @@ const SHA = /^[0-9a-f]{40}$/; let tek = '';
 const skoro = (u, ms) => fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(ms) });
 async function pomnit(sha) { const k = await caches.open(KESH); if (sha) { await k.put(KOREN + '__sha', new Response(sha)); return sha; } const r = await k.match(KOREN + '__sha'); return r ? r.text() : ''; }
 async function svezhaya() {
-  try { const r = await skoro(`https://api.github.com/repos/${REPO}/commits?sha=${encodeURIComponent(VETKA)}&per_page=30`, 3000); if (r.ok) { const c = (await r.json()).find(c => c.commit.message.startsWith('Проба 3.0, пачка ')); if (c && SHA.test(c.sha)) return c.sha; } } catch (_) {}
+  try { /* t: GitHub держит ответ минуту, и сразу после выпуска вход открывал прошлую пачку */ const r = await skoro(`https://api.github.com/repos/${REPO}/commits?sha=${encodeURIComponent(VETKA)}&per_page=30&t=${Date.now()}`, 3000); if (r.ok) { const c = (await r.json()).find(c => c.commit.message.startsWith('Проба 3.0, пачка ')); if (c && SHA.test(c.sha)) return c.sha; } } catch (_) {}
   return ''; // GitHub не ответил или спросили больше 60 раз за час — остаётся прошлая пачка
 }
 async function vzyat(put, sha) {
