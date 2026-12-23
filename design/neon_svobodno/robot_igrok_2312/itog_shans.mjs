@@ -1,0 +1,12 @@
+// Честный счёт для proverka_shans.mjs: что добавляют счёт сил и узнанная рука, когда уже известно, насколько труден сам бой.
+// OUT=/tmp/t.json node proverka_shans.mjs <partii.json> 2 0.1,10,18; node itog_shans.mjs /tmp/t.json. Веса учатся на остальных боях (по пятым долям), качество — на отложенных.
+import { readFileSync } from 'node:fs';
+import { uchDobor } from './obuchit.mjs';
+import { sluchaj } from './robot.mjs';
+const D = JSON.parse(readFileSync(process.argv[2])), lg = p => Math.log((p + 0.05) / (1.05 - p)), sg = x => 1 / (1 + Math.exp(-x)), sr = a => a.reduce((s, x) => s + x, 0) / a.length, r = sluchaj(3), T0 = Math.min(...D.map(q => q.T)), do0 = Object.fromEntries(D.filter(q => q.T === T0).map(q => [q.t, q.polozh]));
+const N = { 'только какой бой': q => [lg(do0[q.t])], 'бой + счёт сил': q => [lg(do0[q.t]), lg(q.dolya)], 'бой + счёт сил + доигрывание': q => [lg(do0[q.t]), lg(q.dolya), lg(q.polozh)], 'бой + счёт сил + узнанная рука': q => [lg(do0[q.t]), lg(q.dolya), lg(q.ruka)] };
+const auc = (z, p) => { let s = 0, n = 0; z.forEach((a, i) => a.y && z.forEach((b, k) => { if (!b.y) { n++; s += p[i] > p[k] ? 1 : p[i] === p[k] ? 0.5 : 0; } })); return n ? s / n : NaN; }, ll = (z, p) => -sr(z.map((q, i) => Math.log(q.y ? p[i] : 1 - p[i])));
+for (const T of [...new Set(D.map(q => q.T))].filter(t => t > T0)) { const z = D.filter(q => q.T === T && do0[q.t] != null), por = z.map((_, i) => i).sort((a, b) => z[a].t - z[b].t), dol = []; por.forEach((i, k) => { dol[i] = k % 5; }); const P = {};
+  console.log(`${T} с: боёв ${z.length}, поражений ${z.filter(q => !q.y).length}`);
+  for (const [n, f] of Object.entries(N)) { const X = z.map(q => [1, q.kto === 'roman' ? 1 : 0, ...f(q)]), p = []; for (let d = 0; d < 5; d++) { const w = uchDobor(X.map((x, i) => ({ x, y: z[i].y, d: dol[i] })).filter(q => q.d !== d), Array(X[0].length).fill(0), 1); X.forEach((x, i) => { if (dol[i] === d) p[i] = sg(w.reduce((s, a, k) => s + a * x[k], 0)); }); } P[n] = p; }
+  for (const [n, p] of Object.entries(P)) { const b = P['бой + счёт сил'], raz = []; for (let k = 0; k < 2000; k++) { const i = z.map(() => Math.floor(r() * z.length)); raz.push(auc(i.map(j => z[j]), i.map(j => p[j])) - auc(i.map(j => z[j]), i.map(j => b[j]))); } raz.sort((x, y) => x - y); console.log(`  ${n.padEnd(32)} угадывает ${auc(z, p).toFixed(2)}, ошибка ${ll(z, p).toFixed(3)}; против «бой + счёт сил» ${(auc(z, p) - auc(z, b)).toFixed(2)} (${raz[50].toFixed(2)}…${raz[1949].toFixed(2)})`); } }
