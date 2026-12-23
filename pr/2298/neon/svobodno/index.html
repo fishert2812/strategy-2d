@@ -484,7 +484,7 @@ body.nebo #menu#menu.velk > .dokk.dokk { opacity: 0; display: block; z-index: 1;
 /* финал внутри сети (final_seti.js): под окном живёт сам дом, поэтому окно прозрачное */
 html > body.nebset #menu#menu.itog .pob2.pob2 > .gl.gl { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 134px); margin: 0; transform: translateX(-50%); background: radial-gradient(circle, rgba(5, 16, 62, 0.92) 0 44%, rgba(24, 96, 226, 0.7) 58%, rgba(96, 200, 255, 0) 71%) !important; } /* «Дальше» на всех итогах в одном месте: поздняя строка «Отправить другу» её не толкает */
 body.finset #menu#menu > :not(#domneb) { opacity: 0 !important; pointer-events: none !important; } #finpoh.fins { background: none; } #finpoh.fins :is(.fpt, .fpv, .fpc) { position: absolute; left: 20px; right: 20px; margin: 0; opacity: 0; pointer-events: none; transition: opacity .35s; text-shadow: 0 0 18px #02010a, 0 0 6px #02010a; } #finpoh.fins .fpt { bottom: calc(max(env(safe-area-inset-bottom), 12px) + 74px); } #finpoh.fins .fpt b { display: block; font: 800 64px/1 'Unbounded', system-ui, sans-serif; font-variant-numeric: tabular-nums; } #finpoh.fins .fpt i { display: block; height: 26px; margin-top: 10px; font: 600 18px/26px 'Inter', system-ui, sans-serif; color: #bfe6ff; }
-#finpoh.fins .fpv { bottom: calc(max(env(safe-area-inset-bottom), 12px) + 100px); font: 800 25px/1.25 'Unbounded', system-ui, sans-serif; color: #fff3d8; } #finpoh.fins .fpc { top: 64%; font: 700 20px/1.2 'Unbounded', system-ui, sans-serif; color: #dff6ff; } #finpoh.fins.schet .fpt, #finpoh.fins.vse .fpv, #finpoh.fins.zhdu .fpc { opacity: 1; } #finpoh.fins.bez .fpp { display: none; } #finpoh.fins .fps { top: 13%; text-shadow: 0 0 22px #02010a, 0 0 8px #02010a; }
+#finpoh.fins .fpv { bottom: calc(max(env(safe-area-inset-bottom), 12px) + 100px); font: 800 25px/1.25 'Unbounded', system-ui, sans-serif; color: #fff3d8; } #finpoh.fins .fpc { top: 64%; font: 700 20px/1.2 'Unbounded', system-ui, sans-serif; color: #dff6ff; } #finpoh.fins.schet .fpt, #finpoh.fins.vse .fpv, #finpoh.fins.zhdu .fpc { opacity: 1; } #finpoh.fins.bez .fpp { display: none; } #finpoh.fins .fpg { min-height: 60px; border-radius: 30px; background: #22d7f5; color: #04121c; box-shadow: 0 0 30px rgba(34,215,245,.6); } /* та же главная кнопка, что на итоге каждого боя */ #finpoh.fins .fps { top: 13%; text-shadow: 0 0 22px #02010a, 0 0 8px #02010a; }
 /* поражение в доме «Сеть» (dom_ishod.js): сеть вместо поля, «Ещё раз» на моей клетке, строка у места, куда я дотянулся */
 #domneb.por { z-index: 1; pointer-events: none; background: none; } body.porset #konec#konec.velk.ff { z-index: 2; background: none; animation: none; padding-top: calc(env(safe-area-inset-top) + 20px); justify-content: flex-start; } body.porset #konec#konec.ff::before, body.porset #konec#konec.ff::after { display: none; } body.porset #konec#konec h1 { font-size: 24px; animation: nebvid 0.3s var(--isk, 0s) both; } body.porset #konec#konec .ryad { display: contents; }
 body.porset #konec#konec #esche { position: fixed; left: 50%; bottom: var(--isn); width: 132px !important; height: 132px !important; min-height: 0; min-width: 0; padding: 0; transform: translate(-50%, 50%); border-radius: 50%; background: radial-gradient(circle, rgba(5, 16, 62, 0.92) 0 44%, rgba(24, 96, 226, 0.7) 58%, rgba(96, 200, 255, 0) 71%); box-shadow: none; color: #fff; font: 700 17px/1 'Unbounded', system-ui, sans-serif; text-shadow: 0 0 10px #012, 0 1px 3px #012; animation: nebkn 0.3s var(--isk, 0s) both; } body.porset #konec#konec #vmenu { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 8px); width: 148px; height: 44px; min-height: 44px; transform: translateX(-50%); font-size: 15px; animation: nebkn 0.3s var(--isk, 0s) both; } body.porset #konec#konec #propusk { position: fixed; left: 50%; bottom: calc(var(--isn) + 84px); transform: translateX(-50%); }
@@ -537,7 +537,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js?b=62e529b"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=b098e3c"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -659,30 +659,30 @@ zvuk_vspyshki.js
 zvuki.js
 `;
 const B = `../../zaplyv/three.module.min.js
-dom.js?b=62e529b
-dom_neba_dannye.js?b=62e529b
-druzya.js?b=62e529b
-imena.js?b=62e529b
-koloda.js?b=62e529b
-merka.js?b=62e529b
-natyag.js?b=62e529b
-nebo_dyra.js?b=62e529b
-nebo_igroka.js?b=62e529b
-nebo_mir.js?b=62e529b
-pochta.js?b=62e529b
-pryamo.js?b=62e529b
-schet.js?b=62e529b
-sim.js?b=62e529b
-ssylki.js?b=62e529b
-stavka.js?b=62e529b
-strazhi.js?b=62e529b
-sverhnovaya.js?b=62e529b
-sverka.js?b=62e529b
-svyaz.js?b=62e529b
-teksty.js?b=62e529b
-um.js?b=62e529b
-urovni.js?b=62e529b
-vhody.js?b=62e529b`;
+dom.js?b=b098e3c
+dom_neba_dannye.js?b=b098e3c
+druzya.js?b=b098e3c
+imena.js?b=b098e3c
+koloda.js?b=b098e3c
+merka.js?b=b098e3c
+natyag.js?b=b098e3c
+nebo_dyra.js?b=b098e3c
+nebo_igroka.js?b=b098e3c
+nebo_mir.js?b=b098e3c
+pochta.js?b=b098e3c
+pryamo.js?b=b098e3c
+schet.js?b=b098e3c
+sim.js?b=b098e3c
+ssylki.js?b=b098e3c
+stavka.js?b=b098e3c
+strazhi.js?b=b098e3c
+sverhnovaya.js?b=b098e3c
+sverka.js?b=b098e3c
+svyaz.js?b=b098e3c
+teksty.js?b=b098e3c
+um.js?b=b098e3c
+urovni.js?b=b098e3c
+vhody.js?b=b098e3c`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
