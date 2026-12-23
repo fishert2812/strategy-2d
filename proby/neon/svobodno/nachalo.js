@@ -51,7 +51,7 @@ export function sozdat(c) {
     { const k = gl(tk / 0.35) * (1 - gl((tk - 0.35) / 0.6)); if (Math.hypot(x - yx, y - yy) > 60 && k > 0) { const q = gl(tk / 0.55); svet(x + (yx - x) * q, y + (yy - y) * q, 40, '#ffffff', k); } } // коснулся не искры: свет сам собирается в Ядро
   }
   // Касание темноты. Рядом с Ядром оно достаётся и полю: тот же палец тянет выстрел. В другом месте поле его не видит.
-  const kas = e => { if (!cv || tk >= 0) return; const [yx, yy] = yadro(), rjadom = Math.hypot(e.clientX - yx, e.clientY - yy) < N.hvat; vspyhnut(rjadom ? yx : e.clientX, rjadom ? yy : e.clientY); if (!rjadom) { e.stopPropagation(); e.preventDefault(); } };
+  const kas = e => { if (!cv || tk >= 0) return; const [yx, yy] = yadro(), rjadom = Math.hypot(e.clientX - yx, e.clientY - yy) < N.hvat; vspyhnut(rjadom ? yx : e.clientX, rjadom ? yy : e.clientY); if (!rjadom) { e.stopPropagation(); e.preventDefault(); } else addEventListener('pointerup', () => setTimeout(c.snyat, 0), { once: true }); }; // первое касание без движения ничего не выбирает: иначе второе касание стреляет, а третье уже нет, и человек учится тыкать
   function ubrat() { if (!cv) return; cv.remove(); cv = null; sloj = null; vol = []; pyl = []; if (palec) { palec.remove(); palec = null; } removeEventListener('pointerdown', kas, true); removeEventListener('resize', razmer); for (const d of c.S().doma) delete d.nachT; }
 
   // Слова боя ждут, пока рука молчит: N.slova_s секунд без выстрела при открытом поле. Повтор после поражения говорит сразу.
@@ -62,8 +62,9 @@ export function sozdat(c) {
     tma() { try { cv = document.createElement('canvas'); cv.id = 'nachalo'; sloj = document.createElement('canvas'); X = cv.getContext('2d'); SX = sloj.getContext('2d'); razmer(); document.body.appendChild(cv); addEventListener('pointerdown', kas, true); addEventListener('resize', razmer); p0 = performance.now(); ris(0); requestAnimationFrame(kadr); c.zvuk().then(z => { ZVU = z; }).catch(() => {}); return true; } catch (_) { try { ubrat(); } catch (_) {} return false; } },
     // Новая партия. nash — поход, урок до N.boev-й победы; proigr — сколько раз этот бой уже проигран.
     boj(nash, proigr) { const n = c.pobed(); B.toggle('nach1', nash && !n); B.remove('perv1', 'perv2'); clearInterval(sleditT); B.remove('nachtiho'); byl = nash ? n : null; if (nash && n < N.boev && !proigr) sledit(); },
-    // Открылось меню v. Итог победы, которая стала первой или второй в жизни: одна мысль на экране.
-    menu(v) { const n = c.pobed(), it = v === 'itog' && c.S().itog === 1 && byl != null && n > byl; B.toggle('perv1', it && n === 1); B.toggle('perv2', it && n === 2); if (v !== 'itog') B.remove('nach1'); },
+    // Открылось меню v. Итоги первых N.itogov побед: первая — одна сеть, дальше ещё звезда и время.
+    menu(v) { const n = c.pobed(), it = v === 'itog' && c.S().itog === 1 && byl != null && n > byl; B.toggle('perv1', it && n === 1); B.toggle('perv2', it && n > 1 && n <= N.itogov); if (v !== 'itog') B.remove('nach1'); },
+    pervyj: () => B.contains('nach1'), // бой до первой победы: рука ведёт до самого Ядра соперника
     zhdet: () => !!cv && tk < 0, idet: () => !!cv, t: () => tk, ubrat,
   };
 }
