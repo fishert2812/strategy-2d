@@ -60,8 +60,8 @@ def soobshcheniya(tekst):
         tekst = "".join(x.get("text", "") for x in d) if isinstance(d, list) else tekst
     except ValueError:
         pass
-    i = tekst.find('{"messages"')
-    return json.JSONDecoder().raw_decode(tekst[i:])[0]["messages"] if i >= 0 else []
+    i = re.search(r'"messages":\s*(?=\[)', tekst)
+    return json.JSONDecoder().raw_decode(tekst[i.end():])[0] if i else []
 
 
 def poteryany(body, stranicy):
@@ -91,7 +91,7 @@ def selftest():
     msg = lambda i, a, b: {"id": "cmsg_" + i, "author": a, "body": b, "created_at": "2026-12-24T01:00:00Z"}
     chat = [msg("aB3dE6", "user", "настройки"), msg("zzTop1", "user", "ага"), msg("novoe7", "user", "сделайте радугу"),
             msg("r", "agent", json.dumps({"kind": "message_routed", "thread_root_id": "cmsg_tred", "message_ids": ["cmsg_novoe7"]}, separators=(",", ":")))]
-    str_ = soobshcheniya(json.dumps([{"type": "text", "text": "обёртка\n" + json.dumps({"messages": chat}) + "\nхвост"}]))
+    str_ = soobshcheniya(json.dumps([{"type": "text", "text": "обёртка\n" + json.dumps({"reply_to_note": "x", "messages": chat}, separators=(",", ":")) + "\nхвост"}]))
     net = poteryany(B + ryad(), [str_])
     itog += [("новое слово Романа не в списке", len(net), 1), ("сторож назвал, кому его отдали", len(net[0][1]) if net else 0, 1),
              ("всё записано", len(poteryany(B + ryad() + ryad().replace("aB3dE6", "novoe7"), [str_])), 0)]
@@ -110,5 +110,5 @@ if __name__ == "__main__":
         print("паспорт: страниц %d, сообщений %d, не записано %d" % (len(fajly), sum(map(len, stranicy)), len(net)))
         for m, t in net:
             print("%s %s → %s\n   %s" % (m["created_at"][:16], m["id"], ", ".join(t) or "НИКОМУ", m["body"][:300].replace("\n", " ")))
-        sys.exit(1 if net or not any(stranicy) else 0)
+        sys.exit(1 if net or not stranicy or not all(stranicy) else 0)  # пустая страница = не прочитали
     print(__doc__ or "ключи: --selftest, --chat")
