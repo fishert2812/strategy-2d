@@ -12,7 +12,7 @@ const RAW = J('neon.json'), KJ = J('karty.json'), K = sozdat(KJ);
 export const POROG = { dlina: [18, 80], dolgo: 110, resh_min: 0.25, rano_max: 0.5, smen_min: 0.4, storona: [0.2, 0.8], zakon: 0.3 };
 // пороги строже ручных полей «Вдвоём»: «Карусель» 19 с, «Две крепости» 15 с и 0,15 смены, «Турникет» 0,35 смены (node sito.mjs --polya). Робот стреляет втрое чаще человека: его 20 с — это 35–45 с живого боя
 const PARY = [['adapt', 'adapt'], ['adapt', 'igla'], ['counter', 'adapt'], ['veer', 'adapt'], ['chit', 'counter']];
-const SOB = { sv_kleshchi: 'kleshchi', sv_volosok: 'volosok', syurpriz: 'podarok' };
+const SOB = { sv_kleshchi: 'kleshchi', sv_volosok: 'volosok', syurpriz: 'podarok', sv_dvojnik: 'dvojnik' };
 export function chisla(k) { const vkl = vybrat(RAW.opyty, {}, k.zakony.find(z => RAW.opyty.some(o => o.k === z && o.zakon)) || null); vkl.sv_vecher = false; for (const z of k.zakony) vkl[z] = true;
   const P = primenit(RAW, vkl); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (k.doma) { P.ur = { doma: k.doma, chervo: null, yadro: k.yadro || 0 }; P.svUr = k.sv; } return P; }
 export function merit(k, igr = 10, seed0 = 7000) { const o = { T: [], w: [0, 0, 0], smen: [], resh: [], rano: 0, sob: {}, pervyj: [] };
@@ -32,6 +32,6 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   } else if (a[0] === '--itog') { const zap = a.includes('--zapisat'), L = a.slice(1).filter(f => f[0] !== '-').flatMap(f => readFileSync(f, 'utf8').trim().split('\n').map(JSON.parse)).sort((x, y) => x.z - y.z), pr = {}, det = {}, w = [0, 0, 0], ok = [], T = [], sm = [];
     for (const q of L) { const k = K.karta(q.z), p = sud(k, q.o); for (const s of p) pr[s] = (pr[s] || 0) + 1; for (const d of ['s:' + k.lico.s, 'b:' + k.lico.b, 'f:' + k.lico.f, 'z:' + k.zakony.join('+')]) { const e = det[d] = det[d] || [0, 0]; e[0]++; if (!p.length) e[1]++; } if (!p.length) { ok.push(q.z); q.o.w.forEach((x, i) => w[i] += x); T.push(med(q.o.T)); sm.push(sr(q.o.smen)); } }
     console.log('карт', L.length, 'прошло', ok.length, 'причины', pr); console.log('стороны прошедших', w.join('/'), 'сторона 1:', (100 * w[1] / (w[1] + w[2])).toFixed(1) + ' %', 'длина', med(T), 'смен', sr(sm).toFixed(2)); console.log(Object.entries(det).sort().map(([d, [n, g]]) => `${d} ${g}/${n}`).join('\n'));
-    if (zap) { let t = readFileSync(new URL('karty.json', B), 'utf8'); KJ.zapas.boj = ok; const h = sozdat(KJ).otpechatok('boj'); t = t.replace(/"zapas": \{ "boj": \[[^\]]*\] \}/, `"zapas": { "boj": [${ok.join(', ')}] }`).replace(/"otpechatok": \{ "boj": \d+ \}/, `"otpechatok": { "boj": ${h} }`); writeFileSync(new URL('karty.json', B), t); console.log('записано', ok.length, 'сверка', h); }
+    if (zap) { let t = readFileSync(new URL('karty.json', B), 'utf8'); KJ.zapas.boj = ok; const h = sozdat(KJ).otpechatok('boj'); t = t.replace(/"zapas": \{ "boj": \[[^\]]*\] \}/, `"zapas": { "boj": [${ok.join(', ')}] }`).replace(/"sek": \{ "boj": \[[^\]]*\] \}/, `"sek": { "boj": [${T.map(Math.round).join(', ')}] }`).replace(/"otpechatok": \{ "boj": \d+ \}/, `"otpechatok": { "boj": ${h} }`); writeFileSync(new URL('karty.json', B), t); console.log('записано', ok.length, 'сверка', h); }
   } else for (let z = +a[0]; z < +a[1]; z++) { const k = K.karta(z); if (k) appendFileSync(a[2], JSON.stringify({ z, o: merit(k, +(a[3] || 10)) }) + '\n'); }
 }
