@@ -11,10 +11,12 @@ IMYA=${IGRA:-svobodno}; IGRA=$KOREN/proby/neon; [ "$IMYA" = neon ] || IGRA=$IGRA
 PAPKI_IGRY="ik shrift zvuki rezhimy kartiny"
 [ -f "$IGRA/index.html" ] && [ -f "$THREE" ] || { echo "нет игры или three.js: $IGRA, $THREE"; exit 1; }
 rm -rf "$WWW"; mkdir -p "$WWW"
-# только то, что нужно игре на телефоне: без тестов, прогонов, документов и служебных файлов Godot; два больших значка нужны только сайту (manifest)
+# «Свободный выстрел»: уровни выключенных проб (галочки recept и konstr; без файла игра берёт urovni.json) и большие значки ярлыка в приложении не читаются
+[ "$IMYA" = neon ] || LISHNIE_FAJLY="--exclude=./urovni_r.json --exclude=./urovni_k.json --exclude=./icon-512.png --exclude=./icon-maskable-512.png"
+# только то, что нужно игре на телефоне: без тестов, прогонов, документов и служебных файлов Godot
 LISHNIE=()
 for d in "$IGRA"/*/; do d=$(basename "$d"); case " $PAPKI_IGRY " in *" $d "*) ;; *) LISHNIE+=(--exclude="./$d"); esac; done
-(cd "$IGRA" && tar -cf - ${LISHNIE[@]+"${LISHNIE[@]}"} --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' --exclude='rezhimy/index.html' --exclude='./icon-512.png' --exclude='./icon-maskable-512.png' .) | (cd "$WWW" && tar -xf -)
+(cd "$IGRA" && tar -cf - ${LISHNIE[@]+"${LISHNIE[@]}"} ${LISHNIE_FAJLY:-} --exclude='./recepty_podgonka.json' --exclude='*.mjs' --exclude='*.import' --exclude='./README_DLYA_ISPOLNITELYA.md' --exclude='./VERSIONS.md' --exclude='./otkat.sh' --exclude='zvuki/index.html' --exclude='rezhimy/index.html' .) | (cd "$WWW" && tar -xf -)
 cp "$THREE" "$WWW/three.module.min.js"
 # два пути наружу из папки игры: three.js и номер сборки; three.js зовёт не только main.js
 sed -i.bak -E -e "s#'(\.\./)+zaplyv/three\.module\.min\.js'#'./three.module.min.js'#" -e "s#'(\.\./)+version\.txt'#'./version.txt'#" "$WWW"/*.js; rm -f "$WWW"/*.js.bak
@@ -29,4 +31,6 @@ if grep -nE "(import|from|fetch\()[^;]{0,40}['\"]\.\./" "$WWW"/*.js "$WWW/index.
 if grep -nE "<(script|link)[^>]+(src|href)=['\"]https?://" "$WWW/index.html"; then echo "ПРОВАЛ: страница тянет файл из сети"; exit 1; fi
 grep -q "'./three.module.min.js'" "$WWW/main.js" || { echo "ПРОВАЛ: three.js не подключён изнутри"; exit 1; }
 for d in "$WWW"/*/; do [ -d "$d" ] || continue; d=$(basename "$d"); case " $PAPKI_IGRY " in *" $d "*) ;; *) echo "ПРОВАЛ: в приложение попала проба $d/"; exit 1; esac; done
+# пояснения и пробелы долой: в приложении их никто не читает, а весят они больше мегабайта
+node "$APP/szhat.mjs" "$WWW"
 echo "собрано: $WWW, игра $IMYA, версия $(grep -oE '"versiya": *[0-9]+' "$WWW/neon.json" | head -1 | grep -oE '[0-9]+'), файлов $(find "$WWW" -type f | wc -l | tr -d ' '), $(du -sh "$WWW" | cut -f1)"
