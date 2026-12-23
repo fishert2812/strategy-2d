@@ -51,7 +51,7 @@ export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru' } = {})
   // Палец не ждёт соперника: ход, сделанный на его времени, случится сам, если дорога осталась той же, что видела рука.
   const slepok = h => G.doroga(S, h.id, h.a).map(z => z.do + z.chto).join(), otkaz = d => { const q = D[d.id]; q.kach = 0.5; V.kolco(q.x, q.y, q.R * 1.7, q.R, 0.3, d.vlad, 0.9); Z.pusto(); };
   const otlozhennyj = () => { const z = zhdet; zhdet = null; if (!z || sudba) return; G.mozhno(S, z.h.id, z.h.a == null) && (z.h.a != null || slepok(z.h) === z.put) ? sdelat(z.h) : otkaz(S.pl[z.h.id]); };
-  const hoditIgrok = h => { if (!G.mozhno({ ...S, chej: 1 }, h.id, h.a == null)) { otkaz(S.pl[h.id]); return; } if (rezh === 'igrok') sdelat(h); else { zhdet = { h, put: slepok(h) }; Z.svoj(); } };
+  const hoditIgrok = h => { if (!G.mozhno({ ...S, chej: 1, hod: 1 }, h.id, h.a == null)) { otkaz(S.pl[h.id]); return; } if (rezh === 'igrok') sdelat(h); else { zhdet = { h, put: slepok(h) }; Z.svoj(); } };
   function sdelat(h) { const kto = S.chej; if (kto === 1) S.istoriya.push(G.snimok(S)); if (kto === 1) shag.classList.remove('on'); prizrak = 0; const zv = G.hoditi(S, h); rezh = 'volna'; volnaPosl = zv.length; let t = T;
     if (!zv.length) { D[h.id].celA = h.a; Z.povorot(); t += 0.3; }
     zv.forEach((z, i) => { const a = D[z.ot], c = z.do >= 0 ? D[z.do] : null, dl = Math.max(K.zagovor.zveno_s[1], K.zagovor.zveno_s[0] - i * 0.04), L = c ? Math.hypot(c.x - a.x, c.y - a.y) : 7, ug = z.a, x2 = a.x + Math.cos(ug) * L, y2 = a.y + Math.sin(ug) * L;
