@@ -7,7 +7,7 @@ const TAU = Math.PI * 2;
 // Начинать ли с темноты: побед нет, адрес чужого не просит (друг, вызов, проба поля), партии с другом нет. ?test=1 открывает дом, как раньше.
 export function pora({ N, vkl, Q, hash, pobed, setevaya }) {
   const p = Q.get('nachalo'); if (!N || p === '0' || !(vkl || p === '1')) return false;
-  return !pobed && !hash && !setevaya && [...Q.keys()].every(k => k === 'nachalo' || N.adres_ok.includes(k) || p === '1' && k === 'test');
+  return !pobed && !hash && !setevaya && (p === '1' || [...Q.keys()].every(k => N.adres_ok.includes(k)));
 }
 
 // c: N, S(), vPx, hran, pobed(), mt — удары и звон игры, tiho(), zvuk() — модуль звуков вспышки или null, NEM — «меньше движения»
@@ -33,7 +33,7 @@ export function sozdat(c) {
     if (tk > N.volna_s + N.tayat_s) ubrat();
   }
   function ris(dt) {
-    const [yx, yy] = yadro(); X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; X.clearRect(0, 0, W, H);
+    let [yx, yy] = yadro(); if (tk < 0) { const q = gl(t / 0.6); yx = W / 2 + (yx - W / 2) * q; yy = H * N.zastavka_y + (yy - H * N.zastavka_y) * q; } /* искра заставки сама доплывает до места Ядра */ X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; X.clearRect(0, 0, W, H);
     if (tk < 0) { // темнота: искра бьётся как сердце (два удара и пауза), волоски тянутся наружу и не дотягиваются
       X.fillStyle = '#000'; X.fillRect(0, 0, W, H); X.globalCompositeOperation = 'lighter'; const f = t % N.serdce_s, ud = Math.exp(-f * 7) + 0.7 * Math.exp(-Math.max(0, f - 0.26) * 7) * (f > 0.26), k = c.NEM ? 0.5 : ud, rozh = gl(t / 0.8);
       X.lineCap = 'round'; for (let i = 0; i < N.voloskov; i++) { const u0 = i * 2.399, d = (16 + 44 * ((i * 0.618) % 1)) * (0.45 + 0.75 * k), a = (0.12 + 0.5 * k) * rozh; let x = yx, y = yy, u = u0; X.strokeStyle = N.cveta[i % N.cveta.length]; X.lineWidth = 1; X.beginPath(); X.moveTo(x, y); for (let q = 0; q < 6; q++) { u += Math.sin(i * 7.3 + q * 1.9 + t * 0.7) * 0.42; x += Math.cos(u) * d / 6; y += Math.sin(u) * d / 6; X.lineTo(x, y); } X.globalAlpha = a; X.stroke(); }
