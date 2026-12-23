@@ -10,6 +10,9 @@ export function pora({ N, vkl, Q, hash, pobed, setevaya }) {
   return !pobed && !hash && !setevaya && (p === '1' || [...Q.keys()].every(k => N.adres_ok.includes(k)));
 }
 
+// Сколько боёв уже взято: по звёздам или по месту в походе. У старых сохранений звёзд может не быть, а поход пройден: это не новичок.
+export const projdeno = (zv, b) => Math.max(Object.keys(zv || {}).length, b ? ((b.blok || 1) - 1) * 5 + (b.uroven || 0) : 0);
+
 // c: N, S(), vPx, hran, pobed(), mt — удары и звон игры, tiho(), zvuk() — модуль звуков вспышки или null, NEM — «меньше движения»
 export function sozdat(c) {
   const N = c.N, B = document.body.classList; let cv = null, X, W, H, pl = 1, o = null, t = 0, tk = -1, p0 = 0, tkan = null, pyl = [], sloj, SX, videli = null, palec = null, sleditT = 0, byl = null, ZVU = null, molch = null;
@@ -62,7 +65,7 @@ export function sozdat(c) {
   }
   // Касание темноты. Рядом с Ядром оно достаётся и полю: тот же палец тянет выстрел. В другом месте поле его не видит.
   // За касанием приходит ещё и click, а под темнотой стоит пауза: в углу он открыл бы меню вместо боя. Гасим один ближайший.
-  function glushit() { const g = e => { e.stopPropagation(); e.preventDefault(); snyat(); }, snyat = () => removeEventListener('click', g, true); addEventListener('click', g, true); addEventListener('pointerup', () => setTimeout(snyat, 400), { once: true, capture: true }); }
+  function glushit() { const g = e => { e.stopPropagation(); e.preventDefault(); snyat(); }, snyat = () => removeEventListener('click', g, true); addEventListener('click', g, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => setTimeout(snyat, 400), { once: true, capture: true }); }
   const kas = e => { if (!cv || tk >= 0) return; const [yx, yy] = yadro(), rjadom = Math.hypot(e.clientX - yx, e.clientY - yy) < N.hvat; vspyhnut(rjadom ? yx : e.clientX, rjadom ? yy : e.clientY); if (!rjadom) { e.stopPropagation(); e.preventDefault(); glushit(); } else addEventListener('pointerup', () => setTimeout(c.snyat, 0), { once: true }); }; // первое касание без движения ничего не выбирает: иначе второе касание стреляет, а третье уже нет, и человек учится тыкать
   function ubrat() { if (!cv) return; cv.remove(); cv = null; sloj = null; tkan = null; pyl = []; if (palec) { palec.remove(); palec = null; } removeEventListener('pointerdown', kas, true); removeEventListener('resize', pererisovat); for (const d of c.S().doma) delete d.nachT; }
 
