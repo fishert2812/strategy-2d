@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'; import { sozdat } from './rezhimy/sochno_igr.js'; import * as LO from './rezhimy/loza.js'; import * as B from './rezhimy/boj.js'; import { primenit } from './rezhimy/zagovor_svod.js';
 const json = f => JSON.parse(readFileSync(new URL('./rezhimy/' + f, import.meta.url), 'utf8')), DT = 1 / 60, K = json('rezhimy.json'); primenit(K, K.zagovor.svod);
 function stol(C, igra, S, GR) { // планеты экрана, как в rezhim.js: место и размер каждый кадр берутся из правил
-  const V = { tryas: 0, noch: 0, pole_shir: K.pole.shir, pole_vys: K.pole.vys, sv: 0, bryz: 0, svet(...q) { V.sv++; if (igra === 'brosok' && Math.abs(q[0]) > 4) V.stena = (V.stena || 0) + 1; }, kolco() {}, bryzgi(x, y, n) { V.bryz += n; } };
+  const V = { m: 1, tryas: 0, noch: 0, pole_shir: K.pole.shir, pole_vys: K.pole.vys, sv: 0, bryz: 0, svet(...q) { V.sv++; if (igra === 'brosok' && Math.abs(q[0]) > 4) V.stena = (V.stena || 0) + 1; }, kolco() {}, bryzgi(x, y, n) { V.bryz += n; } };
   const D = S.pl.map(d => ({ d, x: d.x, y: d.y, R: d.r, vlad: d.vlad, byl: d.vlad, n: d.n, tip: d.tip === 'hq' ? 1 : 0, ud: 0, zal: 1, tolch: 0 })), pok = (q, v) => { q.byl = q.vlad; q.vlad = v; };
   const SO = sozdat({ C, V, CVET: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], kakoj: igra, zv: () => null, pokrasit: pok, pravila: GR === LO ? { svoiMimo: true, radius: (S, d) => d.r, ves: (S, w, d) => d.tip === 'hq' ? 1 / S.Z.bronya : 1, beretsya: n => n < 1 - 1e-6 } : { radius: B.radius, ves: (S, w, d) => B.cherezStenu(S, d) && !w.otsk ? 0 : 1, beretsya: n => n < 0 } });
   SO.nov(S, D, []); const kadr = () => { GR && GR.shag(S, DT); for (const e of S.sob) { const q = e.id != null ? D[e.id] : null; if (SO.sob(e, q)) continue; if (e.tip === 'zahvat') pok(q, e.vlad); } S.sob.length = 0; SO.posle(); for (const q of D) { q.x = q.d.x; q.y = q.d.y; q.R = q.d.r; } const m = (S.iskry || []).map(w => w.zhd > 0 ? null : SO.mesto(w)); SO.kadr(DT); for (const q of D) q.n = q.d.n; return m; }; return { V, D, SO, S, kadr }; }
@@ -16,7 +16,7 @@ function baza(C, n) { const S = { K, pl: [{ id: 0, x: 0, y: -6, r: 1, vlad: 1, n
 const PROV = {
   'ветка гаснет от среза к концу, планета за планетой, не дольше полсекунды': [C => { const v = vetka(C, 4); return v.t.every((q, i) => q != null && (!i || q > v.t[i - 1])) && v.t[3] <= 30; }, C => { C.obryv.zven_s = 0; }],
   'погасшая планета вспыхивает последний раз': [C => vetka(C, 3).vsp > 0.5, C => { C.obryv.vspyshka = 0; C.obryv.konec_s = 1e-3; }],
-  'длинная ветка гасит поле сильнее короткой': [C => vetka(C, 5).mrak > vetka(C, 1).mrak * 1.4, C => { C.obryv.noch = 0; }],
+  'длинная ветка гасит поле сильнее короткой': [C => vetka(C, 5).mrak > vetka(C, 1).mrak * 1.4, C => { C.obryv.noch = C.tyazhest.noch = 0; }],
   'после обрыва всё возвращается к своему размеру': [C => vetka(C, 3).pokoj, C => { C.telo.vyaz = 0; C.telo.mesto[1] = 0; }],
   'первая искра видна у края в кадре отпускания': [C => brosok(C).start > 0.7, C => { C.vylet.put = 1e-6; }],
   'планета отдаёт назад при выстреле': [C => brosok(C).otdacha > 0.05, C => { C.zalp.otdacha = [0, 0]; C.zalp.vmyat = [0, 0]; }],
