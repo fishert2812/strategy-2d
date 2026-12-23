@@ -2,7 +2,7 @@
 // Игра меряет навык игрока th (Эло с поправкой «насколько было на грани»); сила соперника в партии — по кривой блока,
 // а не по накопленной серии, поэтому серии побед не уносят соперника в «лютого». Бот не быстрее игрока: пауза от темпа игрока.
 // Ходы делает natyag.shag (удар в лоб, жадность) с выключенным ускорением «собран».
-import { bot } from './natyag.js?b=f5e4c61';
+import { bot } from './natyag.js?b=db6bc39';
 const sig = x => 1 / (1 + Math.exp(-x)), lg = p => Math.log(p / (1 - p)), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 export const novoe = M => ({ th: M.th0, n: 0, temp: M.temp.start_s });
 // Партия вне похода — переигровка звезды и ссылка «Побей моё время» (АРИЗ design/neon_svobodno/ariz_sila_pereigrovki_2212.md): сила соперника идёт
@@ -46,4 +46,4 @@ export function posle(M, sost, p, S) {
   const P = S && S.mkP || []; if (P.length >= M.temp.min_kasanij) n.temp = cl((1 - M.temp.novoe) * sost.temp + M.temp.novoe * mediana(P), M.temp.ot, M.temp.do);
   return n;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f5e4c61'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;

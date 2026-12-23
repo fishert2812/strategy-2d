@@ -1,5 +1,5 @@
 // nebo_igroka.js — фон, звёзды и галактика игрока: рукав — сектор, огонь — взятый бой. Из пробы menu3/a7. Всё тяжёлое рисуется один раз в отдельный холст.
-import { fbm } from './nebo_dyra.js?b=f5e4c61';
+import { fbm } from './nebo_dyra.js?b=db6bc39';
 export const CVS = ['#8b97ff', '#ffa65e', '#4fe3c1', '#ffd070', '#ff6c93'];
 const NEB = [[60, 66, 170], [150, 80, 40], [20, 120, 120], [150, 105, 40], [150, 34, 70], [70, 90, 190]];
 const holst = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
@@ -40,4 +40,4 @@ export function galaktika() {
   G.tochka = (i, px, py, rad, szh, pov) => { const [u, v] = mesto(i), s = Math.sin(pov), co = Math.cos(pov); return [px + (u * co - v * s) * rad, py + (u * s + v * co) * rad * szh]; };
   return G;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f5e4c61'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;

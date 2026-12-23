@@ -5,8 +5,8 @@
 //   oboim — поле выбирают оба (виден нижний ряд), igra: 'boj' | 'grozd' или null (переключателя нет), kod, bez_imeni — под моей клеткой «Как тебя зовут?» }
 // касания: 'nazad', 'imya', 'glav' (главная кнопка), 'otmena', 'pole' (другое поле), 'vybor' + номер, 'igra' + 'boj' | 'grozd', 'zalp' — палец дёрнул от своей клетки, 'moe_imya'
 // zalp('ya' | 'drug') — сегодняшние искры этой стороны бьют в чужую клетку и возвращаются; свой залп экран показывает сам, залп друга зовёт хозяин
-import { holst } from './holst_ekranov.js?b=f5e4c61';
-if (!document.querySelector('link[data-dvoih]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css?b=f5e4c61', import.meta.url).href; document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=db6bc39';
+if (!document.querySelector('link[data-dvoih]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css?b=db6bc39', import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const STROKA = { D1: 'po_ssylke', D2: 'ne_v_seti', D3: 'v_seti', D4: 'zovem', D5: 'zhdem_ssylku', D6: 'na_meste', D7: 'na_meste', D8: 'zhdet_tebya', P1: 'pobeda_zdes', P2: 'vybiraet', B1: 'ne_zdes', B2: 'svyaz', B6: 'net_inet', D9: 'vernetsya' };
 const KNOPKA = { D1: 'otpravit', D2: 'otpravit', D3: 'igrat', D4: 'otmenit', D5: 'eshche', D6: 'igrat', D8: 'igrat', B1: 'snova', B6: 'igrat' };
@@ -65,4 +65,4 @@ export function sozdat(c) {
     zalp(kto) { zal[kto] = chas(); },
     zakryt() { kor.hidden = true; st = null; taga = null; vhodT = 0; bylo = ''; tela = []; cancelAnimationFrame(kadrT); kadrT = 0; document.body.classList.remove('dvoih'); } };
   return E; }
-;(globalThis.__sb || (globalThis.__sb = {}))['f5e4c61'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;

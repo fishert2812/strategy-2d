@@ -1,7 +1,7 @@
 // Рука — одна на все игры, без экрана. Жесты похода (../main.js): потянул и отпустил — залп; прошёл по своим — бьют все; отпустил на другой своей — перелив; вернулся на первую — отмена; коснулся планеты, потом цели — тот же залп.
 // Игра говорит только, какие планеты может взять палец, и получает готовое «кто, куда». Каждое касание кончается ответом: chto — что вышло, pochemu — почему не вышло. Молчаливого отказа нет.
 // АРИЗ: design/rezhimy_2212/ariz_ruka_obshchaya_2312.md
-import { naPuti } from './boj.js?b=f5e4c61';
+import { naPuti } from './boj.js?b=db6bc39';
 
 // Кривая между редкими точками пальца — та же, что в походе (../zalp.js → splajn); сам zalp.js тянет за собой весь поход, поэтому здесь копия.
 const splajn = (a, b, c, d, shag) => { const n = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / shag)), o = [b]; for (let i = 1; i <= n; i++) { const t = i / n, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); } return o; };
@@ -35,4 +35,4 @@ export function sozdat({ pl, moya, mozhet = () => true, odna = false, zapas = ()
     const kuda = R.kuda(q, p, O.sk); if (kuda) { const ist = q.ist.filter(d => d !== kuda); return { ...O, chto: 'pereliv', ist, kuda }; }
     return { ...O, chto: 'zalp', ist: q.ist, x: p.x, y: p.y, posl: q.posl }; };
   return R; }
-;(globalThis.__sb || (globalThis.__sb = {}))['f5e4c61'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;
