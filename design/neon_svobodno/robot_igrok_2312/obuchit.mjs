@@ -11,7 +11,7 @@ export async function primery(partii, put) { const o = []; for (const j of parti
   const s = Z.vosstanovit(G, j, ({ S, P, zh, cel }) => { Z.zapomnit(M, S); const O = Z.obstanovka(G, S, P, M), iz = S.doma[zh.ist[0]], moih = O.moi.length; p.zhestov++; if (cel === -1) p.mimo++;
     if (proshl == null) p.perv = zh.t; else if (zh.t - proshl > 0.05) p.pauzy.push([Math.log(zh.t - proshl), Math.log(Math.max(1, dalee)), zh.t]); proshl = zh.t; dalee = moih;
     if (cel >= 0 && iz && iz.vlad === 1 && S.doma[cel]) { const c = S.doma[cel], X = []; let y = -1; for (const a of O.moi) if (G.SIM.zalp(P, a) >= 1 || a === iz) for (const b of S.doma) if (b !== a) { if (a === iz && b === c) y = X.length; X.push(Z.priznaki(G, S, P, O, a, b)); }
-      if (y >= 0) p.vyb.push({ X, y, t: zh.t }); for (const d of O.moi) if (d !== iz && d !== c) p.dob.push({ x: dobor(G, S, P, iz, c, d, M), y: zh.ist.includes(d.id) ? 1 : 0 }); }
+      if (y >= 0) p.vyb.push({ X, y, t: zh.t }); for (const d of O.moi) if (d !== iz && d !== c) { const x = dobor(G, S, P, iz, c, d, M); if (x.every(Number.isFinite)) p.dob.push({ x, y: zh.ist.includes(d.id) ? 1 : 0 }); } } // одна планета с битым числом искр в журнале портила все веса
     M.cel = cel; M.iz = zh.ist[0]; M.ist = zh.ist; });
   if (s) o.push(p); } return o; }
 
