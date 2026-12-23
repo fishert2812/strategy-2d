@@ -17,3 +17,4 @@ export function sverit(hran, gorit, vse) {
     if (!q.g) { q.L.sort((a, b) => vse.indexOf(a.k) - vse.indexOf(b.k)); q.g = 1; } hran(K, q); }
   return q.L.filter(b => b.k in gorit);
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['9c5b822'] = 1;

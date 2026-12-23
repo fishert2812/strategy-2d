@@ -6,23 +6,24 @@
 // Друзья появляются сами — кто сыграл с тобой вдвоём; второй путь — ссылка «Добавь меня» (?drug_id=).
 // «В сети»: открытый телефон кладёт в ящик записку «я тут» (с хранением) в трубку s2d-neon/u/<номер>/s, а ящику
 // оставлено «завещание» — пропал без слов, ящик сам кладёт «не в сети». «Позвать» — письмо в трубку друга …/zov.
-import { svyaz, vkladki } from './svyaz.js';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=9c5b822';
 
-import { tx } from './teksty.js';
-import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js';
-import { osnova } from './ssylki.js';
+import { tx } from './teksty.js?b=9c5b822';
+import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=9c5b822';
+import { osnova } from './ssylki.js?b=9c5b822';
 export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса), zovut(z) — друг зовёт в партию, obnovit() — список поменялся
   const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx; // profil — для проверки двумя окнами
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const nabor = !!window.Capacitor || c.Q.get('imena') === 'nabor', nm = q => imyaIz(c.D.imena, chislo(q.im, q.id)); // nabor — режим приложения: имена только из набора слов
-  const pokaz = q => nabor ? nm(q) : String(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24); // имя игрока q { id, im, imya } на экране: в приложении чужой текст не показываем
+  const chisto = s => String(s).replace(/[<>"']/g, ch => ({ '<': '‹', '>': '›', '"': '”', "'": '’' })[ch]); // имя друга — чужой текст: разметкой на экране не станет, даже если лежит в памяти с прежних версий
+  const pokaz = q => nabor ? nm(q) : chisto(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24); // имя игрока q { id, im, imya } на экране: в приложении чужой текст не показываем
   let ya = chitat(KY, null); if (!ya) { const r = crypto.getRandomValues(new Uint32Array(2)); ya = { id: r[0].toString(36) + r[1].toString(36), imya: tx(c.D.tekst, 'vdvoem.igrok', { n: 1000 + r[0] % 9000 }) }; pisat(KY, ya); }
   if (!godno(ya.im)) { ya.im = nabor ? sluchajnoe() : chislo(null, ya.id); pisat(KY, ya); } const moe = () => nabor ? nm(ya) : ya.imya; // своё имя, как его видят другие в этом режиме
   let druzya = chitat(KD, []), sv = null, gotov = false, vidno = !document.hidden; const sost = {}; // sost[id] — последняя записка друга
   const rek = {}; let rekMoj = null, naRek = null; /* рекорды уровней: rek[id] — { ключ уровня: секунды } из трубки друга …/rek; rekMoj — своё письмо, ждёт связи */ const vyz = {}; let vyzMoj = null, naVyz = null; // вызов дня: vyz[id] — письмо друга { den, t, imya } из его трубки …/vyzov; vyzMoj — своё письмо, ждёт связи
-  const DS = O.doska, DT = 's2d-neon/doska/', doska = {}, naDosku = !!DS && (c.Q.get('svyaz') === 'vkladki' || !navigator.webdriver); let vse = false, obT = 0, bylo = ''; // доска игроков: doska[id] — записка { v, imya, t }; роботы проверки на общую доску не пишут и не читают её (живой игрок в сети удлинял шторку и красил сторож рамки)
+  const DS = O.doska, DT = KOREN + '/doska/', doska = {}, naDosku = !!DS && (c.Q.get('svyaz') === 'vkladki' || !navigator.webdriver); let vse = false, obT = 0, bylo = ''; // доска игроков: doska[id] — записка { v, imya, t }; роботы проверки на общую доску не пишут и не читают её (живой игрок в сети удлинял шторку и красил сторож рамки)
   const planObn = () => { if (!obT) obT = setTimeout(() => { obT = 0; const h = igrokiHtml(); if (h !== bylo) c.obnovit(); }, 200); }; // пачка записок — одна перерисовка, и только если список изменился
-  const tr = (id, k) => `s2d-neon/u/${id}/${k}`, esc = s => String(s).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]);
+  const tr = (id, k) => `${KOREN}/u/${id}/${k}`, esc = s => String(s).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]);
   const svoe = () => !!ya.svoe || !/^\D*\d{4}$/.test(ya.imya); /* блок 5, 5.7: имя «Игрок 1234» игрок не выбирал — в поле зовём «Твоё имя», друг видит прежнее */
   const zapiska = () => { if (!gotov) return; const m = { v: vidno ? 1 : 0, im: ya.im, imya: moe(), t: Date.now() }; sv.poslat(m, tr(ya.id, 's'), true); if (naDosku) sv.poslat(m, DT + ya.id, true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
@@ -70,8 +71,12 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     rekZhdat(fn) { naRek = fn; }, // fn — из ящика пришли рекорды друга (null — больше не ждём)
     vyzovZhdat(fn) { naVyz = fn; }, // fn — из ящика пришло время друга (null — больше не ждём)
     ssylka: () => `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`,
-    html() { const sp = druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })).sort((a, b) => b.v - a.v);
-      return `<div id="drsp" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:260px">` + (sp.length ? sp.map(d => `<div class="${d.v ? 'vs' : 'nevs'}" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><span class="drn"><i class="ava" style="--h:${[...String(d.imya)].reduce((a, ch) => a + ch.charCodeAt(0) * 37, 0) % 360}">${esc([...String(d.imya)][0] || '?')}</i><span class="tochka${d.v ? ' v' : ''}" style="display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px;background:${d.v ? '#3dff8a;box-shadow:0 0 8px #3dff8a' : 'rgba(255,255,255,0.25)'}"></span>${esc(d.imya)}</span>${d.v ? `<button class="vtor" style="min-width:0;min-height:44px" data-m="dr_zov" data-id="${esc(d.id)}">${tx(c.D.tekst, 'vdvoem.pozvat_odnogo')}</button>` : `<small style="opacity:0.6">${tx(c.D.tekst, 'vdvoem.ne_v_seti')}</small>`}</div>`).join('') : `<p class="tih">${tx(c.D.tekst, 'vdvoem.pusto')}</p>`) + igrokiHtml()
+    // Друг первым (АРИЗ design/neon_svobodno/vdvoem_vhod_2212/ariz_drug_pervym_2312.md): последний соперник — главная кнопка «Вдвоём». Одно касание зовёт его: в сети — письмом в игру, не в сети — ещё и ссылкой.
+    glavnyj(posl, schet) { const d = druzya.find(q => q.id === posl) || druzya.slice().sort((a, b) => vSeti(b.id) - vSeti(a.id))[0]; if (!d) return null; const v = vSeti(d.id), im = pokaz(d), s = schet && schet(d.id);
+      return { id: d.id, v, vnutri: `<i class="ava" style="--h:${[...im].reduce((a, ch) => a + ch.charCodeAt(0) * 37, 0) % 360}">${esc([...im][0] || '?')}</i><span class="gdim"><b>${esc(im)}</b><small class="${v ? 'v' : ''}">${tx(c.D.tekst, v ? 'vdvoem.glav_v_seti' : 'vdvoem.ne_v_seti')}</small></span>${s ? `<span class="gdsch"><u>${+s[0]}</u> : <s>${+s[1]}</s><small>${tx(c.D.tekst, 'vdvoem.glav_pobed')}</small></span>` : ''}` }; },
+    html(bez = '') { const sp = druzya.filter(d => d.id !== bez).map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })).sort((a, b) => b.v - a.v);
+      return `<div id="drsp" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:260px">` + (sp.length ? sp.map(d => `<div class="${d.v ? 'vs' : 'nevs'}" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><span class="drn"><i class="ava" style="--h:${[...String(d.imya)].reduce((a, ch) => a + ch.charCodeAt(0) * 37, 0) % 360}">${esc([...String(d.imya)][0] || '?')}</i><span class="tochka${d.v ? ' v' : ''}" style="display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px;background:${d.v ? '#3dff8a;box-shadow:0 0 8px #3dff8a' : 'rgba(255,255,255,0.25)'}"></span>${esc(d.imya)}</span><button class="vtor" style="min-width:0;min-height:44px" data-m="dr_zov" data-id="${esc(d.id)}">${tx(c.D.tekst, 'vdvoem.pozvat_odnogo')}</button></div>`).join('') : bez ? '' : `<p class="tih">${tx(c.D.tekst, 'vdvoem.pusto')}</p>`) + igrokiHtml()
         + `</div><p class="tih">${tx(c.D.tekst, 'vdvoem.ty')} ${nabor ? `<button id="drimya" class="vtor" data-m="dr_imya" aria-label="${tx(c.D.tekst, 'vdvoem.drugoe_imya')}" style="width:auto !important;min-width:0;min-height:44px !important;border:0;background:transparent;color:#fff;font:inherit;text-align:right">${esc(moe())} ↻</button>` : `<input id="drimya" maxlength="24" value="${svoe() ? esc(ya.imya) : ''}" placeholder="${tx(c.D.tekst, 'vdvoem.tvoe_imya')}" style="width:150px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font:inherit;text-align:center">`}</p><button class="vtor" data-m="dr_ssylka">${tx(c.D.tekst, 'vdvoem.dobavit')}</button>`; },
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['9c5b822'] = 1;

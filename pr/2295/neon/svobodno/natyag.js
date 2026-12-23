@@ -9,9 +9,9 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js';
-import * as UM from './um.js';
-import * as ST from './stavka.js';
+import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=9c5b822';
+import * as UM from './um.js?b=9c5b822';
+import * as ST from './stavka.js?b=9c5b822';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -95,6 +95,20 @@ function zhadnichat(S, D, V) {
   return poslal > 0;
 }
 
+// Игрок бросил бой: отстаёт и molchit_s секунд не подаёт признаков жизни (ariz_molchit_2312.md). Признаки: залп, касание поля (kasPosl), палец ведёт прицел (teleg[1]), взрыв Ядра стража (strazhT).
+// Продолженная партия (снимок) отсчитывает тишину с возвращения. Кто ещё ни разу не выстрелил, рассматривает поле: ему molchit_start_s, а на уроках (блок 1, D.uchenik) его не торопят вовсе. Кто впереди, того не трогает.
+export function molchit(S, T, D, d) {
+  const Db = D.svob && D.svob.bot && D.svob.bot.dobit; if (T.nachT == null) T.nachT = S.t; if (S.teleg && S.teleg[1]) T.pricelT = S.t;
+  const zhdem = !Db || !Db.molchit_s ? 0 : S.poslano ? Db.molchit_s : D.uchenik != null || D.urok ? 0 : Db.molchit_start_s;
+  return !!(zhdem && d < Db.molchit_dolya && S.t - Math.max(T.nachT, S.poslT ?? -99, S.kasPosl ?? -99, S.strazhT ?? -99, T.pricelT ?? -99) >= zhdem);
+}
+// Явный перевес: yav_s секунд подряд у соперника не меньше yav_iskr искр, а у игрока не больше доли yav_dolya. Стоять с такой горой искр — поддаваться на виду, поэтому соперник добивает (ariz_molchit_2312.md).
+// Игрок вырвался выше yav_otboj — отсчёт сначала. На уроках блока 1 правила нет.
+export function yavno(S, T, D, b, d, dt) {
+  const Db = D.svob && D.svob.bot && D.svob.bot.dobit; if (!Db || !Db.yav_s || D.uchenik != null || D.urok) return false;
+  if (d > Db.yav_otboj) T.yavT = 0; else if (b >= Db.yav_iskr && d <= Db.yav_dolya || T.yavT >= Db.yav_s) T.yavT = (T.yavT || 0) + dt; else T.yavT = 0;
+  return T.yavT >= Db.yav_s;
+}
 // Зовётся после каждого shag(S, D, dt). Сама решает, когда и как ходить сопернику.
 export function shag(N, T, S, D, dt) {
   if (S.itog) return;
@@ -102,7 +116,7 @@ export function shag(N, T, S, D, dt) {
   T.minDol = Math.min(T.minDol, d); T.maxDol = Math.max(T.maxDol, d);
   // «Партия кончается» (svob.bot.dobit, design/neon_svobodno/ariz_konec_2212.md): помощь слабому не вечна. Прошло s секунд от первого залпа игрока в этой партии, а у него меньше dolya всех искр —
   // соперник перестаёт щадить: шлёт со всех планет, без предела отрыва и без удара «в лоб», считает Ядро по настоящей, растаявшей броне, темп урока не держит. Кто не стрелял вовсе, того не трогает.
-  if (S.poslano && T.poslT == null) T.poslT = S.t; const Db = D.svob && D.svob.bot && D.svob.bot.dobit, dob = !!(Db && T.poslT != null && S.t - T.poslT >= Db.s && d < Db.dolya);
+  if (S.poslano && T.poslT == null) T.poslT = S.t; const Db = D.svob && D.svob.bot && D.svob.bot.dobit, dob = [molchit(S, T, D, d), yavno(S, T, D, b, d, dt)].includes(true) || !!(Db && T.poslT != null && S.t - T.poslT >= Db.s && d < Db.dolya); // выстрелил и замолчал на molchit_s секунд — щадить некого, ждать срока незачем
   T.rezhim = d > V.vyshe ? 'sobran' : d < V.zhadnost ? 'zhadnyj' : d < V.nizhe ? 'myagkij' : '';
   if (D.urok && D.urok.zhdat_zalpa != null && !S.poslano) { T.hodT = D.urok.zhdat_zalpa; const z = T.zamer || (T.zamer = S.doma.map(q => q.n)); for (const q of S.doma) if (q.vlad && z[q.id] != null) q.n = z[q.id]; return; } // урок 1.1: соперник ждёт первого залпа игрока и ходит через zhdat_zalpa секунд после него; до залпа поле стоит: искры планет обеих сторон не растут (критик-новичок круга 5: «Ядро соперника растёт, пока читаешь»)
   if (S.botZhdet) { T.hodT = Math.max(T.hodT, S.botZhdet); S.botZhdet = 0; } // «Обратная сторона» (strazhi.js): соперник даёт игроку найти себя
@@ -147,3 +161,4 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
   if (tyl.n >= 6) hodP(S, D, tyl.id, po[0].id);
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['9c5b822'] = 1;

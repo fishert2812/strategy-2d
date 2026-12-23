@@ -1,0 +1,22 @@
+/* Мост игры вдвоём (most_dvoih.js): слова и числа поверх холста */
+#most { position: fixed; inset: 0; z-index: 30; background: #04030f; color: #fff; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; font-family: var(--u-zag, Unbounded, system-ui); }
+#most canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#most :is(.md, .ms, .my) { position: absolute; left: 0; right: 0; pointer-events: none; transition: opacity 0.25s; }
+#most :is(.md, .ms, .my) b { font-size: 20px; font-weight: 800; }
+#most small { display: block; margin-top: 3px; font: 500 16px/1.3 system-ui; color: #dfe4ff; }
+#most .md { top: max(14px, env(safe-area-inset-top)); padding: 0 104px; } #most .md b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* длинное имя друга не наезжает на «Домой» */ #most .my { bottom: max(18px, env(safe-area-inset-bottom)); }
+#most .my.konec b { font-size: 30px; } #most .ms.konec b { font-size: 36px; } #most .ms.konec small { font-size: 18px; margin-top: 8px; }
+#most .mc { position: absolute; transform: translate(-50%, -50%); font-size: 58px; font-weight: 900; line-height: 1; pointer-events: none; text-shadow: 0 0 6px #04030f, 0 0 16px var(--c), 0 0 34px var(--c); -webkit-text-stroke: 5px #04030f; paint-order: stroke fill; }
+#most > i { position: absolute; transform: translateX(-50%); font: 600 15px/1.2 system-ui; width: 27vw; pointer-events: none; }
+#most .mz { position: absolute; left: 0; right: 0; font: 500 15px/1.3 system-ui; color: #d99a55; pointer-events: none; }
+#most .mz u { display: block; width: max-content; margin: 0 auto; padding: 8px 18px 14px; color: #dfe4ff; pointer-events: auto; }
+#most .mz.dl { font: 600 16px/44px system-ui; color: #dfe4ff; }
+#most .mz.dl button { width: 44px; height: 44px; margin: 0 1px; padding: 0; border: 0; background: radial-gradient(circle, rgba(140,150,255,0.22) 0 15px, transparent 16px); color: #aab2e8; font: 700 17px/44px var(--u-zag, Unbounded, system-ui); pointer-events: auto; vertical-align: top; }
+#most .mz.dl button.v { color: #04030f; background: radial-gradient(circle, #fff 0 11px, #7fe9ff 16px, rgba(63,216,255,0.45) 17px, transparent 22px); }
+body.most.onl #smajly { display: flex !important; z-index: 31; bottom: calc(env(safe-area-inset-bottom) + 74px); } body.most #smajly.zhdi { opacity: 0.8; } body.most .smajl { z-index: 32; }
+#most[hidden] { display: none; }
+#most .mnaz { position: absolute; left: 8px; top: max(6px, env(safe-area-inset-top)); min-width: 48px; height: 48px; padding: 0 8px; border: 0; background: none; color: #dfe4ff; font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; }
+#most .mdr { position: absolute; left: 50%; bottom: calc(50% + min(21.5vw, 11.5vh) + 4px); transform: translateX(-50%); height: 44px; padding: 0 18px; border: 0; background: radial-gradient(closest-side, rgba(4,3,15,0.92) 60%, rgba(4,3,15,0)); color: #c6ccf5; font: 600 16px/44px system-ui; white-space: nowrap; } #most .mdr[hidden] { display: none; } #most.slito .mdr { opacity: 0; } /* передумать до первого боя */
+body.most #konec { visibility: hidden; }
+#most.slito :is(.md, .ms, .my, .mc, .mz, i) { opacity: 0; }
+#konec.kmost :is(#esche, #vmenu, #povtor, #ktext) { display: none !important; } /* после боя вдвоём только слово исхода: счёт и выбор показывает мост */
