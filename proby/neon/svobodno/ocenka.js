@@ -70,3 +70,7 @@ export function sledLuchshij(z, kl, s, r) {
   const b = (z || {})[kl], y = r && r.vid === 'venec' ? r.n : 0; if (!s) return z || {};
   return !b || y > b.y || y === b.y && vel(s) >= vel(b.s) ? { ...(z || {}), [kl]: { s, y } } : z;
 }
+// Знак взятого боя по записи следа { s, y } (ступень 3, шаг Б): затмение, «вёл весь бой», «вырвал в конце», просто бой; '' — победа старая, следа нет.
+export const znak = (z, O) => !z || !z.s ? '' : z.y ? 'venec' : vel(z.s) >= O.vel_ves ? 'vel_ves' : vel(z.s) <= O.vyrval ? 'vyrval' : 'boj';
+// Насколько знак «сильный»: бой без следа первым зовёт переиграть, потом «вырвал», потом обычный.
+export const sila = (z, O) => ['', 'vyrval', 'boj', 'vel_ves', 'venec'].indexOf(znak(z, O));
