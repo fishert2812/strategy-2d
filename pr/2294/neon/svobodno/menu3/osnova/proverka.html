@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><body style="margin:0;background:#05030f"><script type=module>
+import { zagruzit, holst, boj } from './osnova.js';
+const I = await zagruzit('proverka'), H = holst(), b = I.D.boi.find(q => q.k === (new URLSearchParams(location.search).get('b') || '7.3')), B = boj(b, H, r => { window.rez = r; }); window.B = B; window.I = I;
+let p = 0; const P = e => [e.clientX, e.clientY]; H.c.onpointerdown = e => B.palec('vniz', ...P(e)); H.c.onpointermove = e => B.palec('hod', ...P(e)); H.c.onpointerup = e => B.palec('vverh', ...P(e));
+const k = t => { const d = Math.min(0.05, (t - p) / 1000); p = t; B.shag(d); H.x.clearRect(0, 0, H.w, H.h); B.risovat(H.x); requestAnimationFrame(k); }; requestAnimationFrame(k);
+</script>
