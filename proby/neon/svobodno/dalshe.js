@@ -1,0 +1,32 @@
+// dalshe.js — поход пройден, а сеть растёт дальше: каждый новый бой идёт на случайном поле (АРИЗ design/neon_svobodno/karty_sluchaj_2312/ariz_karty_sluchaj_2312.md, «Пятый заход»).
+// Победа на новом поле — новая клетка сети: строку боя пишет dom_boi.js тем же видом, что у похода, ключ — «к» и зерно поля. Поле помнит лучшее время, его можно сыграть снова.
+// Цель боя — своё же время. На новом поле её ещё нет, поэтому берём темп игрока: во сколько раз он в среднем медленнее роботов, умножить на время роботов на этом поле.
+// Проигрыш ничего не отнимает: поле ждёт. После smena поражений подряд приходит другое.
+// K — карты (karty.js), KJ — karty.json, hran(ключ, значение?) — память телефона, zapisat(hran, k, S) — строка боя (dom_boi.js), sluchaj() — от 0 до 1.
+const KL = 'neon_dalshe', BOI = 'neon_set_boi', sred = L => [...L].sort((a, b) => a - b)[L.length >> 1];
+export function sozdat({ K, KJ, hran, zapisat, sluchaj = Math.random }) {
+  const N = KJ.posle, sek = new Map(KJ.zapas.boj.map((z, i) => [z, KJ.sek.boj[i]])), obychno = sred(KJ.sek.boj), klyuch = z => 'к' + z, moj = k => /^к\d+$/.test(k || ''), zerno = k => +k.slice(1);
+  const st = () => { const q = hran(KL) || {}; return { L: q.L || {}, s: q.s ?? null, p: q.p || 0, t: q.t || [], b: q.b || 0, i: q.i || [] }; }; // L — лучшее время полей, s — поле, которое ждёт, p — поражений на нём подряд, t — темп последних побед, b — сколько раз побил себя, i — последние поля по порядку: новое на них не похоже
+  const temp = q => { const L = q.t.length ? q.t : Object.values(hran('neon_vremya_urovni') || {}).map(t => t / obychno); return Math.min(N.temp[1], Math.max(N.temp[0], L.length ? sred(L) : 1.5)); };
+  const cel = (z, q = st()) => q.L[z] || Math.max(N.min_s, Math.round((sek.get(z) || obychno) * temp(q)));
+  function novoe(q) { let z = null; for (let i = 0; i < 40; i++) { z = K.sleduyushchaya(q.i, 'boj', Math.floor(sluchaj() * 2 ** 32)); if (!(z in q.L)) return z; } const L = KJ.zapas.boj.filter(k => !(k in q.L)); return L.length ? L[Math.floor(sluchaj() * L.length)] : z; } // взяты все — поля идут по второму кругу
+  // Поле, которое зовёт сейчас. Оно не меняется от того, что на него посмотрели
+  function sled() { const q = st(); if (q.s == null || !sek.has(q.s)) { q.s = novoe(q); q.p = 0; q.i = [...q.i, q.s].slice(-KJ.dalshe); hran(KL, q); } return { zerno: q.s, cel: cel(q.s, q) }; }
+  // Бой окончен. Ответ — побил ли себя и на сколько секунд
+  function itog(z, S) {
+    const q = st(), t = Math.round(S.t * 10) / 10, c = cel(z, q);
+    if (S.itog !== 1) { if (z === q.s && ++q.p >= N.smena) q.s = null; hran(KL, q); return { cel: c, pobil: false }; }
+    const pobil = t < c, nov = !(z in q.L); if (pobil) q.b++; q.L[z] = nov ? t : Math.min(t, q.L[z]); q.t = [...q.t, t / (sek.get(z) || obychno)].slice(-N.poslednih); if (z === q.s) { q.s = null; q.p = 0; } hran(KL, q);
+    zapisat(hran, klyuch(z), S); const B = hran(BOI), b = B && B.L.find(x => x.k === klyuch(z)); if (b && b.mir == null) { b.mir = z % 5; hran(BOI, B); } // mir — цвет участка сети
+    return { cel: c, pobil, na: Math.max(1, Math.round(c - t)), nov };
+  }
+  const imya = (z, yaz) => { const i = K.karta(z).imya; return i[yaz] || i.ru; };
+  // Дом после похода: взятые поля горят вместе с боями, следующий соперник — случайное поле. zanyat — на доме уже есть бой важнее (утренняя звезда, бой на паузе)
+  function dom(d, { zanyat, tiho, yaz, slovo, mmss, mirov }) {
+    const L = Object.keys(st().L), n = d.n + L.length, r = { ...d, n, gorit: { ...d.gorit }, mirov: mirov(n + d.orb.length) }; for (const z of L) r.gorit[klyuch(z)] = 1;
+    if (zanyat) { r.kl += '+' + L.length; return r; }
+    const { zerno: z, cel: c } = sled(), k = klyuch(z); return { ...r, kl: [k, n, (d.zavtra || []).join('+')].join(), pole: K.karta(z).doma.flatMap(([x, y, , , par, v]) => [{ x, y, v: v || 0, r: 0.76 }, ...(par ? [{ x: -x, y: -y, v: v ? 3 - v : 0, r: 0.76 }] : [])]), boj: { k, sek: z % 5, strazh: false, imya: tiho ? '' : imya(z, yaz), pod: tiho ? '' : slovo('cel', { t: mmss(c) }), dolya: 0 } };
+  }
+  const pro = (k, yaz, mmss) => { const t = st().L[zerno(k)]; return { imya: imya(zerno(k), yaz), pod: t ? mmss(t) : '' }; };
+  return { sled, cel, itog, dom, pro, moj, zerno, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
+}
