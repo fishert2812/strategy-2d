@@ -441,7 +441,9 @@
   "vspyshka_k":0.42,
   "fok":0.62,
   "fok_potom":0.18,
-  "fok_polya":0.93,"set_pod":0.6,"tma":0.45,
+  "fok_polya":0.93,
+  "set_pod":0.6,
+  "tma":0.45,
   "mera":{"udar":[0.5,0.95],"sily":[0.1,0.46]}
  },
  "pereezd_s":1,
