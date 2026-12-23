@@ -19,7 +19,9 @@ export function dannye(o) {
   }
   // Итог победы: какой мир взят. null — партия не из похода, у неё прежний экран
   function itog() { const N = o.nov(), p = o.partiya(), b = p && (p.urBlk || p.ub); if (o.S().itog !== 1 || !b || p.vyzov || o.final() || !N && o.chto() !== 'faza') return null; const k = UR.klyuch(b), g = ZV.sost(o.blk(), hran('neon_zv_urovni') || {}).gorit, do_ = KLYUCHI.filter(q => q in g && q !== k && (N && N.pere || NOM[q] < NOM[k])); if (!(k in NOM)) return null;
-    return { k, sek: Math.floor(NOM[k] / 16), faza: !N, pere: !!(N && N.pere), nov: !!N && !N.pere && !N.bylo, zv: N ? Math.max(N.n, N.bylo || 0) : 0, pred: do_[do_.length - 1] || null }; }
+    return { k, imya: imyaB(b), sek: Math.floor(NOM[k] / 16), faza: !N, pere: !!(N && N.pere), nov: !!N && !N.pere && !N.bylo, zv: N ? Math.max(N.n, N.bylo || 0) : 0, pred: do_[do_.length - 1] || null }; }
+  // Взятый бой для карточки сети: имя и лучшее время
+  const proBoj = k => { const vr = (hran('neon_vremya_urovni') || {})[k], n = (hran('neon_zv_urovni') || {})[k] || 0; return { imya: o.nemoe() ? k : imyaB(ZV.izKlyucha(k)) || k, pod: '★'.repeat(n) + (vr ? '  ' + o.mmss(vr) : '') }; };
   // Друг и письма — те же данные, что у дома-галактики (dom.js); режимы — rezhimy/spisok.json, пока он пуст, соседей-режимов нет
   function sosedi(d) {
     const J = o.GJ(), r = []; if (!API && J && J.dom) API = opcii({ Q: new URLSearchParams(), vkl: true, V: J.dom, T: J.tekst, mem: localStorage, dok: document, igrat: o.igrat }); const a = API && API.dannye(), dr = a && a.drug, voz = o.TX('ramka.vdvoem');
@@ -29,5 +31,5 @@ export function dannye(o) {
   fetch('rezhimy/spisok.json?v=' + o.VER).then(q => q.ok ? q.json() : []).then(q => { rezhimy = Array.isArray(q) ? q : q.rezhimy || []; zvR = q.vhod_zvezd || 0; boevR = q.vhod_boev || 0; if (kogdaRezh) kogdaRezh(); }).catch(() => {}); // список просим сразу: входы встают вместе с домом
   const rezhim = (k, stop, nazad, gotovo) => { if (window.__rezhim) return; window.__rezhim = true; const dom = r => { window.__rezhim = false; nazad(r); }; if (stop) stop(); import('./rezhimy/rezhim.js?v=' + o.VER).then(m => m.nachat(k, { yaz: o.en ? 'en' : 'ru', konec: dom })).then(() => gotovo && gotovo()).catch(e => { console.warn('режим', e); bezSeti = k; bezDo = performance.now() + o.N.net_svyazi_s * 1000; dom(); }); }; // пока идёт режим, main.js поле не рисует
   const zaranee = () => { import('./rezhimy/rezhim.js?v=' + o.VER).catch(() => {}); for (const f of ['rezhimy.json', 'spisok.json', 'rezhim.css']) fetch('rezhimy/' + f).then(r => r.blob()).catch(() => {}); }; // палец лёг — режим уже грузится
-  return { sobrat, itog, sosedi, rezhim, zaranee, kogda(f) { kogdaRezh = f; } };
+  return { sobrat, proBoj, itog, sosedi, rezhim, zaranee, kogda(f) { kogdaRezh = f; } };
 }
