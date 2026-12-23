@@ -35,6 +35,7 @@ export function ishod(S, D, pt = potoki) {
 let kesh = null;
 export function dlyaVida(S, P) { if (!vkl(P) || !S || S.itog) return (kesh = null); const K = P.svob.vid.ishod.kazhd_s || 0; if (kesh && kesh.S === S && kesh.n === S.doma.length && S.t >= kesh.t && S.t - kesh.t < K) return kesh.o; kesh = { S, t: S.t, n: S.doma.length, o: ishod(S, P) }; return kesh.o; }
 
+export const sbros = () => { kesh = null; }; // поле сменило хозяев не боем («Утро»): прогноз считать заново
 const hex = (c, bel) => '#' + [16, 8, 0].map(s => Math.round(((c >> s) & 255) * (1 - bel) + 255 * bel).toString(16).padStart(2, '0')).join('');
 // Число планеты v.metka берёт цвет будущего хозяина bud (CV — цвета сторон, как у тела планеты). Смена держится zaderzhka_s: на грани число не мигает.
 export function chislo(v, d, bud, CV, P, dt) {
