@@ -24,7 +24,7 @@ export function sozdatKartinyDoma(cv, zerno, telo, adres = './kartiny/') {
     const zhivo = A.ris(perevod(k, ek), [G.U[D.ya], G.U[D.vrag]].map(p => [p[0], p[1]]), n, srazuP ? 1 : gl((t - t0) / 0.7), vid_(vid), [1, 1], upr ? upr.imp : f, t, dt, polno(n)); E.gotovo = !zhivo || E.gotovo; return zhivo || !srazuP && t - t0 < 0.8; };
   // Финал похода (final_seti.js): камера своя, чужих нет, бои зажигаются по порядку. put(u) → камера на дороге (0 — ближе всего, 1 — дальше всего): по ней снимки пекутся, пока камера стоит. Ответ true — ещё пекутся
   const blizko_ = (k, a, b) => gl(1 - lim(Math.log(k.dist / a) / Math.log(b / a)) * K.kamera.perehod); let kraj = null, dan = null;
-  E.final = (k, ek, t, { para, put, zazh, dal }) => { if (!E.est) return true; const dt = Math.min(0.1, Math.max(0, t - tp)), ok = q => dal ? 0 : blizko_(q, kraj[0], kraj[1]); tp = t; if (put !== dan) { dan = put; A.moya = 1; A.sled = 0; kraj = [put(0).dist, put(1).dist]; A.doroga(u => { const q = put(u); return [perevod(q, ek, 0), ok(q)]; }); } A.zazhzheno = zazh; return A.ris(perevod(k, ek, 0), para, zad.G.boi.length, 1, ok(k), [1, 1], -1, t, dt, 1); };
-  E.finalKonec = () => { dan = null; if (!E.est) return; A.moya = 0; A.zazhzheno = 1; polozhit(true); };
+  E.final = (k, ek, t, { para, put, zazh, dal }) => { if (!E.est) return true; const dt = Math.min(0.1, Math.max(0, t - tp)), ok = q => dal ? 0 : blizko_(q, kraj[0], kraj[1]); tp = t; if (put !== dan) { dan = put; A.moya = 1; A.sled = 0; kraj = [put(0).dist, put(1).dist]; A.doroga(u => { const q = put(u); return [perevod(q, ek, 0), ok(q)]; }); } A.zazhech(zazh, dal && zad.G.boi.length ? para[0] : null); return A.ris(perevod(k, ek, 0), para, zad.G.boi.length, 1, ok(k), [1, 1], -1, t, dt, 1); };
+  E.finalKonec = () => { dan = null; if (!E.est) return; A.moya = 0; A.zazhech(1); polozhit(true); };
   return E;
 }
