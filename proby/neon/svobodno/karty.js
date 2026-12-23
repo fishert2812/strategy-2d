@@ -4,7 +4,7 @@
 // Задаётся нижняя половина поля (y < 0), вторую строят sim.js и svAvtor поворотом (x, y) → (−x, −y): стороны равны по построению.
 import { rng } from './sim.js';
 
-// «Ясное поле» (sv_yasno): случайный бой берёт только поля без законов и без «Лифта» (первый залп через портал сразу бил в чужое Ядро). Список и секунды к нему — karty.json → yasno.
+// «Ясное поле» (sv_yasno): случайный бой берёт поля, которые роботы приняли без законов, и без «Лифта» (первый залп через портал сразу бил в чужое Ядро); законы этих полей снимает sluchaj.js. Список и секунды к нему — karty.json → yasno.
 export const yasnyj = KJ => KJ.yasno ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.yasno.boj }, sek: { ...KJ.sek, boj: KJ.yasno.sek } } : KJ;
 const okr = x => Math.round(x * 100) / 100 + 0, YADRO = 5.6, R_PL = 0.74, KRAJ = 3.55, PI = Math.PI;
 const dal = (a, b, x, y) => Math.hypot(a - x, b - y);
