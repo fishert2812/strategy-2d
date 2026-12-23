@@ -1,10 +1,12 @@
 # Полная проверка (справочник, раздел 3, «Три режима»): все шаги check.sh со сторожем сторожей,
-# раз в час на main и по запросу (Actions → full → Run workflow). Красная — issue «Полная проверка красная»;
+# раз в сутки ночью на main и по запросу (Actions → full → Run workflow). Не зелёная — issue «Полная проверка красная»;
 # тред выкладки откатывает виновную версию, потом разбор.
+# До 23.12 шла одним заданием с пределом 90 минут, а шагов на 140: с 25.11 снялись 73 прогона, 70 из них ровно по времени, и issue не заводилась,
+# потому что «снят» — не «красный». Теперь 8 пачек, не больше трёх машин сразу, и итог ждёт только зелёного.
 name: full
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 18 * * *' # 02:17 по времени Романа
   workflow_dispatch:
 concurrency:
   group: full
@@ -16,7 +18,12 @@ permissions:
 jobs:
   full:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,18 +39,23 @@ jobs:
         if: steps.seen.outputs.skip != '1'
         env:
           CHECK_FULL: "1"
+          CHECK_SHARD: ${{ matrix.shard }}/8
         run: bash tools/check.sh
       - uses: actions/upload-artifact@v4
         if: always() && steps.seen.outputs.skip != '1'
         with:
-          name: full-out
+          name: full-out-${{ matrix.shard }}
           path: out/
-      - name: Красная — issue
-        if: failure()
+  itog:
+    needs: full
+    if: always() && needs.full.result != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Не зелёная — issue
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha=$(git rev-parse --short HEAD); url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          body="$(cat out/check.txt 2>/dev/null) — $url. Откатить виновную версию, потом разбор (правило 2.4)."
-          n=$(gh issue list --state open --search "Полная проверка красная in:title" --json number --jq '.[0].number' || true)
-          if [ -n "$n" ]; then gh issue comment "$n" --body "$sha: $body"; else gh issue create --title "Полная проверка красная: $sha" --body "$body"; fi
+          sha=${GITHUB_SHA::7}; url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body="Итог: ${{ needs.full.result }} — $url. Откатить виновную версию, потом разбор (правило 2.4)."
+          n=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq '[.[]|select(.title|startswith("Полная проверка красная"))][0].number // empty')
+          if [ -n "$n" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body="$sha: $body"; else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Полная проверка красная: $sha" -f body="$body"; fi
