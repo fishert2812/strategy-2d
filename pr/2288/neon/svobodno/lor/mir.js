@@ -10,7 +10,7 @@ export function sozdatMir(koren, K, zerno) {
   G.pusto = true; G.dom = true; const C = sozdatSet(setC, G, { ...K.risunok, ...M.risunok }, sluchaj(5)), PA = sozdatPautinu(tkC, K.tkan, zerno, K.dom), S = { t: 0, u: 0, v: 0, cel: 0, kam: null, m: null, D: null, zhd: -9, volna: -99, sdvig: [0, 0] }; let W = 1, H = 1, zv;
   const razmer = (w, h, d) => { W = w; H = h; fon.width = w * d; fon.height = h * d; X.setTransform(d, 0, 0, d, 0, 0); C.razmer(w, h, d); PA.razmer(w, h, d); zv = zvezdy(w, h, 170, 0.8, 5, 0.7); S.kam = null; };
   // Участок сети — мир похода, у каждого свой оттенок. Бой без мира берёт оттенок прошлого
-  const tony = [], uchastok = b => { const m = parseInt(b.k); tony.push(m > 0 ? lim((m - 1) / (M.mirov - 1)) : tony.at(-1) ?? 0); };
+  const tony = [], uchastok = b => { const m = parseInt(b.k); tony.push(m > 0 ? M.ottenki[(m - 1) % M.ottenki.length] : tony.at(-1) ?? 0); };
   const oboznachit = () => { S.D = R.dom(); C.zagruz(G); PA.zagruz(G, C.telo, S.D, tony); C.T[97] = C.T[98] = -99; };
   // Все прошлые победы сразу, без показа
   const zagruz = boi => { for (const b of boi) { C.T[R.rodit(b)] = -99; uchastok(b); } oboznachit(); S.kam = null; };
