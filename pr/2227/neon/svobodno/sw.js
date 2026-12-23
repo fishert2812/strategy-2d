@@ -10,7 +10,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== KESH).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
-  const stranica = e.request.mode === 'navigate', k = stranica && !e.request.url.includes('/rezhimy/') ? new URL('./', self.location).href : klyuch(e.request.url); // rezhimy/ — своя страница: копию главной не подменяет
+  const stranica = e.request.mode === 'navigate', k = stranica && !/\/(rezhimy|lor)\//.test(e.request.url) ? new URL('./', self.location).href : klyuch(e.request.url); // rezhimy/ и lor/ — свои страницы: копию главной не подменяют
   e.respondWith(fetch(e.request, stranica ? { cache: 'no-cache' } : {}).then(r => {
     if (r.ok) { const c = r.clone(); caches.open(KESH).then(x => x.put(k, c)); }
     return r;

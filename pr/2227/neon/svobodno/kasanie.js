@@ -4,7 +4,8 @@
 // Одно касание — одно нажатие: запоздалый click браузера гасим, пока палец не коснулся снова.
 const SDVIG = 12, DERZHAT_MS = 700, ZHDAT_MS = 250, GASIT_MS = 1000; // палец ушёл дальше или держал дольше — это не касание кнопки; сколько ждём click; сколько гасим запоздалый
 export function berechKasanie(M, okno = window) { let z = null, gasit = 0, zhdem = 0;
-  const knopka = e => e && e.closest && M.contains(e) ? e.closest('button[data-m]') : null, nazhat = b => { b.click(); gasit = performance.now() + GASIT_MS; };
+  const knopka = e => { const b = e && e.closest && M.contains(e) ? e.closest('button[data-m]') : null; return b && !b.dataset.derzhi ? b : null; }, /* data-derzhi (pauza.js) — кнопка на удержание: касание её не нажимает, и мы не нажимаем */
+    nazhat = b => { b.click(); gasit = performance.now() + GASIT_MS; };
   const otpustil = e => { const n = z; if (!n) return; const t = e.changedTouches ? e.changedTouches[0] : e; z = null; if (!t || Math.hypot(t.clientX - n.x, t.clientY - n.y) > SDVIG) return;
     if (n.b.isConnected) { if (performance.now() - n.t0 < DERZHAT_MS) zhdem = setTimeout(() => { zhdem = 0; if (n.b.isConnected && !n.b.disabled && M.classList.contains('on')) nazhat(n.b); }, ZHDAT_MS); return; }
     const b = knopka(M.ownerDocument.elementFromPoint(t.clientX, t.clientY)); if (b && b.dataset.m === n.b.dataset.m && !b.disabled) nazhat(b); };
