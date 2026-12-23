@@ -6,6 +6,8 @@
 import { prognoz } from './um.js';
 import { potoki } from './ishod.js';
 
+// Видна ли сердцевина у планеты радиуса r: на крошке «Попкорна» от хозяина остался бы тонкий ободок, там судьбу говорит цвет числа (ishod.js).
+export const vidna = (P, r) => vkl(P) && r >= P.svob.vid.priliv.ot_r;
 export const vkl = P => !!(P && P.svob && P.svob.vid && P.svob.vid.priliv);
 
 // Угроза каждой планете: { id: { kto, f, bez, u } } — чей залп, доля снятого гарнизона (1 — возьмут), гарнизон без нападения, угол, с которого летят.
@@ -23,6 +25,12 @@ export function ugrozy(S, D, ref = {}) {
     const q = vek[d.id + ':' + kto] || [0, 1]; o[d.id] = { kto, f: r.vlad !== d.vlad ? 1 : Math.max(0, Math.min(1, 1 - r.n / R.n)), u: Math.atan2(q[1], q[0]) };
   }
   return o;
+}
+
+// Выдержка, чтобы сердцевина не мигала: загорается, когда прогноз держится zazh_s, гаснет, когда его нет derzhit_s. Планету взяли — гаснет сразу. z — память планеты { est, da, net }.
+export function vyderzhka(z, est, vzyali, dt, V) {
+  z.da = est ? (z.da || 0) + dt : 0; z.net = est ? 0 : (z.net || 0) + dt;
+  return z.est = !vzyali && (z.est ? z.net < V.derzhit_s : est && z.da >= V.zazh_s);
 }
 
 const SEG = 48, MEST = 24;
@@ -48,9 +56,9 @@ export function sozdat(GS, K) { // GS: THREE, scene, holst; K: radius(d), CV
       if (!L) sdelat(); L.renderOrder = V.poryadok; const ps = G.attributes.position.array, cs = G.attributes.color.array;
       for (const d of S.doma) {
         const q = u[d.id], z = st[d.id] || (q ? st[d.id] = { a: 0, u: q.u, kto: q.kto } : null); if (!z) continue;
-        const est = q && q.kto !== d.vlad && q.f >= 1; // планету уже взяли — сердцевина гаснет сразу, не ждёт нового прогноза
-        if (est) { if (z.kto !== q.kto) { z.kto = q.kto; z.a = 0; z.u = q.u; } const s = Math.atan2(Math.sin(q.u - z.u), Math.cos(q.u - z.u)); z.u += s * Math.min(1, dt / V.povorot_s); z.a = Math.min(1, z.a + dt / V.vhod_s); }
-        else { z.a -= dt / V.uhod_s; if (z.a <= 0) { delete st[d.id]; continue; } }
+        const da = !!(q && q.kto !== d.vlad && q.f >= 1 && vidna(P, K.radius(d))), est = vyderzhka(z, da, z.kto === d.vlad, dt, V); // планету уже взяли — гаснет сразу, не ждёт нового прогноза
+        if (est) { if (da && z.kto !== q.kto) { z.kto = q.kto; z.a = 0; z.u = q.u; } if (q) { const s = Math.atan2(Math.sin(q.u - z.u), Math.cos(q.u - z.u)); z.u += s * Math.min(1, dt / V.povorot_s); } z.a = Math.min(1, z.a + dt / V.vhod_s); }
+        else { z.a = Math.max(0, z.a - dt / V.uhod_s); if (z.a <= 0 && !da) { delete st[d.id]; continue; } }
         if (n >= MEST) continue;
         const r = K.radius(d) * V.r * z.a * (1 + V.udar[0] * Math.sin(chas * 6.283 / V.udar[1])); c.setHex(K.CV[z.kto]).multiplyScalar(V.yarko);
         for (let i = 0; i <= SEG; i++) { const t = i / SEG * 6.2832, h = Math.max(0, Math.cos(t - z.u)), k = (n * (SEG + 1) + i) * 2, R = r * (1 + V.nos * h * h * h * h); // сердцевина чуть вытянута к стрелку
