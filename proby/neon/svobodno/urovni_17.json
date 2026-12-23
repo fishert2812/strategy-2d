@@ -105,6 +105,17 @@
    "sv":{"motivy":["koridor","lift"],"kamni":[{"cx":-2.75,"cy":0,"r":0.45},{"cx":-1.35,"cy":0,"r":0.45}],"portaly":[{"a":[3.55,-2.6],"b":[3.55,2.4]}],"zerkala":[]},
    "sv2":{"motivy":["koridor","lift"],"kamni":[{"cx":-4,"cy":0,"r":0.4},{"cx":-2.8,"cy":0,"r":0.4}],"portaly":[{"a":[-3.85,-3.4],"b":[-3.85,3.4]}],"zerkala":[]}
   },
+  "3":{
+   "imya":"Страж Течений",
+   "prikol":"Фермы стража у краёв, ветер и обмен: задавишь — обмен вернёт силы ему; Пушка стража уже стоит у твоего Ядра",
+   "doma":[[-3.2,3,"korzina",9,false,2],[3.2,3,"korzina",9,false,2],[0,2.6,"katushka",8,false,0],[1.2,0.6,"korobok",7,false,0],[-3.4,-2.2,"korzina",8,false,0],[3.2,-3,"korzina",8,false,1],[1.2,-3.4,"korobok",6,false,1],[-1.4,-1,"korzina",8,false,0],[-1.4,-3.4,"katushka",5,false,2]],
+   "cel":null,
+   "dop":["obmen"],
+   "doma2":[[-2,4,"korzina",9,false,2],[2,4,"korzina",9,false,2],[0,1.8,"katushka",8,false,0],[-2.6,1,"korobok",7,false,0],[-3.4,-2.2,"korzina",8,false,0],[3.2,-3,"korzina",8,false,1],[1.2,-3.4,"korobok",6,false,1],[1.4,-1,"korzina",8,false,0],[-1.4,-3.4,"katushka",6,false,2]],
+   "norma_s":50,
+   "sv":{"motivy":["shchit","okno","chasovoj"],"kamni":[{"cx":-0.3,"cy":1,"r":0.5},{"cx":-2.5,"cy":1,"r":0.45,"R":0.55,"f":0.6,"w":0.45},{"cx":-2.7,"cy":4.8,"r":0.3,"R":0.5,"f":0,"w":0.7}],"portaly":[],"zerkala":[]},
+   "sv2":{"motivy":["shchit","shchit","kamen"],"kamni":[{"cx":1.7,"cy":1.8,"r":0.5},{"cx":2.7,"cy":0.8,"r":0.5},{"cx":0.65,"cy":0.4,"r":0.45}],"portaly":[],"zerkala":[]}
+  },
   "5":{
    "imya":"Сердце галактики",
    "prikol":"у Сердца свои Пушка, Ферма и Турбо с начала; ком на его стороне",

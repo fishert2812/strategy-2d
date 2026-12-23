@@ -21,8 +21,8 @@ export function sozdatItog(o) {
   function pokazat() { const z = Z; if (!z) return; Z = null; const S = o.S(), pobeda = S.itog === 1, c = o.hran(SCHET) || {}, bylo = c.k === z.klyuch ? c : { p: 0, b: null }, L = z.liniya;
     const podryad = bylo.p + (pobeda ? 0 : 1), b = L.blizhe; /* у победы — сколько поражений было перед ней */ o.hran(SCHET, pobeda ? 0 : { k: z.klyuch, p: podryad, b: b == null ? bylo.b : bylo.b == null ? b : Math.min(b, bylo.b) });
     const vzyato = o.vzyato(), nomer = z.sluch ? undefined : vzyatoBoev(z.b, false) + 1, dalshe = !z.sluch && !z.pere && pobeda && o.chto() === 'faza'; tek = { ...z, pobeda, nomer };
-    if (!dalshe && EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' })) return;
-    otlet(pobeda, pobeda && !dalshe && (nomer === K.bez_itoga || nomer >= K.pohod)); } // после пятого боя и после последнего — домой; страж отступил на второе поле — оно встаёт само
+    if (!dalshe && EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, pochemu: pobeda || !o.pochemu ? '' : o.pochemu(), prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' })) return;
+    otlet(pobeda, pobeda && !dalshe && nomer >= K.pohod); } // экрана нет только у последнего боя похода (домой, к финалу) и у стража, отступившего на второе поле: оно встаёт само
   let tek = null;
   const cvetno = f => { for (const e of polya()) if (e) f(e.style); };
   // Без экрана: победа относит поле к моему Ядру, поражение гасит его; следующее поле встаёт само. Дома — после пятого и после последнего боя
