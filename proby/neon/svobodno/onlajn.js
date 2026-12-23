@@ -213,7 +213,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     function obryv() { const t = T(), dt = shagT ? Math.min(1000, t - shagT) : 0, tiho = t - slyshal, net = !navigator.onLine || !sv || !sv.gotov(); shagT = t; if (net) plohoT = t;
       const bylo = obr; obr = tiho > O.zhdat_s * 1000 || vozvrat ? (net && (!navigator.onLine || t - obrT > 500) ? 'b6' : propalT ? 'b3' : 'b4') : !navigator.onLine && tiho > 400 ? 'b6' : '';
       if (obr && !bylo) { obrT = t; if (ya.q || on.q) { ya = { ...ya, q: '' }; on = { ...on, q: '' }; } } if (obr !== bylo) OT.z('обрыв', obr || 'прошёл', 'т' + tik); if (obr && obr !== 'b6') { netEgo += dt; if (sv && sv.proverit) sv.proverit(); }
-      if (bylo && !obr && !est() && vidno) pokazat(); if (obr && t - obrT > O.vernut_min * 60000) bezPobedy('bez_pobedy'); }
+      if (bylo && !obr && !est() && vidno) pokazat(); if (obr && t - obrT > O.vernut_min * 60000) { shliVezde({ t: 'ushel', ot: moj, bez: 1 }); /* друг свернул игру и вернётся позже: письмо скажет ему, что бой снят без победителя, иначе его бой шёл бы дальше и дал победу */ bezPobedy('bez_pobedy'); } }
     setInterval(() => { if (rol && sv && (ya.o || T() < doT) && T() - posl > MK.povtor_ms) slat(); if (!igra || itog) return; obryv(); if (!igra) return; if (ya.q && T() - prosT > MK.prosba_s * 1000) { netOtveta = true; skazat({ q: '' }); } pokazat(); }, 200);
     return { est, stoit: () => est() || !!obr || T() < otkazT || T() < startT, vyshlo: () => egoS() >= LIM, obr: () => obr,
       vhod(m) { startT = T() + m; }, kolco() { if (!igra || itog || est()) return; ms = MK.start_ms; kolcoYadra(); }, // vhod — такт стоит, пока клетки встают на места; kolco — кольцо у Ядра: кто-то вернулся

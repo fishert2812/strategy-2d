@@ -30,12 +30,13 @@ export function sozdatItog(o) {
   const cvetno = f => { for (const e of polya()) if (e) f(e.style); };
   // Без экрана: победа относит поле к моему Ядру, поражение гасит его; следующее поле встаёт само. Дома — после пятого и после последнего боя
   // Страж отступил на второе поле (faza): бой не кончен, поле никуда не летит — гаснет на месте за K.s.faza, иначе сжатая картинка на пустом экране читается как сбой
-  async function otlet(pobeda, dom, faza) { zanyat = true; try { telo.add('itn'); await zhdat(.5); const m = o.S().doma.find(d => d.tip === 'hq' && d.y < 0) || { x: 0, y: -5 }, [x, y] = o.vPx(m.x, m.y), t = faza ? K.s.faza : 1.2;
-    cvetno(s => { s.transformOrigin = `${x}px ${y}px`; s.transition = `transform ${t}s cubic-bezier(.2, .7, .2, 1), opacity ${t}s ease-in`; s.opacity = 0; if (pobeda && !faza) s.transform = 'scale(.17)'; }); await zhdat(t);
+  const dvoe = () => !!(o.dvoe && o.dvoe()); // пока поле улетало, игрок принял зов друга: идёт дуэль, одиночное поле поверх неё не ставим
+  async function otlet(pobeda, dom, faza) { zanyat = true; try { telo.add('itn'); await zhdat(.5); if (dvoe()) { chisto(); return; } const m = o.S().doma.find(d => d.tip === 'hq' && d.y < 0) || { x: 0, y: -5 }, [x, y] = o.vPx(m.x, m.y), t = faza ? K.s.faza : 1.2;
+    cvetno(s => { s.transformOrigin = `${x}px ${y}px`; s.transition = `transform ${t}s cubic-bezier(.2, .7, .2, 1), opacity ${t}s ease-in`; s.opacity = 0; if (pobeda && !faza) s.transform = 'scale(.17)'; }); await zhdat(t); if (dvoe()) { chisto(); return; }
     if (dom) { o.domoj(); chisto(); return; } o.pohod(); cvetno(s => { s.transition = 'none'; s.transform = ''; }); void document.body.offsetWidth; cvetno(s => { s.transition = 'opacity .6s'; s.opacity = 1; }); telo.remove('itn'); o.gotovo(); setTimeout(chisto, 650); } catch (e) { chisto(); throw e; } finally { zanyat = false; } }
   function chisto() { telo.remove('itn', 'itnov'); cvetno(s => { s.transition = s.transform = s.transformOrigin = s.opacity = ''; }); }
   // Следующий бой: старое поле гаснет, новое собирается вокруг двух клеток, потом бой идёт
-  async function vBoj(postavit) { zanyat = true; try { cvetno(s => { s.opacity = 0; }); await zhdat(.15); telo.add('itnov'); const da = await postavit(); if (da === false) { domoj(); return; } o.stoj(true); const S = o.S();
+  async function vBoj(postavit) { zanyat = true; try { cvetno(s => { s.opacity = 0; }); await zhdat(.15); if (dvoe()) { chisto(); return; } telo.add('itnov'); const da = await postavit(); if (da === false) { domoj(); return; } o.stoj(true); const S = o.S();
     EI.vhod({ doma: S.doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) }, () => { chisto(); EI.zakryt(); o.stoj(false); o.gotovo(); }); } finally { zanyat = false; } }
   function domoj() { EI.zakryt(); chisto(); o.domoj(); }
   function kasanie(chto, n) { if (zanyat || !tek) return; const z = tek, vz = o.vzyato();
