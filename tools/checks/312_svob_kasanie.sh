@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # svob_kasanie (test_svob_kasanie): меню перерисовалось под пальцем — касание «Играть» не пропало. Сбой пойман 22.12 в движке Safari.
 # Самопроверка внутри теста: без kasanie.js та же сцена обязана не начать бой.
-# вес: 40
+# вес: 55
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — касание проверить нечем"; exit 1; }
@@ -20,4 +20,5 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
+PW=$PW CHROME=${CHROME:-} timeout 150 node proby/neon/svobodno/test_svob_kasaniya_zhurnal.mjs "http://127.0.0.1:$port/neon/svobodno/" || exit 1 # чем кончилось касание — в журнале партии
 PW=$PW CHROME=${CHROME:-} timeout 240 node proby/neon/svobodno/test_svob_kasanie.mjs "http://127.0.0.1:$port/neon/svobodno/"
