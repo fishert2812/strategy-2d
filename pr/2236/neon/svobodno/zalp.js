@@ -6,7 +6,7 @@
 // ус каждой планеты идёт по её пути к пальцу, знак раскола — планета придёт не туда, куда первая (zalp.js → celVed: большая часть веера первой), «N✦» — искры, что придут в цель первой.
 // Помощь осталась одна — пополнение своей планеты (палец на своей планете): каждая планета жеста сама берёт поправку на ветер (sim.js → pricel). Пополнение — не выстрел.
 // zalp_palec false — прежняя автонаводка от 21.12 (zalp_vstrecha): палец вёл только первую планету, каждая другая сама целила в планету, куда придёт залп первой, со своей поправкой на ветер.
-import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js?b=9e90e7d';
+import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js?b=8372905';
 
 // Куда придут искры планеты d при точке tq — как sim.js → poslat: сначала «своя планета в пустоте», потом путь искр.
 export function kuda(S, P, d, tq) { const q = svoyaVPustote(S, P, d, tq) || tq, L = luch(S, P, d, q.x, q.y, q.cel == null ? -1 : q.cel); return { dom: L.konec === 'dom' ? L.dom : -1, konec: L.konec, L, q }; }
@@ -90,4 +90,4 @@ export function splajn(a, b, c, d, shag) { const n = Math.max(1, Math.ceil(Math.
 export function duga(d, r, tk, yarko, V, n) { const u0 = Math.atan2(tk.y - d.y, tk.x - d.x), o = [];
   for (let i = 0; i <= n; i++) { const k = 2 * i / n - 1, u = u0 + k * V[1], s = 1 - k * k; o.push({ x: d.x + Math.cos(u) * r * V[0], y: d.y + Math.sin(u) * r * V[0], nx: Math.cos(u), ny: Math.sin(u), h: Math.max(0.01, V[2] * s), a: yarko * s }); }
   return o; }
-;(globalThis.__sb || (globalThis.__sb = {}))['9e90e7d'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8372905'] = 1;
