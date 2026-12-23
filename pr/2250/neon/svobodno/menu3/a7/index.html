@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#04030c">
+<title>Взял — твоё</title>
+<style>
+@font-face{font-family:Unbounded;src:url(../../../shrift/unbounded-cyr.woff2) format("woff2");font-weight:200 900;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Unbounded;src:url(../../../shrift/unbounded-lat.woff2) format("woff2");font-weight:200 900;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Inter;src:url(../../../shrift/inter-cyr.woff2) format("woff2");font-weight:100 900;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Inter;src:url(../../../shrift/inter-lat.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-024F,U+2000-206F}
+html,body{margin:0;height:100%;background:#04030c;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+button{font:500 17px Inter,system-ui,sans-serif;color:#fff;background:none;border:0;padding:0}
+.ug{position:fixed;z-index:2;left:8px;top:calc(max(env(safe-area-inset-top),8px) + 0px);width:48px;height:48px;font-size:23px;line-height:48px;color:#c9d2f2;opacity:0;pointer-events:none;transition:opacity .35s}
+.ug.est{opacity:.75;pointer-events:auto}
+#sht{position:fixed;inset:0;z-index:5;display:none;align-items:flex-end;background:rgba(3,2,12,.45)}
+#sht.est{display:flex}
+#sht>div{width:100%;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:rgba(17,16,40,.96);box-shadow:0 -1px 0 #ffffff1c}
+#sht button{display:flex;justify-content:space-between;align-items:center;width:100%;height:54px}
+#sht b{font-weight:600;color:#7fe9ff}
+#sht .pr{height:44px;font-size:14px;color:#9a9cc0}
+#sht hr{border:0;height:1px;background:#ffffff14;margin:6px 0}
+</style><body>
+<button id="nast" class="ug" aria-label="Настройки">&#9881;&#xFE0E;</button><button id="vyh" class="ug" aria-label="Выйти из боя" style="font-size:30px">&times;</button>
+<div id="sht"><div><button id="zvuk"><span>Звук</span><b></b></button><button id="zakr"><span>Закрыть</span></button><hr><button class="pr" id="zavtra">проба: завтра</button><button class="pr" id="zanovo">проба: начать заново</button></div></div>
+<script type="module" src="./a7.js"></script></body></html>
