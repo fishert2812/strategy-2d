@@ -13,6 +13,7 @@ export function poroki(S, ru, en, urovni) {
   net('ru', [...S.gde.flatMap(p => stroki(put(ru, p), p)), ...stroki(urovni.ru, 'urovni')]);
   net('en', [...S.gde.flatMap(p => stroki(enGde(p), p)), ...stroki(urovni.en, 'urovni')]);
   for (const [imya, klyuchi] of Object.entries(S.raven)) { const [r, e] = imya.split('|'); for (const k of klyuchi) { if (put(ru.tekst, k) !== r) P.push(`ru ${k}: «${put(ru.tekst, k)}», а должно быть «${r}»`); if (put(en.tekst, k) !== e) P.push(`en ${k}: «${put(en.tekst, k)}», а должно быть «${e}»`); } }
+  for (const k of S.bez_roda) if (/\} (?:\p{L}+(?:ял|ал|ил|ел|ен|ан)|разбит)(?!\p{L})/u.test(put(ru.tekst, k))) P.push(`ru ${k}: «${put(ru.tekst, k)}» — имена разного рода (Ядро, Страж), слово должно подходить всем`);
   for (const p of S.pary) for (const k of Object.keys(put(ru, p))) if (k[0] !== '_' && !(enGde(p) || {})[k]) P.push(`en ${p}.${k}: нет английской пары`);
   return P;
 }
@@ -28,5 +29,6 @@ slomat('«узел» вернулся в паузу', r => { r.tekst.pauza.uzel 
 slomat('BOSS вернулся по-английски', (r, e) => { e.tekst.menu.boss = ' · BOSS'; }, 'menu.boss');
 slomat('кнопка повтора снова «Реванш»', r => { r.tekst.itog.kn_revansh = 'Реванш'; }, 'itog.kn_revansh');
 slomat('старое имя уровня', (r, e, u) => { u.ru[0][0][1] = 'Шашлык'; }, 'urovni');
+slomat('«Сонное Ядро разбит»', r => { r.tekst.itog.razbit = '{imya} разбит'; }, 'itog.razbit');
 slomat('подсказка урока без перевода', (r, e) => { delete e.dannye.svob.uroki_slova['1.3']; }, 'uroki_slova');
 console.log(krasno ? `svob_slovar: красных ${krasno}` : 'svob_slovar: всё зелёное'); process.exit(krasno ? 1 : 0);

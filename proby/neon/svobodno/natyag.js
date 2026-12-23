@@ -149,6 +149,7 @@ function vLob(S, D, V) {
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
   const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
+  if (D.svob?.pravila17) { let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id); } if (n) S.sob.push({ tip: 'lob', dom: cel.id, n }); return n > 0; }
   let n = 0, m = 0; const strel = []; for (const x of ist) { const k = Math.ceil(Math.floor(x.n) * D.posyl.dolya); if (m >= hvatit || m + k >= zashchita) break; strel.push(x); m += k; } /* сначала отбор тех, кто стреляет, потом точка жеста: иначе точку усредняли и по планетам, которые в залп не вошли */
   const g = botZhest(S, D, strel, cel); for (const x of strel) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id, false, g ? g.t(x) : null); }
   if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });

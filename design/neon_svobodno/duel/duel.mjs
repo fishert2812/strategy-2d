@@ -4,7 +4,7 @@ export const SIM = await import(B+'sim.js'); const { novayaPartiya, shag, poslat
 const { vybrat, primenit } = await import(B+'opyty.js');
 const UM = await import(B+'um.js');
 const RAW = JSON.parse(readFileSync(B+'neon.json'));
-export function cfg(f){ const P=primenit(structuredClone(RAW), vybrat(RAW.opyty,{},null)); if(P.rezh)P.rezh.vkl=false; delete P.rozhd; delete P.chervo; if(f)f(P); return P; }
+export function cfg(f){ const P=primenit(structuredClone(RAW), vybrat(RAW.opyty,JSON.parse(process.env.GALKI||'{}'),null)); if(P.rezh)P.rezh.vkl=false; delete P.rozhd; delete P.chervo; if(f)f(P); return P; }
 const hyp=Math.hypot;
 // rng for jitter independent per side
 function rg(s){let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
