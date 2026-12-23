@@ -3,6 +3,7 @@
 // что уже в пути; искры летят под телами планет, а не поверх. Правил модуль не меняет: только считает и красит.
 // Числа — neon.json → svob.vid.ishod; раздела нет — вид прежний (искры поверх планет, числа белые, ореол цели в полёте горит).
 import { prognoz } from './um.js';
+import { svesti } from './zakony_polya.js'; // «Двойник»
 import { vesVoina, rPop } from './sim.js';
 
 export const vkl = P => !!(P && P.svob && P.svob.vid && P.svob.vid.ishod);
@@ -18,7 +19,7 @@ export function potoki(S, D) {
   for (const d of S.doma) { let zhdat = 0; for (const o of d.ochered || []) { const c = S.doma[o.cel >= 0 ? o.cel : o.v], shag = o.shag || D.voin.vyhod_s, n = Math.min(o.ost, Math.max(0, Math.floor(d.n))) + (o.dar || 0);
       if (c && c !== d) { const sk = D.voin.skorost * (D.doma[d.tip].skorost || 1), L = Math.max(0, Math.hypot(c.x - d.x, c.y - d.y) - (D.svob ? rPop(D, c) : D.voin.doshel)); for (let i = 0; i < n; i++) v(c.id, { t: zhdat + i * shag + sek(L, sk, 0), vlad: d.vlad, k: o.zp > 1 ? o.zp : 1 }); }
       zhdat += n * shag; } }
-  return P;
+  return svesti(S, P);
 }
 
 // Чьей станет каждая планета, когда долетит всё, что уже в пути: [хозяин по номеру планеты]. Ничего не летит — нынешний хозяин.
