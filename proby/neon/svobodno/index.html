@@ -507,6 +507,7 @@ body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { order: 1; flex: 0 0 132px; width
 body.nebo #menu#menu .pob2 > button:not(.gl) { order: 2; transform: none; margin: 0 0 8px; } body.nebo #menu#menu .pob2 > button:not(.gl):is([data-m="ureshche"], [data-m="dom"], [data-m="pere"]) { order: 3; flex: 0 1 158px; width: 158px !important; min-width: 0; min-height: 48px; font-size: 16px; }
 @media (max-height: 640px) { body.nebo #menu#menu.itog > .schet { display: none; } }
 /* файл дома ещё грузится: снимок моего мира там же и той же величины, что на доме; снимка нет — светлое кольцо. Невидимых кнопок нет */
+body.ui2.bezimen { --u-zag: 'Inter', system-ui, sans-serif; } /* «Ясный вид»: один обычный шрифт (Роман 23.12) */
 body.nebzhd.nebo #menu#menu.velk:not(.itog) > .gl.gl { box-shadow: 0 0 0 2px rgba(37, 224, 255, 0.7), 0 0 34px rgba(37, 224, 255, 0.35) !important; animation: nebzhd 1.4s ease-in-out infinite alternate !important; } body.nebzhd.nebo #menu#menu.velk > .dokk.dokk { pointer-events: none; }
 body.nebzhd.nebmir #menu#menu.velk:not(.itog) > .gl.gl { box-shadow: none !important; } body.nebzhd.nebmir #menu#menu.velk:not(.itog) > .gl.gl::before { display: block !important; content: ''; position: absolute; inset: 50% auto auto 50%; width: var(--mird); height: var(--mird); transform: translate(-50%, -50%); background: var(--mir) center / contain no-repeat; border: 0; opacity: 1; animation: none; box-shadow: none; z-index: -1; border-radius: 0; }
 @keyframes nebzhd { from { filter: brightness(0.75); } to { filter: brightness(1.15); } }
