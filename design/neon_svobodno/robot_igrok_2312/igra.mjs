@@ -22,6 +22,7 @@ async function sobratIgru(KOR) {
     if (vkl.zerkalo && vkl.dirizher && P.pocherk && tel.pocherk && DZ.zerkVkl) { const z = { p: tel.pocherk, acc: tel.zerkalo.ruch ?? tel.zerkalo.acc, ur: PC.uroven(tel.pocherk, P.pocherk) }; if (DZ.zerkVkl(DJ, z)) { mk.zerk = z; mk.r = { ...mk.r, zapas: 0 }; } }
     P.sop.start += mk.r.zapas; const rzV = o.variant || RZ.vybrat(P.rezhisser, b, tel.rezhisser, 'pohod', vkl);
     UR.vUroven(P, D, UJ, UR.uroven(UJ, b, rzV), b, mk.r.zapas); if (P.pristrel && !tel.pristrel) delete P.pristrel;
+    if (o.pole) { P.ur = { doma: o.pole.doma, chervo: null }; P.svUr = o.pole.sv; } // поле случайной карты вместо поля похода
     const S = SIM.novayaPartiya(P, o.semya ?? BL.semya(b), ur); CEL.celPolya(P, S); if (P.rezh) P.rezh.vkl = false;
     const nt = NT.nachalo(NJm, S, P, 0, true); nt.b = { dumaet_s: mk.r.dumaet_s, oshibka: mk.r.oshibka }; nt.mk = 1;
     if (vkl.dirizher) DZ.nachalo(DJ, MJ, nt, S, P, { th: tel.merka.th, x: mk.x, temp: tel.merka.temp, uroven: mk.u, proigr: b.proigr, blok: MK.blokNomer(b), zerk: mk.zerk });

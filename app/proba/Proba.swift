@@ -76,10 +76,11 @@ final class Proba: XCTestCase {
         while Date() < dokogo && (sost()["boj"] as? Bool) != true { usleep(100_000) }
         if (sost()["boj"] as? Bool) != true {
             let sob = sost()["sob"] as? String ?? ""
-            if !sob.isEmpty { proval("касание «Играть» дошло до страницы, а бой не начался: \(sob)") }
+            if !sob.isEmpty { proval("касание «Играть» дошло до страницы, а бой не начался: \(sob); экран: \(sost()["okno"] as? String ?? "")") }
             pishi("касание «Играть» до страницы не дошло (симулятор), повторяю")
             tochka(kn.first, kn.last).tap()
         }
+        pishi("касание «Играть»: \(sost()["sob"] as? String ?? ""); экран: \(sost()["okno"] as? String ?? "")")
         _ = zhdat("поле боя") { ($0["boj"] as? Bool) == true && chislo($0["t"]) > 0.5 }
         // сторож в соседнем потоке: звёзды записаны — приложение убито тут же, не дожидаясь конца жеста
         let pid = Int32(dom().last ?? "") ?? 0
