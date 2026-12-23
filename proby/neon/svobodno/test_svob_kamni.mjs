@@ -10,9 +10,9 @@ import { polet } from './kamni_otvet.js';
 import { vybrat, primenit } from './opyty.js';
 const J = f => JSON.parse(readFileSync(new URL(f, import.meta.url))), RAW = J('neon.json'), KJ = J('karty.json'), K = sozdat(KJ), R = [], nado = (ok, t) => { R.push(!!ok); console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); };
 const krug = KJ.zapas.boj.filter(z => K.karta(z).sv.kamni.some(k => k.w)), POROG = 0.025; let vystr = 0;
-// Настоящий залп: одна планета, прямо в чужое Ядро, соперник стоит. Доля искр, погасших о камень
-function oshibka(vylet) { let s = 0, n = 0; for (const z of krug.slice(0, 40)) for (const t of [3, 9, 15]) { const k = K.karta(z), P = primenit(RAW, vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; P.ur = { doma: k.doma, chervo: null, yadro: k.yadro }; P.svUr = k.sv;
-    const S = SIM.novayaPartiya(P, 7, 0), a = S.doma[0], b = S.doma[1]; a.n = 20; S.t = t; const tq = { x: b.x, y: b.y, cel: -1, rb: P.svob.fokus.igla }, prog = polet(S, P, a, tq, vylet).filter(l => l.konec === 'kamen').length / vylet.length;
+// Настоящий залп: одна планета, прямо в чужое Ядро и в две ничьи планеты, соперник стоит. Доля искр, погасших о камень
+function oshibka(vylet) { let s = 0, n = 0; for (const z of krug.slice(0, 40)) for (const t of [3, 9, 15]) for (const cel of [1, 3, 5]) { const k = K.karta(z), P = primenit(RAW, vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; P.ur = { doma: k.doma, chervo: null, yadro: k.yadro }; P.svUr = k.sv;
+    const S = SIM.novayaPartiya(P, 7, 0), a = S.doma[0], b = S.doma[cel]; if (!b) continue; a.n = 20; S.t = t; const tq = { x: b.x, y: b.y, cel: -1, rb: P.svob.fokus.igla }, prog = polet(S, P, a, tq, vylet).filter(l => l.konec === 'kamen').length / vylet.length;
     const vsego = SIM.poslat(S, P, a.id, -1, false, tq); if (!vsego) continue; let sjel = 0; for (let i = 0; i < 300 && !S.itog; i++) { S.sob.length = 0; SIM.shag(S, P, 1 / 60); for (const e of S.sob) if (e.tip === 'kamen' && e.vlad === 1) sjel++; if (i > 40 && !S.voiny.length) break; }
     s += Math.abs(prog - Math.min(1, sjel / vsego)); n++; } vystr = n; return s / n; }
 const novyj = oshibka(KJ.kamni.vylet), prezhnij = oshibka([0]); nado(krug.length >= 30 && vystr >= 100 && novyj <= POROG, `прогноз камня против настоящего залпа: ошибка ${(100 * novyj).toFixed(1)} % искр на ${vystr} залпах, порог ${POROG * 100} %`);
