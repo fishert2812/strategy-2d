@@ -5,7 +5,7 @@ import { dogon, osadaRost, szhatie } from './sim.js';
 
 export const vkl = P => !!(P && P.svob && P.svob.dogon && P.svob.dogon.vkl && P.svob.dogon.serdce);
 // Во сколько раз Ядро d сейчас растёт быстрее обычного, с вычетом осады: жар не обещает лишнего; 1 — как обычно или не растёт вовсе.
-export const mnozhitel = (S, P, d) => d.tip !== 'hq' || !d.vlad || S.itog || d.n >= P.doma.hq.potolok || szhatie(P, S.t - (S.tObmen || 0)) > 0 ? 1 : dogon(S, P, d.vlad) * osadaRost(S, P, d);
+export const mnozhitel = (S, P, d) => d.tip !== 'hq' || !d.vlad || S.itog || d.n >= P.doma.hq.potolok || szhatie(P, (S.zhdet ? 0 : S.t - (S.tObmen || S.tSon || 0))) > 0 ? 1 : dogon(S, P, d.vlad) * osadaRost(S, P, d);
 
 const NOL = { s: 0, zh: 0, f: 0 };
 // z — память Ядра. n — сколько искр в нём (дробное), v — сколько искр в секунду оно растит. Возвращает zh — жар 0…1, f — сколько жар успел накопить до следующей искры, s — толчок тела, когда искра готова.

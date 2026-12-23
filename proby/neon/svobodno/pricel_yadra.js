@@ -63,7 +63,7 @@ export function prognoz(S, P, c, zalpy, G = {}) { const C = P.svob, T = P.doma[c
   sily[ya] -= ushlo; sily[c.vlad] -= Math.max(0, c.n); const zas = zasadaVkl(P) && c.zas ? c.zas.map(e => ({ ...e })) : [], Zs = C.zasada, kR = T.rost * (P.sop && c.vlad === 2 && hq ? P.sop.hq_rost : 1) * (c.vlad === 2 && S.rezhim === 'zlost' && P.rezh ? P.rezh.zlost_rost : 1) * (c.vlad === 2 && S.hod2 ? S.hod2 : 1) * (hq && C.dogon ? Math.max(dogon(S, P, c.vlad), dogonPosle()) : 1);
   const Kl = C.kleshchi && C.kleshchi.vkl ? C.kleshchi : null, klL = []; let n = c.n, t = 0, i = 0, vkl = 0; const n0 = Math.floor(c.n + 1e-6);
   while (i < sob.length && sob[i].t <= tK + 1e-9) { const e = sob[i], dt = Math.min(dt0, e.t - t), o = hq ? os[c.vlad] || 0 : 0; // до удара Ядро растёт, Осада идёт
-    if (dt > 1e-9) { t += dt; if (c.vlad && n < T.potolok) n = Math.min(T.potolok, n + kR * dt * (o && O ? 1 - o * (1 - O.rost) : 1) * (hq && szhatie(P, S.t - (S.tObmen || 0) + t) ? 0 : 1));
+    if (dt > 1e-9) { t += dt; if (c.vlad && n < T.potolok) n = Math.min(T.potolok, n + kR * dt * (o && O ? 1 - o * (1 - O.rost) : 1) * (hq && szhatie(P, (S.zhdet ? 0 : S.t - (S.tObmen || S.tSon || 0)) + t) ? 0 : 1));
       if (O) { const s = [0, 0, 0]; s[ya] = sily[ya]; s[c.vlad] = sily[c.vlad] + Math.max(0, n); for (const k of [1, 2]) os[k] = Math.max(0, Math.min(1, os[k] + (s[k] < O.dolya * s[3 - k] ? dt : -dt) / O.s)); if (O.uchenik === false && P.uchenik != null) os[1] = 0; }
       if (e.t - t > 1e-9) continue; }
     i++; if (!e.v) { n += 1; if (zasadaVkl(P)) zas.push({ t: S.t + t, k: Zs.ves - 1 }); continue; } // подмога Ядру: +1 и свежая «Засада»
