@@ -7,7 +7,8 @@
 import path from 'node:path'; import { execSync } from 'node:child_process';
 const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
 const URL0 = process.argv[2]; if (!URL0) { console.log('нужен адрес'); process.exit(2); } const t00 = Date.now();
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+import { rukaV } from './most_ruka.mjs'; const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+rukaV(b); // мост включён: карту и «готов» жмёт рука
 const LOM = 'if (zovZhdat(m, q => this.zovut(q), vPochtu)) return;'; // строка onlajn.js, что откладывает зов; в самопроверке её нет
 async function para(slomat, igry = false) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = [], Q = []; let podmen = 0; const nd = (ok, t, k) => Q.push([!!ok, t, k]);
   if (slomat) await ctx.route('**/onlajn.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw new Error('в onlajn.js нет строки ожидания зова — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replace(LOM, '') }); });
