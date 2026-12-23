@@ -4,7 +4,8 @@
 // фон тусклый и почти неподвижный (только медленно дышит), глаз его не читает.
 // Картинка рисуется один раз на партию (у каждой партии своя паутина) и лежит текстурой: телефону это ничего не стоит.
 // Зарево сторон (21.12, design/neon_nagrev/ariz_nagrev_2112.md): два цветных пятна считает шейдер самого фона — один проход вместо трёх слоёв.
-export function sozdatFon(THREE, scene, V, profil) {
+// tkan — фон боя из ткани вселенной (tkan_polya.js); null — только прежняя паутина
+export function sozdatFon(THREE, scene, V, profil, tkan = null) {
   const cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const vid = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
   vid.renderOrder = 0; vid.visible = false; scene.add(vid); vid.material.color.setScalar(V.pole_yarko ?? 1); // на поле паутина тише, чем на главном экране: связи игры читаются первыми
@@ -13,7 +14,7 @@ export function sozdatFon(THREE, scene, V, profil) {
   // спад выпуклый (каждый следующий отрезок положе), поэтому он равен наибольшей из прямых своих отрезков и нуля: без ветвлений, дёшево для видеочипа. Невыпуклый спад так не посчитать — сверка кадров в test_svob_nagrev покраснеет
   const fl = n => n.toFixed(5), spad = p => p.slice(1).reduce((t, q, i) => { const k = (q[1] - p[i][1]) / (q[0] - p[i][0]); return `max(${t}, ${fl(p[i][1] - k * p[i][0])} + r * ${fl(k)})`; }, '0.0');
   // лист стоит точно по экрану (ходит за камерой); картинка паутины дышит внутри него, за её краем — цвет очистки экрана, как было у листа-картинки; свет пятен прибавляется после перевода в цвета экрана — так же, как его прибавляли листы
-  const sozdatZm = () => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: tex }, yarko: { value: V.pole_yarko ?? 1 }, pusto: { value: new THREE.Color() }, kart: { value: new THREE.Vector4() }, pyatno: { value: [new THREE.Vector4(), new THREE.Vector4()] }, cvet: { value: [new THREE.Color(), new THREE.Color()] }, svet: { value: null }, svetK: { value: new THREE.Vector2() } },
+  const sozdatZm = () => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: tex }, yarko: { value: yar }, pusto: { value: new THREE.Color() }, kart: { value: new THREE.Vector4() }, pyatno: { value: [new THREE.Vector4(), new THREE.Vector4()] }, cvet: { value: [new THREE.Color(), new THREE.Color()] }, svet: { value: null }, svetK: { value: new THREE.Vector2() } },
     vertexShader: 'uniform vec4 kart; uniform vec4 pyatno[2]; varying vec2 vK; varying vec4 vZ; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vK = (p.xy - kart.xy) / kart.zw + 0.5; vZ = vec4((p.xy - pyatno[0].xy) / pyatno[0].zw, (p.xy - pyatno[1].xy) / pyatno[1].zw); gl_Position = projectionMatrix * viewMatrix * p; }', // место точки в картинке и в каждом пятне считается в углах листа: по листу оно меняется ровно
     fragmentShader: `uniform sampler2D map; uniform float yarko; uniform vec3 pusto; uniform vec3 cvet[2]; varying vec2 vK; varying vec4 vZ;
       #ifdef SVET
@@ -28,10 +29,15 @@ export function sozdatFon(THREE, scene, V, profil) {
         gl_FragColor.rgb += texture2D(svet, gl_FragCoord.xy * svetK).rgb;
       #endif
       }` });
+  // Ткань поля: пока считается, фон тёмный; готова — плавно проступает. Не посчиталась — прежняя паутина с прежней яркостью
+  let yar = V.pole_yarko ?? 1, yarT = null; const yarkost = k => { yar = k; prostoj.color.setScalar(k); if (zm) zm.uniforms.yarko.value = k; };
+  const razmer = (w, h) => { if (cv.width !== w || cv.height !== h) tex.dispose(); /* лист другого размера (поворот телефона, окно открылось без размера): видеочип держит место под прежний, без этого фон остаётся старым и растянутым */ cv.width = w; cv.height = h; };
+  const tkat = (S, w, h, hw, hh, cy, radius, put) => { razmer(w, h); yarkost(0); yarT = null; const T = V.tkan, W = Math.min(w, T.shirina), H = Math.round(W * h / w), doma = S.doma.map(d => [(d.x + hw) / (2 * hw), (cy + hh - d.y) / (2 * hw), radius(d) / (2 * hw)]);
+    tkan.zovi({ doma, tiho: (S.portaly || []).map(p => [(p.x + hw) / (2 * hw), (cy + hh - p.y) / (2 * hw), T.portal]), W, H, put: put ? S.doma.findIndex(d => d.tip === 'hq' && d.vlad === 1) : -1, zerno: doma.reduce((s, d) => (s * 31 + Math.round(d[0] * 997) + Math.round(d[1] * 991)) % 1e6, 7) }, k => { const o = document.createElement('canvas'); o.width = k.width; o.height = k.height; o.getContext('2d').putImageData(k, 0, 0); const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(o, 0, 0, w, h); tex.needsUpdate = true; yarT = 0; }, () => { yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(S, w, h, hw, hh, cy)); }); };
   const doOtr = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
   // zapret — планеты поля в пикселях холста и пары соседей (связи): ядра фона туда не ставим, мосты мимо, чтобы фон не казался целью
   function narisovat(w, h, zapret = { pl: [], pary: [] }) {
-    if (cv.width !== w || cv.height !== h) tex.dispose(); /* лист другого размера (поворот телефона, окно открылось без размера): видеочип держит место под прежний, без этого фон остаётся старым и растянутым */ cv.width = w; cv.height = h; const g = cv.getContext('2d'), m = Math.min(w, h) / 390, R = Math.random, C = V.cveta;
+    razmer(w, h); const g = cv.getContext('2d'), m = Math.min(w, h) / 390, R = Math.random, C = V.cveta;
     g.fillStyle = C.baza; g.fillRect(0, 0, w, h);
     const pyatno = (x, y, r, cvet, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${cvet},${a})`); q.addColorStop(1, `rgba(${cvet},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
     g.globalCompositeOperation = 'lighter';
@@ -69,10 +75,11 @@ export function sozdatFon(THREE, scene, V, profil) {
     vKadre: () => vid.visible && !!byl && cv.width > 64, // сторож: лист паутины в кадре и картинка партии нарисована
     kartinka(W, H) { if (!W || !H) return ''; /* окно ещё без размера: картинку не запоминаем */ if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
-    obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch) {
+    obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch, radius = null, put = false) { // radius — размер планеты: дан, значит включена ткань поля; put — показать свет прошлой победы
       vid.visible = !!vkl; mesto = null; if (!vkl) return;
       const w = Math.max(64, Math.round(W * V.melko)), h = Math.max(64, Math.round(H * V.melko));
-      if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); }
+      if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; if (tkan && radius && kluch && kluch.doma) tkat(kluch, w, h, hw, hh, cy, radius, put); else { if (tkan) tkan.stop(); yarT = null; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); } }
+      if (yarT !== null && yarT < 1) { yarT = Math.min(1, yarT + dt / V.tkan.poyav_s); yarkost(V.tkan.yarkost * yarT * yarT * (3 - 2 * yarT)); }
       const d = 1 + Math.sin(chas * V.dyhanie.skorost) * V.dyhanie.razmah; // фон медленно дышит
       mesto = { hw, hh, cy, d }; prosto();
     },
