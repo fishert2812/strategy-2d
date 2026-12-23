@@ -3,7 +3,7 @@
 // Самопроверка: если полную яму сделать 1 искру, бой с ямой 10 обязан стать «полным затмением» — проверка порядка ям должна это поймать.
 // Запуск: node proby/neon/svobodno/test_svob_oblik.mjs. Меньше секунды.
 import { readFileSync } from 'node:fs';
-import { oblik } from './oblik.js';
+import { oblik, oblikPamyati } from './oblik.js'; import { sledLuchshij } from './ocenka.js';
 const K = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url), 'utf8')).svob.ocenka, plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const BOI = {
   vel: [{ s: Array(12).fill(0.4), y: 0 }, 28], // вёл весь бой и быстро
@@ -23,4 +23,12 @@ nado(R.vel.sila > R.melk.sila && R.melk.sila > R.rval.sila && R.vel.dno === 0 &&
 nado(R.vel.dlit < 0.15 && R.rval.dlit === 1 && R.vel.busin === 3 && R.rval.busin === 10 && R.rovn.busin === 0, 'хвост: 28 с — короткий, 3 бусины; 95 с — самый длинный, 10 бусин; без времени бусин нет');
 nado(oblik(undefined, 40, 0, K) === null && oblik({ y: 5 }, 40, 0, K) === null && oblik({ s: [] }, 40, 0, K) === null, 'старая победа без следа: null, а не нули');
 { const Ks = { ...K, oblik: { ...K.oblik, yama_poln: 1 } }, a = oblik(BOI.melk[0], 60, 0, Ks), b = oblik(BOI.yama[0], 70, 0, Ks); nado(!(a.yama < b.yama), 'самопроверка: при полной яме в 1 искру мелкая и глубокая ямы неразличимы — сломанное число поймано'); }
+// Память узла: 300 случайных цепочек побед одного боя. Ни одна черта узла не убывает, какой бы ни была следующая победа; порядок побед на итог не влияет.
+{ let z = 7; const sl = () => { z = z + 0x6D2B79F5 | 0; let t = Math.imul(z ^ z >>> 15, 1 | z); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, boj = () => { const a = sl() * 0.8 - 0.4, b = sl() * 0.6; return [Array.from({ length: 12 }, (_, i) => +(i === 11 ? 0.2 + sl() * 0.5 : a + b * i / 11 + (sl() - 0.5) * 0.3).toFixed(2)), Math.round(20 + sl() * 80)]; }, CH = ['vel', 'sila', 'dno', 'konec', 'dolgo', 'kosa', 'yama', 'skoro'];
+  let ubyl = '', cep = 0, poryadok = 0, rost = 0;
+  for (let c = 0; c < 300; c++) { const B = Array.from({ length: 2 + Math.floor(sl() * 6) }, boj), idti = L => { let m = null, pr = null, vr = 0; for (const [s, t] of L) { m = sledLuchshij(m, 'k', s, null, Math.min(...s), t); vr = vr ? Math.min(vr, t) : t; const o = oblikPamyati(m.k, vr, K); if (pr) for (const q of CH) if (o[q] < pr[q] - 1e-9) ubyl = ubyl || `${q}: ${pr[q]} → ${o[q]}`; if (pr && CH.some(q => o[q] > pr[q] + 1e-9)) rost++; pr = o; } return pr; };
+    const a = idti(B), b = idti([...B].reverse()); cep++; if (CH.some(q => Math.abs(a[q] - b[q]) > 1e-9) || a.pobed !== B.length) poryadok++; }
+  nado(!ubyl && cep === 300, `память узла: в 300 цепочках побед ни одна черта не убыла${ubyl ? ' — УБЫЛА ' + ubyl : ''}`); nado(!poryadok, `порядок побед на узел не влияет (расхождений ${poryadok})`); nado(rost > 100, `переигровка узел растит: прибавила хоть одну черту ${rost} раз`);
+  const st = { s: [0.2, -0.3, ...Array(10).fill(0.2)], y: 0 }; nado(oblikPamyati(st, 50, K).pobed === 1 && oblikPamyati(st, 50, K).dno > 0.8 && oblikPamyati(null, 50, K) === null, 'запись без памяти (до версии 3.0) читается по своему следу; победа без следа — null');
+  { const m1 = sledLuchshij(null, 'k', Array(12).fill(0.4), null, 0.1, 30), m2 = sledLuchshij(m1, 'k', [-0.3, ...Array(10).fill(-0.1), 0.3], null, -0.3, 90), o = oblikPamyati(m2.k, 30, K), lom = { ...m2.k, p: { ...m2.k.p, s: m2.k.s.map(() => -0.3) } }; nado(o.vel === 1 && o.dno > 0.8 && o.konec > 0.9 && o.dolgo === 1 && o.kosa === 10 && oblikPamyati(lom, 30, K).vel === 0, 'разгром, потом тяжёлая победа на волоске: крона осталась полной, коса из 10 узелков осталась, прибавились глубина падения и нить; самопроверка: стёртая память кроны поймана'); } }
 console.log(plokho.length ? `test_svob_oblik: ПРОВАЛОВ ${plokho.length}` : 'test_svob_oblik: всё зелёное'); process.exit(plokho.length ? 1 : 0);
