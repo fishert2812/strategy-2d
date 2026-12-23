@@ -1,5 +1,8 @@
 // Связь двух телефонов без своего сервера: общий бесплатный почтовый ящик MQTT по wss (порт 443, проходит любую сеть).
 // Каждая сторона пишет в свою «трубку» комнаты и слушает чужую. Сообщения — JSON. Адреса ящиков — neon.json, onlajn.brokery.
+// Корень трубок: у пробы (адрес pr/N, «проба 3.0») он свой, чтобы её игроки встречались друг с другом, а не с основной игрой, где связь может быть старой.
+const im = (typeof window !== 'undefined' && window.__proba && window.__proba.imya) || 'svobodno';
+export const KOREN = 's2d-neon' + (im === 'svobodno' ? '' : '-' + im.replace(/^svobodno_/, ''));
 // Всё, что пришло от друга, — чужой текст. Угловые скобки меняем на похожие буквы ‹ › сразу на входе: разметкой письмо не станет, куда бы его ни вставили.
 export const razbor = s => JSON.parse(s, (k, v) => typeof v === 'string' ? v.replace(/</g, '‹').replace(/>/g, '›') : v);
 const te = new TextEncoder(), td = new TextDecoder();
