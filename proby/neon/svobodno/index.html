@@ -577,6 +577,7 @@ igrok.js
 ishod.js
 iskra.js
 itog.js
+itog_yasnyj.js
 kamen.js
 kartochka.js
 kasanie.js
@@ -632,9 +633,11 @@ tkan_uzly.json
 um.js
 urovni.js
 urovni.json
+utro_igra.js
 vecher.js
 yazyk.js
 zakony.js
+zakony_polya_vid.js
 zaliv.js
 zalp.js
 zavtra.js
@@ -649,6 +652,7 @@ zvuki.js
 `;
 const B = `
 ../../zaplyv/three.module.min.js
+blok.js
 dom.js
 dom_neba_dannye.js
 druzya.js
@@ -660,6 +664,7 @@ nebo_dyra.js
 nebo_igroka.js
 nebo_mir.js
 pochta.js
+pricel_yadra.js
 pryamo.js
 schet.js
 sim.js
@@ -672,7 +677,9 @@ svyaz.js
 teksty.js
 um.js
 urovni.js
+utro.js
 vhody.js
+zakony_polya.js
 `;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
