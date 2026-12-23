@@ -34,6 +34,10 @@ export function sozdat(c) {
   const list = a => { for (; a > 0.004; a -= 1) { X.globalAlpha = Math.min(1, a); X.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(sloj, 0, 0); } X.setTransform(pl, 0, 0, pl, 0, 0); };
   function vspyhnut(x, y) {
     o = [x, y]; tk = 0; if (palec) { palec.remove(); palec = null; }
+    // Отъезд (Роман 23.12: «ещё чутка полета - и как будто ты отдалишься потом замедляешься»): поле рождается крупнее от середины моего Ядра и встаёт на место, пока идёт волна.
+    // Ядро под пальцем не сдвигается, направления от него те же: прицел цел. Новое касание — поле доезжает за 0,15 с; палец, который зажёг вспышку, новым не считается.
+    if (!c.NEM && N.otezd > 1 && cv.animate) { const [yx, yy] = yadro(), dl = N.volna_s * 1000, A = [document.getElementById('pole'), document.getElementById('metki'), cv].filter(Boolean).map(e => { e.style.transformOrigin = `${yx}px ${yy}px`; const a = e.animate([{ transform: `scale(${N.otezd})` }, { transform: 'scale(1)' }], { duration: dl, easing: 'cubic-bezier(.15, .75, .2, 1)' }); a.onfinish = a.oncancel = () => { e.style.transformOrigin = ''; }; return a; });
+      const skoree = () => { removeEventListener('pointerdown', skoree, true); for (const a of A) if (a.playState === 'running') a.updatePlaybackRate(Math.max(1, (dl - a.currentTime) / 150)); }; setTimeout(() => addEventListener('pointerdown', skoree, true), 0); }
     for (let i = 0; i < N.pyl; i++) { const u = Math.random() * TAU, s = 90 + 760 * Math.random() ** 2; pyl.push({ x, y, vx: Math.cos(u) * s, vy: Math.sin(u) * s, r: 1.5 + 4 * Math.random() ** 2, zh: 0.7 + 1.5 * Math.random(), c: i % 5 ? N.cveta[i % N.cveta.length] : '#ffffff' }); }
     videli = new Set(); if (!c.tiho() && ZVU) { ZVU.zavesti(); ZVU.Z.vzryv(N.grom); } // звук будим прямо в касании: после ожидания iPhone его не даст
   }
