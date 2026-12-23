@@ -236,16 +236,16 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   }
 
   const k5 = (zn, kl) => `<label class="k5${kl ? ' ' + kl : ''}"><input id="dkod" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" aria-label="${TX('kod')}" value="${kl === 'net' ? '' : zn}">${[0, 1, 2, 3, 4].map(i => `<i class="${zn[i] ? 'est' : ''}${i === (kl === 'net' ? 0 : zn.length) ? ' tek' : ''}">${zn[i] || ''}</i>`).join('')}</label>`; /* блок 5, 5.5: пять ячеек над одним настоящим полем ввода */
-  let polV = null; const polVid = () => { const k = $('menu').querySelector('.ykarta'); if (k && polV != null) { const p = LB.pole(polV); YE.narisovat(k, p); $('menu').querySelector('.ypim').textContent = p.imya; } }; // поле, выбранное до зова: едет на мост
+  let polV = null; const polVid = () => { const k = $('menu').querySelector('.ykarta'); if (k && polV) { YE.narisovat(k, polV); $('menu').querySelector('.ypim').textContent = polV.imya; } }; // поле, выбранное до зова: едет на мост
   function ekran(v = rol) { // экраны в окне меню: позвать, войти по коду, ждать
     const e = $('menu'), ssyl = ssylka();
-    if (LB && v === 'h' && !vozvrat && !zametka && !hNet) { c.menu(''); LB.zhdat(lbZval, polV); return; } if (LB && LB.otkryt() && v === 'g' && !zametka) return; if (LB) LB.zakryt(); if (vozvrat) v = 'v'; const sost = zametka ? `<span class="pulse">${zametka}</span>` : (sv && sv.gotov() ? TX(v === 'h' ? 'zhdem' : 'svyaz_est') : TX('podklyuchayus'));
-    const glav = v ? null : DR.glavnyj(SCH.posl(), SCH.vzyat); if (!v && LB && polV == null) polV = LB.novoePole(); const vstavit = () => { const g = glav && e.querySelector('.glavd'), z = e.querySelector('.yigrat'); if (g) { g.dataset.id = glav.id; g.innerHTML = glav.vnutri; if (z) z.dataset.id = glav.id; } polVid(); };
+    if (LB && v === 'h' && !vozvrat && !zametka && !hNet) { c.menu(''); LB.zhdat(lbZval, polV ? polV.k : undefined); polV = null; /* в следующий раз поле другое */ return; } if (LB && LB.otkryt() && v === 'g' && !zametka) return; if (LB) LB.zakryt(); if (vozvrat) v = 'v'; const sost = zametka ? `<span class="pulse">${zametka}</span>` : (sv && sv.gotov() ? TX(v === 'h' ? 'zhdem' : 'svyaz_est') : TX('podklyuchayus'));
+    const glav = v ? null : DR.glavnyj(SCH.posl(), SCH.vzyat); if (!v && LB && !polV) polV = LB.novoePole(); const vstavit = () => { const g = glav && e.querySelector('.glavd'), z = e.querySelector('.yigrat'); if (g) { g.dataset.id = glav.id; g.innerHTML = glav.vnutri; if (z) z.dataset.id = glav.id; } polVid(); };
     const html = v === 'h' ? `<h1>${TX('zagolovok')}</h1><p>${TX('kod_igry')}</p><p class="kod">${kod}</p>${hNet ? '' : `<button class="gl" data-m="d_slat">${TX('otpravit')}</button>`}<p class="tih" id="dsost">${hNet ? TX('net_svyazi') : sost}</p>${hNet ? '' : `<p class="tih">${ssyl}</p>`}<button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
       : v === 'g' ? `<h1>${TX('zagolovok')}</h1>${k5(kod, zametka ? '' : mayak === 1 ? 'da' : mayak === -1 ? 'net' : mayak < -1 ? '' : 'ishu')}<p class="tih${mayak === -1 && !zametka ? ' netigry' : ''}" id="dsost">${zametka ? sost : mayak === 1 ? TX(nenajden ? 'ne_otvechaet' : 'najdena') : mayak === -1 ? TX('net_igry') : mayak === -2 ? TX('net_svyazi') : mayak === -3 ? TX('zanyato') : sost}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>` /* 5.5 и 5.6: код в пяти ячейках отвечает сам: огонь бежит (ищу), горит ровно (игра найдена), качается и пустеет (игры нет) */
       : v === 'v' ? `<h1>${TX('zagolovok')}</h1><p>${TX('vozvrashchayus')} ${kod}</p><p class="tih">${nenajden && !zametka ? TX('ne_v_igre') : sost}</p><button class="vtor" data-m="d_otmena">${TX('otmena')}</button>`
       : v === 'kto' ? YE.kto(TX, DR.html(''), pechKnopka())
-      : YE.glavnyj(TX, { glav, pole: polV != null ? LB.pole(polV) : null, kod: k5('', '') });
+      : YE.glavnyj(TX, { glav, pole: polV, kod: k5('', '') });
     if (c.vShtorke && c.vShtorke(html)) return vstavit(); // большая карта: «Вдвоём» шторкой снизу поверх карты (эскиз 8)
     e.className = 'on dom drug'; e.innerHTML = html; vstavit();
   }
@@ -280,7 +280,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('dr_'))) return;
     if (k === 'd_pechat') { pechNachat(b.dataset.id); return; }
     if (k === 'd_pozvat' || k === 'dr_zov') { lbZval = k === 'dr_zov'; pozvat(); if (k === 'dr_zov') { const id = b.dataset.id, vS = DR.vSeti(id); DR.pozvat(id, kod, brI); if (!vS) slatSsylku(); /* друг не в сети: письмо он не увидит, поэтому тем же касанием открываем «Поделиться» */ } }
-    else if (k === 'd_kto') ekran('kto'); else if (k === 'd_nazad') ekran(''); else if (k === 'd_pole') { polV = LB.novoePole(polV); polVid(); }
+    else if (k === 'd_kto') ekran('kto'); else if (k === 'd_nazad') ekran(''); else if (k === 'd_pole') { polV = LB.novoePole(polV && polV.k) || polV; polVid(); }
     else if (k === 'dr_ssylka') { const url = DR.ssylka(); try { await navigator.share({ title: TX('neon'), text: TX('v_druzya'), url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(url); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = url; } } }
     else if (k === 'dr_imya') { b.textContent = DR.drugoeImya() + ' ↻'; } // приложение: другое имя из набора слов (imena.js)
     else if (k === 'd_kod') { const v = ($('dkod').value || '').replace(/\D/g, ''); if (v.length === 5) voiti(v); else $('dsoob').textContent = TX('kod_5'); }
