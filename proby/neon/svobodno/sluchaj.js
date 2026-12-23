@@ -4,7 +4,7 @@
 import { sozdat as sozdatKarty } from './karty.js';
 import { sozdat as sozdatDalshe } from './dalshe.js';
 const PAMYAT = 'neon_karty', NACHATA = 'neon_karta_boj'; // NACHATA — карта, которую показали и не доиграли: перезагрузка и «Домой» её не теряют. PAMYAT — последние зёрна этого телефона: новая карта на них не похожа
-export function sozdat({ KJ, bezZakonov = false, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk, zapisatBoj }) {
+export function sozdat({ KJ, bezZakonov = false, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk, zapisatBoj, kopiya = () => {} }) {
   const K = sozdatKarty(KJ), dalshe = sozdatDalshe({ K, KJ, hran, zapisat: zapisatBoj }); let kn = null, zhdu = null, tochka = null; // tochka — бой открыт точкой на сети: одно поле до ухода домой, кнопки «другая карта» нет
   const pov = zerno => { const k = K.karta(zerno), stol = k.zakony.find(z => D.opyty.some(o => o.k === z && o.zakon)) || ''; // закон стола (ветер, ком…) игра берёт как zakon, законы выстрела — галочками zk
     return { semya: zerno % 1e9, stupen: KJ.igra.stupen, uzel: 0, zakon: stol, stol: '', ur: 0, karta: zerno, imyaKarty: k.imya, pole: { doma: k.doma, sv: k.sv, yadro: k.yadro }, zk: k.zakony.filter(z => z !== stol) }; };
@@ -18,9 +18,9 @@ export function sozdat({ KJ, bezZakonov = false, D, novaya, partiya, S, P, vid, 
   // первый выстрел: бой начинается с нуля, а камни остаются там, где их видит палец
   function vystrel() { if (!stoit()) return; const s = S(), t = s.t; delete s.zhdet; if (!t) return; for (const k of s.kamni || []) if (k.R) k.f += k.w * t; s.t = 0; vid(); }
   // Цель в бою без слов: золотая полоска под полосой сил тает ровно до времени, которое надо побить. Нет её — время вышло
-  let pol = null; function poloska() { const s = S(), d = tochka && tochka.dalshe && s && !s.itog ? Math.max(0, 1 - s.t / dalshe.cel(tochka.zerno)) : 0; if (!pol) { if (!d) return; pol = document.createElement('i'); pol.id = 'celb'; document.body.appendChild(pol); } pol.style.display = d ? '' : 'none'; pol.style.transform = `scaleX(${d.toFixed(3)})`; }
+  let pol = null; function poloska() { const s = S(), d = tochka && tochka.dalshe && s && !s.itog ? stoit() ? 1 : Math.max(0, 1 - s.t / dalshe.cel(tochka.zerno)) : 0; /* до первого выстрела полоска полная: время ещё не идёт */ if (!pol) { if (!d) return; pol = document.createElement('i'); pol.id = 'celb'; document.body.appendChild(pol); } pol.style.display = d ? '' : 'none'; pol.style.transform = `scaleX(${d.toFixed(3)})`; }
   // лучший итог точки: победа остаётся победой, даже если то же поле переиграли и проиграли
-  function zapisat(s) { if (tochka.dalshe) tochka.cel = dalshe.itog(tochka.zerno, s); const pobeda = s.itog === 1, t = Math.round(s.t * 10) / 10, q = tochka.itog; if (!q || pobeda && (!q.pobeda || t < q.t)) tochka.itog = { pobeda, t }; }
+  function zapisat(s) { if (tochka.dalshe) tochka.cel = dalshe.itog(tochka.zerno, s); const pobeda = s.itog === 1, t = Math.round(s.t * 10) / 10, q = tochka.itog; if (!q || pobeda && (!q.pobeda || t < q.t)) tochka.itog = { pobeda, t }; if (pobeda) kopiya(); } // победа сразу уходит в копию прогресса
   return {
     otkryt(zerno, konec, iz = false) { tochka = { zerno, konec, itog: null, dalshe: iz }; nachat(zerno); }, // iz — бой после похода: у него есть цель, и победа растит сеть
     dalshe, celBoya: () => tochka && tochka.cel || null,
