@@ -46,7 +46,7 @@ const raznica = (f1, f2) => stol.evaluate(async ([u1, u2]) => {
   return 100 * n / (24 * 52);
 }, [dannye(f1), dannye(f2)]);
 
-/** Кадры дома у трёх игроков и карты у прошедшего поход. Случайность и память закреплены, поэтому одна версия снимается одинаково. */
+/** Кадры главного экрана у трёх игроков и карты (на новом главном — «Пройденных боёв») у прошедшего поход. Случайность и память закреплены, поэтому одна версия снимается одинаково. */
 async function snyat(url, papka) {
   mkdirSync(papka, { recursive: true });
   const kadry = {};
@@ -54,10 +54,14 @@ async function snyat(url, papka) {
     const c = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
     await c.addInitScript(o => {
       let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+      // Часы страницы, которые можно остановить на заданной миллисекунде и потом пустить с неё же дальше
+      const chasy = performance.now.bind(performance); let stoyat = null, sdvig = 0;
+      performance.now = () => stoyat ?? chasy() + sdvig;
+      window.__chasy = { stop: ms => { stoyat = ms; }, idti: () => { if (stoyat !== null) sdvig = stoyat - chasy(); stoyat = null; } };
       if (sessionStorage.vid) return;
       sessionStorage.vid = 1;
       for (const pr of ['sv_', 'sv_proba3_']) for (const k in o) localStorage.setItem(pr + k, JSON.stringify(o[k]));
-    }, { ...pamyat, neon_set_mesta: { z: 7, r: {} }, _gotovo: 1 });
+    }, { ...pamyat, neon_set_mesta: { z: 7, r: {} }, neon_zerno: 7 /* по нему растут ветви моей клетки */, _gotovo: 1 });
     const p = await c.newPage();
     // Снимаем, когда экран успокоился: два кадра подряд, между ними не меньше 20 нарисованных игрой, почти одинаковы.
     // Живой дом сам меняет до 5 % клеток, проявление — 28–55 %. Просто ждать секунды нельзя: на занятой машине дом ещё проявлялся, и сторож дал ложное красное (пачка 12, 23.12).
@@ -76,11 +80,16 @@ async function snyat(url, papka) {
       kadry[ekran] = put;
     };
     await p.goto(url);
-    await p.waitForFunction(() => { const n = window.__neon && window.__neon.nebo; const i = n && n.A && n.A.info(), k = i && i.set && i.set.tkan; return i && i.rezhim === 'dom' && i.vse === 1 && (!k || (k.celaya && k.mir_ms > 0)); /* ткань сети считается в стороне: судим готовую, а не набросок */ }, null, { timeout: 60000 });
+    await p.waitForFunction(() => { if (document.querySelector('.dv.gv:not([hidden]) [data-k="glav"]')) return !document.querySelector('#zagruzka'); /* новый главный экран: прежний дом под ним не строится */ const n = window.__neon && window.__neon.nebo; const i = n && n.A && n.A.info(), k = i && i.set && i.set.tkan; return i && i.rezhim === 'dom' && i.vse === 1 && (!k || (k.celaya && k.mir_ms > 0)); /* ткань сети считается в стороне: судим готовую, а не набросок */ }, null, { timeout: 60000 });
     await p.waitForTimeout(1500);
+    // Новый главный экран дышит и сам меняет 5–7 % клеток (замер 23.12, поход пройден), мерка покоя 6 % его не ловит. Мерку не трогаем: ставим часы на одну и ту же миллисекунду, и у всех версий один и тот же вдох (0,0 % между кадрами)
+    const projd = p.locator('.dv.gv:not([hidden]) [data-k="projdennye"]'), novyj = await projd.count() > 0, zamri = ms => novyj && p.evaluate(ms => window.__chasy.stop(ms), ms);
+    await zamri(1e6);
     await kadr('dom_' + kto);
     const obzor = p.locator('#menu [data-m="obzor"]');
-    if (kto === 'proshel' && await obzor.count()) { await obzor.first().tap(); await p.waitForTimeout(2500); await kadr('karta_' + kto); }
+    // На новом главном экране вместо карты — «Пройденные бои»; это другой экран, у него своё имя и свой паспорт
+    if (kto === 'proshel' && novyj) { await p.evaluate(() => window.__chasy.idti()); await projd.first().tap(); await p.waitForSelector('.dv.pb:not([hidden]) [data-k="glav"]', { timeout: 20000 }); await p.waitForTimeout(1500); await zamri(2e6); await kadr('projdennye_' + kto); }
+    else if (kto === 'proshel' && await obzor.count()) { await obzor.first().tap(); await p.waitForTimeout(2500); await kadr('karta_' + kto); }
     await c.close();
   }));
   return kadry;
