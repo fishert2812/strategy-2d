@@ -112,10 +112,13 @@ nado(sPrich(sovPozdno) && sPrich(sovRano), `на поражении одна с�
   for (const t of [D.tekst.sozv.sovet_mimo, E.tekst.sozv.sovet_mimo]) nado(!kamni(t), `совет о промахах без камней: «${t}»`);
   nado(krepost(['Ядро вдвое крепче.']) !== k && kamni('Искры уходили мимо и в камни'), 'самопроверка: прежние строки сторож не пропускает'); }
 // Карточка «Страж»: плашка «Откроет сектор …» есть, только когда ей есть что сказать. За последним стражем сектора нет — нет и плашки.
-{ const plashka = async boss => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' }), q = await c.newPage(); q.on('pageerror', e => osh.push(e.message));
-    await q.addInitScript(z => { for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_opyty: { sv_glavnyj: 'vkl' }, neon_prolet: 1, neon_blok: { blok: boss * 3 + 1, uroven: 0, proigr: 0, vBloke: 0, boss, faza: 0 }, neon_partij: 50 });
-    await q.goto(URL0 + '?seed=5&test=1&lab=1'); await glavnyj(q); await q.locator(GL).tap(); await q.waitForSelector('#sop.on em', { timeout: 10000 });
+{ const plashka = async (boss, novyj = false) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' }), q = await c.newPage(); q.on('pageerror', e => osh.push(e.message));
+    await q.addInitScript(z => { for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_opyty: { sv_glavnyj: novyj ? 'vkl' : 'vykl' }, neon_prolet: 1, neon_blok: { blok: boss * 3 + 1, uroven: 0, proigr: 0, vBloke: 0, boss, faza: 0 }, neon_partij: 50 });
+    await q.goto(URL0 + '?seed=5&test=1&lab=1'); if (novyj) { await glavnyj(q); await q.locator(GL).tap(); await q.waitForSelector('#rnd.on', { timeout: 10000 }); const z = await q.evaluate(() => [document.querySelectorAll('#rnd i').length, document.querySelectorAll('#rnd i.tek').length, document.querySelector('#rnd').innerText.trim(), document.querySelector('#sop').classList.contains('on')]); await c.close(); return z; }
+    await q.waitForSelector('#menu.on [data-m="dalshe"]', { timeout: 20000 }); await q.click('[data-m="dalshe"]'); await q.waitForSelector('#sop.on em', { timeout: 10000 });
     const t = await q.evaluate(() => [...document.querySelectorAll('#sop .otkr')].map(e => e.textContent.trim())); await c.close(); return t; };
+  // С нового главного экрана карточки нет: перед боем стража два круга без слов, первый раунд текущий.
+  const z4 = await plashka(4, true); nado(z4[0] === 2 && z4[1] === 1 && z4[2] === '' && !z4[3], `страж 4 с нового главного: кругов ${z4[0]}, текущих ${z4[1]}, слов «${z4[2]}», карточка ${z4[3]}`);
   const p4 = await plashka(4), p5 = await plashka(5); nado(p4.length === 1 && /сектор/.test(p4[0]), `страж 4: плашка «${p4.join('|')}»`); nado(p5.length === 0, `страж 5: сектора за ним нет, плашек ${p5.length} (жду 0)`); }
 nado(!osh.length, 'ошибок страницы нет' + (osh.length ? ': ' + osh.slice(0, 3).join(' | ') : ''));
 await b.close(); if (srv) srv.close();
