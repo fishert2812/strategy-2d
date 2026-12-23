@@ -35,7 +35,7 @@ const { sozdat } = await import('./onlajn.js');
 // Игрок: onlajn.js и то, что ему даёт main.js. Партия — по правилам sim.js на числах primenit (как novaya вдвоём).
 // zhurnal — ходы, что легли в точно известное поле Kc: такт → [кто, откуда, точка]; otp — отпечаток Kc на каждом такте.
 function igrok(svob, profil) {
-  location.search = '?svyaz=vkladki&profil=' + profil; // у каждого телефона своя память: без профиля друг открыл бы «свою же» ссылку и стал хозяином
+  location.search = '?svyaz=vkladki&most=0&profil=' + profil; /* мосту нужен экран, его держит test_svob_most; здесь сверяем само поле */ // у каждого телефона своя память: без профиля друг открыл бы «свою же» ссылку и стал хозяином
   const $c = {}, $ = id => $c[id] || ($c[id] = el()), I = { L: [], zhurnal: new Map(), otp: new Map() }; let S = null, P = null;
   I.ON = sozdat({ D, $, shag(S_, P_, dt) { shag(S_, P_, dt); const s = I.sost(); if (S_ === s.K) I.otp.set(s.tc, fp(S_)); }, novaya(pov) { if (!pov) return; P = primenit(D, pov.onlajn); S = novayaPartiya(P, pov.semya, pov.ur); }, menu() {}, vShtorke: () => false, S: () => S, P: () => P,
     OT: { z: (...a) => I.L.push(a.join(' ')), spisok: () => I.L }, otchet() {}, obnovit() {}, vPx: () => [0, 0], svob: () => svob,
