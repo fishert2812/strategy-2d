@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """upakovka.py — из счёта schet.py в картины игры: чёрно-белый webp (логарифм плотности) и числа узлов в kartiny.json.
 Запуск: python3 upakovka.py папка_игры даль.npz дом1.npz дом2.npz …"""
-import json, sys, os
+import json, re, sys, os
 import numpy as np
 from scipy import ndimage as N
 from PIL import Image
@@ -18,4 +18,5 @@ for i, f in enumerate(dom):
     for k, yy in (('ya', .70), ('vrag', .30)):
         a, b = int((yy - .06) * h), int((yy + .06) * h); q = np.unravel_index(B[a:b, int(.38 * w):int(.62 * w)].argmax(), (b - a, int(.62 * w) - int(.38 * w))); o[k] = [round((q[1] + int(.38 * w)) / w, 4), round((q[0] + a) / h, 4)]
     K['dom'].append(o)
-json.dump(K, open(kuda + '/kartiny.json', 'w'), ensure_ascii=False, indent=1)
+s = json.dumps(K, ensure_ascii=False, indent=1)  # списки чисел в одну строку, иначе файл на тысячи строк
+s = re.sub(r'\[\s+([^\[\]{}"]*?)\s+\]', lambda m: '[' + re.sub(r'\s+', ' ', m[1]) + ']', s); open(kuda + '/kartiny.json', 'w').write(re.sub(r'\],\s+\[', '], [', s) + '\n')

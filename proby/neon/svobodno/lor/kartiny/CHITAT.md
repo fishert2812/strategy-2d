@@ -21,3 +21,10 @@ A.ris(k, [ya, vrag], nomer, per, okno, [silaYa, silaBoya], imp, t, dt, polno); /
 ## Легко телефону
 - Камера стоит: ткань берётся готовой, одно чтение на точку. Камера едет: холст ткани мельче (`dvizhenie`), на остановке сразу полная чёткость.
 - Число побед на кадр не влияет. После победы один раз пересчитывается сетка 112×224.
+
+## Посчитать картины заново (около 9 минут на 4 ядрах, нужны numpy, scipy, pillow, gcc)
+```
+python3 tools/kartiny_seti/schet.py /tmp/s/dal.npz --nz 64 --rost 6 --melko 4.5 --krupno 100 --razmah 4 --zerno 7 --shagov 20 --up 3 --piki "$(cat tools/kartiny_seti/piki_dal.txt)"
+bash tools/kartiny_seti/dom.sh /tmp/s
+python3 tools/kartiny_seti/upakovka.py proby/neon/svobodno/lor/kartiny /tmp/s/dal.npz /tmp/s/dom21.npz /tmp/s/dom22.npz /tmp/s/dom23.npz
+```
