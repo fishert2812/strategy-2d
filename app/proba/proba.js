@@ -5,6 +5,8 @@
   (function kadr() { if (ushla) kadrov++; requestAnimationFrame(kadr); })(); // сколько кадров страница нарисовала после заставки
   // что страница увидела от пальца: по этому тест отличает касание, потерянное симулятором, от потерянного игрой
   var sob = []; ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click'].forEach(function (t) { addEventListener(t, function (e) { var b = e.target && e.target.closest && e.target.closest('[data-m]'); sob.push(Math.round(performance.now()) + ' ' + t + (e.isTrusted ? ':' : '*:') + (b ? b.dataset.m : (e.target && (e.target.id || e.target.tagName)) || '?')); if (sob.length > 20) sob.shift(); }, true); });
+  // теряла ли страница экран: отдельно от касаний, иначе «палец не дошёл» не отличить
+  var okno = []; ['blur', 'focus', 'neaktivno', 'pagehide', 'resize', 'visibilitychange'].forEach(function (t) { (t === 'visibilitychange' ? document : window).addEventListener(t, function () { okno.push(Math.round(performance.now()) + ' ' + t); if (okno.length > 12) okno.shift(); }); });
   setInterval(function () {
     var N = window.__neon, S = N && N.S, m = document.querySelector('#menu'), zg = document.querySelector('#zagruzka'), vidno = !!m && /\bon\b/.test(m.className), kn = {}, zv = chitat('neon_zv_urovni');
     [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (r.width) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });
@@ -13,7 +15,7 @@
     window.webkit.messageHandlers.proba.postMessage(JSON.stringify({
       igra: (window.__proba || {}).imya || 'neon', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null, shir0: shir0, kadrov: kadrov, oshibka: (document.querySelector('#oshibka') || {}).textContent || '',
       menu: vidno && gotovo ? m.className : '', kn: kn, tekst: vidno ? m.innerText.replace(/\s+/g, ' ').slice(0, 200) : '',
-      sob: sob.join(' '), blok: chitat('neon_blok'), zvezdy: zv, t_zv: tZv, itog: S ? S.itog : 0, t: S ? S.t : 0,
+      sob: sob.join(' '), okno: okno.join(' '), blok: chitat('neon_blok'), zvezdy: zv, t_zv: tZv, itog: S ? S.itog : 0, t: S ? S.t : 0,
       letit: boj ? S.voiny.filter(function (w) { return w.vlad === 1; }).length : 0, boj: boj,
       doma: S ? S.doma.map(function (d) { var p = N.vPx(d.x, d.y); return { v: d.vlad, n: Math.floor(d.n), x: p[0], y: p[1] }; }) : [] }));
   }, 100);
