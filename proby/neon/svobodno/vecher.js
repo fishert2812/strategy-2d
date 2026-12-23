@@ -6,7 +6,7 @@
 // (Роман 22.12: «на экране пиздец что происходит ничего не понятно»): поле показывает только само дело закона. Имя закона и сколько боёв он ещё стоит — на экране итога.
 // GS: { V() — раздел svob.vecher }; K: { mem, prof, chas(), sozdatKolodu, tx(ключ) , dok — document, metki — слой знаков, ik(z) — html значка }.
 export function sozdat(GS, K) {
-  const V = () => GS.V() || {}, sp = () => V().koloda || [], N = () => Math.max(1, V().duelej || 5);
+  const V = () => GS.V() || {}, sp = () => (V().koloda || []).filter(z => !z.snyat), /* снятый закон не выпадает, имя у него остаётся */ N = () => Math.max(1, V().duelej || 5);
   const KD = K.sozdatKolodu ? K.sozdatKolodu({ Z: () => ({ pary: sp().map(z => [z.k]), koloda: { duelej: N(), pamyat_ch: V().pamyat_ch || 12 } }) }, { mem: K.mem, klyuch: 'neon_vecher_d' + K.prof, chas: K.chas }) : null;
   const KL = 'neon_vecher_k' + K.prof, ZHIVET = (V().pamyat_ch || 12) * 3600e3;
   const poKarte = n => Number.isInteger(n) && n >= 0 ? sp()[(n >> 1) % sp().length] || null : null; // карта дуэли: пара n >> 1 — номер закона

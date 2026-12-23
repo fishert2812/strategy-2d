@@ -16,7 +16,7 @@ if (!URL0) { const PROBY = path.join(KOREN, 'proby'), TIP = { '.html': 'text/htm
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 const LOM = "shliVezde({ t: 'pe', ot: moj, h: pechZhdu });"; // друг говорит хозяину «печать есть»; в самопроверке молчит
 const LOM2 = 'vzK = resh ? vzIz(resh.vz, zkK) : vzDa() ? VC().hod(kod, s) : null; if (!resh) {', LOM2N = 'vzK = vzDa() ? VC().hod(kod, s) : null; if (true) {'; // решающая берёт карту закона вечера из сохранённой партии; в самопроверке тянет новую и добавляет её закон
-const KOL = JSON.parse(fs.readFileSync(path.join(DIR, 'neon.json'), 'utf8')).svob.vecher.koloda.map(z => z.k);
+const KOL = JSON.parse(fs.readFileSync(path.join(DIR, 'neon.json'), 'utf8')).svob.vecher.koloda.filter(z => !z.snyat).map(z => z.k);
 async function para(slomat) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = [], Q = []; let podmen = 0;
   const nd = (ok, t, k) => Q.push([!!ok, t, k]);
   await ctx.addInitScript(() => { navigator.share = async d => { window.__podelilsya = d; }; }); // окно «Поделиться» в роботе не открыть: ловим, что в него ушло
