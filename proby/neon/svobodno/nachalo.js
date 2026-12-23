@@ -72,8 +72,8 @@ export function sozdat(c) {
   // Слова боя ждут, пока рука молчит: N.slova_s секунд без выстрела при открытом поле. Повтор после поражения говорит сразу.
   function sledit() { clearInterval(sleditT); const S = c.S(); let s = 0; B.add('nachtiho'); sleditT = setInterval(() => { const S1 = c.S(); if (S1 !== S || S.poslano || S.itog) { clearInterval(sleditT); if (S1 === S) setTimeout(() => { if (c.S() === S) B.remove('nachtiho'); }, 700); /* строка гаснет невидимой */ return; } if (cv && tk < N.volna_s || document.querySelector('#menu.on')) return; s += 0.25; if (s >= N.slova_s) { clearInterval(sleditT); B.remove('nachtiho'); molch = S; } }, 250); }
   // Итог перерисовывается (пришла картинка мига), и кнопка проявляется заново. Проявилась раз — касание уже не пропадает.
-  let gotov = null, gotovT = 0; const dalshe = () => document.querySelector('#menu.itog button[data-m="dalshe"]'), vidna = k => +getComputedStyle(k).opacity > 0.9;
-  const zhdatKnopku = () => { clearInterval(gotovT); const S = c.S(); if (gotov !== S) gotovT = setInterval(() => { const k = dalshe(); if (c.S() !== S) clearInterval(gotovT); else if (k && vidna(k)) { gotov = S; clearInterval(gotovT); } }, 100); };
+  let gotov = null, zhdu = null; const dalshe = () => document.querySelector('#menu.itog button[data-m="dalshe"]'), vidna = k => +getComputedStyle(k).opacity > 0.9;
+  const zhdatKnopku = () => { const S = c.S(); if (gotov === S || zhdu === S) return; zhdu = S; const f = () => { const k = dalshe(); if (c.S() !== S) return; if (k && vidna(k)) gotov = S; else requestAnimationFrame(f); }; f(); }; // каждый кадр: на медленном телефоне кнопка бывает видна меньше десятой секунды
   // Первые итоги: слов и кнопок нет, поэтому касание в любом месте ведёт в следующий бой, как только кнопка проявилась.
   addEventListener('click', e => { if (!B.contains('perv1') && !B.contains('perv2') || e.target.closest('button')) return; const k = dalshe(); if (k && (gotov === c.S() || vidna(k))) k.click(); });
   return {
