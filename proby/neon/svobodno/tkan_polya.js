@@ -1,55 +1,49 @@
-// tkan_polya.js — фон боя из той же ткани, что и вселенная в меню: частицы ровной сетки падают друг на друга под тяготением, планеты поля — тяжёлые массы.
-// Поэтому жгуты сами сходятся к планетам, а между ними остаются пустоты: бой стоит внутри сети. АРИЗ: design/neon_svobodno/ariz_tkan_polya_2312.md
-// Только вид, правил не трогает. Считается один раз на бой в стороне (Worker), дальше это обычная картинка фона: кадр стоит столько же. Не посчиталось — прежняя паутина.
-// Числа — neon.json (pautina.tkan). Убрать ключ — прежняя паутина (fon.js).
+// tkan_polya.js — фон боя из той же картины, что и сеть в меню (lor/kartiny/dal.webp, выбор Романа 23.12): бой стоит внутри клетки сети.
+// На каждый бой берём вырез картины и подтягиваем ткань: её узлы встают под планеты поля. Там, где идёт бой, ткань гаснет. АРИЗ: design/neon_svobodno/ariz_tkan_polya_2312.md
+// Только вид, правил не трогает. Считается один раз на бой в стороне (Worker), дальше это обычная картинка фона. Не посчиталось — прежняя паутина (fon.js).
+// Числа — neon.json (pautina.tkan). Убрать ключ — прежняя паутина. Место на экране — в долях ширины экрана от левого верхнего угла; место в картине — в долях её ширины.
+const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), gl = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const sluchaj = z => { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-// быстрое преобразование Фурье на месте: n точек через шаг st от места sd
-function bpf(re, im, n, st, sd, ob) {
-  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const a = sd + i * st, c = sd + j * st, x = re[a], y = im[a]; re[a] = re[c]; im[a] = im[c]; re[c] = x; im[c] = y; } }
-  for (let l = 2; l <= n; l <<= 1) { const p = l >> 1; for (let k = 0; k < p; k++) { const c = Math.cos(6.283185307 * k / l), s = -ob * Math.sin(6.283185307 * k / l);
-    for (let i = k; i < n; i += l) { const a = sd + i * st, b = a + p * st, x = re[b] * c - im[b] * s, y = re[b] * s + im[b] * c; re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y; } } }
+// Какой вырез взять и какой узел под какую планету: из многих вырезов тот, где ткань тянуть меньше всего. uzly: [x, y (доля высоты картины), вес]…; картина вдвое выше ширины
+export function vyrez(doma, uzly, v, zerno, T) {
+  const r = sluchaj(zerno), k = T.okno, z = T.zapas, U = uzly.filter(u => u[2] >= T.ves).map(u => [u[0], u[1] * 2]); let luch = null;
+  for (let q = 0; q < T.prob; q++) { const x = z + r() * (1 - k - 2 * z), y = z + r() * (2 - k * v - 2 * z), zan = new Set(), pary = []; let cena = 0;
+    for (const [a, b] of doma) { let m = -1, md = 1e9; U.forEach((u, i) => { const d = Math.hypot((u[0] - x) / k - a, (u[1] - y) / k - b); if (d < md && !zan.has(i)) { md = d; m = i; } }); if (m < 0) break; zan.add(m); cena += md * md; pary.push([a, b, (U[m][0] - x) / k - a, (U[m][1] - y) / k - b]); }
+    if (!luch || cena < luch.cena) luch = { x, y, cena, pary }; }
+  return { ...luch, k, z: z / k }; // z — запас вокруг экрана, в долях ширины экрана
 }
-const bpf2 = (re, im, N, M, ob) => { for (let y = 0; y < M; y++) bpf(re, im, N, 1, y * N, ob); for (let x = 0; x < N; x++) bpf(re, im, M, N, x, ob); if (ob < 0) for (let i = 0; i < N * M; i++) { re[i] /= N * M; im[i] /= N * M; } };
-// massy: [x, y, вес]… в долях ширины листа (высота листа — 2); ответ: где оказалась каждая частица сетки N × 2N
-export function stech(massy, zerno, T) {
-  const N = T.setka, M = 2 * N, n = N * M, h = 1 / N, F = () => new Float64Array(n), re = F(), im = F(), ext = F(), rho = F(), X = F(), Y = F(), VX = F(), VY = F(), r = sluchaj(zerno);
-  const vesa = (x, y, f) => { const a = x / h, b = y / h, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, i0 = (i % N + N) % N, i1 = (i0 + 1) % N, j0 = ((j % M + M) % M) * N, j1 = ((j + 1) % M + M) % M * N; f(j0 + i0, (1 - u) * (1 - v)); f(j0 + i1, u * (1 - v)); f(j1 + i0, (1 - u) * v); f(j1 + i1, u * v); }, klad = (d, x, y, w) => vesa(x, y, (q, k) => { d[q] += w * k; });
-  for (const [x, y, w] of massy) klad(ext, x, y, w * T.massa);
-  const K = (i, m) => (i < m / 2 ? i : i - m) * 2 * Math.PI / (m * h), pole = f => { for (let j = 0, q = 0; j < M; j++) for (let i = 0; i < N; i++, q++) { const kx = K(i, N), ky = K(j, M), a = f(kx * kx + ky * ky), u = re[q] * a, v = im[q] * a; re[q] = -ky * u - kx * v; im[q] = kx * u - ky * v; } bpf2(re, im, N, M, -1); };
-  for (let i = 0; i < n; i++) re[i] = r() + r() + r() - 1.5; bpf2(re, im, N, M, 1); pole(k2 => k2 ? Math.pow(Math.sqrt(k2) / 6.2832 + 3, T.naklon) * Math.exp(-k2 / 39.5 / (T.melko * T.melko)) / k2 : 0); // первые неровности
-  let sum = 0; for (let i = 0; i < n; i++) sum += re[i] * re[i] + im[i] * im[i]; const am = T.razmah / Math.sqrt(sum / n), dt = 1 / T.shagov, ek = (6.2832 / T.ekran) ** 2;
-  for (let q = 0; q < n; q++) { VX[q] = re[q] * am; VY[q] = im[q] * am; X[q] = (q % N + 0.5) * h + VX[q]; Y[q] = (Math.floor(q / N) + 0.5) * h + VY[q]; }
-  for (let s = 0; s < T.shagov; s++) { rho.set(ext); for (let q = 0; q < n; q++) klad(rho, X[q], Y[q], 1); for (let q = 0; q < n; q++) { re[q] = rho[q] - 1; im[q] = 0; } bpf2(re, im, N, M, 1); re[0] = im[0] = 0; pole(k2 => Math.exp(-k2 * h * h * T.myagko) / (k2 + ek));
-    for (let q = 0; q < n; q++) { let a = 0, b = 0; vesa(X[q], Y[q], (z, k) => { a += re[z] * k; b += im[z] * k; }); VX[q] = VX[q] * (1 - 1.2 * dt) + a * T.sila * 9 * dt; VY[q] = VY[q] * (1 - 1.2 * dt) + b * T.sila * 9 * dt; X[q] += VX[q] * dt; Y[q] += VY[q] * dt; } }
-  return { X, Y, N, M };
-}
-// Волокно — извилистая линия, проведённая в ткани до падения: ткань падает и собирает линии в пучки и ворс. okno: [x, y, ширина, высота] экрана на листе; W × H — точек в картинке
-export function volokna({ X, Y, N, M }, okno, W, H, zerno, T) {
-  const D = new Float32Array(W * H), r = sluchaj(zerno + 1), sx = W / okno[2], sy = H / okno[3], P = [0, 0], tut = (u, v) => { const i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= N - 1 || j >= M - 1) return false; const f = u - i, g = v - j, a = j * N + i, c = a + N, A = (1 - f) * (1 - g), B = f * (1 - g), C = (1 - f) * g, E = f * g; P[0] = ((X[a] * A + X[a + 1] * B + X[c] * C + X[c + 1] * E) - okno[0]) * sx; P[1] = ((Y[a] * A + Y[a + 1] * B + Y[c] * C + Y[c + 1] * E) - okno[1]) * sy; return true; };
-  for (let k = 0; k < T.volokon; k++) { let u = r() * N, v = r() * M, a = r() * 6.283, kr = 0; const sila = 0.35 + 1.3 * r() ** 3, st = 0.25, n = N / 256 * T.dlina * (0.4 + r()) / st; if (!tut(u, v)) continue; let [x0, y0] = P;
-    for (let i = 0; i < n; i++) { kr = kr * 0.97 + (r() - 0.5) * T.izgib * 256 / N; a += kr * st; u += Math.cos(a) * st; v += Math.sin(a) * st; if (!tut(u, v)) break; const [x1, y1] = P, L = Math.hypot(x1 - x0, y1 - y0), w = sila * Math.min(1, i / 24, (n - i) / 24), m = Math.max(1, Math.ceil(L * 1.3)), q = w * Math.min(L, 3) / m;
-      if (L < 90) for (let z = 0; z < m; z++) { const f = (z + 0.5) / m, x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, p = Math.floor(x), o = Math.floor(y); if (p < 0 || o < 0 || p >= W - 1 || o >= H - 1) continue; const e = x - p, g = y - o, j = o * W + p; D[j] += q * (1 - e) * (1 - g); D[j + 1] += q * e * (1 - g); D[j + W] += q * (1 - e) * g; D[j + W + 1] += q * e * g; } x0 = x1; y0 = y1; } }
-  return D;
-}
-const mylo = (A, W, H, r) => { for (let k = 0; k < 4; k++) { const po = k % 2, n = po ? H : W, m = po ? W : H, st = po ? W : 1, sm = po ? 1 : W, B = new Float32Array(W * H); for (let j = 0; j < m; j++) { let s = 0; for (let i = -r; i < n; i++) { if (i + r < n) s += A[j * sm + (i + r) * st]; if (i - r - 1 >= 0) s -= A[j * sm + (i - r - 1) * st]; if (i >= 0) B[j * sm + i * st] = s / (2 * r + 1); } } A = B; } return A; };
-// Плотность → цвет ткани. Там, где идёт бой (у планет и на прямых между соседними), ткань гаснет до tishina[2]: искры, числа и края читаются первыми. planety: [x, y, r] в точках картинки
-export function pokrasit(D, W, H, planety, T) {
-  const b = mylo(D, W, H, Math.max(1, Math.round(W * T.svech[0]))), O = new Uint8ClampedArray(W * H * 4), L = 1 / Math.log1p(T.yarko * T.predel), C = T.cveta, [t0, t1, dno] = T.tishina, S = 6, w = Math.ceil(W / S) + 1, h = Math.ceil(H / S) + 1, tih = new Float32Array(w * h);
-  const pary = planety.flatMap((a, i) => planety.map((c, j) => [Math.hypot(a[0] - c[0], a[1] - c[1]), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, T.sosedej).map(q => [a, planety[q[1]]])).concat(planety.map(a => [a, a]));
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let d = 1e9; for (const [a, c] of pary) { const dx = c[0] - a[0], dy = c[1] - a[1], k = Math.max(0, Math.min(1, ((x * S - a[0]) * dx + (y * S - a[1]) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(x * S - a[0] - dx * k, y * S - a[1] - dy * k) / (a[2] + (c[2] - a[2]) * k)); } const k = Math.max(0, Math.min(1, (d - t0) / (t1 - t0))); tih[y * w + x] = dno + (1 - dno) * k * k * (3 - 2 * k); tih[y * w + x] *= T.verh[1] + (1 - T.verh[1]) * Math.min(1, Math.max(0, y * S / H / T.verh[0] - 0.5) * 2); } /* под счётом вверху тоже тихо */ // тишина меняется плавно: считаем редкой сеткой
-  for (let y = 0, q = 0; y < H; y++) for (let x = 0; x < W; x++, q++) { const u = x / S, v = y / S, a = Math.floor(u), c = Math.floor(v), e = u - a, g = v - c, z0 = c * w + a, t = (tih[z0] * (1 - e) + tih[z0 + 1] * e) * (1 - g) + (tih[z0 + w] * (1 - e) + tih[z0 + w + 1] * e) * g;
-    const i = Math.min(1, (Math.log1p(D[q] * T.yarko) + Math.log1p(b[q] * T.yarko) * T.svech[1]) * L), z = Math.min(0.9999, i) * (C.length - 1), k = Math.floor(z), f = z - k; for (let m = 0; m < 3; m++) O[q * 4 + m] = C[0][m] + (C[k][m] + (C[k + 1][m] - C[k][m]) * f - C[0][m]) * t; O[q * 4 + 3] = 255; }
+// Плотность ткани в каждой точке экрана. K — серый вырез картины с запасом: { D, W, H }; W × H — точек в ответе
+export function natyanut(K, vy, W, H, T) {
+  const O = new Float32Array(W * H), S = 8, w = Math.ceil(W / S) + 1, h = Math.ceil(H / S) + 1, sx = new Float32Array(w * h), sy = new Float32Array(w * h), m = K.W / (1 + 2 * vy.z);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = i * S / W, y = j * S / W; let a = 0, b = 0, s = 1; for (const [px, py, dx, dy] of vy.pary) { const e = Math.exp(-((x - px) ** 2 + (y - py) ** 2) / (T.tyaga * T.tyaga)), q = e / (1.0001 - e); a += dx * q; b += dy * q; s += q; } sx[j * w + i] = (x + a / s + vy.z) * m; sy[j * w + i] = (y + b / s + vy.z) * m; } // у планеты сдвиг полный, вдали — ноль
+  for (let y = 0, q = 0; y < H; y++) for (let x = 0; x < W; x++, q++) { const u = x / S, v = y / S, a = Math.floor(u), c = Math.floor(v), e = u - a, g = v - c, z = c * w + a, A = (1 - e) * (1 - g), B = e * (1 - g), C = (1 - e) * g, E = e * g;
+    const X = lim(sx[z] * A + sx[z + 1] * B + sx[z + w] * C + sx[z + w + 1] * E, 0, K.W - 1.001), Y = lim(sy[z] * A + sy[z + 1] * B + sy[z + w] * C + sy[z + w + 1] * E, 0, K.H - 1.001), i = Math.floor(X), j = Math.floor(Y), f = X - i, k = Y - j, n = j * K.W + i; O[q] = ((K.D[n] * (1 - f) + K.D[n + 1] * f) * (1 - k) + (K.D[n + K.W] * (1 - f) + K.D[n + K.W + 1] * f) * k) / 255; }
   return O;
 }
-// Всё вместе. z: { doma: [[x, y, r]…] в долях ширины экрана от левого верхнего угла, W, H, zerno }
-export function sotkat({ doma, W, H, zerno }, T) {
-  const v = H / W, sh = Math.min(1 / T.zapas, 2 / v / T.zapas), ox = (1 - sh) / 2, oy = (2 - sh * v) / 2; // экран посреди листа, с запасом по краям
-  const S = stech(doma.map(([x, y, r]) => [ox + x * sh, oy + y * sh, (r / 0.08) ** 2]), zerno, T), D = volokna(S, [ox, oy, sh, sh * v], W, H, zerno, T);
-  return pokrasit(D, W, H, doma.map(([x, y, r]) => [x * W, y * W, r * W]), T);
+// Плотность → цвет. У планет и на прямых между соседними ткань гаснет: сначала тонкие нити, потом всё (tishina). put — номер моего Ядра: от него к нижнему краю ткань голубая, там прошёл свет прошлой победы
+// tiho — ещё круги [x, y, r], под которыми ткани нет (порталы)
+export function pokrasit(D, W, H, doma, T, put = -1, tiho = []) {
+  const O = new Uint8ClampedArray(W * H * 4), C = T.cveta, G = T.golubye, [t0, t1] = T.tishina, S = 6, w = Math.ceil(W / S) + 1, h = Math.ceil(H / S) + 1, tih = new Float32Array(w * h), gol = new Float32Array(w * h), P = put >= 0 ? doma[put] : null;
+  const pary = doma.flatMap((a, i) => doma.map((c, j) => [Math.hypot(a[0] - c[0], a[1] - c[1]), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, T.sosedej).map(q => [a, doma[q[1]]])).concat(doma.map(a => [a, a])), otr = (x, y, a, c) => { const dx = c[0] - a[0], dy = c[1] - a[1], k = lim(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)); return [Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k), k]; };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = i * S / W, y = j * S / W; let d = 1e9; for (const [a, c] of pary) { const [e, k] = otr(x, y, a, c); d = Math.min(d, e / (a[2] + (c[2] - a[2]) * k)); }
+    tih[j * w + i] = gl(t0, t1, d) * (T.verh[1] + (1 - T.verh[1]) * gl(T.verh[0] / 2, T.verh[0], j * S / H)) * tiho.reduce((s, c) => s * gl(1, 1.9, Math.hypot(x - c[0], y - c[1]) / c[2]), 1); /* под счётом вверху тоже тихо */
+    if (P) { const dy = y - P[1], r = Math.hypot(x - P[0], dy); gol[j * w + i] = dy > 0 ? gl(0.95, 1.25, r / P[2]) * gl(T.put.dal, 0, r) * gl(0, T.put.ugol, dy / r) : 0; /* корни веером из-под Ядра */ } }
+  const cv = (C, i, m) => { const z = Math.min(0.9999, i) * (C.length - 1), k = Math.floor(z); return C[k][m] + (C[k + 1][m] - C[k][m]) * (z - k); };
+  for (let y = 0, q = 0; y < H; y++) for (let x = 0; x < W; x++, q++) { const u = x / S, v = y / S, a = Math.floor(u), c = Math.floor(v), e = u - a, g = v - c, z = c * w + a, ch = F => (F[z] * (1 - e) + F[z + 1] * e) * (1 - g) + (F[z + w] * (1 - e) + F[z + w + 1] * e) * g, b = P ? ch(gol) : 0, t = Math.max(ch(tih), b * T.put.sila);
+    const i = lim((D[q] - (1 - t) * T.gasnet) * T.sila * (1 + b * T.put.yarche) - T.nol); for (let m = 0; m < 3; m++) { const f = cv(C, i, m), k = b > 0.01 ? f + (cv(G, i, m) - f) * b : f; O[q * 4 + m] = C[0][m] + (k - C[0][m]) * t; } O[q * 4 + 3] = 255; }
+  return O;
 }
+export const sotkat = ({ K, vy, doma, W, H, put, tiho }, T) => pokrasit(natyanut(K, vy, W, H, T), W, H, doma, T, put, tiho);
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const t = performance.now(), { n, z, T } = e.data, O = sotkat(z, T); self.postMessage({ n, W: z.W, H: z.H, O, ms: performance.now() - t }, [O.buffer]); };
-// Игра зовёт один раз на бой: gotovo получает готовую картинку. Новый бой отменяет прежний расчёт.
-export function sozdatTkan(T, adres) {
-  let w = null, n = 0; const E = { ms: 0, zovi(z, gotovo, sboj) { const moj = ++n; try { if (w) w.terminate(); w = new Worker(adres, { type: 'module' }); w.onmessage = e => { const o = e.data; w.terminate(); w = null; if (o.n !== n || moj !== n) return; E.ms = Math.round(o.ms); gotovo(new ImageData(o.O, o.W, o.H)); }; w.onerror = () => { w = null; if (moj === n) sboj(); }; w.postMessage({ n: moj, z, T }); } catch { w = null; sboj(); } }, stop() { n++; if (w) w.terminate(); w = null; } };
+// Игра зовёт один раз на бой: z = { doma: [[x, y, r]…], W, H, zerno, put }; gotovo получает картинку. Новый бой отменяет прежний расчёт. papka — адрес игры, ver — её версия
+export function sozdatTkan(T, papka, ver) {
+  const adres = f => new URL(f + '?v=' + ver, papka).href; let w = null, n = 0, vse = null; const E = { ms: 0 };
+  const zagruz = () => vse || (vse = Promise.all([fetch(adres(T.uzly)).then(r => { if (!r.ok) throw new Error('нет ' + T.uzly); return r.json(); }), new Promise((ok, net) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => net(new Error('нет ' + T.kartina)); i.src = adres(T.kartina); })]).catch(e => { vse = null; throw e; }));
+  E.stop = () => { n++; if (w) w.terminate(); w = null; };
+  E.zovi = async (z, gotovo, sboj) => { E.stop(); const moj = n, net = () => { if (moj === n) { E.stop(); sboj(); } };
+    try { const [U, img] = await zagruz(); if (moj !== n) return; const vy = vyrez(z.doma, U.uzly, z.H / z.W, z.zerno, T), W = Math.round(z.W * (1 + 2 * vy.z)), H = Math.round(z.H + 2 * vy.z * z.W), o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d', { willReadFrequently: true }), s = img.naturalWidth, zp = vy.z * vy.k;
+      g.imageSmoothingQuality = 'high'; g.drawImage(img, (vy.x - zp) * s, (vy.y - zp) * s, (vy.k + 2 * zp) * s, (vy.k + 2 * zp) * s * H / W, 0, 0, W, H); const p = g.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H); for (let q = 0; q < D.length; q++) D[q] = p[q * 4];
+      w = new Worker(adres('tkan_polya.js'), { type: 'module' }); w.onerror = net; w.onmessage = e => { const o = e.data; if (moj !== n || o.n !== moj) return; w.terminate(); w = null; E.ms = Math.round(o.ms); gotovo(new ImageData(o.O, o.W, o.H)); }; w.postMessage({ n: moj, z: { ...z, vy, K: { D, W, H } }, T }, [D.buffer]);
+    } catch { net(); } };
   return E;
 }
