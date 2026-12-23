@@ -14,6 +14,8 @@ export function sozdat({ K, KJ, hran, zapisat, sluchaj = Math.random }) {
   function novoe(q) { let z = null; for (let i = 0; i < 40; i++) { z = K.sleduyushchaya(q.i, 'boj', Math.floor(sluchaj() * 2 ** 32)); if (!(z in q.L)) return z; } const L = KJ.zapas.boj.filter(k => !(k in q.L)); return L.length ? L[Math.floor(sluchaj() * L.length)] : z; } // взяты все — поля идут по второму кругу
   // Поле, которое зовёт сейчас. Оно не меняется от того, что на него посмотрели
   function sled() { const q = st(); if (q.s == null || !sek.has(q.s)) { q.s = novoe(q); q.p = 0; q.i = [...q.i, q.s].slice(-KJ.dalshe); hran(KL, q); } return { zerno: q.s, cel: cel(q.s, q) }; }
+  // «Другое поле»: игрок сам просит сменить. Новое не то, что ждало, и не то, что сейчас на экране (bylo); прежнее больше не ждёт
+  function drugoe(bylo) { const q = st(), net = z => z == null || z === q.s || z === bylo, i = bylo == null || q.i[q.i.length - 1] === bylo ? q.i : [...q.i, bylo]; let z = null; for (let k = 0; k < 12 && net(z); k++) z = novoe({ ...q, i }); if (net(z)) z = KJ.zapas.boj.find(k => !net(k)) ?? z; q.s = z; q.p = 0; q.i = [...i, z].slice(-KJ.dalshe); hran(KL, q); return { zerno: z, cel: cel(z, q) }; }
   // Бой окончен. Ответ — побил ли себя и на сколько секунд
   function itog(z, S) {
     const q = st(), t = Math.round(S.t * 10) / 10, c = cel(z, q);
@@ -30,5 +32,5 @@ export function sozdat({ K, KJ, hran, zapisat, sluchaj = Math.random }) {
     const { zerno: z, cel: c } = sled(), k = klyuch(z); return { ...r, kl: [k, n, (d.zavtra || []).join('+')].join(), pole: K.karta(z).doma.flatMap(([x, y, , , par, v]) => [{ x, y, v: v || 0, r: 0.76 }, ...(par ? [{ x: -x, y: -y, v: v ? 3 - v : 0, r: 0.76 }] : [])]), boj: { k, sek: z % 5, strazh: false, imya: tiho ? '' : imya(z, yaz), pod: tiho ? '' : slovo('cel', { t: mmss(c) }), dolya: 0 } };
   }
   const pro = (k, yaz, mmss, slovo) => { const q = st(), z = zerno(k), t = q.L[z]; return { imya: imya(z, yaz), pod: !t ? '' : q.g[z] ? mmss(t) + '  ' + slovo('cel', { t: mmss(q.g[z]) }) : '★  ' + mmss(t) }; };
-  return { sled, cel, itog, dom, pro, moj, zerno, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
+  return { sled, drugoe, cel, itog, dom, pro, moj, zerno, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
 }
