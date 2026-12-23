@@ -3,6 +3,8 @@
 // Корень трубок: у пробы (адрес pr/N, «проба 3.0») он свой, чтобы её игроки встречались друг с другом, а не с основной игрой, где связь может быть старой.
 const im = (typeof window !== 'undefined' && window.__proba && window.__proba.imya) || 'svobodno';
 export const KOREN = 's2d-neon' + (im === 'svobodno' ? '' : '-' + im.replace(/^svobodno_/, ''));
+// Всё, что пришло от друга, — чужой текст. Угловые скобки меняем на похожие буквы ‹ › сразу на входе: разметкой письмо не станет, куда бы его ни вставили.
+export const razbor = s => JSON.parse(s, (k, v) => typeof v === 'string' ? v.replace(/</g, '‹').replace(/>/g, '›') : v);
 const te = new TextEncoder(), td = new TextDecoder();
 const sklejka = (...ch) => { const n = ch.reduce((s, c) => s + c.length, 0), b = new Uint8Array(n); let i = 0; for (const c of ch) { b.set(c, i); i += c.length; } return b; };
 const str = s => { const b = te.encode(s); return sklejka([b.length >> 8, b.length & 255], b); };
@@ -24,7 +26,7 @@ export function svyaz(broker, slushat, pisat, naPismo, naSost, zav = null) {
       if (i >= hvost.length || hvost.length < i + 1 + n) return; const tip = hvost[0] >> 4, telo = hvost.subarray(i + 1, i + 1 + n); hvost = hvost.slice(i + 1 + n);
       if (tip === 2) { if (telo[1] === 0) ws.send(paket(0x82, [0, 1], ...[].concat(slushat).flatMap(t => [str(t), [0]]))); }
       else if (tip === 9) { gotov = true; naSost('svyaz'); ping = setInterval(() => ws.readyState === 1 && ws.send(new Uint8Array([0xC0, 0])), 20000); }
-      else if (tip === 3) { const L = (telo[0] << 8) | telo[1]; try { naPismo(JSON.parse(td.decode(telo.subarray(2 + L))), td.decode(telo.subarray(2, 2 + L))); } catch (_) {} } }
+      else if (tip === 3) { const L = (telo[0] << 8) | telo[1]; try { naPismo(razbor(td.decode(telo.subarray(2 + L))), td.decode(telo.subarray(2, 2 + L))); } catch (_) {} } }
   }
   otkryt(); // poslat: hranit — ящик держит последнее письмо трубки для новых слушателей
   return { poslat(o, t = pisat, hranit = false) { if (gotov && ws.readyState === 1) ws.send(paket(hranit ? 0x31 : 0x30, str(t), te.encode(JSON.stringify(o)))); return gotov; }, steret(t) { if (gotov && ws.readyState === 1) ws.send(paket(0x31, str(t))); /* пустое письмо с хранением стирает записку трубки */ }, gotov: () => gotov, zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
@@ -32,8 +34,8 @@ export function svyaz(broker, slushat, pisat, naPismo, naSost, zav = null) {
 
 // Та же связь между вкладками одного браузера (BroadcastChannel) — для проверки без сети: ?svyaz=vkladki.
 export function vkladki(_, slushat, pisat, naPismo, naSost, zav = null) {
-  const sl = [].concat(slushat), k = new BroadcastChannel('s2d-neon'), H = 's2d-hran:', moya = t => sl.some(q => q === t || (q.endsWith('/+') && t.startsWith(q.slice(0, -1)) && !t.slice(q.length - 1).includes('/'))); /* «+» в конце — любая одна ступень, как у ящика */ const zd = +new URLSearchParams(location.search).get('zaderzhka') || 0; /* только проверка: письмо между вкладками идёт zd мс, как по сети (design/neon_svobodno/otkat_1912) */ k.onmessage = e => { if (moya(e.data.t)) zd ? setTimeout(() => naPismo(e.data.m, e.data.t), zd) : naPismo(e.data.m, e.data.t); };
-  setTimeout(() => { naSost('svyaz'); for (const kl of Object.keys(localStorage)) { if (!kl.startsWith(H) || !moya(kl.slice(H.length))) continue; const m = localStorage.getItem(kl); if (m) naPismo(JSON.parse(m), kl.slice(H.length)); } }, 50); // хранимые письма — новому слушателю
+  const sl = [].concat(slushat), k = new BroadcastChannel('s2d-neon'), H = 's2d-hran:', moya = t => sl.some(q => q === t || (q.endsWith('/+') && t.startsWith(q.slice(0, -1)) && !t.slice(q.length - 1).includes('/'))); /* «+» в конце — любая одна ступень, как у ящика */ const zd = +new URLSearchParams(location.search).get('zaderzhka') || 0; /* только проверка: письмо между вкладками идёт zd мс, как по сети (design/neon_svobodno/otkat_1912) */ k.onmessage = e => { e = { data: { t: e.data.t, m: razbor(JSON.stringify(e.data.m)) } }; if (moya(e.data.t)) zd ? setTimeout(() => naPismo(e.data.m, e.data.t), zd) : naPismo(e.data.m, e.data.t); };
+  setTimeout(() => { naSost('svyaz'); for (const kl of Object.keys(localStorage)) { if (!kl.startsWith(H) || !moya(kl.slice(H.length))) continue; const m = localStorage.getItem(kl); if (m) naPismo(razbor(m), kl.slice(H.length)); } }, 50); // хранимые письма — новому слушателю
   const shli = (o, t, hranit) => { const m = JSON.parse(JSON.stringify(o)); if (hranit) localStorage.setItem(H + t, JSON.stringify(m)); k.postMessage({ t, m }); };
   const umer = () => zav && shli(zav.m, zav.t, true); window.addEventListener('pagehide', umer); // завещание: окно закрыли
   return { poslat(o, t = pisat, hranit = false) { shli(o, t, hranit); return true; }, steret(t) { localStorage.removeItem(H + t); }, gotov: () => true, zakryt() { window.removeEventListener('pagehide', umer); k.close(); } };
