@@ -15,7 +15,7 @@ export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
-  T.dz = { pg, yadro_s: J.yadro_rano && (o.blok || 99) <= J.yadro_rano.do_bloka ? J.yadro_rano.s : J.yadro_s, volny: J.volny && (o.blok || 99) >= (J.volny.s_bloka || 0) ? ((o.blok || 99) < J.volny.raz_s_bloka ? { ...J.volny, raz: 0 } : J.volny) : null, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
+  T.dz = { pg, rano: (o.blok || 99) <= (J.chasy?.rano?.do_bloka || 0), yadro_s: J.yadro_rano && (o.blok || 99) <= J.yadro_rano.do_bloka ? J.yadro_rano.s : J.yadro_s, volny: J.volny && (o.blok || 99) >= (J.volny.s_bloka || 0) ? ((o.blok || 99) < J.volny.raz_s_bloka ? { ...J.volny, raz: 0 } : J.volny) : null, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
   return T.dz;
 }
 const temp = (J, Z, S) => cl(Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу
@@ -59,9 +59,11 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
 // «Часы соперника» (dirizher.json → chasy, design/neon_svobodno/ariz_chasy_2212.md): натяг сдвигает не одну паузу, а всё его время — как он думает, так у него и растут искры (sim.js: S.hod2).
 // Раньше ослабленный соперник реже ходил, но рос как прежде: искры копились, и помощь слабому игроку становилась стеной. Отклик на перекос сил сразу (kp), не дожидаясь, пока сдвинется натяг.
 // Игрок молчит (spit) — помощи нет, часы не медленнее обычных; пора добивать (svob.bot.dobit) — помощь тает плавно: по времени и по доле сил, без ступеньки. Часы идут за целью не быстрее shag в секунду.
+// Потолок роста соперника. В ранних блоках он зависит от живого темпа руки: думает долго — соперник не разгоняется, ходит быстро — разгоняется как везде.
+const potolok = (C, Z) => Z.rano ? C.max + (C.rano.max - C.max) * cl((Z.tp - C.rano.temp_ot) / (C.rano.temp_do - C.rano.temp_ot), 0, 1) : C.max;
 function chasy(C, D, Z, T, S, d, e, spit, dt) {
   const Db = D.svob && D.svob.bot && D.svob.bot.dobit, dobit = Db && T.poslT != null ? cl((S.t - T.poslT - Db.s) / C.dobit_s, 0, 1) * cl((Db.dolya + C.dobit_dolya - d) / (2 * C.dobit_dolya), 0, 1) : 0;
-  const h = cl(1 + (Z.zk ? C.naTochnost * (Z.zk.accT - C.tochnost1) : C.naX * Z.x) + C.naX * C.kp * e, spit ? 1 : C.min + (1 - C.min) * dobit, C.max), bylo = S.hod2 || 1;
+  const h = cl(1 + (Z.zk ? C.naTochnost * (Z.zk.accT - C.tochnost1) : C.naX * Z.x) + C.naX * C.kp * e, spit ? 1 : C.min + (1 - C.min) * dobit, potolok(C, Z)), bylo = S.hod2 || 1;
   return cl(h, bylo - C.shag * dt, bylo + C.shag * dt);
 }
 // «Зеркало» (design/neon_zerkalo.md; Роман 13.12: «бот который копирует игру… Чуть хуже тебя… копировать тебя с разной точностью»): темп, «руки», доля умных ходов и ошибки бота
