@@ -12,6 +12,7 @@ set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast svob || exit 0
 command -v node >/dev/null || { echo "  нет node — оценку партии проверить нечем"; exit 1; }
 timeout 60 node proby/neon/svobodno/test_svob_ocenka.mjs || exit 1
+timeout 60 node proby/neon/svobodno/test_svob_tochka_zhurnal.mjs || exit 1 # точка пальца в журнале партии
 PW=${PW:-}
 g=$(npm root -g 2>/dev/null)/playwright/index.mjs; [ -z "$PW" ] && [ -f "$g" ] && PW=$g
 if [ -z "$PW" ]; then
