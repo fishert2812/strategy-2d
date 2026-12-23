@@ -21,6 +21,7 @@ GOL.novyjKadr(); nado(Math.abs(zalp(K0, 1, 1, 0.8)[0].dx) < 1e-9 && Math.abs(zal
 GOL.novyjKadr(); { const q = odna(K0, { x: 0, y: 4 }, 0, null, B); nado(q.svet === 1 && q.dx === 0, 'искра без номера залпа (не выстрел) изменилась'); }
 { let q; for (let i = 0; i < 90; i++) q = GOL.otrostki(K0, { voiny: [1] }, 1 / 60); nado(q < 0.05, 'отростки не гаснут при залпе'); for (let i = 0; i < 90; i++) q = GOL.otrostki(K0, { voiny: [] }, 1 / 60); nado(q > 0.95, 'отростки не вернулись после залпа'); }
 nado(/GOL\.novyjKadr\(\)/.test(MAIN) && /GOL\.vid\(golK, w, m/.test(MAIN) && /GOL\.otrostki\(golK, S/.test(MAIN) && /\* tiho, vz/.test(chit('set.js')), 'main.js или set.js не берёт golova.js');
+nado(/turbo = P\.delom && w\.iz === 'korobok' && P\.doma\.korobok\.skorost !== 1,/.test(MAIN), 'искра Турбо с обычной скоростью рисуется длинной: залп читается лазером');
 nado(kontrast({ ...K0, svet: [1, 1], razmer: [1, 1] }) < 3, 'самопроверка: ровный залп прошёл'); nado(polosy({ ...K0, pravo: 0 }) < 0.4, 'самопроверка: залп без полосы прошёл');
 console.log(`${ploho ? 'КРАСНО' : 'ЗЕЛЕНО'} svob_golova: голова сильнее хвоста в ${kontrast(K0).toFixed(1)} раза, между встречными ${polosy(K0).toFixed(2)} клетки, самопроверка 2 из 2`);
 process.exit(ploho ? 1 : 0);
