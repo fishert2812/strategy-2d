@@ -1,8 +1,8 @@
 // Ткань поля (tkan_polya.js, pautina.tkan, АРИЗ design/neon_svobodno/ariz_tkan_polya_2312.md). Без браузера: картинка считается тем же кодом, что у игрока.
 // 1) сеть видна у краёв; 2) у планет, на прямых между ними и под порталом темно: бой читается первым; 3) узел картины встаёт под планету; одно поле — одна ткань (вдвоём одинаково), другое поле — другая;
-// 4) после победы под моим Ядром голубое, без победы нет; 5) игра зовёт ткань и умеет без неё, файлы на месте. Самопроверка: без тишины пункт 2 обязан покраснеть.
+// 4) после победы под моим Ядром голубое, без победы нет, свет приходит импульсом в начале боя; 5) игра зовёт ткань и умеет без неё, файлы на месте. Самопроверка: без тишины пункт 2 обязан покраснеть.
 import fs from 'node:fs';
-import { sotkat, vyrez, natyanut } from './tkan_polya.js';
+import { sotkat, sotkatParu, vyrez, natyanut } from './tkan_polya.js';
 const chit = f => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'), D = JSON.parse(chit('neon.json')), T = D.pautina.tkan, U = JSON.parse(chit(T.uzly)).uzly, W = 300, H = 650;
 let ploho = 0; const nado = (ok, chto) => { console.log((ok ? '  ok  ' : '  НЕТ: ') + chto); if (!ok) ploho++; };
 const POLE = [[0.5, 0.55, 0.11], [0.18, 0.8, 0.09], [0.5, 0.95, 0.09], [0.8, 1.2, 0.09], [0.5, 1.65, 0.11]], POLE2 = POLE.map(([x, y, r]) => [1 - x, y + 0.05, r]), PORTAL = [0.1, 1.9, T.portal];
@@ -17,8 +17,12 @@ nado(a.m > 100 && a.boj <= 12 && svet(A, PORTAL[0] * W, PORTAL[1] * W) <= 12, `�
 nado(Buffer.compare(Buffer.from(A), Buffer.from(tk(POLE))) === 0 && Buffer.compare(Buffer.from(A), Buffer.from(tk(POLE2))) !== 0, 'одно поле — одна ткань, другое поле — другая');
 const N = natyanut(kartina(vy), vy, W, H, T), pod = POLE.map(([x, y]) => { let m = 0; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) m = Math.max(m, N[(Math.round(y * W) + j) * W + Math.round(x * W) + i]); return m; }); nado(Math.min(...pod) > 0.8, `узел картины под каждой планетой: ${pod.map(v => v.toFixed(2)).join(' ')}`);
 const goluboj = O => { let g = 0; for (let x = 100; x < 200; x += 3) for (let y = 560; y < 640; y += 3) { const q = (y * W + x) * 4; g += O[q + 1] - O[q]; } return g; }, gd = goluboj(A), gp = goluboj(tk(POLE, T, 4)); nado(gp > 3000 && gd < 0, `после победы под моим Ядром голубое (${gp}), без победы нет (${gd})`);
+{ const z = { K: kartina(vy), vy, doma: POLE, W, H, tiho: [PORTAL] }, [bez, s] = sotkatParu({ ...z, put: 4 }, T); nado(goluboj(bez) < 0 && goluboj(s) > 3000 && sotkatParu({ ...z, put: -1 }, T).length === 1, 'к началу боя готовы две картинки: корни тёмные и корни со светом; без победы — одна'); }
+nado(T.put.impuls_s > 0.3 && T.put.impuls_s <= 1 && /svetla && boj && yarT === 1 && impuls\(dt\)/.test(chit('fon.js')) && /svetla = null; svN = 0; return true/.test(chit('fon.js')), `свет приходит импульсом меньше чем за секунду (${T.put.impuls_s}) и один раз за бой`);
 nado(fs.existsSync(new URL('./' + T.kartina, import.meta.url)), 'картина на месте: ' + T.kartina);
 const fon = chit('fon.js'), main = chit('main.js'); nado(/P\.svob\.tkan \? radius : null/.test(main) && /tkan\.zovi/.test(fon) && D.opyty.some(o => o.k === 'tkan' && o.pravka.svob.tkan), 'игра зовёт ткань по галочке tkan');
-nado(/w\.onerror = net/.test(chit('tkan_polya.js')) && /\(\) => \{ yarkost\(V\.pole_yarko \?\? 1\); narisovat\(/.test(fon), 'ткань не посчиталась — рисуется прежняя паутина');
+nado(/w\.onerror = net/.test(chit('tkan_polya.js')) && /staraya = \(\) => \{[^}]*yarkost\(V\.pole_yarko \?\? 1\); narisovat\(/.test(fon) && /, staraya\); \};/.test(fon), 'ткань не посчиталась — видна прежняя паутина');
+nado(!/yarkost\(0\)/.test(fon) && /if \(eto === pole\) return;/.test(fon) && /kadrT > 250\) proyavit\(V\.tkan\.poyav_s\)/.test(fon) && /VER, \(\) => \{ sonT = 0; \}/.test(main), 'бой не открывается на чёрном: до новой ткани стоит прежняя картинка, на том же поле ткань не пересчитывается');
+nado(T.zhdat_s >= 1 && /setTimeout\(ok, document\.querySelector\('#menu\.on'\) \? T\.zhdat_s \* 1000 : 0\)\)\.then\(\(\) => Promise\.all\(/.test(chit('tkan_polya.js')), `картина не задерживает дом: загрузка через ${T.zhdat_s} с после первого кадра`);
 const b = mery(tk(POLE, { ...T, tishina: [0, 0.01, 1] })); nado(b.boj > 12, `самопроверка: без тишины под боем светло (${b.boj}), сторож краснеет`);
 console.log(`ПАСПОРТ: заказано поле из ${POLE.length} планет, картинка ${W}×${H}; проверено точек у краёв ${a.n}, у планет ${a.m}`); console.log(ploho ? `svob_tkan: ПРОВАЛОВ ${ploho}` : 'svob_tkan: всё верно'); process.exit(ploho ? 1 : 0);
