@@ -1,0 +1,23 @@
+{
+  "_": "Числа пробы a3. pary — пары, собранные руками: a даёт расстановку планет, b даёт черту. Порядок ядер в облаке не важен. Проверены ботом (rab/a3/pary.mjs). chertaBloka — какую черту отдаёт бой блока, если пары нет в списке. rezhimy.s — с какой победы похода режим виден на доме.",
+  "pary": [
+    { "a": "15.4", "b": "15.5", "cherta": "kruzhit", "imya": "Веретено" },
+    { "a": "6.5", "b": "5.5", "cherta": "kruzhit", "imya": "Вертушка" },
+    { "a": "1.2", "b": "1.1", "cherta": "plyvet", "imya": "Первый свет" },
+    { "a": "5.5", "b": "8.1", "cherta": "plyvet", "imya": "Прибой" },
+    { "a": "8.1", "b": "12.3", "cherta": "dyshit", "imya": "Глубина" },
+    { "a": "9.1", "b": "13.2", "cherta": "kipit", "imya": "Пекло" },
+    { "a": "13.2", "b": "7.2", "cherta": "plyvet", "imya": "Стремнина" },
+    { "a": "2.2", "b": "11.5", "cherta": "dyshit", "imya": "Омут" }
+  ],
+  "chertaBloka": { "1": "plyvet", "2": "dyshit", "3": "plyvet", "4": "kruzhit", "5": "kruzhit", "6": "kipit", "7": "plyvet", "8": "plyvet", "9": "kruzhit", "10": "dyshit", "11": "dyshit", "12": "dyshit", "13": "kipit", "14": "kipit", "15": "kruzhit", "с1": "dyshit", "с2": "kruzhit", "с3": "plyvet", "с4": "dyshit", "с5": "kruzhit" },
+  "slova": { "kruzhit": "Вращение", "plyvet": "Течение", "dyshit": "Тяга к центру", "kipit": "Жар", "brosok": "Без линии", "roj": "Всё сразу", "zerkalo": "Поровну на двоих" },
+  "imena": { "kruzhit": "Вихрь", "plyvet": "Течение", "dyshit": "Прилив", "kipit": "Пекло", "brosok": "Вспышка", "roj": "Рой огней", "zerkalo": "Равновесие" },
+  "rezhimy": [
+    { "id": "vdvoem", "imya": "Вдвоём", "pod": "10 : 15", "ik": "linked-rings", "s": 5, "cherta": "zerkalo", "cv": "#ff6fa8", "kak": "Поле поровну на двоих.\nВ пробе вместо Давида играет программа", "novoe": "Теперь можно играть вдвоём" },
+    { "id": "brosok", "imya": "Бросок", "pod": "без линии", "ik": "wind-slap", "s": 16, "cherta": "brosok", "cv": "#ffb45c", "kak": "Щёлкни от своей планеты к цели. Линии нет", "novoe": "Открылся «Бросок»: стрельба без линии" },
+    { "id": "roj", "imya": "Рой", "pod": "все сразу", "ik": "sparkles", "s": 40, "cherta": "roj", "cv": "#6fffc8", "kak": "Веди палец: искры соберутся со всех твоих планет", "novoe": "Открылся «Рой»: бьют все планеты сразу" }
+  ],
+  "start": { "seredina": { "para": ["6.5", "5.5"] }, "finish": { "yadra": ["15.4", "15.5"] }, "roman": { "para": ["15.4", "15.5"] } },
+  "cveta": ["#a99bff", "#ff9a5c", "#55e0a8", "#ffcf6b", "#ff6a9a"]
+}
