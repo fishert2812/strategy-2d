@@ -14,7 +14,7 @@ export const POROG = { dlina: [18, 80], dolgo: 110, resh_min: 0.25, rano_max: 0.
 const PARY = [['adapt', 'adapt'], ['adapt', 'igla'], ['counter', 'adapt'], ['veer', 'adapt'], ['chit', 'counter']];
 const SOB = { sv_kleshchi: 'kleshchi', sv_volosok: 'volosok', syurpriz: 'podarok' };
 export function chisla(k) { const vkl = vybrat(RAW.opyty, {}, k.zakony.find(z => RAW.opyty.some(o => o.k === z && o.zakon)) || null); vkl.sv_vecher = false; for (const z of k.zakony) vkl[z] = true;
-  const P = primenit(RAW, vkl); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (k.doma) { P.ur = { doma: k.doma, chervo: null }; P.svUr = k.sv; } return P; }
+  const P = primenit(RAW, vkl); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; if (k.doma) { P.ur = { doma: k.doma, chervo: null, yadro: k.yadro || 0 }; P.svUr = k.sv; } return P; }
 export function merit(k, igr = 10, seed0 = 7000) { const o = { T: [], w: [0, 0, 0], smen: [], resh: [], rano: 0, sob: {}, pervyj: [] };
   for (let i = 0; i < igr; i++) { const [a, b] = PARY[(i >> 1) % PARY.length], sw = i & 1, P = chisla(k), L = []; let sled = 0, sob = new Set(), pz = null;
     P.__nabl = S => { for (const e of S.sob) { sob.add(e.tip); if (pz == null && e.tip === 'zahvat') pz = S.t; } if (S.t >= sled) { sled += 1; const x = SIM.sila(S, 1), y = SIM.sila(S, 2); L.push(x / (x + y || 1)); } };
