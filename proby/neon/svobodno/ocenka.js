@@ -51,7 +51,8 @@ export const vZhurnal = o => ({ greben: o.greben, grebenT: +o.grebenT.toFixed(1)
 // Лежит в o.hod (уходит в сохранение партии); hodS и hodN — сумма и число замеров текущего отрезка.
 export function hodShag(o, K, t, moi, ego) {
   const H = K && K.sled; if (!H) return o; if (!o.hod) { o.hod = []; o.hodS = 0; o.hodN = 0; }
-  o.hodS += moi + ego ? (moi - ego) / (moi + ego) : 0; o.hodN++;
+  const dl = moi + ego ? (moi - ego) / (moi + ego) : 0; o.hodS += dl; o.hodN++; if (o.hodSt == null) o.hodSt = Math.min(0, dl); const gl = dl - o.hodSt; if (!(o.hodDno <= gl)) o.hodDno = +gl.toFixed(2); // hodDno — самое глубокое отставание за бой: по нему «Вёл весь бой» честное.
+  // Считается от старта (hodSt): бой, где уровень сам ставит игрока позади (стражи), знак не закрывает с первой секунды; глубже старта — уже отставание игрока
   if (t >= (o.hod.length + 1) * H.shag_s) { const v = +(o.hodS / o.hodN).toFixed(2); while (t >= (o.hod.length + 1) * H.shag_s) o.hod.push(v); o.hodS = 0; o.hodN = 0; }
   return o;
 }
@@ -66,11 +67,22 @@ export const vel = s => (s || []).filter(v => v > 0).length;
 // Какой след помнит звезда уровня. z — запись телефона { ключ уровня: { s: след, y: глубина ямы этой победы или 0 } }.
 // Правило: звезда помнит победу с самым глубоким затмением (диск и след — один бой). Среди побед без затмения — ту, где игрок вёл
 // в большем числе частей; при равенстве — новую. Победа хуже записанной запись не меняет.
-export function sledLuchshij(z, kl, s, r) {
-  const b = (z || {})[kl], y = r && r.vid === 'venec' ? r.n : 0; if (!s) return z || {};
-  return !b || y > b.y || y === b.y && vel(s) >= vel(b.s) ? { ...(z || {}), [kl]: { s, y } } : z;
+// Память узла (версия 3.0): узел помнит лучшее по каждой черте отдельно и ничего не теряет. p — прежняя память или пусто, s — след новой победы, t — её время.
+// s — в каждой части боя лучший перевес из всех побед (тёмный сектор светлеет, когда в этой части боя игрок хоть раз вёл); dn — самое глубокое отставание, из которого победил;
+// kn — самая поздняя смена лидера (1 — верх взят в последней части); t — самая долгая победа, с; n — сколько побед помнит.
+export function pamyat(p, s, t) {
+  const N = s.length; let k = N; while (k > 0 && s[k - 1] > 0) k--; p = p || {};
+  return { s: s.map((v, i) => Math.max(v, p.s && p.s[i] != null ? p.s[i] : -1)), dn: Math.max(p.dn || 0, +Math.max(0, -Math.min(...s)).toFixed(2)), kn: Math.max(p.kn || 0, N > 1 ? +(k / (N - 1)).toFixed(3) : 0), t: Math.max(p.t || 0, Math.round(t || 0)), n: (p.n || 0) + 1 };
 }
+// O — svob.ocenka.odna: с ним запись с более сильным знаком («Вёл весь бой») не уступает более слабой переигровке с тем же числом частей.
+export function sledLuchshij(z, kl, s, r, d, t, O) {
+  const b = (z || {})[kl], y = r && r.vid === 'venec' ? r.n : 0; if (!s) return z || {};
+  const kand = d == null ? { s, y } : { s, y, d }, sn = O ? sila(kand, O) : 0, sb = O && b ? sila(b, O) : 0;
+  const nov = !b || y > b.y || y === b.y && (sn > sb || sn === sb && vel(s) >= vel(b.s)) ? kand : { ...b };
+  nov.p = pamyat(b ? b.p || pamyat(null, b.s, 0) : null, s, t); return { ...(z || {}), [kl]: nov }; // запись без памяти (до версии 3.0) начинает память со своего следа
+}
+// «Вёл весь бой» — только если игрок ни разу не отстал глубже O.vel_dno (z.d — самое глубокое отставание боя; в старой записи его нет — берём худшую часть следа).
 // Знак взятого боя по записи следа { s, y } (ступень 3, шаг Б): затмение, «вёл весь бой», «вырвал в конце», просто бой; '' — победа старая, следа нет.
-export const znak = (z, O) => !z || !z.s ? '' : z.y ? 'venec' : vel(z.s) >= O.vel_ves ? 'vel_ves' : vel(z.s) <= O.vyrval ? 'vyrval' : 'boj';
+export const znak = (z, O) => !z || !z.s ? '' : z.y ? 'venec' : vel(z.s) >= O.vel_ves && (z.d == null ? Math.min(...z.s) : z.d) > -O.vel_dno ? 'vel_ves' : vel(z.s) <= O.vyrval ? 'vyrval' : 'boj';
 // Насколько знак «сильный»: бой без следа первым зовёт переиграть, потом «вырвал», потом обычный.
 export const sila = (z, O) => ['', 'vyrval', 'boj', 'vel_ves', 'venec'].indexOf(znak(z, O));

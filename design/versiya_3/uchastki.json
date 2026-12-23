@@ -3,6 +3,7 @@
   "uchastki": [
     ["obshchee", "Общие: правит любой, только короткой врезкой", ["main.js", "index.html", "neon.json", "en.json", "sw.js", "teksty.js", "yazyk.js", "opyty.js", "sohran.js", "sim.js", "galaktika.json", "novosti.json", "kod_main.mjs"]],
     ["strategiya", "Придумать правила стратегии заново", ["rezhimy/zagovor*.js"]],
+    ["nachalo", "Сделать первые пять минут новичка", ["nachalo*", "zvuk_vspyshki.js"]],
     ["zakony", "Придумать новые законы поля", ["zakony.js", "stavka.js", "zakon_*"]],
     ["pobeda", "Сделать победу и финал в сети", ["final_pohoda.js", "vspyshka.js", "nebo_dyra.js", "pobeda*"]],
     ["set", "Вид сети: победитель конкурса, до него тред лора", ["dom_vetvi.js", "dom_kletki.js", "dom_rost.js", "dom_rozhd.js", "dom_tyagoten.js", "dom_pautina.js", "dom_boi.js", "lor/*"]],

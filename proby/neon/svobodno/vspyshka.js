@@ -53,7 +53,7 @@ export function sozdat({ N, log, W, H, vPx, rPx, pyatno, svet, zvon, cvet = '#2f
     const t = holst(n, n), tx = t.getContext('2d'), g = tx.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); g.addColorStop(0, 'rgba(3,7,22,1)'); g.addColorStop(0.72, 'rgba(3,7,22,0.9)'); g.addColorStop(1, 'rgba(3,7,22,0)'); tx.fillStyle = g; tx.fillRect(0, 0, n, n); return { c, t, ug: (rnd() < 0.5 ? -1 : 1) * (0.25 + rnd() * 0.75) }; } // t — ночь на мире, чтобы рисунок боя читался
 
   return {
-    dlit: M.vse, M, hodov: L.length, doshlo: () => doshlo,
+    dlit: M.vse, M, hodov: L.length, doshlo: () => doshlo, rus, vetki, // rus, vetki — дорога разряда: в доме «Сеть» она становится ветвью (dom_ishod.js)
     // Под мирами: поле темнеет, по нему бежит мысль.
     pole(X, u, cel) {
       if (u >= 1) return; const t = u * M.vse, fr = lim((t - M.hody) / (M.razr - M.hody), 0, 1), pog = mezh(t, M.hody - 0.12, M.razr), zar = lim((t - M.razr) / (M.vse - M.razr), 0, 1); X.save(); X.globalAlpha = N.tma * mezh(t, 0, 0.16); X.fillStyle = '#04030f'; X.fillRect(0, 0, W, H);
