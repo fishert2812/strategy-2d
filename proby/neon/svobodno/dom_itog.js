@@ -1,6 +1,7 @@
 // dom_itog.js — ясный итог (itog_yasnyj.js) поверх сети «картин»: слова и кнопки приходят, когда камера встала. АРИЗ design/neon_svobodno/itog_2312/ariz_itog_yasnyj.md
 // Своих решений у кнопок нет: каждая нажимает прежнюю кнопку итога, та стоит под слоем невидимая и держит место для камеры. Включает neon.json → svob.itog2.vkl
-import { pokazat, ubrat } from './itog_yasnyj.js';
+import { pokazat as sloj, ubrat } from './itog_yasnyj.js';
+const pokazat = (gde, ...q) => { sloj(gde, ...q); gde.classList.remove('ity-est'); }; // внутри меню живёт сам холст сети: прежние слова прячет index.html (.ityes), не слой
 const POB = { dalshe: ':scope > .pob2 > .gl', esche: '.pob2 > :is([data-m="ureshche"], [data-m="pere"])', domoj: '.pob2 > [data-m="dom"]', drug: '.pob2 > [data-m="pobej"]' }, POR = { esche: '#esche', domoj: '#vmenu' };
 export function sozdatItogDoma({ D, boj, vkl }) {
   const est = () => vkl() && !!(D.svob.itog2 && D.svob.itog2.vkl), nazhat = (gde, K) => k => { const b = gde.querySelector(K[k]); if (b) b.click(); };
