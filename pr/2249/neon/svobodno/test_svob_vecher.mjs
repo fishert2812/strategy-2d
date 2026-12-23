@@ -91,6 +91,7 @@ const t0 = Date.now(); let mig = null; // рука игрока бьёт в Яд
 while (!mig && Date.now() - t0 < 90000) { if (await p.evaluate(() => !!window.__neon.S.itog)) break;
   const xy = await p.evaluate(() => { const S = window.__neon.S, m = S.doma.filter(d => d.vlad === 1).sort((a, b) => b.n - a.n)[0], c = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); return m && c ? [window.__sv.vEkran(m.x, m.y), window.__sv.vEkran(c.x, c.y)] : null; });
   if (xy) { await p.mouse.move(...xy[0]); await p.mouse.down(); await p.mouse.move(...xy[1], { steps: 4 }); await p.mouse.up(); } mig = await p.waitForFunction(() => window.__mig, null, { timeout: 1200 }).then(h => h.jsonValue(), () => null); }
+mig ||= await p.evaluate(() => window.__mig); /* закон сработал между ожиданием и проверкой итога: запись уже на странице, а цикл вышел по итогу (два красных CI 23.12) */
 nado(mig && mig.hq, `закон сработал на Ядре (планета ${mig && mig.dom})`);
 nado(mig && mig.gorit === '1' && mig.op === '1' && mig.x > mig.W - 60 && mig.y < 60, `в тот же миг знак загорелся на своём месте у полосы сил и поле не закрывает (место ${mig && mig.x};${mig && mig.y})`);
 if (mig) { nado(await pokoj(p), 'вспышка знака доиграла'); const z = await znak(p); nado(z && z.op > 0.9 && !z.ser && z.svet && +z.sc === 1 && z.x === z0.x, `знак горит на месте цветом закона и светится: яркость ${z && z.op} (в покое ${z0.op}), серый ${z && z.ser}, свечение ${z && z.svet}, масштаб ${z && z.sc}, место ${z && z.x} (было ${z0.x})`);
