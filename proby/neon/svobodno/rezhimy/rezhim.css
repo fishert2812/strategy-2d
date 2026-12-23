@@ -11,7 +11,7 @@
 .rz-cisla b.v0 { color: #dcd9f0; }
 .rz-cisla em { position: absolute; font-style: normal; font-size: 24px; font-weight: 800; transform: translate(-50%, -50%); animation: rz-vs .9s cubic-bezier(.2, 1.2, .4, 1) forwards; text-shadow: 0 2px 8px #04051a; }
 .rz-cisla em.v1 { color: #aef4ff; } .rz-cisla em.v2 { color: #ffb3cb; }
-.rz-cisla b.plan { font-size: 27px; text-shadow: 0 0 7px #04051a, 0 0 3px #04051a, 0 1px 2px #04051a; } .rz-cisla b.plan.v1 { color: #d2fbff; } .rz-cisla b.plan.v2 { color: #ffd3e0; } /* прогноз под пальцем: каким станет число */
+.rz-cisla b.plan::after { content: attr(data-k); position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px); padding: 3px 8px 4px; border-radius: 11px; font-size: 17px; white-space: nowrap; background: #dcd9f0; color: #0a0b20; text-shadow: none; } .rz-cisla b.plan.k1::after { background: #8df4ff; } .rz-cisla b.plan.k2::after { background: #ff9dbd; } /* прогноз под пальцем: каким станет число, цвет — чьей станет планета */
 @keyframes rz-vs { 0% { opacity: 0; scale: .4; } 20% { opacity: 1; scale: 1.2; } 100% { opacity: 0; translate: 0 -34px; } }
 .rz-verh { position: absolute; top: calc(env(safe-area-inset-top) + 22px); left: 84px; right: 84px; height: 8px; border-radius: 4px; overflow: hidden; background: #ff3d7f; pointer-events: none; }
 .rz-verh i { display: block; height: 100%; background: #19e3ff; transform-origin: left; }
