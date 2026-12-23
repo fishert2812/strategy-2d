@@ -20,13 +20,16 @@ async function karta(galka) { const c = await b.newContext({ viewport: { width: 
   await c.addInitScript(g => { const z = { neon_blok: { blok: 2, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: { '2.1': 1, '2.2': 3, '2.3': 2, '2.4': 1 }, neon_opyty: { sv_odna_zvezda: g ? 'vkl' : 'vykl' } }; for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); }, galka);
   await p.goto(U + '?test=1&nebo=0'); await p.waitForFunction(() => window.__neon && window.__neon.gk && window.__neon.gk.kadrov() > 10, null, { timeout: 30000 }); await p.waitForTimeout(1500);
   const n = await p.evaluate(() => window.__neon.gk.sputnikov()); await c.close(); return n; }
-const g = await dom(true), s = await dom(false), kg = await karta(true), ks = await karta(false); await b.close(); const O = { vel_ves: 11, vyrval: 4 }, n = t => parseInt(t.replace(/\D/g, ''), 10);
+const g = await dom(true), s = await dom(false), kg = await karta(true), ks = await karta(false); await b.close(); const O = { vel_ves: 11, vel_dno: 0.05, vyrval: 4 }, n = t => parseInt(t.replace(/\D/g, ''), 10);
 console.log(`ПАСПОРТ: заказано 2 дома 390×844 (с галочкой и без), 6 взятых боёв по 2 ★; на деле: с галочкой счёт «${g.schet}», знаки «${g.vel}» и «${g.yama}»; без галочки счёт «${s.schet}»`);
 nado(!g.osh.length && !s.osh.length, 'ошибок скрипта нет' + (g.osh[0] || s.osh[0] ? ': ' + (g.osh[0] || s.osh[0]) : ''));
 nado(n(g.schet) === 6, `с галочкой счёт равен числу взятых боёв: 6 (на деле ${g.schet})`);
 nado(/\S/.test(g.vel || '') && /24/.test(g.yama || '') && g.vel !== g.yama, `знак боя: у победы, где вёл, своя подпись («${g.vel}»), у победы из ямы — глубина 24 («${g.yama}»)`);
 nado(g.star === '', `старая победа без следа знака не получает (на деле «${g.star}»)`);
 nado(OC.znak(VEL, O) === 'vel_ves' && OC.znak(YAMA, O) === 'venec' && OC.znak(RVAL, O) === 'vyrval' && OC.znak(undefined, O) === '', 'znak: вёл весь бой, затмение, вырвал в конце, без следа пусто');
+{ const OT = { ...VEL, d: -0.1 }, st = { s: [0.3, -0.2, ...Array(10).fill(0.3)], y: 0 }, h = {}; for (let t = 0.25; t <= 6; t += 0.25) OC.hodShag(h, { sled: { shag_s: 2, chastej: 12 } }, t, t > 2 && t < 3 ? 38 : 50, t > 2 && t < 3 ? 47 : 40);
+  nado(OC.znak(OT, O) === 'boj' && OC.znak(st, O) === 'boj' && OC.znak({ ...VEL, d: -0.03 }, O) === 'vel_ves' && h.hodDno < -0.1 && h.hodDno > -0.12, `«Вёл весь бой» не пишем, если посреди боя игрок отставал (38 против 47 даёт дно ${h.hodDno}); старая запись без дна судится по худшей части следа`);
+  nado(OC.znak(OT, { ...O, vel_dno: 1 }) === 'vel_ves', 'самопроверка: без порога отставания бой 38 против 47 снова «вёл весь бой» — сторож это ловит'); }
 nado(OC.sila(undefined, O) < OC.sila(RVAL, O) && OC.sila(RVAL, O) < OC.sila(VEL, O) && OC.sila(VEL, O) < OC.sila(YAMA, O), 'sila: без следа < вырвал < вёл весь бой < затмение');
 nado(kg === 1 && ks === 3, `карта системы: с галочкой у взятого боя один золотой спутник-★ (${kg}), без галочки у боя с 3 ★ их три (${ks})`);
 nado(n(s.schet) === 14 && s.vel === null, `самопроверка: без галочки счёт прежний, сумма ★ 14, знака нет (на деле ${s.schet}, ${s.vel})`);
