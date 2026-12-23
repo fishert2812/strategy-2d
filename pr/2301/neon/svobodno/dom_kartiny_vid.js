@@ -123,4 +123,4 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
     E.snimkov = puti.filter(p => p.gotov).length; E.vsego = puti.length; return zhdet || smes < 1; };
   E.gl = g; return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['62f4b6c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
