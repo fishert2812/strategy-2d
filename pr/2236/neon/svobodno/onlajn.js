@@ -15,6 +15,7 @@ import { sozdat as sozdatKolodu } from './koloda.js';
 import { sozdat as sozdatSchet } from './schet.js';
 import { sozdat as sozdatPochtu } from './pochta.js';
 import { sozdat as sverka } from './sverka.js';
+import { osnova } from './ssylki.js';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -48,8 +49,8 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   const bystro = m => { while (svezhie.length > BK.hodov) pred = svezhie.shift()[0]; return pr.bystro({ ...m, b: svezhie, pr: pred }); };
   // Мост вдвоём (lobbi.js, АРИЗ design/neon_svobodno/duel_sport_2312/ariz_most.md): лобби, выбор карты и табло. Нет ключа или файла — партия начинается сама, как раньше.
   const KARTY = D.karty ? sozdatKarty(D.karty) : null, slIst = []; // случайная карта едет к другу зерном: ключ «sl:<версия карт>:<зерно>», поле каждый строит сам; версия карт другая — ключ не наш
-  const slPole = k => { const q = KARTY && /^sl:(\d+):(\d{1,10})$/.exec(k || ''), o = q && +q[1] === D.karty.v && KARTY.karta(+q[2], 'boj'); return o && !o.zakony.length ? { k, imya: o.imya[document.documentElement.lang] || o.imya.ru, doma: o.doma, sv: o.sv } : null; };
-  let lbPl = null, lbZval = false, lbSn = false; const LB = O.most && (O.most.vkl || new URLSearchParams(location.search).get('most') === '1') && new URLSearchParams(location.search).get('most') !== '0' ? sozdatLobbi({ K: { ...O.most, vkl: true }, rol: () => rol, idet: () => igra, byl: () => !!K, shli: o => shli({ ...o, ot: moj }), nachat: k => { lbSn = String(k).startsWith('sn:'); lbPl = lbSn ? k.slice(3) : k; itog ? novaya() : start(nachat(), plK); }, imya: () => (DR.spisok().find(d => d.id === drugId) || {}).imya || '', SCH: { set: id => SCH.set(id), setOtkrytyj: id => SCH.setOtkrytyj(id), vzyat: id => SCH.vzyat(id) }, drugId: () => drugId, ya: () => DR.ya(), do_pobed: Math.max(1, (O.reshayushchaya && O.reshayushchaya.do_pobed) | 0 || 2), polya: () => D.polya_vdvoem ? D.polya_vdvoem.spisok : [], sluchajnaya: () => { const z = KARTY && O.most.karty ? KARTY.sleduyushchaya(slIst, 'boj', crypto.getRandomValues(new Uint32Array(1))[0], { bezZakonov: true }) : null; if (z == null) return null; slIst.push(z); return `sl:${D.karty.v}:${z}`; }, najti: slPole, T: (k, v) => TX('most.' + k, v), sluchaj: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
+  const slPole = k => { const q = KARTY && /^sl:(\d+):(\d{1,10})$/.exec(k || ''), o = q && +q[1] === D.karty.v && KARTY.karta(+q[2], 'boj'); return o && !o.zakony.length ? { k, imya: o.imya[document.documentElement.lang] || o.imya.ru, doma: o.doma, sv: o.sv, yadro: o.yadro || 0 } : null; };
+  let lbPl = null, lbZval = false, lbSn = false; const LB = O.most && (O.most.vkl || new URLSearchParams(location.search).get('most') === '1') && new URLSearchParams(location.search).get('most') !== '0' ? sozdatLobbi({ K: { ...O.most, vkl: true }, rol: () => rol, idet: () => igra, byl: () => !!K, shli: o => shli({ ...o, ot: moj, ...(rol === 'h' ? { komu: gost } : {}) }), nachat: k => { lbSn = String(k).startsWith('sn:'); lbPl = lbSn ? k.slice(3) : k; itog ? novaya() : start(nachat(), plK); }, imya: () => (DR.spisok().find(d => d.id === drugId) || {}).imya || '', SCH: { set: id => SCH.set(id), setOtkrytyj: id => SCH.setOtkrytyj(id), vzyat: id => SCH.vzyat(id) }, drugId: () => drugId, ya: () => DR.ya(), do_pobed: Math.max(1, (O.reshayushchaya && O.reshayushchaya.do_pobed) | 0 || 2), polya: () => D.polya_vdvoem ? D.polya_vdvoem.spisok : [], sluchajnaya: () => { const z = KARTY && O.most.karty ? KARTY.sleduyushchaya(slIst, 'boj', crypto.getRandomValues(new Uint32Array(1))[0], { bezZakonov: true }) : null; if (z == null) return null; slIst.push(z); return `sl:${D.karty.v}:${z}`; }, najti: slPole, T: (k, v) => TX('most.' + k, v), sluchaj: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
     slat: () => { const b = document.createElement('button'); b.dataset.m = 'd_slat'; b.hidden = true; $('menu').appendChild(b); b.click(); b.remove(); }, domoj: () => { vyjti(); c.menu('dom'); }, zanovo: () => $('esche').click(), kod: () => kod,
     zakon: ya => vzK && VC() ? { t: VC().imya(VC().poKarte(vzK[0]), vzK[1]), sm: ya && $('ktext').querySelector('.kzsm') ? TX('smenit_zakon') : smP ? TX('zakon_smenitsya') : '' } : null, smenit: () => { const b = $('ktext').querySelector('.kzsm'); if (b) { b.click(); smP = true; } } }) : null;
   const shliVezde = o => { if (pr) pr.poslat(o); return sv && sv.poslat(o); }; // «вышел», «пропал» — обеими дорогами
@@ -154,7 +155,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   }
   function pismo(m) {
     if (m.t === 'zanyato') { if (rol === 'g' && !K && m.komu === moj && mayak !== -3) { clearTimeout(mayT); mayak = -3; ekran(); } return; } // по этой ссылке уже играют двое
-    if (rol === 'h' && LB && LB.otkryt() && !igra && gost && m.t === 'privet' && m.ot !== gost && !LB.zhiv()) gost = ''; /* друг закрыл игру в лобби и вошёл заново: место свободно */ if (rol === 'h' && (K || LB && LB.otkryt()) && gost && m.t === 'privet' && m.ot !== gost) { if (sv) sv.poslat({ t: 'zanyato', ot: moj, komu: m.ot }); return; }
+    if (rol === 'h' && LB && LB.otkryt() && !igra && gost && m.t === 'privet' && m.ot !== gost && (!LB.zhiv() || m.ya && m.ya.id && String(m.ya.id) === drugId)) gost = ''; /* друг закрыл игру в лобби и вошёл заново: место свободно; тот же телефон узнаём по номеру сразу, не ждём тишины */ if (rol === 'h' && (K || LB && LB.otkryt()) && gost && m.t === 'privet' && m.ot !== gost) { if (sv) sv.poslat({ t: 'zanyato', ot: moj, komu: m.ot }); return; }
     if (m.t === 'mayak') { if (rol !== 'g' || K || !O.mayak || mayak === -3) return; const zhiv = !m.net && Math.abs(Date.now() - m.tm) < O.mayak.zhiv_min * 60000; /* маяк хозяина: игра с этим кодом есть (или её уже нет) */
       if (zhiv) { if (mayak !== 1) { clearTimeout(mayT); mayak = 1; ekran(); } } else if (mayak === 0) { clearTimeout(mayT); netMayaka(); } else if (mayak === 1) { mayak = -1; ekran(); } return; }
     if (m.ot === moj || (rol === 'h' && gost && m.ot !== gost) || (rol === 'g' && m.komu && m.komu !== moj)) return;
@@ -189,7 +190,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
       if (rol === 'h' && m.p) pingE = m.p;
       if (rol === 'g') { if (m.e) { rtt = t - m.e; rtty = [...rtty.slice(-9), rtt]; } chasy = [...chasy.filter(q => t - q[0] < 3000), [t, m.k * DT * 1000 - t]]; if (m.s) snimki[m.sk] = m.s; if (m.i) fin = { i: m.i, k: m.sk, s: m.s }; }
     }
-    if (LB && !igra && LB.pismo(m)) return;
+    if (LB && !igra && (m.t === 'lb' && m.komu !== moj || m.t === 'lg' && m.ot !== gost)) return; /* письма моста — только своей паре: друг, вошедший заново, сперва здоровается, иначе он видит старое «готов» хозяина */ if (LB && !igra && LB.pismo(m)) return;
     if (m.t === 'esche') { if (m.sm) smPros(m); on = true; const e = $('ktext').querySelector('.drzh'); if (e) e.textContent = TX('hochet_revansh'); if (rol === 'h' && !igra && K && !ushel) novaya(); } /* реванш в одно касание: начать может любой из двух — друг коснулся, хозяин начинает сразу */
     if (m.t === 'kz') smPros(m);
     if (m.t === 'ushel' && K) OT.z('друг', 'вышел');
@@ -240,7 +241,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (c.vShtorke && c.vShtorke(html)) return; // большая карта: «Вдвоём» шторкой снизу поверх карты (эскиз 8)
     e.className = 'on dom drug'; e.innerHTML = html;
   }
-  const ssylka = () => `${location.origin}${location.pathname}?drug=${kod}${brI ? '&b=' + brI : ''}`;
+  const ssylka = () => `${osnova(D.ssylki)}?drug=${kod}${brI ? '&b=' + brI : ''}`;
   function vyjti(skazat = true) { if (rol === 'p') { clearTimeout(pechT); pechT = 0; pechId = ''; $('podskazka').textContent = ''; } pechLetel = 0; pechZhdu = null; pechOtv = null; gostPe = false; zabyt(); zovStoret(); hProb = 0; hNet = hSv = false; zametka = ''; obnT = 0; vozvrat = false; clearTimeout(mayT); mayak = 0; if (sv) { if (skazat && (K || LB && LB.otkryt())) shliVezde({ t: 'ushel', ot: moj }); if (!ustupil) mayakSlat(1); sv.zakryt(); } if (pr) pr.zakryt(); pr = null; put = 'yashik'; if (LB) LB.zakryt(); lbPl = null; const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = Kc = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
   function vernutsya(z0) { vyjti(false); rol = z0.rol; kod = z0.kod; drugId = String(z0.drug || ''); /* вернулся посреди партии: итог, сет и поле пишутся тому же другу */ vechVzyat(); moj = z0.moj; vozvrat = true; brFix = true; nenajden = false; soedinit(z0.b || 0); const t0 = performance.now(); ekran();
     const t = setInterval(() => { if (!vozvrat || !rol) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, v: 1, ver: D.versiya, p: performance.now(), ya: DR.ya(), ...pePrivet() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
@@ -265,13 +266,14 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     shli({ t: 'smajl', ot: moj, e: b.dataset.e }); smajl(b.dataset.e, true); OT.z(MZ.vd, MZ.smajl, b.dataset.e); smR.classList.add('zhdi'); setTimeout(() => smR.classList.remove('zhdi'), O.smajly.pauza_s * 1000); });
   $('menu').addEventListener('change', e => { if (e.target.id === 'drimya') DR.imya(e.target.value); });
   $('menu').addEventListener('input', e => { if (e.target.id !== 'dkod') return; const v = e.target.value.replace(/\D/g, '').slice(0, 5); e.target.value = v; const k = e.target.parentNode; k.className = 'k5'; k.querySelectorAll('i').forEach((q, i) => { q.textContent = v[i] || ''; q.className = (v[i] ? 'est' : '') + (i === v.length ? ' tek' : ''); }); const s = $('dsoob'); if (s) s.textContent = ''; if (v.length === 5) { e.target.blur(); voiti(v); } }); /* блок 5, 5.5: пятая цифра — вход, кнопки «Войти» нет */
-  $('menu').addEventListener('focusin', e => { if (e.target.id === 'drimya') e.target.select(); });
+  $('menu').addEventListener('focusin', e => { if (e.target.id === 'drimya' && e.target.tagName === 'INPUT') e.target.select(); }); // в приложении #drimya — кнопка (имя из набора), у неё select нет
   $('menu').addEventListener('keydown', e => { if (e.target.id !== 'dkod' || e.key !== 'Enter') return; const v = e.target.value.replace(/\D/g, ''); if (v.length === 5) { e.target.blur(); voiti(v); } else $('dsoob').textContent = TX('kod_5'); });
   $('onl').addEventListener('click', e => { if (e.target.closest('[data-m="d_pobeda"]')) { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); } });
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('dr_'))) return;
     if (k === 'd_pechat') { pechNachat(b.dataset.id); return; }
     if (k === 'd_pozvat' || k === 'dr_zov') { lbZval = k === 'dr_zov'; pozvat(); if (k === 'dr_zov') DR.pozvat(b.dataset.id, kod, brI); }
     else if (k === 'dr_ssylka') { const url = DR.ssylka(); try { await navigator.share({ title: TX('neon'), text: TX('v_druzya'), url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(url); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = url; } } }
+    else if (k === 'dr_imya') { b.textContent = DR.drugoeImya() + ' ↻'; } // приложение: другое имя из набора слов (imena.js)
     else if (k === 'd_kod') { const v = ($('dkod').value || '').replace(/\D/g, ''); if (v.length === 5) voiti(v); else $('dsoob').textContent = TX('kod_5'); }
     else if (k === 'd_slat') { const url = ssylka(), t = TX('priglashenie', { url }); window.__onlajn.ssylka = url;
       try { await navigator.share({ title: TX('neon'), text: t, url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(t); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = TX('skopiruj'); } } }

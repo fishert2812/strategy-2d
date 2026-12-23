@@ -14,7 +14,7 @@ export function vUroven(P, D, U, u, blk, zapas = 0) {
   if (!u) return P;
   if (u.doma) P.ur = { doma: u.doma, chervo: u.chervo || null }; else delete P.ur;
   { const Uc = P.svob && P.svob.bot && P.svob.bot.uchenik; if (Uc && blk && !blk.boss && blk.blok <= Uc.blok_do) P.uchenik = Uc.zhdet_s; else delete P.uchenik; if (P.uchenik != null && Uc.pristrel) P.pristrel = Uc.pristrel; else delete P.pristrel; } // «Соперник учится у тебя»: на уроках блоков до blok_do соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро (natyag.js → shag)
-  if (u.strazh) P.strazh = { ...u.strazh, faza: blk && blk.faza || 0 }; else delete P.strazh; // правило стража и его вторая жизнь (strazhi.js)
+  if (u.strazh) { const Ob = P.svob && P.svob.strazh_obratno; P.strazh = { ...u.strazh, faza: blk && blk.faza || 0, obratno: u.strazh.obratno && Ob && Ob.vkl ? Ob : null }; } else delete P.strazh; // правило стража и его вторая жизнь (strazhi.js)
   if ('sv' in u) P.svUr = u.sv; else delete P.svUr; // свободный выстрел: камни и порталы уровня ставит автор (sv, design/neon_svobodno/polya/polya.md); sv: null — поле чистое
   for (const k of u.dop || []) if (k !== 'popkorn' && D[k] && !P[k]) P[k] = JSON.parse(JSON.stringify(D[k]));
   if (u.obmen && P.obmen) P.obmen = { ...P.obmen, ...u.obmen }; // свой порог обмена у боя (страж 3, design/neon_svobodno/ariz_strazh3_2212.md): числа закона те же по именам, что neon.json → obmen; метки на полосе сил читают их же
