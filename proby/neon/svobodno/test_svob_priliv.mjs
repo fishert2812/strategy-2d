@@ -2,7 +2,7 @@
 // Сердцевина цвета нападающего горит ровно у тех планет, которые сменят хозяина. Залпы выпускает sim.js, партия доигрывается сама.
 //  1. удар, которого хватает: доля 1 сразу и в полёте, планета потеряна;  2. мало: доля между 0 и 1, планета устояла;
 //  3. моя подмога гасит сердцевину;  4. мой залп в чужую;  5. сторона угрозы смотрит на стрелка;  6. ничего не летит — угроз нет;
-//  7. пока залп бьёт, доля не тает вместе с числом;  8. галочка снята — вид прежний;  9. main.js зовёт модуль.
+//  7. пока залп бьёт, доля не тает вместе с числом;  8. галочка снята — вид ровно тот, что у игры без этой галочки (числа прочих галочек, «Ясного вида» и «Правил 17 декабря», на месте); стоит — свои цифры попаданий и кольцо Пушки;  9. main.js зовёт модуль.
 // Самопроверка: прогноз, который не видит подмоги, обязан разойтись с игрой в случае 3.
 import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
@@ -29,7 +29,12 @@ nado(polno(r4, 7) && r4.srazu[7].kto === 1 && r4.pravda[7] === 1, `4. мой з�
 { const u = r1.srazu[3].u, v = r4.srazu[7].u, S = pole(), k = Math.atan2(S.doma[4].y - S.doma[7].y, S.doma[4].x - S.doma[7].x); nado(Math.abs(u - Math.PI / 2) < 0.1 && Math.abs(Math.atan2(Math.sin(v - k), Math.cos(v - k))) < 0.1, `5. угроза смотрит на стрелка: удар сверху ${(u * 57.3).toFixed(0)}°, второй ${(v * 57.3).toFixed(0)}° при направлении ${(k * 57.3).toFixed(0)}°`); }
 nado(!Object.keys(ugrozy(pole(), P)).length, '6. ничего не летит — угроз нет');
 { const d = r2.doli[4] || [], min = Math.min(...d), max = Math.max(...d); nado(d.length > 3 && min > 0 && max - min < 0.35, `7. пока залп бьёт, доля держится: от ${min.toFixed(2)} до ${max.toFixed(2)} за ${d.length} замеров`); }
-{ const P0 = nabor({}); nado(!vkl(P0) && vkl(P) && P0.svob.otklik.popal.shrift[0] === RAW.svob.otklik.popal.shrift[0] && P0.zona_pushki.kolco === RAW.zona_pushki.kolco, '8. галочка снята — раздела нет, цифры попаданий и кольцо Пушки прежние'); }
+{ const chisla = Q => { const { opyty, ...q } = Q; return JSON.stringify(q); }, bezNee = galki => { const R = structuredClone(RAW); R.opyty = R.opyty.filter(o => o.k !== 'sv_priliv'); const Q = primenit(R, vybrat(R.opyty, galki, null)); if (Q.rezh) Q.rezh.vkl = false; delete Q.rozhd; delete Q.chervo; return Q; }, STAR = { sv_pravila17: 'vykl', sv_yasno_vid: 'vykl', sv_znaki: 'vykl' };
+  const P0 = nabor({}), Ps = nabor(STAR), Pr = RAW.opyty.find(o => o.k === 'sv_priliv').pravka; // P0 — как в сборке, Ps — как до «Ясного вида»
+  nado(!vkl(P0) && vkl(P) && chisla(P0) === chisla(bezNee({})) && chisla(P) !== chisla(P0), '8. галочка снята — раздела нет, все числа партии те же, что в игре без неё');
+  nado(!vkl(Ps) && Ps.svob.otklik.popal.shrift[0] === RAW.svob.otklik.popal.shrift[0] && Ps.zona_pushki.kolco === RAW.zona_pushki.kolco && chisla(Ps) === chisla(bezNee(STAR)), '8. и без «Правил 17 декабря» с «Ясным видом»: цифры попаданий и кольцо Пушки прежние');
+  nado([P, nabor({ ...STAR, sv_priliv: 'vkl' })].every(Q => JSON.stringify(Q.svob.otklik.popal.shrift) === JSON.stringify(Pr.svob.otklik.popal.shrift) && Q.zona_pushki.kolco === Pr.zona_pushki.kolco && Q.zona_pushki.iskr === Pr.zona_pushki.iskr), '8. галочка стоит — цифры попаданий и кольцо Пушки свои, «Ясный вид» их не перебивает');
+  const slom = structuredClone(P0); slom.zona_pushki.iskr++; const krasno = chisla(slom) !== chisla(bezNee({})); console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: одно чужое число в партии без галочки сверка видит'); if (!krasno) plokho.push('самопроверка чисел молчит'); }
 nado(/PRL\.kadr\(S, P, dt, !!drag, chas\)/.test(MAIN) && /PRL\.fon\(P\)/.test(MAIN) && /PRLV\.vidna\(P, radius\(d\)\) \? null/.test(MAIN), '9. main.js рисует сердцевину, приглушает порталы, число оставляет белым');
 nado(vidna(P, 0.74) && !vidna(P, 0.45) && !vidna(nabor({}), 0.74), '10. сердцевина есть у обычной планеты (0,74), на крошке «Попкорна» (0,45) её нет: там цветное число');
 { const V = P.svob.vid.priliv, z = {}, hod = (est, s, vz) => { let r; for (let t = 0; t < s; t += 1 / 60) r = vyderzhka(z, est, vz, 1 / 60, V); return r; }, a = hod(true, 0.2), b = hod(false, 0.2), c = hod(true, 0.1), d = hod(false, 0.5), e = hod(true, 0.2), g = hod(true, 1 / 60, true);
