@@ -1,0 +1,23 @@
+{
+  "_": "Чей файл игры. Пути от proby/neon/svobodno/. Верхнее правило сильнее нижнего. Проверить: python3 uchastki.py",
+  "uchastki": [
+    ["obshchee", "Общие: правит любой, только короткой врезкой", ["main.js", "index.html", "neon.json", "en.json", "sw.js", "teksty.js", "yazyk.js", "opyty.js", "sohran.js", "sim.js", "galaktika.json", "novosti.json", "kod_main.mjs"]],
+    ["strategiya", "Придумать правила стратегии заново", ["rezhimy/zagovor*.js"]],
+    ["zakony", "Придумать новые законы поля", ["zakony.js", "stavka.js", "zakon_*"]],
+    ["pobeda", "Сделать победу и финал в сети", ["final_pohoda.js", "vspyshka.js", "nebo_dyra.js", "pobeda*"]],
+    ["set", "Вид сети: победитель конкурса, до него тред лора", ["dom_vetvi.js", "dom_kletki.js", "dom_rost.js", "dom_rozhd.js", "dom_tyagoten.js", "dom_pautina.js", "dom_boi.js", "lor/*"]],
+    ["menu", "Сделать меню источником дофамина", ["dom*.js", "vhody.js", "nebo_*.js", "kartochka.js", "den.js", "pochta.js", "pauza.*", "galaktika.js", "put.js", "razvilki.js", "lab.js", "igrok.js", "kasanie.js", "zavtra.*", "menu3/*"]],
+    ["dvoe", "Сделать спортивную игру вдвоём с лобби", ["rezhimy/drug_hod.js", "onlajn.js", "lobbi.js", "most_*", "rost.js", "pryamo.js", "svyaz.js", "sverka.js", "druzya.js", "schet.js", "koloda.js", "vecher.js", "ten.js", "sverhnovaya*.js", "polya_vdvoem.json", "proverka_vdvoem.mjs"]],
+    ["rezhimy", "Придумать режимы для свободного выстрела", ["rezhimy/*"]],
+    ["karty", "Сделать умный рандомизатор карт", ["karty.*", "sluchaj*.js"]],
+    ["sopernik", "Подстроить соперника под каждого игрока", ["um.js", "natyag.*", "dirizher.*", "merka.*", "dogon.js", "strazhi.js", "lestnica.js", "pocherk.js", "zhivoj.js", "zhivye.json", "urovni*", "recepty*", "blok.js", "rezhisser.js", "konstruktor.js", "stanok.js"]],
+    ["ocenka", "Придумать свою систему оценки партии", ["ocenka.js", "oblik.js", "korona.js", "itog.js"]],
+    ["pricel", "Убрать мигание прицела в бою", ["pricel*.js", "zalp.js"]],
+    ["pole", "Сделать бой понятным с одного взгляда", ["fon.js", "set.js", "zaliv.js", "zherlo.js", "kraj.js", "znaki.js", "ishod.js", "strazhi_vid.js", "shchit.js", "kamen.js", "bliki.js", "obmen_viden.js", "mesto.js", "cel.js", "ik/*"]],
+    ["sochnost", "Сделать каждый выстрел сочным", ["zvuki.js", "zvuki/*", "muzyka.js", "ruka.js", "otklik.js", "mig.js"]],
+    ["nagrev", "Убрать нагрев телефона в игре", ["chip.js", "zamer_nagrev.mjs"]],
+    ["zhurnal", "Сделать робота, играющего как живой игрок", ["logi.js", "zhurnal.js", "posylka.js", "otlov.js"]],
+    ["obertka", "Довести обёртку до App Store", ["dengi.js", "magazin.js", "gamecenter.js", "imena.js", "ssylki.js", "kopiya.js", "privacy.html", "support.html", "manifest.webmanifest", "*.png"]],
+    ["sborka", "Собрать единую игру версии 3.0; пачки: Ускорить выход правок на сайт", ["proba3/*", "proba.js", "iskra.js", "shrift/*"]]
+  ]
+}

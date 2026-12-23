@@ -4,6 +4,7 @@
 # Самопроверка темпа: при сытости втрое меньше и втрое больше test_rost_temp обязан покраснеть (сторож с двух сторон).
 # Самопроверка: те же проверки в обычном заплыве (ROST_OFF=1) — доказательства test_rost_pasti и test_rost_plavno обязаны покраснеть.
 set -u
+. "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — режим роста проверить нечем"; exit 1; }
 timeout 300 node proby/zaplyv/test_rost.mjs || exit 1
 off=$(ROST_OFF=1 timeout 300 node proby/zaplyv/test_rost.mjs 2>&1)
