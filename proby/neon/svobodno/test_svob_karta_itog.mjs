@@ -18,7 +18,7 @@ async function boj(kto, slomat) {
   const nachat = await zhdi(() => window.__neon.S.poslano > 0 && window.__neon.S.t > 0.5);
   // конец боя тем же событием, каким его объявляет sim.js
   await p.evaluate(k => { const S = window.__neon.S; S.itog = k; S.sob.push({ tip: 'konec', kto: k }); }, kto);
-  const itog = await zhdi(() => document.querySelector('#konec.on button, #menu.on.itog button'), slomat ? 6000 : 15000); let dalshe = false;
+  const itog = await zhdi(() => document.querySelector('#konec.on button, #menu.on.itog button'), slomat ? 6000 : 60000 /* на занятой машине итог приходит за 16–23 с, замер 23.12: 12 из 12 */); let dalshe = false;
   if (itog) { await p.waitForTimeout(1500); const q = await p.evaluate(() => { const r = document.querySelector('#konec.on button, #menu.on.itog button').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.touchscreen.tap(...q); dalshe = await zhdi(() => !document.querySelector('#konec.on, #menu.on') && window.__neon.S && !window.__neon.S.itog, 8000); }
   const r = { nachat, itog, dalshe, blok: await p.evaluate(() => localStorage.getItem('neon_blok')) /* приставку sv_ страница ставит сама */, osh }; await ctx.close(); return r;
 }
