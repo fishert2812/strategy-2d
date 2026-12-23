@@ -5,6 +5,7 @@
 // vid(s) вернёт false и ничего не покажет там, где итога нет: бои 1–5, пока не взяты, и победа в бою 80 (дальше «Первый вход» и «Конец похода»).
 // Касания: 'glav' + номер следующего боя, 'eshche', 'novoe', 'drugoe', 'domoj', 'projdennye'. Главная кнопка шлёт то, что на ней написано.
 import { holst } from './holst_ekranov.js';
+import { berechKasanie } from './kasanie.js';
 import { KONTUR } from './znaki_nabor.js';
 for (const f of ['ekran_dvoih.css', 'ekran_itog.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const dolya = v => Math.max(0, Math.min(1, v)), pl = v => (v = dolya(v), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q, mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -102,6 +103,7 @@ export function sozdat(c) {
   function ubrat() { stoit(false); postavit(null); telo.remove('itg', 'itm', 'itpor'); telo_.removeProperty('--its'); for (const v of ['--itr', '--itf', '--itp']) telo_.removeProperty(v); for (const f of cifry) { f.e.style.fontSize = f.bylo; f.e.classList.remove('itya'); } cifry = []; if (znakiNet) nado('znaki', false); znakiNet = false; }
   const mozhno = () => st && !vhodT && chas() - t0 >= Z.kasanie + sdv && chas() - zhdem > 1;
   kor.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); nazhata = b && mozhno() && !starye.size ? b : null; if (b || !mozhno() || !puti.length || tiho) return; const [y0, y1] = [m2(M.pole), m2(M.pole_niz)], w = m2(M.pole_shir) / 2; if (e.clientY < y0 || e.clientY > y1 || Math.abs(e.clientX - W / 2) > w || chas() - eshcheT < Z.liniya) return; eshcheT = chas(); nado('shoroh', Z.liniya, 0); if (!kadrT && !c.stop) kadrT = requestAnimationFrame(kadr); });
+  berechKasanie(kor, window, { sel: 'button[data-k]', klyuch: 'k', zhiv: () => !kor.hidden && mozhno() }); /* браузер потерял касание — кнопка итога не молчит (kasanie.js) */
   kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'), palec = nazhata; nazhata = null; if (!b || !mozhno() || (e.detail || palec) && b !== palec) return; zhdem = chas(); nazhali = true; stoit(false); c.kasanie(b.dataset.k, b.dataset.n ? +b.dataset.n : undefined); }); // без пальца — клавиатура и VoiceOver
   addEventListener('resize', razmer);
   function zvuki() { const Q = K.zvuk; for (const [f, d, z] of Q[st.pobeda ? 'pobeda' : 'porazhenie']) nado('ton', f, d, z >= 1 ? z + sdv : z); /* тоны второго удара ждут стража вместе с полем */ if (puti.length) nado('shoroh', Z.liniya, Z.liniya_ot + sdv); plan.forEach((q, i) => nado('ton', Q.lad[Math.min(i, Q.lad.length - 1)], Q.strazh, q.t)); nado('drozh', K.drozh[st.pobeda ? 'pobeda' : 'porazhenie']); }

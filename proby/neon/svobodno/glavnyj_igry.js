@@ -39,6 +39,6 @@ export function sozdatGlavnyj(o) {
     if (window.__rezhim) return; const n = sostoyanie(), k = JSON.stringify({ ...n, nov: 0, volna: 0 }); if (!zanovo && k === byl && E.otkryt()) return; byl = k; zanyat = false; izPauzy(); E.vid(n); tiho = false; o.hran('neon_glavnyj', { n: n.vzyato, s: sluchajnyh() }); }
   E = sozdat({ K: o.K, yaz: o.yaz, kasanie: k => { o.zvukVkl(); const f = DELA[k]; if (f) f(); }, ton: n => o.zvon(n) });
   setInterval(() => { if (E.otkryt() && !zanyat && o.vid() === 'dom') pokazat(); }, 1500); // друг вошёл в сеть, связь пропала
-  addEventListener('online', () => pokazat()); addEventListener('offline', () => pokazat());
+  for (const q of ['online', 'offline']) addEventListener(q, () => { if (!zanyat) pokazat(); }); /* сеть вернулась в миг «Играть»: вход в бой не перерисовываем, кнопка не пропадает */
   return { menu: () => pokazat(true), igryVon: () => { if (I && I.otkryt()) I.zakryt(); }, bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
