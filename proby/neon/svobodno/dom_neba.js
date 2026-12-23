@@ -6,7 +6,7 @@
 import { shar, gotov, gotovit, karta } from './nebo_mir.js';
 import { dyra, DK } from './nebo_dyra.js';
 import { tumannost, zvezdy, galaktika, pyatno, CVS } from './nebo_igroka.js';
-import { dannye, NOM } from './dom_neba_dannye.js';
+import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js';
 import { sozdat as vhody } from './vhody.js';
 import { sozdat as sozdatVsk } from './vspyshka.js';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a)), vyhod = t => 1 - Math.pow(1 - t, 3);
@@ -15,7 +15,7 @@ const ROZ = [255, 61, 139], GOL = [37, 224, 255], ZOL = [255, 200, 110], cvet = 
 export function sozdat(o) {
   const N = o.N, menu = o.menu, dok = document, DAN = dannye(o), koren = dok.createElement('div'); koren.id = 'domneb'; koren.innerHTML = '<canvas></canvas><i></i>';
   const cv = koren.firstChild, bz = koren.lastChild, X = cv.getContext('2d'), G = galaktika(), tl = dok.body.style, VH = o.D.vhody && new URLSearchParams(location.search).get('vhod') !== '0' ? vhody({ N: o.D.vhody, X }) : null; // входы в режимы; ?vhod=0 — прежние миры с кольцами
-  let SE = null; if (o.SET && o.D.dom_set) try { SE = o.SET.sozdat({ N: o.D.dom_set, koren, cv, X, NEM: matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch (er) { console.warn('дом-сеть', er); } // дом «Сеть» (dom_seti.js, галочка sv_set): другой вид того же дома
+  let SE = null; if (o.SET && o.D.dom_set) try { SE = o.SET.sozdat({ N: o.D.dom_set, koren, cv, X, NEM: matchMedia('(prefers-reduced-motion: reduce)').matches, hran: o.hran, KLYUCHI, TX: k => o.nemoe() ? '' : o.TX('nebo_dom.' + k) }); } catch (er) { console.warn('дом-сеть', er); } // дом «Сеть» (dom_seti.js, галочка sv_set): другой вид того же дома
   let W = 0, H = 0, m = 1, Y = {}, zv1, zv2, rezhim = '', d = null, ya = null, op = null, pad = null, luny = [], pole = [], dv = [], vsp = [], och = [], gor = {}, pov = 0.5, t0 = 0, dlg = 0, skor = 1, sek = -1, sekB = -1, sekT = 1, fonC = null, fonK = '', zhiv = 0, kadrov = 0, posl = 0, pr = 0, pal = null, izmT = 0, sosT = 0, it = null, zhdet = '', faza = false, rano = false, itogT = 0, utr = null, utrB = null, vzT = null, slovo = '', slovoT = -9, orbN = 0, vsk = null; // vsk — показ «Вспышка» на итоге победы (vspyshka.js), без галочки null
   const K = { dal: 0, nebo: 0, vse: 1, ta: 0, pole: 0, gal: 1, gig: 0, luna: 0, v: 0, luch: 0 };
   // ── Размеры ──
