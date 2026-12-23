@@ -6,4 +6,4 @@
 .ig .ok.net i { opacity: .4; } .ig .ok small.nov { animation: ignov 1s ease-out; } @keyframes ignov { 30%, 70% { color: #e9edf7; } }
 .ig .ok.drozh { animation: igdr .2s; } @keyframes igdr { 25% { translate: -4px; } 75% { translate: 4px; } }
 .ig > .r2 { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ig.vhod .ok i { background: none; }
+.ig.vhod .ok i { background: none; } .ig.vhod .ok b, .ig.vhod .ok span, .ig.vhod .ok small, .ig.vhod h1, .ig.vhod .nz { opacity: 0; transition: opacity .12s; } /* на входе слова гаснут раньше, чем окно дорастёт до них */
