@@ -25,7 +25,7 @@ if(ok>.004){float a=textureLod(dom,z,lod.z).r,b=textureLod(dom,z,4.8).r;
 // Крупные стволы и узлы дали стоят на своих местах и вблизи; ближняя картина только расчёсывает их на нити и добавляет мелкое между ними
 st=smoothstep(.13,.27,m)*smoothstep(.12,.4,min(oy,ov));float kn=min(i,.36+(i-.36)*.3);i=mix(i,mix(a,max(a,kn*mix(.55,.95,smoothstep(-.05,.1,a-b))+(a-b)*.9),st),ok);m=mix(m,max(b,min(m,.4)*st),ok);}
 float gu=(.3+5.*m*m+.7*i)*krup,ry=length(l),rv=length(l-vec2(0.,1.)),bB=exp(-ry*ry*ya.z)*ya.w,bR=exp(-rv*rv*vr.z)*vr.w,B=exp(-ry*ry*3.4/gu)*ya.w,R=exp(-rv*rv*4.4/gu)*vr.w;
-float D=exp(-pow(l.x*2.6,2.))*smoothstep(-.3,.1,l.y)*smoothstep(1.3,.9,l.y)*min(ya.w,vr.w);L=1.-(1.-L)*(1.-bB)*(1.-bR)*(1.-D*.9);
+float D=exp(-l.x*l.x*6.76)*smoothstep(-.3,.1,l.y)*smoothstep(1.3,.9,l.y)*min(ya.w,vr.w);L=1.-(1.-L)*(1.-bB)*(1.-bR)*(1.-D*.9);
 // Свет решает, сколько ткани видно: где его мало, остаются только самые крепкие жгуты
 float g=clamp(L,0.,1.);G*=1.-ok*(1.-st*.6);i=i*(1.+.28*G)+.06*G*smoothstep(.3,.6,i)+zhil*(m-.17)*(1.-ok);i=(i-(1.-g)*.62)*cv.x;m=(m-(1.-g)*.62)*cv.x;
 float s=max(0.,i-cv.y)*cv.z;float ga=smoothstep(.42,.72,m)*ok;s=mix(s,.5+.62*max(m,.42)*max(m,.42)*1.25+2.*(i/cv.x-m*.97+.02),ga);s=min(s,.74+(s-.74)*.5);float si=clamp(m-.16,0.,.5);
@@ -48,7 +48,7 @@ float kraj(vec2 a){a=min(a,1.-a);return clamp((min(a.x,a.y)+.02)*60.,0.,1.);}
 void main(){vec4 c;float k=0.;if(dolya>0.){vec2 b=min(uv.zw,1.-uv.zw)*10.;k=dolya*clamp(min(b.x,b.y),0.,1.);}
 if(k>.996)c=textureLod(blizhe,uv.zw,0.);else{float z=kraj(uv.xy);if(z>0.)c=textureLod(gotovo,uv.xy,0.);if(z<1.){vec4 d=vec4(.004,.004,.012,0.);if(est0>0.){float y=kraj(u0);if(y>0.)d=mix(d,textureLod(dalshe,u0,0.),y);}c=z>0.?mix(d,c,z):d;}if(k>.004)c=mix(c,textureLod(blizhe,uv.zw,0.),k);}
 // Финал: бои зажигаются по порядку, номер ближних боёв лежит в прозрачности цвета участков
-if(do_<1.){float d=do_*1.14-textureLod(kr,um,0.).a;c.rgb*=mix(.1,1.,smoothstep(0.,.12,d))+1.3*exp(-pow((d-.07)*18.,2.));}
+if(do_<1.){float d=do_*1.14-textureLod(kr,um,0.).a;c.rgb*=mix(.1,1.,smoothstep(0.,.12,d))+1.3*exp(-(d-.07)*(d-.07)*324.);}
 o=vec4(c.rgb*(yr.x+yr.y*c.a)+sv*do_*do_+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.,1.);}`;
 const ekr = (p, k) => { const x = (p[0] - k.x) * k.mas, y = (p[1] - k.y) * k.mas, c = Math.cos(k.krug), s = Math.sin(k.krug); return [c * x - s * y, s * x + c * y]; };
 const mix = ([a, b], t) => a + (b - a) * t;
