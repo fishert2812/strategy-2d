@@ -1,7 +1,7 @@
 { "_": "Режимы для меню: одна запись на режим. Дом показывает только gotov: true, порядок — как в файле. otkryt — сколько боёв похода взято до открытия",
-  "vhod_zvezd": 9,
+  "vhod_zvezd": 1,
   "_vhod_boev": "с одной звездой боя (галочка sv_odna_zvezda) игры открывают и взятые бои: столько боёв или vhod_zvezd ★, что наступит раньше; открытое не закрывается",
-  "vhod_boev": 5,
+  "vhod_boev": 1,
   "rezhimy": [
     {"k": "grozd", "imya": "Гроздь", "sut": "Твоя гроздь зреет сама. Сорви чужую одним сильным залпом", "shag": "Спелые планеты горят. Проведи по ним пальцем и отпусти в чужую: вместе они её сорвут", "znak": "", "otkryt": 0, "gotov": true, "en": {"imya": "Cluster", "sut": "Your cluster ripens by itself. Tear theirs off with one strong volley", "shag": "Ripe planets glow. Swipe across them and release at a rival's: together they tear it off"}},
     {"k": "sverhnovaya", "imya": "Сверхновая", "sut": "Взорви общую Звезду раньше соперника", "shag": "Погаси розовое Ядро. Корми Звезду: вырастет и вспыхнет твоим цветом — стреляй сквозь неё", "znak": "", "otkryt": 0, "gotov": true, "en": {"imya": "Supernova", "sut": "Blow up the shared Star before your rival", "shag": "Put out the pink Core. Feed the Star: when it flares in your colour, shoot through it"}},
