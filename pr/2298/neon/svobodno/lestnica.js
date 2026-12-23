@@ -50,4 +50,4 @@ export const zvStroka = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 // Ядро соперника по-прежнему даёт победу. На других узлах цели нет.
 export function celUzla(P, Sk, st) { const s = Sk && Sk.spisok[Math.floor((st - 1) / Sk.po)], mesto = (st - 1) % (Sk ? Sk.po : 1) + 1;
   delete P.cel; if (!s) return null; for (const tip of ['uspej', 'derzhis']) { if (!P[tip] || !s[tip] || !s[tip].mesta.includes(mesto)) continue; const { mesta, ...u } = s[tip], { _, ...o } = P[tip]; return P.cel = { tip, ...o, ...u }; } return null; } // P.cel — цель этой партии, её и читает sim.js
-;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['62e529b'] = 1;

@@ -2,7 +2,7 @@
 // Три места, всегда в одном порядке: чем кончилось и что я сделал; что выросло; одна главная кнопка. Малое — внизу и не над главной кнопкой.
 // Файл ничего не знает про бой и сеть: хозяин экрана зовёт itogYasnyj(o, T), ставит razmetka(I) поверх сети после движения и ловит нажатия по data-k.
 // Слова: neon.json → tekst.itog2 (en.json — то же). Числа вида: neon.json → svob.itog2.
-import { tx } from './teksty.js?b=b821299';
+import { tx } from './teksty.js?b=62e529b';
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // o.vid: 'pohod' — бой похода, 'igra' — одна из игр (Заговор, Гроздь, Бросок, Сверхновая), 'sluchaj' — случайный бой.
 // o.pobeda; o.znak — знак боя из ocenka.js → znak ('venec', 'vel_ves', 'vyrval', 'boj', ''); o.yama — глубина для 'venec'; o.vremya — секунды боя;
@@ -10,11 +10,13 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 // o.luchshe — переигровка лучше прежней (выросли свет или коса узла); o.pobed — побед в этой игре; o.pochti — одна строка, чего не хватило (слова хозяина);
 // o.sdelal — своя строка «что я сделал» вместо знака и времени (игры, где счёт не в секундах: «Взял за 7 ходов»), до 34 знаков;
 // o.vyroslo — своя строка «что выросло» ('' — пусто); o.gl и o.vtor — свои кнопки { k, t } (главная и до двух малых), когда у хозяина особый случай;
+// o.prichina — чем кончился бой: 'yadro' — взято Ядро (планета со звездой ★). Тогда строка говорит причину простыми словами: «Взял чужое Ядро ★ за 0:37»,
+// «Соперник взял твоё Ядро ★» (значок тот же, что на планете на поле). У победы со знаком боя (o.znak) стоит знак;
 // o.dalshe — есть следующий бой; o.sled — его номер в походе по счёту (на кнопке «Бой 9 ›»; нет номера — «Дальше ›»); o.drug — можно позвать друга на этот бой. Ответ — что стоит на экране; пустых строк нет.
 export function itogYasnyj(o, T = {}) {
   const t = (k, v) => tx(T, 'itog2.' + k, v), vr = o.vremya > 0 ? mmss(o.vremya) : '', pohod = o.vid === 'pohod';
   const zn = o.pobeda ? (o.znak === 'venec' ? t('venec', { n: o.yama || 0 }) : o.znak === 'vel_ves' ? t('vel_ves') : o.znak === 'vyrval' ? t('vyrval') : '') : '';
-  const sdelal = o.sdelal ? o.sdelal : o.pobeda ? (zn ? [zn, vr && t('za', { t: vr })].filter(Boolean).join(' · ') : vr ? t('vzyal_za', { t: vr }) : '') : o.pochti || t('pochti');
+  const yad = o.prichina === 'yadro', sdelal = o.sdelal ? o.sdelal : o.pobeda ? (zn ? [zn, vr && t('za', { t: vr })].filter(Boolean).join(' · ') : yad ? (vr ? t('yadro_za', { t: vr }) : t('yadro_vzyal')) : vr ? t('vzyal_za', { t: vr }) : '') : o.pochti || t(yad ? 'yadro_poteryal' : 'pochti');
   let vyroslo = '';
   if (o.vyroslo != null) vyroslo = o.vyroslo;
   else if (o.pobeda && pohod) vyroslo = o.novyj ? t('boj_tvoj', { n: o.boev, iz: o.iz }) : o.luchshe ? t('luchshe') : '';
@@ -55,4 +57,4 @@ export function pokazat(kuda, o, P, naKnopku) {
   el.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) naKnopku(b.dataset.k); }); return I;
 }
 export const ubrat = kuda => { const el = kuda.querySelector(':scope > .ity'); if (el) el.remove(); kuda.classList.remove('ity-est'); };
-;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['62e529b'] = 1;
