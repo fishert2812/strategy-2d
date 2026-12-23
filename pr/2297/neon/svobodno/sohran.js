@@ -8,4 +8,4 @@ export function vernut(sn, rng, seed, srok_ch, seichas = Date.now()) {
   if (!sn || !sn.S || !sn.partiya || seichas - sn.kogda > srok_ch * 3600000 || sn.S.itog) return null;
   const S = JSON.parse(JSON.stringify(sn.S)); S.r = rng(seed); S.sob = []; if (S.teplo) S.teplo = new Map(S.teplo); else delete S.teplo; return S;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['ee3b600'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8f85090'] = 1;

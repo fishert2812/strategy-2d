@@ -18,4 +18,4 @@ export function sozdat(GS, K) {
     setPostavit(id, s) { if (!id || !godna(s) || Math.max(s[0], s[1]) > DO()) return; const z = chit(); sl(z, 'set')[id] = s.slice(); pis(z); }, // гость берёт сет хозяина зеркалом: телефоны не расходятся
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['ee3b600'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8f85090'] = 1;
