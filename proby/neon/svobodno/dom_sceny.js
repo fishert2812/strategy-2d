@@ -44,6 +44,8 @@ export function sozdatSceny(X, N) { // N — neon.json → dom_set.uzel
   const P = sozdatPolya(N);
   E.kletka = (k, x, y, r, al) => { if (al < 0.01) return; const h = P.telo(k, r), R = r * N.vynos; if (!h) return; X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = al * N.yarko; X.drawImage(h, x - R, y - R, R * 2, R * 2); X.restore(); };
   E.ris = (k, x, y, R, t, al = 1) => { X.save(); X.globalCompositeOperation = 'lighter'; A = al; V[k]((a, b) => [x + a * R, y + b * R], R, t % KRUG[k] / KRUG[k]); A = 1; X.restore(); };
+  // Начатый бой стоит, как его оставили; живёт в нём одно моё Ядро: оно ждёт руку
+  E.boj = (B, x, y, R, t, al = 1) => { X.save(); X.globalCompositeOperation = 'lighter'; A = al; const b = 0.5 + 0.5 * Math.sin(t * 3.2); if (B.zv) { svet(x + B.zv[0] * R, y - B.zv[1] * R, R * 0.5, '#ffbf4d', 0.9); svet(x + B.zv[0] * R, y - B.zv[1] * R, R * 0.24, '#fff0cf', 1); } B.P.forEach((q, i) => { const p = [x + q[0] * R, y - q[1] * R], r = Math.max(2.6, q[2] * R * 1.25); if (!i) svet(...p, r * (3 + 1.6 * b), YA, 0.35 + 0.5 * b); plan(p, r, [NIK, YA, VRAG][q[3]] || NIK); }); A = 1; X.restore(); };
   E.svet = svet; E.est = k => !!V[k];
   return E;
 }
