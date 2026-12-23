@@ -13,6 +13,6 @@ let raznyh = 0, zalpov = 0, kadrov = 0, pojmal = 0; for (let z = 1; z <= 8; z++)
 nado(!raznyh && zalpov > 40, `1. 8 партий, моих залпов ${zalpov}, сверок ${kadrov}: разошлось ${raznyh}`);
 nado(pojmal >= 7, `2. подменённый рост пойман в ${pojmal} партиях из 8`);
 const pr = RAW.opyty.find(o => o.k === 'sv_yasno_vid').pravka, svoi = Object.keys(pr).concat(Object.keys(pr.svob).map(k => 'svob.' + k));
-nado(svoi.every(k => ['svob', 'svob.vid', 'svob.otklik', 'zona_pushki', 'neyron', 'pautina'].includes(k)) && P1.svob.vid.yasno === true, `3. ключи галочки: ${svoi.join(', ')}`);
+nado(svoi.every(k => ['svob', 'svob.vid', 'svob.otklik', 'svob.zhest' /* звук и кольцо жеста */, 'zona_pushki', 'neyron', 'pautina'].includes(k)) && P1.svob.vid.yasno === true, `3. ключи галочки: ${svoi.join(', ')}`);
 console.log(`ПАСПОРТ svob_yasno: заказано — вид без правил; вышло — расхождений ${plokho.length}`);
 if (plokho.length) { console.log('ПРОВАЛ: svob_yasno — ' + plokho.join('; ')); process.exit(1); } console.log('svob_yasno: ок');
