@@ -29,11 +29,16 @@ export function sozdatFon(THREE, scene, V, profil, tkan = null) {
         gl_FragColor.rgb += texture2D(svet, gl_FragCoord.xy * svetK).rgb;
       #endif
       }` });
-  // Ткань поля: пока считается, фон тёмный (а пока картина не приехала — прежняя паутина); готова — плавно проступает. Не посчиталась — прежняя паутина с прежней яркостью
-  let yar = V.pole_yarko ?? 1, yarT = null; const yarkost = k => { yar = k; prostoj.color.setScalar(k); if (zm) zm.uniforms.yarko.value = k; };
+  // Ткань поля. Чёрного фона не бывает: пока новая считается (доли секунды) или картина ещё едет, стоит прежняя картинка — ткань прошлого поля или паутина; готовая проступает поверх неё за poyav_s.
+  // Поле то же (партия приготовлена, пока игрок на главном экране) — ткань уже стоит, с первого кадра боя. Не посчиталась — прежняя паутина с прежней яркостью
+  let yar = V.pole_yarko ?? 1, yarT = null, yarOt = 0, novaya = null, shag = 0, pole = '', kadrT = 0; const SHAGOV = 8, yarkost = k => { yar = k; prostoj.color.setScalar(k); if (zm) zm.uniforms.yarko.value = k; };
   const razmer = (w, h) => { if (cv.width !== w || cv.height !== h) tex.dispose(); /* лист другого размера (поворот телефона, окно открылось без размера): видеочип держит место под прежний, без этого фон остаётся старым и растянутым */ cv.width = w; cv.height = h; };
-  const tkat = (S, w, h, hw, hh, cy, radius, put) => { razmer(w, h); yarT = null; const staraya = () => { yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(S, w, h, hw, hh, cy)); }, zhdu = !tkan.est; if (zhdu) staraya(); else yarkost(0); /* картина ещё едет — бой идёт на прежней паутине */ const T = V.tkan, W = Math.min(w, T.shirina), H = Math.round(W * h / w), doma = S.doma.map(d => [(d.x + hw) / (2 * hw), (cy + hh - d.y) / (2 * hw), radius(d) / (2 * hw)]);
-    tkan.zovi({ doma, tiho: (S.portaly || []).map(p => [(p.x + hw) / (2 * hw), (cy + hh - p.y) / (2 * hw), T.portal]), W, H, put: put ? S.doma.findIndex(d => d.tip === 'hq' && d.vlad === 1) : -1, zerno: doma.reduce((s, d) => (s * 31 + Math.round(d[0] * 997) + Math.round(d[1] * 991)) % 1e6, 7) }, k => { const o = document.createElement('canvas'); o.width = k.width; o.height = k.height; o.getContext('2d').putImageData(k, 0, 0); const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(o, 0, 0, w, h); tex.needsUpdate = true; yarkost(0); yarT = 0; }, () => { if (!zhdu) staraya(); }); };
+  const tkat = (S, w, h, hw, hh, cy, radius, put) => { const T = V.tkan, W = Math.min(w, T.shirina), H = Math.round(W * h / w), staraya = () => { pole = ''; yarT = null; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(S, w, h, hw, hh, cy)); };
+    const doma = S.doma.map(d => [(d.x + hw) / (2 * hw), (cy + hh - d.y) / (2 * hw), radius(d) / (2 * hw)]), z = { doma, tiho: (S.portaly || []).map(p => [(p.x + hw) / (2 * hw), (cy + hh - p.y) / (2 * hw), T.portal]), W, H, put: put ? S.doma.findIndex(d => d.tip === 'hq' && d.vlad === 1) : -1, zerno: doma.reduce((s, d) => (s * 31 + Math.round(d[0] * 997) + Math.round(d[1] * 991)) % 1e6, 7) };
+    const eto = JSON.stringify([z, w, h]); if (eto === pole) return; if (cv.width !== w || cv.height !== h) staraya(); pole = eto;
+    tkan.zovi(z, k => { novaya = document.createElement('canvas'); novaya.width = k.width; novaya.height = k.height; novaya.getContext('2d').putImageData(k, 0, 0); yarOt = yar; yarT = 0; shag = 0; if (performance.now() - kadrT > 250) proyavit(V.tkan.poyav_s); /* поле не на экране (игрок дома): ткань встаёт сразу, бой открывается уже на ней */ }, staraya); };
+  const proyavit = dt => { yarT = Math.min(1, yarT + dt / V.tkan.poyav_s); yarkost(yarOt + (V.tkan.yarkost - yarOt) * yarT); const n = Math.floor(yarT * SHAGOV); if (n <= shag) return; // лист уходит в видеочип SHAGOV раз, а не каждый кадр
+    const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = (n - shag) / (SHAGOV - shag); g.drawImage(novaya, 0, 0, cv.width, cv.height); g.globalAlpha = 1; tex.needsUpdate = true; shag = n; if (yarT === 1) novaya = null; };
   const doOtr = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
   // zapret — планеты поля в пикселях холста и пары соседей (связи): ядра фона туда не ставим, мосты мимо, чтобы фон не казался целью
   function narisovat(w, h, zapret = { pl: [], pary: [] }) {
@@ -76,10 +81,10 @@ export function sozdatFon(THREE, scene, V, profil, tkan = null) {
     kartinka(W, H) { if (!W || !H) return ''; /* окно ещё без размера: картинку не запоминаем */ if (!bylW) { bylW = Math.max(64, Math.round(W * V.melko)); narisovat(bylW, Math.max(64, Math.round(H * V.melko))); } if (!url) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.filter = `brightness(${V.dom.yarko}) saturate(${V.dom.sochno})`; g.drawImage(cv, 0, 0); url = k.toDataURL('image/jpeg', 0.85); } return url; }, // для главного экрана, один раз
     // kluch — партия: новая партия — новая паутина; hw, hh — половина экрана в клетках поля, cy — середина; W, H — экран в пикселях
     obnovit(renderer, vkl, chas, dt, hw, hh, cy, dol, W, H, kluch, radius = null, put = false) { // radius — размер планеты: дан, значит включена ткань поля; put — показать свет прошлой победы
-      vid.visible = !!vkl; mesto = null; if (!vkl) return;
+      vid.visible = !!vkl; mesto = null; if (!vkl) return; kadrT = performance.now();
       const w = Math.max(64, Math.round(W * V.melko)), h = Math.max(64, Math.round(H * V.melko));
-      if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; if (tkan && radius && kluch && kluch.doma) tkat(kluch, w, h, hw, hh, cy, radius, put); else { if (tkan) tkan.stop(); yarT = null; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); } }
-      if (yarT !== null && yarT < 1) { yarT = Math.min(1, yarT + dt / V.tkan.poyav_s); yarkost(V.tkan.yarkost * yarT * yarT * (3 - 2 * yarT)); }
+      if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; if (tkan && radius && kluch && kluch.doma) tkat(kluch, w, h, hw, hh, cy, radius, put); else { if (tkan) tkan.stop(); yarT = null; pole = ''; yarkost(V.pole_yarko ?? 1); narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); } }
+      if (yarT !== null && yarT < 1) proyavit(dt);
       const d = 1 + Math.sin(chas * V.dyhanie.skorost) * V.dyhanie.razmah; // фон медленно дышит
       mesto = { hw, hh, cy, d }; prosto();
     },
