@@ -4,7 +4,7 @@
 // c: { K — onlajn.most, W, rol(), shli(письмо), nachat(ключ карты), imya(), ya(), SCH, drugId(), do_pobed, polya(), T(ключ, вставки), slat() — отправить ссылку, kod() — код игры, domoj(), zanovo(), sluchaj(), sluchajnaya() → ключ случайной карты или null, najti(ключ) → поле, zakon(я проиграл) → { t, sm } или null, smenit() }
 const SN = 'sn:'; // метка стихии в ключе карты
 export function sozdatLobbi(c) {
-  const K = c.K, kor = document.createElement('div'); kor.id = 'most'; kor.hidden = true; document.body.appendChild(kor); const nazad = document.createElement('button'); nazad.className = 'mnaz'; nazad.textContent = '‹';
+  const K = c.K, kor = document.createElement('div'); kor.id = 'most'; kor.hidden = true; document.body.appendChild(kor); const nazad = document.createElement('button'); nazad.className = 'mnaz'; nazad.textContent = '‹ ' + c.T('domoj');
   let M = null, st = null, L = null, moyo = { g: 0, v: -1 }, zhiv = 0, poslano = 0, t00 = 0, kadrT = 0, ushel = false, slal = false, niti = [], grX = 0, zakrT = 0; const T = () => (performance.now() - t00) / 1000, drugKto = () => c.rol() === 'h' ? 2 : 1, yaKto = () => 3 - drugKto(), zerk = k => c.rol() === 'h' ? k : k ? 3 - k : 0;
   const gruz = () => grX || (grX = Promise.all([import('./most_dvoih.js'), import('./rost.js'), fetch('most_dvoih.json').then(r => r.json())]).then(([m, r, d]) => { t00 = performance.now(); M = m.sozdatMost(kor, d, r.vyrastit); kor.appendChild(nazad); addEventListener('resize', razmer); razmer(); return M; }).catch(e => { grX = 0; throw e; }));
   const razmer = () => { if (M) M.razmer(innerWidth, innerHeight, devicePixelRatio || 1); };

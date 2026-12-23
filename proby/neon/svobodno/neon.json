@@ -489,7 +489,7 @@
   "drugoe_imya":"Другое имя",
   "net_svyazi":"Нет связи. Проверь интернет",
   "net_igry":"Такой игры нет. Набери код ещё раз",
-  "most":{"sverhnovaya":"Сверхновая","novoe_pole":"Новое поле","drug":"Друг","gotov":"готов","gotov_ya":"Готов","seriya_tvoya":"Серия твоя","seriya_druga":"Серия друга","vsego":"за всё время {a} : {b}","tvoj_vybor":"Твой выбор","drug_vybiraet":"Друг выбирает карту","reshayushchij":"Решающий бой","do_pobed":"до {n} побед","drug_ushel":"Друг ушёл","kosnis_pozvat":"коснись, чтобы позвать ещё раз","zhdem_druga":"Ждём друга","gde_otygraeshsya":"Где отыграешься?","kosnis":"Коснись своей сети","pozovi":"Позови друга","kosnis_ssylka":"коснись своей сети: отправим ссылку","kod":"код {kod}","eshche_seriya":"Ещё серия","revansh":"Реванш!"},
+  "most":{"domoj":"Домой","sverhnovaya":"Сверхновая","novoe_pole":"Новое поле","drug":"Друг","gotov":"готов","gotov_ya":"Готов","seriya_tvoya":"Серия твоя","seriya_druga":"Серия друга","vsego":"за всё время {a} : {b}","tvoj_vybor":"Твой выбор","drug_vybiraet":"Друг выбирает карту","reshayushchij":"Решающий бой","do_pobed":"до {n} побед","drug_ushel":"Друг ушёл","kosnis_pozvat":"коснись, чтобы позвать ещё раз","zhdem_druga":"Ждём друга","gde_otygraeshsya":"Где отыграешься?","kosnis":"Коснись своей сети","pozovi":"Позови друга","kosnis_ssylka":"коснись своей сети: отправим ссылку","kod":"код {kod}","eshche_seriya":"Ещё серия","revansh":"Реванш!"},
   "zanyato":"Здесь уже играют двое",
   "najdena":"Игра найдена. Жду друга…",
   "igrat":"Играть",
