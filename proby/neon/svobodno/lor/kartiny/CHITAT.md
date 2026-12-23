@@ -38,6 +38,8 @@ const { k, q, gotovo } = A.risPobedy(t, dt, upr); // каждый кадр вм�
 - Победа (`A.pobeda`): снимки пути пекутся по одному за кадр, пока камера стоит, дальше ткань не считается. Старый показ роста (`zagruz` без `srazu`) считает ткань каждый кадр.
 - Число побед на кадр не влияет. После победы один раз пересчитывается сетка 112×224.
 
+Счёт картин (tools/kartiny_seti) едет отдельным PR: предел 300 строк. Пока он лежит в файлах проекта: design/set_konkurs_2312/kartiny/kod/schet/.
+
 ## Посчитать картины заново (около 9 минут на 4 ядрах, нужны numpy, scipy, pillow, gcc)
 ```
 python3 tools/kartiny_seti/schet.py /tmp/s/dal.npz --nz 64 --rost 6 --melko 4.5 --krupno 100 --razmah 4 --zerno 7 --shagov 20 --up 3 --piki "$(cat tools/kartiny_seti/piki_dal.txt)"
