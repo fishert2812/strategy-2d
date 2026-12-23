@@ -10,7 +10,7 @@ export function sozdat(c) {
   let V = null, zov = null, moePole = '', smN = 0, zakrT = 0; // V — встреча, zov — мой зов { id, t0, otv, vidno, ssylka }
   let kodIshu = 0, kodSt = '', imyaSrazu = false, pokazT = 0, ssyl = null; // ssyl — я пришёл по ссылке или коду: { id }
   let zv = null, stuk = null; const otkaz = {}, otkazov = {}, otmT = {}; /* otkazov[id] — «Не сейчас» подряд; otmT[id] — до какого мига я не зову снова после «Отменить» */ let zvTiho = null; // zv — зовут меня { m, t — последнее письмо, vidno }; stuk — друг пришёл по моей ссылке, а я не на экране { imya, t }; otkaz[id] — до какого мига его зовы не показываем
-  const gruz = () => gruzT || (gruzT = Promise.all(['ekran_dvoih.json', 'ekran_s_kem.json'].map(f => fetch(f).then(r => r.json()))).then(([a, b]) => { E = sozdatEkran({ K: a, yaz: c.yaz, kasanie: kasDv }); N = sozdatSpisok({ K: b, yaz: c.yaz, kasanie: kasSk }); PL = plashka({ K: b, yaz: c.yaz, kasanie: kasPl }); }).catch(e => { gruzT = null; throw e; }));
+  const gruz = () => gruzT || (gruzT = Promise.all(['ekran_dvoih.json', 'ekran_s_kem.json'].map(f => fetch(f).then(r => r.json()))).then(([a, b]) => { E = sozdatEkran({ K: a, yaz: c.yaz, kasanie: kasDv, sorval: i => c.zvon([['sryv' + i, 880 * Math.pow(2, -i / 6), 660 * Math.pow(2, -i / 6), .16, .07]]) }); N = sozdatSpisok({ K: b, yaz: c.yaz, kasanie: kasSk }); PL = plashka({ K: b, yaz: c.yaz, kasanie: kasPl }); }).catch(e => { gruzT = null; throw e; }));
   const imyaDr = id => (D.spisok().find(d => d.id === id) || {}).imya || '', skazatSlovo = (k, s) => { slovo = { k, do_: T() + s }; }, moyo = v => v ? (c.rol() === 'h' ? v : 3 - v) : 0, hozyain = () => c.rol() === 'h';
   const naMeste = () => !!V && V.byl && !V.ushel && T() - V.zhiv < K.tiho_s, pamyat = () => S.segodnya(drug);
   // поле для экрана: своё Ядро внизу у обоих — поле само на себя повёрнуто
@@ -18,7 +18,7 @@ export function sozdat(c) {
     return { doma: d.map(([x, y, tip, n, vlad, r]) => ({ x, y, r, vlad, znak: c.znak(tip), chislo: n == null ? undefined : n })) }; };
   const novoe = ne => c.polya.novoe(pamyat().po, ne);
 
-  function sostoyanie() { const p = pamyat(), im = drug ? imyaDr(drug) : '', o = { imya: im, schet: drug ? V && T() < V.cifraT ? V.bylo : p.s : null, iskry: drug ? V && T() < V.cifraT ? V.iskBylo : S.iskry(drug) : null, igra: null, kod: c.kod(), oboim: !p.v, bez_imeni: D.bezImeni() }, est = naMeste(), sv = c.svyaz(), st = (s, d = {}) => ({ ...o, s, ...d });
+  function sostoyanie() { const p = pamyat(), im = drug ? imyaDr(drug) : '', o = { imya: im, schet: drug ? V && T() < V.cifraT ? V.bylo : p.s : null, iskry: drug ? V && T() < V.cifraT ? V.iskBylo : S.iskry(drug) : null, igra: null, kod: c.kod(), oboim: !p.v, bez_imeni: D.bezImeni() }, est = naMeste(), sv = c.svyaz(), isk2 = a => a && (a[0] ? { chi: 'ya', n: a[0] } : a[1] ? { chi: 'drug', n: a[1] } : null), st = (s, d = {}) => { const q = { ...o, s, ...d }; q.iskry = isk2(q.iskry); if (s === 'P2' && q.knopka === 'predlozhit') { delete q.knopka; q.predlozhit = true; } return q; }; // экран ждёт искры у победившего последним и свою кнопку «Предложить поле»
     const pl = V && V.L && V.L.pole || moePole; o.pole = pole(p.v ? p.po[p.po.length - 1] || pl : pl); if (slovo && T() > slovo.do_) slovo = null; const sl = slovo ? { stroka: slovo.k } : {};
     if (sv.versiya) return sv.versiya === 'sam' ? st('D2', { stroka: 'obnovlyaetsya', knopka: 'obnovit', oboim: false }) : st('D9', { stroka: 'obnovlyaetsya', oboim: false });
     if (sv.net) return st('B6');
@@ -62,11 +62,11 @@ export function sozdat(c) {
 
   // ——— касания ———
   function smena() { const k = novoe(V && V.L ? V.L.pole : moePole); moePole = k; c.zvon('shchelchok'); if (!V || !V.byl) return pokazat(); if (hozyain()) dogovor({ pole: k, kto: 1 }); else { smN++; V.got = { ya: 0, drug: 0 }; skazat(); } pokazat(); }
-  function kasDv(k, n) { const s = sostoyanie().s, sv = c.svyaz();
+  function kasDv(k, n) { if (k === 'predlozhit') k = 'glav'; const s = sostoyanie().s, sv = c.svyaz();
     if (k === 'nazad') return domoj();
     if (k === 'imya') { if (V && V.byl && !naMeste() || !V || !V.byl) { if (zov && !zov.pismo) otmenit(); ekr = 'sk'; kodSt = ''; pokazat(); } return; }
     if (k === 'pole' && !pamyat().v) return smena(); if (k === 'moe_imya') { imyaSrazu = true; ekr = 'sk'; kodSt = ''; pokazat(); const q = N.kor.querySelector('.mim'); if (q) q.focus(); return; }
-    if (k === 'otmena') return otmenit(); if (k === 'zalp') { if (naMeste()) c.shli({ t: 'zalp' }); c.zapis('залп', S.iskry(drug)[0]); return; } if (k === 'sryv') { for (let i = 0; i < n; i++) setTimeout(() => c.zvon([['sryv' + i, 880 * Math.pow(2, -i / 6), 660 * Math.pow(2, -i / 6), .16, .07]]), i * 60); return; }
+    if (k === 'otmena') return otmenit(); if (k === 'zalp') { if (naMeste()) c.shli({ t: 'zalp' }); c.zapis('залп', S.iskry(drug)[0]); return; } 
     if (k === 'vybor') { if (s !== 'P1' || !V.L || !V.L.tri || V.vy >= 0) return; V.vy = n; c.zapis('поле выбрано', V.L.tri[n]); skazat(); shag(); return; }
     if (k !== 'glav') return; if (sv.versiya) return c.obnovit(); if (s === 'D1' && sv.mayak === -3) { c.razojtis(); ssyl = V = null; drug = ''; return pokazat(); }
     if (s === 'P2') { if (T() - V.vyT <= K.dumaet_s) return; c.zapis('предложил поле'); if (hozyain()) predlozhil(); else { V.predl = V.L ? V.L.nom : 0; skazat(); } return pokazat(); }
