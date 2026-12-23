@@ -1,6 +1,6 @@
-import { sozdat as sozdatSN } from './sverhnovaya.js?b=edc6290';
-import * as STR from './strazhi.js?b=edc6290'; // стражи: своё правило и вторая жизнь (D.strazh)
-import * as ST from './stavka.js?b=edc6290'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
+import { sozdat as sozdatSN } from './sverhnovaya.js?b=7598f2c';
+import * as STR from './strazhi.js?b=7598f2c'; // стражи: своё правило и вторая жизнь (D.strazh)
+import * as ST from './stavka.js?b=7598f2c'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
 
@@ -19,9 +19,9 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const r = rng(seed), P = D.pole;
   const doma = [];
   const dom = (x, y, tip, vlad, n) => { doma.push({ id: doma.length, x, y, tip, vlad, n, ochered: [], strel: 0, udar: 0 }); };
-  dom(0, -P.hq_y, 'hq', 1, D.doma.hq.start);
-  dom(0, P.hq_y, 'hq', 2, D.doma.hq.start);
-  const A = D.urok || D.ur; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json)
+  const A = D.urok || D.ur, yx = A && A.yadro || 0; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json); yadro — сдвиг своего Ядра вбок, чужое стоит зеркально (karty.js)
+  dom(yx, -P.hq_y, 'hq', 1, D.doma.hq.start);
+  dom(-yx || 0, P.hq_y, 'hq', 2, D.doma.hq.start);
   if (A) for (const [x, y, tip, n, zerk, vlad = 0] of A.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
   if (A && A.chervo && D.chervo) { const [x, y, n] = A.chervo, a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
   const tipy = ['korzina', 'korobok', 'katushka'];
@@ -498,4 +498,4 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
 // Ядро догоняет (svob.dogon): у кого планет меньше, у того Ядро растёт быстрее — на za_planetu за каждую планету отставания, не больше max. Отрыв к 20-й секунде не решает партию сам.
 export const dogon = (S, D, kto) => { const G = D.svob.dogon; if (!G || !G.vkl) return 1; let r = 0; for (const d of S.doma) if (d.vlad && d.tip !== 'hq') r += d.vlad === kto ? -1 : 1; return Math.min(G.max, 1 + G.za_planetu * Math.max(0, r)); };
 export const sila = (S, kto) => S.doma.reduce((s, d) => s + (d.vlad === kto ? d.n : 0), 0) + S.voiny.reduce((s, w) => s + (w.vlad === kto ? 1 : 0), 0);
-;(globalThis.__sb || (globalThis.__sb = {}))['edc6290'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;

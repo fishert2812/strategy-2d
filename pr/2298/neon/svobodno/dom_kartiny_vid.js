@@ -2,7 +2,7 @@
 // Тяжёлое (падение 33 миллионов частиц под тяготением) посчитано заранее на компьютере: tools/kartiny_seti. Игра хранит две-три чёрно-белые картины плотности
 // и на каждый бой только подтягивает ткань: узел картины встаёт на место боя, свет даёт сам бой. Кадр — один прямоугольник, сколько бы ни было побед.
 // Слои: даль — вся ткань, вблизи — крупная картина «я и следующий бой», она встаёт по двум точкам точно. Между ними плавный переход по масштабу.
-import { F3, sozdatPobedu } from './dom_kartiny_pobeda.js?b=edc6290';
+import { F3, sozdatPobedu } from './dom_kartiny_pobeda.js?b=7598f2c';
 const V = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
 const F = `#version 300 es
@@ -61,8 +61,8 @@ vec2 p=a*ek.xy,q=vec2(p.x,ek.y-p.y)-ek.zw;q.y=-q.y;vec2 e=vr.xy-ya.xy,f=q-ya.xy;
 q+=ek.x*.0022*vec2(sin(v.y+t*.6),cos(v.x*.9-t*.5));uv=vec4(gde(q,s1,rz.xy),gde(q,s2,rz.zw));u0=gde(q,s0,r0);float cs=cos(cam.w),sn=sin(cam.w);um=(cam.xy+vec2(cs*q.x+sn*q.y,cs*q.y-sn*q.x)/cam.z-box.xy)/box.zw;
 float b=l.y-imp,vol=exp(-b*b*50.-l.x*l.x*16.)*smoothstep(.03,.22,l.y)*smoothstep(1.02,.9,l.y),ry=dot(l,l),rv=dot(l-vec2(0.,1.),l-vec2(0.,1.));vol=max(vol,sled*exp(-l.x*l.x*40.)*smoothstep(.03,.12,l.y)*smoothstep(imp+.02,imp-.04,l.y));vec2 w=a-.5;float vi=1.-.35*dot(w,w);
 sv=(vec3(.5,.8,1.)*exp(-ry*yadro*2.6)*zar*1.5*ya.w+vec3(1.,.28,.36)*exp(-rv*yadro*2.)*(zar*.8+.16*sin(t*2.6))*vr.w)*vi;yr=vec2(1.+vol*.35,vol*.9)*vi;}`, F2 = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D dalshe,gotovo,blizhe,kr;uniform float dolya,est0,do_,rovno;in vec2 um;in vec4 uv;in vec2 u0;in vec3 sv;in vec2 yr;
-float kraj(vec2 a,float z){a=min(a,1.-a);return clamp((min(a.x,a.y)+z)*60.,0.,1.);} // z — запас за край: только когда под снимком ничего нет, иначе видны полосы
+precision highp float;out vec4 o;uniform sampler2D dalshe,gotovo,blizhe,kr;uniform float dolya,est0,do_,rovno,myagko;in vec2 um;in vec4 uv;in vec2 u0;in vec3 sv;in vec2 yr;
+float kraj(vec2 a,float z){a=min(a,1.-a);if(myagko>0.)return smoothstep(0.,.22,a.x)*smoothstep(0.,.22,a.y);return clamp((min(a.x,a.y)+z)*60.,0.,1.);} /* myagko — финал: камера летит вбок через снимки разной близости, прямой край снимка виден; он растворяется */ // z — запас за край: только когда под снимком ничего нет, иначе видны полосы
 void main(){vec4 c;float k=0.;if(dolya>0.){vec2 b=min(uv.zw,1.-uv.zw)*10.;k=dolya*clamp(min(b.x,b.y)+rovno*1.2,0.,1.);}
 if(k>.996)c=textureLod(blizhe,uv.zw,0.);else{float z=kraj(uv.xy,est0>0.?0.:.02);if(z>0.)c=textureLod(gotovo,uv.xy,0.);if(z<1.){vec4 d=vec4(.004,.004,.012,0.);if(est0>0.){float y=kraj(u0,0.);if(y>0.)d=mix(d,textureLod(dalshe,u0,0.),y);}c=z>0.?mix(d,c,z):d;}if(k>.004)c=mix(c,textureLod(blizhe,uv.zw,0.),k);}
 // Финал: бои зажигаются по порядку, номер ближних боёв лежит в прозрачности цвета участков
@@ -159,8 +159,8 @@ export async function sozdatKartiny(cv, K, zerno, koren) {
     let A = null, B = null, Z = null, dolya = 0, rovno = 0; if (celo && put) { for (const p of puti) if (p.gotov && p.k.mas <= k.mas * 1.001) { Z = A; A = p; } if (A) { B = puti.find(p => p.gotov && p.k.mas > k.mas * 1.001); if (B) { const f = Math.log(k.mas / A.k.mas) / Math.log(B.k.mas / A.k.mas); dolya = f < 0.002 ? 0 : Math.min(1, f / 0.55); dolya *= dolya * (3 - 2 * dolya); rovno = Math.max(0, f * 40 - 39); } } else if (!stoit) A = puti.find(p => p.gotov) || null; }
     const tochno = A && dolya === 0 && odin(A.k, k); if (tochno) Z = null; /* снимок ровно под камерой: из-под его края ничего не выглядывает */ let a = A && A.o; const b = B && B.o;
     if (!A || (pokoj > 6 && !tochno)) { a = zapas; Z = null; dolya = 0; const chetko = klyuch === kl; if (!chetko || (zapas.mel < 1 && pokoj > 1)) { if (!stoit) { sr += (dt - sr) * 0.15; if (sr > 0.021) hod = Math.max(K.dvizhenie[1], hod - 0.02); } else sr = 0.0166; /* растёт новая клетка, а кадр не успевает — холст ткани сам мельчает */ klyuch = kl; tkan(zapas, k, para, nomer, per, okno, sily, polno, stoit ? 1 : hod, E.moya); } }
-    const z = Z ? Z.o : a; vtoroj(p2, k, [z, a, b || a], para, okno, [sily[0], sily[1] * (1 - E.moya)], imp, t); /* moya 1 — чужих больше нет: вторая клетка пары тоже моя */ g.uniform1f(U2('est0'), Z ? 1 : 0); g.uniform1f(U2('dolya'), dolya); g.uniform1f(U2('rovno'), rovno); g.uniform1f(U2('do_'), E.zazhzheno); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, kt); g.uniform1i(U2('kr'), 3); g.drawArrays(g.TRIANGLES, 0, SX * SY * 6);
+    const z = Z ? Z.o : a; vtoroj(p2, k, [z, a, b || a], para, okno, [sily[0], sily[1] * (1 - E.moya)], imp, t); /* moya 1 — чужих больше нет: вторая клетка пары тоже моя */ g.uniform1f(U2('est0'), Z ? 1 : 0); g.uniform1f(U2('dolya'), dolya); g.uniform1f(U2('rovno'), rovno); g.uniform1f(U2('myagko'), E.moya && !tochno ? 1 : 0); g.uniform1f(U2('do_'), E.zazhzheno); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, kt); g.uniform1i(U2('kr'), 3); g.drawArrays(g.TRIANGLES, 0, SX * SY * 6);
     E.snimkov = puti.filter(p => p.gotov).length; E.vsego = puti.length; return zhdet || smes < 1; };
   E.gl = g; return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['edc6290'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
