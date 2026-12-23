@@ -29,7 +29,7 @@ function zhest(S, P, r, kto, silnyj) { const h = S.doma.find(d => d.tip === 'hq'
   const ist = new Set(moi.slice(0, silnyj ? 4 : 1 + Math.floor(r() * Math.min(4, moi.length))).map(d => d.id)), d0 = S.doma[[...ist][0]], q0 = pricel(S, P, d0, h), w = F.igla + (F.veer - F.igla) * (silnyj ? 0.2 : 1) * r() * r(), tk = { x: q0.x, y: q0.y, cel: -1, dom: null, rb: w };
   if (ZL.celVed(S, P, d0, tk, w) !== h.id) return null; // число и заливка стоят у цели первой планеты
   const zalpy = [], hody = []; let N = 0;
-  for (const id of ist) { const d = S.doma[id], tq0 = ZL.tochka(S, P, ist, id, tk, w); if (!tq0) continue; const tq = svoyaVPustote(S, P, d, tq0) || tq0, L = luch(S, P, d, tq.x, tq.y, tq.cel), k = Math.round(zalpS(S, P, d) * ZL.dolya(S, P, d, tq, w, h.id, P.svob.vid.veer_luchej || 7));
+  for (const id of ist) { const d = S.doma[id], tq0 = ZL.tochka(S, P, ist, id, tk, w); if (!tq0) continue; const tq = svoyaVPustote(S, P, d, tq0) || tq0, L = luch(S, P, d, tq.x, tq.y, tq.cel), z = ZL.dojdet(S, P, d, tq, w, h.id, zalpS(S, P, d), L), k = z ? z.k : 0; /* как main.js → dojdut: сколько искр дойдёт */
     hody.push([id, tq0]); if (L.konec === 'dom' && L.dom === h.id && k > 0) { zalpy.push({ z: zalpPo(S, P, d, h, L, k, w, P.svob.vid.bronya.pricel), d, L, k }); N += k; } }
   return zalpy.length ? { h, zalpy, hody, N, M: Math.floor(Math.max(0, h.n) * bronya(S, P, h)) + 1 } : null; }
 // Залп ушёл, дальше никто не ходит: взято ли Ядро к концу прилёта (и 0,4 с после: скорость искр гуляет на 3 %). null — партию раньше кончили искры соперника, что уже летели в моё Ядро.
@@ -94,7 +94,7 @@ const P0 = cfg(); for (const b of pravilo(P0)) ok(false, b);
 
 // 4. Крючки, числа, тексты
 { const MJ = kodMain(), G = RAW.svob.vid.bronya.pricel, stroki = MJ.split('\n').filter(s => s.includes('PRY')).length;
-  for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
+  for (const k of ["import('./pricel_yadra.js", 'z.v.k, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(stroki >= 3 && stroki <= 15, `в main.js строк с PRY: ${stroki} (можно до 15)`);
   ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8 && G.r_nep > 1 && G.r_nep < G.r && G.kegl_poln > G.kegl && G.cvet_poln !== G.cvet && G.ostatok.length === 5 && G.telo[4] < 1, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная; неполная — по телу, уже полной; «−N» полной крупнее и другого цвета; жар остатка — 5 чисел, голубой край неполной тусклее полной)');
   ok(RAW.tekst.pole.iz_yadra && EN.tekst.pole.iz_yadra, 'строка pole.iz_yadra пропала: она нужна прежнему пути без ключа');
