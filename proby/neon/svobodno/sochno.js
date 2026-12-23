@@ -73,7 +73,7 @@ export function sozdat(K) {
 
   function svet(z, b, v, d, dt) { // размер и свет тела: убывает под ударами, замирает перед взятием, раскрывается, наливается остатком залпа
     const V = z.vdoh, R = z.raskryt, N1 = z.naliv, B = b.rask, M = v.obod.material.color, D = v.disk.material.color, q = b.vd * (b.tih ? 1 : z.chuzhoe), tr = 1 + Math.sin(v.tolchok * 22) * v.tolchok * 0.55; let k = 1 - z.udar.ubyl * b.ub, vsp = b.vsp, tma = V.tma * q;
-    k += (V.szhat - k) * q; if (B) { const u = vsplesk(B.t + 0.016, R); k = (B.t + 0.016 < R.pik_s ? V.szhat + (1 - V.szhat) * u : 1) + mezhdu(R.rost, B.s) * u; vsp = Math.max(vsp, u * mezhdu(R.vspyshka, B.s)); tma = 0; M.setHex(K.CV[d.vlad]); v.obod.material.opacity = Math.max(v.obod.material.opacity, u); v.tolchok = Math.min(v.tolchok, R.chislo); }
+    k += (V.szhat - k) * q; if (B) { const u = vsplesk(B.t + 0.016, R) * (d.tip === 'hq' ? R.yadro : 1); k = (B.t + 0.016 < R.pik_s ? V.szhat + (1 - V.szhat) * Math.min(1, u) : 1) + mezhdu(R.rost, B.s) * u; vsp = Math.max(vsp, Math.min(1, u) * mezhdu(R.vspyshka, B.s)); tma = 0; M.setHex(K.CV[d.vlad]); v.obod.material.opacity = Math.max(v.obod.material.opacity, Math.min(1, u)); v.tolchok = Math.min(v.tolchok, R.chislo); }
     if (b.nal) { k += N1.rost * b.nal; vsp = Math.max(vsp, N1.svet * b.nal); }
     b.k = k / (B || b.vd || b.nal ? tr : 1); if (b.k !== 1) b.zhiv = true; // общую тряску тела снимаем: она сжимала планету как раз в миг победы
     if (vsp > 0) { M.lerp(bel, vsp * z.belee); D.multiplyScalar(1 + vsp * z.yarche); } if (tma > 0) { M.multiplyScalar(1 - tma); D.multiplyScalar(1 - tma); v.oreol.material.opacity *= 1 - tma; }
@@ -101,6 +101,7 @@ export function sozdat(K) {
     // край тела под углом ug: щель обода (zherlo.js) стоит на теле, а не в пустоте
     kraj: (d, ug, R) => { const b = K.Z() && tela[d.id]; if (!b || b.rovno || !b.g) return null; const q = R * b.kraj[((Math.round(ug / DU) % N) + N) % N] * b.mv; return [d.x + b.X + Math.cos(ug) * q, d.y + b.Y + Math.sin(ug) * q]; },
     mash: (d, ug) => { const b = K.Z() && tela[d.id]; return !b || b.rovno || !b.g ? 1 : ug == null ? b.mv : b.mv * b.kraj[((Math.round(ug / DU) % N) + N) % N] + (b.X * Math.cos(ug) + b.Y * Math.sin(ug)) / K.radius(d); }, // размер тела сейчас, с углом — где его край: число и отростки сети держатся за тело
+    nalil: d => { const b = K.Z() && tela[d.id]; return !!b && b.naT === K.S().t && b.vzK === 1; }, // этой искрой мой залп налил планету
     tiho: k => { const z = K.Z(); return !!z && z.tiho.includes(k); }, // прежний вид и звук, который тело заменяет
     vystrel(d, tk, n, zalp, igla) { const z = Z(); if (!z) return; const b = telo(d.id), a = Math.atan2(tk.y - d.y, tk.x - d.x), s = Math.min(1, n / z.polno) ** z.stepen; sch.zalpov++;
       b.pk = b.pt = 0; b.za = a; b.zs = 1; b.vsp = s; vmyat(b, a, -mezhdu(z.zalp.vmyat, s), z.zalp.shir); tolknut(b, a + Math.PI, mezhdu(z.zalp.otdacha, s)); zalpN += n; zalpIgla = igla || 0; }, // звук один на жест — в кадре
