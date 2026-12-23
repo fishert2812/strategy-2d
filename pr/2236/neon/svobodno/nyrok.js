@@ -50,4 +50,4 @@ export function sozdat({ N, koren, spokojno }) {
     info: () => P && { nazad: !!P.nazad, p: P.p, zhdet: !!P.zhdet, kadrov: P.kadrov, u: P.t0 == null ? 0 : lim((performance.now() - P.t0) / 1000 / P.T) },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d2d0536'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9e90e7d'] = 1;
