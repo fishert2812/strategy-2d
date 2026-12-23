@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+# Один прогон занимает 10 машин из 20 бесплатных. 23.12 в очереди стояли 6 прогонов старых коммитов main: публикация игры ждала машину 11 минут.
+# PR: новый коммит снимает прогон старого. main: идущий прогон не рвём, из ждущих остаётся последний, он проверяет всё слитое разом.
+concurrency:
+  group: check-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-latest
