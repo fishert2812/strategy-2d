@@ -8,7 +8,7 @@ export function sozdatFon(THREE, scene, V, profil) {
   const cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const vid = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
   vid.renderOrder = 0; vid.visible = false; scene.add(vid); vid.material.color.setScalar(V.pole_yarko ?? 1); // на поле паутина тише, чем на главном экране: связи игры читаются первыми
-  let byl = null, bylW = 0, url = '', mesto = null, zm = null; const prostoj = vid.material;
+  let byl = null, bylW = 0, url = '', mesto = null, zm = null, ya = 1; const prostoj = vid.material;
   // profil — точки спада света [доля радиуса, яркость] той же картинки, что была у листов зарева (main.js → SVET): формула пятна повторяет её отрезками
   // спад выпуклый (каждый следующий отрезок положе), поэтому он равен наибольшей из прямых своих отрезков и нуля: без ветвлений, дёшево для видеочипа. Невыпуклый спад так не посчитать — сверка кадров в test_svob_nagrev покраснеет
   const fl = n => n.toFixed(5), spad = p => p.slice(1).reduce((t, q, i) => { const k = (q[1] - p[i][1]) / (q[0] - p[i][0]); return `max(${t}, ${fl(p[i][1] - k * p[i][0])} + r * ${fl(k)})`; }, '0.0');
@@ -74,11 +74,11 @@ export function sozdatFon(THREE, scene, V, profil) {
       const w = Math.max(64, Math.round(W * V.melko)), h = Math.max(64, Math.round(H * V.melko));
       if (kluch !== byl || w !== bylW) { byl = kluch; bylW = w; narisovat(w, h, zapretIz(kluch, w, h, hw, hh, cy)); }
       const d = 1 + Math.sin(chas * V.dyhanie.skorost) * V.dyhanie.razmah; // фон медленно дышит
-      mesto = { hw, hh, cy, d }; prosto();
+      mesto = { hw, hh, cy, d }; ya = vkl.pole_yarko ?? V.pole_yarko ?? 1; /* яркость — из чисел партии: галочка «Ясное поле» тушит паутину */ prostoj.color.setScalar(ya); prosto();
     },
     // listy — два прежних листа зарева (их место, размер, цвет и яркость правит игра, сами они скрыты); null — фон без зарева, прежний материал. Зовётся после obnovit. Отвечает, считает ли фон зарево
     zarevo(renderer, listy, kam) { if (!mesto || !listy || !profil) { if (mesto) prosto(); return false; }
-      const u = (zm || (zm = sozdatZm())).uniforms; vid.material = zm; vid.position.set(kam.x, kam.y, 0); vid.scale.set(mesto.hw * 2, mesto.hh * 2, 1);
+      const u = (zm || (zm = sozdatZm())).uniforms; u.yarko.value = ya; vid.material = zm; vid.position.set(kam.x, kam.y, 0); vid.scale.set(mesto.hw * 2, mesto.hh * 2, 1);
       u.kart.value.set(0, mesto.cy, mesto.hw * 2 * mesto.d, mesto.hh * 2 * mesto.d); renderer.getClearColor(u.pusto.value).convertLinearToSRGB();
       listy.forEach((m, i) => { u.pyatno.value[i].set(m.position.x, m.position.y, m.scale.x / 2, m.scale.y / 2); u.cvet.value[i].copy(m.material.color).convertLinearToSRGB().multiplyScalar(m.material.opacity); }); return true; },
     // мягкий свет в малых точках (main.js → myagkijSloj): t — картинка малого слоя с уже сложенными мягкими листами (null — слоя нет), W, H — точек в кадре.

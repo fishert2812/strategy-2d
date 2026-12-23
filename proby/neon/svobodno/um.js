@@ -6,7 +6,7 @@
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
 import * as ST from './stavka.js';
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, porogNol, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -33,7 +33,7 @@ export function prognoz(D, c, sob, T, minus = 0, S = null) {
   for (const e of (sob || []).slice().sort((a, b) => a.t - b.t)) { if (e.t > T) break;
     if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (e.t - t)); t = e.t;
     if (e.vlad === vlad) { n += e.k; if (Z) zb.push({ t: e.t, k: e.k * (Z.ves - 1) }); } else { let u = e.k / br(e.t); if (Z) for (const z of zb) { if (u <= 0) break; if (e.t - z.t >= Z.okno_s || z.k <= 0) continue; const m = Math.min(u, z.k); z.k -= m; u -= m; }
-      n -= u; if (n < 0) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; zb = []; } } }
+      n -= u; if (n < porogNol(D)) { if (pal < 0 && vlad === c.vlad) pal = t; n = 1; vlad = e.vlad; zb = []; } } }
   if (vlad && n < R.potolok) n = Math.min(R.potolok, n + R.rost * (T - t));
   return { vlad, n, pal };
 }
