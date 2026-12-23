@@ -1,0 +1,219 @@
+{
+ "_": "Конец похода, решение 2 «Залп из восьмидесяти». Все числа сцены здесь.",
+ "cvet": {
+  "fon": "#04060c",
+  "moj": [
+   26,
+   184,
+   224
+  ],
+  "ego": [
+   242,
+   51,
+   112
+  ],
+  "nichej": [
+   150,
+   140,
+   178
+  ],
+  "svet": [
+   160,
+   228,
+   255
+  ],
+  "tyoplyj": [
+   255,
+   176,
+   84
+  ],
+  "obol": [
+   26,
+   60,
+   134
+  ]
+ },
+ "pole": {
+  "shir": 9.4,
+  "vys": 16.6,
+  "kraj_y": 7.75,
+  "yadro_y": -5.6,
+  "yadro_r": 0.82
+ },
+ "gasnet_s": 0.9,
+ "kopit": {
+  "start_s": 0.6,
+  "zhizn_perv_s": 0.9,
+  "zhizn_ryad_s": 0.32,
+  "zhizn_strazh_s": 1.0,
+  "krupnyh": 5,
+  "shag0_s": 0.24,
+  "shag_q": 0.9,
+  "shag_min_s": 0.03,
+  "strazh_kazhdyj": 16,
+  "pauza_do_s": 0.12,
+  "pauza_posle_s": 0.1,
+  "mini_perv": 0.34,
+  "mini_ryad": 0.105,
+  "mini_strazh": 0.5,
+  "dorozhki": [
+   0.14,
+   0.38,
+   0.62,
+   0.86
+  ],
+  "ryady": [
+   0.3,
+   0.43,
+   0.56
+  ],
+  "posle_s": 0.35
+ },
+ "yadro": {
+  "rost": 2.15,
+  "rost_step": 0.8,
+  "tolchok": 5,
+  "tolchok_strazh": 24,
+  "otdayot": 0.38
+ },
+ "zhdyot": {
+  "kadrov_s": 24,
+  "drozh_px": 0.8,
+  "dyh_s": 1.7,
+  "ryvok": 0.17,
+  "gontsov": 3
+ },
+ "zhest": {
+  "min_px": 42,
+  "ugol_grad": 55,
+  "klin_k": 3.4
+ },
+ "zalp": {
+  "dlit_s": 1.15,
+  "skorost": 1500,
+  "proboj": 56,
+  "razlyot_min_s": 0.9,
+  "razlyot_max_s": 1.9,
+  "posl_s": 2.2,
+  "kamera_s": 2.3,
+  "kamera_H": 1.03,
+  "vspyshka_s": 1.2,
+  "progib_px": 78,
+  "napor": 0.6,
+  "zamri_s": 0.16,
+  "shir0": 0.2,
+  "shir1": 0.5,
+  "zavitok_px": 300,
+  "progib_shir_W": 0.55,
+  "kamera_z": 0.5
+ },
+ "dal": {
+  "skolko": 158,
+  "mashtaby": [
+   0.075,
+   0.15,
+   0.25
+  ],
+  "zona_H": [
+   -1.0,
+   0.9
+  ],
+  "tusklo": 0.2,
+  "zovushchij": 0.42,
+  "zov_y_H": -0.5,
+  "zov_pusto_px": 250,
+  "zov_kadrov_s": 24,
+  "zov_bienie_s": 1.15,
+  "blizhnih": 12,
+  "srednih": 40,
+  "zona_W": 0.98,
+  "stolb_W": 0.56
+ },
+ "vhod_s": 0.85,
+ "sam_s": 0,
+ "ton": {
+  "lad": [
+   0,
+   2,
+   4,
+   7,
+   9
+  ],
+  "osnova": 196,
+  "stupenej": 17,
+  "dlit_s": 0.13,
+  "strazh": [
+   82,
+   0.7
+  ],
+  "zhdyot": [
+   392,
+   0.5
+  ],
+  "slabo": [
+   110,
+   0.25
+  ],
+  "zalp": [
+   523,
+   0.09
+  ],
+  "proboj": [
+   [
+    131,
+    0.9,
+    0
+   ],
+   [
+    523,
+    0.7,
+    0
+   ],
+   [
+    784,
+    0.7,
+    0.05
+   ],
+   [
+    1047,
+    0.9,
+    0.1
+   ]
+  ],
+  "zov": [
+   [
+    880,
+    0.5,
+    0
+   ],
+   [
+    1319,
+    0.7,
+    0.12
+   ]
+  ],
+  "vhod": [
+   [
+    659,
+    0.4,
+    0
+   ],
+   [
+    988,
+    0.6,
+    0.1
+   ]
+  ],
+  "napor": [
+   262,
+   0.12
+  ]
+ },
+ "obol": {
+  "y_H": 0.19,
+  "sag_px": 46,
+  "tolshch_px": 54,
+  "otvet_px": 9,
+  "gasnet_s": 0.8
+ }
+}
