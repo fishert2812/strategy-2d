@@ -4,9 +4,7 @@
 //   schet: [мои, его] или null, pole: { doma: [{ x, y, r, vlad, znak, chislo }] }, polya: [три поля] для П1 и П2, zamok — выбор ещё не берёт касаний, zovet — поля один раз светлеют,
 //   oboim — поле выбирают оба (виден нижний ряд), igra: 'boj' | 'grozd' или null (переключателя нет), kod, bez_imeni — под моей клеткой «Как тебя зовут?» }
 // касания: 'nazad', 'imya', 'glav' (главная кнопка), 'otmena', 'pole' (другое поле), 'vybor' + номер, 'igra' + 'boj' | 'grozd', 'smajl' + знак, 'moe_imya'
-import { sozdat as sozdatKletki } from './kletka.js';
-import { sozdatPole } from './pole.js';
-import { risunok } from './znaki_nabor.js';
+import { holst } from './holst_ekranov.js';
 if (!document.querySelector('link[data-dvoih]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css', import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const STROKA = { D1: 'po_ssylke', D2: 'ne_v_seti', D3: 'v_seti', D4: 'zovem', D5: 'zhdem_ssylku', D6: 'na_meste', D7: 'na_meste', D8: 'zhdet_tebya', P1: 'pobeda_zdes', P2: 'vybiraet', B1: 'ne_zdes', B2: 'svyaz', B6: 'net_inet', D9: 'vernetsya' };
@@ -16,10 +14,10 @@ const strel = '<svg width="9" height="15" fill="none" stroke="#93a0b8" stroke-wi
 
 // c: { K — ekran_dvoih.json, yaz: 'ru' | 'en', kasanie(что, номер) }
 export function sozdat(c) {
-  const K = c.K, T = (k, v = {}) => (K[c.yaz] || K.ru)[k].replace(/\{(\w+)\}/g, (_, q) => v[q] ?? ''), kor = document.createElement('div'); kor.className = 'dv'; kor.hidden = true; kor.innerHTML = '<canvas></canvas><div class="sl"></div>'; document.body.append(kor);
-  const [cv, sl] = kor.children; let G = null, W = 0, H = 0, st = null, kadrT = 0, bylo = '', t0 = 0, vhodT = 0, gotovo = null, dr = 0, spit = 1, tyan = 0, itY = 0, itD = 0, svoj = .5, tuskl = 1, udar = { ya: -9, drug: -9 }, schBylo = null, P = null, tela = [];
+  const K = c.K, T = (k, v = {}) => (K[c.yaz] || K.ru)[k].replace(/\{(\w+)\}/g, (_, q) => v[q] ?? ''), kor = document.createElement('div'); kor.className = 'dv'; kor.hidden = true; kor.innerHTML = '<div class="sl"></div>'; document.body.append(kor);
+  const sl = kor.firstChild; let X = null, G = null, W = 0, H = 0, st = null, kadrT = 0, bylo = '', t0 = 0, vhodT = 0, gotovo = null, dr = 0, spit = 1, tyan = 0, itY = 0, itD = 0, svoj = .5, tuskl = 1, udar = { ya: -9, drug: -9 }, schBylo = null, P = null, tela = [];
   const chas = c.chas || (() => performance.now() / 1000), M = K.mesta, B = K.boj;
-  const razmer = () => { if (kor.hidden || W === innerWidth && H === kor.clientHeight) return; W = innerWidth; H = kor.clientHeight; { const d = Math.min(2, devicePixelRatio || 1); G.razmer(W, H, d); P.razmer(W, H, d); P.zabyt(); } bylo = ''; if (st) { slova(); tela = celi(); } };
+  const razmer = () => { if (kor.hidden || W === innerWidth && H === kor.clientHeight) return; W = innerWidth; H = kor.clientHeight; X.razmer(W, H); bylo = ''; if (st) { slova(); tela = celi(); } };
   const m2 = a => a[1] + (a[0] - a[1]) * Math.max(-.35, Math.min(1.15, (H - 667) / 289)), k = () => m2(M.telo) / M.telo[0]; // место между двумя сверенными экранами
   // куда встаёт каждая планета: поле между клетками, три поля на выбор или места в бою; перелёт между ними делает pole.js
   function celi() { const o = []; if (!st) return o;
@@ -50,12 +48,12 @@ export function sozdat(c) {
     const ya = { x: W / 2, y: mz(m2(M.ya_y), H * B.ya_y, q), r: mz(r0 * veto(itY), r1, q), cvet: K.cvet.ya, kraj: [vybor() ? m2(M.vybor_y) + m2(M.vybor_shir) * .68 : -1e4, vhodT ? 1e4 : m2(M.glav) - 2], rost: rst(itY) * (1 - q * .999), svet: (.35 * itY + svoj) * (.6 + .4 * dysh), volna: t - udar.ya, zerno: 3, chisto: 1 }, drug = { x: W / 2, y: mz(m2(M.drug_y), H * B.drug_y, q) + (zov + zhd) * (1 - q), r: mz(r0 * veto(itD), r1, q), cvet: R, kraj: lin, rost: rst(itD) * (1 - .25 * spit) * (1 - q * .999), svet: (.35 * itD + dr) * (.6 + .4 * dysh) * (1 - spit), volna: t - udar.drug, zerno: 11, chisto: 1, tiho: 1 - .55 * spit };
     const sp = [ya, drug], iskry = [];
     if (st.schet && !vhodT) for (const [kto, n] of [[ya, st.schet[0]], [drug, st.schet[1]]]) for (let i = 0; i < Math.min(K.iskr, n); i++) { const a = i * 2.4 + t * (.25 + .02 * i), z = r0 * (1.32 + .09 * (i % 4)); iskry.push({ x: kto.x + Math.cos(a) * z, y: kto.y + Math.sin(a) * z * .9, r: K.iskra * (.5 + .5 * k_), cvet: kto.cvet.map(v => .3 + v * .7), a: .75 + .25 * Math.sin(t * 2 + i) }); }
-    G.ris(sp, t); P.smena = vhodT ? K.s.vhod : 0; tuskl = pr(tuskl, st.s === 'P2' && !vhodT ? .45 : 1, .2); P.ris(tela, t, tuskl); G.iskry(iskry); if (vhodT && t - vhodT >= K.s.vhod) { const g = gotovo; gotovo = null; if (g) g(); if (!c.stop) return; } if (!c.stop) kadrT = requestAnimationFrame(kadr); }
+    X.zapomnit(ya, drug, t); G.ris(sp, t); P.smena = vhodT ? K.s.vhod : 0; tuskl = pr(tuskl, st.s === 'P2' && !vhodT ? .45 : 1, .2); P.ris(tela, t, tuskl); G.iskry(iskry); if (vhodT && t - vhodT >= K.s.vhod) { const g = gotovo; gotovo = null; if (g) g(); if (!c.stop) return; } if (!c.stop) kadrT = requestAnimationFrame(kadr); }
   kor.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!st || vhodT) return; if (!b) { const y = e.clientY, z = 80 * k(); if (Math.abs(y - m2(M.ya_y)) < z) udar.ya = chas(); else if (Math.abs(y - m2(M.drug_y)) < z) udar.drug = chas(); else if (y > m2(M.pole[0]) && y < m2(M.pole[1]) && st.oboim && !/^P/.test(st.s) && st.igra !== 'grozd') c.kasanie('pole'); return; }
     if (b.dataset.k === 'vybor' && st.zamok) return; if (b.dataset.k === 'glav') udar.ya = chas(); c.kasanie(b.dataset.k, b.dataset.k === 'vybor' ? +b.dataset.n : b.dataset.n); });
   addEventListener('resize', razmer);
   const E = { kor, otkryt: () => !kor.hidden, kadr, mesto: kto => ({ x: W / 2, y: m2(kto === 'ya' ? M.ya_y : M.drug_y) }),
-    vid(n) { const srazu = kor.hidden, p = st; st = n; vhodT = 0; kor.classList.remove('vhod'); kor.hidden = false; document.body.classList.add('dvoih'); if (!G) { G = sozdatKletki(cv); P = sozdatPole(cv, { risunok }); } if (srazu) { W = H = 0; t0 = chas(); schBylo = null; P.zabyt(); razmer(); } if (p && !srazu && (SPIT[p.s] || 0) >= 1 && !SPIT[n.s]) udar.drug = chas(); /* друг пришёл: его клетка просыпается вспышкой */ slova(); tela = celi(); if (!kadrT && !c.stop) { t0 = chas(); kadrT = requestAnimationFrame(kadr); } },
+    vid(n) { const srazu = kor.hidden, p = st; st = n; vhodT = 0; kor.classList.remove('vhod'); kor.hidden = false; document.body.classList.add('dvoih'); if (!G) { X = holst(); if (!X) return; G = X.G; P = X.P; } if (srazu) { X.otkryt(kor, chas()); W = H = 0; t0 = chas(); schBylo = null; P.zabyt(); razmer(); } if (p && !srazu && (SPIT[p.s] || 0) >= 1 && !SPIT[n.s]) udar.drug = chas(); /* друг пришёл: его клетка просыпается вспышкой */ slova(); tela = celi(); if (!kadrT && !c.stop) { t0 = chas(); kadrT = requestAnimationFrame(kadr); } },
     vhod(pole, dalshe) { if (pole) st = { ...st, pole }; vhodT = chas(); gotovo = dalshe; kor.classList.add('vhod'); tela = celi(); }, // клетки становятся Ядрами на своих местах, планеты — на свои
     smajl(kto, z) { const e = document.createElement('div'), m = E.mesto(kto); e.className = 'smz'; e.textContent = z; e.style.cssText = `left:${m.x + 78 * k()}px;top:${m.y - 30 * k()}px`; kor.append(e); setTimeout(() => e.remove(), K.s.smajl * 1000); },
     zakryt() { kor.hidden = true; st = null; vhodT = 0; bylo = ''; tela = []; cancelAnimationFrame(kadrT); kadrT = 0; document.body.classList.remove('dvoih'); } };

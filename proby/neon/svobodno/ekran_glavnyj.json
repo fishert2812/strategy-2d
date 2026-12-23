@@ -1,0 +1,10 @@
+{
+  "_": "Главный экран (описание игры, раздел 04_glavnyj). mesta — [на экране высотой 956, на экране 667], точки от верха; между ними ровно. ogni.strazh — каждый который огонёк крупный",
+  "mesta": { "verh": [62, 20], "ya_y": [390, 230], "telo": [88, 52], "drug_y": [160, 105], "drug_x": 0.84, "drug_telo": [24, 15], "glav": [690, 410], "vdvoem": [768, 484], "igry": [830, 546] },
+  "boj": { "drug_y": 0.228, "ya_y": 0.84, "telo_shir": 0.122, "yadro": 6.4 },
+  "s": { "vhod": 0.6, "pole": 0.25, "ogon": 0.8, "sled": 0.45 },
+  "ogni": { "vsego": 80, "strazh": 16 },
+  "cvet": { "ya": [0.1, 0.72, 0.88], "drug": [0.95, 0.2, 0.44] },
+  "ru": { "boj": "Бой {n} из {iz}", "projden": "Поход пройден", "igrat": "Играть", "prodolzhit": "Продолжить", "vdvoem": "Вдвоём", "igry": "Другие игры", "nastrojki": "Настройки", "net_inet": "нет интернета", "v_seti": "{imya} в сети", "segodnya": "сегодня {a} : {b}", "pozovi": "позови друга", "zhdet": "{igra} ждёт", "eshche": "Гроздь и ещё {n}" },
+  "en": { "boj": "Battle {n} of {iz}", "projden": "Campaign complete", "igrat": "Play", "prodolzhit": "Continue", "vdvoem": "Two players", "igry": "Other games", "nastrojki": "Settings", "net_inet": "no internet", "v_seti": "{imya} is online", "segodnya": "today {a} : {b}", "pozovi": "invite a friend", "zhdet": "{igra} is waiting", "eshche": "Cluster and {n} more" }
+}
