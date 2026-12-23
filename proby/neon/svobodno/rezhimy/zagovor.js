@@ -15,8 +15,11 @@ export function novyj(K, seed, sila = 0.3) {
     if (i < par) continue;
     for (let j = 2; j < pl.length; j += 2) { const c = videnie(S, pl[j]).filter(q => q.tip !== 'hq' && (pl[j].vlad !== 1 || q.vlad !== 2)); if (!c.length) break; const vp = pl[j].y < 0 ? 1 : -1, q = c.map(q => [q, (q.y - pl[j].y) * vp / dal(q, pl[j]) + r() * Z.vzglyad_shum]).sort((a, b) => b[1] - a[1])[0][0]; pl[j].a = Math.atan2(q.y - pl[j].y, q.x - pl[j].x); pl[j + 1].a = pl[j].a + Math.PI; } // начальные взгляды по порядку: нижние планеты смотрят вверх, верхние — вниз, зеркально. Поэтому за серединой волна поворачивает назад, и это видно заранее; в Ядро с порога никто не смотрит
     if (pl.slice(2).some(d => { const q = kuda(S, d); return !q || q.tip === 'hq'; }) || volna(kopiya(S), 1, null, true) || pl.filter(d => d.vlad === 1 && d.tip !== 'hq').every(d => videnie(S, d).some(q => q.id === 1))) continue; // прямой дороги в Ядро со всех своих с порога нет
-    pl[3].n += Z.vtoromu; S.nach = snimok(S); return S; }
+    const d = Math.round(mezh(...Z.pervomu, sila)); pl[2].n += Math.ceil(d / 2); pl[3].n = Math.max(1, pl[3].n - Math.floor(d / 2)); /* начинает игрок. Слабым умам начинать хуже, сильным чуть лучше, поэтому перевес искр зависит от силы: замер по силам — ariz_zagovor_ogon_2312.md */ S.nach = snimok(S); return S; }
   return novyj(K, seed + 7919, sila); }
+// Первые поля без слов (zagovor.uroki): [x, y, чья, искр, взгляд в градусах], первые две — Ядра. Соперник там только поворачивает: рука видит, что ходят по очереди и что ходы у обоих одни и те же.
+export function novyjUrok(K, i) { const u = K.zagovor.uroki[i], S = { K, r: rng(i + 1), sila: 0, hod: 1, chej: 1, itog: 0, R: 'zagovor', istoriya: [], urok: i, pl: u.pl.map(([x, y, vlad, n, a], id) => ({ id, x, y, tip: id < 2 ? 'hq' : 'pl', vlad, n, r: id < 2 ? K.yadro.r : 0.76, a: a * Math.PI / 180 })) }; S.nach = snimok(S); return S; }
+export const umUroka = S => { const m = hody(S).filter(h => h.a != null); return m.length ? m[Math.floor(S.r() * m.length)] : { mimo: true }; };
 export const snimok = S => ({ pl: S.pl.map(d => ({ ...d })), hod: S.hod, chej: S.chej, itog: S.itog });
 export const vernut = (S, s) => { s.pl.forEach((d, i) => Object.assign(S.pl[i], d)); S.hod = s.hod; S.chej = s.chej; S.itog = 0; };
 const kopiya = S => ({ ...S, ...snimok(S) });
@@ -39,9 +42,9 @@ export function volna(S, kto, id = null, proba = false, glub = 99) {
 
 // Дорога волны до хода: что будет, если зажечь планету id (a — если сперва повернуть). Ничего не меняет. Пустая планета показывает только свой взгляд.
 export function doroga(S, id, a = null) { const T = kopiya(S), d = T.pl[id]; if (a != null) d.a = a; if (d.n > 0) return volna(T, d.vlad || S.chej, id); const c = kuda(T, d); return [{ ot: id, do: c ? c.id : -1, k: 0, a: d.a, chto: 'vzglyad' }]; }
-export const mozhno = (S, id, zazhech) => { const d = S.pl[id]; return !S.itog && d.vlad === S.chej && d.tip !== 'hq' && (!zazhech || d.n > 0 && S.hod > 0); }; // первый ход партии — только поворот: замер, перевес первого хода 69 → 52 %
-// Ход: { id, a } — повернуть, { id } — зажечь. Вернёт звенья волны ([] — поворот).
-export function hoditi(S, h) { let zv = []; if (h.a != null) S.pl[h.id].a = h.a; else zv = volna(S, S.chej, h.id); S.hod++; if (!S.itog && !S.pl.some(d => d.vlad === 3 - S.chej && d.tip !== 'hq')) S.itog = S.chej; /* планет не осталось — ходить нечем, партия взята */ if (!S.itog) { S.chej = 3 - S.chej; if (S.hod % 2 === 0) { rost(S); if (S.hod >= S.K.zagovor.konec_hod) { sgorelo(S); } } } return zv; }
+export const mozhno = (S, id, zazhech) => { const d = S.pl[id]; return !S.itog && d.vlad === S.chej && d.tip !== 'hq' && (!zazhech || d.n > 0); };
+// Ход: { id, a } — повернуть, { id } — зажечь, { mimo } — огонь хода догорел, ход ушёл. Вернёт звенья волны ([] — поворот).
+export function hoditi(S, h) { let zv = []; if (h.mimo) S.istekli = (S.istekli || 0) + 1; else if (h.a != null) S.pl[h.id].a = h.a; else zv = volna(S, S.chej, h.id); S.hod++; if (!S.itog && !S.pl.some(d => d.vlad === 3 - S.chej && d.tip !== 'hq')) S.itog = S.chej; /* планет не осталось — ходить нечем, партия взята */ if (!S.itog) { S.chej = 3 - S.chej; if (S.hod % 2 === 0) { rost(S); if (S.urok == null && S.hod >= S.K.zagovor.konec_hod) sgorelo(S); } } return zv; }
 // Обе стороны получают поровну: potok искр на всех своих планет. Больше планет — больше дорог, а не больше сил: снежного кома нет. Остаток идёт самым пустым. Полная планета (potolok) не растёт: копить без хода невыгодно, на Ядро нужна цепь.
 function rost(S) { const Z = S.K.zagovor; for (const k of [1, 2]) { const m = S.pl.filter(d => d.vlad === k && d.tip !== 'hq').sort((a, b) => a.n - b.n || a.id - b.id); let q = Math.min(Z.potok, m.length * Z.rost_maks); for (let i = 0, pust = 0; q > 0 && pust < m.length; i = (i + 1) % m.length) if (m[i].n < Z.potolok) { m[i].n++; q--; pust = 0; } else pust++; } }
 // Долгая партия: оба Ядра тают поровну. Первым погасло — проиграло; погасли вместе — берёт тот, у кого больше было в Ядре, потом у кого больше планет и искр. Ничьей и тупика нет.
