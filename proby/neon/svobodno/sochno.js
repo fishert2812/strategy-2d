@@ -7,10 +7,9 @@
 // отклонение и скорость, соседние тянут друг друга. Углы края — в поле, а картинка листа вращается сама: колючки не дрожат.
 // Память по номеру планеты: вдвоём сами планеты каждый такт новые. Числа — neon.json → svob.sochno.
 import { bronya, vesVoina, rPop } from './sim.js';
+import { N, DU, mezhdu, tesno, plav, vsplesk, novoeTelo, vmyat, tolknut, kadrTela, zvuki } from './uprugo.js';
 
-const N = 48, DU = Math.PI * 2 / N, SHAG = 1 / 240; // точек края; шаг счёта, с (волна не обгоняет сетку: volna · SHAG < DU)
 const KOLCA = [[0.2, 0.3], [0.34, 0.8], [0.42, 1], [0.503, 1]]; // [радиус в долях листа, насколько кольцо идёт за краем]: середина под числом почти стоит
-const mezhdu = (p, k) => p[0] + (p[1] - p[0]) * k, tesno = (x, m) => m * Math.tanh(x / m), plav = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), vsplesk = (t, V) => t < V.pik_s ? Math.sin(t / V.pik_s * 1.5708) : 1 - plav((t - V.pik_s) / (V.s - V.pik_s));
 
 function setka(THREE) { // круглая сетка: середина и кольца по N + 1 точек (последняя — шов, у неё та же картинка)
   const g = new THREE.BufferGeometry(), M = N + 1, n = 1 + KOLCA.length * M, uv = new Float32Array(n * 2), idx = []; uv[0] = uv[1] = 0.5;
@@ -21,25 +20,12 @@ function setka(THREE) { // круглая сетка: середина и кол
 }
 
 export function sozdat(THREE, K) { // THREE даёт main.js: в приложении путь к нему другой (app/sobrat.sh)
-  let st = null, tela = {}, zalpN = 0, zalpIgla = 0, udarT = -9, udarN = 0, bufer = null, sch = { zalpov: 0, udarov: 0, vzyatij: 0, vdohov: 0, obman: 0, nalito: 0 };
+  let st = null, tela = {}, zalpN = 0, zalpIgla = 0, udarT = -9, udarN = 0, sch = { zalpov: 0, udarov: 0, vzyatij: 0, vdohov: 0, obman: 0, nalito: 0 };
   const pT = [], pK = [], pV = [], pId = [], bel = new THREE.Color(0xffffff); let pN = 0, dolet = 0, itogT = 0; const vletela = new Set(); // искры у цели: время, вес, чьи, к кому; массивы одни на всю партию
   const cos = Float32Array.from({ length: N + 1 }, (_, i) => Math.cos(i * DU)), sin = Float32Array.from({ length: N + 1 }, (_, i) => Math.sin(i * DU));
-  const novoe = () => ({ g: null, u: new Float32Array(N), w: new Float32Array(N), kraj: new Float32Array(N), x: 0, y: 0, vx: 0, vy: 0, m: 0, vm: 0, zhiv: false, rovno: false, pa: 0, pk: 0, pf0: -1, pt: 0, za: null, zs: 0, vz: null, cv: new THREE.Color(), novyj: new THREE.Color(), byl: false, X: 0, Y: 0, mv: 1, k: 1, n0: 0, tUd: -9, dol: 0, ub: 0, vd: 0, vdT: 0, zhdu: false, net: 0, tih: 1, rask: null, vsp: 0, vzT: -9, vzK: 0, naN: 0, nal: 0, naT: -9 });
+  const novoe = () => ({ ...novoeTelo(), g: null, kraj: new Float32Array(N), rovno: false, pa: 0, pk: 0, pf0: -1, pt: 0, za: null, zs: 0, vz: null, cv: new THREE.Color(), novyj: new THREE.Color(), byl: false, X: 0, Y: 0, mv: 1, k: 1, n0: 0, tUd: -9, dol: 0, ub: 0, vd: 0, vdT: 0, zhdu: false, net: 0, tih: 1, rask: null, vsp: 0, vzT: -9, vzK: 0, naN: 0, nal: 0, naT: -9 });
   const Z = () => { const z = K.Z(), S = K.S(); if (z && S) { if (S.t < st - 0.5) for (const k in tela) { const g = tela[k].g; tela[k] = novoe(); tela[k].g = g; } st = S.t; } return z; }; // новая партия: время пошло с нуля
   const telo = id => tela[id] || (tela[id] = novoe());
-  // край отходит на sila (плюс — наружу) вокруг угла a, ширина shir; вмятина видна в том же кадре и сразу идёт дальше; отскок прошлого удара она гасит, иначе частые искры попадали ему в такт и пропадали; dno — глубже не копится
-  const vmyat = (b, a, sila, shir, dno = -9) => { for (let i = 0; i < N; i++) { let q = i * DU - a; q -= Math.round(q / (2 * Math.PI)) * 2 * Math.PI; const g = Math.exp(-q * q / (shir * shir)); if (sila < 0) { b.w[i] *= 1 - g; if (b.u[i] > 0) b.u[i] *= 1 - g; } b.u[i] = Math.max(b.u[i] + sila * g, Math.min(b.u[i], dno * g)); } b.zhiv = true; };
-  const tolknut = (b, a, s) => { b.x += Math.cos(a) * s * 0.4; b.y += Math.sin(a) * s * 0.4; b.vx += Math.cos(a) * s * 32; b.vy += Math.sin(a) * s * 32; b.zhiv = true; }; // часть сдвига сразу, остальное скоростью: пик через 30–40 мс
-
-  function shag(b, T, h) { // один шаг упругого тела
-    const { u, w } = b, c = T.volna * T.volna / (DU * DU); let sr = 0, sila = 0;
-    for (let i = 0; i < N; i++) sr += u[i]; sr /= N; // объём тот же: вмялось здесь — вышло по бокам
-    for (let i = 0; i < N; i++) { w[i] += (c * (u[(i + 1) % N] + u[(i + N - 1) % N] - 2 * u[i]) - T.zhest * u[i] - T.vyaz * w[i]) * h; }
-    for (let i = 0; i < N; i++) { u[i] += w[i] * h - sr * 0.2; sila = Math.max(sila, Math.abs(u[i]), Math.abs(w[i]) * 0.02); }
-    b.vx -= (T.mesto[0] * b.x + T.mesto[1] * b.vx) * h; b.vy -= (T.mesto[0] * b.y + T.mesto[1] * b.vy) * h; b.vm -= (T.rost[0] * b.m + T.rost[1] * b.vm) * h;
-    b.x += b.vx * h; b.y += b.vy * h; b.m += b.vm * h;
-    return Math.max(sila, Math.abs(b.x), Math.abs(b.y), Math.abs(b.m), Math.abs(b.vx) * 0.02, Math.abs(b.vy) * 0.02, Math.abs(b.vm) * 0.02);
-  }
   function pricel(z, b, d, dt) { // тело тянется за пальцем; держишь — язык длиннее и тоньше, как сам залп
     const G = K.zhest(), tk = G && G.f0 && G.tk && G.tk.dom !== d && G.ist && G.ist.has(d.id) ? G.tk : null, C = z.pricel;
     if (tk) { if (b.pf0 !== G.f0) { b.pf0 = G.f0; b.pt = 0; } b.pt += dt; b.pa = Math.atan2(tk.y - d.y, tk.x - d.x); }
@@ -90,16 +76,9 @@ export function sozdat(THREE, K) { // THREE даёт main.js: в приложе�
     const S = K.S(); let L = dolet * (w.sk || K.P().voin.skorost), c = null; for (const d of S.doma) { if (d.id === w.izId || d.vlad === w.vlad && d.id !== w.cel) continue; const px = d.x - w.x, py = d.y - w.y, R = K.radius(d), b = px * w.ux + py * w.uy, h = R * R - (px * px + py * py - b * b); if (b < 0 || h <= 0) continue; const l = Math.max(0, b - Math.sqrt(h)); if (l < L) { L = l; c = d; } }
     if (c) { m.scale.multiplyScalar(0); if (!vletela.has(w.id)) { vletela.add(w.id); const a = Math.atan2(w.y + w.uy * L - c.y, w.x + w.ux * L - c.x), U = K.Z().udar; vmyat(telo(c.id), a, -U.vmyat * U.menya, U.shir, -U.vmyat * U.menya * U.kopit); } } else { m.position.x += w.ux * L; m.position.y += w.uy * L; } }
 
-  // Звук: три удара считаем один раз. Тон быстро падает и гнётся перегрузкой — низ слышен и на маленьком динамике.
-  function zvuki(A) {
-    if (bufer && bufer.A === A) return bufer; const sr = A.sampleRate; let zer = 1; const shum = () => (zer = zer * 16807 % 2147483647) / 1073741823.5 - 1;
-    const udar = (dl, F, spad, shch) => { const b = A.createBuffer(1, Math.ceil(sr * dl), sr), y = b.getChannelData(0); let f = 0, sh = 0;
-      for (let i = 0; i < y.length; i++) { const t = i / sr; f += 2 * Math.PI * F(t) / sr; sh += (shum() - sh) * 0.35; y[i] = (Math.tanh(Math.sin(f) * 2.4 * Math.exp(-t / spad)) * 0.8 + sh * shch[0] * Math.exp(-t / shch[1])) * Math.min(1, t / 0.0008) * Math.min(1, (dl - t) / 0.01); } return b; };
-    return bufer = { A, zalp: udar(0.2, t => 88 + 330 * Math.exp(-t / 0.022), 0.05, [0.9, 0.007]), udar: udar(0.09, t => 125 + 260 * Math.exp(-t / 0.01), 0.022, [0.8, 0.009]),
-      vzyat: udar(0.32, t => t < 0.045 ? 150 + 9000 * t : 85 + 470 * Math.exp(-(t - 0.045) / 0.03), 0.085, [0.7, 0.02]) }; // пробка: тон подскакивает и проваливается
-  }
   function grom(z, imya, sila, vyshe = 1) { const A = K.AC(); if (!A) return; const C = z.zvuk[imya], s = A.createBufferSource(), g = A.createGain(); s.buffer = zvuki(A)[imya]; s.playbackRate.value = mezhdu(C.skorost, sila) * vyshe; g.gain.value = mezhdu(C.gromkost, sila); s.connect(g).connect(K.vyhod()); s.start(); }
 
+  if (typeof window !== 'undefined') window.__sochno = () => !!K.Z(); // та же галочка для других игр (rezhimy/sochno_igr.js)
   return {
     // край тела под углом ug: щель обода (zherlo.js) стоит на теле, а не в пустоте
     kraj: (d, ug, R) => { const b = K.Z() && tela[d.id]; if (!b || b.rovno || !b.g) return null; const q = R * b.kraj[((Math.round(ug / DU) % N) + N) % N] * b.mv; return [d.x + b.X + Math.cos(ug) * q, d.y + b.Y + Math.sin(ug) * q]; },
@@ -127,7 +106,7 @@ export function sozdat(THREE, K) { // THREE даёт main.js: в приложе�
       for (const c of K.S().doma) if (c !== d) pregrada(c.x, c.y, K.radius(c)); for (const k of K.S().kamni || []) if (!k.R) pregrada(k.cx ?? k.x, k.cy ?? k.y, k.r);
       const s = Math.min(R, D * 0.85) * a * Math.max(0, 1 - Math.max(0, r) / D); m.position.x += w.ux * s; m.position.y += w.uy * s; if (r < R) { const q = plav(((r + s) / R - 0.8) / 0.2), t = K.P().svob.vid.stroj; if (t && t.v_tele) cvet.multiplyScalar(1 + (1 / t.v_tele - 1) * q); } }, // в теле искры приглушены (stroj.v_tele), у края — в полную силу
     kadr(dt, dtR) { const z = Z(), S = K.S(); if (!z || !S) return; const h = Math.min(0.05, dtR), P = K.P(); podlet(S, P, z.vdoh.za_s); if (!S.itog) { dolet = itogT = 0; vletela.clear(); } else if ((itogT += h) < (P.svob.otklik.final ? P.svob.otklik.final.itog_s : 1.3)) dolet += dt; // после взятия Ядра до экрана итога; дальше поле гасит он сам // время настоящее: в миг паузы взятия тело живёт
-      for (const d of S.doma) { const b = tela[d.id]; if (!b || d.tip === 'zvezda') continue; zhdet(z, b, d, S, P, h); pricel(z, b, d, h); if (b.vz) b.vz.t += h; if (!b.zhiv) continue; let q = 1; const n = Math.max(1, Math.round(h / SHAG)); for (let i = 0; i < n; i++) q = shag(b, z.telo, h / n); if (q < 0.002) { b.zhiv = false; b.u.fill(0); b.w.fill(0); b.x = b.y = b.vx = b.vy = b.m = b.vm = 0; } }
+      for (const d of S.doma) { const b = tela[d.id]; if (!b || d.tip === 'zvezda') continue; zhdet(z, b, d, S, P, h); pricel(z, b, d, h); if (b.vz) b.vz.t += h; kadrTela(b, z.telo, h); }
       if (zalpN) { grom(z, 'zalp', Math.min(1, zalpN / z.polno) ** z.stepen, 1 + 0.2 * zalpIgla); zalpN = 0; }
       if (udarN && (S.t - udarT >= z.zvuk.udar.pauza || S.t < udarT)) { udarT = S.t; grom(z, 'udar', Math.min(1, udarN / 4), 0.95 + 0.1 * (sch.udarov * 0.618 % 1)); udarN = 0; } },
     sdvig: () => [0, 0],
