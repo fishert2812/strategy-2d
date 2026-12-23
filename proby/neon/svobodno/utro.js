@@ -50,8 +50,8 @@ export function sozdat(K) {
   function utro() { const o = chit(), d = seg(); let izm = false; if (o.sp && o.sp.pop >= K.V().posle_popytok && o.sp.pd < d) { o.sp = null; izm = true; } if (!o.sp) { const s = luchshij(o, d); if (s) { o.vec = o.vec.filter(x => x !== s); o.sp = { n: 1, ...s, d, pop: 0 }; izm = true; } } if (izm) pisat(o); return o; }
   return {
     // Миг, который ждёт сейчас; null — звать некуда. pob: 1 — вчера победил игрок (зовём с той стороны), 2 — проиграл (верни этот миг)
-    tochka() { const s = utro().sp; return s && { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob }; },
-    zavtra() { const o = utro(), s = o.sp ? null : luchshij(o, seg() + 1); return s && { k: s.k, n: s.n || 1, m: s.m, pob: s.pob }; }, // что придёт завтра, если сегодня звать больше некуда
+    tochka() { const s = utro().sp; return s && { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob, imya: s.imya }; },
+    zavtra() { const o = utro(), s = o.sp ? null : luchshij(o, seg() + 1); return s && { k: s.k, n: s.n || 1, m: s.m, pob: s.pob, imya: s.imya }; }, // что придёт завтра, если сегодня звать больше некуда
     vzyatye: () => chit().vz, ruka: () => chit().ruka, fora: () => chit().fora,
     // Обычный бой кончился: L — перелом (perelom), r — почерк после боя
     boj(b, L, r) { const o = chit(); if (r) o.ruka = r; if (L && !(o.sp && o.sp.k === b.k)) { const byl = o.vec.find(q => q.k === b.k); if (!byl || byl.nak <= L.nak) polozhit(o, { ...b, m: L.m, nazad: L.nazad, pob: L.pob, nak: o2(L.nak), d: seg() }); } pisat(o); },
