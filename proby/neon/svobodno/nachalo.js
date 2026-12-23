@@ -53,7 +53,7 @@ export function sozdat(c) {
       X.fillStyle = '#000'; X.fillRect(0, 0, W, H); X.globalCompositeOperation = 'lighter'; const f = t % N.serdce_s, ud = Math.exp(-f * 7) + 0.7 * Math.exp(-Math.max(0, f - 0.26) * 7) * (f > 0.26), k = c.NEM ? 0.5 : ud, rozh = gl(t / 0.8);
       if (polozhit(yx, yy, N.tlen[0] + N.tlen[1] * k, yx, yy, UGOL)) list((0.22 + 0.78 * k) * rozh);
       svet(yx, yy, 70 + 60 * k, N.cveta[0], (0.15 + 0.25 * k) * rozh); svet(yx, yy, 20 + 6 * k, '#bfefff', 0.9 - 0.45 * k); svet(yx, yy, 7 + 4 * k, '#ffffff', 1);
-      if (t > N.palec_s && !palec) { palec = document.createElement('div'); palec.className = 'nachpalec'; palec.textContent = '👆'; palec.style.left = yx + 'px'; palec.style.top = yy + 10 + 'px'; document.body.appendChild(palec); }
+      if (t > N.palec_s && !palec) { palec = document.createElement('div'); palec.className = 'nachpalec'; palec.style.left = yx + 'px'; palec.style.top = yy + 'px'; /* кольцо света сжимается к искре: «коснись здесь» без пальца-смайлика */ document.body.appendChild(palec); }
       return;
     }
     const R = front(), [x, y] = o, gas = 1 - gl((tk - N.volna_s * 0.45) / (N.volna_s * 0.55 + N.tayat_s)); // темнота уходит дырой с мягким рваным краем
