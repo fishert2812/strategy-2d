@@ -11,7 +11,7 @@ const NAZAD = '<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-w
 
 // c: { K — ekran_nastrojki.json, yaz, kasanie(что, значение) }
 export function sozdat(c) {
-  const K = c.K, M = K.mesta, chas = c.chas || (() => performance.now() / 1000), kor = document.createElement('div'); kor.className = 'dv ns'; kor.hidden = true; kor.innerHTML = '<div class="sl"></div>'; document.body.append(kor); 
+  const K = c.K, M = K.mesta, chas = c.chas || (() => performance.now() / 1000), kor = document.createElement('div'); kor.className = 'dv ns'; kor.style.cssText = 'position:fixed;inset:0'; /* высота экрана известна до прихода стилей */ kor.hidden = true; kor.innerHTML = '<div class="sl"></div>'; document.body.append(kor); 
   const sl = kor.firstChild; let X = null, W = 0, H = 0, st = null, bylo = '', kadrT = 0, t0 = 0, svet = 1, cel = 1, skor = 0, zh = null, skop = 0, vidna = 0, nado = 0;
   const T = (k, v = {}) => { const s = (K[st && st.yaz || c.yaz] || K.ru)[k]; return (Array.isArray(s) ? s : [s]).map(q => q.replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '')); }, t1 = (k, v) => T(k, v)[0];
   const m2 = a => a[1] + (a[0] - a[1]) * Math.max(-.35, Math.min(1.15, (H - 667) / 289)), dni = n => T('eshche', { n })[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2];
