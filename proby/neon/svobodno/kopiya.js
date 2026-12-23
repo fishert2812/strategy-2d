@@ -5,6 +5,7 @@
 // код и ссылка-перенос возвращают прогресс на новом телефоне или в игре с экрана «Домой». Числа — neon.json (kopiya).
 import { svyaz, vkladki } from './svyaz.js';
 import { tx } from './teksty.js';
+import { osnova } from './ssylki.js';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // без похожих букв и цифр: код читают глазами
 export const novyjKod = (r = crypto.getRandomValues(new Uint8Array(12))) => [...r].map(x => ABC[x % ABC.length]).join('');
@@ -35,7 +36,7 @@ export function sozdatKopiyu(c) { // c: D, Q
   let android = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); android = e; }); // Android: своя кнопка «Поставить»
   return {
     kod: () => kod, sohranit, zabrat, naEkrane, pusto: () => pusto(ls, K.pusto_po), // свои ключи игра пишет при запуске (номер для друзей, трофеи), пустоту видно по узлам и звёздам
-    ssylka: () => location.origin + location.pathname + '?kopiya=' + kod,
+    ssylka: () => osnova(c.D.ssylki) + '?kopiya=' + kod,
     zvat: lest => !window.Capacitor && zvatNaEkran(K, lest, naEkrane(), ls.getItem('neon_naekran') === '1'),
     pozzhe() { try { ls.setItem('neon_naekran', '1'); } catch (_) {} },
     async postavit() { if (!android) return false; android.prompt(); try { await android.userChoice; } catch (_) {} android = null; this.pozzhe(); return true; },
