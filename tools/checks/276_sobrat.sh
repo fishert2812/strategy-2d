@@ -34,7 +34,11 @@ P
 # оба варианта игры: по умолчанию «Свободный выстрел», прежняя основная игра — явным IGRA=neon; смена игры не требует других правок
 WWW=$T/www bash app/sobrat.sh >"$T/log" 2>&1 || { cat "$T/log"; echo "ПРОВАЛ: sobrat.sh упал"; exit 1; }
 proverit "$T/www" || { echo "ПРОВАЛ: sobrat"; exit 1; }
-grep -q "imya: 'svobodno'" "$T/www/proba.js" 2>/dev/null || { echo "ПРОВАЛ: по умолчанию собран не «Свободный выстрел»"; exit 1; }
+grep -qE "imya: ?['\"]svobodno['\"]" "$T/www/proba.js" 2>/dev/null || { echo "ПРОВАЛ: по умолчанию собран не «Свободный выстрел»"; exit 1; }
+# пояснения для людей в приложение не едут (app/szhat.mjs); самопроверка: исходник с ними обязан дать красное
+bez_poyasnenij() { ! grep -qE '"_[a-z]*" *:' "$1/neon.json" && ! grep -qE '^ *// ' "$1/main.js" "$1/sim.js"; }
+bez_poyasnenij "$T/www" || { echo "ПРОВАЛ: в сборке остались пояснения — app/szhat.mjs не сработал"; exit 1; }
+if bez_poyasnenij proby/neon/svobodno; then echo "ПРОВАЛ: самопроверка — исходник с пояснениями прошёл"; exit 1; fi
 IGRA=neon WWW=$T/neon bash app/sobrat.sh >"$T/log" 2>&1 || { cat "$T/log"; echo "ПРОВАЛ: sobrat.sh упал (IGRA=neon)"; exit 1; }
 proverit "$T/neon" || { echo "ПРОВАЛ: sobrat (IGRA=neon)"; exit 1; }
 cmp -s "$T/www/main.js" "$T/neon/main.js" && { echo "ПРОВАЛ: IGRA=neon собрал ту же игру"; exit 1; }
