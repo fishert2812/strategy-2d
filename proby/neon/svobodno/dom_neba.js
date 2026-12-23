@@ -140,7 +140,7 @@ export function sozdat(o) {
   karta(320);
   return {
     pokaz(v) { if (koren.parentNode !== menu) menu.prepend(koren); koren.classList.remove('let'); menu.style.backgroundImage = 'none'; if (!razmer()) { zhdet = v; pusk(); return; } zhdet = ''; if (v === 'itog') itog(); else dom(); if (menu.classList.contains('list')) odin(); pusk(); },
-    ushel, skryt() { stop(); koren.remove(); rezhim = ''; K.nebo = 0; }, vid: () => koren.parentNode === menu, itogEst: () => DAN.itog(), zhdat: () => parseFloat(menu.style.getPropertyValue('--nebp')) || 0, podpis: () => { const c = ya && (ya.vid === 'dyra' ? ya.dc : shar(ya, 128)); return c ? c.toDataURL() : ''; },
+    ushel, skryt() { stop(); koren.remove(); rezhim = ''; K.nebo = 0; }, vid: () => koren.parentNode === menu, itogEst: () => DAN.itog(), pokazan: () => !!vsk, zhdat: () => parseFloat(menu.style.getPropertyValue('--nebp')) || 0, podpis: () => { const c = ya && (ya.vid === 'dyra' ? ya.dc : shar(ya, 128)); return c ? c.toDataURL() : ''; },
     info: () => ({ rezhim, kadrov, dvizh: dv.length, ochered: och.length, ya: ya && { k: ya.k, vid: ya.vid, x: ya.x, y: ya.y, r: ya.r }, op: op && { k: op.k, vid: op.vid, x: op.x, y: op.y, r: op.r, zarya: op.zarya, para: op.para && op.para.map(t => t.k), sliv: op.sliv }, utr: utr && { x: utr.x, y: utr.y, para: utr.para.map(t => t.k) }, orb: orbN, slovo: t0 - slovoT < N.zavtra.slovo_s ? slovo : '', vzyata: vzT && vzT.s, gor: { ...gor }, luny: luny.map(q => ({ tip: q.tip, imya: q.imya, pod: q.pod, x: q.x, y: q.y })), imya: d && d.boj.imya, pod: d && d.boj.pod, n: d && d.n, pole: pole.length, ne: K.nebo, vsk: !!vsk }),
   };
 }
