@@ -7,8 +7,8 @@
 set -euo pipefail
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); KOREN=$(cd "$APP/.." && pwd)
 IMYA=${IGRA:-svobodno}; IGRA=$KOREN/proby/neon; [ "$IMYA" = neon ] || IGRA=$IGRA/$IMYA; THREE=$KOREN/proby/zaplyv/three.module.min.js; WWW=${WWW:-$APP/www}
-# Папки внутри игры, которые нужны ей самой: значки, шрифты, звуки, режимы кнопки «Игры». Любая другая папка — отдельная страница-проба.
-PAPKI_IGRY="ik shrift zvuki rezhimy"
+# Папки внутри игры, которые нужны ей самой: значки, шрифты, звуки, режимы кнопки «Игры», картины сети. Любая другая папка — отдельная страница-проба.
+PAPKI_IGRY="ik shrift zvuki rezhimy kartiny"
 [ -f "$IGRA/index.html" ] && [ -f "$THREE" ] || { echo "нет игры или three.js: $IGRA, $THREE"; exit 1; }
 rm -rf "$WWW"; mkdir -p "$WWW"
 # только то, что нужно игре на телефоне: без тестов, прогонов, документов и служебных файлов Godot
