@@ -24,7 +24,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   dom(0, P.hq_y, 'hq', 2, D.doma.hq.start);
   const A = D.urok || D.ur; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json)
   if (A) for (const [x, y, tip, n, zerk, vlad = 0] of A.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
-  if (A && A.chervo && D.chervo) { const [x, y, n] = A.chervo, a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
+  if (A && A.chervo && D.chervo) { const [x, y, n, v = 0] = A.chervo, a = doma.length; dom(x, y, 'chervo', v, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
   const tipy = ['korzina', 'korobok', 'katushka'];
   const par = A ? 0 : P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1));
   const ser = P.seredina[Math.floor(r() * P.seredina.length)];
@@ -43,7 +43,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   if (chv) { const C = D.chervo; // червоточина: зеркальная пара, по одной на каждой половине; искры из одной в другую прыгают мигом
     for (let i = 0; i < 80; i++) { const x = (r() * 2 - 1) * P.kraj_x, y = -(C.y[0] + r() * (C.y[1] - C.y[0])); if (!svobodno(x, y)) continue;
       const n = Math.round(C.garnizon[0] + r() * (C.garnizon[1] - C.garnizon[0])), a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; break; } }
-  if (D.syurpriz && doma.length >= 4) { doma[doma.length - 1].dar = doma[doma.length - 2].dar = true; } // подарок над последней парой ничьих
+  if (D.syurpriz && doma.length >= 4) { for (const d of doma.filter(d => d.tip !== 'chervo').slice(-2)) d.dar = true; } // подарок над последней парой ничьих
   if (D.sop) { // причуда соперника (lestnica.js): запас на Троне, Пушка с начала; конец червоточины Пушкой не становится
     doma[1].n += D.sop.start; if (D.sop.pushka) { const c = doma.filter(d => d.vlad === 0 && d.para == null).sort((a, b) => mezhdu(a, doma[1]) - mezhdu(b, doma[1]))[0]; if (c) { c.tip = 'katushka'; c.vlad = 2; c.n = D.lestnica.pushka_n; } } }
   if (D.cel && D.cel.tip === 'derzhis') doma[1].n = Math.round(doma[1].n * D.cel.k); // «Продержись»: у соперника в Ядре в k раз больше
@@ -370,10 +370,10 @@ const iskraStrazha = (S, D, d, o) => svVyhod(S, D, d, o, D.doma[d.tip]);
 function zahvatit(S, D, c, vlad, glub) { if (STR.upal(S, D, c, vlad, iskraStrazha)) return; c.zp = 0; /* «Промах заряжает»: заряд промахов — хозяина, при захвате он пропадает */
   const byl = c.vlad; c.vlad = vlad; c.n = 1; c.ochered = []; c.plan = null; c.zas = null; c.strel = 0.4; c.prosh = null; c.kor = null;
   S.sob.push({ tip: 'zahvat', dom: c.id, vlad, byl, glub }); svShram(S, D, c, byl, vlad); if (byl === 1) S.poteryano = (S.poteryano || 0) + 1; // для звёзд: игрок потерял планету
-  if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; // сюрприз в башне
+  if (c.dar && D.syurpriz) { c.dar = false; const Y = D.syurpriz, x = S.r(), chto = x < Y.shans[0] ? 'plus' : x < Y.shans[0] + Y.shans[1] ? 'vzryv' : 'kloun'; const kogo = []; // сюрприз в башне
     if (chto === 'plus') c.n += Y.plus; else if (chto === 'kloun') c.n = 1;
-    else for (const o of S.doma) if (o.vlad !== vlad && o !== c && mezhdu(o, c) <= Y.radius) o.n = Math.max(o.vlad ? 1 : 0, o.n - Y.vzryv / (D.doma[o.tip].bronya || 1));
-    S.sob.push({ tip: 'dar', dom: c.id, vlad, chto }); }
+    else for (const o of S.doma) if (o.vlad !== vlad && o !== c && mezhdu(o, c) <= Y.radius) { const do_ = o.n; o.n = Math.max(o.vlad ? 1 : 0, o.n - Y.vzryv / (D.doma[o.tip].bronya || 1)); kogo.push([o.id, Math.floor(do_ + 1e-6) - Math.floor(o.n + 1e-6)]); } /* kogo — с кого и сколько искр сняла волна: вид пишет число над планетой */
+    S.sob.push({ tip: 'dar', dom: c.id, vlad, chto, kogo }); }
   if (vlad === 1) { S.bezRad = 0; S.zahvatov = (S.zahvatov || 0) + 1; }
   const K = D.kombo; // серия: захваты подряд дают бонусных воинов — честно, обеим сторонам
   if (K && !(K.tolko_igrok && vlad !== 1)) { const q = (S.serii = S.serii || { 1: { n: 0, t: -99 }, 2: { n: 0, t: -99 } })[vlad]; q.n = S.t - q.t <= K.okno_s ? q.n + 1 : 1; q.t = S.t; if (vlad === 1) { S.kombo = q.n; S.komboMax = Math.max(S.komboMax || 0, q.n); }

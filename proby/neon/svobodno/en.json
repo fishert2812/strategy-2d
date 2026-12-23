@@ -36,7 +36,7 @@
   "lestnica": {"zvaniya":["Glimmer","Flame","Ray","Radiance","Glow","Sun"],"dalshe":"Network grows"},
   "soperniki": {"spisok":[{"imya":"Sleepy Core","nrav":"Thinks slowly and gets confused."},{"imya":"Lazy Core","nrav":"Its sparks fly slower than yours."},{"imya":"Scatterbrained Core","nrav":"Often hits the wrong target."},{"imya":"Fidgety Core","nrav":"Sends often, a little at a time."},{"imya":"Steady Core","nrav":"No weak spots, no tricks."},{"imya":"Nervous Core","nrav":"Moves more often than usual."},{"imya":"Dozing Core","nrav":"Sleeps long, then strikes nonstop."},{"imya":"Swift Core","nrav":"Its sparks fly faster than yours."},{"imya":"Tight Core","nrav":"Saves up sparks and strikes for sure."},{"imya":"Prickly Core","nrav":"Jabs without a break."},{"imya":"Rich Core","nrav":"Its Core starts with a pile of sparks."},{"imya":"Fertile Core","nrav":"Its Core grows like a Farm."},{"imya":"Rapid Core","nrav":"All its sparks fly as if from a Turbo."},{"imya":"Precise Core","nrav":"Makes no mistakes."},{"imya":"Hardy Core","nrav":"Its Core grows much faster than yours."},{"imya":"Sneaky Core","nrav":"Sits quiet, then strikes."},{"imya":"Fickle Core","nrav":"Now asleep, now on fire."},{"imya":"Shooting Core","nrav":"Starts the match with a Cannon."},{"imya":"Tenacious Core","nrav":"Its Core is full from the start."},{"imya":"Cold Core","nrav":"Makes no mistakes and flies fast."},{"imya":"Thrifty Core","nrav":"A full Core and precise math."},{"imya":"Greedy Core","nrav":"Fast and never full."},{"imya":"Bountiful Core","nrav":"A Farm-like Core, plus a Cannon."},{"imya":"Patient Core","nrav":"Waits long, strikes true."},{"imya":"Shrewd Core","nrav":"Makes no mistakes and thinks fast."},{"imya":"Boiling Core","nrav":"Its Core grows twice as fast, its sparks are quick."},{"imya":"Jet Core","nrav":"Turbo-speed sparks and quick thinking."},{"imya":"Explosive Core","nrav":"Rushes in at once, with sparks to spare."},{"imya":"Ancient Core","nrav":"Its Core grows twice as fast, with a Cannon of its own."},{"imya":"Heart of the Galaxy","nrav":"Fast, rich and ruthless."}]},
   "put": {"lor":"Light the stars. Reach the Heart of the Galaxy","final":"The galaxy is yours! The network now grows on its own: new levels without end.","titul":"Light of the Galaxy"},
-  "stol": {"hozyain":{"kom":"Only its sparks snowball.","kipyatok":"Only its planets boil over."}},
+  "stol": {"hozyain":{"kipyatok":"Only its planets boil over."}},
   "uroki": {"uzly":{"1":{"slovo":"Drag to the red Core. Hold longer to aim better"},"2":{"slovo":"Strike where the rival has few sparks"},"3":{"slovo":"Turbo sparks fly faster: get there first"},"5":{"slovo":"Take a spiral and drag from it into the other"},"7":{"slovo":"He fired: strike back along his trail"},"8":{"slovo":"Light the planets before time runs out"},"9":{"slovo":"Drag into the gift by your gate"},"13":{"slovo":"Wind turns the line: watch your aim line"},"19":{"slovo":"His long shot is visible: strike back fast"},"25":{"slovo":"A big long-range volley sows a new planet"}}},
   "sektora": {"spisok":[{"imya":"Rim"},{"imya":"Belt"},{"imya":"Currents"},{"imya":"Gravity"},{"imya":"Blaze"}]}
  },
@@ -46,7 +46,7 @@
   "razgon": {"imya":"Overdrive","chto":"the match speeds up every 15 seconds"},
   "veter": {"imya":"Wind","chto":"sparks drift sideways, and the wind keeps changing"},
   "kipyatok": {"imya":"Boil","chto":"a full planet fires sparks at the nearest rival planet on its own"},
-  "syurpriz": {"imya":"Surprise","chto":"a gift on a planet: sparks, a blast or a dud"},
+  "syurpriz": {"imya":"Gift","chto":"a gift on a planet: take it and rival planets nearby lose sparks"},
   "obmen": {"imya":"Great Swap","chto":"one side pushes hard and the planets swap sparks"}
  },
  "urovni": {
@@ -56,9 +56,9 @@
    {"imya":"Jump","urovni":["Jump","Ambush","Empty Barrel","Switch","Bridge"]},
    {"imya":"Trail","urovni":["Trail","Twins","Shield","Decoy","Last Trail"]},
    {"imya":"Gift","urovni":["Popper","Fuse","Mine","Nest","Guard"]},
-   {"imya":"Pincers","urovni":["The Nut","Anvil","Unclench","Shoulders","Nutcracker"]},
+   {"imya":"Row","urovni":["The Nut","Anvil","Unclench","Shoulders","Nutcracker"]},
    {"imya":"Wind","urovni":["Weathervane","Whisker","Off Target","Ricochet","Wind Road"]},
-   {"imya":"Swap","urovni":["Scales","The Cheap One","Wall","Outpost","Shore"]},
+   {"imya":"Doors","urovni":["Scales","The Cheap One","Wall","Outpost","Shore"]},
    {"imya":"Vortex","urovni":["Path","Head to Head","Foothold","Recoil","Vortex"]},
    {"imya":"Long Shot","urovni":["Counterblow","Umbrella","Barrier","Empty Core","Long-Range Fight"]},
    {"imya":"Buds","urovni":["Stem","Toss Over","Intercept","Nesting Doll","Garden"]},
