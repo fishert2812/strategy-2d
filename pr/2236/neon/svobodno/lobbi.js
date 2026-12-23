@@ -6,7 +6,7 @@ const SN = 'sn:'; // метка стихии в ключе карты
 export function sozdatLobbi(c) {
   const K = c.K, kor = document.createElement('div'); kor.id = 'most'; kor.hidden = true; document.body.appendChild(kor); const nazad = document.createElement('button'); nazad.className = 'mnaz'; nazad.textContent = '‹';
   let M = null, st = null, L = null, moyo = { g: 0, v: -1 }, zhiv = 0, poslano = 0, t00 = 0, kadrT = 0, ushel = false, slal = false, niti = [], grX = 0, zakrT = 0; const T = () => (performance.now() - t00) / 1000, drugKto = () => c.rol() === 'h' ? 2 : 1, yaKto = () => 3 - drugKto(), zerk = k => c.rol() === 'h' ? k : k ? 3 - k : 0;
-  const gruz = () => grX || (grX = Promise.all([import('./most_dvoih.js'), import('./rost.js'), fetch('most_dvoih.json').then(r => r.json())]).then(([m, r, d]) => { t00 = performance.now(); M = m.sozdatMost(kor, d, r.vyrastit); kor.appendChild(nazad); addEventListener('resize', razmer); razmer(); return M; }).catch(e => { grX = 0; throw e; }));
+  const gruz = () => grX || (grX = Promise.all([import('./most_dvoih.js?b=e547fd5'), import('./rost.js?b=e547fd5'), fetch('most_dvoih.json?b=e547fd5').then(r => r.json())]).then(([m, r, d]) => { t00 = performance.now(); M = m.sozdatMost(kor, d, r.vyrastit); kor.appendChild(nazad); addEventListener('resize', razmer); razmer(); return M; }).catch(e => { grX = 0; throw e; }));
   const razmer = () => { if (M) M.razmer(innerWidth, innerHeight, devicePixelRatio || 1); };
   const pole = kl => { const sn = String(kl).startsWith(SN), k = sn ? kl.slice(SN.length) : kl, p = c.polya().find(q => q.k === k) || c.najti && c.najti(k); if (!p) return { imya: c.T('novoe_pole'), doma: [], kamni: [] }; const yx = p.yadro || 0, d = [[yx, -6.4, 1, 0.95], [-yx, 6.4, 2, 0.95]], km = []; for (const [x, y, , , z, vl] of p.doma) { d.push([x, y, vl || 0, 0.62]); if (z) d.push([-x, -y, vl ? 3 - vl : 0, 0.62]); } for (const q of (p.sv && p.sv.kamni) || []) for (const s of [1, -1]) km.push({ x: s * (q.cx + (q.R || 0)), y: s * q.cy, r: q.r });
     return { imya: sn ? c.T('sverhnovaya') : p.imya, zvezda: sn, doma: d.map(([x, y, vlad, r]) => ({ x, y, vlad, r })), kamni: km }; }; // своё Ядро внизу у обоих: поле само на себя повёрнуто
@@ -22,7 +22,7 @@ export function sozdatLobbi(c) {
   function kadr() { kadrT = 0; if (kor.hidden || !st) return; shag(); if (!st) return; M.ris(T(), st); kadrT = requestAnimationFrame(kadr); }
   const skryt = () => { kor.hidden = true; document.body.classList.remove('most'); st = null; };
   function slova() { // одна мысль на строку: кто там, что в середине, что делать пальцу
-    const im = c.imya() || c.T('drug'), est = st.drug.est, tvoj = st.karty.length > 1 && L && L.vybor === yaKto() && st.vybral < 0, ego = L && L.vybor === drugKto() && st.vybral < 0, pob = st.pobeda, vs = c.SCH.vzyat(c.drugId()) || [0, 0], n = [1, 2].map(k => st.niti.filter(q => q === k).length), resh = !pob && Math.min(...n) === c.do_pobed - 1;
+    const im = (c.imya() || c.T('drug')).replace(/[<>&"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[ch]), est = st.drug.est, tvoj = st.karty.length > 1 && L && L.vybor === yaKto() && st.vybral < 0, ego = L && L.vybor === drugKto() && st.vybral < 0, pob = st.pobeda, vs = c.SCH.vzyat(c.drugId()) || [0, 0], n = [1, 2].map(k => st.niti.filter(q => q === k).length), resh = !pob && Math.min(...n) === c.do_pobed - 1;
     st.zovu = !est || !st.ya.gotov && (pob || !tvoj && !ego); const kn = st.karty[Math.max(0, st.vybral)] || { imya: '' };
     st.slova = { drug: [im, !est ? (c.rol() === 'h' && c.kod ? c.T('kod', { kod: c.kod() }) : '') : st.drug.gotov ? c.T('gotov') : ''], seredina: pob ? [c.T(pob === 1 ? 'seriya_tvoya' : 'seriya_druga'), c.T('vsego', { a: vs[0], b: vs[1] })] : tvoj ? [c.T('tvoj_vybor'), ''] : ego ? [c.T('drug_vybiraet'), ''] : resh ? [c.T('reshayushchij'), kn.imya] : [kn.imya, st.niti.length ? '' : c.T('do_pobed', { n: c.do_pobed })],
       ya: ushel ? [c.T('drug_ushel'), c.T('kosnis_pozvat')] : !est ? (slal ? [c.T('zhdem_druga'), c.T('kosnis_pozvat')] : [c.T('pozovi'), c.T('kosnis_ssylka')]) : !pob && tvoj ? [c.T('gde_otygraeshsya'), ''] : !pob && ego ? ['', ''] : st.ya.gotov ? [c.T('gotov_ya'), c.T('zhdem_druga')] : pob ? [c.T(pob === 1 ? 'eshche_seriya' : 'revansh'), c.T('kosnis')] : [c.T('kosnis'), ''] };
@@ -49,7 +49,7 @@ export function sozdatLobbi(c) {
     ushel() { ushel = true; if (st) { st.drug.est = 0; otmetit('drug', 0); otmetit('ya', 0); moyo.g = 0; if (L) L.got = { 1: 0, 2: 0 }; slova(); } }, zakryt() { zhiv = 0; L = null; niti = []; clearTimeout(zakrT); skryt(); },
     pismo(m) { if (m.t !== 'lb' && m.t !== 'lg') return false; zhiv = performance.now(); ushel = false;
       if (m.t === 'lb' && c.rol() === 'g' && Array.isArray(m.karty) && !c.idet()) { const nov = !L || L.nom !== m.nom; if (nov) moyo = { g: 0, v: -1 }; L = { nom: m.nom, karty: m.karty.slice(0, 3).map(String), vybor: m.vybor | 0, vyb: m.vyb | 0, got: m.got || {}, niti: (m.niti || []).slice(0, 9), vsego: Math.min(9, m.vsego | 0) || vsego(), pobeda: m.pobeda | 0 };
-        if (nov) { if (!st && c.byl()) return true; /* поле конца боя ещё видно */ const b = st; sobrat(false, 0); if (b && b.pobeda) Object.assign(st, { pobeda: b.pobeda, niti: b.niti }); if (b) st.nov = b.nov; slova(); pokazat(); } prinyatVybor(L.vybor === yaKto() ? moyo.v : L.vyb); otmetit('drug', L.got[1]); slova(); }
+        if (nov) { if (!st && c.byl()) return true; /* поле конца боя ещё видно */ const b = st; sobrat(false, 0); if (b && b.pobeda) Object.assign(st, { pobeda: b.pobeda, niti: b.niti }); if (b) st.nov = b.nov; slova(); pokazat(); } if (st) { prinyatVybor(L.vybor === yaKto() ? moyo.v : L.vyb); otmetit('drug', L.got[1]); slova(); } }
       else if (m.t === 'lg' && c.rol() === 'h' && L && m.nom === L.nom) { if (L.vybor === 2 && L.vyb < 0 && m.v >= 0 && m.v < L.karty.length) L.vyb = m.v | 0; L.got[2] = m.g ? 1 : 0; if (st) { prinyatVybor(L.vyb); otmetit('drug', L.got[2]); slova(); } } return true; },
   };
   const prinyatVybor = v => { if (st.karty.length > 1 && v >= 0 && st.vybral < 0) { st.vybral = v; st.vybT = T(); } };
@@ -64,3 +64,4 @@ export function sozdatLobbi(c) {
   kor.addEventListener('click', e => { if (e.target.closest('.mz u') && st) { c.smenit(); slova(); } });
   return E;
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;

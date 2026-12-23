@@ -1,13 +1,13 @@
 // Случайный бой (адрес ?karty=1; АРИЗ design/neon_svobodno/karty_sluchaj_2312/ariz_karty_sluchaj_2312.md): карту собирает karty.js, здесь — только игра с ней.
 // Поле и есть меню: пока игрок не выстрелил, бой стоит, камни ходят, кнопка у края меняет карту. Первый выстрел — согласие с картой.
 // Прогресс похода, звёзды и меру игрока случайный бой не трогает (itog.js → schet: партия с karta не в счёт).
-import { sozdat as sozdatKarty } from './karty.js';
+import { sozdat as sozdatKarty } from './karty.js?b=e547fd5';
 const PAMYAT = 'neon_karty', NACHATA = 'neon_karta_boj'; // NACHATA — карта, которую показали и не доиграли: перезагрузка и «Домой» её не теряют. PAMYAT — последние зёрна этого телефона: новая карта на них не похожа
 export function sozdat({ KJ, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk }) {
   const K = sozdatKarty(KJ); let kn = null, zhdu = null, tochka = null; // tochka — бой открыт точкой на сети: одно поле до ухода домой, кнопки «другая карта» нет
   const pov = zerno => { const k = K.karta(zerno), stol = k.zakony.find(z => D.opyty.some(o => o.k === z && o.zakon)) || ''; // закон стола (ветер, ком…) игра берёт как zakon, законы выстрела — галочками zk
-    return { semya: zerno % 1e9, stupen: KJ.igra.stupen, uzel: 0, zakon: stol, stol: '', ur: 0, karta: zerno, imyaKarty: k.imya, pole: { doma: k.doma, sv: k.sv }, zk: k.zakony.filter(z => z !== stol) }; };
-  function nachat(zerno = null) { if (tochka && zerno == null) zerno = tochka.zerno; if (zerno == null && !zhdu && !partiyaKarty()) zerno = hran(NACHATA) || null; const ist = hran(PAMYAT) || []; if (zerno == null) { zerno = K.sleduyushchaya(ist, 'boj', Math.floor(Math.random() * 2 ** 32)); hran(PAMYAT, [...ist, zerno].slice(-KJ.dalshe)); }
+    return { semya: zerno % 1e9, stupen: KJ.igra.stupen, uzel: 0, zakon: stol, stol: '', ur: 0, karta: zerno, imyaKarty: k.imya, pole: { doma: k.doma, sv: k.sv, yadro: k.yadro }, zk: k.zakony.filter(z => z !== stol) }; };
+  function nachat(zerno = null) { if (tochka && zerno == null) zerno = tochka.zerno; if (zerno == null && !zhdu && !partiyaKarty()) { zerno = hran(NACHATA) || null; if (zerno != null && !K.karta(zerno)) zerno = null; /* поле ушло из запаса после обновления: берём новое, а не пустой экран */ } const ist = hran(PAMYAT) || []; if (zerno == null) { zerno = K.sleduyushchaya(ist, 'boj', Math.floor(Math.random() * 2 ** 32)); hran(PAMYAT, [...ist, zerno].slice(-KJ.dalshe)); }
     novaya(pov(zerno)); zhdu = S(); zhdu.zhdet = vystrel; if (!tochka) hran(NACHATA, zerno); knopka(); return zerno; }
   const partiyaKarty = () => { const p = partiya(); return p && p.karta != null; };
   const stoit = () => !!(zhdu && zhdu === S() && !zhdu.poslano && !zhdu.itog);
@@ -27,3 +27,4 @@ export function sozdat({ KJ, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk 
     kadr(dt) { if (zhdu && zhdu.itog) { if (tochka) zapisat(zhdu); else hran(NACHATA, 0); zhdu = null; } const vidna = stoit() && !tochka; if (kn && kn.classList.contains('on') !== vidna) kn.classList.toggle('on', vidna); if (!stoit()) return false; const s = S(); if (!P().veter) s.t += dt; return true; },
   };
 }
+;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;
