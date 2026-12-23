@@ -9,26 +9,29 @@ html, body { margin: 0; height: 100%; background: #04060c; overflow: hidden; tou
 #boj { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 9000; opacity: 0; pointer-events: none; transition: opacity .25s } #boj.on { opacity: 1; pointer-events: auto } #boj.spit { visibility: hidden }
 #netu { position: fixed; z-index: 9001; left: 32px; right: 32px; top: calc(env(safe-area-inset-top) + 56px); padding: 14px; border-radius: 18px; background: #18243a; color: #e9edf7; font: 500 16px/1.35 Inter, system-ui; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s } #netu.on { opacity: 1 }
 </style></head><body><div id="netu"></div><script type="module">
-import { sozdat as glavnyj } from './ekran_glavnyj.js'; import { sozdat as dvoih } from './ekran_dvoih.js'; import { sozdat as sKem } from './ekran_s_kem.js';
-const js = async u => (await fetch(u)).json(), [KG, KD, KS, PV, P] = await Promise.all([js('ekran_glavnyj.json'), js('ekran_dvoih.json'), js('ekran_s_kem.json'), js('polya_vdvoem.json'), fetch('proba.js').then(r => r.text()).then(t => t.match(/var P = '([^']+)'/)[1])]);
+import { sozdat as glavnyj } from './ekran_glavnyj.js'; import { sozdat as dvoih } from './ekran_dvoih.js'; import { sozdat as sKem } from './ekran_s_kem.js'; import { sozdat as igryE } from './ekran_igry.js';
+const js = async u => (await fetch(u)).json(), [KG, KD, KS, KI, PV, P] = await Promise.all([js('ekran_glavnyj.json'), js('ekran_dvoih.json'), js('ekran_s_kem.json'), js('ekran_igry.json'), js('polya_vdvoem.json'), fetch('proba.js').then(r => r.text()).then(t => t.match(/var P = '([^']+)'/)[1])]);
 const sp = (PV.spisok || PV).filter(p => p.doma), yaz = 'ru', planeta = (x, y, g) => ({ r: x || y ? .55 : .75, chislo: g, znak: x || y ? (Math.abs(x) > 3 ? 'plus' : undefined) : 'crosshair' });
 const pole = i => { const doma = []; for (const [x, y, , g, z, v] of sp[i % sp.length].doma) { doma.push({ x, y, ...planeta(x, y, g), vlad: v || 0 }); if (z) doma.push({ x: -x, y: -y, ...planeta(x, y, g), vlad: v ? 3 - v : 0 }); } return { doma }; };
-let vzyato = 32, nP = 0, schet = [7, 4], igra = 'boj', imya = 'Игрок', drug = 'Давид', ekran = null, otkuda = 'glav', ch = 0, vyb = 0;
+let rz = '', bylR = false, vzyato = 32, nP = 0, schet = [7, 4], igra = 'boj', imya = 'Игрок', drug = 'Давид', ekran = null, otkuda = 'glav', ch = 0, vyb = 0;
 const druzya = [{ id: 'a', imya: 'Давид', v: 1, schet: [44, 64] }, { id: 'b', imya: 'Марина', v: 0, schet: [3, 1] }];
 const netu = t => { const e = document.getElementById('netu'); e.textContent = t; e.classList.add('on'); clearTimeout(ch); ch = setTimeout(() => e.classList.remove('on'), 2200); };
 const pokazat = (E, s) => { const st = ekran; ekran = E; E.vid(s); if (st && st !== E) st.zakryt(); };
-const domoj = (nov = 0) => pokazat(G, { vzyato, nov, zerno: 7, vdvoem: { imya: 'Давид', druzya: 1 }, igry: null });
+const domoj = (nov = 0) => pokazat(G, { vzyato, nov, zerno: 7, vdvoem: { imya: 'Давид', druzya: 1 }, igry: { eshche: 3 } });
 let sD = ''; const vdvoem = (s, o = {}) => pokazat(D, { s: sD = s, imya: drug, schet, pole: pole(nP), polya: [pole(nP + 1), pole(nP + 2), pole(nP + 4)], igra, oboim: s[0] === 'D', kod: '47743', ...o });
 const kem = kod => pokazat(N, { druzya, imya, kod: kod || null });
-const G = glavnyj({ K: KG, yaz, kasanie: k => k === 'glav' ? vBoj(G, 'glav') : k === 'vdvoem' ? vdvoem('D3') : netu(k === 'projdennye' ? 'Пройденные бои ещё не готовы' : 'Настройки ещё не готовы') });
+const G = glavnyj({ K: KG, yaz, kasanie: k => k === 'glav' ? vBoj(G, 'glav') : k === 'vdvoem' ? vdvoem('D3') : k === 'igry' ? igry() : netu(k === 'projdennye' ? 'Пройденные бои ещё не готовы' : 'Настройки ещё не готовы') });
 const D = dvoih({ K: KD, yaz, kasanie: (k, n) => { if (k === 'nazad') domoj(); else if (k === 'imya') kem(); else if (k === 'glav' && sD === 'D3') { vdvoem('D4'); setTimeout(() => ekran === D && sD === 'D4' && vBoj(D, 'dvoih'), 1400); } else if (k === 'glav' && sD === 'D4') vdvoem('D3'); else if (k === 'glav') vBoj(D, 'dvoih'); else if (k === 'pole') { nP = (nP + 1) % sp.length; vdvoem(sD); } else if (k === 'vybor') { nP += [1, 2, 4][n]; vdvoem('D8'); } else if (k === 'igra') { igra = n; vdvoem(sD); netu('Здесь бой будет обычный'); } } });
+const igry = v => pokazat(I, { igry: {}, vernulsya: v });
+const I = igryE({ K: KI, yaz, kasanie: (k, n) => { if (k === 'nazad') domoj(); else if (!idyot && !rz) { rz = n; F.className = ''; gotov = false; F.src = `rezhimy/?r=${n}`; I.vhod(n, () => {}); } } });
 const N = sKem({ K: KS, yaz, kasanie: (k, n) => { if (k === 'nazad') vdvoem('D3'); else if (k === 'drug') { drug = druzya.find(d => d.id === n).imya; vdvoem('D3'); } else if (k === 'kod_otkryt') kem({ stroka: '' }); else if (k === 'kod') { kem({ stroka: 'ishchem' }); setTimeout(() => ekran === N && kem({ stroka: 'net_koda' }), 1500); } else if (k === 'imya') imya = n; else if (k === 'novyj') netu('Ссылку другу эта проба не отправляет'); else if (k === 'ubrat') netu('В пробе друзья остаются'); } });
 // бой — настоящая игра в своей рамке: грузится заранее, стоит на паузе и спит, пока её не видно
 const F = document.createElement('iframe'); F.id = 'boj'; F.className = 'spit'; let nB = 0, gotov = false, idyot = false, zhdu = false;
 const W = () => F.contentWindow, q = s => { try { return W().document.querySelector(s); } catch (_) { return null; } };
-const zapas = () => { gotov = idyot = false; F.className = ''; const z = (k, v) => localStorage.setItem(P + k, v), n = [5, 8, 6, 9][nB++ % 4]; /* бой в пробе из начала похода: поле спокойное, без законов */ z('_gotovo', '1'); z('neon_zv_urovni', '{"1.1":3}'); z('neon_blok', JSON.stringify({ blok: Math.floor(n / 5) + 1, uroven: n % 5 + 1, boss: 0 })); localStorage.removeItem(P + 'neon_otlozh'); F.src = 'index.html?test=1&r=' + Date.now(); };
-setInterval(() => { const m = q('#menu'), pz = q('#pz'); if (!m || !W().__neon) return; const vBoyu = !m.classList.contains('on') && pz && pz.getClientRects().length && W().__neon.S;
-  if (!gotov && !idyot) { const g = q('#menu.on.dom .gl'); if (g) g.click(); } // прежний дом игры здесь не показываем: сразу в бой
+let tZ = 0; const zapas = () => { if (rz) return; tZ = Date.now(); gotov = idyot = false; F.className = ''; const z = (k, v) => localStorage.setItem(P + k, v), n = [5, 8, 6, 9][nB++ % 4]; /* бой в пробе из начала похода: поле спокойное, без законов */ z('_gotovo', '1'); z('neon_zv_urovni', '{"1.1":3}'); z('neon_blok', JSON.stringify({ blok: Math.floor(n / 5) + 1, uroven: n % 5 + 1, boss: 0 })); localStorage.removeItem(P + 'neon_otlozh'); F.src = 'index.html?test=1&r=' + Date.now(); };
+setInterval(() => { if (rz) { let l = ''; try { l = W().location.pathname + W().document.readyState; } catch (_) { return; } if (/rezhimy/.test(l) && !(bylR && W().document.querySelector('.rz-vybor'))) { if (F.className !== 'on' && W().document.querySelector('.rz-pz')) { F.className = 'on'; setTimeout(() => rz && ekran.zakryt(), 350); bylR = true; } } else if (bylR) { const k = rz; rz = ''; bylR = false; F.className = ''; igry(k); setTimeout(zapas, 400); } return; }
+  const m = q('#menu'), pz = q('#pz'); if (!m || !W().__neon) return; const vBoyu = !m.classList.contains('on') && pz && pz.getClientRects().length && W().__neon.S;
+  if (!gotov && !idyot) { const n = q('.gv:not([hidden]) [data-k=glav]'), g = q('#menu.on.dom .gl'); if (n) n.click(); else if (g && Date.now() - tZ > 6000) g.click(); } // прежний дом игры здесь не показываем: сразу в бой
   if (!gotov && vBoyu) { gotov = true; if (!zhdu) pz.click(); else { zhdu = false; vklyuchit(); } }
   if (gotov && !idyot && !zhdu && q('#menu.on .pzs') && F.className === '') F.className = 'spit';
   const S = W().__neon.S; if (idyot && !itogT && S && S.itog) itogT = setTimeout(() => konec(S.itog === 1 ? 1 : 2), 1900); // итог в новом виде ещё не собран: свет победы — сразу на главном
@@ -40,6 +43,6 @@ let itogT = 0; function konec(kto) { // 1 — я победил, 2 — прои�
   setTimeout(zapas, 400); }
 const vklyuchit = () => { idyot = true; const d = q('#menu.on [data-m="dalshe"]'); if (d) d.click(); F.className = 'on'; setTimeout(() => idyot && ekran.zakryt(), 350); /* под боем экран не рисуется */ };
 function vBoj(E, o) { if (idyot || zhdu || vyb) return; otkuda = o; vyb = 1; F.classList.remove('spit'); E.vhod(poleBoya() || pole(nP), () => { vyb = 0; if (gotov) vklyuchit(); else zhdu = true; }); }
-const poleBoya = () => { try { return { doma: W().__neon.S.doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: .55, vlad: d.vlad, chislo: Math.floor(d.n) })) }; } catch (_) { return null; } };
+const poleBoya = () => { try { return { doma: W().__neon.S.doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: .55, vlad: d.vlad, znak: { katushka: 'crosshair', korzina: 'plus', korobok: 'chevrons-right', portal: 'shell' }[d.tip], chislo: Math.floor(d.n) })) }; } catch (_) { return null; } };
 document.body.append(F); domoj(); setTimeout(zapas, 600); window.__ekr = { F, sost: () => ({ gotov, idyot, zhdu, vzyato, schet, ekran: ekran === G ? 'glav' : ekran === D ? 'dvoih' : 'kem', kl: F.className }) };
 </script></body></html>
