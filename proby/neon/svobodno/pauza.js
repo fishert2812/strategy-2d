@@ -10,8 +10,8 @@ addEventListener('pointerdown', e => { brosit(); const b = e.target.closest && e
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, brosit, true);
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzs [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // с клавиатуры и из VoiceOver (detail 0) — сразу
 
-// zag — заголовок, pod — готовая разметка под ним, glav и prochie — кнопки { m, t, cena, teryaet }, zvuk — { m, t }
-export const vid = ({ zag, pod = '', glav, prochie, zvuk }) => `<div class="pzs"><h1>${chisto(zag)}</h1>${pod}<button class="gl" data-m="${glav.m}">${chisto(glav.t)}</button><div class="pzr">${prochie.map(k => `<button class="vtor" data-m="${k.m}"${k.teryaet ? ' data-derzhi="1"' : ''}><b>${chisto(k.t)}</b>${k.cena ? `<small>${chisto(k.cena)}</small>` : ''}</button>`).join('')}</div>${zvuk ? `<button class="pzz" data-m="${zvuk.m}">${chisto(zvuk.t)}</button>` : ''}</div>`;
+// zag — заголовок, pod — готовая разметка под ним, glav (может не быть) и prochie — кнопки { m, t, cena, teryaet }, zvuk — { m, t }
+export const vid = ({ zag, pod = '', glav, prochie, zvuk }) => `<div class="pzs"><h1>${chisto(zag)}</h1>${pod}${glav ? `<button class="gl" data-m="${glav.m}">${chisto(glav.t)}</button>` : ''}<div class="pzr">${prochie.map(k => `<button class="vtor" data-m="${k.m}"${k.teryaet ? ' data-derzhi="1"' : ''}><b>${chisto(k.t)}</b>${k.cena ? `<small>${chisto(k.cena)}</small>` : ''}</button>`).join('')}</div>${zvuk ? `<button class="pzz" data-m="${zvuk.m}">${chisto(zvuk.t)}</button>` : ''}</div>`;
 
 let idet = null; // отсчёт один: новый снимает прежний
 // mesto() → { x, y, r } своего Ядра на экране, pusk() пускает время. Возвращает отмену (открыли паузу снова, ушли домой).
