@@ -43,7 +43,7 @@ if git rev-parse -q --verify "$base" >/dev/null && [[ "${PR_LABELS:-}" != *big* 
   echo "  строк кода против ${base#origin/}: $lines"
 fi
 
-# 7. Полная проверка со всеми защитами не пропала: full.yml раз в час гонит check.sh с CHECK_FULL=1.
+# 7. Полная проверка со всеми защитами не пропала: full.yml раз в сутки гонит check.sh с CHECK_FULL=1.
 fy=.github/workflows/full.yml
 if [ ! -f $fy ]; then bad "нет $fy — полная проверка не идёт"; else
   grep -qE "^\s*- cron: '[^']+'" $fy || bad "в $fy нет расписания cron"
