@@ -27,6 +27,10 @@ const PODSTUP = {
   shchit(m) { m.dom(m.mezh(-0.3, 0.3), -m.mezh(2.9, 3.2), m.odin(['korzina', 'katushka']), m.cel(5, 8), true, m.da(0.5) ? 1 : 0); m.dom(m.znak() * m.mezh(2.4, 3.3), -m.mezh(1.9, 3.6), 'korzina', m.cel(...m.G.blizko), true); }, // планета на прямой между Ядрами
   krepost(m) { const x = m.mezh(1.6, 1.9); for (const s of [-1, 1]) m.dom(s * x, -6.8, 'korzina', m.cel(...m.G.svoya), true, 1); m.dom(m.znak() * m.mezh(1.8, 3.2), -m.mezh(2.2, 3), m.odin(['korobok', 'katushka']), m.cel(...m.G.daleko), true); }, // две свои планеты с первой секунды
   desant(m) { m.dom(m.znak() * m.mezh(2.6, 3.4), m.mezh(1, 2.2), 'korzina', m.cel(2, 4), true, 1); m.dom(m.znak() * m.mezh(1.6, 3), -m.mezh(3, 4), m.odin(['korzina', 'korobok']), m.cel(...m.G.blizko), true); }, // твоя планета уже стоит на его стороне, его — на твоей
+  venec(m) { const R = m.mezh(2.5, 2.8), f = m.mezh(-0.15, 0.15); for (const a of [0.42, PI / 2, PI - 0.42]) m.dom(R * Math.cos(a + f), -YADRO + R * Math.sin(a + f), a === PI / 2 ? m.odin(['korzina', 'korobok']) : 'korzina', m.cel(3, 7), true); }, // три дешёвые планеты венцом вокруг своего Ядра: какую первой
+  reka(m) { const s = m.znak(), a = m.mezh(0.62, 0.95), R = [m.mezh(2.1, 2.5), m.mezh(4.4, 4.9)]; R.forEach((q, i) => m.dom(s * q * Math.sin(a), -q * Math.cos(a), i ? 'korzina' : m.odin(['korobok', 'korzina', 'katushka']), i ? m.cel(3, 6) : m.cel(...m.G.daleko), true)); }, // цепь наискосок через всё поле, два угла пусты
+  poyas(m) { const y = m.mezh(1.1, 1.35), n = m.znak() * m.mezh(0, 0.35), t = m.cel(0, 2); [-2.9, -0.1, 2.7].forEach((x, i) => m.dom(x + m.mezh(-0.2, 0.2), -y - x * n * 0.4, i === t ? 'korobok' : 'korzina', m.cel(5, 9), true)); }, // граница: все планеты стеной посередине, дома пусто
+  karman(m) { const x = m.mezh(2.9, 3.3); for (const s of [-1, 1]) m.dom(s * x, -m.mezh(5.2, 6), 'korzina', m.cel(3, 6), true); m.dom(m.znak() * m.mezh(1.4, 3), -m.mezh(1.7, 2.4), m.odin(['korobok', 'katushka']), m.cel(...m.G.daleko), true); }, // тихие карманы по бокам Ядра против одного дерзкого места впереди
 };
 const KRAJ_ = {
   net() {},
@@ -49,7 +53,7 @@ export function sozdat(KJ) {
     const doma = [], sv = { kamni: [], portaly: [], zerkala: [] }; let brak = 0; const M = krosh ? KJ.kroshki.mezhdu : KJ.mezhdu, RP = krosh ? 0.4 : R_PL;
     const m = { doma, sv, G: KJ.garn, r, brak: () => brak,
       mezh: (a, b) => a + r() * (b - a), cel: (a, b) => a + Math.floor(r() * (b - a + 1)), da: p => r() < p, znak: () => r() < 0.5 ? -1 : 1, odin: L => L[Math.floor(r() * L.length)],
-      svobodno(x, y, zerk) { if (Math.abs(x) > KRAJ + 0.3 || Math.abs(y) > 7) return false; const m2 = zerk ? 2 * Math.hypot(x, y) >= M : true; return m2 && [[0, -YADRO], [0, YADRO]].every(p => dal(...p, x, y) >= (krosh ? 1.75 : 1.95)) && doma.every(d => dal(d[0], d[1], x, y) >= M && (!d[4] || dal(-d[0], -d[1], x, y) >= M)); },
+      svobodno(x, y, zerk) { if (Math.abs(x) > 3.7 || Math.abs(y) > 7) return false; const m2 = zerk ? 2 * Math.hypot(x, y) >= M : true; return m2 && [[0, -YADRO], [0, YADRO]].every(p => dal(...p, x, y) >= (krosh ? 1.75 : 1.95)) && doma.every(d => dal(d[0], d[1], x, y) >= M && (!d[4] || dal(-d[0], -d[1], x, y) >= M)); },
       dom(x, y, tip, n, zerk, vlad = 0) { x = okr(x); y = okr(y); if (!m.svobodno(x, y, zerk)) { brak++; return false; } doma.push([x, y, tip, n, zerk, vlad]); return true; },
       krosha(x, y) { m.dom(Math.max(-3.7, Math.min(3.7, x)), y, doma.length === 3 ? 'korobok' : 'korzina', m.cel(...KJ.kroshki.garn), true); },
       kamen(k) { const o = {}; for (const q in k) o[q] = okr(k[q]); sv.kamni.push(o); }, 
@@ -84,10 +88,13 @@ export function sozdat(KJ) {
     if (K.lico.z.includes('syurpriz')) { const i = doma.map((d, j) => d[4] && !d[5] ? j : -1).filter(j => j >= 0).pop(); if (i != null) doma.push(...doma.splice(i, 1)); } // подарок игра кладёт на две последние планеты списка: последней обязана быть зеркальная ничья пара
     return { zerno, rezhim, v: KJ.v, imya: K.imya, lico: K.lico, doma, sv: K.m.sv, zakony: K.lico.z.slice() }; }
   const pohozhe = (a, b) => (a.s === b.s ? V.s : 0) + (a.b === b.b ? V.b : 0) + (a.f === b.f ? V.f : 0) + (a.z.join() === b.z.join() ? V.z : 0); // 0 — разные во всём, 1 — те же детали
+  // Рисунок поля — где стоят планеты. Далеко ли один рисунок от другого: до ближайшей планеты в среднем, в клетках; зеркальное поле — то же поле.
+  const tochki = k => k.doma.flatMap(d => d[4] ? [[d[0], d[1]], [-d[0], -d[1]]] : [[d[0], d[1]]]), odnost = (p, q) => p.reduce((s, x) => s + Math.min(...q.map(y => dal(x[0], x[1], y[0], y[1]))), 0) / p.length;
+  const daleko = (a, b) => { const p = tochki(a), q = tochki(b), z = q.map(([x, y]) => [-x, y]); return Math.min(odnost(p, q) + odnost(q, p), odnost(p, z) + odnost(z, p)) / 2; };
   // Следующее зерно из запаса: из 24 случайных берём самое непохожее на прошлые карты; чем карта ближе в истории, тем важнее на неё не походить.
-  function sleduyushchaya(istoriya = [], rezhim = 'boj', sluchaj = 0, { bezZakonov = false } = {}) { const Z = KJ.zapas[rezhim] || [], r = rng(sluchaj >>> 0); if (!Z.length) return null; const H = istoriya.slice(-KJ.dalshe).reverse().map(z => karta(z, rezhim)).filter(Boolean).map(k => k.lico); let best = null, bz = 1e9;
-    for (let i = 0, n = 0; i < 200 && n < 24; i++) { const z = Z[Math.floor(r() * Z.length)]; if (istoriya.includes(z) && Z.length > KJ.dalshe) continue; const k = karta(z, rezhim); if (!k || bezZakonov && k.zakony.length) continue; n++; const c = H.reduce((s, l, j) => s + pohozhe(k.lico, l) ** 2 / (1 + j), 0); if (c < bz) { bz = c; best = z; } }
+  function sleduyushchaya(istoriya = [], rezhim = 'boj', sluchaj = 0, { bezZakonov = false } = {}) { const Z = KJ.zapas[rezhim] || [], r = rng(sluchaj >>> 0); if (!Z.length) return null; const H = istoriya.slice(-KJ.dalshe).reverse().map(z => karta(z, rezhim)).filter(Boolean); let best = null, bz = 1e9;
+    for (let i = 0, n = 0; i < 200 && n < 24; i++) { const z = Z[Math.floor(r() * Z.length)]; if (istoriya.includes(z) && Z.length > KJ.dalshe) continue; const k = karta(z, rezhim); if (!k || bezZakonov && k.zakony.length) continue; n++; const c = H.reduce((s, l, j) => s + (pohozhe(k.lico, l.lico) ** 2 + V.risunok * Math.max(0, 1 - daleko(k, l) / V.risunok_kl) ** 2) / (1 + j), 0); if (c < bz) { bz = c; best = z; } }
     return best; }
   const otpechatok = (rezhim = 'boj') => { let h = 2166136261; for (const z of KJ.zapas[rezhim] || []) { const s = JSON.stringify(karta(z, rezhim)); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); } return h >>> 0; }; // сверка запаса: любая правка деталей меняет число
-  return { karta, sleduyushchaya, pohozhe, otpechatok };
+  return { karta, sleduyushchaya, pohozhe, daleko, otpechatok };
 }
