@@ -13,4 +13,4 @@ export function sozdat(GS, K) {
     novosti(sp) { const vid = chit(K.klyuch + '_v'); let n = 0; for (const q of Array.isArray(sp) ? sp : []) if (q && q.kod && !vid.includes(q.kod)) { vid.push(q.kod); this.polozhit({ rod: 'studiya', kod: String(q.kod), imya: q.imya || '', chto: q.chto || 'boj' }); n++; } if (n) pis(K.klyuch + '_v', vid.slice(-50)); return n; }, // письмо студии приходит один раз
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7adc6de'] = 1;

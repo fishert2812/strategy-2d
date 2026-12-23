@@ -2,7 +2,7 @@
 // Планету срывает ОДИН залп, который сильнее её хватки: мелкие удары зарастают, скорость пальца ничего не даёт. Лишние искры летят дальше и срывают следующую.
 // Спелая, которую не тронули, пускает рядом новую: гроздь растёт сама. Поэтому каждый миг выбор — бросить сейчас или дать вырасти.
 // Числа — rezhimy.json → loza. АРИЗ: design/rezhimy_2212/ariz_grozd_pravilo_2312.md
-import { rng, mezh, dal, zazhat } from './boj.js?b=e547fd5';
+import { rng, mezh, dal, zazhat } from './boj.js?b=7adc6de';
 const Q = S => S.Z;
 
 export function novyj(K, seed, sila = 0.3, vers = null) { const Z = { ...K.loza, ...(vers && K.loza.versii[vers] || {}) }, P = K.pole, r = rng(seed), S = { K, Z, R: 'grozd', r, t: 0, sila, pl: [], iskry: [], sob: [], itog: 0, takt: 0, nomer: 1, botT: { 1: 1, 2: Z.start_s }, zam: { 1: null, 2: null } };
@@ -61,4 +61,4 @@ export function otpadet(S, c) { if (!c.vlad || !c.doma || c.tip === 'hq') return
 export function estCel(S, d, ux, uy) { const o = Math.atan2(uy, ux); return [0, 0.06, -0.06].some(e => sorvyot(S, d, Math.cos(o + e), Math.sin(o + e), 1).length > 0); }
 export function bot(S, kto, sila = S.sila) { const Z = Q(S), q = S.zam[kto]; if (q && S.t >= q.t) { S.zam[kto] = null; const a = S.pl[q.a]; if (a.vlad === kto && spela(S, a)) { const u = Math.atan2(q.c.y - a.y, q.c.x - a.x) + (S.r() + S.r() + S.r() - 1.5) * mezh(...Z.drozh, sila); zalp(S, q.a, Math.cos(u), Math.sin(u), q.s.filter(i => S.pl[i].vlad === kto)); } }
   if (S.t < S.botT[kto] || S.zam[kto]) return; S.botT[kto] = S.t + mezh(...Z.pauza, sila) * (0.7 + S.r() * 0.6); const h = hod(S, kto, sila, { cena: mezh(...Z.terpit, sila), shchedr: mezh(...Z.shchedr, sila) }); if (h) { const p = mezh(...Z.pokaz, sila); h.a.zamah = p; for (const i of h.s) S.pl[i].zamah = p; S.zam[kto] = { a: h.a.id, c: h.c, s: h.s, t: S.t + p }; } /* замах виден: успеешь ударить по замахнувшейся — залпа не будет */ }
-;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7adc6de'] = 1;

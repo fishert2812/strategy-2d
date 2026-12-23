@@ -16,6 +16,8 @@ async function para({ bezHodov = false, bezBystrogo = false, bezKlyucha = false,
   await A.goto(URL0 + '&profil=a&polya=karusel'); await A.waitForSelector('button[data-m="drug"]', { timeout: 60000 }); await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]');
   await A.waitForFunction(() => window.__onlajn.sost().kod, null, { timeout: 15000 }); const kod = await A.evaluate(() => window.__onlajn.sost().kod); await B.goto(URL0 + '&profil=b&drug=' + kod);
   await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().put === 'pryamo', null, { timeout: 60000 }))); await A.waitForTimeout(600);
+  // Потерянное письмо открытия канал шлёт снова через ~1 с (замер 23.12: 1076 мс у одного из двоих), поэтому ждём само открытие, а не миг. Не открылся за 15 с — красное ниже.
+  if (!bezKlyucha) await Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn.sost().pr.bystryj(), null, { timeout: 15000 }).catch(() => {})));
   const est = await Promise.all([A, B].map(p => p.evaluate(() => window.__onlajn.sost().pr.bystryj())));
   for (const p of [A, B]) await p.evaluate(() => { window.__hod = 0; window.__bot = setInterval(() => { const s = window.__onlajn.sost(); if (!s.igra) return; const S = s.rol === 'g' ? s.V : s.K, moi = S.doma.filter(d => d.vlad === 1 && d.n >= 3); if (!moi.length) return;
     const d = moi[window.__hod % moi.length], c = S.doma.filter(q => q.vlad === 0).sort((p, q) => Math.hypot(p.x - d.x, p.y - d.y) - Math.hypot(q.x - d.x, q.y - d.y))[0] || S.doma.find(q => q.vlad !== 1); if (c && window.__onlajn.ON.poslat(S, null, d.id, c.id, false, { x: c.x, y: c.y, cel: -1 })) window.__hod++; }, 330); });

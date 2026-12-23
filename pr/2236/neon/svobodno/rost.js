@@ -71,4 +71,4 @@ export function vyrastit(vid, zerno, K, nebo) {
   const dorogi = [...put([[0, 0]]).d], W = [...U], chi = [...chej], sd = [...sdvig]; if (vid !== 'slizevik') perevyazat(k, r, { U: W, sos, dorogi, chej: chi, sdvig: sd, okras });
   return { U: W, rebra: okras, boi, puti, tochki: T, dorogi, chej: chi, sdvig: sd };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7adc6de'] = 1;

@@ -1,8 +1,8 @@
 // dom_sceny.js — входы режимов внутри сети (дом «Сеть», dom_seti.js): одно движение и три роли. Голубой узел — я, розовый — враг, серый — ничей. Сцена повторяется, в покое стоит на понятном кадре.
-import { pyatno } from './nebo_igroka.js?b=e547fd5';
+import { pyatno } from './nebo_igroka.js?b=7adc6de';
 const YA = '#4fd0ff', VRAG = '#ff4f86', NIK = '#a9b0e0', TAU = 6.2832, lim = v => Math.min(1, Math.max(0, v)), mezh = (t, a, b) => { t = lim((t - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const KRUG = { sverhnovaya: 4.4, zagovor: 4.8, brosok: 3.6, grozd: 5 };
-export function sozdatSceny(X) {
+export function sozdatSceny(X, N) { // N — neon.json → dom_set.uzel
   let A = 1; // общая яркость сцены
   const svet = (x, y, r, c, a) => { if (a < 0.01 || r <= 0) return; X.globalAlpha = Math.min(1, a * A); X.drawImage(pyatno(c), x - r, y - r, r * 2, r * 2); };
   const nit = (a, b, c, w, al) => { if (al < 0.01) return; X.lineCap = 'round'; for (const [q, cc, k] of [[w * 4, c, 0.15], [w * 1.7, c, 0.7], [w * 0.6, '#ffffff', 0.6]]) { X.globalAlpha = Math.min(1, al * k * A); X.strokeStyle = cc; X.lineWidth = q; X.beginPath(); X.moveTo(...a); X.lineTo(...b); X.stroke(); } };
@@ -30,11 +30,22 @@ export function sozdatSceny(X) {
   // веточка, которой вход держится за сеть: одна тусклая для всех, чтобы не спорила с сетью
   E.stebel = (a, b, g, f = -1) => { X.save(); X.globalCompositeOperation = 'lighter'; duga(a, b, '#6f86d8', 1, 0.45, g); if (f >= 0 && f <= 1) svet(...nakrivoj(a, b, g, f), 9, '#ffffff', 1); X.restore(); };
   E.vetka = (a, b, g, al) => duga(a, b, '#3fe8d0', 1.8, al, g);
-  // Клетка режима: свой цвет и оболочка, внутри идёт сама игра
-  const CR = '#27d8c6', otr = {}, otrostok = (ax, ay, bx, by, wa, wb, al, iz) => { const mx = (ax + bx) / 2 - (by - ay) * iz, my = (ay + by) / 2 + (bx - ax) * iz; for (const [c, k, a] of [[CR, 3.2, 0.16], [CR, 1, 0.8], ['#d9fffa', 0.35, 0.8]]) { const L = [], P = []; for (let i = 0; i <= 10; i++) { const h = i / 10, g = 1 - h, x = g * g * ax + 2 * h * g * mx + h * h * bx, y = g * g * ay + 2 * h * g * my + h * h * by, tx = g * (mx - ax) + h * (bx - mx), ty = g * (my - ay) + h * (by - my), l = Math.hypot(tx, ty) || 1, w = (wa + (wb - wa) * h * h) * k / 2; L.push([x - ty / l * w, y + tx / l * w]); P.unshift([x + ty / l * w, y - tx / l * w]); } X.globalAlpha = al * a; X.fillStyle = c; X.beginPath(); [...L, ...P].forEach((p, i) => i ? X.lineTo(...p) : X.moveTo(...p)); X.fill(); } };
-  E.kletka = (k, x, y, r, al) => { if (!otr[k]) { let z = [...k].reduce((s, c) => s * 31 + c.charCodeAt(0) & 65535, 7); const s = () => (z = z * 75 % 65537) / 65537; otr[k] = Array.from({ length: 7 }, (_, i) => [(i + s() * 0.7) / 7 * 6.283, 0.22 + s() * 0.3, (s() - 0.5) * 0.5, s() - 0.5]); } X.save(); X.globalCompositeOperation = 'lighter'; svet(x, y, r * 2.3, CR, 0.34 * al); for (const [a, l, iz, w] of otr[k]) { const ex = x + Math.cos(a) * r * (1 + l), ey = y + Math.sin(a) * r * (1 + l); otrostok(ex, ey, x + Math.cos(a) * r * 0.96, y + Math.sin(a) * r * 0.96, 0.5, r * 0.2, 0.75 * al, iz); otrostok(ex + Math.cos(a + w) * r * 0.28, ey + Math.sin(a + w) * r * 0.28, ex, ey, 0.3, 1, 0.55 * al, -iz); } X.globalCompositeOperation = 'source-over'; const g = X.createRadialGradient(x, y - r * 0.2, r * 0.2, x, y, r); [[0, '#04141f'], [0.72, '#06303a'], [0.92, '#1fae9f'], [1, '#c9fff8']].forEach(q => g.addColorStop(...q)); X.globalAlpha = al; X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.restore(); };
+  // Клетка режима — узел той же ткани: гнездо из дрожащих волокон, край рваный, внутри идёт сама игра. Рисуется один раз на свой холст, дальше телефон кладёт готовую картинку
+  const tela = {};
+  function telo(k, r) {
+    const c = N.cvet[k] || N.cvet._, dpr = 2, R = r * N.vynos, h = document.createElement('canvas'); h.width = h.height = Math.ceil(R * 2 * dpr); const x = h.getContext('2d'); x.scale(dpr, dpr); x.translate(R, R);
+    let z = [...k].reduce((q, b) => q * 31 + b.charCodeAt(0) & 65535, 7) || 1; const s = () => (z = z * 75 % 65537) / 65537, pn = (cc, X0, Y0, q, a) => { x.globalAlpha = a; x.drawImage(pyatno(cc), X0 - q, Y0 - q, q * 2, q * 2); };
+    const ten = x.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.25); ten.addColorStop(0, 'rgba(3,8,18,0.94)'); ten.addColorStop(0.55, 'rgba(3,8,18,0.8)'); ten.addColorStop(1, 'rgba(3,8,18,0)'); x.fillStyle = ten; x.fillRect(-R, -R, R * 2, R * 2); x.globalCompositeOperation = 'lighter'; x.lineCap = x.lineJoin = 'round'; pn(c, 0, 0, r * 1.9, 0.22);
+    // волокно: шаг за шагом дрожит, тоньшает, роняет зёрна и ветвится
+    const volokno = (X0, Y0, u, dl, w, a, gl) => { let px = X0, py = Y0; const n = Math.max(4, Math.round(dl / (r * 0.07))), pov = (s() - 0.5) * 0.12; for (let i = 0; i < n; i++) { const q = 1 - i / n; u += pov + (s() - 0.5) * N.drozh; const nx = px + Math.cos(u) * dl / n, ny = py + Math.sin(u) * dl / n; for (const [cc, kw, ka] of [[c, 2.6, 0.18], [c, 1, 0.75], ['#ffffff', 0.4, 0.5 * q]]) { x.strokeStyle = cc; x.lineWidth = Math.max(0.35, w * q * kw); x.globalAlpha = a * ka * (0.3 + 0.7 * q); x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke(); } if (s() < N.zeren) pn(s() < 0.5 ? '#ffffff' : c, nx, ny, r * (0.04 + 0.05 * s()), 0.8 * a); if (gl && i > 1 && s() < N.vetvitsya) volokno(nx, ny, u + (s() < 0.5 ? -1 : 1) * (0.5 + s() * 0.6), dl * q * (0.4 + s() * 0.4), w * q * 0.7, a * 0.85, gl - 1); px = nx; py = ny; } };
+    // гнездо: волокна обвивают тело вразнобой, поэтому край живой, а не циркулем
+    for (let i = 0; i < N.obvivka; i++) { const u0 = s() * TAU, rr = r * (0.86 + 0.2 * s()), du = 0.9 + s() * 1.8, zn = s() < 0.5 ? 1 : -1, f1 = s() * TAU, a = 0.25 + 0.5 * s(), w = 0.4 + 1.1 * s() * s(); for (const [cc, kw, ka] of [[c, 2.4, 0.16], [c, 1, 0.8], ['#ffffff', 0.4, 0.45]]) { x.strokeStyle = cc; x.lineWidth = w * kw; x.globalAlpha = a * ka; x.beginPath(); for (let j = 0; j <= 18; j++) { const v = u0 + zn * du * j / 18, q = rr * (1 + 0.07 * Math.sin(v * 5 + f1) + 0.04 * Math.sin(v * 11 + f1 * 2) + 0.1 * (j / 18) ** 2); x[j ? 'lineTo' : 'moveTo'](Math.cos(v) * q, Math.sin(v) * q); } x.stroke(); } }
+    for (let i = 0; i < N.lapok; i++) { const u = (i + s() * 0.8) / N.lapok * TAU, tolst = i % 3 === 0; volokno(Math.cos(u) * r * 0.92, Math.sin(u) * r * 0.92, u + (s() - 0.5) * 0.7, r * (tolst ? 1.1 + 0.5 * s() : 0.5 + 0.6 * s()), tolst ? 3.2 : 1.3, tolst ? 1 : 0.7, 2); if (tolst) pn(c, Math.cos(u) * r * 0.94, Math.sin(u) * r * 0.94, r * 0.3, 0.6); }
+    x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; const kr = x.createRadialGradient(0, 0, R * 0.72, 0, 0, R); kr.addColorStop(0, '#000'); kr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = kr; x.fillRect(-R, -R, R * 2, R * 2); return h;
+  }
+  E.kletka = (k, x, y, r, al) => { if (al < 0.01) return; const h = tela[k] || (tela[k] = telo(k, r)), R = r * N.vynos; X.save(); X.globalAlpha = al; X.drawImage(h, x - R, y - R, R * 2, R * 2); X.restore(); };
   E.ris = (k, x, y, R, t, al = 1) => { X.save(); X.globalCompositeOperation = 'lighter'; A = al; V[k]((a, b) => [x + a * R, y + b * R], R, t % KRUG[k] / KRUG[k]); A = 1; X.restore(); };
   E.svet = svet; E.est = k => !!V[k];
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7adc6de'] = 1;

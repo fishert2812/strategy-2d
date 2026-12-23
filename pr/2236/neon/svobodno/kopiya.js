@@ -3,16 +3,28 @@
 // 1) просим браузер не стирать память; 2) после узла 3 зовём поставить игру на экран;
 // 3) после каждой партии кладём копию прогресса в тот же ящик, что у друзей, под тайным кодом (сервер не нужен);
 // код и ссылка-перенос возвращают прогресс на новом телефоне или в игре с экрана «Домой». Числа — neon.json (kopiya).
-import { svyaz, vkladki } from './svyaz.js?b=e547fd5';
-import { tx } from './teksty.js?b=e547fd5';
-import { osnova } from './ssylki.js?b=e547fd5';
+import { svyaz, vkladki } from './svyaz.js?b=7adc6de';
+import { tx } from './teksty.js?b=7adc6de';
+import { osnova } from './ssylki.js?b=7adc6de';
+import { BLOKOV, UROVNEJ } from './blok.js?b=7adc6de';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // без похожих букв и цифр: код читают глазами
 export const novyjKod = (r = crypto.getRandomValues(new Uint8Array(12))) => [...r].map(x => ABC[x % ABC.length]).join('');
 export const chistyj = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 export const krasivo = k => chistyj(k).toUpperCase().match(/.{1,4}/g).join('-');
 export function snimok(ls, klyuchi) { const o = {}; for (const k of klyuchi) { const v = ls.getItem(k); if (v != null) o[k] = v; } return o; }
-export function vernut(ls, klyuchi, o) { let n = 0; for (const k of klyuchi) if (typeof o[k] === 'string') { ls.setItem(k, o[k]); n++; } return n; }
+// Копия приходит по чужой ссылке, поэтому из неё берём только данные: текст без знаков разметки, место в походе — только целыми числами в его границах.
+const tekst = s => s.replace(/</g, '‹').replace(/>/g, '›').replace(/["'`]/g, '’');
+const chisto = v => typeof v === 'string' ? tekst(v) : Array.isArray(v) ? v.map(chisto) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [tekst(k), chisto(x)])) : v;
+const GRAN = { blok: [1, BLOKOV + 1], uroven: [0, UROVNEJ - 1], boss: [0, 5], faza: [0, 1] };
+const mestoVerno = b => !!b && typeof b === 'object' && 'blok' in b && 'uroven' in b && Object.entries(GRAN).every(([k, [ot, d]]) => !(k in b) || Number.isInteger(b[k]) && b[k] >= ot && b[k] <= d);
+const schetchiki = b => Object.fromEntries(Object.entries(b).filter(([k, v]) => k in GRAN || Number.isInteger(v)).concat(['proigr', 'vBloke'].filter(k => !Number.isInteger(b[k])).map(k => [k, 0]))); // негодный счётчик — ноль, само место не теряем
+export function godno(k, s) { // строка для памяти телефона или null: такого не берём
+  let v; try { v = JSON.parse(s); } catch (_) { return tekst(s); }
+  if (k === 'neon_blok') { if (!mestoVerno(v)) return null; v = schetchiki(v); }
+  return JSON.stringify(chisto(v));
+}
+export function vernut(ls, klyuchi, o) { let n = 0; for (const k of klyuchi) if (typeof o[k] === 'string') { const v = godno(k, o[k]); if (v != null) { ls.setItem(k, v); n++; } } return n; }
 export const pusto = (ls, klyuchi) => klyuchi.every(k => ls.getItem(k) == null);
 // звать на экран: игра не стоит на экране, ещё не звали, а игрок уже взял узел после урока
 export const zvatNaEkran = (K, lest, naEkrane, uzhe) => !!K && !naEkrane && !uzhe && (lest.rekord || 1) > K.na_ekran_posle;
@@ -52,4 +64,4 @@ export function sozdatKopiyu(c) { // c: D, Q
       + `<div class="kblok"><p>${TX('est_kod')}</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="${TX('vvedi')}">` + kn('kop_vvod', TX('zabrat')) + '<p id="kopsost"></p></div>' + kn('kop_nazad', TX('nazad'), true),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e547fd5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7adc6de'] = 1;
