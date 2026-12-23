@@ -9,7 +9,7 @@ const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: pro
 const HOD = { hod: [0.06, 0.16, 0.19, 0.23, 0.35, 0.34, 0.43, 0.58, 0.66, 0.8, 0.98, 0.99], hodS: 0, hodN: 0 };
 async function pobeda(galka) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = [];
-  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: { '1.1': 2, '1.2': 2, '1.3': 2, '1.4': 2, '1.5': 2, '2.1': 2, '2.2': 2 }, neon_blok: { blok: 2, uroven: 2, boss: 0, proigr: 0 }, ...(galka ? { neon_opyty: { sv_odna_zvezda: 'vkl' } } : {}) });
+  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: { '1.1': 2, '1.2': 2, '1.3': 2, '1.4': 2, '1.5': 2, '2.1': 2, '2.2': 2 }, neon_blok: { blok: 2, uroven: 2, boss: 0, proigr: 0 }, neon_opyty: { sv_odna_zvezda: galka ? 'vkl' : 'vykl' } });
   const p = await c.newPage(); p.on('pageerror', e => osh.push(e.message)); await p.goto(U + '?test=1');
   await p.waitForFunction(() => window.__neon && window.__neon.nebo && window.__neon.nebo.A && window.__neon.nebo.A.info().rezhim === 'dom' && !window.__neon.nebo.A.info().dvizh, null, { timeout: 30000 }); await p.waitForTimeout(1200);
   const i = await p.evaluate(() => window.__neon.nebo.A.info()); await p.touchscreen.tap(i.ya.x, i.ya.y); await p.waitForFunction(() => !document.querySelector('#menu.on'), null, { timeout: 15000 }); await p.waitForTimeout(900);
@@ -19,7 +19,12 @@ async function pobeda(galka) {
     return { svet, znak, slotov: document.querySelectorAll('#menu .pob2 .zv3 .slot').length, zv3: !!q('.zv3'), usl: !!q('.uslr .usl'), zvlet: !!q('.zvlet'), pod: (q('.korpod') || {}).textContent || '', vr: (q('.korvr') || {}).textContent || '' }; });
   await p.waitForTimeout(250); const a = await vid(); await p.waitForTimeout(5000); const k = await vid(); await p.waitForTimeout(700); const k2 = await vid(); await c.close(); return { a, k, k2, osh };
 }
-const g = await pobeda(true), s = await pobeda(false); await b.close();
+// Игры на доме: взято 6 боёв, ★ 6 (меньше порога 9). С одной звездой боя планеты игр видны (их открывают бои), без неё — нет.
+async function igry(galka) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
+  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: { '1.1': 1 }, neon_blok: { blok: 2, uroven: 1, boss: 0, proigr: 0 }, neon_opyty: { sv_odna_zvezda: galka ? 'vkl' : 'vykl' } });
+  const p = await c.newPage(); await p.goto(U + '?test=1'); await p.waitForFunction(() => window.__neon && window.__neon.nebo && window.__neon.nebo.A && window.__neon.nebo.A.info().rezhim === 'dom' && !window.__neon.nebo.A.info().dvizh, null, { timeout: 30000 }); await p.waitForTimeout(2500);
+  const n = await p.evaluate(() => document.querySelectorAll('#menu > .nebrezh').length); await c.close(); return n; }
+const g = await pobeda(true), s = await pobeda(false), ig = await igry(true), ig0 = await igry(false); await b.close();
 console.log(`ПАСПОРТ: заказано 2 победы на доме 390×844 (с галочкой и без); на деле: с галочкой светлых точек короны в начале ${g.a.svet}, в конце ${g.k.svet}, слотов ★ ${g.k.slotov}, подпись «${g.k.pod}», время «${g.k.vr}»; без галочки слотов ★ ${s.k.slotov}, точек холста ${s.k.svet}`);
 nado(!g.osh.length && !s.osh.length, 'ошибок скрипта нет' + (g.osh[0] || s.osh[0] ? ': ' + (g.osh[0] || s.osh[0]) : ''));
 nado(g.k.zv3 && g.k.slotov === 0 && !g.k.usl && !g.k.zvlet, `с галочкой: место .zv3 есть, трёх слотов ★, условий и «+N ★» нет (слотов ${g.k.slotov})`);
@@ -27,5 +32,6 @@ nado(g.k.svet > 3000 && g.a.znak !== g.k.znak, `корона нарисован�
 nado(g.k.znak === g.k2.znak, 'корона выросла и стоит: кадр больше не перерисовывается');
 nado(g.k.pod.length > 3 && /^\d+:\d\d$/.test(g.k.vr), `подпись победы и время на месте: «${g.k.pod}», «${g.k.vr}»`);
 nado(s.k.slotov === 3 && s.k.svet === 0, `самопроверка: без галочки итог прежний — ${s.k.slotov} слота ★, холста короны нет`);
+nado(ig > 0 && ig0 === 0, `игры на доме при 6 взятых боях и 6 ★: с одной звездой боя планет игр ${ig}, без неё ${ig0} (самопроверка)`);
 const sek = ((Date.now() - T0) / 1000).toFixed(0);
 console.log(plokho.length ? `test_svob_odna: ${plokho.length} проверок красные (${sek} с)` : `test_svob_odna: всё зелёное (${sek} с)`); process.exit(plokho.length ? 1 : 0);
