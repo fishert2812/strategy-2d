@@ -43,6 +43,12 @@ def galochki(papka):
     return {q["k"]: q["vyklyuchatel"] for q in r if q.get("vyklyuchatel", "").startswith("svob.") and not q.get("vykl")}
 
 
+def chisla(papka, k):
+    """Имена чисел режима. Починка добавляет одно-два, новое правило — сразу горсть (огонь хода «Заговора»: шесть)."""
+    q = dannye(papka, "rezhimy/rezhimy.json").get(k, {})
+    return {i for i in q if i != "_"} if isinstance(q, dict) else set()
+
+
 def slova(t):
     return set(re.findall(r"[а-яё]{4,}", t.lower()))
 
@@ -54,7 +60,7 @@ def novoe(bylo, stalo):
     for k, t in r1.items():
         if k not in r0:
             itog.append(k)
-        elif len(slova(t) ^ slova(r0[k])) >= 4:  # другое слово или опечатка — не новое правило
+        elif len(slova(t) ^ slova(r0[k])) >= 4 or len(chisla(stalo, k) ^ chisla(bylo, k)) >= 5:  # другое слово или одно число — починка
             itog.append(k)
     g0 = galochki(bylo)
     itog += [k for k in galochki(stalo) if k not in g0]
@@ -134,11 +140,11 @@ def samoproverka(papka):
     brak, obychnyj = (json.loads(chitat(os.path.join(papka, f"obrazec_{f}.json"))) for f in ("zagovor_do_ognya", "obychnyj_boj"))
     lenta, o = os.path.join(papka, brak["lenta"]), []
     with tempfile.TemporaryDirectory() as t:
-        def igra(imya, spisok, opyty=(), final="", kod="pravilo 1"):
+        def igra(imya, spisok, opyty=(), final="", kod="pravilo 1", chisel=1):
             d = os.path.join(t, imya)
             os.makedirs(os.path.join(d, "rezhimy"), exist_ok=True)
             for f, s in (("rezhimy/spisok.json", json.dumps({"rezhimy": spisok})), ("neon.json", json.dumps({"opyty": list(opyty)})),
-                         ("final_pohoda.js", final), ("rezhimy/zagovor.js", kod)):
+                         ("final_pohoda.js", final), ("rezhimy/rezhimy.json", json.dumps({"zagovor": {f"ch{i}": i for i in range(chisel)}})), ("rezhimy/zagovor.js", kod)):
                 with open(os.path.join(d, f), "w", encoding="utf-8") as w:
                     w.write(s)
             return d
@@ -165,7 +171,8 @@ def samoproverka(papka):
         for chto, a, b, zhdem in (
                 ("новый режим", pusto, est, ["zagovor"]),
                 ("другие слова правила", est, igra("slova", [{**zag, "sut": "Ходите по очереди. Огонь показывает твой ход"}]), ["zagovor"]),
-                ("починка кода режима", est, igra("pochinka", [zag], kod="pravilo 1 bez poloma"), []),
+                ("новое правило теми же словами", est, igra("ogon", [zag], chisel=7), ["zagovor"]),
+                ("починка кода режима", est, igra("pochinka", [zag], kod="pravilo 1 bez poloma", chisel=4), []),
                 ("закон включён", igra("vykl", [], [{**svoj, "vykl": True}]), igra("vkl", [], [svoj]), ["sv_iskra"]),
                 ("закон за выключенной галочкой", pusto, igra("proba", [], [{**svoj, "vykl": True}]), []),
                 ("другой финал", pusto, igra("final", [], final="\n".join(f"stroka {i}" for i in range(20))), ["final"])):
@@ -174,7 +181,7 @@ def samoproverka(papka):
     for x in o:
         print(f"  ПРОВАЛ test_L170_samoproverka: {x}")
     if not o:
-        print("  ок test_L170_samoproverka: «Заговор» до огня хода и 4 испорченных паспорта дали красное, обычный бой и исправный прошли; новое отличено от починки (6 примеров)")
+        print("  ок test_L170_samoproverka: «Заговор» до огня хода и 4 испорченных паспорта дали красное, обычный бой и исправный прошли; новое отличено от починки (7 примеров)")
     return len(o)
 
 
