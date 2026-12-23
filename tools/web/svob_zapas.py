@@ -51,7 +51,8 @@ def sdelat(d, sha):
         f.write_text(s, encoding="utf-8")
     p = d / "index.html"
     s = p.read_text(encoding="utf-8")
-    s, k = re.subn(r"(const B = ')([^']+)(')", lambda m: m[1] + " ".join(x if "three.module" in x else x + b for x in m[2].split(" ")) + m[3], s, count=1)
+    # список B бывает двух видов: в одну строку в '…' и по имени на строке в `…` (страница сама делит его по пробелам и строкам)
+    s, k = re.subn(r"(const B = )(['`])([^'`]+)\2", lambda m: m[1] + m[2] + ("\n" if m[2] == "`" else " ").join(x if "three.module" in x else x + b for x in m[3].split()) + m[2], s, count=1)
     assert k == 1, "svob_zapas: в index.html нет списка B"
     s, k = re.subn(r'<script src="proba\.js"', f'<script src="proba.js{b}"', s, count=1)
     assert k == 1, "svob_zapas: в index.html нет proba.js"
