@@ -4,9 +4,9 @@
 // щель смыкается; сомкнулась — короткая вспышка. Без линии после выстрела (Роман 17.12) и без надписи «➜×2».
 // Тень — общая пачка теней поля с обычной смесью (K.teni, начало и конец пачки зовёт main.js, слой выше обода), свет — общая пачка бликов. main.js зовёт kadr до конца пачки бликов.
 // Числа — svob.koridor.vid.zherlo.
-export function sozdat(GS, K) { // GS: THREE; K: blik(x, y, hex, r, a), teni (пачка bliki.js), radius(c), CV, otkryt(d, t)
+export function sozdat(GS, K) { // GS: THREE; K: blik(x, y, hex, r, a), teni (пачка bliki.js), radius(c), CV, otkryt(d, t), telo(d, угол, R) — где край живого тела сейчас (sochno.js), null — тело ровное
   const cv = new GS.THREE.Color(), bel = new GS.THREE.Color(0xffffff), byl = {};
-  const tochka = (d, ug, R) => [d.x + Math.cos(ug) * R, d.y + Math.sin(ug) * R];
+  const tochka = (d, ug, R) => K.telo && K.telo(d, ug, R) || [d.x + Math.cos(ug) * R, d.y + Math.sin(ug) * R];
   return {
     kadr(S, P, chas) {
       const KO = P && P.svob && P.svob.koridor, V = KO && KO.vkl && KO.vid && KO.vid.zherlo, Z0 = P && P.svob && (P.svob.perezaryad_veer || P.svob.perezaryad), est = {};
