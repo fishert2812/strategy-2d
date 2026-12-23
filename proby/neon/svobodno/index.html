@@ -265,7 +265,6 @@ body.ui2 #menu.list.drug [data-m="dr_ssylka"] { width: 100%; max-width: 346px; b
 body.ui2 #drsp i, body.ui2 #drsp .tochka { box-shadow: none; }
 /* раздел «Игроки» (доска игроков, druzya.js): блок «в сети» подсвечен зелёным и стоит первым, ниже — кто был недавно */
 #drsp .igz { margin: 14px 0 0; font: 700 15px var(--u-zag, inherit); letter-spacing: 0.14em; text-align: center; opacity: 0.62; } #drsp .igp { margin: 2px 0 6px; font-size: 14px; text-align: center; } #drsp .igb { margin: 8px 4px 6px; font: 600 13px inherit; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; opacity: 0.55; } #drsp .igb.vs { color: #3dff8a; opacity: 1; }
-/* «Вдвоём»: друг, поле, «Играть» (vdvoem_ekran.js, ariz_yasnyj_vdvoem_2312.md) */ .ydvoe { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 346px; order: 0; } body #menu .ydvoe .yst { display: flex; align-items: center; gap: 14px; width: 100%; max-width: none; min-height: 76px; padding: 10px 16px 10px 12px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.07); color: #fff; text-align: left; letter-spacing: 0; box-shadow: none; } .ydvoe .yst * { pointer-events: none; } #menu .ydvoe .yst > span { flex: 1 1 auto; min-width: 0; } .ydvoe :is(.glavd, .yndrug) { display: flex; align-items: center; gap: 12px; } #menu .ydvoe .ava { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, hsl(var(--h, 200) 70% 62%), hsl(var(--h, 200) 60% 34%)); color: #fff; font-size: 24px; font-style: normal; font-weight: 700; } .ydvoe .gdim { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; } .ydvoe .gdim b { font-size: 20px; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } #menu.drug .ydvoe small { font-size: 14px !important; line-height: 1.2; font-weight: 500; color: inherit; opacity: 0.72; } #menu.drug .ydvoe small.v { color: #3dff8a; opacity: 1; } .ydvoe .gdsch { flex: 0 0 auto; text-align: center; font-size: 18px; font-weight: 800; white-space: nowrap; } .ydvoe .gdsch small { display: block; } .ydvoe .gdsch :is(u, s) { text-decoration: none; } .ydvoe .ysm { flex: 0 0 auto; text-decoration: none; color: var(--u-ya, #2fd6ff); font-size: 16px; font-weight: 600; } #menu .ydvoe .ykarta { position: static; inset: auto; z-index: auto; display: block; flex: 0 0 auto; width: 96px; height: 132px; border-radius: 14px; background: #060518; } body #menu.list.drug .shtorka .yigrat { width: 100% !important; max-width: none !important; min-height: 64px !important; font-size: 22px !important; } #menu.drug .ydvoe .ypods { margin: -2px 0 0; font-size: 15px; text-align: center; max-width: none; } #menu .ykod { background: none; border: 0; box-shadow: none; color: inherit; opacity: 0.72; min-height: 44px; font-size: 16px; letter-spacing: 0; order: 1; } #menu.drug .kodblok:not(.otkr) { display: none; } #menu.list.drug .kodblok.otkr { order: 1; }
 #drsp .igr .drn { min-width: 0; flex: 1 1 auto; } #drsp .ava { flex: 0 0 auto; } #drsp .igim { overflow: hidden; line-height: 1.15; text-align: left; } /* имя из набора слов длинное: идёт в две строки, а не обрезается */ #drsp .igkn { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; } #drsp .igkn small { opacity: 0.6; white-space: nowrap; } #menu #drsp div .vtor, body.ramka #menu #drsp div .vtor { min-width: 0; width: auto; height: 44px; min-height: 44px; margin: 0; padding: 0 16px; flex: 0 0 auto; } #menu #drsp .igkn .igpl, body.ramka #menu #drsp .igkn .igpl { width: 44px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; } /* кнопка в строке — по своему тексту: правило рамки растягивало «Позвать» у друга на 270 pt за край строки */
 #menu.list.drug #drsp > div.vs, body.ui2 #menu.list.drug #drsp > div.vs { background: rgba(61, 255, 138, 0.1); box-shadow: inset 0 0 0 1px rgba(61, 255, 138, 0.45), 0 0 14px rgba(61, 255, 138, 0.16); } #drsp .vs .ava { box-shadow: 0 0 0 2px #3dff8a, 0 0 10px rgba(61, 255, 138, 0.7) !important; } body.ui2 #drsp .vs .tochka { display: none !important; } #drsp .nevs .drn { opacity: 0.72; } #drsp .nevs .ava { filter: saturate(0.3); } /* один знак «в сети» у друга и у игрока: зелёная рамка строки и кольцо у кружка; у тех, кто не в сети, кружок блёклый */ #drsp .igvse { align-self: center; min-height: 44px; margin-top: 2px; }
 body.ui2 :is(#menu .gl, #esche) { min-height: 60px; background: linear-gradient(180deg, #6ff6ff 0%, #1fc4ea 55%, #12a6d0 100%); color: #fff; font-size: 20px; font-weight: 800; text-shadow: 0 2px 0 rgba(0, 40, 60, 0.45); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #0a6f93, 0 10px 24px rgba(31, 196, 234, 0.35); }
@@ -523,6 +522,9 @@ body.nebkarta #menu .dokk[data-m="nebdom"] img { width: 34px; height: 34px; bord
 body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } body.dom3 #menu .dokk[data-m="drug"], body.dom3 #menu .dokk[data-m="obzor"] { visibility: hidden !important; }
 #celb { position: fixed; left: 122px; right: 122px; top: calc(env(safe-area-inset-top) + 38px); height: 3px; border-radius: 2px; background: #ffd28a; box-shadow: 0 0 6px rgba(255, 200, 110, 0.7); pointer-events: none; } body:has(#menu.on) #celb, body:has(#konec.on) #celb { visibility: hidden; }
 #peremeshat { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); width: 56px; height: 56px; padding: 0; border: 0; border-radius: 28px; background: rgba(15, 18, 48, 0.78); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; font-size: 28px; z-index: 5; } #peremeshat.on { display: flex; } #peremeshat .ik { transition: rotate 0.35s cubic-bezier(.3, 1.4, .5, 1); } #peremeshat.krut .ik { animation: peremes 0.4s cubic-bezier(.3, 1.3, .5, 1); } @keyframes peremes { from { rotate: -180deg; scale: 0.8; } } #peremeshat:active { scale: 0.94; } body:has(:is(#menu, #konec).on) #peremeshat { display: none; } /* случайный бой: другая карта до первого выстрела */
+/* Новый главный экран (glavnyj_igry.js): прежнее меню под ним без вида, окна поверх него — на весь экран */
+body.glvk #igry { display: none; } body.glvk #menu.dom { background: #04060c; } body.glv #menu.dom > * { visibility: hidden; pointer-events: none; } body.glv #menu.dom::before { content: ''; position: fixed; left: 50%; top: 41%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #bff4ff; box-shadow: 0 0 18px #35c7e0; display: block !important; animation: glvd 1.6s ease-in-out infinite alternate; } @keyframes glvd { from { opacity: 0.4; } }
+body.glv #menu.list { z-index: 80; background: #04060c !important; } body.glv #menu.list > *:not(.shtorka) { display: none; } body.glv #menu.list .shtorka { top: 0; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(90% 50% at 50% 100%, #0a2233, #04060c); padding-top: calc(env(safe-area-inset-top) + 62px); overflow-y: auto; animation: none; } body.glv #menu.list .ruchka { display: none; } body.glv .glvn { position: fixed; z-index: 2; left: 16px; top: calc(env(safe-area-inset-top) + 8px); width: 44px; height: 44px; border: 0; background: none; color: #e9edf7; font: 500 34px/1 Inter, system-ui, sans-serif; }
 </style>
 </head>
 <body>
@@ -606,9 +608,6 @@ merka.js
 merka.json
 mesto.js
 mig.js
-most_dvoih.css
-most_dvoih.js
-most_dvoih.json
 muzyka.js
 nachalo.js
 natyag.js
@@ -633,7 +632,6 @@ put.js
 razvilki.js
 rezhimy/spisok.json
 rezhisser.js
-rost.js
 ruka.js
 serdce.js
 set.js
@@ -681,8 +679,15 @@ imena.js
 ishod.js
 karty.js
 koloda.js
-lobbi.js
-vdvoem_ekran.js
+ekran_glavnyj.js
+glavnyj_igry.js
+dvoih.js
+polya_dvoih.js
+ekran_dvoih.js
+ekran_s_kem.js
+holst_ekranov.js
+kletka.js
+pole.js
 merka.js
 natyag.js
 nebo_dyra.js
