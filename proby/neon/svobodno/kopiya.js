@@ -17,10 +17,12 @@ export function snimok(ls, klyuchi) { const o = {}; for (const k of klyuchi) { c
 const tekst = s => s.replace(/</g, '‹').replace(/>/g, '›').replace(/["'`]/g, '’');
 const chisto = v => typeof v === 'string' ? tekst(v) : Array.isArray(v) ? v.map(chisto) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [tekst(k), chisto(x)])) : v;
 const GRAN = { blok: [1, BLOKOV + 1], uroven: [0, UROVNEJ - 1], boss: [0, 5], faza: [0, 1] };
-const mestoVerno = b => !!b && typeof b === 'object' && 'blok' in b && 'uroven' in b && Object.values(b).every(Number.isInteger) && Object.entries(GRAN).every(([k, [ot, d]]) => !(k in b) || b[k] >= ot && b[k] <= d);
+const mestoVerno = b => !!b && typeof b === 'object' && 'blok' in b && 'uroven' in b && Object.entries(GRAN).every(([k, [ot, d]]) => !(k in b) || Number.isInteger(b[k]) && b[k] >= ot && b[k] <= d);
+const schetchiki = b => Object.fromEntries(Object.entries(b).filter(([k, v]) => k in GRAN || Number.isInteger(v)).concat(['proigr', 'vBloke'].filter(k => !Number.isInteger(b[k])).map(k => [k, 0]))); // негодный счётчик — ноль, само место не теряем
 export function godno(k, s) { // строка для памяти телефона или null: такого не берём
   let v; try { v = JSON.parse(s); } catch (_) { return tekst(s); }
-  return k === 'neon_blok' && !mestoVerno(v) ? null : JSON.stringify(chisto(v));
+  if (k === 'neon_blok') { if (!mestoVerno(v)) return null; v = schetchiki(v); }
+  return JSON.stringify(chisto(v));
 }
 export function vernut(ls, klyuchi, o) { let n = 0; for (const k of klyuchi) if (typeof o[k] === 'string') { const v = godno(k, o[k]); if (v != null) { ls.setItem(k, v); n++; } } return n; }
 export const pusto = (ls, klyuchi) => klyuchi.every(k => ls.getItem(k) == null);
