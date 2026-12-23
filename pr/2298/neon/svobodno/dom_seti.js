@@ -1,18 +1,18 @@
 // dom_seti.js — дом «Сеть» (галочка sv_set, адрес ?set=1; АРИЗ design/neon_dom/ariz_set_v_dome_2312.md; числа neon.json → dom_set).
 // Внизу мой узел «Играть», вокруг него галактикой растёт сеть, она же карта всех боёв (камера и палец — dom_karta.js): одна победа — одна новая клетка, и какой она выйдет, решает сыгранный бой (dom_rozhd.js, строки боёв — dom_boi.js). Заранее рисунка нет. Враг розовый и с именем. Режимы — тёмные места на боковых ветвях (dom_mesta.js): победа зажигает место, режим переезжает на другое.
 // Кнопки, запуск боя, итог победы и данные остаются в dom_neba.js: здесь только вид главного экрана и места входов.
-import { pyatno, zvezdy, tumannost, CVS } from './nebo_igroka.js?b=7598f2c';
-import { vyrastit, sluchaj } from './dom_rost.js?b=7598f2c';
-import { sozdatRost } from './dom_rozhd.js?b=7598f2c';
-import { sverit } from './dom_boi.js?b=7598f2c';
-import { sozdatSet } from './dom_vetvi.js?b=7598f2c';
-import { sozdatPautinu } from './dom_pautina.js?b=7598f2c';
-import { sozdatKartinyDoma } from './dom_kartiny.js?b=7598f2c';
-import { sozdatSvet } from './dom_svet.js?b=7598f2c';
-import { sozdatSceny } from './dom_sceny.js?b=7598f2c';
-import { sozdat as sozdatMesta } from './dom_mesta.js?b=7598f2c';
-import { sozdat as sozdatGeroev } from './dom_geroj.js?b=7598f2c';
-import { sozdat as sozdatKartu } from './dom_karta.js?b=7598f2c';
+import { pyatno, zvezdy, tumannost, CVS } from './nebo_igroka.js?b=b821299';
+import { vyrastit, sluchaj } from './dom_rost.js?b=b821299';
+import { sozdatRost } from './dom_rozhd.js?b=b821299';
+import { sverit } from './dom_boi.js?b=b821299';
+import { sozdatSet } from './dom_vetvi.js?b=b821299';
+import { sozdatPautinu } from './dom_pautina.js?b=b821299';
+import { sozdatKartinyDoma } from './dom_kartiny.js?b=b821299';
+import { sozdatSvet } from './dom_svet.js?b=b821299';
+import { sozdatSceny } from './dom_sceny.js?b=b821299';
+import { sozdat as sozdatMesta } from './dom_mesta.js?b=b821299';
+import { sozdat as sozdatGeroev } from './dom_geroj.js?b=b821299';
+import { sozdat as sozdatKartu } from './dom_karta.js?b=b821299';
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t), t * t * (3 - 2 * t));
 export function sozdat({ N, koren, cv, X, NEM, hran, KLYUCHI, TX, igrat, zvuk, proBoj }) {
   // Вид сети: svet — живой свет, готовые снимки (dom_svet.js); tkan — ткань под тяготением (dom_pautina.js, dom_tkani.js); nejron — отдельный рисунок нейрона (dom_geroj.js). Пока идёт выбор, виды из N.sravnit меняются касанием
@@ -28,7 +28,7 @@ export function sozdat({ N, koren, cv, X, NEM, hran, KLYUCHI, TX, igrat, zvuk, p
   // Рисуем не сам рост, а его копию: углы ветвей сглажены, глубина больше. Сам рост не трогаем: от него зависят следующие клетки
   function gladko(g) { const d = g.U.map(() => []), t = new Set(g.tela.map(q => q.i)); let u = g.U; for (const e of g.rebra) { d[e[0]].push(e[1]); d[e[1]].push(e[0]); } for (let k = 0; k < 4; k++) { const s = u; u = s.map((p, i) => d[i].length === 2 && !t.has(i) ? p.map((x, j) => x * 0.4 + 0.3 * (s[d[i][0]][j] + s[d[i][1]][j])) : p); } return u.map(p => [p[0], p[1], p[2] * (SVET ? 0 : N.glubina)]); }
   // Дом — часть сети: я — живая клетка там, откуда вырастет следующая, следующий бой — чужая клетка на её будущем месте, между нами ветвь. Поход пройден — чужая встаёт на клетку боя, в который стоит вернуться
-  function stavlyu(d) { const j = d.konec ? boi.findIndex(b => b.k === d.boj.k) + 1 : 0; kl0 = R.G.boi.map(i => R.G.U[i]); DM = R.dom(j ? { ot: izdali(j), p: kl0[j] } : null); G = { ...R.G, U: gladko(R.G), pusto: true }; Ge.zagruz(Ms.zerno(), boi.map(b => b.h)); U = G.U; U[DM.vrag][2] = U[DM.ya][2]; /* дом плоский: расстояние до следующего боя на экране всегда одно */ kl = G.boi.map(i => U[i]); C.zagruz(G); }
+  function stavlyu(d) { const j = d.konec ? boi.findIndex(b => b.k === d.boj.k) + 1 : 0; kl0 = R.G.boi.map(i => R.G.U[i]); DM = R.dom(j ? { ot: izdali(j), p: kl0[j] } : null); DM.pobed = Math.max(d.n, boi.length) + d.orb.length; /* все победы, и после похода: от них золотятся ветви */ G = { ...R.G, U: gladko(R.G), pusto: true }; Ge.zagruz(Ms.zerno(), boi.map(b => b.h)); U = G.U; U[DM.vrag][2] = U[DM.ya][2]; /* дом плоский: расстояние до следующего боя на экране всегда одно */ kl = G.boi.map(i => U[i]); C.zagruz(G); }
   const domKam = srazu => Ka.set(kl, U[DM.vrag], srazu, DM.ot), izdali = j => { let l = 0, b = -1; kl0.forEach((q, i) => { const g = Math.hypot(q[0] - kl0[j][0], q[1] - kl0[j][1]), r = Math.hypot(q[0] - kl0[0][0], q[1] - kl0[0][1]) - Math.abs(g - 0.3) * 2; if (g > 0.18 && r > b) { b = r; l = i; } }); return l; };
   // Телефон забрал видеопамять (игра была в фоне): возвращает — строим рисунок сети заново, счёт побед не теряется
   let C = sozdatSet(setC, G, N.vetvi, sluchaj(5)), PA = null, DD = 2, gotovye = {}; const novyjPA = v => v === 'kartiny' ? sozdatKartinyDoma(krC, Ms.zerno(), N.rost.kletki.telo) : v === 'svet' ? sozdatSvet(svC, N.svet, Ms.zerno()) : sozdatPautinu(tkC, N.tkan, Ms.zerno(), N.dom), zagruzPA = () => { if (!SVET) return PA.zagruz(G, C.telo, TKAN && DM, tony()); if (svR !== R) { svR = R; svG = {}; } PA.zagruz(Object.assign(svG, G), C.telo, DM, putKamery, KART ? mirKart : i => mirBoya((boi[i ? i - 1 : 0] || {}).k)); };
@@ -146,4 +146,4 @@ export function sozdat({ N, koren, cv, X, NEM, hran, KLYUCHI, TX, igrat, zvuk, p
   function vhod(k) { const i = naKarte(k) || Ka.vyb(); if (!i) return { p: naEkrane(vrag), r: N.vrag_r * m }; const e = ek(kl[i]); return { p: [e[0], e[1]], r: C.telo(i) * K.f / e[2], moya: true }; }
   return { ...final_, gotov, karta: Ka, vzyatieGotovo: () => !vedyot || vedGot, vedyot: () => !!vedyot, kartiny: () => KART && !!PA.est, svezho, vhod, zhivet: () => !!vedyot || Ka.idet() || SVET && zhivo, vidy: () => VIDY.length > 1 && VIDY.indexOf(vidS) + 1, smenit, kVragu, palec: (chto, id, x, y, otmena) => chto === 'pustil' ? Ka.pustil(id, x, y, ek, otmena) : Ka[chto](id, x, y), razmer, kadr, sosedi, zazhgi, kletka, stvol, vetv, sdvig, vlez, naEkrane, derzhi: () => { zader = true; }, spisok: l => { spis = l; }, vysota: () => Math.floor(N.mesta.ryad * m) , vrag: () => vrag, skryt() { for (const c of [fonC, svC, krC, tkC, setC]) c.style.display = 'none'; }, lico: () => ({ c: moj(), d: Y.rYa * 2.6 }), info: () => ({ vid: vidS, tkan: TKAN && { est: est(), celaya: SVET ? !!PA.gotovo : PA.gotovo > 0, nabrosok_ms: SVET ? PA.ms_grubo : PA.nabrosok_ms, dom_ms: SVET ? PA.ms : PA.dom_ms, mir_ms: SVET ? PA.ms : PA.mir_ms }, geroj: Ge.info(), gorit: boi.length, vse: VSE, vrag: [...vrag], ya: [Y.cx, Y.ya, Y.rYa], mesta: Ms.vse(), stoyat: { ...mes }, pobegov: pobegi ? pobegi.L.length : 0, vh: { ...vh }, zhdet: boi.length > 0 && C.T[boi.length] > t, boi: boi.map(b => b.k), kletki: G.boi.map(i => U[i].map(v => Math.round(v * 1e4))), karta: { otkryta: Ka.otkryta(), vyb: Ka.vyb(), vsja: Ka.vsja(), blizost: Ka.blizost() }, naEkrane: kl.map(p => ek(p).slice(0, 2)) }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;

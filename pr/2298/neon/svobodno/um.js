@@ -5,8 +5,9 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import * as ST from './stavka.js?b=7598f2c';
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js?b=7598f2c';
+import { svesti } from './zakony_polya.js?b=b821299'; // «Двойник»: летит в один конец — летит в оба
+import * as ST from './stavka.js?b=b821299';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js?b=b821299';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -22,7 +23,7 @@ export function potoki(S, D) {
   const P = {}, v = (id, e) => (P[id] || (P[id] = [])).push(e);
   for (const w of S.voiny) if (!w.ubit && w.v >= 0) { const c = S.doma[w.v]; v(w.v, { t: Math.max(0, Math.hypot(c.x - w.x, c.y - w.y) - D.voin.doshel) / w.sk, vlad: w.vlad, k: 1 }); }
   for (const d of S.doma) { let zhdat = 0; for (const o of d.ochered) { if (o.v < 0) { zhdat += o.ost * D.voin.vyhod_s; continue; } const n = Math.min(o.ost, Math.max(0, Math.floor(d.n))) + (o.dar || 0); const p = put(D, d, S.doma[o.v]); for (let i = 0; i < n; i++) v(o.v, { t: zhdat + i * D.voin.vyhod_s + p, vlad: d.vlad, k: 1 }); zhdat += o.ost * D.voin.vyhod_s; } /* искры выходят по одной: встречные потоки у планеты съедают друг друга по искре */ }
-  return P;
+  return svesti(S, P);
 }
 // Прогноз планеты c: её хозяин и искры через T секунд. sob — что к ней идёт (potoki + пробные посылы), minus — сколько искр с неё сейчас уйдёт.
 // Вернёт { vlad, n, pal } — pal: секунда, когда нынешний хозяин её потеряет (или -1).
@@ -92,4 +93,4 @@ export function botTeleg(S, D, kto) { const F = D.svob && D.svob.fokus; if (!F) 
   const q = ist[0].plan, ost = q.pora - S.t, rb = Math.min(F.veer, q.rb + ost * (F.veer - F.igla) / F.s);
   return { ist: ist.filter(d => d.plan.x === q.x && d.plan.y === q.y).map(d => d.id), cel: q.cel == null ? -1 : q.cel, x: q.x, y: q.y, rb, s: F.s * (F.veer - rb) / (F.veer - F.igla) }; }
 export const zvezda = (S, D, kto) => sn(D) && sn(D).hod(S, D, kto); // «Сверхновая»: ход через Звезду (natyag.js зовёт в каждый ход)
-;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;

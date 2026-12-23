@@ -3,15 +3,15 @@
 // Победил — его мир опускается под палец, прежний падает в галактику. Проиграл — на чужом мире остаётся твой свет (neon_dom_dolya).
 // Кнопки — те же, что в меню (main.js): модуль только ставит их на тела неба, поэтому все правила запуска боя остаются в main.js.
 // Числа — neon.json → nebo_dom, слова — tekst.nebo_dom. Рисование: nebo_mir.js, nebo_dyra.js, nebo_igroka.js; данные боя и друга — dom_neba_dannye.js.
-import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=7598f2c';
-import { dyra, DK } from './nebo_dyra.js?b=7598f2c';
-import { tumannost, zvezdy, galaktika, pyatno, kaplya, CVS } from './nebo_igroka.js?b=7598f2c';
-import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=7598f2c';
-import { sozdat as vhody } from './vhody.js?b=7598f2c';
-import { sozdat as sozdatVsk } from './vspyshka.js?b=7598f2c';
-import { sozdat as sozdatIshod, mera } from './dom_ishod.js?b=7598f2c';
-import { sozdat as sozdatNyrok } from './nyrok.js?b=7598f2c';
-import { sozdatItogDoma } from './dom_itog.js?b=7598f2c';
+import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=b821299';
+import { dyra, DK } from './nebo_dyra.js?b=b821299';
+import { tumannost, zvezdy, galaktika, pyatno, kaplya, CVS } from './nebo_igroka.js?b=b821299';
+import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=b821299';
+import { sozdat as vhody } from './vhody.js?b=b821299';
+import { sozdat as sozdatVsk } from './vspyshka.js?b=b821299';
+import { sozdat as sozdatIshod, mera } from './dom_ishod.js?b=b821299';
+import { sozdat as sozdatNyrok } from './nyrok.js?b=b821299';
+import { sozdatItogDoma } from './dom_itog.js?b=b821299';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a)), vyhod = t => 1 - Math.pow(1 - t, 3);
 const tyazh = t => { const s = 1 - Math.pow(1 - t, 1.55); return s * s * s * (s * (6 * s - 15) + 10); }; // тяжёлый разгон, долгая посадка
 const ROZ = [255, 61, 139], GOL = [37, 224, 255], ZOL = [255, 200, 110], cvet = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -36,7 +36,7 @@ export function sozdat(o) {
   const zhdemSet = () => rezhim === 'itog' && !!si && !!SE && SE.vedyot() && si.u < 0.87 && !SE.vzyatieGotovo();
   function hod(dt) { for (const a of dv.slice()) { if ((a.z -= dt) > 0 || a.vse) continue; if (!a.s) a.s = Object.fromEntries(Object.keys(a.k).map(x => [x, a.q[x]])); a.t += dt; const u = Math.min(1, a.t / a.T), e = a.e(u); for (const x in a.k) a.q[x] = a.s[x] + (a.k[x] - a.s[x]) * e; if (u >= 1) { a.vse = true; if (a.f) a.f(); } } dv = dv.filter(a => !a.vse); }
   // ── Тела ──  mk 0 — чужой, 1 — твой; li — насколько лицо проступило из огня
-  const telo = (k, q = {}) => { const i = k ? NOM[k] : 0; return { k, i: i % 97, sek: Math.floor(i / 16), vid: k === 'с5' ? 'dyra' : 'mir', x: Y.cx, y: Y.op, r: 10, a: 1, spin: (i * 0.37) % 1, t: 0, mk: 0, kt: 0.42, yark: 1, zarya: 0, moya: 0, amb: 0.07, zhar: 0.9, li: 0, ...q }; };
+  const telo = (k, q = {}) => { const i = NOM[k] || 0; return { k, i: i % 97, sek: Math.floor(i / 16), vid: k === 'с5' ? 'dyra' : 'mir', x: Y.cx, y: Y.op, r: 10, a: 1, spin: (i * 0.37) % 1, t: 0, mk: 0, kt: 0.42, yark: 1, zarya: 0, moya: 0, amb: 0.07, zhar: 0.9, li: 0, ...q }; };
   const moj = q => Object.assign(q, { mk: 1, kt: 0.64, yark: 1.05, amb: 0.2, zhar: 0.3 }), novYa = () => d.konec ? telo(null, { vid: 'dyra', moya: 1, mk: 1 }) : moj(d.posl ? telo(d.posl) : telo(null, { i: 0, sek: 2 })); // мир игрока: последний взятый в походе; поход пройден — сама дыра
   const vOch = q => { if (q && q.vid !== 'dyra' && !gotov(q.i, q.sek) && !och.some(a => a.i === q.i && a.sek === q.sek)) och.push({ i: q.i, sek: q.sek }); return q; };
   // Двойная звезда (zavtra.js): два мира кружат рядом; sliv 0 — порознь, 1 — слились, меньше 0 — ещё далеко друг от друга
@@ -233,4 +233,4 @@ export function sozdat(o) {
     info: () => ({ set: SE && SE.info(), kletka: si && { u: si.u, do: si.do, put: si.put, beg: si.beg, vz: si.vz, vo: si.vo, pe: si.pe, vrag: si.vrag, metka: si.metka, sled: si.sled, x: si.x, y: si.y, k: si.k, gde: si.k && SE.kletka(d, si.k), konec: si.ish && (si.k ? SE.vetv(d, si.k) : SE.stvol(0, N.ishod.do_vraga)).at(-1) }, rezhim, kadrov, vse: K.vse, dvizh: dv.length, vhody: VH && VH.info(), ochered: och.length, ya: ya && { k: ya.k, vid: ya.vid, x: ya.x, y: ya.y, r: ya.r }, op: op && { k: op.k, vid: op.vid, x: op.x, y: op.y, r: op.r, zarya: op.zarya, para: op.para && op.para.map(t => t.k), sliv: op.sliv }, utr: utr && { x: utr.x, y: utr.y, para: utr.para.map(t => t.k) }, orb: orbN, slovo: t0 - slovoT < N.zavtra.slovo_s ? slovo : '', vzyata: vzT && vzT.s, gor: { ...gor }, luny: luny.map(q => ({ tip: q.tip, rk: q.rk, imya: q.imya, pod: q.pod, x: q.x, y: q.y })), imya: d && d.boj.imya, pod: d && d.boj.pod, n: d && d.n, pole: pole.length, ne: K.nebo, vsk: !!vsk }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;

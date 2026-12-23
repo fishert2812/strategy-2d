@@ -11,4 +11,4 @@ export function nalozhitUrovni(UJ, U) { if (!UJ || !U) return UJ; const im = (o,
   (U.bloki || []).forEach((b, i) => { const q = UJ.bloki[i]; if (!q) return; im(q, b.imya); (b.urovni || []).forEach((s, j) => im(q.urovni[j], s)); }); (U.strazhi || []).forEach((s, i) => im(UJ.strazhi[i], s)); return UJ; }
 // слова карты-галактики (galaktika.json): имена и виды звёзд, стражей, спутников, подписи, имена лишних уровней — en.json → galaktika, тем же путём
 export function nalozhitGal(GJ, G) { if (GJ && G) sliv(GJ, G); return GJ; }
-;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;

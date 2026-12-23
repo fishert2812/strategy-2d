@@ -1,7 +1,7 @@
 // «Заговор» — режим-стратегия без экрана. Искры зажгли планету — она отдаёт всё туда, куда смотрит. Время между ходами стоит.
 // Ход: повернуть взгляд своей планеты ИЛИ зажечь её. Волна собирает свои планеты, у чужих отнимает и берёт их; за одну волну планета горит один раз.
 // Ядро не стреляет и не растёт, урон в нём остаётся. Числа — rezhimy.json → zagovor. Разбор — design/rezhimy_2212/ariz_zagovor_2212.md
-import { rng, mezh, dal } from './boj.js?b=7598f2c';
+import { rng, mezh, dal } from './boj.js?b=b821299';
 
 export function novyj(K, seed, sila = 0.3) {
   const Z = K.zagovor, P = Z.pole, r = rng(seed);
@@ -59,4 +59,4 @@ export function hody(S) { const o = []; for (const d of S.pl) { if (!mozhno(S, d
 export function um(S, sila = S.sila) { const kto = S.chej, vr = 3 - kto, glub = sila < 0.25 ? 2 : sila < 0.55 ? 3 : sila < 0.8 ? 4 : 99, W = S.K.zagovor.um, sh = mezh(...W.shum, sila), zev = S.r() < mezh(...W.zevok, sila); /* zevok — ход, в котором слабый ум не смотрит на ответ соперника */ let b = null, bo = -1e9;
   for (const h of hody(S)) { const T = kopiya(S); hoditi(T, h); let o; if (T.itog) o = 1e5; else { o = ocenka(T, kto, glub); if (!zev) for (const d of T.pl) if (d.vlad === vr && d.tip !== 'hq' && d.n > 0) { const U = kopiya(T), zv = volna(U, vr, d.id, false, glub); if (zv.length) o = Math.min(o, U.itog ? -1e4 : ocenka(U, kto, glub)); } } o += (S.r() - 0.5) * sh + (h.a == null ? Math.max(0, S.hod - 16) * 2 : 0); /* чем дольше партия, тем охотнее жжёт: вечного кружения взглядами нет */ if (o > bo) { bo = o; b = h; } }
   return b; }
-;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;

@@ -2,8 +2,9 @@
 // Одна мысль: планета — непрозрачное тело, которое знает свою судьбу. Цвет её числа — цвет того, чьей она станет, когда долетит всё,
 // что уже в пути; искры летят под телами планет, а не поверх. Правил модуль не меняет: только считает и красит.
 // Числа — neon.json → svob.vid.ishod; раздела нет — вид прежний (искры поверх планет, числа белые, ореол цели в полёте горит).
-import { prognoz } from './um.js?b=7598f2c';
-import { vesVoina, rPop } from './sim.js?b=7598f2c';
+import { prognoz } from './um.js?b=b821299';
+import { svesti } from './zakony_polya.js?b=b821299'; // «Двойник»
+import { vesVoina, rPop } from './sim.js?b=b821299';
 
 export const vkl = P => !!(P && P.svob && P.svob.vid && P.svob.vid.ishod);
 
@@ -18,7 +19,7 @@ export function potoki(S, D) {
   for (const d of S.doma) { let zhdat = 0; for (const o of d.ochered || []) { const c = S.doma[o.cel >= 0 ? o.cel : o.v], shag = o.shag || D.voin.vyhod_s, n = Math.min(o.ost, Math.max(0, Math.floor(d.n))) + (o.dar || 0);
       if (c && c !== d) { const sk = D.voin.skorost * (D.doma[d.tip].skorost || 1), L = Math.max(0, Math.hypot(c.x - d.x, c.y - d.y) - (D.svob ? rPop(D, c) : D.voin.doshel)); for (let i = 0; i < n; i++) v(c.id, { t: zhdat + i * shag + sek(L, sk, 0), vlad: d.vlad, k: o.zp > 1 ? o.zp : 1 }); }
       zhdat += n * shag; } }
-  return P;
+  return svesti(S, P);
 }
 
 // Чьей станет каждая планета, когда долетит всё, что уже в пути: [хозяин по номеру планеты]. Ничего не летит — нынешний хозяин.
@@ -58,4 +59,4 @@ export function zona(v, d, S, P, R, celitsya, dt) { const Q = pushka(P); if (!Q)
   const k0 = v.zonK ?? Q.pokoj; return (v.zonK = k0 + ((nado ? 1 : Q.pokoj) - k0) * Math.min(1, dt / Q.plavno_s)); }
 // Щит «Засады»: огни запаса стоят на месте и горят тускло — их не спутать с летящими искрами. Числа раздела shchit ложатся поверх svob.zasada.vid.
 let shK = null; export function shchit(P, Zv) { const Q = vkl(P) && P.svob.vid.ishod.shchit; if (!Q || !Zv) return Zv; if (!shK || shK.Zv !== Zv || shK.Q !== Q) shK = { Zv, Q, o: { ...Zv, ...Q } }; return shK.o; }
-;(globalThis.__sb || (globalThis.__sb = {}))['7598f2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b821299'] = 1;
