@@ -8,11 +8,12 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 // o.pobeda; o.znak — знак боя из ocenka.js → znak ('venec', 'vel_ves', 'vyrval', 'boj', ''); o.yama — глубина для 'venec'; o.vremya — секунды боя;
 // o.imya — имя игры или карты (для 'igra' и 'sluchaj'); o.boev и o.iz — сколько боёв похода взято после этого боя и из скольких; o.novyj — бой взят впервые;
 // o.luchshe — переигровка лучше прежней (выросли свет или коса узла); o.pobed — побед в этой игре; o.pochti — одна строка, чего не хватило (слова хозяина);
+// o.sdelal — своя строка «что я сделал» вместо знака и времени (игры, где счёт не в секундах: «Взял за 7 ходов»), до 34 знаков;
 // o.dalshe — есть следующий бой; o.sled — его номер в походе по счёту (на кнопке «Бой 9 ›»; нет номера — «Дальше ›»); o.drug — можно позвать друга на этот бой. Ответ — что стоит на экране; пустых строк нет.
 export function itogYasnyj(o, T = {}) {
   const t = (k, v) => tx(T, 'itog2.' + k, v), vr = o.vremya > 0 ? mmss(o.vremya) : '', pohod = o.vid === 'pohod';
   const zn = o.pobeda ? (o.znak === 'venec' ? t('venec', { n: o.yama || 0 }) : o.znak === 'vel_ves' ? t('vel_ves') : o.znak === 'vyrval' ? t('vyrval') : '') : '';
-  const sdelal = o.pobeda ? (zn ? [zn, vr && t('za', { t: vr })].filter(Boolean).join(' · ') : vr ? t('vzyal_za', { t: vr }) : '') : o.pochti || t('pochti');
+  const sdelal = o.sdelal ? o.sdelal : o.pobeda ? (zn ? [zn, vr && t('za', { t: vr })].filter(Boolean).join(' · ') : vr ? t('vzyal_za', { t: vr }) : '') : o.pochti || t('pochti');
   let vyroslo = '';
   if (o.pobeda && pohod) vyroslo = o.novyj ? t('boj_tvoj', { n: o.boev, iz: o.iz }) : o.luchshe ? t('luchshe') : '';
   else if (o.pobeda && o.vid === 'igra') vyroslo = t('igra_pobed', { i: o.imya || '', n: o.pobed || 1 });
