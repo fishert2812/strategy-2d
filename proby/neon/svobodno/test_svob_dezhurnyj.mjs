@@ -40,7 +40,7 @@ const CHTENIE = () => {
     // что вышло из жеста: выстрел с направлением, поворот с направлением или ничего. Углы — как на экране
     ishod: o => { if (!hod()) { const z = zalpy.find(q => q.id === o.id); return z ? { chto: 'выстрел', u: -z.u } : null; } const d = pl()[o.id]; if (d.a !== o.vzglyad) return { chto: 'поворот', u: -d.a }; return S().hod !== o.hod ? { chto: 'выстрел', u: -d.a } : null; },
     otkaz: () => otkaz, // планета видимо отказала (качнула головой: не созрела)
-    konec: () => { const s = S(); if (hod()) { for (const d of s.pl) if (d.vlad === 2 && d.tip !== 'hq') d.vlad = 1; } else { s.itog = 1; s.sob.push({ tip: 'konec', kto: 1 }); } /* то же событие, каким конец объявляет сама игра */ } };
+    konec: () => { const s = S(); if (hod()) { /* конец один: погасло чужое Ядро. Ставим добивающий выстрел, касание делает палец */ for (const d of s.pl) if (d.vlad !== 1 && d.tip !== 'hq') d.vlad = 1; const q = s.pl.find(d => d.vlad === 2), G = window.rz.G, d = s.pl.find(d => d.vlad === 1 && d.tip !== 'hq' && G.videnie(s, d).includes(q)); d.a = Math.atan2(q.y - d.y, q.x - d.x); d.n = 50; q.n = 1; return ekr(d); } else { s.itog = 1; s.sob.push({ tip: 'konec', kto: 1 }); } /* то же событие, каким конец объявляет сама игра */ } };
 };
 const DO_ITOGA = '.rz-fin.on button, #konec.on button, #menu.on.itog button', raznica = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y))) * 57.3;
 
@@ -58,7 +58,7 @@ async function igra(im, pamyat, vhod, lomka) {
       } while (L > 60 && !r && otkaz && Date.now() < srok);
       if (!o) break; if (L > 60 && !r) beda(`потяг ${L} точек ${otkaz ? '12 с получает отказ' : 'остался без ответа'}`); if (r && raznica(r.u, o.u) > 30) beda(`потянул на ${L} точек, а ${r.chto} ушёл в сторону на ${raznica(r.u, o.u).toFixed(0)}°`); }
     if (!await zhivoe(g)) beda('поле стоит');
-    for (const kn of [DO_ITOGA, '.rz-fin.on .domoj, #konec.on #vmenu, #menu.on.itog [data-m="dom"]']) { await g.zhdi(() => window.__dz.moj()); await g.p.evaluate(() => window.__dz.konec()); if (await g.p.evaluate(() => window.__dz.hod())) { const o = await g.p.evaluate(() => window.__dz.para()); await g.palec(o.a, [o.a[0] + Math.cos(o.u) * 90, o.a[1] + Math.sin(o.u) * 90]); }
+    for (const kn of [DO_ITOGA, '.rz-fin.on .domoj, #konec.on #vmenu, #menu.on.itog [data-m="dom"]']) { await g.zhdi(() => window.__dz.moj()); const dobit = await g.p.evaluate(() => window.__dz.konec()); if (dobit) await g.palec(dobit);
       if (!await g.zhdi(s => document.querySelector(s), DO_ITOGA, lomka ? 20000 : 60000)) { beda('бой кончился, итога нет'); break; } await g.p.waitForTimeout(900); if (!await g.zhat(kn)) { beda('кнопка итога не нажимается'); break; }
       if (kn === DO_ITOGA) { /* новый бой; у пройденного похода кнопка ведёт на карту — тогда второй бой начинаем оттуда */ if (!await g.zhdi(s => !document.querySelector(s) && ((window.rz || !document.querySelector('#menu.on')) && !window.__dz.itog() || document.querySelector('#menu.on.dom button')), DO_ITOGA)) { beda('после кнопки итога нет ни боя, ни дома'); break; } if (await g.p.evaluate(() => !window.rz && !!document.querySelector('#menu.on.dom'))) { if (!await g.dom()) beda('после итога дом без кнопки игры'); break; } } else if (!await g.dom()) beda('«Домой» не привёл на дом с кнопкой игры'); }
   } catch (e) { beda('проход упал: ' + e.message.split('\n')[0].slice(0, 160)); }
