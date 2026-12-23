@@ -20,7 +20,7 @@ export function sozdatGlavnyj(o) {
   // «Играть»: поле собирается вокруг двух клеток, потом тот же бой открывает прежняя кнопка
   async function igrat() { if (zanyat) return; zanyat = true; try { const zhdet = o.idet() || o.otl(); if (zhdet || !o.konec()) { E.vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
     const da = await o.sluchajnyj(); if (o.vid() !== 'dom') { zanyat = false; return; } if (!da) { zanyat = false; o.slabyj(); return; } E.vhod(pole(), () => { zanyat = false; o.vBoj(); }); } catch (e) { zanyat = false; throw e; } }
-  const DELA = { glav: igrat, projdennye: () => o.projdennye(), nastrojki: () => { if (!o.nastrojki) return klik('nastr'); o.nastrojki().then(() => E.zakryt()); }, vdvoem: () => { klik('drug'); if (chuzhoj()) E.zakryt(); }, igry };
+  const DELA = { glav: igrat, projdennye: () => { const r = o.projdennye(); if (r && r.then) r.then(da => { if (da) E.zakryt(); }); }, nastrojki: () => { if (!o.nastrojki) return klik('nastr'); o.nastrojki().then(() => E.zakryt()); }, vdvoem: () => { klik('drug'); if (chuzhoj()) E.zakryt(); }, igry };
   // «Другие игры» (раздел 09): четыре живых окна; окно вырастает в бой, из боя возвращаемся в то же окно
   let I = null; const rekord = k => ((chit('neon_rezhimy') || {})[k] || {}).luchshee;
   const sostIgr = (vernulsya, bylo) => { const zh = chit('neon_rezhimy_boj') || {}; return { vernulsya, igry: Object.fromEntries(o.KI.poryadok.map(k => { const v = rekord(k); return [k, { ...(v == null ? {} : k === 'zagovor' ? { hodov: Math.ceil(v / 2) } : { s: Math.round(v) }), nov: k === vernulsya && v != null && v !== bylo, zhdet: !!zh[k] }]; })) }; };
