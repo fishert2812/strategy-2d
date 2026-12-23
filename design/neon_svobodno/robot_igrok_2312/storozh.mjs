@@ -1,4 +1,4 @@
-// СТОРОЖ СЛОЖНОСТИ: правка сделала бой заметно труднее или легче — красное, если об этом не сказано в коммите (шаг 24_slozhnost.sh, урок L170).
+// СТОРОЖ СЛОЖНОСТИ: правка сделала бой заметно труднее или легче — красное, если об этом не сказано в коммите (шаг 24_slozhnost.sh, урок L172).
 //   node design/neon_svobodno/robot_igrok_2312/storozh.mjs <с чем сравнить: коммит или ветка> [novichki|roman|strazhi|vse] [файл с текстом коммитов]
 //   …storozh.mjs --samoproverka — сломанный нарочно соперник обязан дать красное, одинаковые версии — зелёное; поражения подряд обязаны облегчать бой.
 // Как меряет: короткий прогон обеих версий теми же семенами. Партии совпали дословно — правка боя не тронула, замера нет. Разошлись — полный замер этой части похода,
@@ -29,7 +29,7 @@ export const skazano = (tekst, q) => tekst.split('\n').some(l => { const m = /^\
 export async function porazheniya(kor) { const C = { kto: 'roman', bloki: [8, 8] }, d = async p => { const o = await progon(kor, C, 160, 0, { odin: 1, proigr: p }); return [o.filter(r => r.itog === 1).length, o.length]; }, a = await d(0), b = await d(3); return { a, b, ...raznica(a, b) }; }
 
 const poPryamoj = process.argv[1] === fileURLToPath(import.meta.url), koren = papka.replace(/design\/.*$/, ''), NYNE = koren + PUT;
-if (poPryamoj && process.argv[2] === '--samoproverka') { let plokho = 0; const ok = (da, t) => { console.log(`  ${da ? 'ок' : 'ПРОВАЛ'} test_L170: ${t}`); if (!da) plokho++; }, nov = [{ ...CHASTI[0], n: 60 }], tiho = () => {};
+if (poPryamoj && process.argv[2] === '--samoproverka') { let plokho = 0; const ok = (da, t) => { console.log(`  ${da ? 'ок' : 'ПРОВАЛ'} test_L172: ${t}`); if (!da) plokho++; }, nov = [{ ...CHASTI[0], n: 60 }], tiho = () => {};
   const blok2 = [{ ...CHASTI[0], bloki: [1, 2], n: 60 }], lom = await sravnit(NYNE, NYNE, blok2, { dirizher: { chasy_vkl: 0 } }, tiho), t1 = lom.find(q => q.boj === '2.1'); // соперник до 22.12: новичок брал 2.1 вдвое реже
   ok(t1 && t1.kuda === 'труднее', `соперник без «Часов», как до 22.12 — заказано: красное, бой 2.1 труднее; вышло: ${lom.map(q => `${q.boj} ${q.kuda} на ${Math.abs(q.d).toFixed(0)}`).join(', ') || 'ничего'}`);
   const obr = raznica([22, 80], [54, 80]), malo = raznica([40, 80], [44, 80]); ok(obr.z >= Z2 && obr.d > 0 && Math.abs(malo.z) < Z1, `счёт: 22 из 80 → 54 из 80 — легче, 40 → 44 — шум; вышло z ${obr.z.toFixed(1)} и ${malo.z.toFixed(1)}`);
@@ -39,6 +39,6 @@ if (poPryamoj && process.argv[2] === '--samoproverka') { let plokho = 0; const o
   process.exit(plokho ? 1 : 0); }
 if (poPryamoj && process.argv[2] !== '--samoproverka') { const s = process.argv[2] || 'origin/main', chto = process.argv[3] || 'vse', tekst = process.argv[4] ? readFileSync(process.argv[4], 'utf8') : '', chasti = CHASTI.filter(C => chto === 'vse' || chto === (C.strazh ? 'strazhi' : C.kto)), vr = mkdtempSync(tmpdir() + '/storozh_'); let kod = 0;
   try { execFileSync('tar', ['x', '-C', vr, '--exclude=*.png', '--exclude=*.mp3', '--exclude=*.ogg', '--exclude=*.woff2'], { input: execFileSync('git', ['-C', koren, 'archive', s, PUT], { maxBuffer: 1e9 }) });
-    if (!chasti.length) throw new Error('нет такой части: ' + chto); const v = await sravnit(`${vr}/${PUT}`, NYNE, chasti), bez = v.filter(q => !skazano(tekst, q)); for (const q of v) console.log(`  ${bez.includes(q) ? 'ПРОВАЛ' : 'сказано'} test_L170: ${q.boj} (${q.kto}) стал ${q.kuda} на ${Math.abs(q.d).toFixed(0)} пунктов`);
-    if (bez.length) { kod = 1; console.log(`  Так и задумано? Строка в коммите на каждый бой, с причиной: «Сложность: ${bez[0].boj} ${bez[0].kuda} — почему». Иначе чини.`); } else console.log(`  ок test_L170: сложность ${v.length ? 'изменилась только там, где сказано' : 'боёв заметно не изменилась'}, сравнение с ${s}`);
+    if (!chasti.length) throw new Error('нет такой части: ' + chto); const v = await sravnit(`${vr}/${PUT}`, NYNE, chasti), bez = v.filter(q => !skazano(tekst, q)); for (const q of v) console.log(`  ${bez.includes(q) ? 'ПРОВАЛ' : 'сказано'} test_L172: ${q.boj} (${q.kto}) стал ${q.kuda} на ${Math.abs(q.d).toFixed(0)} пунктов`);
+    if (bez.length) { kod = 1; console.log(`  Так и задумано? Строка в коммите на каждый бой, с причиной: «Сложность: ${bez[0].boj} ${bez[0].kuda} — почему». Иначе чини.`); } else console.log(`  ок test_L172: сложность ${v.length ? 'изменилась только там, где сказано' : 'боёв заметно не изменилась'}, сравнение с ${s}`);
   } finally { rmSync(vr, { recursive: true, force: true }); } process.exit(kod); }
