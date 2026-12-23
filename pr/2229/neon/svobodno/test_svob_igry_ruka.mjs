@@ -1,0 +1,33 @@
+// Рука похода в режимах (rezhimy/): настоящая мышь на странице проб. Прошёл по своим планетам — бьют все и приходят в одно место; вернулся на первую — отмена;
+// отпустил на своей — перелив; коснулся планеты, потом цели — залп. В «Броске» собранное летит одной горстью из последней планеты по руке. АРИЗ: design/rezhimy_2212/ariz_plavnost_ruka_2312.md. Самопроверка: режим без сбора обязан дать красное.
+// Запуск: PW=…/playwright/index.mjs node test_svob_igry_ruka.mjs http://127.0.0.1:8765/neon/svobodno/
+const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, URL0 = process.argv[2]; const plokho = []; let vsego = 0, tiho = false, padeniy = 0;
+const nado = (ok, t) => { if (tiho) { if (!ok) padeniy++; return; } vsego++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const SBOR = 'for (const q of B.naPuti(S.pl, put))';
+async function igra(k, slom) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' }), p = await c.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
+  if (slom) await p.route('**/rezhimy/rezhim.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(SBOR)) throw Error('нет строки сбора — самопроверку надо обновить'); await r.fulfill({ response: o, body: t.replace(SBOR, 'for (const q of [])') }); });
+  await p.goto(new URL('rezhimy/?seed=5&r=' + k, URL0).href); await p.waitForFunction(() => window.rz && window.rz.S, null, { timeout: 60000 });
+  // Поле для руки: моё Ядро внизу и две свои планеты цепочкой вправо вверх, наверху чужое Ядро, цель — ничья слева. Компьютер молчит, время двигаем сами.
+  await p.evaluate(() => { const r = window.rz, f = r.V.kadr; r.stop(); let n = 0; r.V.kadr = (dt, D) => { if (n++ % 30) r.V.n = 0; else f.call(r.V, dt, D); }; window.shagi = s => { for (let i = 0; i < s * 60; i++) { window.zapomnit(); r.takt(1 / 60); } };
+    window.sob = []; window.zapomnit = () => {}; if (!r.S.sob) return; const P = r.S.sob.push; Object.defineProperty(r.S.sob, 'push', { value(...e) { window.sob.push(...e); return P.apply(this, e); } });
+    window.pole = () => { const S = r.S; S.bezBota = true; S.iskry.length = 0; S.itog = 0; window.sob.length = 0; const m = [[0, -6.1, 1, 30], [0, 6.1, 2, 30], [1.6, -4.1, 1, 20], [2.4, -1.9, 1, 20], [-2.6, 1.4, 0, 60]]; S.pl.forEach((d, i) => { const q = m[i]; if (q) Object.assign(d, { x: q[0], y: q[1], vlad: q[2], n: q[3], zar: 0, och: [] }); else Object.assign(d, { x: 40 + i * 3, y: 40, vlad: 0, n: 5 }); }); shagi(0.05); }; });
+  const e = (x, y) => p.evaluate(([x, y]) => { const q = window.rz.V.naEkran(x, y), z = window.rz.V.el.getBoundingClientRect(); return [q.x + z.left, q.y + z.top]; }, [x, y]);
+  return { c, p, osh, pole: () => p.evaluate(() => window.pole()), shagi: s => p.evaluate(s => window.shagi(s), s), sob: tip => p.evaluate(tip => window.sob.filter(q => q.tip === tip).map(q => ({ id: q.id, vlad: q.vlad, x: q.x, y: q.y, k: q.k })), tip),
+    put: async (tochki, steny = 3, pauza = 0) => { await p.mouse.move(...await e(...tochki[0])); await p.mouse.down(); for (const t of tochki.slice(1)) await p.mouse.move(...await e(...t), { steps: steny }); if (pauza) { await p.waitForTimeout(pauza); await p.mouse.move(...(await e(...tochki[tochki.length - 1])).map(v => v + 0.4)); } await p.mouse.up(); } }; }
+const yadro = [0, -6.1], a = [1.6, -4.1], c2 = [2.4, -1.9], cel = [-2.6, 1.4];
+async function proverit(k, slom = false) { const g = await igra(k, slom), id = async t => (await g.sob(t)).map(q => q.id);
+  await g.shagi(1); await g.pole(); await g.put([yadro, a, c2, cel], 4, 160); await g.shagi(3); let z = (await id('zalp')).sort().join(), u = (await g.sob('udar')).filter(q => q.id === 4).length; nado(z === '0,2,3' && u > 20, `${k}: прошёл по трём своим — бьют все в цель (залпы ${z}, попаданий ${u})`);
+  if (slom) { await g.c.close(); return; }
+  await g.pole(); await g.put([yadro, a, yadro], 4); await g.shagi(0.3); nado(!(await id('zalp')).length, `${k}: вернулся на первую планету — отмена`);
+  await g.pole(); await g.put([yadro, a], 6, 160); await g.shagi(2.5); z = await id('zalp'); u = await id('svoj'); nado(z.join() === '0' && u.includes(2), `${k}: отпустил на своей планете — перелив в неё (залпы ${z}, пришло ${u.length})`);
+  await g.pole(); await g.put([a]); await g.shagi(0.2); const do_ = (await id('zalp')).length; await g.put([cel]); await g.shagi(2.5); z = await id('zalp'); nado(!do_ && z.join() === '2', `${k}: коснулся планеты, потом цели — залп (${z})`);
+  await g.pole(); await g.put([a]); await g.put([a]); await g.put([cel]); await g.shagi(0.3); nado(!(await id('zalp')).length, `${k}: второе касание той же планеты снимает выбор`);
+  if (k === 'brosok') { await g.pole(); await g.put([yadro, a, c2, [3.5, -0.4]], 2); await g.shagi(4); const s = (await g.sob('stena')).filter(q => q.vlad === 1), y = s.map(q => q.y).sort((p, q) => p - q), m = y[y.length >> 1], kuchno = y.filter(q => Math.abs(q - m) < 0.8).length;
+    nado((await id('zalp')).sort().join() === '0,2,3' && s.length > 30, `brosok: щелчок по трём своим — горсть летит в стену (отскоков ${s.length})`); nado(kuchno > s.length * 0.9, `brosok: горсть летит вместе, ${kuchno} из ${s.length} искр бьют в стену в одном месте`);
+    await g.pole(); await g.put([yadro, a], 1); await g.shagi(2.5); nado((await id('svoj')).filter(q => q === 2).length > 8, 'brosok: и быстрый жест, отпущенный на своей планете, — перелив'); }
+  nado(!g.osh.length, `${k}: ошибок страницы нет ${g.osh.slice(0, 2)}`); await g.c.close(); }
+for (const k of ['obychnyj', 'sverhnovaya', 'brosok']) await proverit(k);
+{ const g = await igra('zagovor'), o = await g.p.evaluate(async () => { const r = window.rz; r.stop(); for (let i = 0; i < 20; i++) r.takt(1 / 60); const S = r.S, d = S.pl.find(d => d.vlad === 1 && d.tip !== 'hq'), q = r.V.naEkran(d.x, d.y); return { x: q.x, y: q.y, id: d.id, rezh: r.rezh }; }); await g.p.mouse.click(o.x, o.y); const z = await g.p.evaluate(id => ({ kach: window.rz.D[id].kach, sv: window.rz.D[id].svetit }), o.id); nado(o.rezh !== 'igrok' && z.kach > 0 && z.sv < 0.5, 'zagovor: ходит соперник — планета качает головой и не загорается'); await g.c.close(); }
+tiho = true; await proverit('obychnyj', true); tiho = false; nado(padeniy === 1, 'самопроверка: режим без сбора дал красное');
+await b.close(); console.log(`ПАСПОРТ: заказано — 3 режима, жесты похода мышью 390×844, самопроверка; вышло — проверок ${vsego}, провалов ${plokho.length}`); console.log('svob_igry_ruka: ' + (plokho.length ? 'ПРОВАЛ' : 'ок')); process.exit(plokho.length ? 1 : 0);
