@@ -7,7 +7,7 @@
 import { pokazat } from '../../../proby/neon/svobodno/itog_yasnyj.js';
 const N = await (await fetch('../../../proby/neon/svobodno/neon.json')).json(), T = N.tekst, s = +new URLSearchParams(location.search).get('s') || 0;
 const S = [
-  { vid: 'pohod', pobeda: true, znak: 'vel_ves', vremya: 37, boev: 8, iz: 80, novyj: true, dalshe: true, drug: true },
+  { vid: 'pohod', pobeda: true, znak: 'vel_ves', vremya: 37, boev: 8, iz: 80, novyj: true, dalshe: true, sled: 9, drug: true },
   { vid: 'pohod', pobeda: false, pochti: 'В чужом Ядре оставалось 3' },
   { vid: 'pohod', pobeda: true, znak: 'boj', vremya: 41, boev: 8, iz: 80, novyj: false, luchshe: true, dalshe: true },
   { vid: 'igra', pobeda: true, imya: 'Заговор', pobed: 3, vremya: 64 },

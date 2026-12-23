@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'; import { itogYasnyj, razmetka } from './
 const D = new URL('.', import.meta.url), N = JSON.parse(readFileSync(new URL('neon.json', D), 'utf8')), EN = JSON.parse(readFileSync(new URL('en.json', D), 'utf8')), V = N.svob.itog2, plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const S = []; for (const vid of ['pohod', 'igra', 'sluchaj']) for (const pobeda of [true, false]) for (const znak of ['venec', 'vel_ves', 'vyrval', 'boj', '']) for (const novyj of [true, false]) for (const drug of [true, false])
-  S.push({ vid, pobeda, znak, yama: 24, vremya: 37, imya: vid === 'pohod' ? '' : 'Маяк', boev: 8, iz: 80, novyj, luchshe: !novyj && drug, pobed: 3, dalshe: true, drug, pochti: pobeda ? '' : 'В чужом Ядре оставалось 3 искры' });
+  S.push({ vid, pobeda, znak, yama: 24, vremya: 37, imya: vid === 'pohod' ? '' : 'Маяк', boev: 8, iz: 80, novyj, luchshe: !novyj && drug, pobed: 3, dalshe: true, sled: novyj ? 9 : 0, drug, pochti: pobeda ? '' : 'В чужом Ядре оставалось 3 искры' });
 // Что не так с экраном: пустой список — экран ясный
 const beda = (I, h) => { const n = (re) => (h.match(re) || []).length, b = [];
   if (n(/class="ity-gl"/g) !== 1) b.push('главных кнопок не одна'); if (!I.vtor.some(x => x.k === 'domoj')) b.push('нет «Домой»'); if (I.vtor.some(x => x.k === I.gl.k)) b.push('малая кнопка повторяет главную');
@@ -18,7 +18,7 @@ let bed = 0, primer = ''; for (const T of [N.tekst, EN.tekst]) for (const o of S
 console.log(`ПАСПОРТ: заказано состояний ${S.length} на двух языках; проверено ${S.length * 2}; с бедой ${bed}${primer ? ' (' + primer + ')' : ''}`);
 nado(S.length === 120 && bed === 0, 'каждый итог: один заголовок, по одной строке, одна главная кнопка, «Домой», слова без дыр');
 const I = o => itogYasnyj(o, N.tekst), p = { vid: 'pohod', pobeda: true, znak: 'vel_ves', vremya: 37, boev: 8, iz: 80, novyj: true, dalshe: true, drug: true };
-nado(I(p).gl.k === 'dalshe' && I({ ...p, dalshe: false }).gl.k === 'esche' && I({ ...p, pobeda: false }).gl.k === 'esche' && I({ ...p, vid: 'sluchaj' }).gl.k === 'novaya' && I({ ...p, vid: 'igra' }).gl.k === 'esche', 'главная кнопка: победа в походе — «Дальше», поражение — «Ещё раз», случайный бой — «Новая карта», игра — новая партия');
+nado(I({ ...p, sled: 9 }).gl.t.includes('9') && I(p).gl.t === N.tekst.itog2.dalshe && I(p).gl.k === 'dalshe' && I({ ...p, dalshe: false }).gl.k === 'esche' && I({ ...p, pobeda: false }).gl.k === 'esche' && I({ ...p, vid: 'sluchaj' }).gl.k === 'novaya' && I({ ...p, vid: 'igra' }).gl.k === 'esche', 'главная кнопка: победа в походе — «Дальше» или «Бой 9», если номер известен, поражение — «Ещё раз», случайный бой — «Новая карта», игра — новая партия');
 nado(I(p).sdelal.includes('0:37') && I(p).vyroslo.includes('8') && I({ ...p, novyj: false }).vyroslo === '' && I({ ...p, novyj: false, luchshe: true }).vyroslo !== '' && I({ ...p, pobeda: false }).vyroslo === '' && I({ ...p, pobeda: false }).drug === null, '«что выросло» есть только когда выросло: первый раз — счёт боёв, переигровка лучше прежней — своя строка, иначе и при поражении пусто');
 nado(V.malaya_pt >= 44 && V.knopka_pt >= 44 && V.vkl === false, 'кнопки не меньше 44 точек; галочка itog2 выключена, пока экран не позвали в игре');
 { const X = I(p), dve = razmetka(X, V).replace('class="ity-m"', 'class="ity-gl"'), bez = { ...X, vtor: X.vtor.filter(x => x.k !== 'domoj') };

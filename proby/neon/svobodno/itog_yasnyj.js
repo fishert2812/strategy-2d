@@ -8,7 +8,7 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 // o.pobeda; o.znak — знак боя из ocenka.js → znak ('venec', 'vel_ves', 'vyrval', 'boj', ''); o.yama — глубина для 'venec'; o.vremya — секунды боя;
 // o.imya — имя игры или карты (для 'igra' и 'sluchaj'); o.boev и o.iz — сколько боёв похода взято после этого боя и из скольких; o.novyj — бой взят впервые;
 // o.luchshe — переигровка лучше прежней (выросли свет или коса узла); o.pobed — побед в этой игре; o.pochti — одна строка, чего не хватило (слова хозяина);
-// o.dalshe — есть следующий бой; o.drug — можно позвать друга на этот бой. Ответ — что стоит на экране; пустых строк нет.
+// o.dalshe — есть следующий бой; o.sled — его номер в походе по счёту (на кнопке «Бой 9 ›»; нет номера — «Дальше ›»); o.drug — можно позвать друга на этот бой. Ответ — что стоит на экране; пустых строк нет.
 export function itogYasnyj(o, T = {}) {
   const t = (k, v) => tx(T, 'itog2.' + k, v), vr = o.vremya > 0 ? mmss(o.vremya) : '', pohod = o.vid === 'pohod';
   const zn = o.pobeda ? (o.znak === 'venec' ? t('venec', { n: o.yama || 0 }) : o.znak === 'vel_ves' ? t('vel_ves') : o.znak === 'vyrval' ? t('vyrval') : '') : '';
@@ -17,7 +17,7 @@ export function itogYasnyj(o, T = {}) {
   if (o.pobeda && pohod) vyroslo = o.novyj ? t('boj_tvoj', { n: o.boev, iz: o.iz }) : o.luchshe ? t('luchshe') : '';
   else if (o.pobeda && o.vid === 'igra') vyroslo = t('igra_pobed', { i: o.imya || '', n: o.pobed || 1 });
   else if (o.pobeda) vyroslo = o.imya ? t('karta_vzyata', { i: o.imya }) : '';
-  const gl = o.pobeda ? (pohod && o.dalshe ? { k: 'dalshe', t: t('dalshe') } : o.vid === 'sluchaj' ? { k: 'novaya', t: t('novaya') } : { k: 'esche', t: t(pohod ? 'esche' : 'novaya_partiya') }) : { k: 'esche', t: t('esche') };
+  const gl = o.pobeda ? (pohod && o.dalshe ? { k: 'dalshe', t: o.sled > 0 ? t('dalshe_boj', { n: o.sled }) : t('dalshe') } : o.vid === 'sluchaj' ? { k: 'novaya', t: t('novaya') } : { k: 'esche', t: t(pohod ? 'esche' : 'novaya_partiya') }) : { k: 'esche', t: t('esche') };
   const vtor = [...(gl.k !== 'esche' ? [{ k: 'esche', t: t('esche') }] : []), { k: 'domoj', t: t('domoj') }];
   return { pobeda: !!o.pobeda, titul: t(o.pobeda ? 'pobeda' : 'porazhenie'), sdelal, vyroslo, gl, vtor, drug: o.drug && o.pobeda ? { k: 'drug', t: t('drug') } : null };
 }
