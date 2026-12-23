@@ -10,9 +10,9 @@ const [K, Z] = await Promise.all(['kartiny.json', 'zapisi.json'].map(f => fetch(
 const M = await sozdatMir($('m'), K, +(Q.get('z') || 3), './'), rz = () => M.razmer(innerWidth, innerHeight, devicePixelRatio || 1); rz(); addEventListener('resize', rz); M.zagruz(boi.slice(0, n)); M.S.u = M.S.cel = +(Q.get('o') || 0);
 if (Q.has('chisto')) $('ya').style.display = $('vr').style.display = 'none';
 const stav = (e, [x, y], dy, a) => { e.style.transform = `translate(${x}px,${y + dy}px) translate(-50%,-50%)`; e.style.opacity = a; };
-let p0 = performance.now(), y0 = null; const shag = dt => { M.ris(dt); const k = 1 - Math.min(1, Math.abs(M.S.u) * 3), v = Math.min(1, Math.max(0, (M.S.t - M.S.pob - 2.6) * 2)); stav($('ya'), M.ya(), 0, k * v); stav($('vr'), M.vrag(), 44, k * v); $('vr').textContent = n < 80 ? 'Бой ' + boi[n].k : 'Новый бой'; };
+let p0 = performance.now(), y0 = null; const shag = dt => { M.ris(dt); const k = 1 - Math.min(1, Math.abs(M.S.u) * 3), v = Math.min(1, Math.max(0, (M.S.t - M.S.pob) * 4)); stav($('ya'), M.ya(), 0, k * v); stav($('vr'), M.vrag(), 44, k * v); $('vr').textContent = n < 80 ? 'Бой ' + boi[n].k : 'Новый бой'; };
 requestAnimationFrame(function kadr(q) { requestAnimationFrame(kadr); if (!window.stoj) shag(Math.min(0.05, Math.max(0, (q - p0) / 1000))); p0 = q; });
 addEventListener('pointerdown', e => { y0 = [e.clientX, e.clientY, M.S.cel]; }); addEventListener('pointermove', e => { if (y0) { const d = (e.clientY - y0[1]) / innerHeight * 2; if (Math.abs(d) > 0.05) M.otjezd(y0[2] + d); } });
-addEventListener('pointerup', e => { if (!y0) return; const d = Math.hypot(e.clientX - y0[0], e.clientY - y0[1]); y0 = null; M.otjezd(M.S.cel > 0.5 ? 1 : 0); if (d < 8 && M.S.u < 0.3 && n < 80 && M.S.t - M.S.pob > 3) for (const q of [M.ya(), M.vrag()]) if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < 64) { M.pobeda(boi[n]); n++; break; } });
+addEventListener('pointerup', e => { if (!y0) return; const d = Math.hypot(e.clientX - y0[0], e.clientY - y0[1]); y0 = null; M.otjezd(M.S.cel > 0.5 ? 1 : 0); if (d < 8 && M.S.u < 0.3 && n < 80 && !M.A.idetPobeda()) for (const q of [M.ya(), M.vrag()]) if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < 64) { M.pobeda(boi[n]); n++; break; } });
 window.__mir = { M, shag, K, n: () => n, pobeda: () => { M.pobeda(boi[n]); n++; } };
 </script></html>
