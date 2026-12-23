@@ -2,7 +2,8 @@
 // Самопроверка: шторку на конце партии не закрываем — обязано дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_pauza_dvoe.mjs <адрес игры>
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1'; let upalo = [], tiho = false, vsego = 0;
 const ok = (t, v, q = '') => { if (!v) upalo.push(t); if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); } };
-const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+import { rukaV } from './most_ruka.mjs'; const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+rukaV(b); // мост включён: карту и «готов» жмёт рука
 const LOM = "if ($('menu').classList.contains('pauza'))";
 async function progon(kto, konchit, slom) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), A = await c.newPage(), B = await c.newPage(), osh = []; for (const p of [A, B]) p.on('pageerror', e => osh.push(e.message));
