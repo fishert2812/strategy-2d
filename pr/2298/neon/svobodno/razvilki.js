@@ -9,4 +9,4 @@ export function tekushchie(Sk, st, vetki) { const d = dikId(Sk, st); if (!d) ret
 export const igrayemDik = (Sk, st, vetki) => { const t = tekushchie(Sk, st, vetki); return t.length === 1 && t[0] > 100 ? t[0] : 0; };
 // Открыт ли спящий узел для переигровки: сектор уже пройден (босс позади).
 export const otkryt = (Sk, id, rekord) => { const st = dikSt(Sk, id); return rekord > Math.ceil(st / Sk.po) * Sk.po; };
-;(globalThis.__sb || (globalThis.__sb = {}))['7ed0fcc'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ad850d1'] = 1;

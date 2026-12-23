@@ -47,4 +47,4 @@ export function sozdat(GS, K) { // GS: THREE, holst(w, h, ris); K: P(), S(), BEL
     },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7ed0fcc'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ad850d1'] = 1;
