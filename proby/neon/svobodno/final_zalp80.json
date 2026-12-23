@@ -97,7 +97,7 @@
   "posl_s": 2.2,
   "kamera_s": 2.3,
   "kamera_H": 1.03,
-  "vspyshka_s": 1.2,
+  "vspyshka_s": 1.2, "vspyshka_r_H": 1.0, "vspyshka_yarko": 0.7, "vspyshka_zaliv": 0,
   "progib_px": 78,
   "napor": 0.6,
   "zamri_s": 0.16,
