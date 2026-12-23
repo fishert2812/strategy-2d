@@ -15,4 +15,4 @@ export function sozdat(c) {
       const n = c.sluchaj() % 3; return [...o.slice(n), ...o.slice(0, n)].map(klyuch); },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6dce283'] = 1;

@@ -2,7 +2,7 @@
 // Прежнее меню живёт под ним без вида: его кнопки уже умеют начать бой, открыть настройки и «Вдвоём», поэтому второй раз правила входа здесь не пишем.
 // o: { K — ekran_glavnyj.json, yaz, hran, menu — #menu, vid() — какое окно открыто, karta() — открыты ли пройденные бои, idet(), otl() — отложенный бой, S(), znak(тип), vzyato(), konec() — поход пройден,
 //   sluchajnyj() → Promise<да|нет> — поставить новое случайное поле, slabyj() — запасной бой без сети, projdennye(), igry(назад), zvon(нота, сила) }
-import { sozdat } from './ekran_glavnyj.js?b=db6bc39';
+import { sozdat } from './ekran_glavnyj.js?b=6dce283';
 // Сколько боёв похода взято по порядку: 15 блоков по 5 боёв, после каждого третьего — страж. b — запись места в походе (blok.js)
 export const vzyatoBoev = (b, konec) => konec ? 80 : (b.blok - 1) * 5 + (b.boss ? b.boss - 1 : b.uroven + Math.floor((b.blok - 1) / 3));
 const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
@@ -22,11 +22,11 @@ export function sozdatGlavnyj(o) {
   const DELA = { glav: igrat, projdennye: () => o.projdennye(), nastrojki: () => klik('nastr'), vdvoem: () => klik('drug'), igry: () => { E.zakryt(); o.igry(() => pokazat(true)); } };
   // Прежние окна (настройки, перенос, «Как играть») открываются на весь экран: «‹» слева вверху вместо касания мимо
   function nazad() { const p = o.menu.classList.contains('list') && o.menu.querySelector('.shtorka'); if (!p || p.querySelector('.glvn')) return; const b = document.createElement('button'); b.className = 'glvn'; b.dataset.m = 'dom'; b.textContent = '‹'; b.setAttribute('aria-label', o.yaz === 'en' ? 'Back' : 'Назад'); p.prepend(b); }
-  function pokazat(zanovo) { const v = o.vid(), nado = v === 'dom' && !o.karta() && !o.menu.classList.contains('drug'); telo.toggle('glv', !!v && !o.karta() && v !== 'itog' && v !== 'pauza'); nazad(); if (!E) return; if (!nado) { if (E.otkryt() && v !== 'igrok' && v !== 'kak' && v !== 'kopiya') E.zakryt(); byl = ''; return; }
+  function pokazat(zanovo) { const v = o.vid(), nado = v === 'dom' && !o.karta() && !o.menu.classList.contains('drug') && !document.querySelector('.dv:not(.gv):not([hidden])'); /* пришёл по ссылке друга: «Вдвоём» уже открыт, главный его не закрывает */ telo.toggle('glv', !!v && !o.karta() && v !== 'itog' && v !== 'pauza'); nazad(); if (!E) return; if (!nado) { if (E.otkryt() && v !== 'igrok' && v !== 'kak' && v !== 'kopiya') E.zakryt(); byl = ''; return; }
     if (window.__rezhim) return; const n = sostoyanie(), k = JSON.stringify({ ...n, nov: 0, volna: 0 }); if (!zanovo && k === byl && E.otkryt()) return; byl = k; zanyat = false; E.vid(n); o.hran('neon_glavnyj', { n: n.vzyato, s: sluchajnyh() }); }
   E = sozdat({ K: o.K, yaz: o.yaz, kasanie: k => { o.zvukVkl(); const f = DELA[k]; if (f) f(); }, ton: n => o.zvon(n) });
   setInterval(() => { if (E.otkryt() && !zanyat && o.vid() === 'dom') pokazat(); }, 1500); // друг вошёл в сеть, связь пропала
   addEventListener('online', () => pokazat()); addEventListener('offline', () => pokazat());
   return { menu: () => pokazat(true), igrat, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6dce283'] = 1;

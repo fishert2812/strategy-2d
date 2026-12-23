@@ -548,7 +548,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js?b=db6bc39"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=6dce283"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -681,44 +681,44 @@ zvuk_vspyshki.js
 zvuki.js
 `;
 const B = `../../zaplyv/three.module.min.js
-blok.js?b=db6bc39
-dom.js?b=db6bc39
-dom_neba_dannye.js?b=db6bc39
-druzya.js?b=db6bc39
-imena.js?b=db6bc39
-ishod.js?b=db6bc39
-karty.js?b=db6bc39
-koloda.js?b=db6bc39
-ekran_glavnyj.js?b=db6bc39
-glavnyj_igry.js?b=db6bc39
-dvoih.js?b=db6bc39
-polya_dvoih.js?b=db6bc39
-ekran_dvoih.js?b=db6bc39
-ekran_s_kem.js?b=db6bc39
-holst_ekranov.js?b=db6bc39
-kletka.js?b=db6bc39
-pole.js?b=db6bc39
-merka.js?b=db6bc39
-natyag.js?b=db6bc39
-nebo_dyra.js?b=db6bc39
-nebo_igroka.js?b=db6bc39
-nebo_mir.js?b=db6bc39
-pochta.js?b=db6bc39
-pryamo.js?b=db6bc39
-schet.js?b=db6bc39
-sim.js?b=db6bc39
-ssylki.js?b=db6bc39
-stavka.js?b=db6bc39
-strazhi.js?b=db6bc39
-sverhnovaya.js?b=db6bc39
-sverka.js?b=db6bc39
-svyaz.js?b=db6bc39
-teksty.js?b=db6bc39
-um.js?b=db6bc39
-urovni.js?b=db6bc39
-utro.js?b=db6bc39
-vhody.js?b=db6bc39
-zakony_polya.js?b=db6bc39`;
+blok.js?b=6dce283
+dom.js?b=6dce283
+dom_neba_dannye.js?b=6dce283
+druzya.js?b=6dce283
+imena.js?b=6dce283
+ishod.js?b=6dce283
+karty.js?b=6dce283
+koloda.js?b=6dce283
+ekran_glavnyj.js?b=6dce283
+glavnyj_igry.js?b=6dce283
+dvoih.js?b=6dce283
+polya_dvoih.js?b=6dce283
+ekran_dvoih.js?b=6dce283
+ekran_s_kem.js?b=6dce283
+holst_ekranov.js?b=6dce283
+kletka.js?b=6dce283
+pole.js?b=6dce283
+merka.js?b=6dce283
+natyag.js?b=6dce283
+nebo_dyra.js?b=6dce283
+nebo_igroka.js?b=6dce283
+nebo_mir.js?b=6dce283
+pochta.js?b=6dce283
+pryamo.js?b=6dce283
+schet.js?b=6dce283
+sim.js?b=6dce283
+ssylki.js?b=6dce283
+stavka.js?b=6dce283
+strazhi.js?b=6dce283
+sverhnovaya.js?b=6dce283
+sverka.js?b=6dce283
+svyaz.js?b=6dce283
+teksty.js?b=6dce283
+um.js?b=6dce283
+urovni.js?b=6dce283
+utro.js?b=6dce283
+vhody.js?b=6dce283
+zakony_polya.js?b=6dce283`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }

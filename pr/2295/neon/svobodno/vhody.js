@@ -1,8 +1,8 @@
 // vhody.js — входы в режимы на доме: четыре судьбы одной искры (АРИЗ design/neon_dom/ariz_vhody_2312.md; числа neon.json → vhody; ?vhod=0 — прежний вид).
 // Вход и в покое показывает свой решающий миг. По очереди один вход проживает этот миг, остальные — готовые картинки.
 // Рисует на холсте дома (dom_neba.js), кнопок не ставит. След — настоящие записи режима: localStorage neon_rezhimy → { partij, pobed, luchshee }.
-import { shar, gotov, gotovit } from './nebo_mir.js?b=db6bc39';
-import { pyatno } from './nebo_igroka.js?b=db6bc39';
+import { shar, gotov, gotovit } from './nebo_mir.js?b=6dce283';
+import { pyatno } from './nebo_igroka.js?b=6dce283';
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a)), vsp = (v, a, d) => v < a ? 0 : Math.pow(lim(1 - (v - a) / d), 1.6), PI = Math.PI;
 const CV = ['#aaa4dc', '#25e0ff', '#ff3d8b', '#ffb84d'], RGB = [[172, 166, 226], [30, 215, 250], [255, 60, 135], [255, 176, 70]], BEL = '#ffffff', TIH = 0, MOJ = 1, CHUZH = 2, ZVEZDA = 3;
 const holst = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -85,4 +85,4 @@ export function sozdat({ N, X: DOM }) {
       obrez(k) { const B = { ...T }, s = k === 'brosok' || k === 'sverhnovaya' ? 1 : -1; let ramka = 0, ekran = 0; for (let v = 0; v <= 1.0001; v += 0.04) { const c = list(k, 'z', () => RIS[k](v, false, 2)), x = c.getContext('2d'), a = (...q) => { const d = x.getImageData(...q).data; let m = 0; for (let i = 3; i < d.length; i += 4) m = Math.max(m, d[i]); return m; }, w = c.width, h = c.height, e = Math.round(ZAPAS * D); ramka = Math.max(ramka, a(0, 0, w, 1), a(0, h - 1, w, 1), a(0, 0, 1, h), a(w - 1, 0, 1, h)); ekran = Math.max(ekran, a(s > 0 ? e : w - e - 1, 0, 1, h)); } T = B; return { ramka, ekran }; } }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['db6bc39'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6dce283'] = 1;
