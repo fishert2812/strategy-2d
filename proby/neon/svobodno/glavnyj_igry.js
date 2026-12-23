@@ -1,8 +1,9 @@
 // glavnyj_igry.js — хозяин нового главного экрана (вид и касания — ekran_glavnyj.js; описание игры, раздел 04_glavnyj). Что показать, решает по фактам игры, касания превращает в действия.
 // Прежнее меню живёт под ним без вида: его кнопки уже умеют начать бой, открыть настройки и «Вдвоём», поэтому второй раз правила входа здесь не пишем.
 // o: { K — ekran_glavnyj.json, yaz, hran, menu — #menu, vid() — какое окно открыто, karta() — открыты ли пройденные бои, idet(), otl() — отложенный бой, S(), znak(тип), vzyato(), konec() — поход пройден,
-//   sluchajnyj() → Promise<да|нет> — поставить новое случайное поле, slabyj() — запасной бой без сети, projdennye(), igry(назад), zvon(нота, сила) }
+//   sluchajnyj() → Promise<да|нет> — поставить новое случайное поле, slabyj() — запасной бой без сети, projdennye(), KI — ekran_igry.json, nachat(игра, вернуть) → Promise<да|нет>, zvon(нота, сила) }
 import { sozdat } from './ekran_glavnyj.js';
+import { sozdat as sozdatIgry } from './ekran_igry.js';
 // Сколько боёв похода взято по порядку: 15 блоков по 5 боёв, после каждого третьего — страж. b — запись места в походе (blok.js)
 export const vzyatoBoev = (b, konec) => konec ? 80 : (b.blok - 1) * 5 + (b.boss ? b.boss - 1 : b.uroven + Math.floor((b.blok - 1) / 3));
 const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
@@ -20,7 +21,10 @@ export function sozdatGlavnyj(o) {
   async function igrat() { if (zanyat) return; zanyat = true; try { const zhdet = o.idet() || o.otl(); if (zhdet || !o.konec()) { E.vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
     const da = await o.sluchajnyj(); if (o.vid() !== 'dom') { zanyat = false; return; } if (!da) { zanyat = false; o.slabyj(); return; } E.vhod(pole(), () => { zanyat = false; o.vBoj(); }); } catch (e) { zanyat = false; throw e; } }
   const DELA = { glav: igrat, projdennye: () => o.projdennye(), nastrojki: () => klik('nastr'), vdvoem: () => { klik('drug'); if (chuzhoj()) E.zakryt(); }, igry };
-  function igry() { E.zakryt(); o.igry(() => pokazat(true)); }
+  // «Другие игры» (раздел 09): четыре живых окна; окно вырастает в бой, из боя возвращаемся в то же окно
+  let I = null; const rekord = k => ((chit('neon_rezhimy') || {})[k] || {}).luchshee;
+  const sostIgr = (vernulsya, bylo) => { const zh = chit('neon_rezhimy_boj') || {}; return { vernulsya, igry: Object.fromEntries(o.KI.poryadok.map(k => { const v = rekord(k); return [k, { ...(v == null ? {} : k === 'zagovor' ? { hodov: Math.ceil(v / 2) } : { s: Math.round(v) }), nov: k === vernulsya && v != null && v !== bylo, zhdet: !!zh[k] }]; })) }; };
+  function igry() { if (!I) I = sozdatIgry({ K: o.KI, yaz: o.yaz, kasanie: (chto, k) => { o.zvukVkl(); if (chto === 'nazad') { pokazat(true); I.zakryt(); return; } const bylo = rekord(k), vernut = () => { I.vid(sostIgr(k, bylo)); }; I.vhod(k, () => o.nachat(k, vernut).then(da => { if (da) I.zakryt(); else vernut(); })); } }); I.vid(sostIgr()); E.zakryt(); }
   // Прежние окна (настройки, перенос, «Как играть») открываются на весь экран: «‹» слева вверху вместо касания мимо
   function nazad() { const p = o.menu.classList.contains('list') && o.menu.querySelector('.shtorka'); if (!p || p.querySelector('.glvn')) return; const b = document.createElement('button'); b.className = 'glvn'; b.dataset.m = 'dom'; b.textContent = '‹'; b.setAttribute('aria-label', o.yaz === 'en' ? 'Back' : 'Назад'); p.prepend(b); }
   const chuzhoj = () => !!document.querySelector('.dv:not(.gv):not([hidden])'); // открыт экран «Вдвоём» или «С кем играть»: общий холст у него
