@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_proba3: вход «Проба 3.0» (proby/neon/svobodno/proba3/) открывает последнюю пачку из ветки, при молчащем GitHub — прошлую. Самопроверка внутри теста.
-# вес: 10
+# вес: 30
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — вход в пробу проверить нечем"; exit 1; }
