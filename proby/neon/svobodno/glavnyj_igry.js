@@ -6,6 +6,7 @@ import { sozdat } from './ekran_glavnyj.js';
 import { holst } from './holst_ekranov.js';
 import { sozdat as sozdatIgry } from './ekran_igry.js';
 // Сколько боёв похода взято по порядку: 15 блоков по 5 боёв, после каждого третьего — страж. b — запись места в походе (blok.js)
+export const dalnih = hran => Object.keys((hran('neon_dalshe') || {}).L || {}).length; // взятые дальние поля после похода: номер боя растёт 81, 82, … и переживает перезапуск
 export const vzyatoBoev = (b, konec) => konec ? 80 : (b.blok - 1) * 5 + (b.boss ? b.boss - 1 : b.uroven + Math.floor((b.blok - 1) / 3));
 const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
 export function sozdatGlavnyj(o) {
@@ -20,7 +21,7 @@ export function sozdatGlavnyj(o) {
   // Домой из паузы боя: клетки главного вырастают из двух Ядер уменьшенного поля, а не встают склейкой (общий холст помнит места 0,3 с)
   function izPauzy() { try { const r = window.__pauzaMesto && window.__pauzaMesto(), S = o.S(), /* pauza.js игра грузит со своим ?v: второй раз его не тянем */ X = !E.otkryt() && o.vPx && r && S && holst(); if (!X) return; const { kx, ky } = r;
     const gde = v => { const d = S.doma.find(d => d.tip === 'hq' && d.vlad === v); if (!d) return null; const [x, y] = o.vPx(d.x, d.y), [x1] = o.vPx(d.x + .9, d.y); /* Ядро на поле радиусом около 0,9 клетки */ return { x: r.l + x * kx, y: r.t + y * ky, r: Math.max(8, (x1 - x) * kx) }; }, ya = gde(1), drug = gde(2); if (ya && drug) X.zapomnit(ya, drug, performance.now() / 1000); } catch (e) {} }
-  function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, nov: tiho ? 0 : Math.max(0, n - m.n), /* пришёл домой с поражения (bezNagrady): свет прежних побед не приходит как награда, номер боя сразу верный */ volna: s > m.s, zhdet: o.idet() || !!o.otl() || o.slZhdet(), zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n) }; }
+  function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, dalnih: dalnih(o.hran), nov: tiho ? 0 : Math.max(0, n - m.n), /* пришёл домой с поражения (bezNagrady): свет прежних побед не приходит как награда, номер боя сразу верный */ volna: s > m.s, zhdet: o.idet() || !!o.otl() || o.slZhdet(), zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n) }; }
   const pole = () => ({ doma: o.S().doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) });
   // «Играть»: поле собирается вокруг двух клеток, потом тот же бой открывает прежняя кнопка
   async function igrat() { if (zanyat) return; zanyat = true; try { const zhdet = o.idet() || o.otl(); if (!o.slZhdet() && (zhdet || !o.konec())) { /* ждёт случайный бой — «Играть» возвращает в него, поход на своём месте */ E.vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
