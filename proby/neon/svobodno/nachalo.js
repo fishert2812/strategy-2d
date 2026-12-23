@@ -12,7 +12,7 @@ export function pora({ N, vkl, Q, hash, pobed, setevaya }) {
 
 // c: N, S(), vPx, hran, pobed(), mt — удары и звон игры, tiho(), zvuk() — модуль звуков вспышки или null, NEM — «меньше движения»
 export function sozdat(c) {
-  const N = c.N, B = document.body.classList; let cv = null, X, W, H, pl = 1, o = null, t = 0, tk = -1, p0 = 0, vol = [], pyl = [], sloj, SX, videli = null, palec = null, sleditT = 0, byl = null, ZVU = null;
+  const N = c.N, B = document.body.classList; let cv = null, X, W, H, pl = 1, o = null, t = 0, tk = -1, p0 = 0, vol = [], pyl = [], sloj, SX, videli = null, palec = null, sleditT = 0, byl = null, ZVU = null, molch = null;
   const pyatna = {}, pyatno = cvet => { if (pyatna[cvet]) return pyatna[cvet]; const k = document.createElement('canvas'); k.width = k.height = 128; const x = k.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, cvet); g.addColorStop(0.18, cvet + 'aa'); g.addColorStop(0.5, cvet + '2a'); g.addColorStop(1, cvet + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return pyatna[cvet] = k; };
   const svet = (x, y, r, cvet, a) => { if (a < 0.004) return; X.globalAlpha = Math.min(1, a); X.drawImage(pyatno(cvet), x - r, y - r, r * 2, r * 2); };
   const yadro = () => { const d = c.S().doma[0]; return c.vPx(d.x, d.y); };
@@ -55,7 +55,7 @@ export function sozdat(c) {
   function ubrat() { if (!cv) return; cv.remove(); cv = null; sloj = null; vol = []; pyl = []; if (palec) { palec.remove(); palec = null; } removeEventListener('pointerdown', kas, true); removeEventListener('resize', razmer); for (const d of c.S().doma) delete d.nachT; }
 
   // Слова боя ждут, пока рука молчит: N.slova_s секунд без выстрела при открытом поле. Повтор после поражения говорит сразу.
-  function sledit() { clearInterval(sleditT); const S = c.S(); let s = 0; B.add('nachtiho'); sleditT = setInterval(() => { const S1 = c.S(); if (S1 !== S || S.poslano || S.itog) { clearInterval(sleditT); if (S1 === S) setTimeout(() => { if (c.S() === S) B.remove('nachtiho'); }, 700); /* строка гаснет невидимой */ return; } if (cv && tk < N.volna_s || document.querySelector('#menu.on')) return; s += 0.25; if (s >= N.slova_s) { clearInterval(sleditT); B.remove('nachtiho'); } }, 250); }
+  function sledit() { clearInterval(sleditT); const S = c.S(); let s = 0; B.add('nachtiho'); sleditT = setInterval(() => { const S1 = c.S(); if (S1 !== S || S.poslano || S.itog) { clearInterval(sleditT); if (S1 === S) setTimeout(() => { if (c.S() === S) B.remove('nachtiho'); }, 700); /* строка гаснет невидимой */ return; } if (cv && tk < N.volna_s || document.querySelector('#menu.on')) return; s += 0.25; if (s >= N.slova_s) { clearInterval(sleditT); B.remove('nachtiho'); molch = S; } }, 250); }
   // Первые итоги: слов и кнопок нет, поэтому касание в любом месте ведёт в следующий бой, как только кнопка проявилась.
   addEventListener('click', e => { if (!B.contains('perv1') && !B.contains('perv2') || e.target.closest('button')) return; const k = document.querySelector('#menu.itog button[data-m="dalshe"]'); if (k && +getComputedStyle(k).opacity > 0.9) k.click(); });
   return {
@@ -65,6 +65,7 @@ export function sozdat(c) {
     // Открылось меню v. Итоги первых N.itogov побед: первая — одна сеть, дальше ещё звезда и время.
     menu(v) { const n = c.pobed(), it = v === 'itog' && c.S().itog === 1 && byl != null && n > byl; B.toggle('perv1', it && n === 1); B.toggle('perv2', it && n > 1 && n <= N.itogov); if (v !== 'itog') B.remove('nach1'); },
     pervyj: () => B.contains('nach1'), // бой до первой победы: рука ведёт до самого Ядра соперника
+    molchit: () => molch === c.S(), // в этом бою рука молчала slova_s секунд: вместе со словом снова виден палец
     zhdet: () => !!cv && tk < 0, idet: () => !!cv, t: () => tk, ubrat,
   };
 }
