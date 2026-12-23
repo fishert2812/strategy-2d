@@ -1,7 +1,7 @@
 // itog_igry.js — хозяин итога боя с компьютером (вид и слова — ekran_itog.js, путь решающего залпа — posled_liniya.js; описание игры, раздел 06_itog; АРИЗ design/neon_svobodno/itog_2312/ariz_ekran_itog_2312.md).
 // Что показать, решает по фактам игры; касания превращает в действия. Там, где итога нет (бои 1–5, первое поле стража, конец похода), поле само уходит и приходит следующее.
-// o: { K — ekran_itog.json, yaz, hran, BL — blok.js, luch, vPx, radius, znak(тип), metka(id), ton, shoroh, drozh, S(), P(), partiya(), vzyato(), chto() — чем кончился бой похода, prichina() — слова конца, если Ядро не взято (бой на время), polej() — сколько случайных полей взято,
-//   luchshee(b|null) — прежнее лучшее время, pohod() — первый не взятый бой, blok(b) — взятый бой ещё раз, eshchePole() — то же случайное поле, novoePole() → Promise<да|нет>, domoj(), igry(), stoj(да) — бой стоит, gotovo() }
+// o: { K — ekran_itog.json, yaz, hran, BL — blok.js, luch, vPx, radius, znak(тип), metka(id), znaki(да), ton, shoroh, drozh, S(), P(), partiya(), vzyato(), chto() — чем кончился бой похода, prichina() — слова конца, если Ядро не взято (бой на время), 
+//   luchshee(b|null) — прежнее лучшее время, pohod() — первый не взятый бой, blok(b) — взятый бой ещё раз, eshchePole() — то же случайное поле, novoePole() → Promise<да|нет>, domoj(), stoj(да) — бой стоит, gotovo() }
 import { sozdat } from './ekran_itog.js';
 import { sozdatLiniyu, snimok } from './posled_liniya.js';
 import { vzyatoBoev } from './glavnyj_igry.js';
@@ -11,7 +11,7 @@ const SCHET = 'neon_itog_schet', zhdat = s => new Promise(f => setTimeout(f, s *
 export function sozdatItog(o) {
   const K = { ...o.K, [o.yaz]: { ...o.K[o.yaz], projdennye: o.K[o.yaz].domoj } }; // экран «Пройденные бои» ещё не собран: кнопка честно ведёт домой
   const LN = sozdatLiniyu({ luch: o.luch }), polya = () => ['pole', 'metki'].map(q => document.getElementById(q)); let Z = null, zanyat = false;
-  const EI = sozdat({ K, yaz: o.yaz, kasanie, vPx: o.vPx, ton: o.ton, shoroh: o.shoroh, drozh: o.drozh, metka: o.metka, zahvat: id => { const d = o.S().doma[id]; if (d) d.vlad = 1; } });
+  const EI = sozdat({ K, yaz: o.yaz, kasanie, vPx: o.vPx, ton: o.ton, shoroh: o.shoroh, drozh: o.drozh, metka: o.metka, znaki: o.znaki, zahvat: id => { const d = o.S().doma[id]; if (d) d.vlad = 1; } });
   const nashe = () => { const p = o.partiya(); return !!p && !p.onlajn && !p.vyzov && !p.pobej && !p.zavtra; }; // ответ другу и бой вдвоём кончаются на своих экранах
   // Миг взятия Ядра: до того, как игра записала исход, запоминаем, что было
   function konec(b) { if (!nashe()) return false; const p = o.partiya(), sluch = p.karta != null, u = p.urBlk || b; if (!sluch && !u) return false; Z = { sluch, b: u && { blok: u.blok, uroven: u.uroven, boss: u.boss || 0, faza: 0, proigr: 0, vBloke: 0 }, pere: !!p.urBlk, prezhde: o.luchshee(sluch ? null : u), klyuch: sluch ? 'k' + p.karta : `${u.blok}.${u.uroven}.${u.boss || 0}` }; return true; }
@@ -19,10 +19,10 @@ export function sozdatItog(o) {
   function snyat() { if (!Z || Z.pole) return; const S = o.S(); Z.liniya = LN.itog(S, o.P()); Z.pole = snimok(S, o.radius); gasit(S); }
   function gasit(S) { const n = Math.ceil(S.voiny.length / 6), shag = () => { if (S !== o.S() || !S.voiny.length) return; S.voiny.splice(0, n); setTimeout(shag, 50); }; shag(); } // искры в полёте гаснут за 0,3 с
   function pokazat() { const z = Z; if (!z) return; Z = null; const S = o.S(), pobeda = S.itog === 1, c = o.hran(SCHET) || {}, bylo = c.k === z.klyuch ? c : { p: 0, b: null }, L = z.liniya;
-    const podryad = pobeda ? 0 : bylo.p + 1, b = L.blizhe; o.hran(SCHET, pobeda ? 0 : { k: z.klyuch, p: podryad, b: b == null ? bylo.b : bylo.b == null ? b : Math.min(b, bylo.b) });
-    const vzyato = o.vzyato(), nomer = z.sluch ? o.polej() : vzyatoBoev(z.b, false) + 1, dalshe = !z.sluch && !z.pere && pobeda && o.chto() === 'faza'; tek = { ...z, pobeda, nomer };
+    const podryad = bylo.p + (pobeda ? 0 : 1), b = L.blizhe; /* у победы — сколько поражений было перед ней */ o.hran(SCHET, pobeda ? 0 : { k: z.klyuch, p: podryad, b: b == null ? bylo.b : bylo.b == null ? b : Math.min(b, bylo.b) });
+    const vzyato = o.vzyato(), nomer = z.sluch ? undefined : vzyatoBoev(z.b, false) + 1, dalshe = !z.sluch && !z.pere && pobeda && o.chto() === 'faza'; tek = { ...z, pobeda, nomer };
     if (!dalshe && EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' })) return;
-    otlet(pobeda, pobeda && (nomer === K.bez_itoga || nomer >= K.pohod)); }
+    otlet(pobeda, pobeda && !dalshe && (nomer === K.bez_itoga || nomer >= K.pohod)); } // после пятого боя и после последнего — домой; страж отступил на второе поле — оно встаёт само
   let tek = null;
   const cvetno = f => { for (const e of polya()) if (e) f(e.style); };
   // Без экрана: победа относит поле к моему Ядру, поражение гасит его; следующее поле встаёт само. Дома — после пятого и после последнего боя
@@ -36,8 +36,8 @@ export function sozdatItog(o) {
   function domoj() { EI.zakryt(); chisto(); o.domoj(); }
   function kasanie(chto, n) { if (zanyat || !tek) return; const z = tek, vz = o.vzyato();
     if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b) : o.pohod());
+    else if (chto === 'novoe' || chto === 'drugoe' || chto === 'glav' && n > K.pohod) vBoj(o.novoePole); // «Другое поле» после трёх поражений: случайное поле, бой похода ждёт
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
-    else if (chto === 'novoe') vBoj(o.novoePole);
-    else if (chto === 'igry') { domoj(); o.igry(); } else domoj(); }
+    else domoj(); }
   return { konec, snyat, pokazat, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };
 }
