@@ -1,8 +1,8 @@
 // most_dvoih.js — мост игры вдвоём: лобби, итог и табло на одном экране (АРИЗ design/neon_svobodno/duel_sport_2312/ariz_most.md).
 // Внизу моя сеть, вверху сеть друга, между ними разрыв и точка боя. Каждый бой серии — нить моста цвета победителя. Коснулся своей сети — «готов»: от неё к точке бежит свет.
 // Только рисует и говорит, во что попал палец; связи и правил здесь нет. Числа — most_dvoih.json.
-import { pyatno, zvezdy, tumannost } from './nebo_igroka.js?b=7adc6de';
-if (!document.querySelector('link[data-most]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.most = '1'; l.href = new URL('most_dvoih.css?b=7adc6de', import.meta.url).href; document.head.append(l); }
+import { pyatno, zvezdy, tumannost } from './nebo_igroka.js?b=d2d0536';
+if (!document.querySelector('link[data-most]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.most = '1'; l.href = new URL('most_dvoih.css?b=d2d0536', import.meta.url).href; document.head.append(l); }
 const TAU = Math.PI * 2, lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), gl = v => (v = lim(v), v * v * (3 - 2 * v)), kv = (a, b, c, s) => { const q = 1 - s; return [q * q * a[0] + 2 * q * s * b[0] + s * s * c[0], q * q * a[1] + 2 * q * s * b[1] + s * s * c[1]]; };
 const sl = z => { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -60,4 +60,4 @@ export function sozdatMost(kor, K, vyrastit) {
   E.chto = (x, y, st) => { if (st.pobeda) return y > H / 2 ? { k: 'ya' } : null; const q = mestaKart(st, 1e9).findIndex(([a, b, r]) => Math.hypot(x - a, y - b) < Math.max(r, 34)); return q >= 0 ? { k: 'karta', i: q } : y > H * 0.66 ? { k: 'ya' } : null; };
   E.mesta = M; return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7adc6de'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['d2d0536'] = 1;
