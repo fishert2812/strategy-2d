@@ -10,8 +10,9 @@ export function sozdat(c) {
   return {
     najti(k) { const z = zerno(k), o = z != null && c.KARTY.karta(z, 'boj'); return o ? (o.zakony.length ? null : { k, imya: o.imya.ru, doma: o.doma, sv: o.sv, yadro: o.yadro || 0 }) : c.imennye().find(p => p.k === k) || null; },
     novoe(sygrannye, ne) { if (c.adres) return c.adres; const s = spisok(sygrannye), n = zerno(ne); let z = vzyat(n == null ? s : [...s, n], null); if (z == null) z = vzyat(s.slice(-10), null); return klyuch(z); }, // запас кончился — снова весь, кроме десяти последних
-    troe(sygrannye) { if (c.adres) return [c.adres, c.adres, c.adres]; const ist = spisok(sygrannye), o = [], v = new Set();
-      for (const usl of [otkryto, pregrada, () => true]) { const da = k => usl(k) && !v.has(veshch(k)), z = vzyat([...ist, ...o], da) ?? vzyat([...ist.slice(-10), ...o], da) ?? vzyat(o, null); o.push(z); v.add(veshch(c.KARTY.karta(z, 'boj'))); }
-      const n = c.sluchaj() % 3; return [...o.slice(n), ...o.slice(0, n)].map(klyuch); },
+    troe(sygrannye, levo = null) { // levo — поле, где он только что проиграл: стоит слева, рядом два новых
+      if (c.adres) return [c.adres, c.adres, c.adres]; const ist = spisok(sygrannye), o = [], v = new Set();
+      for (const usl of levo ? [otkryto, pregrada] : [otkryto, pregrada, () => true]) { const da = k => usl(k) && !v.has(veshch(k)), z = vzyat([...ist, ...o], da) ?? vzyat([...ist.slice(-10), ...o], da) ?? vzyat(o, null); o.push(z); v.add(veshch(c.KARTY.karta(z, 'boj'))); }
+      const n = c.sluchaj() % o.length, r = [...o.slice(n), ...o.slice(0, n)].map(klyuch); return levo ? [levo, ...r] : r; },
   };
 }
