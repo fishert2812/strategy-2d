@@ -6,7 +6,7 @@
 // vhod(готово) — поле растёт до экрана за s.vhod, потом зовётся готово: хозяин включает бой.
 import { holst } from './holst_ekranov.js';
 import { berechKasanie } from './kasanie.js';
-for (const f of ['ekran_dvoih.css', 'ekran_projdennye.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+for (const f of ['ekran_dvoih.css', 'ekran_projdennye.css']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), ugol = d => `<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, VLEVO = ugol('M11 2 2 11l9 9'), VPRAVO = ugol('m2 2 9 9-9 9');
 
 // c: { K — ekran_projdennye.json, yaz, kasanie(что), chas?, stop? }
@@ -26,15 +26,20 @@ export function sozdat(c) {
     for (const d of (st.pole || {}).doma || []) { const x = W / 2 + d.x * m; if (q || Math.abs(d.x * m) <= sh / 2) o.push({ x, y: y - d.y * m, r: (d.r || .62) * m * K.krupnee, vlad: d.vlad | 0, znak: null, chislo: null }); } return o; };
   function kadr() { kadrT = 0; if (kor.hidden || !st || !X) return; const t = chas(), p = vhodT ? Math.min(1, (t - vhodT) / K.s.vhod) : 0, q = p * p * (3 - 2 * p);
     if (X.moj(kor, t)) { const T = tela(q), qo = Math.min(1, (t - otkrT) / .35), gde = (v, y0) => { const d = T.filter(b => b.vlad === v).sort((a, b) => b.r - a.r)[0]; return d ? { x: d.x, y: d.y, r: d.r * 1.6 } : { x: W / 2, y: y0, r: 12 }; }, kl = (m, cvet, zerno) => ({ ...m, cvet: cvet.map(c => c * (1 - qo)), rost: 1 - qo, svet: .4 * (1 - qo), tiho: 1 - qo, zerno });
-      const ya = kl(gde(1, H * .6), [.1, .72, .88], 3), dr = kl(gde(2, H * .3), [.95, .2, .44], 2); mesta = [{ x: ya.x, y: ya.y, r: ya.r }, { x: dr.x, y: dr.y, r: dr.r }]; X.zapomnit(ya, dr, t); /* клетки прежнего экрана сжимаются в два Ядра поля и гаснут; назад вырастают из них же */ X.G.ris([ya, dr], t); X.P.smena = K.s.smena; X.P.ris(tela(q), t, 1); }
+      const ya = kl(gde(1, H * .6), [.1, .72, .88], 3), dr = kl(gde(2, H * .3), [.95, .2, .44], 2); mesta = [{ x: ya.x, y: ya.y, r: ya.r }, { x: dr.x, y: dr.y, r: dr.r }]; X.zapomnit(ya, dr, t); /* клетки прежнего экрана сжимаются в два Ядра поля и гаснут; назад вырастают из них же */ X.G.ris([ya, dr], t); X.P.smena = K.s.smena; X.P.zhizn = vhodT ? null : zhizn; X.P.ris(tela(q), t, 1); X.P.zhizn = null; }
     if (vhodT && p >= 1) { const g = gotovo; gotovo = null; if (g) g(); if (!c.stop) return; }
-    if (!c.stop && (vhodT || X.P.zhivo(t) || t - otkrT < .45 || chas() - listal < K.s.smena + .1)) kadrT = requestAnimationFrame(kadr); }
+    if (!c.stop) kadrT = requestAnimationFrame(kadr); /* в покое экран не стоит: Ядра дышат */ }
+  // жизнь поля: Ядра дышат светом, каждое в своём такте с живым разбросом; тело под пальцем вспыхивает и гаснет
+  let kas = null; const Z = K.zhizn, yadroR = () => Z.yadro_r * m2(M.pole_v) / K.vys * K.krupnee;
+  const zhizn = (q, t) => { let sv = 1, r = 1, c = 1; if (q.r >= yadroR()) { const z = q.zer || 0, f = t / (Z.vdoh_s * (1 + .15 * Math.sin(z * 3.1))) + .12 * Math.sin(t * .785 + z) + .08 * Math.sin(t * .196 + z * 2), d = .5 - .5 * Math.cos(6.2832 * f); sv = Z.sv[0] + (Z.sv[1] - Z.sv[0]) * d; c = Z.c[0] + (Z.c[1] - Z.c[0]) * d; r = 1 + Z.r * (d - .5); }
+    if (kas) { const p = (t - kas.t) / Z.kas_s; if (p >= 1) kas = null; else if (Math.hypot(q.x - kas.x, q.y - kas.y) < 2) { const u = (1 - p) ** 2; sv += Z.kas_sv * u; c += Z.kas_c * u; r += Z.kas_r * u * (p < .15 ? p / .15 : 1); } } return { sv, r, c }; };
+  const tknul = e => { if (!st || vhodT || !X) return; const T = tela(0); let b = null, dm = 1e9; for (const q of T) { const d = Math.hypot(e.clientX - q.x, e.clientY - q.y) / q.r; if (d < dm) { dm = d; b = q; } } if (b && dm < Z.kas_blizko) kas = { x: b.x, y: b.y, t: chas() }; };
   const pusk = () => { if (c.stop) return; if (!kadrT) kadrT = requestAnimationFrame(kadr); }, list = k => { if (!st || vhodT || (k === 'sled' ? st.posl : st.pervyj)) return false; listal = chas(); c.kasanie(k); return true; };
   const brosit = () => { if (pov) { clearTimeout(pov.t); clearInterval(pov.i); pov = null; } if (zh) { clearTimeout(zh.t); zh.b.classList.remove('zh'); zh = null; } };
   kor.addEventListener('pointerdown', e => { if (!st || vhodT) return; const s = e.target.closest('.str'), g = e.target.closest('.gl.ud'), r = e.target.closest('.ram'); brosit();
     if (s && !s.disabled) { const k = s.dataset.k; pov = { bylo: false, t: setTimeout(() => { pov.bylo = true; pov.i = setInterval(() => { if (!list(k)) brosit(); }, 1000 / K.v_sek); }, K.derzhat_ms) }; }
     else if (g) { g.classList.add('zh'); zh = { b: g, t: setTimeout(() => { zh = null; c.kasanie('glav'); }, K.steret_ms) }; }
-    else if (r) smah = { x: e.clientX, id: e.pointerId }; });
+    else if (r) { smah = { x: e.clientX, id: e.pointerId }; tknul(e); } });
   addEventListener('pointerup', e => { if (smah && smah.id === e.pointerId && !kor.hidden) { const d = e.clientX - smah.x; if (Math.abs(d) > K.smah) list(d < 0 ? 'sled' : 'pred'); } smah = null; const b = pov && pov.bylo; brosit(); if (b) listal = -chas(); /* удержание уже листало: касание в конце не считается */ });
   addEventListener('pointercancel', () => { smah = null; brosit(); });
   berechKasanie(kor, window, { sel: 'button[data-k]:not(.ud):not(.str)', klyuch: 'k', zhiv: () => !kor.hidden }); /* браузер потерял касание — кнопка не молчит (kasanie.js); кнопка на удержание и стрелки с повтором — мимо */
@@ -43,7 +48,7 @@ export function sozdat(c) {
     if (k === 'glav' && b.classList.contains('ud')) { b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); return; } /* короткое касание ждущий повтор не стирает */
     c.kasanie(k); });
   addEventListener('resize', razmer);
-  return { kor, kadr, otkryt: () => !kor.hidden, sost: () => ({ vhod: !!vhodT, tel: st && X ? tela(0).length : 0 }),
+  return { kor, kadr, otkryt: () => !kor.hidden, sost: () => { const t = chas(), T = st && X ? tela(0) : []; return { vhod: !!vhodT, tel: T.length, zhizn: { yadro: zhizn({ x: -99, y: -99, r: yadroR(), zer: 1 }, t).c, planeta: zhizn({ x: -99, y: -99, r: yadroR() * .5, zer: 1 }, t).c, kas: !!kas && t - kas.t < Z.kas_s }, telo: T[0] ? [T[0].x, T[0].y] : null }; },
     vid(n) { const srazu = kor.hidden; X = holst(); st = n; kor.hidden = false; if (srazu) { vhodT = 0; kor.classList.remove('vhod'); if (X) { otkrT = chas(); X.otkryt(kor, otkrT); X.P.zabyt(); } W = H = 0; razmer(); if (c.stop) kadr(); } else { slova(); pusk(); } },
     vhod(g) { if (!st || vhodT) return; brosit(); gotovo = g; vhodT = chas(); kor.classList.add('vhod'); pusk(); },
     zakryt() { brosit(); if (X && mesta && !kor.hidden && !vhodT) X.zapomnit({ ...mesta[0] }, { ...mesta[1] }, chas()); /* следующий экран поднимет клетки с Ядер этого поля */ mesta = null; kor.hidden = true; kor.classList.remove('vhod'); st = null; bylo = ''; vhodT = 0; gotovo = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; }

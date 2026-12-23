@@ -52,7 +52,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
 
   let brI = 0, brFix = false, mayak = 0, gProb = 0, gSv = false, mayT = 0; /* блок 5, 5.6: mayak — что гость знает об игре с этим кодом: 0 ищу, 1 маяк хозяина найден, -1 игры нет, -2 нет связи; gProb — сколько ящиков гость уже спросил */
   let hProb = 0, hNet = false, hSv = false; // hSv — связь у хозяина уже была; hProb — сколько ящиков подряд промолчали хозяину; hNet — промолчали все: «Нет связи», ссылку не шлём (АРИЗ vdvoem_vhod_2212)
-  async function slatSsylku() { const url = ssylka(), t = TX('priglashenie', { url }); window.__onlajn.ssylka = url; try { await navigator.share({ title: TX('neon'), text: t, url }); return 'da'; } catch (o) { if (o && o.name === 'AbortError') return 'net'; try { await navigator.clipboard.writeText(t); } catch (_) {} return 'da'; } } // «Поделиться» телефона; закрыл его, ничего не отправив, — 'net'
+  async function slatSsylku() { const url = ssylka(), t = TX('priglashenie', { url, kod }); /* в тексте и ссылка, и код: ссылка открывается в Safari, а кто играет со значка, вводит код */ window.__onlajn.ssylka = url; try { await navigator.share({ title: TX('neon'), text: t, url }); return 'da'; } catch (o) { if (o && o.name === 'AbortError') return 'net'; try { await navigator.clipboard.writeText(t); } catch (_) {} return 'da'; } } // «Поделиться» телефона; закрыл его, ничего не отправив, — 'net'
   const hT = () => `${KOREN}/${kod}/h`, mayakSlat = (net = 0) => sv && rol === 'h' && O.mayak && sv.poslat(net ? { t: 'mayak', net: 1, ot: moj } : { t: 'mayak', ot: moj, tm: Date.now() }, hT(), true); /* маяк: хранимое письмо в трубке хозяина. Гость видит его в первую секунду после связи */
   setInterval(() => mayakSlat(), ((O.mayak && O.mayak.obnov_s) || 120) * 1000);
   function netMayaka() { if (rol !== 'g' || K || mayak !== 0 || LB.naMeste()) return; if (!brFix && gProb < O.brokery.length) soedinit(brI + 1); else { mayak = -1; ekran(); } } /* в этом ящике маяка нет: спросить следующий; спросили все — игры нет */
@@ -75,7 +75,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   let plK = '', zkK = []; const BEZ = O.dvoih.bez_zakonov, zkProv = z => Array.isArray(z) ? z.filter(k => !BEZ.includes(k) && D.opyty.some(o => o.k === k && o.vdvoem)).slice(0, 16) : [], plNajti = k => svR ? POL.najti(k) : null; // zk — галочки правил хозяина (opyty с меткой vdvoem): едут другу в «старте», правило у обоих одно. Законов вечера вдвоём нет
   function start(semya, pl = '') { igra = true; poslednij = semya; start0(semya, pl); LB.start(pl); MN.vhod(O.dvoih.vhod_ms); } // клетки становятся Ядрами — и время пошло у обоих
   function start0(semya, pl = '') { // новая партия у обоих: одни и те же числа, расклад по semya
-    MN.sbros(); propalT = 0; z = semya; tc = tik = 0; chuzhP = null; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
+    MN.sbros(); propalT = 0; z = semya; snyat = 0; tc = tik = 0; chuzhP = null; vvod = {}; chuzhK = -1; gryaz = false; nakop = 0; zhivT = 0; znaet = false; itog = itogK = 0; fin = null; konecT = 0; poslK = 0; poslT = 0;
     chasy = []; snimki = {}; sled = {}; prinyato = { 1: 0, 2: 0 }; slyshal = performance.now(); vidal = new Set(); svezhie = []; pred = znayu = hnDo = hodN = 0; hodTik = -99; zametka = '';
     plK = pl && plNajti(pl) ? pl : ''; c.novaya({ semya, ur: 0, zakon: '', stol: '', pole: plK ? plNajti(plK) : null, onlajn: { ...Object.fromEntries(O.vkl.map(k => [k, true])), ...(svR ? { svob: true, ...Object.fromEntries(zkK.map(k => [k, true])) } : {}) } }); P = c.P();
     V = c.S(); V.botT = 1e12; delete V.mest; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); SV.sbros(); dozhd = []; V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
@@ -127,6 +127,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     poslK = tik; poslT = t;
   }
   function pismo(m) {
+    if (!rol && m.t === 'lb') return; // я уже вышел с «Вдвоём»: опоздавшее письмо экрана друга не открывает его снова поверх главного
     if (m.t === 'zanyato') { if (rol === 'g' && !K && m.komu === moj && mayak !== -3) { clearTimeout(mayT); mayak = -3; ekran(); } return; } // по этой ссылке уже играют двое
     if (rol === 'h' && !igra && gost && m.t === 'privet' && m.ot !== gost && (!LB.naMeste() || m.ya && String(m.ya.id) === drugId)) gost = ''; // друг закрыл игру и вошёл заново: место свободно; тот же телефон узнаём по номеру сразу
     if (rol === 'h' && gost && m.t === 'privet' && m.ot !== gost && !m.v) { if (sv) sv.poslat({ t: 'zanyato', ot: moj, komu: m.ot }); return; }
@@ -136,6 +137,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     const t = performance.now(); if (m.t === 'ozhil') propalT = 0; if (!propalT || t - propalT > O.propal_s * 1000) { slyshal = t; propalT = 0; } /* письма такта, ушедшие до «пропал», приходят позже него и паузу не снимают */
     if (rol === 'g' && mayak !== 1 && (m.t === 'lb' || m.t === 'start')) { clearTimeout(mayT); mayak = 1; } // хозяин отвечает сам — маяк не нужен
     if (!igra && zabrano && m.z === zabrano && (m.t === 'h' || m.t === 'g' || m.t === 'privet')) { if (rol === 'h') gost = m.ot; shliVezde({ t: 'konchen', ot: moj, komu: m.ot, z: zabrano }); return; } // друг вернулся в бой, победу за который я уже забрал
+    if (!igra && snyat && m.z === snyat && (m.t === 'h' || m.t === 'g' || m.t === 'privet')) { shliVezde({ t: 'ushel', ot: moj, bez: 1, z: snyat }); return; } // друг вернулся в бой, который я снял без победителя, а письма об этом не слышал
     if (m.t === 'konchen') { if (igra && m.z === z) { OT.z('вдвоём', 'победу забрали без меня'); vozvrat = false; if (rol === 'h') gost = m.ot; poslBoj({ pob: false, srazu: true, slovo: 'zabrali' }); } return; }
     if (m.t === 'rtc') { if (pr) pr.pismo(m); return; } // знакомство для прямой связи
     if (m.t === 'privet' && m.v && vozvrat && rol === 'h' && K) { vozvrat = false; if (!igra) return; } // вернулись оба: поле хозяина — правда
@@ -167,9 +169,9 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     }
     if (igra && MN.zhdet() && (m.t === 'lb' && m.komu === moj || m.t === 'lg' && m.ot === gost)) { MN.naMost('друг уже на мосту', svoj()); return; } // «да» потерялось, но друг шлёт письма моста: он согласен и ждёт там
     if (!igra) { if (m.t === 'lb' && m.komu !== moj || m.t === 'lg' && m.ot !== gost) return; /* письма встречи — только своей паре: друг, вошедший заново, сперва здоровается */ if (LB.pismo(m)) return; }
-    if (m.t === 'ushel') { OT.z('друг', 'вышел'); if (!igra) { if (rol === 'h') gost = ''; LB.ushel(); } else if (m.bez) bezPobedy('', true); else bezDruga('ushel'); }
+    if (m.t === 'ushel') { OT.z('друг', 'вышел'); if (!igra) { if (rol === 'h') gost = ''; LB.ushel(); } else if (m.bez) { if (!m.z || m.z === z) bezPobedy('', true); /* письмо о снятом бое несёт его зерно: запоздавшее не снимает новый бой */ } else bezDruga('ushel'); }
   }
-  let zabrano = 0; function bezDruga(slovo) { // друг ушёл насовсем или я забрал победу: бой встаёт, победа у оставшегося
+  let zabrano = 0, snyat = 0; /* зерно боя, снятого мной без победителя: друг мог не слышать письма, и мой уход потом не должен дать ему победу */ function bezDruga(slovo) { // друг ушёл насовсем или я забрал победу: бой встаёт, победа у оставшегося
     if (!igra) return; OT.z('вдвоём', 'победа без друга', slovo); igra = false; itog = svoj(); itogK = tik; const S = c.S(); S.itog = 1; if (slovo !== 'ushel') zabrano = z; poslBoj({ pob: true, srazu: true, ushel: true, slovo: slovo === 'ushel' ? 'sdayotsya' : slovo }); }
   function bezPobedy(slovo, ushel = true) { if (!igra) return; OT.z('вдвоём', 'бой без победителя', 'т' + tik); igra = false; itog = 0; vozvrat = false; zabyt(); poslednij = 0; c.menu(''); LB.posle({ kto: drugId, srazu: true, ushel, slovo }); if (rol === 'h') gost = ''; }
   // Бой кончился: счёт пишем один раз по номеру боя, экран «Вдвоём» показывает прежний счёт и меняет цифру
@@ -213,7 +215,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     function obryv() { const t = T(), dt = shagT ? Math.min(1000, t - shagT) : 0, tiho = t - slyshal, net = !navigator.onLine || !sv || !sv.gotov(); shagT = t; if (net) plohoT = t;
       const bylo = obr; obr = tiho > O.zhdat_s * 1000 || vozvrat ? (net && (!navigator.onLine || t - obrT > 500) ? 'b6' : propalT ? 'b3' : 'b4') : !navigator.onLine && tiho > 400 ? 'b6' : '';
       if (obr && !bylo) { obrT = t; if (ya.q || on.q) { ya = { ...ya, q: '' }; on = { ...on, q: '' }; } } if (obr !== bylo) OT.z('обрыв', obr || 'прошёл', 'т' + tik); if (obr && obr !== 'b6') { netEgo += dt; if (sv && sv.proverit) sv.proverit(); }
-      if (bylo && !obr && !est() && vidno) pokazat(); if (obr && t - obrT > O.vernut_min * 60000) bezPobedy('bez_pobedy'); }
+      if (bylo && !obr && !est() && vidno) pokazat(); if (obr && t - obrT > O.vernut_min * 60000) { snyat = z; shliVezde({ t: 'ushel', ot: moj, bez: 1, z }); /* друг свернул игру и вернётся позже: письмо скажет ему, что бой снят без победителя, иначе его бой шёл бы дальше и дал победу */ bezPobedy('bez_pobedy'); } }
     setInterval(() => { if (rol && sv && (ya.o || T() < doT) && T() - posl > MK.povtor_ms) slat(); if (!igra || itog) return; obryv(); if (!igra) return; if (ya.q && T() - prosT > MK.prosba_s * 1000) { netOtveta = true; skazat({ q: '' }); } pokazat(); }, 200);
     return { est, stoit: () => est() || !!obr || T() < otkazT || T() < startT, vyshlo: () => egoS() >= LIM, obr: () => obr,
       vhod(m) { startT = T() + m; }, kolco() { if (!igra || itog || est()) return; ms = MK.start_ms; kolcoYadra(); }, // vhod — такт стоит, пока клетки встают на места; kolco — кольцо у Ядра: кто-то вернулся
@@ -251,7 +253,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function ekran() { // связь изменилась: экран «Вдвоём» считает себя заново; ссылка, по которой игры уже нет, — отдельно
     if (rol === 'g' && !K && mayak === -1 && !vozvrat) return LB.ssylkaMertva(); if (!igra && rol) LB.pokazat(); }
   const ssylka = () => `${osnova(D.ssylki)}?drug=${kod}${brI ? '&b=' + brI : ''}&i=${DR.ya().id}`; // i — кто зовёт: устаревшая ссылка открывает «Вдвоём» с ним, если он уже в друзьях
-  function vyjti(skazat = true, ostavit = false) { zabyt(); if (!ostavit) zovStoret(); hProb = 0; hNet = hSv = false; zametka = ''; obnT = 0; vozvrat = false; clearTimeout(mayT); mayak = 0; if (sv) { if (skazat && !ostavit) shliVezde({ t: 'ushel', ot: moj }); if (!ustupil && !ostavit) mayakSlat(1); sv.zakryt(); } if (pr) pr.zakryt(); pr = null; put = 'yashik'; lbPl = null; drugId = ''; const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; K = Kc = V = null; document.body.classList.remove('onl'); if (byl) c.novaya(); }
+  function vyjti(skazat = true, ostavit = false) { zabyt(); if (!ostavit) zovStoret(); hProb = 0; hNet = hSv = false; zametka = ''; obnT = 0; vozvrat = false; clearTimeout(mayT); mayak = 0; if (sv) { if (skazat && !ostavit) shliVezde(snyat ? { t: 'ushel', ot: moj, bez: 1, z: snyat } : { t: 'ushel', ot: moj }); if (!ustupil && !ostavit) mayakSlat(1); sv.zakryt(); } if (pr) pr.zakryt(); pr = null; put = 'yashik'; lbPl = null; drugId = ''; const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; K = Kc = V = null; document.body.classList.remove('onl'); if (byl) c.novaya(); }
   function vernutsya(z0) { vyjti(false); rol = z0.rol; kod = z0.kod; drugId = String(z0.drug || ''); moj = z0.moj; vozvrat = true; brFix = true; soedinit(z0.b || 0); if (z0.p && z0.p.ver === D.versiya) vosstanovit(z0.p, true); // поле видно сразу, бой стоит, пока не найдём друга
     const t = setInterval(() => { if (!vozvrat || !rol) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, v: 1, z, ver: D.versiya, p: performance.now(), ya: DR.ya() }); }, 800); }
   function voiti(k, b = null, id = '') { const mz = moiZov(); if (mz && mz.kod === k && !K) { LB.menu(); setTimeout(() => mayakSlat(), 3000); /* завещание закрытой вкладки могло погасить маяк */ try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} return; } const z0 = zapis(); if (z0 && z0.kod === k && z0.rol === 'g') { vernutsya(z0); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]drug=\d+/, '').replace(/^&/, '?')); } catch (_) {} return; }
@@ -277,7 +279,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     shli({ t: 'smajl', ot: moj, e: b.dataset.e }); smajl(b.dataset.e, true); OT.z(MZ.vd, MZ.smajl, b.dataset.e); smR.classList.add('zhdi'); setTimeout(() => smR.classList.remove('zhdi'), O.smajly.pauza_s * 1000); });
   $('menu').addEventListener('click', e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('mn_'))) return;
     if (k === 'd_dalshe') { if (MN.est()) MN.zakryt(); } else if (k === 'mn_pole') MN.prosit(); else if (k === 'mn_da') MN.soglasen(); else if (k === 'mn_net') MN.otkaz();
-    else if (k === 'mn_sdayus') MN.sdayus(); else if (k === 'mn_dalshe') MN.dalshe(); else if (k === 'mn_zvuk') MN.zvuk(); else if (k === 'mn_uhozhu') { shliVezde({ t: 'ushel', ot: moj, bez: 1 }); LB.zakryt(); vyjti(false); c.menu('dom'); } // обрыв: ухожу, бой не в счёт
+    else if (k === 'mn_sdayus') MN.sdayus(); else if (k === 'mn_dalshe') MN.dalshe(); else if (k === 'mn_zvuk') MN.zvuk(); else if (k === 'mn_uhozhu') { snyat = z; shliVezde({ t: 'ushel', ot: moj, bez: 1, z }); LB.zakryt(); vyjti(false); c.menu('dom'); } // обрыв: ухожу, бой не в счёт
     else if (k === 'd_bag') c.otchet(b);
     else if (k === 'd_pobeda') { c.menu(''); bezDruga('zabral'); }
     else if (k === 'd_sdatsya') { if (igra && !itog && K && drugId && znaet) SCH.zapisat(drugId, z, false); /* ушёл посреди боя: поражение пишу тем же номером, каким друг пишет победу */ LB.zakryt(); vyjti(); c.menu('dom'); } }); // «Домой» и «Сдаться» срабатывают удержанием (pauza.js), случайное касание бой не стирает

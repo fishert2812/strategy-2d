@@ -6,7 +6,7 @@
 // Зарево сторон (21.12, design/neon_nagrev/ariz_nagrev_2112.md): два цветных пятна считает шейдер самого фона — один проход вместо трёх слоёв.
 // tkan — фон боя из ткани вселенной (tkan_polya.js); null — только прежняя паутина
 export function sozdatFon(THREE, scene, V, profil, tkan = null) {
-  const cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const cv = document.createElement('canvas'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; /* лист не мельче экрана: уменьшенные копии картинки не нужны, а выбор между ними видеочип делал на каждой точке */
   const vid = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, depthTest: false, depthWrite: false }));
   vid.renderOrder = 0; vid.visible = false; scene.add(vid); vid.material.color.setScalar(V.pole_yarko ?? 1); // на поле паутина тише, чем на главном экране: связи игры читаются первыми
   let byl = null, bylW = 0, url = '', mesto = null, zm = null; const prostoj = vid.material;

@@ -32,5 +32,5 @@ export function sozdat({ K, KJ, hran, zapisat, sluchaj = Math.random }) {
     const { zerno: z, cel: c } = sled(), k = klyuch(z); return { ...r, kl: [k, n, (d.zavtra || []).join('+')].join(), pole: K.karta(z).doma.flatMap(([x, y, , , par, v]) => [{ x, y, v: v || 0, r: 0.76 }, ...(par ? [{ x: -x, y: -y, v: v ? 3 - v : 0, r: 0.76 }] : [])]), boj: { k, sek: z % 5, strazh: false, imya: tiho ? '' : imya(z, yaz), pod: tiho ? '' : slovo('cel', { t: mmss(c) }), dolya: 0 } };
   }
   const pro = (k, yaz, mmss, slovo) => { const q = st(), z = zerno(k), t = q.L[z]; return { imya: imya(z, yaz), pod: !t ? '' : q.g[z] ? mmss(t) + '  ' + slovo('cel', { t: mmss(q.g[z]) }) : '★  ' + mmss(t) }; };
-  return { sled, drugoe, cel, itog, dom, pro, moj, zerno, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
+  return { sled, drugoe, cel, itog, dom, pro, moj, zerno, luchshee: z => st().L[z] ?? null, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
 }
