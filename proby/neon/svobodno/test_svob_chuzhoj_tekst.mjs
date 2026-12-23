@@ -4,6 +4,7 @@
 // 3. Мост вдвоём (lobbi.js): имя друга с разметкой у его сети стоит текстом.
 // Самопроверка: чистку на входе, чистку имени и число в счёте убираем — код друга обязан сработать, иначе тест слеп.
 // Запуск: PW=…/playwright/index.mjs node test_svob_chuzhoj_tekst.mjs <адрес игры>; BEZ_SAMO=1 — без самопроверки.
+import { derzhat } from './most_ruka.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U0 = process.argv[2] + '?svyaz=vkladki&test=1', ZLO = '<img src=x onerror=v=1>'; let provalov = 0, vsego = 0;
 const ok = (t, v, q = '') => { vsego++; if (!v) provalov++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); };
 
@@ -24,7 +25,7 @@ async function progon(slom, most) { // возвращает, что увидел
   const U = U0 + (most ? '&most=1' : '&most=0'); await A.goto(U + '&profil=a'); await A.waitForSelector('button[data-m="drug"]', { timeout: 60000 }); await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]'); await A.waitForFunction(() => window.__onlajn.sost().kod); await B.goto(U + '&profil=b&drug=' + await A.evaluate(() => window.__onlajn.sost().kod));
   if (most) { await B.waitForFunction(() => { const L = window.__onlajn && window.__onlajn.LB && window.__onlajn.LB.sost(); return L && L.est && L.st.drug.est; }, null, { timeout: 60000 }); await B.waitForTimeout(900); const m = await B.evaluate(() => ({ t: document.querySelector('#most .md').textContent, img: document.querySelectorAll('#most img').length, v: window.v || 0 })); await c.close(); return { ...m, osh }; }
   const idet = p => p.waitForFunction(() => { const s = window.__onlajn && window.__onlajn.sost(); return s && s.igra && s.tik > 30; }, null, { timeout: 60000 }); await idet(A); await idet(B);
-  await B.reload(); await idet(B); await A.bringToFront(); await A.tap('#pz'); await A.tap('[data-m="d_sdatsya"]'); await A.waitForTimeout(900); await A.tap('[data-m="d_sdatsya"]');
+  await B.reload(); await idet(B); await A.bringToFront(); await A.tap('#pz'); await derzhat(A, 'd_sdatsya');
   await B.bringToFront(); await B.waitForFunction(() => document.querySelector('#konec').classList.contains('on'), null, { timeout: 60000 }); await B.waitForTimeout(600);
   const itog = await B.evaluate(() => ({ t: document.querySelector('#ktext').textContent, img: document.querySelectorAll('#ktext img').length, sch: window.__onlajn.sost().schet }));
   const sp = await B.evaluate(() => { const e = document.createElement('div'); e.innerHTML = window.__onlajn.DR.html(); document.body.appendChild(e); const r = { t: e.textContent, img: e.querySelectorAll('img').length }; for (const d of window.__onlajn.DR.spisok()) { const q = document.createElement('div'); q.innerHTML = `<b title="${d.imya}">${d.imya}</b>`; document.body.appendChild(q); r.img += q.querySelectorAll('img').length; r.imya = q.textContent; } return r; });
