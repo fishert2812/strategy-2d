@@ -34,7 +34,9 @@ export function pokrasit(D, W, H, doma, T, put = -1, tiho = []) {
   return O;
 }
 export const sotkat = ({ K, vy, doma, W, H, put, tiho }, T) => pokrasit(natyanut(K, vy, W, H, T), W, H, doma, T, put, tiho);
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const t = performance.now(), { n, z, T } = e.data, O = sotkat(z, T); self.postMessage({ n, W: z.W, H: z.H, O, ms: performance.now() - t }, [O.buffer]); };
+// Две картинки одного поля: без света победы и с ним (put < 0 — только первая); свет приходит в начале боя (fon.js → impuls)
+export const sotkatParu = ({ K, vy, doma, W, H, put, tiho }, T) => { const D = natyanut(K, vy, W, H, T), O = pokrasit(D, W, H, doma, T, -1, tiho); return put < 0 ? [O] : [O, pokrasit(D, W, H, doma, T, put, tiho)]; };
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const t = performance.now(), { n, z, T } = e.data, P = sotkatParu(z, T); self.postMessage({ n, W: z.W, H: z.H, P, ms: performance.now() - t }, P.map(O => O.buffer)); };
 // Игра зовёт один раз на бой: z = { doma: [[x, y, r]…], W, H, zerno, put }; gotovo получает картинку. Новый бой отменяет прежний расчёт. papka — адрес игры, ver — её версия; budit — просит у спящего поля один кадр
 export function sozdatTkan(T, papka, ver, budit = null) {
   const adres = f => new URL(f + '?v=' + ver, papka).href; let w = null, n = 0, vse = null; const E = { ms: 0 };
@@ -43,7 +45,7 @@ export function sozdatTkan(T, papka, ver, budit = null) {
   E.zovi = async (z, gotovo, sboj) => { E.stop(); const moj = n, net = () => { if (moj === n) { E.stop(); sboj(); } };
     try { const [U, img] = await zagruz(); if (moj !== n) return; const vy = vyrez(z.doma, U.uzly, z.H / z.W, z.zerno, T), W = Math.round(z.W * (1 + 2 * vy.z)), H = Math.round(z.H + 2 * vy.z * z.W), o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d', { willReadFrequently: true }), s = img.naturalWidth, zp = vy.z * vy.k;
       g.imageSmoothingQuality = 'high'; g.drawImage(img, (vy.x - zp) * s, (vy.y - zp) * s, (vy.k + 2 * zp) * s, (vy.k + 2 * zp) * s * H / W, 0, 0, W, H); const p = g.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H); for (let q = 0; q < D.length; q++) D[q] = p[q * 4];
-      w = new Worker(adres('tkan_polya.js'), { type: 'module' }); w.onerror = net; w.onmessage = e => { const o = e.data; if (moj !== n || o.n !== moj) return; w.terminate(); w = null; E.ms = Math.round(o.ms); gotovo(new ImageData(o.O, o.W, o.H)); if (budit) budit(); }; w.postMessage({ n: moj, z: { ...z, vy, K: { D, W, H } }, T }, [D.buffer]);
+      w = new Worker(adres('tkan_polya.js'), { type: 'module' }); w.onerror = net; w.onmessage = e => { const o = e.data; if (moj !== n || o.n !== moj) return; w.terminate(); w = null; E.ms = Math.round(o.ms); gotovo(...o.P.map(O => new ImageData(O, o.W, o.H))); if (budit) budit(); }; w.postMessage({ n: moj, z: { ...z, vy, K: { D, W, H } }, T }, [D.buffer]);
     } catch { net(); } };
   return E;
 }
