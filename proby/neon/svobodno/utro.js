@@ -26,27 +26,41 @@ export function smotret(T, S, V) {
   if (S.itog || S.t < T.sl) return; T.sl = S.t + V.shag_s; const vz = S.doma.filter(d => d.tip !== 'hq' && d.vlad), svoi = vz.filter(d => d.vlad === 1).length; if (S.t < V.ot_s || vz.length < V.planet_min || !svoi || svoi === vz.length) return;
   T.L.push({ q: o2(dolya(S)), m: snyat(S) }); if (T.L.length > V.kadrov) T.L.splice(1, 1);
 }
-// Перелом: последняя секунда, когда у победителя было не больше сил, чем dolya. Не было такой — та, где он был слабее всего, но не сильнее dolya_do. Нет и её — null: бой прошёл в одни ворота, спорить не о чем.
-export function perelom(T, pobedil, V) { const L = T.L.map(x => ({ ...x, p: pobedil === 1 ? x.q : 1 - x.q })); let r = null; for (const x of L) if (x.p <= V.dolya) r = x; if (!r) for (const x of L) if (x.p <= V.dolya_do && (!r || x.p < r.p)) r = x; if (!r) return null; const nazad = []; let p = r.p; for (let i = L.indexOf(r) - 1; i >= 0 && nazad.length < V.nazad; i--) if (L[i].p <= p - V.nazad_shag) { nazad.push(L[i].m); p = L[i].p; } /* миги пораньше: там проигравший ещё был сильнее */ return { p: r.p, q: r.q, m: r.m, nazad }; }
+// Перелом: последняя секунда, когда силы победителя были между dolya_ot и dolya, то есть у проигравшего ещё был честный шанс.
+// Не было такой — самая слабая для победителя секунда не выше dolya_do. Решённые мигом поля не берём: у обоих Ядер не меньше hq_min искр, планет у сторон почти поровну (raznica).
+export function perelom(T, pobedil, V) {
+  const L = T.L.map(x => ({ ...x, p: pobedil === 1 ? x.q : 1 - x.q })), hq = m => m.d[0][4] >= V.hq_min && m.d[1][4] >= V.hq_min, plan = (m, v) => m.d.filter(d => d[3] === v).length;
+  const god = x => x.p >= V.dolya_ot && hq(x.m) && Math.abs(plan(x.m, 1) - plan(x.m, 2)) <= V.raznica; let r = null;
+  for (const x of L) if (x.p <= V.dolya && god(x)) r = x;
+  if (!r) for (const x of L) if (x.p <= V.dolya_do && god(x) && (!r || x.p < r.p)) r = x;
+  if (!r) return null;
+  const nazad = []; let p = r.p; for (let i = L.indexOf(r) - 1; i >= 0 && nazad.length < V.nazad; i--) if (L[i].p <= p - V.nazad_shag && hq(L[i].m)) { nazad.push(L[i].m); p = L[i].p; } // миги пораньше: там проигравший ещё был сильнее
+  return { p: r.p, q: r.q, m: r.m, nazad };
+}
 export const klyuch = KEY;
-// ── Память дней ── K: { V → числа svob.utro, hran(ключ, значение?), chas() → мс, sposob() → 'spor' | 'mig' | 'son' (последние два — только для конкурса) }.
-// o.vec — острые бои, ждущие своего утра; o.sp — спор, что идёт: ключ боя, миг, виток, день прихода; o.vz — { ключ: сколько витков взято }; o.ruka — почерк игрока (ten.js).
+// ── Память дней ── K: { V → числа svob.utro, hran(ключ, значение?), chas() → мс }.
+// o.vec — миги, ждущие своего утра; o.sp — миг, что зовёт сейчас: ключ боя, заход n, день прихода; o.vz — { ключ: сколько заходов взято }; o.ruka — почерк игрока (ten.js).
 export function sozdat(K) {
   const sut = t => Math.floor((t - new Date(t).getTimezoneOffset() * 60000 - K.V().granica_ch * 3600000) / 86400000), seg = () => sut(K.chas());
   const chit = () => { const o = K.hran(KEY) || {}; return { vec: Array.isArray(o.vec) ? o.vec : [], sp: o.sp || null, vz: o.vz || {}, ruka: o.ruka || null, fora: +(o.fora ?? K.V().fora[2]) }; }, pisat = o => K.hran(KEY, o);
-  // Новый спор: самый острый бой из прошлых дней. Бои сегодняшние ждут утра. Место, где спор уже был, уступает новому.
-  const vzyatVec = (o, d) => { const L = o.vec.filter(x => x.d < d).sort((a, b) => (o.vz[a.k] || 0) - (o.vz[b.k] || 0) || b.nak - a.nak)[0]; if (!L) return null; o.vec = o.vec.filter(x => x !== L && x.k !== L.k); return { ...L, d, n: 1, pop: 0 }; };
-  function utro() { const o = chit(), d = seg(); if (!o.sp) { const s = vzyatVec(o, d); if (s) { o.sp = s; pisat(o); } } return o; }
+  // Самый острый миг из прошлых дней, сначала новые места. Сегодняшние ждут утра
+  const luchshij = (o, d) => o.vec.filter(x => x.d < d).sort((a, b) => (o.vz[a.k] || 0) - (o.vz[b.k] || 0) || b.nak - a.nak)[0] || null;
+  const polozhit = (o, x) => { o.vec = [...o.vec.filter(q => q.k !== x.k), x].sort((a, c) => c.d - a.d || c.nak - a.nak).slice(0, K.V().pomnit); };
+  // Утро: миг, не давшийся posle_popytok раз вчера или раньше, уступает место другому
+  function utro() { const o = chit(), d = seg(); let izm = false; if (o.sp && o.sp.pop >= K.V().posle_popytok && o.sp.pd < d) { o.sp = null; izm = true; } if (!o.sp) { const s = luchshij(o, d); if (s) { o.vec = o.vec.filter(x => x !== s); o.sp = { n: 1, ...s, d, pop: 0 }; izm = true; } } if (izm) pisat(o); return o; }
   return {
-    // Точка, которая ждёт сейчас; null — сегодня уже ответил или ещё нечего помнить
-    tochka() { const o = utro(), s = o.sp; return s && s.d <= seg() ? { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob, ...(K.sposob() === 'son' ? { rostki: s.rostki || [0, 1, 2] } : {}) } : null; },
-    zavtra() { const o = utro(), s = o.sp; return s && s.d > seg() ? { k: s.k, n: s.n, m: s.m } : !s && o.vec.length ? { k: vzyatVec(o, seg() + 1).k, n: 1 } : null; },
+    // Миг, который ждёт сейчас; null — звать некуда. pob: 1 — вчера победил игрок (зовём с той стороны), 2 — проиграл (верни этот миг)
+    tochka() { const s = utro().sp; return s && { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob }; },
+    zavtra() { const o = utro(), s = o.sp ? null : luchshij(o, seg() + 1); return s && { k: s.k, n: s.n || 1, m: s.m, pob: s.pob }; }, // что придёт завтра, если сегодня звать больше некуда
     vzyatye: () => chit().vz, ruka: () => chit().ruka, fora: () => chit().fora,
-    // Обычный бой кончился: L — перелом (perelom), r — почерк после боя. Помним vecherov самых острых мест
-    boj(b, L, r) { const o = chit(); if (r) o.ruka = r; if (L && !(o.sp && o.sp.k === b.k)) { const x = { ...b, m: L.m, nazad: L.nazad, pob: L.pob, nak: o2(L.nak), d: seg() }, byl = o.vec.find(q => q.k === b.k); if (!byl || byl.nak <= x.nak) o.vec = [...o.vec.filter(q => q.k !== b.k), x].sort((a, c) => c.d - a.d || c.nak - a.nak).slice(0, K.V().pomnit); } pisat(o); },
-    // Спор: взял — завтра садишься за другую сторону с перелома этой победы. Перелома не было или витков хватит — спор закрыт, место горит с двух сторон
-    itog(pobeda, L, rostok = 0) { const V = K.V(), o = chit(), s = o.sp; if (!s) return null; o.fora = o2(Math.max(V.fora[0], Math.min(V.fora[1], o.fora + V.shag * (pobeda ? 1 - V.dolya_igroka : -V.dolya_igroka)))); if (!pobeda) { s.pop++; if (s.pop % V.posle_popytok === 0 && s.nazad && s.nazad.length) s.m = s.nazad.shift(); /* не выходит — миг отступает раньше, туда, где ты был сильнее */ pisat(o); return { vzyal: false, k: s.k, n: s.n }; }
-      if (K.sposob() === 'son') { s.rostki = (s.rostki || [0, 1, 2]).filter(i => i !== rostok); if (s.rostki.length) { s.d = seg() + 1; pisat(o); return { vzyal: true, k: s.k, n: 3 - s.rostki.length }; } } const n = s.n; o.vz[s.k] = Math.max(o.vz[s.k] || 0, n); const dalshe = L && n < V.vitkov && K.sposob() === 'spor'; o.sp = dalshe ? { ...s, m: povernut(L.m), nazad: L.nazad.map(povernut), pob: 1, n: n + 1, pop: 0, d: seg() + 1 } : null; pisat(o); return { vzyal: true, k: s.k, n, zakryt: !dalshe }; },
+    // Обычный бой кончился: L — перелом (perelom), r — почерк после боя
+    boj(b, L, r) { const o = chit(); if (r) o.ruka = r; if (L && !(o.sp && o.sp.k === b.k)) { const byl = o.vec.find(q => q.k === b.k); if (!byl || byl.nak <= L.nak) polozhit(o, { ...b, m: L.m, nazad: L.nazad, pob: L.pob, nak: o2(L.nak), d: seg() }); } pisat(o); },
+    // Утренний бой кончился. Взял с первого захода — перелом этой победы ляжет в запас: завтра его можно взять уже за другую сторону. Заходов не больше zahodov
+    itog(pobeda, L) {
+      const V = K.V(), o = chit(), s = o.sp; if (!s) return null; o.fora = o2(Math.max(V.fora[0], Math.min(V.fora[1], o.fora + V.shag * (pobeda ? 1 - V.dolya_igroka : -V.dolya_igroka))));
+      if (!pobeda) { s.pop++; s.pd = seg(); if (s.pop % V.posle_popytok === 0 && s.nazad && s.nazad.length) s.m = s.nazad.shift(); /* не выходит — миг отступает раньше, туда, где ты был сильнее */ pisat(o); return { vzyal: false, k: s.k, n: s.n }; }
+      o.vz[s.k] = Math.max(o.vz[s.k] || 0, s.n); o.sp = null; const otvet = !!L && s.n < V.zahodov; if (otvet) { const { pd, ...b } = s; polozhit(o, { ...b, m: povernut(L.m), nazad: L.nazad.map(povernut), pob: 1, n: s.n + 1, nak: o2(L.nak || 0), d: seg() }); } pisat(o); return { vzyal: true, k: s.k, n: s.n, otvet };
+    },
   };
 }
 // Накал перелома: чем позже он случился и чем слабее был победитель, тем острее бой
