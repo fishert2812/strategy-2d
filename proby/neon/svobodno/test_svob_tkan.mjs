@@ -19,6 +19,7 @@ const N = natyanut(kartina(vy), vy, W, H, T), pod = POLE.map(([x, y]) => { let m
 const goluboj = O => { let g = 0; for (let x = 100; x < 200; x += 3) for (let y = 560; y < 640; y += 3) { const q = (y * W + x) * 4; g += O[q + 1] - O[q]; } return g; }, gd = goluboj(A), gp = goluboj(tk(POLE, T, 4)); nado(gp > 3000 && gd < 0, `после победы под моим Ядром голубое (${gp}), без победы нет (${gd})`);
 nado(fs.existsSync(new URL('./' + T.kartina, import.meta.url)), 'картина на месте: ' + T.kartina);
 const fon = chit('fon.js'), main = chit('main.js'); nado(/P\.svob\.tkan \? radius : null/.test(main) && /tkan\.zovi/.test(fon) && D.opyty.some(o => o.k === 'tkan' && o.pravka.svob.tkan), 'игра зовёт ткань по галочке tkan');
-nado(/w\.onerror = net/.test(chit('tkan_polya.js')) && /\(\) => \{ yarkost\(V\.pole_yarko \?\? 1\); narisovat\(/.test(fon), 'ткань не посчиталась — рисуется прежняя паутина');
+nado(/w\.onerror = net/.test(chit('tkan_polya.js')) && /staraya = \(\) => \{ yarkost\(V\.pole_yarko \?\? 1\); narisovat\(/.test(fon) && /if \(zhdu\) staraya\(\)/.test(fon) && /if \(!zhdu\) staraya\(\)/.test(fon), 'картина едет или ткань не посчиталась — видна прежняя паутина');
+nado(T.zhdat_s >= 1 && /setTimeout\(ok, T\.zhdat_s \* 1000\)\)\.then\(\(\) => Promise\.all\(/.test(chit('tkan_polya.js')), `картина не задерживает дом: загрузка через ${T.zhdat_s} с после первого кадра`);
 const b = mery(tk(POLE, { ...T, tishina: [0, 0.01, 1] })); nado(b.boj > 12, `самопроверка: без тишины под боем светло (${b.boj}), сторож краснеет`);
 console.log(`ПАСПОРТ: заказано поле из ${POLE.length} планет, картинка ${W}×${H}; проверено точек у краёв ${a.n}, у планет ${a.m}`); console.log(ploho ? `svob_tkan: ПРОВАЛОВ ${ploho}` : 'svob_tkan: всё верно'); process.exit(ploho ? 1 : 0);
