@@ -20,8 +20,12 @@ class NeonViewController: CAPBridgeViewController {
         super.webView(with: UIScreen.main.bounds, configuration: configuration)
     }
 
+    @objc private func neaktivno() { webView?.evaluateJavaScript("window.dispatchEvent(new Event('neaktivno'))", completionHandler: nil) }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(GameCenterPlugin())
+        // Звонок, окно системы, шторка: игра узнаёт, что она больше не под пальцем (kasanie.js не нажимает кнопку сама).
+        NotificationCenter.default.addObserver(self, selector: #selector(neaktivno), name: UIApplication.willResignActiveNotification, object: nil)
         guard let stranica = webView?.configuration.userContentController else { return }
         stranica.add(zapas, name: "zapas")
         if let s = zapas.scenarij() { stranica.addUserScript(s) }

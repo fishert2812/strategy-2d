@@ -20,9 +20,9 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const r = rng(seed), P = D.pole;
   const doma = [];
   const dom = (x, y, tip, vlad, n) => { doma.push({ id: doma.length, x, y, tip, vlad, n, ochered: [], strel: 0, udar: 0 }); };
-  dom(0, -P.hq_y, 'hq', 1, D.doma.hq.start);
-  dom(0, P.hq_y, 'hq', 2, D.doma.hq.start);
-  const A = D.urok || D.ur; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json)
+  const A = D.urok || D.ur, yx = A && A.yadro || 0; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json); yadro — сдвиг своего Ядра вбок, чужое стоит зеркально (karty.js)
+  dom(yx, -P.hq_y, 'hq', 1, D.doma.hq.start);
+  dom(-yx || 0, P.hq_y, 'hq', 2, D.doma.hq.start);
   if (A) for (const [x, y, tip, n, zerk, vlad = 0] of A.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
   if (A && A.chervo && D.chervo) { const [x, y, n, v = 0] = A.chervo, a = doma.length; dom(x, y, 'chervo', v, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
   const tipy = ['korzina', 'korobok', 'katushka'];
