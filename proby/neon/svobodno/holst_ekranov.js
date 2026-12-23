@@ -3,10 +3,13 @@
 import { sozdat as sozdatKletki } from './kletka.js';
 import { sozdatPole } from './pole.js';
 import { risunok } from './znaki_nabor.js';
+// PLOT — плотность холста, как у боя: на 2 экран весит вдвое больше, а глаз разницы не видит. SON_S — столько секунд после касания или перемены экран рисует каждый кадр, потом через один (30 в секунду).
+const PLOT = 1.5, SON_S = 1.2;
 let H = null; const mz = (a, b, q) => a + (b - a) * q, pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v));
-export function holst() { if (H) return H; const cv = document.createElement('canvas'), G = sozdatKletki(cv); if (!G) return null; const P = sozdatPole(cv, { risunok }); let posl = null, ot = null, t0 = -9;
-  return H = { cv, G, P, razmer(w, h) { const d = Math.min(2, devicePixelRatio || 1); G.razmer(w, h, d); P.razmer(w, h, d); P.zabyt(); },
-    otkryt(kor, t) { if (kor.parentNode === document.body && kor !== document.body.lastElementChild) document.body.append(kor); /* открытый последним лежит сверху */ kor.prepend(cv); ot = posl && t - posl.t < .3 ? posl : null; t0 = t; }, // открылся экран: откуда лететь клеткам
+export function holst() { if (H) return H; const cv = document.createElement('canvas'), G = sozdatKletki(cv); if (!G) return null; const P = sozdatPole(cv, { risunok }); let posl = null, ot = null, t0 = -9, bodr = 0, chet = 0; const sejchas = () => performance.now() / 1000, budi = (s = SON_S) => { bodr = Math.max(bodr, sejchas() + s); };
+  for (const k of ['pointerdown', 'pointermove', 'pointerup']) addEventListener(k, () => budi(), { passive: true, capture: true });
+  return H = { cv, G, P, budi, propusk: () => sejchas() >= bodr && !!(chet ^= 1), /* в покое рисуем через кадр: жизнь та же, работы вдвое меньше */ razmer(w, h) { budi(); const d = Math.min(PLOT, devicePixelRatio || 1); G.razmer(w, h, d); P.razmer(w, h, d); P.zabyt(); },
+    otkryt(kor, t) { if (kor.parentNode === document.body && kor !== document.body.lastElementChild) document.body.append(kor); /* открытый последним лежит сверху */ kor.prepend(cv); budi(2.5); ot = posl && t - posl.t < .3 ? posl : null; t0 = t; }, // открылся экран: откуда лететь клеткам
     // холст один: пока он у другого открытого экрана, нижний не рисует; верхний закрылся — нижний забирает холст назад
     moj(kor, t) { const p = cv.parentNode; if (p === kor) return true; if (p && !p.hidden && p.isConnected) return false; this.otkryt(kor, t); P.zabyt(); return true; },
     zapomnit(ya, drug, t) { const q = ot ? pl((t - t0) / .35) : 1; if (q < 1) for (const [k, o] of [[ya, ot.ya], [drug, ot.drug]]) { k.x = mz(o.x, k.x, q); k.y = mz(o.y, k.y, q); k.r = mz(o.r, k.r, q); k.rost *= .3 + .7 * q; } posl = { ya: { x: ya.x, y: ya.y, r: ya.r }, drug: { x: drug.x, y: drug.y, r: drug.r }, t }; } }; }
