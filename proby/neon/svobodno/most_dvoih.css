@@ -16,6 +16,7 @@
 body.most.onl #smajly { display: flex !important; z-index: 31; bottom: calc(env(safe-area-inset-bottom) + 74px); } body.most #smajly.zhdi { opacity: 0.8; } body.most .smajl { z-index: 32; }
 #most[hidden] { display: none; }
 #most .mnaz { position: absolute; left: 8px; top: max(6px, env(safe-area-inset-top)); min-width: 48px; height: 48px; padding: 0 8px; border: 0; background: none; color: #dfe4ff; font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; }
+#most .mdr { position: absolute; left: 50%; bottom: calc(50% + min(21.5vw, 11.5vh) + 4px); transform: translateX(-50%); height: 44px; padding: 0 18px; border: 0; background: radial-gradient(closest-side, rgba(4,3,15,0.92) 60%, rgba(4,3,15,0)); color: #c6ccf5; font: 600 16px/44px system-ui; white-space: nowrap; } #most .mdr[hidden] { display: none; } #most.slito .mdr { opacity: 0; } /* передумать до первого боя */
 body.most #konec { visibility: hidden; }
 #most.slito :is(.md, .ms, .my, .mc, .mz, i) { opacity: 0; }
 #konec.kmost :is(#esche, #vmenu, #povtor, #ktext) { display: none !important; } /* после боя вдвоём только слово исхода: счёт и выбор показывает мост */
