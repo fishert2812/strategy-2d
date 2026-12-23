@@ -70,6 +70,15 @@ export function sbor(doma, put, r, uzhe, vlad = 1) { const o = [];
     for (const q of doma) { if (q.vlad !== vlad || uzhe.has(q.id) || o.includes(q.id)) continue; const f = l2 ? Math.max(0, Math.min(1, ((q.x - px) * ax + (q.y - py) * ay) / l2)) : 0; if (Math.hypot(px + ax * f - q.x, py + ay * f - q.y) < r(q)) o.push(q.id); } }
   return o; }
 
+// Планета жеста, над которой палец: первая ловит его до края × vyhod (отмена), другая собранная — до края + zapas (перелив в неё).
+// Палец в круге планеты вне жеста — это касание той планеты: запас своей туда не достаёт. То же правило, что pricel.js → celPalca и svoyaPod.
+export function nad(doma, ist, x, y, radius, vyhod, zapas) { const id0 = [...ist][0], L = q => Math.hypot(q.x - x, q.y - y), chuzh = doma.some(q => !ist.has(q.id) && L(q) < radius(q)); let b = null;
+  for (const id of ist) { const q = doma[id], r = radius(q); if (L(q) < (id === id0 ? r * (chuzh ? 1 : vyhod) : r + (chuzh ? 0 : zapas)) && (!b || L(q) < L(b))) b = q; }
+  return b; }
+
+// Планеты, которые отняли посреди жеста, уходят из него. Последнюю оставляем: отрыв ответит, что стрелять нечем (main.js → otpustil). Вернёт, сколько ушло.
+export function poteri(doma, ist, vlad = 1) { const u = [...ist].filter(id => doma[id].vlad !== vlad); if (u.length === ist.size) u.shift(); for (const id of u) ist.delete(id); return u.length; }
+
 // Кривая Катмулла — Рома между точками b и c (a и d — соседи), точки через shag клеток. Быстрый палец даёт редкие точки, и на повороте
 // прямые отрезки срезают угол мимо планеты; кривая идёт там, где шёл палец. Делить прямой отрезок бесполезно — точки лягут на него же.
 export function splajn(a, b, c, d, shag) { const n = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / shag)), o = [b];

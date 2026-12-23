@@ -15,7 +15,12 @@ async function dom(galka) {
   await p.waitForFunction(() => window.__neon && window.__neon.nebo && window.__neon.nebo.A && window.__neon.nebo.A.info().rezhim === 'dom' && document.querySelector('#menu .schet b'), null, { timeout: 30000 });
   const r = await p.evaluate(() => { const o = window.__neon.nebo.o(), z = k => o.znakBoya ? o.znakBoya(k) : undefined; return { schet: document.querySelector('#menu .schet b').textContent, vel: z('1.2'), yama: z('2.1'), star: z('1.1') }; }); await c.close(); return { ...r, osh };
 }
-const g = await dom(true), s = await dom(false); await b.close(); const O = { vel_ves: 11, vyrval: 4 }, n = t => parseInt(t.replace(/\D/g, ''), 10);
+// Карта системы (?nebo=0): с галочкой у взятого боя один золотой спутник-★ (сумма сходится со счётом), без галочки у боя с 3 ★ их три.
+async function karta(galka) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage();
+  await c.addInitScript(g => { const z = { neon_blok: { blok: 2, uroven: 4, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: { '2.1': 1, '2.2': 3, '2.3': 2, '2.4': 1 }, neon_opyty: { sv_odna_zvezda: g ? 'vkl' : 'vykl' } }; for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); }, galka);
+  await p.goto(U + '?test=1&nebo=0'); await p.waitForFunction(() => window.__neon && window.__neon.gk && window.__neon.gk.kadrov() > 10, null, { timeout: 30000 }); await p.waitForTimeout(1500);
+  const n = await p.evaluate(() => window.__neon.gk.sputnikov()); await c.close(); return n; }
+const g = await dom(true), s = await dom(false), kg = await karta(true), ks = await karta(false); await b.close(); const O = { vel_ves: 11, vyrval: 4 }, n = t => parseInt(t.replace(/\D/g, ''), 10);
 console.log(`ПАСПОРТ: заказано 2 дома 390×844 (с галочкой и без), 6 взятых боёв по 2 ★; на деле: с галочкой счёт «${g.schet}», знаки «${g.vel}» и «${g.yama}»; без галочки счёт «${s.schet}»`);
 nado(!g.osh.length && !s.osh.length, 'ошибок скрипта нет' + (g.osh[0] || s.osh[0] ? ': ' + (g.osh[0] || s.osh[0]) : ''));
 nado(n(g.schet) === 6, `с галочкой счёт равен числу взятых боёв: 6 (на деле ${g.schet})`);
@@ -23,5 +28,6 @@ nado(/\S/.test(g.vel || '') && /24/.test(g.yama || '') && g.vel !== g.yama, `з�
 nado(g.star === '', `старая победа без следа знака не получает (на деле «${g.star}»)`);
 nado(OC.znak(VEL, O) === 'vel_ves' && OC.znak(YAMA, O) === 'venec' && OC.znak(RVAL, O) === 'vyrval' && OC.znak(undefined, O) === '', 'znak: вёл весь бой, затмение, вырвал в конце, без следа пусто');
 nado(OC.sila(undefined, O) < OC.sila(RVAL, O) && OC.sila(RVAL, O) < OC.sila(VEL, O) && OC.sila(VEL, O) < OC.sila(YAMA, O), 'sila: без следа < вырвал < вёл весь бой < затмение');
+nado(kg === 1 && ks === 3, `карта системы: с галочкой у взятого боя один золотой спутник-★ (${kg}), без галочки у боя с 3 ★ их три (${ks})`);
 nado(n(s.schet) === 14 && s.vel === null, `самопроверка: без галочки счёт прежний, сумма ★ 14, знака нет (на деле ${s.schet}, ${s.vel})`);
 console.log(plokho.length ? `test_svob_schet_boev: ПРОВАЛОВ ${plokho.length}` : `test_svob_schet_boev: всё зелёное (${Math.round((Date.now() - T0) / 1000)} с)`); process.exit(plokho.length ? 1 : 0);
