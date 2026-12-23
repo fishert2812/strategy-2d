@@ -35,15 +35,15 @@ export function pokrasit(D, W, H, doma, T, put = -1, tiho = []) {
 }
 export const sotkat = ({ K, vy, doma, W, H, put, tiho }, T) => pokrasit(natyanut(K, vy, W, H, T), W, H, doma, T, put, tiho);
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const t = performance.now(), { n, z, T } = e.data, O = sotkat(z, T); self.postMessage({ n, W: z.W, H: z.H, O, ms: performance.now() - t }, [O.buffer]); };
-// Игра зовёт один раз на бой: z = { doma: [[x, y, r]…], W, H, zerno, put }; gotovo получает картинку. Новый бой отменяет прежний расчёт. papka — адрес игры, ver — её версия
-export function sozdatTkan(T, papka, ver) {
-  const adres = f => new URL(f + '?v=' + ver, papka).href; let w = null, n = 0, vse = null; const E = { ms: 0, est: false /* картина уже в памяти */ };
-  const zagruz = () => vse || (vse = new Promise(ok => setTimeout(ok, T.zhdat_s * 1000)).then(() => Promise.all([ /* первый зов приходит раньше, чем нарисован дом: полмегабайта картины его не задерживают */ fetch(adres(T.uzly)).then(r => { if (!r.ok) throw new Error('нет ' + T.uzly); return r.json(); }), new Promise((ok, net) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => net(new Error('нет ' + T.kartina)); i.src = adres(T.kartina); })])).then(o => { E.est = true; return o; }).catch(e => { vse = null; throw e; }));
+// Игра зовёт один раз на бой: z = { doma: [[x, y, r]…], W, H, zerno, put }; gotovo получает картинку. Новый бой отменяет прежний расчёт. papka — адрес игры, ver — её версия; budit — просит у спящего поля один кадр
+export function sozdatTkan(T, papka, ver, budit = null) {
+  const adres = f => new URL(f + '?v=' + ver, papka).href; let w = null, n = 0, vse = null; const E = { ms: 0 };
+  const zagruz = () => vse || (vse = new Promise(ok => setTimeout(ok, T.zhdat_s * 1000)).then(() => Promise.all([ /* первый зов приходит раньше, чем нарисован дом: полмегабайта картины его не задерживают */ fetch(adres(T.uzly)).then(r => { if (!r.ok) throw new Error('нет ' + T.uzly); return r.json(); }), new Promise((ok, net) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => net(new Error('нет ' + T.kartina)); i.src = adres(T.kartina); })])).catch(e => { vse = null; throw e; }));
   E.stop = () => { n++; if (w) w.terminate(); w = null; };
   E.zovi = async (z, gotovo, sboj) => { E.stop(); const moj = n, net = () => { if (moj === n) { E.stop(); sboj(); } };
     try { const [U, img] = await zagruz(); if (moj !== n) return; const vy = vyrez(z.doma, U.uzly, z.H / z.W, z.zerno, T), W = Math.round(z.W * (1 + 2 * vy.z)), H = Math.round(z.H + 2 * vy.z * z.W), o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d', { willReadFrequently: true }), s = img.naturalWidth, zp = vy.z * vy.k;
       g.imageSmoothingQuality = 'high'; g.drawImage(img, (vy.x - zp) * s, (vy.y - zp) * s, (vy.k + 2 * zp) * s, (vy.k + 2 * zp) * s * H / W, 0, 0, W, H); const p = g.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H); for (let q = 0; q < D.length; q++) D[q] = p[q * 4];
-      w = new Worker(adres('tkan_polya.js'), { type: 'module' }); w.onerror = net; w.onmessage = e => { const o = e.data; if (moj !== n || o.n !== moj) return; w.terminate(); w = null; E.ms = Math.round(o.ms); gotovo(new ImageData(o.O, o.W, o.H)); }; w.postMessage({ n: moj, z: { ...z, vy, K: { D, W, H } }, T }, [D.buffer]);
+      w = new Worker(adres('tkan_polya.js'), { type: 'module' }); w.onerror = net; w.onmessage = e => { const o = e.data; if (moj !== n || o.n !== moj) return; w.terminate(); w = null; E.ms = Math.round(o.ms); gotovo(new ImageData(o.O, o.W, o.H)); if (budit) budit(); }; w.postMessage({ n: moj, z: { ...z, vy, K: { D, W, H } }, T }, [D.buffer]);
     } catch { net(); } };
   return E;
 }
