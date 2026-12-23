@@ -1,8 +1,8 @@
 // Сценарий пробы в симуляторе (app/proba/Proba.swift). Живёт только в сборке Debug: его вставляет в страницу CapacitorView.swift.
 // Игру не трогает: раз в 0,1 с читает её состояние и отдаёт тесту — какой экран, где кнопки и планеты, что летит, что записано в прогресс.
 (function () {
-  var chitat = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, tZv = 0, shir0 = innerWidth + '×' + innerHeight, ushla = false, kadrov = 0;
-  (function kadr() { if (ushla) kadrov++; requestAnimationFrame(kadr); })(); // сколько кадров страница нарисовала после заставки
+  var chitat = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, tZv = 0, shir0 = innerWidth + '×' + innerHeight, ushla = false, kadrov = 0, dolgij = 0, prosh = performance.now();
+  (function kadr() { var t = performance.now(); dolgij = Math.max(dolgij, t - prosh); prosh = t; if (ushla) kadrov++; requestAnimationFrame(kadr); })(); // сколько кадров страница нарисовала после заставки
   // что страница увидела от пальца: по этому тест отличает касание, потерянное симулятором, от потерянного игрой
   var sob = []; ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click'].forEach(function (t) { addEventListener(t, function (e) { var b = e.target && e.target.closest && e.target.closest('[data-m]'); sob.push(Math.round(performance.now()) + ' ' + t + (e.isTrusted ? ':' : '*:') + (b ? b.dataset.m : (e.target && (e.target.id || e.target.tagName)) || '?')); if (sob.length > 20) sob.shift(); }, true); });
   // теряла ли страница экран: отдельно от касаний, иначе «палец не дошёл» не отличить
@@ -13,7 +13,7 @@
     if (zv && !tZv) tZv = Date.now();
     var boj = !!S && !vidno && !S.itog, gotovo = ushla = !zg || zg.classList.contains('ushla'); // заставка загрузки ушла
     window.webkit.messageHandlers.proba.postMessage(JSON.stringify({
-      igra: (window.__proba || {}).imya || 'neon', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null, shir0: shir0, kadrov: kadrov, oshibka: (document.querySelector('#oshibka') || {}).textContent || '',
+      igra: (window.__proba || {}).imya || 'neon', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null, shir0: shir0, kadrov: kadrov, dolgij: Math.round(dolgij), stranice: Math.round(performance.now()), oshibka: (document.querySelector('#oshibka') || {}).textContent || '',
       menu: vidno && gotovo ? m.className : '', kn: kn, tekst: vidno ? m.innerText.replace(/\s+/g, ' ').slice(0, 200) : '',
       sob: sob.join(' '), okno: okno.join(' '), blok: chitat('neon_blok'), zvezdy: zv, t_zv: tZv, itog: S ? S.itog : 0, t: S ? S.t : 0,
       letit: boj ? S.voiny.filter(function (w) { return w.vlad === 1; }).length : 0, boj: boj,
