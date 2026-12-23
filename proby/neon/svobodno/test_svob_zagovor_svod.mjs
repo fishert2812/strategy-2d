@@ -26,4 +26,5 @@ const godno = o => o.nul === 0 && o.bolsheVzyal / o.bolshe > 0.58 && o.bolsheVzy
   [S] = pole(); S.pl[2].vlad = S.pl[4].vlad = 2; S.pl[0].n = Z.zalp; S.chej = 2; G.hoditi(S, { id: 3, a: 0 }); nado(S.itog === 2, 'ходить нечем — партия кончилась, а не зависла'); }
 // Первые поля берутся тем ходом, которому учат
 { const K = chitat(imya), hod = (i, ...h) => { const S = G.novyjUrok(K, i); for (const q of h) { G.hoditi(S, q); if (!S.itog) G.hoditi(S, { mimo: true }); } return S.itog; }, a = Math.atan2(6.1 + 2.6, 1.4); nado(hod(0, { id: 2, a }, { id: 2 }) === 1 && hod(1, { id: 2 }) === 1 && hod(2, { id: 0 }) === 1 && hod(2, { id: 2 }) !== 1, 'поля: поверни и выстрели; через серую; третье берёт только Ядро'); }
-console.log(`  свод «Заговора»: проверок ${vsego}, провалов ${plokho.length}`); process.exit(plokho.length || vsego < 15 ? 1 : 0);
+{ const K = chitat(imya), fora = s => zerna.slice(0, 40).reduce((m, z) => { const S = G.novyj(K, z, s); return Math.max(m, Math.abs(S.pl[2].n - S.pl[3].n)); }, 0), v = fora(K.zagovor.vdvoem.sila); nado(v === 0 && fora(0.3) > 0, `вдвоём силы на старте равны: разница ${v} (самопроверка: на силе 0,3 она ${fora(0.3)})`); }
+console.log(`  свод «Заговора»: проверок ${vsego}, провалов ${plokho.length}`); process.exit(plokho.length || vsego < 16 ? 1 : 0);
