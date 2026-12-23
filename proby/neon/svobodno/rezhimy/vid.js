@@ -26,7 +26,7 @@ if(kl>0.)m+=mix(kol,vec3(1.),.6)*smoothstep(1.02,1.45,r)*(1.1+D.z);
 if(tip>1.5){if(vz<.5)kol=vec3(1.,.72,.36);float y=0.;if(e<1.){vec2 n=p/(r+.35);float a=fract(t*.12),b=fract(a+.5);y=mix(fbm(p*2.6-n*a*1.6+3.),fbm(p*2.6-n*b*1.6+11.),abs(a*2.-1.));}float zh=pow(clamp(y*1.5-.25,0.,1.),1.4);m=mix(kol*vec3(.55,.22,.1),kol,zh)*(.75+.7*en)+mix(kol,vec3(1.,.97,.88),.6)*zh*zh*(.35+.6*en)+kol*pow(e,5.)*.8+vec3(1.,.96,.88)*pow(max(0.,1.-e*1.15),2.)*(.12+1.2*en);}
 m+=vec3(1.)*min(ud,1.)*.7;float ar=max(0.,e-1.);vec3 o=kol*exp(-ar*5.5)*(.34+.3*en+ud*.6+D.z*.45)*step(.96,e);
 if(tip>.5&&tip<1.5){float g=abs(r-1.34);o+=kol*(exp(-g*g*900.)*.75+exp(-g*9.)*.12);}
-o*=smoothstep(2.2,1.7,r);vec3 z=m*in_+o*(1.-in_);z=mix(z,vec3(dot(z,vec3(.3,.5,.2)))*(kol*.6+.4),son*.45)*(1.-.58*son);gl_FragColor=vec4(z,in_*.97);}`;
+o*=smoothstep(2.2,1.7,r);vec3 z=m*in_+o*(1.-in_);z=mix(z,vec3(dot(z,vec3(.3,.5,.2)))*(kol*.6+.4),son*.2)*(1.-.32*son);gl_FragColor=vec4(z,in_*.97);}`;
 // Свет: 0 искра и луч, 1 кольцо, 2 мягкое пятно.
 const SVET_V = `attribute vec4 a,b;attribute vec3 c;varying vec2 p;varying vec4 B;varying vec3 K;void main(){p=position.xy*2.;B=b;K=c;vec2 q=position.xy*b.xy;float s=sin(a.z),k=cos(a.z);gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+vec2(q.x*k-q.y*s,q.x*s+q.y*k),0.,1.);}`;
 const SVET_F = `precision mediump float;varying vec2 p;varying vec4 B;varying vec3 K;void main(){float y=B.w,v;vec3 k=K;
