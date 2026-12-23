@@ -4,6 +4,8 @@
 // Задаётся нижняя половина поля (y < 0), вторую строят sim.js и svAvtor поворотом (x, y) → (−x, −y): стороны равны по построению.
 import { rng } from './sim.js';
 
+// «Ясное поле» (sv_yasno): случайный бой берёт поля, которые роботы приняли без законов, и без «Лифта» (первый залп через портал сразу бил в чужое Ядро); законы этих полей снимает sluchaj.js. Список и секунды к нему — karty.json → yasno.
+export const yasnyj = KJ => KJ.yasno ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.yasno.boj }, sek: { ...KJ.sek, boj: KJ.yasno.sek } } : KJ;
 const okr = x => Math.round(x * 100) / 100 + 0, YADRO = 5.6, R_PL = 0.74, KRAJ = 3.55, PI = Math.PI;
 const dal = (a, b, x, y) => Math.hypot(a - x, b - y);
 
@@ -14,10 +16,10 @@ const SEREDINA = {
   klad(m) { m.dom(0, 0, m.odin(['korzina', 'korzina', 'korobok']), m.cel(...m.G.klad), false); },
   dva(m) { m.dom(m.znak() * m.mezh(2, 3.4), m.mezh(-0.7, 0), m.odin(['korzina', 'korzina', 'korobok']), m.cel(...m.G.klad) - 2, true); },
   pushka(m) { m.dom(0, 0, 'katushka', m.cel(9, 14), false); if (m.da(0.6)) m.dom(m.znak() * m.mezh(2.9, 3.5), m.mezh(-0.6, 0), 'korzina', m.cel(...m.G.daleko), true); },
-  mayak(m) { m.dom(0, 0, 'korzina', m.cel(9, 14), false); const n = m.odin([4, 5]), w = m.znak() * m.mezh(0.5, 0.8), f = m.mezh(0, 6.28); for (let i = 0; i < n; i++) m.kamen({ cx: 0, cy: 0, R: 1.55, f: f + i * 0.51, w, r: 0.4 }); }, // кольцо с двумя воротами: ждёшь окно
-  orekh(m) { m.dom(0, 0, m.odin(['korobok', 'korzina']), m.cel(...m.G.klad), false); const w = m.znak() * m.mezh(0.3, 0.55), f = m.mezh(0, 6.28), r = m.mezh(0.45, 0.55); for (const j of [0, m.odin([0, 0.6])]) if (!j || j > 0) m.kamen({ cx: 0, cy: 0, R: 1.7, f: f + j, w, r }); }, // две челюсти кружат вокруг богатой планеты
-  turniket(m) { const w = m.znak() * m.mezh(0.35, 0.55), f = m.mezh(0, 3.14); m.kamen({ cx: 0, cy: 0, r: 0.5 }); for (const R of [0.95, 1.9]) m.kamen({ cx: 0, cy: 0, R, f, w, r: 0.5 }); m.dom(m.znak() * m.mezh(3.3, 3.5), m.mezh(-0.5, 0), m.odin(['korzina', 'korobok']), m.cel(10, 15), true); }, // балка ходит через середину
-  vihri(m) { const x = m.znak() * m.mezh(2.2, 2.5), y = -m.mezh(0.2, 0.7), w = m.znak() * m.mezh(0.5, 0.75), f = m.mezh(0, 6.28); for (const j of [0, PI]) m.kamen({ cx: x, cy: y, R: 1, f: f + j, w, r: 0.42 }); if (m.da(0.7)) m.dom(0, 0, m.odin(['korzina', 'korobok']), m.cel(9, 15), false); }, // два вихря по бокам, прямая тропа свободна
+  mayak(m) { m.dom(0, 0, 'korzina', m.cel(9, 14), false); const n = m.odin([4, 5]), w = 0, f = m.mezh(0, 6.28); for (let i = 0; i < n; i++) m.kamen({ cx: 0, cy: 0, R: 1.55, f: f + i * 0.51, w, r: 0.4 }); }, // кольцо с двумя воротами: дорога внутрь только с их стороны. Стоит: крутящееся съело 12 залпов из 58 у трёх слепых игроков (23.12), окно закрывалось, пока искры летят
+  orekh(m) { m.dom(0, 0, m.odin(['korobok', 'korzina']), m.cel(...m.G.klad), false); const w = 0, f = m.mezh(0, 6.28), r = m.mezh(0.45, 0.55); for (const j of [0, m.odin([0, 0.6])]) if (!j || j > 0) m.kamen({ cx: 0, cy: 0, R: 1.7, f: f + j, w, r }); }, // богатая планета в скорлупе: две челюсти стоят, бить надо между ними
+  turniket(m) { const w = m.znak() * m.mezh(0.21, 0.33), f = m.mezh(0, 3.14); m.kamen({ cx: 0, cy: 0, r: 0.5 }); for (const R of [0.95, 1.9]) m.kamen({ cx: 0, cy: 0, R, f, w, r: 0.5 }); m.dom(m.znak() * m.mezh(3.3, 3.5), m.mezh(-0.5, 0), m.odin(['korzina', 'korobok']), m.cel(10, 15), true); }, // балка ходит через середину
+  vihri(m) { const x = m.znak() * m.mezh(2.2, 2.5), y = -m.mezh(0.2, 0.7), w = m.znak() * m.mezh(0.3, 0.45), f = m.mezh(0, 6.28); for (const j of [0, PI]) m.kamen({ cx: x, cy: y, R: 1, f: f + j, w, r: 0.42 }); if (m.da(0.7)) m.dom(0, 0, m.odin(['korzina', 'korobok']), m.cel(9, 15), false); }, // два вихря по бокам, прямая тропа свободна
   skala(m) { const f = okr(m.znak() * m.mezh(0, 0.5)), n = 2, r = 0.42; m.sv.kamni.push({ cx: 0, cy: 0, r }); for (let i = 1; i <= n; i++) for (const q of [0, 1]) m.sv.kamni.push({ cx: 0, cy: 0, R: okr(i * r * 1.9), f: okr(f + q * PI), w: 0, r }); m.dom(m.znak() * m.mezh(3.3, 3.5), m.mezh(-0.4, 0), 'korzina', m.cel(8, 13), true); }, // стена посередине: в лоб нельзя, дорога по краю
 };
 const PODSTUP = {
@@ -36,7 +38,7 @@ const KRAJ_ = {
   net() {},
   zerkala(m) { const d = m.mezh(1.4, 2), y = m.znak() * m.mezh(d + 0.7, 4.2); m.zerkalo(m.znak(), y - d, y + d); }, // зеркало не достаёт до середины края: иначе Ядро с первой секунды бьёт отскоком в Ядро и бой кончается за 19 с
   spina(m) { const x = m.znak() * m.mezh(1.4, 1.7); m.portal([m.yx + x, -7], [x - m.yx, 7]); m.duga(m.yx, -YADRO, m.mezh(2.7, 2.9), PI / 2, m.mezh(0.4, 0.55), 0.4); }, // спереди Ядро прикрыто щитом, за спиной портал
-  lift(m) { const x = m.znak() * m.mezh(3.3, 3.7), y = m.mezh(3.4, 4.6); m.portal([x, -y], [x, y]); },
+  lift(m) { const x = m.znak() * m.mezh(3.3, 3.7), y = m.mezh(3.4, 4.6); m.portal([x, -y], [-x, y]); }, // выход крест-накрест: залп прямо из Ядра в портал выходит точно на чужое Ядро. Прежний выход на той же стороне выпускал искры за край поля
   vorota(m) { const R = m.mezh(2.75, 3.1), g = m.mezh(0.36, 0.42), p = m.mezh(0.13, 0.2); for (const q of [-1, 1]) m.duga(m.yx, -YADRO, R, PI / 2 + q * (g + p), p, 0.34, 2); }, // створки перед Ядром: прямая узкая, бока закрыты
 };
 // «Россыпь»: поле крошек под закон «Попкорн». Крошки стоят фигурой, а не шумом.
@@ -93,8 +95,8 @@ export function sozdat(KJ) {
   const tochki = k => [[k.yadro, -YADRO], [-k.yadro, YADRO], ...k.doma.flatMap(d => d[4] ? [[d[0], d[1]], [-d[0], -d[1]]] : [[d[0], d[1]]])], odnost = (p, q) => p.reduce((s, x) => s + Math.min(...q.map(y => dal(x[0], x[1], y[0], y[1]))), 0) / p.length;
   const daleko = (a, b) => { const p = tochki(a), q = tochki(b), z = q.map(([x, y]) => [-x, y]); return Math.min(odnost(p, q) + odnost(q, p), odnost(p, z) + odnost(z, p)) / 2; };
   // Следующее зерно из запаса: из 24 случайных берём самое непохожее на прошлые карты; чем карта ближе в истории, тем важнее на неё не походить.
-  function sleduyushchaya(istoriya = [], rezhim = 'boj', sluchaj = 0, { bezZakonov = false } = {}) { const Z = KJ.zapas[rezhim] || [], r = rng(sluchaj >>> 0); if (!Z.length) return null; const H = istoriya.slice(-KJ.dalshe).reverse().map(z => karta(z, rezhim)).filter(Boolean); let best = null, bz = 1e9;
-    for (let i = 0, n = 0; i < 200 && n < 24; i++) { const z = Z[Math.floor(r() * Z.length)]; if (istoriya.includes(z) && Z.length > KJ.dalshe) continue; const k = karta(z, rezhim); if (!k || bezZakonov && k.zakony.length) continue; n++; const c = H.reduce((s, l, j) => s + (pohozhe(k.lico, l.lico) ** 2 + V.risunok * Math.max(0, 1 - daleko(k, l) / V.risunok_kl) ** 2) / (1 + j), 0); if (c < bz) { bz = c; best = z; } }
+  function sleduyushchaya(istoriya = [], rezhim = 'boj', sluchaj = 0, { bezZakonov = false, mozhno = null } = {}) { const Z = KJ.zapas[rezhim] || [], r = rng(sluchaj >>> 0); if (!Z.length) return null; const H = istoriya.slice(-KJ.dalshe).reverse().map(z => karta(z, rezhim)).filter(Boolean); let best = null, bz = 1e9;
+    for (let i = 0, n = 0; i < 200 && n < 24; i++) { const z = Z[Math.floor(r() * Z.length)]; if (istoriya.includes(z) && Z.length > KJ.dalshe) continue; const k = karta(z, rezhim); if (!k || bezZakonov && k.zakony.length || mozhno && !mozhno(k)) continue; n++; const c = H.reduce((s, l, j) => s + (pohozhe(k.lico, l.lico) ** 2 + V.risunok * Math.max(0, 1 - daleko(k, l) / V.risunok_kl) ** 2) / (1 + j), 0); if (c < bz) { bz = c; best = z; } }
     return best; }
   const otpechatok = (rezhim = 'boj') => { let h = 2166136261; for (const z of KJ.zapas[rezhim] || []) { const s = JSON.stringify(karta(z, rezhim)); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); } return h >>> 0; }; // сверка запаса: любая правка деталей меняет число
   return { karta, sleduyushchaya, pohozhe, daleko, otpechatok };

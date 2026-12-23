@@ -41,7 +41,10 @@ final class Proba: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launchEnvironment = ["PROBA_JS": js, "PROBA_FAJL": fajl]
         app.launch()
-        let s = zhdat("главный экран, запуск \(Proba.zapusk)") { (($0["menu"] as? String) ?? "").contains("dom") && ($0["kn"] as? [String: Any])?["dalshe"] != nil && chislo($0["versiya"]) > 0 && chislo($0["kadrov"]) >= 40 }
+        // 240 с: у холодного симулятора видеочип бывает занят минутами (23.12: 3 кадра за 120 с, потом страница ожила); сколько ждали, пишет паспорт
+        let nachalo = Date()
+        let s = zhdat("главный экран, запуск \(Proba.zapusk)", 240) { (($0["menu"] as? String) ?? "").contains("dom") && ($0["kn"] as? [String: Any])?["dalshe"] != nil && chislo($0["versiya"]) > 0 && chislo($0["kadrov"]) >= 40 }
+        pishi("запуск \(Proba.zapusk): главный экран через \(Int(Date().timeIntervalSince(nachalo))) с, самый долгий кадр \(Int(chislo(s["dolgij"]))) мс, странице \(Int(chislo(s["stranice"]))) мс")
         sleep(2)  // заставка гаснет, карта дорисовывается: ждём 40 кадров страницы и ещё 2 с
         if let o = sost()["oshibka"] as? String, !o.isEmpty { proval("игра показала ошибку на главном экране, запуск \(Proba.zapusk): \(o)") }
         return s
