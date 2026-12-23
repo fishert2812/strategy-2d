@@ -61,7 +61,9 @@ export function sozdat(c) {
     { const k = gl(tk / 0.35) * (1 - gl((tk - 0.35) / 0.6)); if (Math.hypot(x - yx, y - yy) > 60 && k > 0) { const q = gl(tk / 0.55); svet(x + (yx - x) * q, y + (yy - y) * q, 40, '#ffffff', k); } } // коснулся не искры: свет сам собирается в Ядро
   }
   // Касание темноты. Рядом с Ядром оно достаётся и полю: тот же палец тянет выстрел. В другом месте поле его не видит.
-  const kas = e => { if (!cv || tk >= 0) return; const [yx, yy] = yadro(), rjadom = Math.hypot(e.clientX - yx, e.clientY - yy) < N.hvat; vspyhnut(rjadom ? yx : e.clientX, rjadom ? yy : e.clientY); if (!rjadom) { e.stopPropagation(); e.preventDefault(); } else addEventListener('pointerup', () => setTimeout(c.snyat, 0), { once: true }); }; // первое касание без движения ничего не выбирает: иначе второе касание стреляет, а третье уже нет, и человек учится тыкать
+  // За касанием приходит ещё и click, а под темнотой стоит пауза: в углу он открыл бы меню вместо боя. Гасим один ближайший.
+  function glushit() { const g = e => { e.stopPropagation(); e.preventDefault(); snyat(); }, snyat = () => removeEventListener('click', g, true); addEventListener('click', g, true); addEventListener('pointerup', () => setTimeout(snyat, 400), { once: true, capture: true }); }
+  const kas = e => { if (!cv || tk >= 0) return; const [yx, yy] = yadro(), rjadom = Math.hypot(e.clientX - yx, e.clientY - yy) < N.hvat; vspyhnut(rjadom ? yx : e.clientX, rjadom ? yy : e.clientY); if (!rjadom) { e.stopPropagation(); e.preventDefault(); glushit(); } else addEventListener('pointerup', () => setTimeout(c.snyat, 0), { once: true }); }; // первое касание без движения ничего не выбирает: иначе второе касание стреляет, а третье уже нет, и человек учится тыкать
   function ubrat() { if (!cv) return; cv.remove(); cv = null; sloj = null; tkan = null; pyl = []; if (palec) { palec.remove(); palec = null; } removeEventListener('pointerdown', kas, true); removeEventListener('resize', pererisovat); for (const d of c.S().doma) delete d.nachT; }
 
   // Слова боя ждут, пока рука молчит: N.slova_s секунд без выстрела при открытом поле. Повтор после поражения говорит сразу.
