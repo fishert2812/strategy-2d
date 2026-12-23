@@ -15,6 +15,7 @@ import { sozdat as sozdatKolodu } from './koloda.js';
 import { sozdat as sozdatSchet } from './schet.js';
 import { sozdat as sozdatPochtu } from './pochta.js';
 import { sozdat as sverka } from './sverka.js';
+import { osnova } from './ssylki.js';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -240,7 +241,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (c.vShtorke && c.vShtorke(html)) return; // большая карта: «Вдвоём» шторкой снизу поверх карты (эскиз 8)
     e.className = 'on dom drug'; e.innerHTML = html;
   }
-  const ssylka = () => `${location.origin}${location.pathname}?drug=${kod}${brI ? '&b=' + brI : ''}`;
+  const ssylka = () => `${osnova(D.ssylki)}?drug=${kod}${brI ? '&b=' + brI : ''}`;
   function vyjti(skazat = true) { if (rol === 'p') { clearTimeout(pechT); pechT = 0; pechId = ''; $('podskazka').textContent = ''; } pechLetel = 0; pechZhdu = null; pechOtv = null; gostPe = false; zabyt(); zovStoret(); hProb = 0; hNet = hSv = false; zametka = ''; obnT = 0; vozvrat = false; clearTimeout(mayT); mayak = 0; if (sv) { if (skazat && (K || LB && LB.otkryt())) shliVezde({ t: 'ushel', ot: moj }); if (!ustupil) mayakSlat(1); sv.zakryt(); } if (pr) pr.zakryt(); pr = null; put = 'yashik'; if (LB) LB.zakryt(); lbPl = null; const byl = !!K; sv = null; rol = ''; igra = false; gost = ''; schet = [0, 0]; K = Kc = V = null; tekst(''); document.body.classList.remove('onl'); if (byl) c.novaya(); }
   function vernutsya(z0) { vyjti(false); rol = z0.rol; kod = z0.kod; drugId = String(z0.drug || ''); /* вернулся посреди партии: итог, сет и поле пишутся тому же другу */ vechVzyat(); moj = z0.moj; vozvrat = true; brFix = true; nenajden = false; soedinit(z0.b || 0); const t0 = performance.now(); ekran();
     const t = setInterval(() => { if (!vozvrat || !rol) return clearInterval(t); sv && sv.poslat({ t: 'privet', ot: moj, v: 1, ver: D.versiya, p: performance.now(), ya: DR.ya(), ...pePrivet() }); if (!nenajden && performance.now() - t0 > O.iskat_s * 1000) { nenajden = true; ekran(); } }, 800); }
@@ -265,13 +266,14 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     shli({ t: 'smajl', ot: moj, e: b.dataset.e }); smajl(b.dataset.e, true); OT.z(MZ.vd, MZ.smajl, b.dataset.e); smR.classList.add('zhdi'); setTimeout(() => smR.classList.remove('zhdi'), O.smajly.pauza_s * 1000); });
   $('menu').addEventListener('change', e => { if (e.target.id === 'drimya') DR.imya(e.target.value); });
   $('menu').addEventListener('input', e => { if (e.target.id !== 'dkod') return; const v = e.target.value.replace(/\D/g, '').slice(0, 5); e.target.value = v; const k = e.target.parentNode; k.className = 'k5'; k.querySelectorAll('i').forEach((q, i) => { q.textContent = v[i] || ''; q.className = (v[i] ? 'est' : '') + (i === v.length ? ' tek' : ''); }); const s = $('dsoob'); if (s) s.textContent = ''; if (v.length === 5) { e.target.blur(); voiti(v); } }); /* блок 5, 5.5: пятая цифра — вход, кнопки «Войти» нет */
-  $('menu').addEventListener('focusin', e => { if (e.target.id === 'drimya') e.target.select(); });
+  $('menu').addEventListener('focusin', e => { if (e.target.id === 'drimya' && e.target.tagName === 'INPUT') e.target.select(); }); // в приложении #drimya — кнопка (имя из набора), у неё select нет
   $('menu').addEventListener('keydown', e => { if (e.target.id !== 'dkod' || e.key !== 'Enter') return; const v = e.target.value.replace(/\D/g, ''); if (v.length === 5) { e.target.blur(); voiti(v); } else $('dsoob').textContent = TX('kod_5'); });
   $('onl').addEventListener('click', e => { if (e.target.closest('[data-m="d_pobeda"]')) { c.menu(''); zabyt(); bezDruga(TX('ne_vernulsya_pobeda')); } });
   $('menu').addEventListener('click', async e => { const b = e.target.closest('button'), k = b && b.dataset.m; if (!k || !(k.startsWith('d_') || k.startsWith('dr_'))) return;
     if (k === 'd_pechat') { pechNachat(b.dataset.id); return; }
     if (k === 'd_pozvat' || k === 'dr_zov') { lbZval = k === 'dr_zov'; pozvat(); if (k === 'dr_zov') DR.pozvat(b.dataset.id, kod, brI); }
     else if (k === 'dr_ssylka') { const url = DR.ssylka(); try { await navigator.share({ title: TX('neon'), text: TX('v_druzya'), url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(url); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = url; } } }
+    else if (k === 'dr_imya') { b.textContent = DR.drugoeImya() + ' ↻'; } // приложение: другое имя из набора слов (imena.js)
     else if (k === 'd_kod') { const v = ($('dkod').value || '').replace(/\D/g, ''); if (v.length === 5) voiti(v); else $('dsoob').textContent = TX('kod_5'); }
     else if (k === 'd_slat') { const url = ssylka(), t = TX('priglashenie', { url }); window.__onlajn.ssylka = url;
       try { await navigator.share({ title: TX('neon'), text: t, url }); } catch (o) { if (o && o.name === 'AbortError') return; try { await navigator.clipboard.writeText(t); b.textContent = TX('skopirovano'); } catch (_) { b.textContent = TX('skopiruj'); } } }
