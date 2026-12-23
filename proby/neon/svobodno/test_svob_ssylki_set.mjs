@@ -98,6 +98,8 @@ const zhdatKartu = async p => { await p.waitForFunction(() => window.__neon && w
 const plashkaT = p => p.evaluate(() => { const e = document.querySelector('#mgplashka.on'); return e ? e.textContent : ''; });
 const vdvoem = async (p, bezSeti) => { if (bezSeti) { await p.waitForSelector('#menu canvas', { timeout: 15000 }).catch(() => {}); await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); /* карта-галактика догружается лениво: в тесте service worker выключен, и без сети её взять негде */ await p.ctx.setOffline(true); } await p.click('#menu [data-m="drug"]'); await p.waitForTimeout(500);
   return p.evaluate(() => ({ pl: (document.querySelector('#mgplashka.on') || {}).textContent || '', okno: !!document.querySelector('#menu.on [data-m="d_pozvat"]'), onLine: navigator.onLine })); };
+// «Позвать» открывает мост (lobbi.js): ссылку шлёт касание своей сети внизу
+const sMosta = async p => { await p.waitForFunction(() => window.__onlajn.LB.sost().est && window.__onlajn.sost().kod, null, { timeout: 15000 }); await p.waitForTimeout(400); const v = p.viewportSize(); await p.mouse.click(v.width / 2, v.height * 0.83); await p.waitForTimeout(400); return p.evaluate(() => window.__onlajn.ssylka || ''); };
 async function nastr(p) { await p.click('#menu [data-m="nastr"]'); await p.waitForSelector('#menu [data-m="yazyk"]', { timeout: 10000 }); await p.waitForTimeout(500);
   return p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); if (!e) return { est: false, t: '' }; const q = e.getBoundingClientRect();
     return { est: true, t: e.innerText.split('\n')[0].trim(), h: q.height, vOkne: q.top >= -0.5 && q.left >= -0.5 && q.bottom <= innerHeight + 0.5 && q.right <= innerWidth + 0.5 }; }); }
@@ -108,9 +110,9 @@ console.log('2) приложение: ссылки начинаются с ад�
 { const p = await otkryt({ app: 1, metka: 1 }); const dr = await p.evaluate(() => window.__onlajn.DR.ssylka()), r = await vdvoem(p, false), z = sudPlashka(false, r, NET_RU);
   nado(dr.startsWith(METKA + '?drug_id=') && /&im=\d+/.test(dr), `«Добавить друга»: ${dr.slice(0, 70)}…`);
   nado(!z.length, `с сетью (navigator.onLine ${r.onLine}): окно «Вдвоём» открыто, плашки нет${z.length ? ' — ' + z.join(', ') : ''}`);
-  await p.click('#menu [data-m="d_pozvat"]'); await p.waitForSelector('#menu [data-m="d_slat"]', { timeout: 10000 }); const vOkne = await p.evaluate(() => [...document.querySelectorAll('#menu p.tih')].map(e => e.textContent).find(t => t.includes('?drug=')) || '');
-  await p.click('#menu [data-m="d_slat"]'); await p.waitForTimeout(300); const del = await p.evaluate(() => window.__del[0] || {});
-  nado(new RegExp('^' + METKA.replace(/[.]/g, '\\.') + '\\?drug=\\d{5}(&b=\\d)?$').test(vOkne) && del.url === vOkne && String(del.text).includes(vOkne) && !/capacitor:|127\.0\.0\.1/.test(vOkne + del.text), `«Позвать»: в окне «${vOkne}», в письме другу «${del.text}»`);
+  await p.click('#menu [data-m="d_pozvat"]'); const vOkne = await sMosta(p);
+  const del = await p.evaluate(() => window.__del[0] || {});
+  nado(new RegExp('^' + METKA.replace(/[.]/g, '\\.') + '\\?drug=\\d{5}(&b=\\d)?$').test(vOkne) && del.url === vOkne && String(del.text).includes(vOkne) && !/capacitor:|127\.0\.0\.1/.test(vOkne + del.text), `«Позвать», касание своей сети на мосту: ссылка «${vOkne}», в письме другу «${del.text}»`);
   pasp.pozvat = vOkne; nado(!p.osh.length, `ошибок нет${p.osh.length ? ': ' + p.osh.join(' | ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1, metka: 1 }); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.4, null, { timeout: 15000 });
   await p.evaluate(() => window.__neon.konec(1, 2)); await p.waitForSelector('[data-m="pobej"]', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500); await p.click('[data-m="pobej"]').catch(() => {}); await p.waitForTimeout(300);
@@ -119,7 +121,7 @@ console.log('2) приложение: ссылки начинаются с ад�
 
 console.log('3) браузер: ссылки с адреса страницы, даже когда в данных есть ssylki.veb');
 { const p = await otkryt({ metka: 1, pam: '1' }); const cap = await p.evaluate(() => !!window.Capacitor), dr = await p.evaluate(() => window.__onlajn.DR.ssylka()); await vdvoem(p, false);
-  await p.click('#menu [data-m="d_pozvat"]'); await p.waitForSelector('#menu [data-m="d_slat"]', { timeout: 10000 }); const vOkne = await p.evaluate(() => [...document.querySelectorAll('#menu p.tih')].map(e => e.textContent).find(t => t.includes('?drug=')) || '');
+  await p.click('#menu [data-m="d_pozvat"]'); const vOkne = await sMosta(p);
   nado(!cap && dr.startsWith(STR + '?drug_id=') && vOkne.startsWith(STR + '?drug=') && !(dr + vOkne).includes('metka'), `браузер: «Добавить друга» ${dr.slice(0, 60)}…, «Позвать» ${vOkne}`); pasp.brauzer = vOkne; await p.zakryt(); }
 
 console.log('4) ссылка «Побей моё время» с чужим текстом');

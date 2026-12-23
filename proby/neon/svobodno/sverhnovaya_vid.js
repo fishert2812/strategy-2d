@@ -25,7 +25,9 @@ export function sozdat(GS, K) {
     K, roj, // roj.t[0 … roj.n) — искры роя этого кадра { x, y, ug, s, f, c }: main.js кладёт их в пачку искр; roj.R — радиус тела (роя или газа) этого кадра: чужие метки поля на него не ложатся
     // Кадр тела Звезды. naCel — палец целит в неё (золотое кольцо прицела, как у планеты).
     telo(S, d, v, chas, dt, naCel) {
-      if (v.metka.style.display !== 'none') v.metka.style.display = 'none'; // число искр у Звезды не нужно: массу видно роем
+      // Число на Звезде — сколько искр осталось до спелой, цвет — чей сейчас заряд (как в режиме «Игр»). Спелая и газ — числа нет: пора стрелять, тело дрожит цветом стороны
+      const ost = V.chislo && !(d.gaz >= 0 && S.t < d.gaz) && d.m < K.predel ? Math.ceil(K.predel - d.m) : 0, dm = ost ? '' : 'none'; if (v.metka.style.display !== dm) v.metka.style.display = dm;
+      if (ost && v.chislo !== 'sn' + ost + Math.sign(d.q)) { v.chislo = 'sn' + ost + Math.sign(d.q); v.metka.className = 'metka sn'; v.metka.textContent = ost; v.metka.style.color = Math.abs(d.q) < 1 ? '#fff' : '#' + GS.CV[d.q > 0 ? 1 : 2].toString(16).padStart(6, '0'); v.metka.style.opacity = 1; }
       v.znak.visible = v.zona.visible = v.takt.visible = v.luch.visible = false; v.obod.material.opacity = v.disk.material.opacity = 0; // листов планеты у Звезды нет, кроме мягкого света ядра
       v.tolchok = Math.max(0, v.tolchok - dt * 1.8);
       if (d.gaz >= 0 && S.t < d.gaz) { // газ: сперва вспышка ядра цвета стрелка (vspyshka), потом туманность его цвета; в последние zarodysh_s в её середину сходятся первые белые искры — новая Звезда
