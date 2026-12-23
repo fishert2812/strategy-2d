@@ -8,5 +8,6 @@ export function sozdatItogDoma({ D, boj, vkl }) {
   return { est, snyat(konec) { ubrat(konec); konec.classList.remove('ityes'); },
     // I — взятый бой (dom_neba_dannye.js → itog), d — дом: сколько боёв взято из скольких
     pobeda(menu, I, d, vsego) { if (!est()) return ubrat(menu); const b = boj(); menu.classList.add('ityes'); pokazat(menu, { ...b, vid: 'pohod', pobeda: true, boev: d.n, iz: vsego, novyj: I.nov, luchshe: I.pere && b.luchshe, dalshe: !d.konec, sled: I.faza || d.konec ? 0 : d.n + 1, drug: !!menu.querySelector(POB.drug) }, D, nazhat(menu, POB)); if (!menu.querySelector(POB.esche)) menu.querySelectorAll('.ity [data-k="esche"]').forEach(e => e.remove()); },
-    porazhenie(konec, slovo) { konec.classList.toggle('ityes', est()); if (!est()) return ubrat(konec); pokazat(konec, { ...boj(), vid: 'pohod', pobeda: false, pochti: slovo }, D, nazhat(konec, POR)); } };
+    // drugaya — { slovo, idti }: другая игра рядом с «Домой», «Ещё раз» остаётся на своём месте
+    porazhenie(konec, slovo, drugaya) { konec.classList.toggle('ityes', est()); if (!est()) return ubrat(konec); pokazat(konec, { ...boj(), vid: 'pohod', pobeda: false, pochti: slovo, ...(drugaya ? { vtor: [{ k: 'drugaya', t: drugaya.slovo }, { k: 'domoj', t: D.tekst.itog2.domoj }] } : {}) }, D, k => k === 'drugaya' ? drugaya.idti() : nazhat(konec, POR)(k)); } };
 }
