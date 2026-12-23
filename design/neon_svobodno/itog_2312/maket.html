@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Макет ясного итога</title>
+<style>html,body{margin:0;height:100%;background:#04050d}#e{position:relative;width:100vw;height:100vh;background:center/cover no-repeat;overflow:hidden}</style>
+<div id="e"></div>
+<script type="module">
+// Макет: ?s=номер состояния 0…5. Слой итога из игры (itog_yasnyj.js) на кадре сети «Картин». Проверка слепыми за три секунды.
+import { pokazat } from '../../../proby/neon/svobodno/itog_yasnyj.js';
+const N = await (await fetch('../../../proby/neon/svobodno/neon.json')).json(), T = N.tekst, s = +new URLSearchParams(location.search).get('s') || 0;
+const S = [
+  { vid: 'pohod', pobeda: true, znak: 'vel_ves', vremya: 37, boev: 8, iz: 80, novyj: true, dalshe: true, sled: 9, drug: true },
+  { vid: 'pohod', pobeda: false, pochti: 'В чужом Ядре оставалось 3' },
+  { vid: 'pohod', pobeda: true, znak: 'boj', vremya: 41, boev: 8, iz: 80, novyj: false, luchshe: true, dalshe: true },
+  { vid: 'igra', pobeda: true, imya: 'Заговор', pobed: 3, vremya: 64 },
+  { vid: 'igra', pobeda: false, pochti: 'У тебя не осталось планет' },
+  { vid: 'sluchaj', pobeda: true, imya: 'Маяк', vremya: 37, znak: 'vyrval', drug: true },
+];
+const e = document.getElementById('e');
+e.style.backgroundImage = `url(${S[s].pobeda ? 'fon_pobeda.jpg' : 'fon_porazh.jpg'})`; pokazat(e, S[s], N, k => { window.nazhato = k; }); window.gotovo = true;
+</script>

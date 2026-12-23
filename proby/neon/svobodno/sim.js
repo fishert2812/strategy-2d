@@ -1,5 +1,6 @@
 import { sozdat as sozdatSN } from './sverhnovaya.js';
 import * as STR from './strazhi.js'; // стражи: своё правило и вторая жизнь (D.strazh)
+import * as ZP from './zakony_polya.js'; // закон поля «Двойник»
 import * as ST from './stavka.js'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
@@ -48,7 +49,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   if (D.cel && D.cel.tip === 'derzhis') doma[1].n = Math.round(doma[1].n * D.cel.k); // «Продержись»: у соперника в Ядре в k раз больше
   const sv = D.svob ? svobPole(D, seed, doma) : null; // свободный выстрел: камни и портал ставит свой счётчик случая, планеты те же, что без пробы
   const S = { ...(sv || {}), t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.urok && D.urok.son_s != null ? D.urok.son_s : Math.max(D.bot.pervyj_hod_s, D.svob && D.svob.bot ? D.svob.bot.start_s : 0), uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
-  STR.postavit(S, D);
+  STR.postavit(S, D); ZP.start(S, D);
   if (sn(D)) sn(D).postavit(S, D); // «Сверхновая»: Звезда в середине
   return S;
 }
@@ -238,9 +239,9 @@ export function svoyaVPustote(S, D, iz, tochka, L) { const Sv = D.svob && D.svob
   L = L || luch(S, D, iz, tochka.x, tochka.y, -1); if (L.konec !== 'mimo' || !(L.w && L.w.svoi && L.w.svoi.length)) return null; const cel = L.w.svoi[L.w.svoi.length - 1]; if (Sv.dovorot === false) return { ...tochka, cel, pust: true }; /* без доворота (Роман 22.12: «Авто наводка не должно быть»): искры летят прямо в сторону пальца, своя планета на пути их только принимает; pust — веер такого залпа не сужать, это выстрел, а не пополнение пальцем */ const q = pricel(S, D, iz, S.doma[cel]); return q ? { ...tochka, x: q.x, y: q.y, cel } : { ...tochka, cel }; }
 // «Ряд» (svob.ryad, галочка sv_ryad, выключена; design/neon_svobodno/ariz_ryad_1812.md): залп прошёл сквозь свои планеты — каждая из них (не Ядро, не цель) тут же стреляет
 // по той же прямой долей sila своего залпа. Ряд своих планет — одна пушка. Правило одно для обеих сторон. Подхваченный залп ряд дальше не тянет (tochka.ryad).
-export function ryadKto(S, D, iz, tochka) { const C = D.svob && D.svob.ryad, o = []; if (!C || !C.vkl || !tochka || tochka.ryad || (D.svob.brosok && D.svob.brosok.vkl)) return o; const cel = tochka.cel == null ? -1 : tochka.cel; if (cel >= 0 && S.doma[cel] && S.doma[cel].vlad === iz.vlad) return o; /* пополнение своей планеты — не выстрел: ряд молчит */
+export function ryadKto(S, D, iz, tochka, zan = null) { const C = D.svob && D.svob.ryad, o = []; if (!C || !C.vkl || !tochka || tochka.ryad || (D.svob.brosok && D.svob.brosok.vkl)) return o; const cel = tochka.cel == null ? -1 : tochka.cel; if (cel >= 0 && S.doma[cel] && S.doma[cel].vlad === iz.vlad) return o; /* пополнение своей планеты — не выстрел: ряд молчит */
   const L = luch(S, D, iz, tochka.x, tochka.y, cel); if (L.konec === 'mimo' && svoyaVPustote(S, D, iz, tochka, L)) return o; /* залп в пустоту садится в свою планету — тоже пополнение */ const dx = tochka.x - iz.x, dy = tochka.y - iz.y, R = Math.hypot(dx, dy) || 1, ux = dx / R, uy = dy / R;
-  for (const id of (L.w && L.w.svoi) || []) { const c = S.doma[id]; if (!c || c === iz || c.vlad !== iz.vlad || c.tip === 'hq' || o.length >= C.max || !gotova(S, D, c) || zalp(D, c) < 1) continue; /* планета в перезарядке ряд не подхватывает: отложенных приказов правило не пишет */
+  for (const id of (L.w && L.w.svoi) || []) { const c = S.doma[id]; if (!c || c === iz || c.vlad !== iz.vlad || c.tip === 'hq' || o.length >= C.max || zan && zan.has(id) /* прицел: в этом жесте уже выстрелила */ || !gotova(S, D, c) || zalp(D, c) < 1) continue; /* планета в перезарядке ряд не подхватывает: отложенных приказов правило не пишет */
     const px = c.x - iz.x, py = c.y - iz.y; if (px * ux + py * uy <= 0 || Math.abs(px * uy - py * ux) > C.bok) continue; /* только планеты на прямой жеста: после зеркала или портала прямая другая, там ряд молчит */ o.push(id); } return o; } // кого поднимет жест: один расчёт для боя и для прицела (main.js показывает ряд до выстрела)
 function ryad(S, D, iz, tochka) { const C = D.svob && D.svob.ryad, dx = tochka ? tochka.x - iz.x : 0, dy = tochka ? tochka.y - iz.y : 0, R = Math.hypot(dx, dy) || 1; let n = 0;
   for (const id of ryadKto(S, D, iz, tochka)) { const c = S.doma[id], k0 = c.ochered.length; if (poslat(S, D, id, -1, false, { ...tochka, x: c.x + dx / R * 20, y: c.y + dy / R * 20, cel: -1, ryad: true, sila: C.sila }) && c.ochered.length > k0) { c.ochered[c.ochered.length - 1].ry = true; /* не жест: журнал и почерк его не считают */ n++; S.sob.push({ tip: 'ryad', dom: id, vlad: iz.vlad, n }); } } }
@@ -318,6 +319,7 @@ export function shag(S, D, dt) {
   if (D.sshibka) sshibki(S, D, dt);
   if (D.rozhd && D.rost === 'zhar' && D.zhar) zharko(S, D, dt); if (D.rozhd && D.rost === 'pochka' && D.pochka) pochki(S, D, dt); if (D.rozhd && D.rost === 'posev' && D.posev) posevy(S, D);
   if (S.voiny.length && S.voiny.some(w => w.ubit)) S.voiny = S.voiny.filter(w => !w.ubit);
+  ZP.posle(S, D, dt);
   ST.shag(S, D, zahvatit); // «Ставка»: игла в Ядро кончилась, а Ядро стоит — стрелок уходит хозяину Ядра
   // бот соперника
   if (S.volny.length) { const gotovy = S.volny.filter(v => v.t <= S.t); if (gotovy.length) { S.volny = S.volny.filter(v => v.t > S.t); for (const v of gotovy) volna(S, D, v); } }

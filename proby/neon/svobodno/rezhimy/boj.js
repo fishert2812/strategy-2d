@@ -5,8 +5,8 @@ export const mezh = (a, b, k) => a + (b - a) * k, zazhat = (x, a = 0, b = 1) => 
 
 export function novyj(K, r_, seed, sila = 0.3, sled = 0, pervyj = false) {
   const r = rng(seed), P = K.pole, pl = [], S = { K, R: r_, r, t: 0, sila, pl, iskry: [], sob: [], itog: 0, nomer: 1, botT: K.bot.start_s, zamahi: [], luch: { 1: 0, 2: 0 } };
-  const post = (x, y, tip, vlad, n, q) => pl.push({ id: pl.length, x, y, tip, vlad, n, r: tip === 'hq' ? K.yadro.r : mezh(...K.planeta.r, q), rost: tip === 'hq' ? K.yadro.rost : mezh(...K.planeta.rost, q), potolok: tip === 'hq' ? K.yadro.potolok : K.planeta.potolok, zar: 0, och: [], udar: 0, zamah: 0, q });
-  post(0, -P.hq_y, 'hq', 1, K.yadro.start, 1); post(0, P.hq_y, 'hq', 2, K.yadro.start, 1);
+  const post = (x, y, tip, vlad, n, q) => pl.push({ id: pl.length, x, y, tip, vlad, n, r: tip === 'hq' ? K.yadro.r : mezh(...K.planeta.r, q), rost: tip === 'hq' ? K.yadro.rost_r?.[r_] ?? K.yadro.rost : mezh(...K.planeta.rost, q), potolok: tip === 'hq' ? K.yadro.potolok : K.planeta.potolok, zar: 0, och: [], udar: 0, zamah: 0, q });
+  const yad = K.yadro.start_r?.[r_] ?? K.yadro.start; post(0, -P.hq_y, 'hq', 1, yad, 1); post(0, P.hq_y, 'hq', 2, yad, 1);
   const par = P.par[0] + Math.floor(r() * (P.par[1] - P.par[0] + 1)), centr = r_ === 'sverhnovaya' ? K.sverhnovaya.svobodno : 0;
   const mesto = (x, y) => pl.every(d => Math.hypot(d.x - x, d.y - y) >= P.mezhdu) && Math.hypot(2 * x, 2 * y) >= P.mezhdu && Math.hypot(x, y) >= centr;
   if (pervyj && r_ === 'brosok') { const F = K.brosok.pervoe; for (const [x, y, n] of F.pl) { post(x, y, 'pl', 0, n, 0.5); if (x || y) post(-x, -y, 'pl', 0, n, 0.5); } S.botT = F.start_s; S.sila = F.sila; S.bronYa = F.bronya; S.mir_s = F.mir_s; S.medl = F.medl; pl[1].rost *= F.rost_sopernika; return S; } // первый бой: поле расставлено рукой, дорога к стене и от стены к Ядру свободна
@@ -20,7 +20,8 @@ export function novyj(K, r_, seed, sila = 0.3, sled = 0, pervyj = false) {
 const ruka = () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, n: 0, plod: 0 });
 
 export const szhatie = S => { const Z = S.K.szhatie; return zazhat((S.t - Z.s) / Z.za_s); };
-export const bronya = (S, d) => d.tip === 'hq' ? mezh(S.bronYa ?? S.K.yadro.bronya_r[S.R] ?? S.K.yadro.bronya, S.K.szhatie.bronya, szhatie(S)) : 1;
+// «Бросок» и «Сверхновая»: одна искра снимает единицу всегда, крепость Ядра — только его число и рост (АРИЗ design/rezhimy_2212/ariz_edinica_2312.md).
+export const bronya = (S, d) => d.tip === 'hq' && (S.bronYa ?? S.K.yadro.bronya_r[S.R]) !== 1 ? mezh(S.bronYa ?? S.K.yadro.bronya_r[S.R] ?? S.K.yadro.bronya, S.K.szhatie.bronya, szhatie(S)) : 1;
 export const zaryad = (S, d) => zazhat(1 - (d.zar - S.t) / S.K.zalp.zaryad_s); // 0 — только что выстрелила, 1 — заряжена
 export const vZalpe = (S, d) => Math.floor((d.n - d.och.reduce((s, z) => s + z.ost, 0)) * S.K.zalp.dolya * zaryad(S, d)); // незаряженная бросает сразу, но слабее — как в походе
 export const gotova = (S, d) => S.t >= d.zar && !d.och.length; // полный залп; компьютер ждёт его
@@ -38,7 +39,7 @@ export const cherezStenu = (S, d) => S.R === 'brosok' && d.tip === 'hq' && S.K.b
 export const radius = (S, d) => d.r * (cherezStenu(S, d) ? S.K.brosok.shchit_r : 1); // чужая искра бьёт в щит там, где он нарисован
 // Искра вошла в планету: своя прибавляет, чужая бьёт (Ядро держит броню). Залп взял планету — proshivka искр остаются, остальные летят дальше по прямой.
 function voshla(S, w, d) {
-  if (d.vlad === w.vlad) { if (d.vzyal === w.z && d.n >= S.K.zalp.proshivka && S.t - d.vzT < 1.2) { w.skvoz = d.id; return false; } d.n = Math.min(Math.max(d.potolok, d.n), d.n + 1); S.sob.push({ tip: 'svoj', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
+  if (d.vlad === w.vlad) { if (d.vzyal === w.z && d.n >= S.K.zalp.proshivka && S.t - d.vzT < 1.2) { w.skvoz = d.id; return false; } d.n += 1; /* закон похода: сама растёт до предела, свои искры поднимают выше и не пропадают */ S.sob.push({ tip: 'svoj', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
   if (cherezStenu(S, d) && !w.otsk) { S.sob.push({ tip: 'shchit', id: d.id, x: w.x, y: w.y, vlad: w.vlad }); return true; }
   d.n -= w.ves / (w.izZv && d.tip === 'hq' ? Math.min(S.K.sverhnovaya.bronya, bronya(S, d)) : bronya(S, d)); d.udar = 0.25; S.sob.push({ tip: 'udar', id: d.id, x: w.x, y: w.y, vlad: w.vlad, ves: w.ves, vx: w.vx, vy: w.vy });
   if (d.n < 0) { const byl = d.vlad; d.vlad = w.vlad; d.n = 1; d.och = []; d.zar = S.t + 0.4; d.zamah = 0; d.vzyal = w.z; d.vzT = S.t; S.sob.push({ tip: 'zahvat', id: d.id, vlad: w.vlad, byl, x: w.x, y: w.y, hq: d.tip === 'hq' }); if (d.tip === 'hq') { S.itog = w.vlad; S.sob.push({ tip: 'konec', kto: w.vlad }); } }
@@ -89,7 +90,7 @@ export const vidno = (S, a, b, svoiMeshayut = true) => S.pl.every(c => c === a |
 // Куда бросить, чтобы попасть в c отскоком: отражение цели за стеной. Обе половины дороги должны быть свободны.
 export function otStoroni(S, a, c) { const W = S.K.pole.shir; let b = null, L = 1e9; for (const z of [1, -1]) { const m = { x: z * W - c.x, y: c.y }, k = (z * W / 2 - a.x) / (m.x - a.x || 1e-6), u = { x: z * W / 2, y: a.y + (m.y - a.y) * k }, l = dal(a, m); if (l < L && S.pl.every(q => q === a || q === c || Math.min(krest(a, u, q), krest(u, c, q)) > q.r + 0.12)) { L = l; b = { ...m, u }; } } return b; }
 // Свои планеты, по кругу которых прошёл палец: put — точки пути [[x, y], …]. То же правило, что в походе (zalp.js → sbor).
-export const naPuti = (pl, put) => { const o = []; for (let i = 1; i < put.length; i++) { const [px, py] = put[i - 1], ax = put[i][0] - px, ay = put[i][1] - py, l2 = ax * ax + ay * ay; for (const q of pl) { if (q.vlad !== 1 || o.includes(q)) continue; const f = l2 ? zazhat(((q.x - px) * ax + (q.y - py) * ay) / l2) : 0; if (Math.hypot(px + ax * f - q.x, py + ay * f - q.y) < q.r) o.push(q); } } return o; };
+export const naPuti = (pl, put) => { const o = []; for (let i = 1; i < put.length; i++) { const [px, py] = put[i - 1], ax = put[i][0] - px, ay = put[i][1] - py, l2 = ax * ax + ay * ay, tut = []; for (const q of pl) { if (q.vlad !== 1 || o.includes(q)) continue; const f = l2 ? zazhat(((q.x - px) * ax + (q.y - py) * ay) / l2) : 0; if (Math.hypot(px + ax * f - q.x, py + ay * f - q.y) < q.r) tut.push([f, q]); } tut.sort((a, b) => a[0] - b[0]); for (const t of tut) o.push(t[1]); } return o; }; // порядок — как шёл палец, а не как стоят планеты в списке: на быстром жесте один отрезок накрывает сразу несколько
 // Дорога броска из d по направлению (ux, uy) для следа на поле: отрезки, в «Броске» с одним отскоком.
 export function doroga(S, d, ux, uy, mimo = []) { const P = S.K.pole, L0 = Math.hypot(ux, uy) || 1, o = []; let x = d.x, y = d.y; ux /= L0; uy /= L0;
   for (let i = 0; i < 2; i++) { const sx = ux ? (Math.sign(ux) * P.shir / 2 - x) / ux : 1e9, sy = uy ? (Math.sign(uy) * P.vys / 2 - y) / uy : 1e9; let L = Math.min(sx, sy), c = null;
