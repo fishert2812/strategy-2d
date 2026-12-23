@@ -13,6 +13,12 @@ export const novoe = M => ({ th: M.th0, n: 0, temp: M.temp.start_s });
 export const KLYUCH_VNE = 'neon_merka_vne';
 export const vne = (M, pohod, gost) => pohod ? { sost: pohod, klyuch: null } : { sost: gost || { ...novoe(M), th: M.vne.th0 }, klyuch: KLYUCH_VNE };
 export const posleVne = (M, bylo, stalo) => ({ ...stalo, th: cl(bylo.th + (stalo.th > bylo.th && bylo.n < M.vne.partij ? M.vne.shag_k : 1) * (stalo.th - bylo.th), M.xMin, M.xMax) });
+// Поражения подряд вне похода (АРИЗ design/neon_svobodno/ariz_schet_vne_2312.md): в походе их помнит место на карте, а у «Завтрашней звезды», переигровки
+// и ссылки места нет. Счёт свой у каждого боя (kl): проиграл или сдался — на один больше, взял — забыт. Помним не больше SCHET_BOEV последних боёв.
+export const KLYUCH_SCHET = 'neon_proigr_vne', SCHET_BOEV = 20;
+export const klyuchVne = (kl, zavtra) => zavtra ? zavtra.k : kl;
+export const proigrVne = (schet, kl) => schet && schet[kl] || 0;
+export const posleSchet = (schet, kl, pobeda) => { const { [kl]: n = 0, ...o } = schet || {}; if (!pobeda) o[kl] = n + 1; return Object.fromEntries(Object.entries(o).slice(-SCHET_BOEV)); };
 // Трудность узла st для уровня: vid — 'u' урок, 'p' обычный, 'c' с целью, 'b' босс.
 // kl — ключ уровня блока («5.3», страж «с2»): трудность, замеренная роботами на авторском поле (izmerit_urovni.mjs → trudnost_ur), важнее трудности узла.
 export const trudnost = (M, st, vid, kl) => { const u = kl && M.trudnost_ur ? M.trudnost_ur[kl] : null; return u != null ? cl(u, -M.bMaxUr, M.bMaxUr) * M.sz : cl(M.trudnost[st + vid] ?? M.trudnost[st + 'p'] ?? 0, -M.bMax, M.bMax) * M.sz; };

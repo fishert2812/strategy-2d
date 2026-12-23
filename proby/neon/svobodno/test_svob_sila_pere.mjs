@@ -20,7 +20,7 @@ const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: 
 const zhdem = (blok, uroven, th, proigr = 0) => { const kl = blok + '.' + (uroven + 1), bb = MK.trudnost(MJ, BL.stupen({ blok, uroven, boss: 0 }), uroven === 0 ? 'u' : uroven === 4 ? 'c' : 'p', kl); return { kl, b: bb, x: MK.natyag(MJ, th, uroven, bb, proigr, blok), cel: MK.vLestnice(DJ.lestnica, DJ.cel[uroven], blok) }; };
 const rav = (a, c) => a != null && c != null && Math.abs(a - c) < 1e-9, f3 = x => x == null ? 'нет' : (+x).toFixed(3);
 const POHOD = { neon_merka: { th: 1.03, n: 86, temp: 1.55 }, neon_zerkalo: { acc: 0.62 }, neon_pocherk: { n: 30, temp: 1.5, ruki: 1.8, zashchita: 0.5, pereliv: 0.4, udar: 0.2, raschet: 0.7, zevki: 0.3 }, neon_blok: { blok: 6, uroven: 2, proigr: 0, vBloke: 0, boss: 0 }, neon_partij: 128, neon_zv_urovni: { '1.1': 3, '4.2': 2 } };
-const LOM = { tren: ['(!tren || mkVne) && !zhIm', '!tren && !zhIm'], zapis: ["if (!mkVne) { hran('neon_merka', mkSost);", "if (true) { hran('neon_merka', mkSost);"] }; // строки main.js, которые портит самопроверка
+const LOM = { tren: ['(!tren || mkVne) && !zhIm', '!tren && !zhIm'], schet: ['schetVne(pobeda); if', 'if'], zapis: ["if (!mkVne) { hran('neon_merka', mkSost);", "if (true) { hran('neon_merka', mkSost);"] }; // строки main.js, которые портит самопроверка
 async function tel(zapis, lom) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = []; let podmen = 0;
   await ctx.addInitScript(z => { try { if (!localStorage.getItem('sv_test_bylo')) { localStorage.setItem('sv_test_bylo', '1'); localStorage.setItem('sv__gotovo', '1'); for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); } } catch (_) {} }, zapis || {}); // память копии лежит под приставкой sv_ (proba.js)
   if (lom) await ctx.route('**/main.js*', async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM[lom][0])) throw new Error('в main.js нет строки «' + LOM[lom][0] + '» — самопроверку надо обновить'); podmen++; await r.fulfill({ response: o, body: t.replace(LOM[lom][0], LOM[lom][1]) }); });
@@ -71,13 +71,33 @@ async function sPohodom(lom) { const T = await tel(POHOD, lom), Q = [], nd = (u,
   await T.p.evaluate(() => document.querySelector('[data-m="dom"]').click()); /* итог переигровки: «Дальше» ведёт домой, оттуда «Играть» — партия похода */ const d = await T.nazhat('dalshe'), zd = zhdem(6, 3, m1.th);
   nd(d.mk && d.mk.u === 3 && rav(d.th, m1.th) && rav(d.mk.x, zd.x), 'posle_pere', `следующая партия похода 6.4 после переигровки — заказано: мера похода ${f3(m1.th)}, натяг ${f3(zd.x)}; вышло: мера ${f3(d.th)}, натяг ${f3(d.mk && d.mk.x)}`);
   nd(!T.osh.length, 'oshibki', `ошибок страницы — заказано 0; вышло ${T.osh.length}${T.osh.length ? ': ' + T.osh[0] : ''}`); await T.zakryt(); return { Q }; }
+// «Завтрашняя звезда» (Роман 23.12: «он не подстраивается под меня я просто победить не могу», АРИЗ ariz_schet_vne_2312.md): поражение и сдача в проигранном бою смягчают следующую попытку, победа стирает счёт
+const ZVEZDA = { ...POHOD, neon_zavtra: { d: 1, s: {}, p: ['5.5', '8.1'], vz: [] } }, KZ = 'з5.5+8.1';
+async function zvezda(lom) { const T = await tel(ZVEZDA, lom), Q = [], nd = (u, k, t) => Q.push([!!u, k, t]), p = T.p, x = i => zhdem(8, 0, POHOD.neon_merka.th, i).x;
+  const sost = () => p.evaluate(() => ({ x: window.__neon.mk && window.__neon.mk.x, pg: window.__neon.nt && window.__neon.nt.dz && window.__neon.nt.dz.pg, schet: JSON.parse(localStorage.getItem('neon_proigr_vne') || '{}'), zv: window.__neon.S.doma.length }));
+  const knopka = async (k, do_) => { await p.evaluate(([k, d]) => { const S = window.__staroeS = window.__neon.S; if (d) { S.t = 6; S.doma[0].n = d === 'slab' ? 3 : 300; S.doma[1].n = d === 'slab' ? 300 : 3; } const m = document.querySelector('#menu'), e = document.createElement('button'); e.dataset.m = k; e.dataset.da = '1'; m.appendChild(e); e.click(); e.remove(); }, [k, do_]); await p.waitForFunction(() => window.__neon.S !== window.__staroeS && !window.__neon.S.itog, null, { timeout: 20000 }); return sost(); };
+  const proval = async () => { await T.konec(2); await p.evaluate(() => { window.__staroeS = window.__neon.S; document.getElementById('esche').click(); }); await p.waitForFunction(() => window.__neon.S !== window.__staroeS && !window.__neon.S.itog, null, { timeout: 20000 }); return sost(); };
+  await T.dom(); const a = await knopka('zavtra'), b1 = await proval();
+  nd(rav(a.x, x(0)) && a.pg === 0, 'zv_nachalo', `звезда ${KZ}, первая попытка — заказано: натяг ${f3(x(0))}, поражений 0; вышло: ${f3(a.x)}, ${a.pg}`);
+  nd(rav(b1.x, x(1)) && b1.pg === 1 && b1.x < a.x, 'zv_proigr', `проиграл, «Ещё раз» — заказано: натяг ${f3(x(1))} (мягче), поражений 1; вышло: ${f3(b1.x)}, ${b1.pg}`);
+  if (lom) { await T.zakryt(); return { Q, podmen: T.podmen() }; }
+  const c = await knopka('novaya', 'slab'), d = await knopka('novaya', 'silen');
+  nd(rav(c.x, x(2)) && c.pg === 2, 'zv_sdacha', `сдался в проигранном бою — заказано: натяг ${f3(x(2))}, поражений 2; вышло: ${f3(c.x)}, ${c.pg}`);
+  nd(d.pg === 2, 'zv_perezapusk', `начал заново, когда вёл, — заказано: поражений всё ещё 2; вышло: ${d.pg}`);
+  await T.konec(1); const e = await p.evaluate(() => JSON.parse(localStorage.getItem('neon_proigr_vne') || '{}'));
+  nd(d.schet[KZ] === 2 && !(KZ in e), 'zv_pobeda', `победа — заказано: счёт звезды 2 стёрт; вышло: был ${d.schet[KZ]}, стал ${JSON.stringify(e)}`);
+  nd(!T.osh.length, 'oshibki', `ошибок страницы — заказано 0; вышло ${T.osh.length}${T.osh.length ? ': ' + T.osh[0] : ''}`); await T.zakryt(); return { Q }; }
 let n = 0, plohih = 0; const ok = (u, t) => { n++; console.log((u ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!u) plohih++; }, pechat = r => { for (const [u, , t] of r.Q) ok(u, t); };
+{ let s = null; for (const [k, w] of [['4.2', 0], ['4.2', 0], ['5.1', 0], ['4.2', 1]]) s = MK.posleSchet(s, k, w); let m = null; for (let i = 0; i < 40; i++) m = MK.posleSchet(m, 'з' + i, false);
+  ok(MK.proigrVne(s, '4.2') === 0 && MK.proigrVne(s, '5.1') === 1 && Object.keys(m).length === MK.SCHET_BOEV && MK.proigrVne(m, 'з39') === 1 && MK.proigrVne(null, 'x') === 0, `счёт поражений — заказано: свой у каждого боя, победа стирает, помнит ${MK.SCHET_BOEV} боёв; вышло: ${JSON.stringify(s)}, боёв ${Object.keys(m).length}`); }
 // 0. Числа и шаг меры гостя (без браузера)
 { const s0 = MK.vne(MJ, null, null), s1 = MK.vne(MJ, { th: 2, n: 9, temp: 2 }, { th: -1, n: 3, temp: 3 }), sh = MK.posleVne(MJ, { th: 0, n: 0, temp: 3 }, { th: 0.3, n: 1, temp: 3 }), sh2 = MK.posleVne(MJ, { th: 1, n: V.partij, temp: 3 }, { th: 1.3, n: V.partij + 1, temp: 3 }), sh3 = MK.posleVne(MJ, { th: 1, n: 0, temp: 3 }, { th: 0.2, n: 1, temp: 3 });
   ok(V && V.shag_k >= 1 && V.partij >= 0 && s0.klyuch === MK.KLYUCH_VNE && rav(s0.sost.th, V.th0) && s0.sost.n === 0 && s1.klyuch === null && s1.sost.th === 2, `чья мера — заказано: без меры похода мера гостя от ${V.th0} с записью в ${MK.KLYUCH_VNE}, с мерой похода — она, без записи; вышло: гость ${JSON.stringify(s0)}, поход ${JSON.stringify(s1)}`);
   ok(V.shag_k > 1 && rav(sh.th, 0.3 * V.shag_k) && sh.n === 1 && rav(sh2.th, 1.3) && rav(sh3.th, 0.2), `шаг меры гостя — заказано: первые ${V.partij} партий шаг вверх ×${V.shag_k} (0 → ${(0.3 * V.shag_k).toFixed(2)} вместо 0,3), дальше обычный (1 → 1,3), вниз всегда обычный (1 → 0,2); вышло: ${f3(sh.th)}, ${f3(sh2.th)} и ${f3(sh3.th)}`); }
-pechat(await novyj()); pechat(await sPohodom());
+pechat(await novyj()); pechat(await sPohodom()); pechat(await zvezda());
 if (!process.env.BEZ_SAMO) { // самопроверки: сломанный main.js обязан дать красное
+  const s3 = await zvezda('schet'), q3 = s3.Q.find(q => q[1] === 'zv_proigr');
+  ok(s3.podmen > 0 && q3 && !q3[0], `самопроверка — заказано: main.js без счёта поражений красит «проиграл — следующая попытка мягче»; вышло: подмен ${s3.podmen}, проверка ${q3 && !q3[0] ? 'красная' : 'зелёная'}`);
   const s1 = await novyj('tren'), q1 = s1.Q.find(q => q[1] === 'mk_est');
   ok(s1.podmen > 0 && q1 && !q1[0], `самопроверка — заказано: main.js с прежним условием «!tren» красит «в партии по ссылке есть „Мерка“»; вышло: подмен ${s1.podmen}, проверка ${q1 && !q1[0] ? 'красная' : 'зелёная'}`);
   const s2 = await sPohodom('zapis'), q2 = s2.Q.find(q => q[1] === 'ne_menyaet');
