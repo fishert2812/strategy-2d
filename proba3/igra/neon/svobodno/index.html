@@ -555,7 +555,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(.sil, .svzn) { visibility: hidden; } /* полоса сил в первом бою видна (описание, раздел 10, 5) */
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script>window.__pachka = {"n": 22, "main": "d8510a6", "galki": ["sv_odna_zvezda", "sv_ogonki", "sv_shchel", "sv_vecher", "sv_vspyshka", "sv_zavtra", "sv_glavnyj", "sv_nachalo", "sv_pravila17", "sv_yasno_vid", "sv_znaki"], "sostav": [{"pr": "/mnt/project-files/proba3/chistaya/chistaya22.bundle chistaya22", "sha": "c27898a", "chto": "Праздник победы над стражем, понятный щит, ярче конец похода, видна победа вдвоём, «Пройденные бои» отвечают на палец", "ssylka": ""}], "sobrano": "24.12 06:38"};
+<script>window.__pachka = {"n": 23, "main": "d8510a6", "galki": ["sv_odna_zvezda", "sv_ogonki", "sv_shchel", "sv_vecher", "sv_vspyshka", "sv_zavtra", "sv_glavnyj", "sv_nachalo", "sv_pravila17", "sv_yasno_vid", "sv_znaki"], "sostav": [{"pr": "/mnt/project-files/proba3/chistaya/chistaya22.bundle chistaya22", "sha": "e52d8fc", "chto": "Знаки щита стоят на месте. И всё из пачки 22: праздник победы над стражем, понятный щит, ярче конец похода, видна победа вдвоём, «Пройденные бои» отвечают на палец", "ssylka": ""}], "sobrano": "24.12 07:09"};
 // Проба 3.0. Первый заход: копия твоего прогресса из основной игры; нет его — поход пройден, открыто всё. ?s_nulya=1 — начать новичком.
 (function () { try { var P = 'sv_proba3_', L = localStorage, q = new URLSearchParams(location.search);
   // запас: прогресс перед стиранием. ?kak_bylo=1 — вернуть его (и обменять местами с нынешним)
@@ -601,7 +601,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 (function zhdat() { const z = document.getElementById('zagruzka'); if (window.__neon) { z.classList.add('ushla'); setTimeout(() => z.remove(), 400); } else requestAnimationFrame(zhdat); })(); // игра готова — экран загрузки гаснет
 </script>
 <script type="module">
-const v = new URLSearchParams(location.search).get('v') || 'p22-d8510a6';
+const v = new URLSearchParams(location.search).get('v') || 'p23-d8510a6';
 // Все файлы игры просим сразу, а не по одному: main.js зовёт их цепочкой, и каждый ждал предыдущего (70 раз туда и обратно — на задержке 150 мс 13 с заставки).
 // Нового файла нет в списке — игра работает, только открывается дольше; список сверяет шаг svob_zaranee. S — с ?v=, B — без. Одно имя на строке, по алфавиту: два новых файла из разных веток не сталкиваются.
 const slova = t => t.trim().split(/\s+/);
