@@ -24,8 +24,8 @@ export function sozdat(K) {
   const novoe = () => ({ g: null, u: new Float32Array(N), w: new Float32Array(N), kraj: new Float32Array(N), x: 0, y: 0, vx: 0, vy: 0, m: 0, vm: 0, zhiv: false, rovno: false, pa: 0, pk: 0, pf0: -1, pt: 0, za: null, zs: 0, vz: null, cv: new THREE.Color(), novyj: new THREE.Color(), byl: false });
   const Z = () => { const z = K.Z(), S = K.S(); if (z && S) { if (S.t < st - 0.5) for (const k in tela) { const g = tela[k].g; tela[k] = novoe(); tela[k].g = g; } st = S.t; } return z; }; // новая партия: время пошло с нуля
   const telo = id => tela[id] || (tela[id] = novoe());
-  // край отходит на sila (плюс — наружу) вокруг угла a, ширина shir; вмятина видна в том же кадре и сразу идёт дальше; отскок прошлого удара она гасит, иначе частые искры попадали ему в такт и пропадали
-  const vmyat = (b, a, sila, shir) => { for (let i = 0; i < N; i++) { let q = i * DU - a; q -= Math.round(q / (2 * Math.PI)) * 2 * Math.PI; const g = Math.exp(-q * q / (shir * shir)); if (sila < 0) { b.w[i] *= 1 - g; if (b.u[i] > 0) b.u[i] *= 1 - g; } b.u[i] += sila * g; } b.zhiv = true; };
+  // край отходит на sila (плюс — наружу) вокруг угла a, ширина shir; вмятина видна в том же кадре и сразу идёт дальше; отскок прошлого удара она гасит, иначе частые искры попадали ему в такт и пропадали; dno — глубже не копится
+  const vmyat = (b, a, sila, shir, dno = -9) => { for (let i = 0; i < N; i++) { let q = i * DU - a; q -= Math.round(q / (2 * Math.PI)) * 2 * Math.PI; const g = Math.exp(-q * q / (shir * shir)); if (sila < 0) { b.w[i] *= 1 - g; if (b.u[i] > 0) b.u[i] *= 1 - g; } b.u[i] = Math.max(b.u[i] + sila * g, Math.min(b.u[i], dno * g)); } b.zhiv = true; };
   const tolknut = (b, a, s) => { b.x += Math.cos(a) * s * 0.4; b.y += Math.sin(a) * s * 0.4; b.vx += Math.cos(a) * s * 32; b.vy += Math.sin(a) * s * 32; b.zhiv = true; }; // часть сдвига сразу, остальное скоростью: пик через 30–40 мс
 
   function shag(b, T, h) { // один шаг упругого тела
@@ -79,7 +79,8 @@ export function sozdat(K) {
     sob(e, d) { const z = Z(); if (!z || !d || d.tip === 'zvezda' || e.pog) return; const b = telo(d.id), a = e.x != null ? Math.atan2(e.y - d.y, e.x - d.x) : 0;
       if (e.tip === 'vyhod') { const kor = d.kor, u = e.vlad === 1 && b.za != null ? b.za : kor ? Math.atan2(kor.ty - kor.y0, kor.tx - kor.x0) : null; if (u != null) vmyat(b, u, -z.zalp.iskra * (e.vlad === 1 ? 1 : z.udar.chuzhie), z.zalp.shir); }
       else if (e.tip === 'udar' || e.tip === 'podmoga') { const U = z.udar, moj = e.vlad === 1, s = (moj ? U.svoi : d.vlad === 1 ? U.menya : U.chuzhie) * (e.tip === 'podmoga' ? U.podmoga : 1), ur = e.tip === 'podmoga' ? 1 : e.ur || 0; if (!ur) return;
-        vmyat(b, a, -Math.min(U.vmyat_max, U.vmyat * Math.sqrt(ur)) * s, U.shir); if (s > 0) tolknut(b, a + Math.PI, U.tolchok * s * Math.min(2, ur)); if (moj && s > 0) { udarN += ur; sch.udarov++; } }
+        const A = Math.min(U.vmyat_max, U.vmyat * Math.sqrt(ur)) * s, tl = U.tolchok * s * Math.min(2, ur); vmyat(b, a, -A, U.shir, -A * U.kopit); if (s > 0 && -(b.x * Math.cos(a) + b.y * Math.sin(a)) < tl * U.kopit) tolknut(b, a + Math.PI, tl); // град искр держит вмятину, но не продавливает тело до числа
+        if (moj && s > 0) { udarN += ur; sch.udarov++; } }
       else if (e.tip === 'zahvat') { const C = z.vzyat, s = e.vlad === 1 || e.byl === 1 ? 1 : 0.6; sch.vzyatij++; vmyat(b, a, -C.vmyat * s, 0.8); tolknut(b, a + Math.PI, 0.1 * s); b.m = -C.szhat * s; b.vm = C.hlopok * s; b.za = null; b.vz = { a, t: 0, staryj: b.cv.clone() }; if (e.vlad === 1) { udarN = 0; udarT = K.S().t; grom(z, 'vzyat', d.tip === 'hq' ? 1 : 0); } } },
     telo(v, d, r) { const z = Z(); if (!z || d.tip === 'zvezda') return; const b = telo(d.id);
       if (v.disk.geometry !== b.g) { b.g = b.g || setka(); v.disk.geometry = v.obod.geometry = b.g; if (!v.disk.material.vertexColors) { v.disk.material.vertexColors = true; v.disk.material.needsUpdate = true; } b.rovno = false; }
