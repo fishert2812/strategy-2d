@@ -37,7 +37,7 @@ export function sozdat({ N, X, svet }) {
       for (const v of V) { if (v.i > k) continue; const [p, tx, ty] = kas(L, v.i); X.lineCap = 'round'; X.strokeStyle = cv; for (const [q, g] of [[4, 0.12], [1.1, 0.7]]) { X.globalAlpha = g * a * lim(m * 1.4); X.lineWidth = v.w * q * w; X.beginPath(); v.t.forEach((e, j) => X[j ? 'lineTo' : 'moveTo'](p[0] + (tx * e.v - ty * e.o) * m, p[1] + (ty * e.v + tx * e.o) * m)); X.stroke(); } }
       if (k > 0) linii(L, 0, k, SLOI(cv, w), a * (0.92 + 0.08 * Math.sin(t * 9))); if (chuzhoj && k > 0 && k < n) { const [x, y] = L[k], e = 1 + 0.12 * Math.sin(t * 5); svet(x, y, 40 * e, '#25c8ff', a); svet(x, y, 15 * e, '#ffffff', a); } // край моего света
       // планеты боя втягиваются в путь и растворяются в нём
-      if (u > 0.01) for (const q of P) { const [p, tx, ty] = kas(L, q.i), g = gl(u * 1.15), x = p[0] + (tx * q.v - ty * q.o) * g, y = p[1] + (ty * q.v + tx * q.o) * g, r = q.r * mix(0.35, 1.7, g); svet(x, y, r * 1.3, chuzhoj && q.kto !== 1 ? '#ff2f66' : '#25c8ff', 0.75 * a * gl(u * 2.5)); svet(x, y, r * 0.45, '#ffffff', 0.7 * a * gl(u * 2.5)); }
+      if (u > 0.01) for (const q of P) { const [p, tx, ty] = kas(L, q.i), g = gl(u * 1.15), x = p[0] + (tx * q.v - ty * q.o) * g, y = p[1] + (ty * q.v + tx * q.o) * g, r = q.r * mix(0.3, 1, g), h = a * gl((u - 0.35) * 2.2); svet(x, y, r * 1.2, chuzhoj && q.kto !== 1 ? '#ff2f66' : '#25c8ff', 0.6 * h); svet(x, y, r * 0.35, '#ffffff', 0.6 * h); }
       X.restore(); return L[k];
     },
     // Взрыв на взятом Ядре — та же «Первая вспышка» (lor/lor.js), s — секунд от неё

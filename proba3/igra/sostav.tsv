@@ -1,9 +1,1 @@
-2236	e547fd5	Игра вдвоём: мост, карты на выбор, быстрый ход; друг ушёл до боя — касание зовёт снова
-/mnt/project-files/design/dom_set_2312/patch/menyu_utro.bundle menyu-utro	be1cb8e	Победа, поражение и финал внутри сети; сеть растёт с каждой победой; утром вчерашний миг зовёт с другой стороны
-/mnt/project-files/design/lor_2312/rozhdenie/kod/lor-set.bundle lor-set	8f8d16f	Сеть, которую рождают твои бои | lor/
-/mnt/project-files/neon/svobodno/rezhimy_2212/rezhimy_vtoroj_kusok.bundle edinica	87ffe17	В «Броске» и «Сверхновой» сколько искр попало, столько Ядро и потеряло; начатый бой ждёт после «Домой»
-/mnt/project-files/podstrojka_2212/molchit2.bundle dobit	791bebe	Брошенный бой соперник заканчивает сам; враг с горой искр бьёт, а не ждёт
-/mnt/project-files/design/ocenka_2112/oblik_2285.bundle claude/project-thread-g9ex9j	6ce8675	«Вёл весь бой» только когда ты правда вёл
-/mnt/project-files/neon/svobodno/krasota_1812/tkan_2312/tkan.bundle tkan	c125f00	Бой идёт внутри той же сети, что в меню
-/mnt/project-files/neon/svobodno/yadro_iskry_2312/ponyatno.bundle claude/project-thread-9zrxcg	f57ee19	Планета, которую сейчас возьмут, загорается изнутри; у планет нет лишних отростков
-/mnt/project-files/neon/svobodno/sochno_2312/sochno.bundle claude/project-thread-qqam4c	4ab8f71	Планеты упругие, остаток залпа наливает взятую планету
+/mnt/project-files/proba3/chistaya/chistaya20.bundle chistaya20	1609fbe	Старые правила, скорость и поля похода 17 декабря, ясный вид, знаки планет; вдвоём и в случайном бою каждый раз новое поле

@@ -24,9 +24,11 @@ export function sozdat({ pl, moya, mozhet = () => true, odna = false, zapas = ()
     for (const d of naPuti(pl(), put)) if (q.ist.includes(d)) q.posl = d; else if (moya(d) && mozhet(d)) { q.ist.push(d); q.posl = d; nov.push(d); } return nov; };
   // Планету отняли посреди жеста — она выпадает; отняли последнюю — жеста нет.
   R.proverit = () => { R.vybrany = R.vybrany.filter(moya); const q = R.palec; if (!q) return null; const byla = q.ist[0]; q.ist = q.ist.filter(moya); if (!q.ist.includes(q.posl)) q.posl = q.ist.at(-1); if (q.ist.length) return null; R.palec = null; return byla; };
+  // Скорость руки за последние okno_ms.
+  R.skorost = (q, t, okno_ms = 90) => { const p = q.h.at(-1); let a = p; for (const e of q.h) if (t - e.t <= okno_ms) { a = e; break; } const dt = Math.max(0.012, (t - a.t) / 1000), vx = (p.x - a.x) / dt, vy = (p.y - a.y) / dt; return { vx, vy, sk: Math.hypot(vx, vy) }; };
   // Палец ушёл. zalp: ist стреляют в точку x, y (tochka); pereliv: ist шлют в свою kuda; vybor: планета ждёт второго касания; otmena: вернул палец. vx, vy — скорость руки за okno_ms.
   R.vverh = (p, t, sorvan = false, okno_ms = 90) => { const q = R.palec; R.palec = null; if (!q) return { chto: 'net' }; if (sorvan) return { chto: 'otmena', pochemu: 'sistema', d: q.ist[0], q }; q.x = p.x; q.y = p.y; q.h.push({ ...p, t });
-    let a = q.h.at(-1); for (const e of q.h) if (t - e.t <= okno_ms) { a = e; break; } const dt = Math.max(0.012, (t - a.t) / 1000), O = { q, d: q.ist[0], vx: (p.x - a.x) / dt, vy: (p.y - a.y) / dt }; O.sk = Math.hypot(O.vx, O.vy); q.dvig = q.dvig || Math.hypot(p.x - q.x0, p.y - q.y0) > C.dvig;
+    const O = { q, d: q.ist[0], ...R.skorost(q, t, okno_ms) }; q.dvig = q.dvig || Math.hypot(p.x - q.x0, p.y - q.y0) > C.dvig;
     if (odna && !q.dvig && Math.hypot(p.x - q.x0, p.y - q.y0) > C.tyk) return { ...O, chto: 'otmena', pochemu: 'malo_povernul' }; /* сдвинул чуть-чуть: не касание и ещё не поворот — хода нет, кольцо отвечает */
     if (!q.vybr && !q.dvig) { if (!q.byl && !odna) R.vybrany = [O.d]; return { ...O, chto: odna ? 'tyk' : q.byl ? 'snyal' : 'vybor' }; }
     if (odna ? Math.hypot(p.x - q.x0, p.y - q.y0) < C.dvig * 0.8 : dal(O.d, p) < O.d.r * (q.vyshel ? C.vyhod : 0.9)) return { ...O, chto: 'otmena', pochemu: 'vernul' };

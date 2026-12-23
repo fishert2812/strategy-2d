@@ -5,7 +5,7 @@ const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url), 'ut
 const list = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true }));
 function boj(Z, vkl = true) { // поле: моя планета 0, чужая 1 справа от неё; часы идут по кадру
   const P = { svob: { ...RAW.svob, sochno: Z }, voin: RAW.voin, doma: RAW.doma }, S = { t: 5, voiny: [], doma: [{ id: 0, x: 0, y: 0, vlad: 1, n: 40, tip: 'korzina' }, { id: 1, x: 4, y: 0, vlad: 2, n: 8, tip: 'korzina' }] };
-  const T = sozdat(THREE, { Z: () => vkl ? Z : null, S: () => S, P: () => P, radius: () => 1, CV: [0x8888aa, 0x22ddff, 0xff3377], teni: { blik() {} }, AC: () => null, zhest: () => null }), v = S.doma.map(() => ({ disk: list(), obod: list(), oreol: list(), znak: list(), tolchok: 0 }));
+  const T = sozdat({ Z: () => vkl ? Z : null, S: () => S, P: () => P, radius: () => 1, CV: [0x8888aa, 0x22ddff, 0xff3377], teni: { blik() {} }, AC: () => null, zhest: () => null }), v = S.doma.map(() => ({ disk: list(), obod: list(), oreol: list(), znak: list(), tolchok: 0 }));
   const kadr = (n = 1) => { for (let i = 0; i < n; i++) { S.t += DT; T.kadr(DT, DT); S.doma.forEach((d, j) => { const q = v[j]; for (const l of [q.disk, q.obod, q.oreol, q.znak]) { l.position.set(d.x, d.y, 0); l.scale.set(1, 1, 1); } q.disk.material.color.setHex(0x8888aa); T.telo(q, d, 1); }); } };
   const ev = e => T.sob({ iz: 0, x: 3, y: 0, vlad: 1, ...e }, S.doma[e.dom]); kadr(2); return { S, T, v, kadr, ev, r: (id, ug) => T.mash(S.doma[id], ug) };
 }

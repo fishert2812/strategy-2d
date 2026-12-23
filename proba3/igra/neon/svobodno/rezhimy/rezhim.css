@@ -12,7 +12,7 @@
 .rz-cisla em { position: absolute; font-style: normal; font-size: 24px; font-weight: 800; transform: translate(-50%, -50%); animation: rz-vs .9s cubic-bezier(.2, 1.2, .4, 1) forwards; text-shadow: 0 2px 8px #04051a; }
 .rz-cisla b.pust { opacity: .4; }
 .rz-cisla em.v1 { color: #aef4ff; } .rz-cisla em.v2 { color: #ffb3cb; }
-.rz-cisla b.plan { font-size: 27px; text-shadow: 0 0 7px #04051a, 0 0 3px #04051a, 0 1px 2px #04051a; } .rz-cisla b.plan.v1 { color: #d2fbff; } .rz-cisla b.plan.v2 { color: #ffd3e0; } /* прогноз под пальцем: каким станет число */
+.rz-cisla b.metka::after { content: attr(data-k); position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px); padding: 3px 8px 4px; border-radius: 11px; font-size: 17px; white-space: nowrap; background: #dcd9f0; color: #0a0b20; text-shadow: none; } .rz-cisla b.metka.k1::after { background: #8df4ff; } .rz-cisla b.metka.k2::after { background: #ff9dbd; } .rz-cisla b.pov::after { background: rgba(6, 8, 34, .82); color: #dcd9f0; box-shadow: inset 0 0 0 1.5px currentColor; } .rz-cisla b.pov.k1::after { background: rgba(6, 8, 34, .82); color: #8df4ff; } .rz-cisla b.pov.k2::after { background: rgba(6, 8, 34, .82); color: #ff9dbd; } /* прогноз под пальцем: каким станет число, цвет — чьей станет планета */
 @keyframes rz-vs { 0% { opacity: 0; scale: .4; } 20% { opacity: 1; scale: 1.2; } 100% { opacity: 0; translate: 0 -34px; } }
 .rz-verh { position: absolute; top: calc(env(safe-area-inset-top) + 22px); left: 84px; right: 84px; height: 8px; border-radius: 4px; overflow: hidden; background: #ff3d7f; pointer-events: none; }
 .rz-verh i { display: block; height: 100%; background: #19e3ff; transform-origin: left; }
@@ -21,11 +21,9 @@
 .rz-pz { position: absolute; top: calc(env(safe-area-inset-top) + 4px); left: 10px; width: 44px; height: 44px; border: 0; border-radius: 14px; background: rgba(20, 22, 54, .72); z-index: 3; } .rz-pz::before, .rz-pz::after { content: ''; position: absolute; left: 15px; top: 14px; width: 4px; height: 16px; border-radius: 1.5px; background: #e4e8ff; } .rz-pz::after { left: 25px; } .rz-fin.on ~ .rz-pz, .rz:has(.rz-fin.on) .rz-pz { display: none; }
 .rz-shag { position: absolute; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 10px); text-align: center; font-size: 14px; font-weight: 500; line-height: 1.3; color: #e8f9ff; opacity: 0; transition: opacity .6s; pointer-events: none; text-wrap: balance; text-shadow: 0 1px 8px #04051a; }
 .rz-shag.on { opacity: 1; }
-.rz-fin { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(6, 7, 28, .9), rgba(6, 7, 28, .72)); z-index: 2; }
-.rz-fin.on { display: flex; animation: rz-po .4s ease-out; } @keyframes rz-po { from { opacity: 0; } }
-.rz-fin h1 { margin: 0; font-size: 36px; font-weight: 800; line-height: 1.12; text-wrap: balance; } .rz-fin.pob h1 { color: #c9f8ff; text-shadow: 0 0 26px rgba(25, 227, 255, .75); } .rz-fin.por h1 { color: #ffe1ea; font-size: 31px; }
-.rz-fin p { margin: 0 0 12px; min-height: 22px; font-size: 16px; font-weight: 400; line-height: 1.4; color: #cdd5f5; }
-.rz-fin button { min-width: 230px; min-height: 48px; border: 0; border-radius: 24px; background: rgba(130, 145, 220, .2); color: #e8ecff; font: 600 16px Unbounded, system-ui, sans-serif; } .rz-fin button.glav { min-height: 62px; border-radius: 31px; font-size: 20px; font-weight: 700; color: #04122a; background: #3fe6ff; box-shadow: 0 6px 30px rgba(25, 227, 255, .4); } .rz-fin button:active { scale: .96; }
+.rz-fin { position: absolute; inset: 0; display: none; background: linear-gradient(rgba(6, 7, 28, .93) 24%, rgba(6, 7, 28, .5) 40%, rgba(6, 7, 28, .5) 54%, rgba(6, 7, 28, .93) 66%); z-index: 2; }
+:has(> .rz-fin.on) > :is(.rz-cisla, .rz-shag) { opacity: 0; transition: opacity .3s; }
+.rz-fin.on { display: block; animation: rz-po .4s ease-out; } @keyframes rz-po { from { opacity: 0; } }
 .rz-vybor { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 60% at 50% 0, #2a1238, transparent), radial-gradient(120% 60% at 50% 100%, #08304a, transparent), #06071a; } .rz-vybor.skryt { display: none; }
 .rz-vybor main { box-sizing: border-box; min-height: 100%; max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 64px) 20px calc(env(safe-area-inset-bottom) + 24px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 .rz-vybor h1 { margin: 0 0 8px; font-size: 28px; font-weight: 800; }

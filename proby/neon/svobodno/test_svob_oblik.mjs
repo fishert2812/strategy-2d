@@ -3,7 +3,7 @@
 // Самопроверка: если полную яму сделать 1 искру, бой с ямой 10 обязан стать «полным затмением» — проверка порядка ям должна это поймать.
 // Запуск: node proby/neon/svobodno/test_svob_oblik.mjs. Меньше секунды.
 import { readFileSync } from 'node:fs';
-import { oblik, oblikPamyati } from './oblik.js'; import { sledLuchshij } from './ocenka.js';
+import { oblik, oblikPamyati, svetUzla, prirostUzla } from './oblik.js'; import { sledLuchshij } from './ocenka.js';
 const K = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url), 'utf8')).svob.ocenka, plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const BOI = {
   vel: [{ s: Array(12).fill(0.4), y: 0 }, 28], // вёл весь бой и быстро
@@ -30,5 +30,12 @@ nado(oblik(undefined, 40, 0, K) === null && oblik({ y: 5 }, 40, 0, K) === null &
     const a = idti(B), b = idti([...B].reverse()); cep++; if (CH.some(q => Math.abs(a[q] - b[q]) > 1e-9) || a.pobed !== B.length) poryadok++; }
   nado(!ubyl && cep === 300, `память узла: в 300 цепочках побед ни одна черта не убыла${ubyl ? ' — УБЫЛА ' + ubyl : ''}`); nado(!poryadok, `порядок побед на узел не влияет (расхождений ${poryadok})`); nado(rost > 100, `переигровка узел растит: прибавила хоть одну черту ${rost} раз`);
   const st = { s: [0.2, -0.3, ...Array(10).fill(0.2)], y: 0 }; nado(oblikPamyati(st, 50, K).pobed === 1 && oblikPamyati(st, 50, K).dno > 0.8 && oblikPamyati(null, 50, K) === null, 'запись без памяти (до версии 3.0) читается по своему следу; победа без следа — null');
-  { const m1 = sledLuchshij(null, 'k', Array(12).fill(0.4), null, 0.1, 30), m2 = sledLuchshij(m1, 'k', [-0.3, ...Array(10).fill(-0.1), 0.3], null, -0.3, 90), o = oblikPamyati(m2.k, 30, K), lom = { ...m2.k, p: { ...m2.k.p, s: m2.k.s.map(() => -0.3) } }; nado(o.vel === 1 && o.dno > 0.8 && o.konec > 0.9 && o.dolgo === 1 && o.kosa === 10 && oblikPamyati(lom, 30, K).vel === 0, 'разгром, потом тяжёлая победа на волоске: крона осталась полной, коса из 10 узелков осталась, прибавились глубина падения и нить; самопроверка: стёртая память кроны поймана'); } }
+  { const m1 = sledLuchshij(null, 'k', Array(12).fill(0.4), null, 0.1, 30), m2 = sledLuchshij(m1, 'k', [-0.3, ...Array(10).fill(-0.1), 0.3], null, -0.3, 90), o = oblikPamyati(m2.k, 30, K), lom = { ...m2.k, p: { ...m2.k.p, s: m2.k.s.map(() => -0.3) } }; nado(o.vel === 1 && o.dno > 0.8 && o.konec > 0.9 && o.dolgo === 1 && o.kosa === 10 && oblikPamyati(lom, 30, K).vel === 0, 'разгром, потом тяжёлая победа на волоске: крона осталась полной, коса из 10 узелков осталась, прибавились глубина падения и нить; самопроверка: стёртая память кроны поймана'); }
+  // Свет узла для вида сети и прирост в миг возврата с боя: кадр прироста нигде не темнее «до», конец равен «после», вспышка есть и не выходит за 1
+  { const m1 = sledLuchshij(null, 'k', [0.1, -0.2, ...Array(10).fill(0.15)], null, -0.2, 88), a = svetUzla(m1.k, 88, K), m2 = sledLuchshij(m1, 'k', Array(12).fill(0.3), null, 0.1, 41), b = svetUzla(m2.k, 41, K);
+    nado(a && b && b.kosa > a.kosa && b.sila > a.sila && b.s.every((v, i) => v >= a.s[i] && v <= 1) && a.s[1] === K.oblik.svet_dno && svetUzla(null, 30, K) === null && svetUzla({ s: [] }, 30, K) === null, 'свет узла: быстрее и сильнее победил — коса длиннее, ткань светлее; часть, где не вёл, тусклая, но не чёрная; победа без следа — null');
+    let nizhe = 0, pik = 0; for (let i = 0; i <= 50; i++) { const k = prirostUzla(a, b, i / 50, K); if (k.kosa < a.kosa - 1e-9 || k.sila < a.sila - 1e-9 || k.s.some((v, j) => v < a.s[j] - 1e-9 || v > 1)) nizhe++; pik = Math.max(pik, k.s[5] - b.s[5]); }
+    const kon = prirostUzla(a, b, 1, K), nach = prirostUzla(a, b, 0, K), per = prirostUzla(null, b, 0, K), huzhe = prirostUzla(b, a, 0.5, K);
+    nado(nizhe === 0 && pik > 0.02 && Math.abs(kon.kosa - b.kosa) < 1e-9 && kon.s.every((v, j) => Math.abs(v - b.s[j]) < 1e-9) && nach.s.every((v, j) => Math.abs(v - a.s[j]) < 1e-9) && nach.kosa === a.kosa, 'прирост узла: начало равно «до», конец равен «после», по дороге ничего не темнее «до», в пике свет ярче итога');
+    nado(per.kosa === 0 && per.s.every(v => v === K.oblik.svet_dno) && prirostUzla(a, null, 0.5, K) === null && huzhe.s.some((v, j) => v < b.s[j]), 'первая победа растёт с нуля; самопроверка: перепутанные «до» и «после» дают кадр темнее начала — сторож это видит'); } }
 console.log(plokho.length ? `test_svob_oblik: ПРОВАЛОВ ${plokho.length}` : 'test_svob_oblik: всё зелёное'); process.exit(plokho.length ? 1 : 0);

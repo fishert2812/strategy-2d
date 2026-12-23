@@ -1,6 +1,10 @@
-// most_ruka — рука для тестов игры вдвоём: на мосту (lobbi.js) жмёт за человека туда, куда мост зовёт: выбрать карту, «готов», новая серия.
-// Тесты боя, связи и сета проверяют своё после моста, а сам мост держит test_svob_most. Жмёт настоящим событием по настоящему месту, в обход правил ничего не делает. Стоп: window.__ruka = 0.
-export const RUKA = () => { window.__ruka = 1; setInterval(() => { const L = window.__ruka && window.__onlajn && window.__onlajn.LB, q = L && L.sost(); if (!q || !q.est || !q.st || !q.st.drug.est || q.st.ya.gotov || q.st.slit) return;
-  const s = q.st, moj = q.L && q.L.vybor === (window.__onlajn.sost().rol === 'h' ? 1 : 2), vybor = !s.pobeda && s.karty.length > 1 && s.vybral < 0; if (vybor && !moj) return;
-  document.querySelector('#most').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: innerWidth / 2, clientY: vybor ? innerHeight / 2 : innerHeight * 0.83 })); }, 150); };
+// most_ruka — рука для тестов игры вдвоём: на экране «Вдвоём» (dvoih.js) жмёт за человека то, что экран зовёт нажать: «Играть» и поле проигравшего.
+// Тесты боя и связи проверяют своё после экрана, а сам экран держит test_svob_dvoih. Жмёт настоящим событием по настоящей кнопке, в обход правил ничего не делает. Стоп: window.__ruka = 0.
+export const EK = '.dv:not(.gv):not(.sk):not([hidden])'; // открытый экран «Вдвоём»
+export const RUKA = () => { window.__ruka = 1; setInterval(() => { const L = window.__ruka && window.__onlajn && window.__onlajn.LB, q = L && L.sost().vid, k = q && (q.s === 'D6' || q.s === 'D8' ? '[data-k="glav"]' : q.s === 'P1' && !q.zamok ? '[data-k="vybor"]' : ''); if (!k) return;
+  const b = document.querySelector('.dv:not(.gv):not(.sk):not([hidden]) ' + k); if (b) b.click(); }, 150); };
+// Позвать по ссылке с главного экрана: ждём код игры и отдаём его.
+export const pozvat = async p => { await p.waitForFunction(() => window.__onlajn && document.querySelector('button[data-m="drug"]'), null, { timeout: 60000 }); await p.evaluate(() => { navigator.share = async o => { window.__slal = o; }; }); await p.click('button[data-m="drug"]'); await p.waitForFunction(() => { const v = window.__onlajn.LB.sost().vid; return v && 'D1 D2 D5'.includes(v.s); }, null, { timeout: 15000 }); await p.waitForTimeout(400); await p.click(EK + ' [data-k="glav"]'); await p.waitForFunction(() => window.__slal && window.__onlajn.sost().kod, null, { timeout: 15000 }); return p.evaluate(() => window.__onlajn.sost().kod); };
 export const rukaV = b => { const n = b.newContext.bind(b); b.newContext = async o => { const c = await n(o); await c.addInitScript(RUKA); return c; }; return b; };
+// Опасные кнопки меню («Сдаться», «Домой») срабатывают удержанием 0,55 с (pauza.js): держим настоящим нажатием.
+export const derzhat = async (p, k, ms = 750) => { const q = await (await p.waitForSelector(`#menu [data-m="${k}"]`)).boundingBox(); await p.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };

@@ -18,6 +18,19 @@ export function oblikPamyati(z, vremya, K) {
   const O = K.oblik, o = oblik({ s: p.s, y: z.y }, vremya, 0, K);
   return { ...o, kosa: Math.round(o.skoro * O.kosa_uzlov), dno: lim(p.dn / O.dno_poln), konec: p.kn, dolgo: lim((p.t - O.dlit_ot_s) / (O.dlit_do_s - O.dlit_ot_s)), pobed: p.n };
 }
+// Свет узла на ткани сети: два знака, которые новичок называет сам (слепые игроки 23.12): свет ткани вокруг узла — перевес, коса к следующему бою — скорость.
+// Ответ кладут в вид сети как есть: A.boj(svetUzla(...)). kosa 0…1 — докуда дотянулась коса; sila 0…1 — общий перевес; s — свет 12 частей боя по кругу, 0…1
+// (svet_dno — свет части, где игрок не вёл: ткань там тусклая, но не чёрная). Старая победа без следа → null: ткань узла остаётся как есть.
+export function svetUzla(z, vremya, K) {
+  const o = oblikPamyati(z, vremya, K); if (!o) return null; const O = K.oblik, s = (z.p || z).s;
+  return { kosa: o.kosa / O.kosa_uzlov, sila: o.sila, s: s.map(v => lim(O.svet_dno + Math.max(0, v) / O.sila_poln)) };
+}
+// Прирост узла в миг возврата с боя: свет «до» и «после» и фаза f 0…1 → свет кадра. Сначала вспыхивает ткань вокруг узла (с перелётом vspyshka и возвратом),
+// потом коса бежит от прежней длины к новой. Ничего не убывает: каждое число кадра не меньше «до». Нет «до» (первая победа) — рост с нуля.
+export function prirostUzla(doB, posle, f, K) {
+  if (!posle) return null; const O = K.oblik, a = doB || { kosa: 0, sila: 0, s: posle.s.map(() => O.svet_dno) }, gl = x => x * x * (3 - 2 * x), u = gl(lim(f / O.prirost_svet)), v = gl(lim((f - O.prirost_svet * 0.6) / (1 - O.prirost_svet * 0.6))), vs = 1 + O.vspyshka * Math.sin(Math.PI * lim(f / O.prirost_svet));
+  return { kosa: a.kosa + (posle.kosa - a.kosa) * v, sila: a.sila + (posle.sila - a.sila) * u, s: posle.s.map((b, i) => Math.min(1, (a.s[i] + (b - a.s[i]) * u) * (b > a.s[i] ? vs : 1))) };
+}
 export function oblik(sled, vremya, zapas, K) {
   if (!sled || !sled.s || !sled.s.length) return null;
   const O = K.oblik, N = sled.s.length; let p = N; while (p > 0 && sled.s[p - 1] > 0) p--; // p — с какой части боя игрок вёл уже до конца

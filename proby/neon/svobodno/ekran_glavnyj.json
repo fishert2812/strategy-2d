@@ -1,0 +1,11 @@
+{
+  "_": "Главный экран (описание игры, раздел 04_glavnyj). mesta — [на экране высотой 956, на экране 667], точки от верха; между ними ровно. ogni.strazh — в секторе столько боёв, последний страж; strazh_y, strazh_telo — место и тело чужой клетки, если следующий бой страж; zalp — горсть света от клетки: ot — точек пальца, ugol — радиан мимо, ещё попал",
+  "mesta": { "verh": [62, 20], "ya_y": [390, 235], "telo": [88, 70], "drug_y": [160, 110], "drug_x": 0.8, "drug_telo": [25, 20], "strazh_y": [190, 140], "strazh_telo": [40, 32], "glav": [690, 410], "vdvoem": [768, 484], "igry": [830, 546] },
+  "boj": { "drug_y": 0.228, "ya_y": 0.84, "telo_shir": 0.122, "yadro": 6.4 },
+  "s": { "vhod": 0.6, "vhod_strazh": 1.2, "zalp": 0.24, "pole": 0.25, "ogon": 0.8, "tonov": 5 },
+  "ogni": { "vsego": 80, "strazh": 16, "strazh_vetvi": 0.6 },
+  "zalp": { "ot": 40, "ugol": 0.2, "iskr": 14, "shag": 0.008, "shir": 13, "r": 4.5, "szhat": 0.22, "cvet": [0.72, 0.96, 1] }, "kasanie": { "drug": 60, "strazh": 88 },
+  "cvet": { "ya": [0.1, 0.72, 0.88], "drug": [0.95, 0.2, 0.44] },
+  "ru": { "boj": "Бой {n} из {iz}", "boj1": "Бой {n}", "strazh": "Страж · бой {n} из {iz}", "sluchajnoe": "Случайное поле", "v_proshlyj": "в прошлый раз {a} : {b}", "igrat": "Играть", "prodolzhit": "Продолжить", "vdvoem": "Вдвоём", "igry": "Другие игры", "nastrojki": "Настройки", "net_inet": "нет интернета", "v_seti": "{imya} в сети", "segodnya": "сегодня {a} : {b}", "pozovi": "позови друга", "zhdet": "{igra} ждёт", "eshche": "Гроздь и ещё {n}" },
+  "en": { "boj": "Battle {n} of {iz}", "boj1": "Battle {n}", "strazh": "Guardian · battle {n} of {iz}", "sluchajnoe": "Random field", "v_proshlyj": "last time {a} : {b}", "igrat": "Play", "prodolzhit": "Continue", "vdvoem": "Two players", "igry": "Other games", "nastrojki": "Settings", "net_inet": "no internet", "v_seti": "{imya} is online", "segodnya": "today {a} : {b}", "pozovi": "invite a friend", "zhdet": "{igra} is waiting", "eshche": "Cluster and {n} more" }
+}

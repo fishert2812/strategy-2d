@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Вспышка</title>
 <style>@font-face{font-family:Unbounded;font-weight:200 900;src:url(../shrift/unbounded-lat.woff2) format('woff2')}@font-face{font-family:Unbounded;font-weight:200 900;src:url(../shrift/unbounded-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 html,body{margin:0;height:100%;background:#020107;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%}#gl,#set{pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}#gl{pointer-events:none}
 .t{position:fixed;left:20px;right:20px;text-align:center;color:#fff;font:700 17px/1.35 Unbounded,system-ui,sans-serif;pointer-events:none;transition:opacity .35s;opacity:0}.t small{display:block;margin-top:5px;font:500 14px/1.4 system-ui,sans-serif;color:#b9bfe0}.da{opacity:1!important}
 #pod{bottom:calc(112px + env(safe-area-inset-bottom))}#kn{position:fixed;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;transition:opacity .3s;opacity:0;pointer-events:none}#kn.da button{pointer-events:auto}
-button{min-height:50px;padding:0 20px;border:1px solid #7f8cff55;border-radius:25px;background:#120f2ecc;color:#fff;font:700 13px Unbounded,system-ui,sans-serif}button.g{background:#e9f9ff;color:#06121f;border:0}#kn.tiho button{background:none;border-color:transparent;color:#aab0e6;font-weight:500}</style>
-<canvas id="fon"></canvas><canvas id="set"></canvas><canvas id="gl"></canvas><div id="pod" class="t"></div><div id="kn"><button id="a"></button><button id="b" class="g"></button></div>
+button{min-height:50px;padding:0 20px;border:1px solid #7f8cff55;border-radius:25px;background:#120f2ecc;color:#fff;font:700 13px Unbounded,system-ui,sans-serif}button.g{background:#e9f9ff;color:#06121f;border:0}</style>
+<canvas id="fon"></canvas><canvas id="gl"></canvas><div id="pod" class="t"></div><div id="kn"><button id="a"></button><button id="b" class="g"></button></div>
 <script type="module" src="lor.js"></script></html>

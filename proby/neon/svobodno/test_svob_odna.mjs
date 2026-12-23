@@ -19,12 +19,12 @@ async function pobeda(galka) {
     return { sch: parseInt(((document.querySelector('#menu .schet b') || {}).textContent || '').replace(/\D/g, ''), 10), bump: !!document.querySelector('#menu .schet.bump'), svet, znak, slotov: document.querySelectorAll('#menu .pob2 .zv3 .slot').length, zv3: !!q('.zv3'), usl: !!q('.uslr .usl'), zvlet: !!q('.zvlet'), pod: (q('.korpod') || {}).textContent || '', vr: (q('.korvr') || {}).textContent || '' }; });
   await p.waitForTimeout(250); const a = await vid(); await p.waitForTimeout(5000); const k = await vid(); await p.waitForTimeout(700); const k2 = await vid(); await c.close(); return { a, k, k2, osh };
 }
-// Игры на доме: взято 6 боёв, ★ 6 (меньше порога 9). С одной звездой боя планеты игр видны (их открывают бои), без неё — нет.
-async function igry(galka) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
-  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: { '1.1': 1 }, neon_blok: { blok: 2, uroven: 1, boss: 0, proigr: 0 }, neon_opyty: { sv_odna_zvezda: galka ? 'vkl' : 'vykl' } });
+// Игры на доме открывает первая победа (rezhimy/spisok.json, 23.12) — и с одной звездой боя, и с тремя. Самопроверка: до первой победы их нет.
+async function igry(galka, vzyat = true) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
+  await c.addInitScript(S => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in S) localStorage.setItem('sv_' + k, JSON.stringify(S[k])); }, { neon_zv_urovni: vzyat ? { '1.1': 1 } : {}, neon_blok: vzyat ? { blok: 2, uroven: 1, boss: 0, proigr: 0 } : { blok: 1, uroven: 0, boss: 0, proigr: 0 }, neon_opyty: { sv_odna_zvezda: galka ? 'vkl' : 'vykl' } });
   const p = await c.newPage(); await p.goto(U + '?test=1'); await p.waitForFunction(() => window.__neon && window.__neon.nebo && window.__neon.nebo.A && window.__neon.nebo.A.info().rezhim === 'dom' && !window.__neon.nebo.A.info().dvizh, null, { timeout: 30000 }); await p.waitForTimeout(2500);
   const n = await p.evaluate(() => document.querySelectorAll('#menu > .nebrezh').length); await c.close(); return n; }
-const g = await pobeda(true), s = await pobeda(false), ig = await igry(true), ig0 = await igry(false); await b.close();
+const g = await pobeda(true), s = await pobeda(false), ig = await igry(true), ig0 = await igry(false), igN = await igry(false, false); await b.close();
 console.log(`ПАСПОРТ: заказано 2 победы на доме 390×844 (с галочкой и без); на деле: с галочкой светлых точек короны в начале ${g.a.svet}, в конце ${g.k.svet}, слотов ★ ${g.k.slotov}, подпись «${g.k.pod}», время «${g.k.vr}»; без галочки слотов ★ ${s.k.slotov}, точек холста ${s.k.svet}`);
 nado(g.k.sch === g.a.sch + 1 && !g.a.bump && g.k.bump, `счёт «★ N»: пока корона растёт, число прежнее (${g.a.sch}); выросла — прибавил 1 на глазах (${g.k.sch})`);
 nado(!g.osh.length && !s.osh.length, 'ошибок скрипта нет' + (g.osh[0] || s.osh[0] ? ': ' + (g.osh[0] || s.osh[0]) : ''));
@@ -33,6 +33,7 @@ nado(g.k.svet > 3000 && g.a.znak !== g.k.znak, `корона нарисован�
 nado(g.k.znak === g.k2.znak, 'корона выросла и стоит: кадр больше не перерисовывается');
 nado(g.k.pod.length > 3 && /^\d+:\d\d$/.test(g.k.vr), `подпись победы и время на месте: «${g.k.pod}», «${g.k.vr}»`);
 nado(s.k.slotov === 3 && s.k.svet === 0, `самопроверка: без галочки итог прежний — ${s.k.slotov} слота ★, холста короны нет`);
-nado(ig > 0 && ig0 === 0, `игры на доме при 6 взятых боях и 6 ★: с одной звездой боя планет игр ${ig}, без неё ${ig0} (самопроверка)`);
+nado(ig > 0 && ig0 === ig, `игры на доме после первой победы: с одной звездой боя планет игр ${ig}, с тремя ${ig0}`);
+nado(igN === 0, `самопроверка: до первой победы планет игр ${igN}`);
 const sek = ((Date.now() - T0) / 1000).toFixed(0);
 console.log(plokho.length ? `test_svob_odna: ${plokho.length} проверок красные (${sek} с)` : `test_svob_odna: всё зелёное (${sek} с)`); process.exit(plokho.length ? 1 : 0);
