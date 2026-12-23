@@ -9,7 +9,9 @@ import { sozdat } from './ekran_final.js';
 const Q = new URLSearchParams(location.search), K = await (await fetch('./ekran_final.json')).json(), sob = window.__sob = [];
 let A = null; const ton = (f, d) => { try { A = A || new (window.AudioContext || window.webkitAudioContext)(); const o = A.createOscillator(), v = A.createGain(), t = A.currentTime; o.frequency.value = f; v.gain.setValueAtTime(.12, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(A.destination); o.start(t); o.stop(t + d); } catch (_) {} };
 const F = window.__final = sozdat({ K, ton: (f, d) => { sob.push(['ton', f, Math.round(performance.now())]); ton(f, d); }, zvuk: k => { sob.push(['zvuk', k, Math.round(performance.now())]); ton(196, .5); ton(784, .35); }, drozh: p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} },
-  zalp: (n, v) => sob.push(['zalp', n, v.join(''), Math.round(performance.now())]), konec: k => { sob.push(['konec', k, Math.round(performance.now())]); document.body.dataset.konec = k; } });
+  zalp: (n, v) => sob.push(['zalp', n, v.join(''), Math.round(performance.now())]), konec: (k, gde) => { sob.push(['konec', k, Math.round(performance.now()), gde || null]); document.body.dataset.konec = k; }, ves: window.__ves = { n: 0, ms: 0 },
+  // условное поле боя 81: моё Ядро внизу, его вверху, между ними планеты двух цветов и ничьи (в игре хозяин подставит настоящее или сам покажет бой)
+  pole: () => ({ doma: [[.5, .84, .061, 1], [.5, .16, .061, 2], [.27, .7, .036, 1], [.73, .7, .036, 1], [.5, .62, .03, 1], [.2, .5, .036, 0], [.8, .5, .036, 0], [.5, .42, .03, 2], [.27, .3, .036, 2], [.73, .3, .036, 2], [.5, .52, .026, 0]].map(([x, y, r, vlad]) => ({ x, y, r, vlad })) }) });
 F.pokazat({ vypushcheno: +(Q.get('vetvej') || 0), vzyatye: (Q.get('vzyatye') || '').split(',').filter(Boolean).map(Number), sled: +(Q.get('sled') || 81), ot: Q.get('v') ? { x: innerWidth / 2, y: innerHeight * .84, r: innerWidth * .061 } : null });
 window.__gotovo = true;
 </script>
