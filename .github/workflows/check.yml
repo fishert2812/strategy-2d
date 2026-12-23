@@ -12,11 +12,12 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # Проверки держат не больше 16 машин из 20: 8 пачек × 2 места (чётный и нечётный прогон). 4 машины всегда свободны для выкладки.
-    # 23.12 слияние 752b964 шло до сайта 30 минут, из них 13 одно задание публикации ждало машину за проверками PR.
+    # Проверки держат не больше 16 машин из 20: 8 пачек × 2 полосы. 4 машины всегда свободны для выкладки.
+    # Полоса «vne» — только PR с названием «Поезд …» или «Срочно: …», полоса «vse» — main и остальные PR.
+    # 23.12 починка входа пробы (2284) 13 минут стояла за обычными PR, а за ней новые пачки для Романа. Из машинного времени проверки PR брали 72 %.
     # queue: max — ждущие не отменяются, стоят по очереди (до 100); машину ждущее задание не держит.
     concurrency:
-      group: check-mesto-${{ matrix.shard }}-${{ endsWith(github.run_number, '1') || endsWith(github.run_number, '3') || endsWith(github.run_number, '5') || endsWith(github.run_number, '7') || endsWith(github.run_number, '9') }}
+      group: check-mesto-${{ matrix.shard }}-${{ (startsWith(github.event.pull_request.title, 'Поезд ') || startsWith(github.event.pull_request.title, 'Срочно: ')) && 'vne' || 'vse' }}
       queue: max
     strategy:
       fail-fast: false # красная пачка не снимает остальные: в отчёте видны все красные шаги сразу
