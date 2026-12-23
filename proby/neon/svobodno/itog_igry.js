@@ -11,7 +11,7 @@ const SCHET = 'neon_itog_schet', zhdat = s => new Promise(f => setTimeout(f, s *
 export function sozdatItog(o) {
   const K = { ...o.K, [o.yaz]: { ...o.K[o.yaz], projdennye: o.K[o.yaz].domoj } }; // экран «Пройденные бои» ещё не собран: кнопка честно ведёт домой
   const LN = sozdatLiniyu({ luch: o.luch }), polya = () => ['pole', 'metki'].map(q => document.getElementById(q)); let Z = null, zanyat = false;
-  const EI = sozdat({ K, yaz: o.yaz, kasanie, vPx: o.vPx, ton: o.ton, shoroh: o.shoroh, drozh: o.drozh, metka: o.metka, znaki: o.znaki, zahvat: id => { const d = o.S().doma[id]; if (d) d.vlad = 1; } });
+  const EI = sozdat({ K, yaz: o.yaz, kasanie, vPx: o.vPx, ton: o.ton, shoroh: o.shoroh, drozh: o.drozh, metka: o.metka, znaki: o.znaki, lopaet: o.lopaet, zahvat: id => { const d = o.S().doma[id]; if (d) d.vlad = 1; } });
   const nashe = () => { const p = o.partiya(); return !!p && !p.onlajn && !p.vyzov && !p.pobej && !p.zavtra; }; // ответ другу и бой вдвоём кончаются на своих экранах
   // Миг взятия Ядра: до того, как игра записала исход, запоминаем, что было
   function konec(b) { if (!nashe()) return false; const p = o.partiya(), sluch = p.karta != null, u = p.urBlk || b; if (!sluch && !u) return false; Z = { sluch, b: u && { blok: u.blok, uroven: u.uroven, boss: u.boss || 0, faza: 0, proigr: 0, vBloke: 0 }, pere: !!p.urBlk, prezhde: o.luchshee(sluch ? null : u), klyuch: sluch ? 'k' + p.karta : `${u.blok}.${u.uroven}.${u.boss || 0}` }; return true; }
