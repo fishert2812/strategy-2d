@@ -52,7 +52,7 @@ export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru' } = {})
 
   // ── «Заговор»: ход, волна звено за звеном ──
   // Соперник сперва показывает: планета набухает, её дорога светится — и только потом ход.
-  const hodSopernika = () => { const h = G.um(S); if (!h) return; dumaet = h; kometa = 0; ochered.push({ t: T + K.zagovor.duma_s, f: () => { dumaet = null; sdelat(h); } }); ochered.sort((a, b) => a.t - b.t); };
+  const hodSopernika = () => { const h = G.um(S); if (!h) return; dumaet = h; kometa = 0; ochered.push({ t: T + K.zagovor.duma_s[h.a == null ? 1 : 0], f: () => { dumaet = null; sdelat(h); } }); ochered.sort((a, b) => a.t - b.t); };
   // Палец не ждёт соперника: ход, сделанный на его времени, случится сам, если дорога осталась той же, что видела рука.
   const slepok = h => G.doroga(S, h.id, h.a).map(z => z.do + z.chto).join(), otkaz = d => { const q = D[d.id]; q.kach = 0.5; V.kolco(q.x, q.y, q.R * 1.7, q.R, 0.3, d.vlad, 0.9); Z.pusto(); };
   const otlozhennyj = () => { const z = zhdet; zhdet = null; if (!z || sudba) return; G.mozhno(S, z.h.id, z.h.a == null) && (z.h.a != null || slepok(z.h) === z.put) ? sdelat(z.h) : otkaz(S.pl[z.h.id]); };
