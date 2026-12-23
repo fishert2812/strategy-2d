@@ -16,7 +16,7 @@ async function pobeda(galka) {
   if (!(await p.evaluate(() => window.__neon.nebo.o().S().t))) await p.touchscreen.tap(195, 800); await p.waitForFunction(() => window.__neon.nebo.o().S().t > 0.3, null, { timeout: 15000 });
   await p.evaluate(h => { window.__neon.ocenka(h); window.__neon.konec(1); }, HOD); await p.waitForFunction(() => document.querySelector('#menu.on .pob2 .zv3'), null, { timeout: 20000 });
   const vid = () => p.evaluate(() => { const q = s => document.querySelector('#menu .pob2 ' + s), cv = q('canvas.korz'); let svet = 0, znak = 0; if (cv) { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let j = 0; j < d.length; j += 4) { if (d[j] + d[j + 1] + d[j + 2] > 90) svet++; znak = (znak + d[j] * 7 + d[j + 2]) % 1000003; } }
-    return { svet, znak, slotov: document.querySelectorAll('#menu .pob2 .zv3 .slot').length, zv3: !!q('.zv3'), usl: !!q('.uslr .usl'), zvlet: !!q('.zvlet'), pod: (q('.korpod') || {}).textContent || '', vr: (q('.korvr') || {}).textContent || '' }; });
+    return { sch: parseInt(((document.querySelector('#menu .schet b') || {}).textContent || '').replace(/\D/g, ''), 10), bump: !!document.querySelector('#menu .schet.bump'), svet, znak, slotov: document.querySelectorAll('#menu .pob2 .zv3 .slot').length, zv3: !!q('.zv3'), usl: !!q('.uslr .usl'), zvlet: !!q('.zvlet'), pod: (q('.korpod') || {}).textContent || '', vr: (q('.korvr') || {}).textContent || '' }; });
   await p.waitForTimeout(250); const a = await vid(); await p.waitForTimeout(5000); const k = await vid(); await p.waitForTimeout(700); const k2 = await vid(); await c.close(); return { a, k, k2, osh };
 }
 // Игры на доме: взято 6 боёв, ★ 6 (меньше порога 9). С одной звездой боя планеты игр видны (их открывают бои), без неё — нет.
@@ -26,6 +26,7 @@ async function igry(galka) { const c = await b.newContext({ viewport: { width: 3
   const n = await p.evaluate(() => document.querySelectorAll('#menu > .nebrezh').length); await c.close(); return n; }
 const g = await pobeda(true), s = await pobeda(false), ig = await igry(true), ig0 = await igry(false); await b.close();
 console.log(`ПАСПОРТ: заказано 2 победы на доме 390×844 (с галочкой и без); на деле: с галочкой светлых точек короны в начале ${g.a.svet}, в конце ${g.k.svet}, слотов ★ ${g.k.slotov}, подпись «${g.k.pod}», время «${g.k.vr}»; без галочки слотов ★ ${s.k.slotov}, точек холста ${s.k.svet}`);
+nado(g.k.sch === g.a.sch + 1 && !g.a.bump && g.k.bump, `счёт «★ N»: пока корона растёт, число прежнее (${g.a.sch}); выросла — прибавил 1 на глазах (${g.k.sch})`);
 nado(!g.osh.length && !s.osh.length, 'ошибок скрипта нет' + (g.osh[0] || s.osh[0] ? ': ' + (g.osh[0] || s.osh[0]) : ''));
 nado(g.k.zv3 && g.k.slotov === 0 && !g.k.usl && !g.k.zvlet, `с галочкой: место .zv3 есть, трёх слотов ★, условий и «+N ★» нет (слотов ${g.k.slotov})`);
 nado(g.k.svet > 3000 && g.a.znak !== g.k.znak, `корона нарисована и росла: светлых точек ${g.a.svet} → ${g.k.svet}, кадр в начале и в конце разный`);
