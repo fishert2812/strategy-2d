@@ -30,9 +30,9 @@ export function smotret(T, S, V) {
 // Не было такой — самая слабая для победителя секунда не выше dolya_do. Решённые мигом поля не берём: у обоих Ядер не меньше hq_min искр, планет у сторон почти поровну (raznica).
 export function perelom(T, pobedil, V) {
   const L = T.L.map(x => ({ ...x, p: pobedil === 1 ? x.q : 1 - x.q })), hq = m => m.d[0][4] >= V.hq_min && m.d[1][4] >= V.hq_min, plan = (m, v) => m.d.filter(d => d[3] === v).length;
-  const god = x => x.p >= V.dolya_ot && hq(x.m) && Math.abs(plan(x.m, 1) - plan(x.m, 2)) <= V.raznica; let r = null;
+  const god = (x, ust = 0) => x.p >= V.dolya_ot && hq(x.m) && Math.abs(plan(x.m, 1) - plan(x.m, 2)) <= V.raznica + ust; let r = null;
   for (const x of L) if (x.p <= V.dolya && god(x)) r = x;
-  if (!r) for (const x of L) if (x.p <= V.dolya_do && god(x) && (!r || x.p < r.p)) r = x;
+  if (!r) for (const x of L) if (x.p <= V.dolya_do && god(x, 1) && (!r || x.p < r.p)) r = x;
   if (!r) return null;
   const nazad = []; let p = r.p; for (let i = L.indexOf(r) - 1; i >= 0 && nazad.length < V.nazad; i--) if (L[i].p <= p - V.nazad_shag && hq(L[i].m)) { nazad.push(L[i].m); p = L[i].p; } // миги пораньше: там проигравший ещё был сильнее
   return { p: r.p, q: r.q, m: r.m, nazad };
@@ -42,16 +42,19 @@ export const klyuch = KEY;
 // o.vec — миги, ждущие своего утра; o.sp — миг, что зовёт сейчас: ключ боя, заход n, день прихода; o.vz — { ключ: сколько заходов взято }; o.ruka — почерк игрока (ten.js).
 export function sozdat(K) {
   const sut = t => Math.floor((t - new Date(t).getTimezoneOffset() * 60000 - K.V().granica_ch * 3600000) / 86400000), seg = () => sut(K.chas());
-  const chit = () => { const o = K.hran(KEY) || {}; return { vec: Array.isArray(o.vec) ? o.vec : [], sp: o.sp || null, vz: o.vz || {}, ruka: o.ruka || null, fora: +(o.fora ?? K.V().fora[2]) }; }, pisat = o => K.hran(KEY, o);
-  // Самый острый миг из прошлых дней, сначала новые места. Сегодняшние ждут утра
-  const luchshij = (o, d) => o.vec.filter(x => x.d < d).sort((a, b) => (o.vz[a.k] || 0) - (o.vz[b.k] || 0) || b.nak - a.nak)[0] || null;
+  const chit = () => { const o = K.hran(KEY) || {}; return { vec: Array.isArray(o.vec) ? o.vec : [], sp: o.sp || null, vz: o.vz || {}, ruka: o.ruka || null, fora: +(o.fora ?? K.V().fora[2]), nd: Array.isArray(o.nd) ? o.nd : [], cep: o.cep || null, ob: o.ob || '' }; }, pisat = o => K.hran(KEY, o);
+  // Обещанный на доме миг, а без обещания — самый острый из прошлых дней, сначала новые места. Сегодняшние ждут утра
+  const luchshij = (o, d) => o.vec.filter(x => x.d < d).sort((a, b) => (b.k === o.ob) - (a.k === o.ob) || (o.vz[a.k] || 0) - (o.vz[b.k] || 0) || b.nak - a.nak)[0] || null;
   const polozhit = (o, x) => { o.vec = [...o.vec.filter(q => q.k !== x.k), x].sort((a, c) => c.d - a.d || c.nak - a.nak).slice(0, K.V().pomnit); };
-  // Утро: миг, не давшийся posle_popytok раз вчера или раньше, уступает место другому
-  function utro() { const o = chit(), d = seg(); let izm = false; if (o.sp && o.sp.pop >= K.V().posle_popytok && o.sp.pd < d) { o.sp = null; izm = true; } if (!o.sp) { const s = luchshij(o, d); if (s) { o.vec = o.vec.filter(x => x !== s); o.sp = { n: 1, ...s, d, pop: 0 }; izm = true; } } if (izm) pisat(o); return o; }
+  // Утро: миг, не давшийся вдвое больше posle_popytok раз вчера или раньше, уступает место другому
+  function utro() { const o = chit(), d = seg(); let izm = false; if (o.sp && o.sp.pop >= 2 * K.V().posle_popytok && o.sp.pd < d) { o.sp = null; izm = true; } if (!o.sp) { const s = luchshij(o, d); if (s) { o.vec = o.vec.filter(x => x !== s); o.sp = { n: 1, ...s, d, pop: 0 }; o.ob = ''; izm = true; } } if (izm) pisat(o); return o; }
   return {
     // Миг, который ждёт сейчас; null — звать некуда. pob: 1 — вчера победил игрок (зовём с той стороны), 2 — проиграл (верни этот миг)
-    tochka() { const s = utro().sp; return s && { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob }; },
-    zavtra() { const o = utro(), s = o.sp ? null : luchshij(o, seg() + 1); return s && { k: s.k, n: s.n || 1, m: s.m, pob: s.pob }; }, // что придёт завтра, если сегодня звать больше некуда
+    tochka() { const s = utro().sp; return s && { k: s.k, n: s.n, pop: s.pop, m: s.m, b: s.b, pl: s.pl || s.k, zk: s.zk, zakon: s.zakon, semya: s.semya, pob: s.pob, imya: s.imya }; },
+    zavtra() { const o = utro(), s = o.sp ? null : luchshij(o, seg() + 1); if (s && o.ob !== s.k) { o.ob = s.k; pisat(o); } /* показали — значит обещали */ return s && { k: s.k, n: s.n || 1, m: s.m, pob: s.pob, imya: s.imya }; }, // что придёт завтра, если сегодня звать больше некуда
+    // «Четыре подряд»: n — сколько мигов уже собрано, cep — готовая цепочка: { migi, i — с какого мига продолжать, t — лучшее время, s — сколько уже шёл недоигранный бой, igral }
+    nedelya: () => { const o = chit(); return { n: o.nd.length, cep: o.cep }; },
+    zveno(i, pobeda, t) { const o = chit(), f = o.cep; if (!f) return; f.igral = 1; f.i = pobeda ? 0 : i; f.s = pobeda ? 0 : Math.round(t); if (pobeda && (!f.t || t < f.t)) f.t = Math.floor(t); pisat(o); },
     vzyatye: () => chit().vz, ruka: () => chit().ruka, fora: () => chit().fora,
     // Обычный бой кончился: L — перелом (perelom), r — почерк после боя
     boj(b, L, r) { const o = chit(); if (r) o.ruka = r; if (L && !(o.sp && o.sp.k === b.k)) { const byl = o.vec.find(q => q.k === b.k); if (!byl || byl.nak <= L.nak) polozhit(o, { ...b, m: L.m, nazad: L.nazad, pob: L.pob, nak: o2(L.nak), d: seg() }); } pisat(o); },
@@ -59,7 +62,7 @@ export function sozdat(K) {
     itog(pobeda, L) {
       const V = K.V(), o = chit(), s = o.sp; if (!s) return null; o.fora = o2(Math.max(V.fora[0], Math.min(V.fora[1], o.fora + V.shag * (pobeda ? 1 - V.dolya_igroka : -V.dolya_igroka))));
       if (!pobeda) { s.pop++; s.pd = seg(); if (s.pop % V.posle_popytok === 0 && s.nazad && s.nazad.length) s.m = s.nazad.shift(); /* не выходит — миг отступает раньше, туда, где ты был сильнее */ pisat(o); return { vzyal: false, k: s.k, n: s.n }; }
-      o.vz[s.k] = Math.max(o.vz[s.k] || 0, s.n); o.sp = null; const otvet = !!L && s.n < V.zahodov; if (otvet) { const { pd, ...b } = s; polozhit(o, { ...b, m: povernut(L.m), nazad: L.nazad.map(povernut), pob: 1, n: s.n + 1, nak: o2(L.nak || 0), d: seg() }); } pisat(o); return { vzyal: true, k: s.k, n: s.n, otvet };
+      o.vz[s.k] = Math.max(o.vz[s.k] || 0, s.n); const Vn = V.nedelya, sobrano = o.nd.push({ k: s.k, m: s.m, b: s.b, zk: s.zk, zakon: s.zakon, semya: s.semya }) >= Vn.migov; if (sobrano) { o.cep = { migi: o.nd, t: 0, i: 0 }; o.nd = []; } o.sp = null; const otvet = !!L && s.n < V.zahodov; if (otvet) { const { pd, ...b } = s; polozhit(o, { ...b, m: povernut(L.m), nazad: L.nazad.map(povernut), pob: 1, n: s.n + 1, nak: o2(L.nak || 0), d: seg() }); } pisat(o); return { vzyal: true, k: s.k, n: s.n, otvet, sobrano };
     },
   };
 }
