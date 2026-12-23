@@ -36,4 +36,4 @@ export function zapech({ p, N, M, h }, T) {
   const r1 = Math.max(1, Math.round(W * T.svech[0])), r2 = Math.round(W * T.svech[1]), b1 = mylo(D, r1), b2 = mylo(D, r2), O = new Uint8Array(W * H * 4), L = 255 / Math.log1p(T.yarko * T.predel), k = v => Math.min(255, Math.log1p(v * T.yarko) * L); for (let q = 0; q < W * H; q++) { O[q * 4] = k(D[q]); O[q * 4 + 1] = k(b1[q]); O[q * 4 + 2] = k(b2[q]); O[q * 4 + 3] = 255; }
   return { O, W, H }; }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const t = performance.now(), T = e.data.T, o = zapech(stech(e.data.kl, e.data.sv, e.data.zerno, T), T); self.postMessage({ n: e.data.n, ms: performance.now() - t, ...o }, [o.O.buffer]); };
-;(globalThis.__sb || (globalThis.__sb = {}))['8eadabb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['461e5eb'] = 1;

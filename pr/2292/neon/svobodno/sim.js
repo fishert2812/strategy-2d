@@ -1,6 +1,6 @@
-import { sozdat as sozdatSN } from './sverhnovaya.js?b=8eadabb';
-import * as STR from './strazhi.js?b=8eadabb'; // стражи: своё правило и вторая жизнь (D.strazh)
-import * as ST from './stavka.js?b=8eadabb'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
+import { sozdat as sozdatSN } from './sverhnovaya.js?b=461e5eb';
+import * as STR from './strazhi.js?b=461e5eb'; // стражи: своё правило и вторая жизнь (D.strazh)
+import * as ST from './stavka.js?b=461e5eb'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
 
@@ -63,7 +63,7 @@ export const rPop = (D, d) => d.rk != null ? D.svob.r_pop * d.rk : (d.tip === 'h
 // Зеркала: участки бокового края, которые отражают искру { s: −1 левый | 1 правый, y0, y1 }. Край вне зеркала искру гасит. У поля автора: sv.zerkala (одна половина, вторую строит симметрия) или — для мотивов с отскоком (svob.zerkala.motivy) — оба края целиком.
 // Расстояние от точки до отрезка между Ядрами (svob.kamni.ot_osi).
 const osHq = (doma, x, y) => { const h = doma.filter(d => d.tip === 'hq'); if (h.length < 2) return 1e9; const ax = h[1].x - h[0].x, ay = h[1].y - h[0].y, L2 = ax * ax + ay * ay || 1, u = Math.max(0, Math.min(1, ((x - h[0].x) * ax + (y - h[0].y) * ay) / L2)); return Math.hypot(x - h[0].x - ax * u, y - h[0].y - ay * u); };
-export function svAvtor(sv, D) { const kamni = [], portaly = [], zerkala = []; if (!sv) return { kamni, portaly, zerkala }; if (D && D.svob.yasno) { const p = (sv.portaly || [])[0]; sv = p ? { ...sv, portaly: [{ a: p.a, b: [-p.a[0], -p.a[1]] }], zerkala: [], motivy: [] } : sv; } // «Ясное поле» (галочка sv_yasno): на поле не больше одного предмета — одна пара порталов или зеркало
+export function svAvtor(sv, D) { const kamni = [], portaly = [], zerkala = []; if (!sv) return { kamni, portaly, zerkala };
   const Z = D && D.svob.zerkala, V = D ? D.pole.vys / 2 : 7.75; if (sv.zerkala) for (const z of sv.zerkala) { zerkala.push({ s: z.s, y0: z.y0, y1: z.y1 }, { s: -z.s, y0: -z.y1, y1: -z.y0 }); } else if (Z && (sv.motivy || []).some(m => Z.motivy.includes(m))) zerkala.push({ s: -1, y0: -V, y1: V }, { s: 1, y0: -V, y1: V });
   for (const k of sv.kamni || []) { const cx = k.cx || 0, cy = k.cy || 0; kamni.push(k.R ? { cx, cy, R: k.R, f: k.f || 0, w: k.w, r: k.r } : { cx, cy, r: k.r }); if (!k.R && !cx && !cy) continue; kamni.push(k.R ? { cx: -cx, cy: -cy, R: k.R, f: (k.f || 0) + Math.PI, w: k.w, r: k.r } : { cx: -cx, cy: -cy, r: k.r }); }
   const para = (a, b) => { const i = portaly.length, cv = (i / 2) % 2; portaly.push({ x: a[0], y: a[1], para: i + 1, cv }, { x: b[0], y: b[1], para: i, cv }); };
@@ -82,9 +82,8 @@ function svobPole(D, seed, doma) {
   const T = C.portal; if (r() < T.shans) for (let j = 0; j < 60; j++) { const x = (r() * 2 - 1) * (P.shir / 2 - T.r - 0.3), y = -(T.y[0] + r() * (T.y[1] - T.y[0]));
 
     const chisto = (x, y) => daleko(x, y, T.r + T.ot_planety) && !kamni.some(k => { const L = Math.hypot(k.cx - x, k.cy - y) - (k.R || 0); return Math.abs(L) < k.r + T.r + 0.4; });
-    if (Math.abs(x) < T.ot_osi || !chisto(x, y) || !C.yasno && !chisto(-x, y)) continue; portaly.push({ x, y, para: 1, cv: 0 }, { x, y: -y, para: 0, cv: 0 }, { x: -x, y: -y, para: 3, cv: 1 }, { x: -x, y, para: 2, cv: 1 }); break; } // две пары «низ ↔ верх» по своей стороне поля: портал переносит искру вверх или вниз, вбок не сдвигает. Пара наискось дала бы из Ядра прямой путь в Ядро соперника
+    if (Math.abs(x) < T.ot_osi || !chisto(x, y) || !chisto(-x, y)) continue; portaly.push({ x, y, para: 1, cv: 0 }, { x, y: -y, para: 0, cv: 0 }, { x: -x, y: -y, para: 3, cv: 1 }, { x: -x, y, para: 2, cv: 1 }); break; } // две пары «низ ↔ верх» по своей стороне поля: портал переносит искру вверх или вниз, вбок не сдвигает. Пара наискось дала бы из Ядра прямой путь в Ядро соперника
   const zerkala = [], Zk = C.zerkala; if (Zk && r() < Zk.shans) { const dl = Zk.dlina[0] + r() * (Zk.dlina[1] - Zk.dlina[0]), yc = (r() * 2 - 1) * Zk.y, sd = r() < 0.5 ? -1 : 1; zerkala.push({ s: sd, y0: yc - dl / 2, y1: yc + dl / 2 }, { s: -sd, y0: -yc - dl / 2, y1: -yc + dl / 2 }); } // случайное поле: пара зеркал на краях (или ни одного)
-  if (C.yasno && portaly.length) { portaly.length = 2; portaly[1] = { ...portaly[1], x: -portaly[0].x, y: -portaly[0].y }; zerkala.length = 0; } // «Ясное поле»: одна пара наискосок, поровну обоим
   return { kamni, portaly, zerkala };
 }
 // Один шаг свободной искры w. Вернёт 0 — летит дальше; { dom } — вошла в планету; 'kamen' — сгорела о камень; 'mimo' — ушла за край. zhivaya: настоящая искра пишет события, пробная (луч прицела) — нет.
@@ -501,4 +500,4 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
 // Ядро догоняет (svob.dogon): у кого планет меньше, у того Ядро растёт быстрее — на za_planetu за каждую планету отставания, не больше max. Отрыв к 20-й секунде не решает партию сам.
 export const dogon = (S, D, kto) => { const G = D.svob.dogon; if (!G || !G.vkl) return 1; let r = 0; for (const d of S.doma) if (d.vlad && d.tip !== 'hq') r += d.vlad === kto ? -1 : 1; return Math.min(G.max, 1 + G.za_planetu * Math.max(0, r)); };
 export const sila = (S, kto) => S.doma.reduce((s, d) => s + (d.vlad === kto ? d.n : 0), 0) + S.voiny.reduce((s, w) => s + (w.vlad === kto ? 1 : 0), 0);
-;(globalThis.__sb || (globalThis.__sb = {}))['8eadabb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['461e5eb'] = 1;

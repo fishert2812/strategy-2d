@@ -61,4 +61,4 @@ export function sozdat(koren, P, chetkost = 1.5) {
     V.tryas = Math.max(0, V.tryas - dt * 1.6); V.vsp = Math.max(0, V.vsp - dt * 2.2); const s = V.tryas * V.tryas * 0.35, tx = Math.sin(vr.value * 71) * s, ty = Math.cos(vr.value * 83) * s; kam.position.set(tx, ty, 0); kop.uniforms.sd.value.set(tx * 0.004, ty * 0.004); kop.uniforms.v.value = V.vsp * 1.6; r.render(sc, kam); V.sdvig = [-tx * V.m, ty * V.m]; V.n = 0; };
   V.ubrat = () => { pl.g.dispose(); sv.g.dispose(); cel.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
   V.razmer(); return V; }
-;(globalThis.__sb || (globalThis.__sb = {}))['8eadabb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['461e5eb'] = 1;
