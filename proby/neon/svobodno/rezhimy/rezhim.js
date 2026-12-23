@@ -42,7 +42,7 @@ export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru', set = 
   const pokrasit = (q, vlad, ug) => { q.byl = q.vlad; q.vlad = vlad; q.zal = 0; q.zug = ug; };
 
   // Сочность (sochno_igr.js): тело планет отвечает на события. Галочка снята — вызовы пустые. pravila — как эта игра снимает искры: по ним видно, какая искра решающая.
-  const SO = SOCH.sozdat({ C: sochC, V, CVET, kakoj: k, zv: vyhod, pokrasit, pravila: grozd ? { svoiMimo: true, radius: (S, d) => d.r, ves: (S, w, d) => d.tip === 'hq' ? 1 / S.Z.bronya : 1, beretsya: n => n < 1 - 1e-6 } : { radius: B.radius, ves: (S, w, d) => B.cherezStenu(S, d) && !w.otsk ? 0 : w.ves / B.bronya(S, d), beretsya: n => n < 0 } });
+  const SO = SOCH.sozdat({ C: sochC, V, CVET, kakoj: k, zv: vyhod, pokrasit, pravila: grozd ? { svoiMimo: true, radius: (S, d) => d.r, ves: (S, w, d) => d.tip === 'hq' ? 1 / S.Z.bronya : 1, beretsya: n => n < 1 - 1e-6 } : { radius: B.radius, ves: (S, w, d) => B.cherezStenu(S, d) && !w.otsk ? 0 : w.ves / B.bronya(S, d), beretsya: n => n < 1 - 1e-6 } });
   zamenit(SO.est ? { zalp() {}, udar() {}, zahvat() {}, zveno() {}, obval() {} } : {});
 
   // ── События боя → свет, звук, толчок ──
