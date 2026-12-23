@@ -67,6 +67,15 @@ final class Proba: XCTestCase {
         masshtab = app.frame.width / max(1, chislo(s["shir"]))
         let kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
         tochka(kn.first, kn.last).tap()
+        // бой не начался за 15 с: страница касание видела — это ошибка игры, красное; не видела ничего — касание потерял симулятор, повторяем один раз
+        let dokogo = Date().addingTimeInterval(15)
+        while Date() < dokogo && (sost()["boj"] as? Bool) != true { usleep(100_000) }
+        if (sost()["boj"] as? Bool) != true {
+            let sob = sost()["sob"] as? String ?? ""
+            if !sob.isEmpty { proval("касание «Играть» дошло до страницы, а бой не начался: \(sob)") }
+            pishi("касание «Играть» до страницы не дошло (симулятор), повторяю")
+            tochka(kn.first, kn.last).tap()
+        }
         _ = zhdat("поле боя") { ($0["boj"] as? Bool) == true && chislo($0["t"]) > 0.5 }
         // сторож в соседнем потоке: звёзды записаны — приложение убито тут же, не дожидаясь конца жеста
         let pid = Int32(dom().last ?? "") ?? 0
@@ -136,6 +145,32 @@ final class Proba: XCTestCase {
         let z = s["zapas"] as? [String: Any] ?? [:]
         if (z["put"] as? String) != "vosstanovil" || chislo(z["n_tel"]) != 0 { proval("localStorage не был стёрт или прогресс вернул не родной запас") }
         kadr("sim_karta_posle")
+    }
+
+    /// Редкий сбой 22.12: «Играть» молчит. Шесть запусков, в каждом одно касание; события пальца — в паспорт (click* — нажала сама игра, kasanie.js).
+    func testC_Kasaniya() {
+        if !tekst("pasport.txt").contains("запуск 3, данные сайта стёрты") { proval("до касаний не дошли: прогресс не проверен") }
+        let bez = kasaniya(6, "")
+        if bez > 1 { proval("до страницы не дошло \(bez) касаний из 6") }
         pishi("ИТОГ: зелёное")
+    }
+    /// n запусков, в каждом одно касание «Играть». Возвращает, сколько касаний не дошло до страницы; дошло, а бой не начался — красное.
+    func kasaniya(_ skolko: Int, _ imya: String) -> Int {
+        var bez = 0, sama = 0, molchit = 0
+        for n in 1...skolko {
+            app.terminate()
+            let s = zapustit(), kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
+            masshtab = app.frame.width / max(1, chislo(s["shir"]))
+            tochka(kn.first, kn.last).tap()
+            let d = Date().addingTimeInterval(15)
+            while Date() < d && (sost()["boj"] as? Bool) != true { usleep(100_000) }
+            let q = sost(), sob = q["sob"] as? String ?? "", da = (q["boj"] as? Bool) == true
+            pishi("касание \(n) из \(skolko) \(imya): бой \(da ? "ДА" : "НЕТ"); страница видела: \(sob.isEmpty ? "ничего" : sob)")
+            if sob.contains("click*") { sama += 1 }
+            if da { continue }
+            if sob.isEmpty { bez += 1 } else { molchit += 1; proval("касание \(n) \(imya): палец дошёл до страницы, а бой не начался: \(sob)") }
+        }
+        pishi("ИТОГ КАСАНИЙ \(imya): \(skolko), до страницы не дошло \(bez), дошло и промолчало \(molchit), игра нажала сама \(sama)")
+        return bez
     }
 }

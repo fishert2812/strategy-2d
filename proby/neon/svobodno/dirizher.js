@@ -5,17 +5,17 @@
 // Партия сама меряет игрока: где x нашёл равновесие — там мера для следующей партии (posle). Ходы делает natyag.shag.
 import * as NT from './natyag.js';
 import * as MK from './merka.js';
-import { poslat, sila, vesVoina, botZhest } from './sim.js';
+import { poslat, sila, vesVoina, botZhest, bronya } from './sim.js';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Выключатель: dirizher.json → chasy_vkl. 1 — «Часы соперника» и всё, что с ними пришло (волны, память поражений, защита Ядра в начале, широкий ход «Зеркала»); 0 — подстройка как до 22.12 (ariz_chasy_2212.md).
 const PREZHNIE = new WeakMap();
-const chisla = J => { if (J.chasy_vkl) return J; let P = PREZHNIE.get(J); if (!P) { P = { ...J, chasy: null, volny: null, neudachi: null, kiVniz: J.ki, yadro_s: 0, zerk: J.zerk && { ...J.zerk, strah: J.zerk.strah_bylo } }; PREZHNIE.set(J, P); } return P; };
+const chisla = J => { if (J.chasy_vkl) return J; let P = PREZHNIE.get(J); if (!P) { P = { ...J, chasy: null, volny: null, neudachi: null, razmen: null, kiVniz: J.ki, yadro_s: 0, yadro_rano: null, zerk: J.zerk && { ...J.zerk, strah: J.zerk.strah_bylo } }; PREZHNIE.set(J, P); } return P; };
 // o: { th — мера игрока (по ней сила ума соперника), x — натяг «Мерки» на старте, temp — темп игрока из прошлых партий, uroven — 0..4 или 'boss', proigr — поражений на уровне, blok — номер блока (лестница походом) }
 export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const vn = Math.min(J.vnizMax, (o.uroven === 'boss' ? (Array.isArray(J.vnizBoss) ? J.vnizBoss[cl(Math.round((o.blok || 3) / 3) - 1, 0, J.vnizBoss.length - 1)] : J.vnizBoss) : J.vniz[cl(+o.uroven || 0, 0, J.vniz.length - 1)]) + J.vnizProigr * (o.proigr || 0));
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
-  T.dz = { pg, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
+  T.dz = { pg, yadro_s: J.yadro_rano && (o.blok || 99) <= J.yadro_rano.do_bloka ? J.yadro_rano.s : J.yadro_s, volny: J.volny && (o.blok || 99) >= (J.volny.s_bloka || 0) ? ((o.blok || 99) < J.volny.raz_s_bloka ? { ...J.volny, raz: 0 } : J.volny) : null, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
   return T.dz;
 }
 const temp = (J, Z, S) => cl(Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу
@@ -34,7 +34,7 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   if (S.itog) return; const Z = T.dz, a = sila(S, 1), b = sila(S, 2), d = a / (a + b || 1), urok = D.urok && D.urok.temp_k;
   if (S.poslano !== Z.posl) { const p = S.poslT - Z.poslT; if (p > 0.3 || !Z.n) { Z.tp = cl(Z.n ? (1 - J.temp.novoe) * Z.tp + J.temp.novoe * p : Math.max(p, J.temp.ot), J.temp.ot, J.temp.do); Z.n++; } Z.posl = S.poslano; Z.poslT = S.poslT; }
   const zapas = Z.pg ? J.neudachi.cel * Z.pg : 0; // после поражений на этом бою соперник раньше пугается за игрока и отпускает выше
-  const W = J.volny; // волны: испуг → отпустил → снова давит; помощь после испуга не ползёт до победы сама, развязку решает рука игрока
+  const W = Z.volny; // волны: испуг → отпустил → снова давит; помощь после испуга не ползёт до победы сама, развязку решает рука игрока
   if (Z.faza === 'davit' && (d <= J.strah + zapas && (!W || S.t >= W.ne_ranshe_s) || S.t - (Z.davT || 0) >= (Z.nv ? W.davit_s : J.davit_s))) { Z.faza = 'razv'; Z.razvT = S.t; Z.ispug = d <= J.strah + zapas; if (Z.ispug) Z.isT = S.t; }
   else if (W && Z.faza === 'razv' && Z.ispug && (Z.nv || 0) < W.raz && (d >= W.otpustil + zapas || S.t - Z.razvT >= W.s && d >= W.rovno)) { Z.faza = 'davit'; Z.davT = S.t; Z.nv = (Z.nv || 0) + 1; }
   const cel = Math.min(J.dMax, zapas + (Z.faza === 'davit' ? J.dDavit : Z.ispug ? Math.min(W ? W.do : 1, Z.dRazv + J.dRost * (S.t - Z.razvT)) : J.dRovno + J.dRost * Math.max(0, S.t - J.dolgo_s))), spit = S.t - Z.poslT > J.spit_s;
@@ -51,8 +51,9 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
     const hq = S.doma.find(q => q.tip === 'hq' && q.vlad === 1), n = hq ? ryvok(J, S, D, Z.vol ? Math.max(J.vol.ostatok, hq.n * J.vol.ostDolya) : Math.max(2, J.vol.ostatok * D.doma.hq.potolok / 60)) : 0;
     if (n) { Z.vol++; Z.volT = S.t; T.hodT = J.vol.pauza_s; T.bezHqDo = S.t + J.vol.hq_pauza_s; } }
   if (!urok && Z.faza === 'razv' && d >= Math.max(J.otch.naDne, J.otch.dolya - J.otch.spad * (S.t - Z.razvT)) && Z.x < Z.x0 && S.t - (Z.otchT ?? -99) >= J.otch.pauza_s) vylazka(J, Z, S, D);
-  if (J.yadro_s && S.t < J.yadro_s && !S.bilYadro) T.bezHqDo = Math.max(T.bezHqDo || 0, S.t + dt); // первые yadro_s секунд соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро: мгновенное поражение ничему не учит
+  if (Z.yadro_s && S.t < Z.yadro_s && !S.bilYadro) T.bezHqDo = Math.max(T.bezHqDo || 0, S.t + dt); // первые yadro_s секунд (в ранних блоках yadro_rano.s) соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро: мгновенное поражение ничему не учит
   const bylo = T.hodT; NT.shag(NJ, T, S, D, dt);
+  if (J.razmen && !urok) razmen(J.razmen, Z, S, D, d, spit);
   if (!urok && T.hodT > bylo) { const tp = temp(J, Z, S); if (J.pauza.strogo) T.hodT = Math.max(T.hodT, tp); if (T.hodT < tp - 1e-9) Z.bystree++; } // бот сходил: следующий ход не раньше живого темпа игрока
 }
 // «Часы соперника» (dirizher.json → chasy, design/neon_svobodno/ariz_chasy_2212.md): натяг сдвигает не одну паузу, а всё его время — как он думает, так у него и растут искры (sim.js: S.hod2).
@@ -80,6 +81,15 @@ function vylazka(J, Z, S, D) {
   const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2); if (!hq || hq.n < J.otch.min * D.doma.hq.potolok) return;
   const c = S.doma.filter(d => d.vlad === 1 && d.tip !== 'hq').sort((a, b) => mezhdu(a, hq) - mezhdu(b, hq))[0]; if (!c) return;
   Z.otchT = S.t; if (poslat(S, D, hq.id, c.id)) S.sob.push({ tip: 'vylazka', dom: c.id });
+}
+// «Размен» (dirizher.json → razmen, design/neon_svobodno/ariz_razmen_2312.md): соперник сильнее и отпускает — он не стоит, а бьёт туда, где устоят. Лишние искры тратятся в деле, игрок отбивается, а не ждёт.
+// Бьёт с самой полной планеты по самому крепкому месту игрока, не больше dolya_celi его защиты: планету этот удар не берёт. Планета соперника после удара пустеет наполовину — это окно для ответа.
+function razmen(R, Z, S, D, d, spit) {
+  if (Z.hodilT == null || S.voiny.some(w => w.vlad === 2)) Z.hodilT = S.t;
+  if (spit || d > R.dolya_sil || S.t < R.ne_ranshe_s || S.t - Z.hodilT < R.stoit_s) return;
+  const krep = q => q.n * bronya(S, D, q), ves = D.kom ? D.kom.max : 1, ot = S.doma.filter(q => q.vlad === 2 && q.n >= R.min).sort((a, b) => b.n - a.n);
+  for (const c of S.doma.filter(q => q.vlad === 1).sort((a, b) => krep(b) - krep(a))) for (const iz of ot) { if (Math.ceil(Math.floor(iz.n) * D.posyl.dolya) * ves > krep(c) * R.dolya_celi) continue; // первая пара, у которой удар слабее защиты и дорога свободна
+    const g = botZhest(S, D, [iz], c); if (poslat(S, D, iz.id, c.id, false, g ? g.t(iz) : null)) { Z.razmenov = (Z.razmenov || 0) + 1; Z.hodilT = S.t; return; } }
 }
 // После партии: мера идёт туда, где партия нашла равновесие. p — как у merka.posle; T — состояние бота этой партии.
 export function posle(J, M, sost, p, S, T) {

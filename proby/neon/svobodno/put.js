@@ -18,5 +18,7 @@ export const ostalos = blk => { if (!blk) return 0; const M = model(), S = sost(
 export const rodilas = (blk, chto) => chto === 'boss' ? klyuchStr((blk.blok - 1) / 3) : chto === 'blok' ? klyuch(blk.blok - 1, 4) : chto === 'uroven' || chto === 'uzel' ? klyuch(blk.blok, blk.uroven - 1) : null;
 // Всего звёзд (плашка «★ N»): записи уровней и стражей; с blk — тот же счёт, что у галактики и итога блока: пройденное без записи даёт 1 ★.
 export const vsegoZvezd = (zvezdy, blk) => { const z = { ...(zvezdy || {}) }; if (blk) { const g = sost(blk, z).gorit; for (const k in g) z[k] = Math.max(g[k], z[k] || 0); } return Object.entries(z).reduce((a, [k, v]) => a + (/^(\d+\.\d|с\d)$/.test(k) ? v : 0), 0); };
+// Взятых боёв похода (бои и стражи): счёт «боёв N из 80». От числа ★ не зависит.
+export const vzyato = (blk, zvezdy) => Object.keys(sost(blk, zvezdy || {}).gorit).filter(k => /^(\d+\.\d|с\d)$/.test(k)).length;
 // Звёзд в блоке: тот же счёт, что у звезды блока в галактике и в строке итога «В блоке N из 15 ★». Пройденный уровень без записи звёзд — 1 ★ (победа), как в sost.
 export const zvBloka = (blk, zvezdy, blok) => { const g = sost(blk, zvezdy || {}).gorit; let q = 0; for (let u = 0; u < 5; u++) q += g[klyuch(blok, u)] || 0; return q; };
