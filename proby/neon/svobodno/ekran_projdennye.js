@@ -12,7 +12,7 @@ const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;',
 // c: { K — ekran_projdennye.json, yaz, kasanie(что), chas?, stop? }
 export function sozdat(c) {
   const K = c.K, M = K.mesta, chas = c.chas || (() => performance.now() / 1000), kor = document.createElement('div'); kor.className = 'dv pb'; kor.style.cssText = 'position:fixed;inset:0'; /* высота экрана известна до прихода стилей */ kor.hidden = true; kor.innerHTML = '<div class="sl"></div>'; document.body.append(kor);
-  const sl = kor.firstChild; let X = null, W = 0, H = 0, st = null, bylo = '', kadrT = 0, vhodT = 0, gotovo = null, zh = null, pov = null, smah = null, listal = 0;
+  const sl = kor.firstChild; let X = null, W = 0, H = 0, otkrT = -9, mesta = null, st = null, bylo = '', kadrT = 0, vhodT = 0, gotovo = null, zh = null, pov = null, smah = null, listal = 0;
   const t1 = (k, v = {}) => String((K[c.yaz] || K.ru)[k]).replace(/\{(\w+)\}/g, (_, n) => esc(v[n] ?? '')), m2 = a => a[1] + (a[0] - a[1]) * Math.max(-.35, Math.min(1.15, (H - 667) / 289));
   const razmer = () => { if (kor.hidden || W === innerWidth && H === kor.clientHeight) return; W = innerWidth; H = kor.clientHeight; if (X) X.razmer(W, H); bylo = ''; if (st) slova(); pusk(); };
   const nadpis = () => st.zhdet ? t1('prodolzhit') : st.strazh ? t1('strazh') : t1('igrat', { n: st.boj });
@@ -25,9 +25,10 @@ export function sozdat(c) {
   const tela = q => { const sh = m2(M.pole_sh), v = m2(M.pole_v), m0 = v / K.vys, m = m0 + (H / K.vys - m0) * q, y = m2(M.pole) + v / 2 + (H / 2 - m2(M.pole) - v / 2) * q, o = [];
     for (const d of (st.pole || {}).doma || []) { const x = W / 2 + d.x * m; if (q || Math.abs(d.x * m) <= sh / 2) o.push({ x, y: y - d.y * m, r: (d.r || .62) * m * K.krupnee, vlad: d.vlad | 0, znak: null, chislo: null }); } return o; };
   function kadr() { kadrT = 0; if (kor.hidden || !st || !X) return; const t = chas(), p = vhodT ? Math.min(1, (t - vhodT) / K.s.vhod) : 0, q = p * p * (3 - 2 * p);
-    if (X.moj(kor, t)) { X.G.ris([{ x: -900, y: 0, r: 10, cvet: [0, 0, 0], rost: 0, svet: 0, tiho: 0, zerno: 1 }, { x: -900, y: 0, r: 10, cvet: [0, 0, 0], rost: 0, svet: 0, tiho: 0, zerno: 2 }], t); X.P.smena = K.s.smena; X.P.ris(tela(q), t, 1); }
+    if (X.moj(kor, t)) { const T = tela(q), qo = Math.min(1, (t - otkrT) / .35), gde = (v, y0) => { const d = T.filter(b => b.vlad === v).sort((a, b) => b.r - a.r)[0]; return d ? { x: d.x, y: d.y, r: d.r * 1.6 } : { x: W / 2, y: y0, r: 12 }; }, kl = (m, cvet, zerno) => ({ ...m, cvet: cvet.map(c => c * (1 - qo)), rost: 1 - qo, svet: .4 * (1 - qo), tiho: 1 - qo, zerno });
+      const ya = kl(gde(1, H * .6), [.1, .72, .88], 3), dr = kl(gde(2, H * .3), [.95, .2, .44], 2); mesta = [{ x: ya.x, y: ya.y, r: ya.r }, { x: dr.x, y: dr.y, r: dr.r }]; X.zapomnit(ya, dr, t); /* клетки прежнего экрана сжимаются в два Ядра поля и гаснут; назад вырастают из них же */ X.G.ris([ya, dr], t); X.P.smena = K.s.smena; X.P.ris(tela(q), t, 1); }
     if (vhodT && p >= 1) { const g = gotovo; gotovo = null; if (g) g(); if (!c.stop) return; }
-    if (!c.stop && (vhodT || X.P.zhivo(t) || chas() - listal < K.s.smena + .1)) kadrT = requestAnimationFrame(kadr); }
+    if (!c.stop && (vhodT || X.P.zhivo(t) || t - otkrT < .45 || chas() - listal < K.s.smena + .1)) kadrT = requestAnimationFrame(kadr); }
   const pusk = () => { if (c.stop) return; if (!kadrT) kadrT = requestAnimationFrame(kadr); }, list = k => { if (!st || vhodT || (k === 'sled' ? st.posl : st.pervyj)) return false; listal = chas(); c.kasanie(k); return true; };
   const brosit = () => { if (pov) { clearTimeout(pov.t); clearInterval(pov.i); pov = null; } if (zh) { clearTimeout(zh.t); zh.b.classList.remove('zh'); zh = null; } };
   kor.addEventListener('pointerdown', e => { if (!st || vhodT) return; const s = e.target.closest('.str'), g = e.target.closest('.gl.ud'), r = e.target.closest('.ram'); brosit();
@@ -43,6 +44,6 @@ export function sozdat(c) {
     c.kasanie(k); });
   addEventListener('resize', razmer);
   return { kor, kadr, otkryt: () => !kor.hidden, sost: () => ({ vhod: !!vhodT, tel: st && X ? tela(0).length : 0 }),
-    vid(n) { const srazu = kor.hidden; X = holst(); st = n; kor.hidden = false; if (srazu) { vhodT = 0; kor.classList.remove('vhod'); if (X) { X.otkryt(kor, chas()); X.P.zabyt(); } W = H = 0; razmer(); if (c.stop) kadr(); } else { slova(); pusk(); } },
+    vid(n) { const srazu = kor.hidden; X = holst(); st = n; kor.hidden = false; if (srazu) { vhodT = 0; kor.classList.remove('vhod'); if (X) { otkrT = chas(); X.otkryt(kor, otkrT); X.P.zabyt(); } W = H = 0; razmer(); if (c.stop) kadr(); } else { slova(); pusk(); } },
     vhod(g) { if (!st || vhodT) return; brosit(); gotovo = g; vhodT = chas(); kor.classList.add('vhod'); pusk(); },
-    zakryt() { brosit(); kor.hidden = true; kor.classList.remove('vhod'); st = null; bylo = ''; vhodT = 0; gotovo = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
+    zakryt() { brosit(); if (X && mesta && !kor.hidden && !vhodT) X.zapomnit({ ...mesta[0] }, { ...mesta[1] }, chas()); /* следующий экран поднимет клетки с Ядер этого поля */ mesta = null; kor.hidden = true; kor.classList.remove('vhod'); st = null; bylo = ''; vhodT = 0; gotovo = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
