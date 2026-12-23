@@ -44,7 +44,8 @@ export function sozdat({ N, koren, spokojno }) {
     krupno: () => { const t = getComputedStyle(koren).transform; return t === 'none' ? 1 : new DOMMatrix(t).a; }, vstat() { clearTimeout(kachT); koren.style.transition = koren.style.transform = ''; },
     // Вход: сначала стоит сеть, поле отдаёт свой первый кадр (snimokPolya), и камера ныряет
     vhod({ p, r, cvet, T, s0, gotovo, gde, metki }) { pusk({ gde, metki, p, r, cvet, T: spokojno ? 0.01 : T, s0, gotovo, zhdet: true, gasnet: true, kuda: document.body }); },
-    snimokPolya(q) { if (!P || !P.zhdet) return; pole = holst(W * D, H * D); pole.getContext('2d').drawImage(q, 0, 0, pole.width, pole.height); sobratKletku(P.cvet); blizhe(P.p); P.zhdet = false; },
+    snimokPolya(q) { if (!P || !P.zhdet) return; pole = holst(W * D, H * D); pole.getContext('2d').drawImage(q, 0, 0, pole.width, pole.height); sobratKletku(P.cvet); if (!set.b) blizhe(P.p); P.zhdet = false; },
+    zaranee() { blizhe(set.ot.p); }, // кусок ткани у клетки готов ещё до поля: пока оно считается, время не пропадает
     // Выход: поле, каким его оставили, сворачивается в клетку. Лист стоит в доме под кнопками: «Играть» работает сразу
     vyhod({ p, r, cvet, T, q, dy = 0, gotovo }) { pole = holst(W * D, H * D); pole.getContext('2d').drawImage(q, 0, -dy * D, pole.width, pole.height); sobratKletku(cvet); blizhe(p); pusk({ p, r, cvet, T: spokojno ? 0.01 : T, nazad: true, gotovo, gasnet: true, kuda: koren }); },
     info: () => P && { nazad: !!P.nazad, p: P.p, zhdet: !!P.zhdet, kadrov: P.kadrov, u: lim(P.put / P.T) },
