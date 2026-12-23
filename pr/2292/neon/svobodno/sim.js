@@ -1,6 +1,6 @@
-import { sozdat as sozdatSN } from './sverhnovaya.js';
-import * as STR from './strazhi.js'; // стражи: своё правило и вторая жизнь (D.strazh)
-import * as ST from './stavka.js'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
+import { sozdat as sozdatSN } from './sverhnovaya.js?b=22a760b';
+import * as STR from './strazhi.js?b=22a760b'; // стражи: своё правило и вторая жизнь (D.strazh)
+import * as ST from './stavka.js?b=22a760b'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
 
@@ -19,9 +19,9 @@ export function novayaPartiya(D, seed, uroven = 0) {
   const r = rng(seed), P = D.pole;
   const doma = [];
   const dom = (x, y, tip, vlad, n) => { doma.push({ id: doma.length, x, y, tip, vlad, n, ochered: [], strel: 0, udar: 0 }); };
-  dom(0, -P.hq_y, 'hq', 1, D.doma.hq.start);
-  dom(0, P.hq_y, 'hq', 2, D.doma.hq.start);
-  const A = D.urok || D.ur; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json)
+  const A = D.urok || D.ur, yx = A && A.yadro || 0; // поле нарочно, без случая: узел-урок или уровень блока (urovni.json); yadro — сдвиг своего Ядра вбок, чужое стоит зеркально (karty.js)
+  dom(yx, -P.hq_y, 'hq', 1, D.doma.hq.start);
+  dom(-yx || 0, P.hq_y, 'hq', 2, D.doma.hq.start);
   if (A) for (const [x, y, tip, n, zerk, vlad = 0] of A.doma) { dom(x, y, tip, vlad, n); if (zerk) dom(-x, -y, tip, vlad && 3 - vlad, n); } // узел-урок: поле нарочно, без случая
   if (A && A.chervo && D.chervo) { const [x, y, n] = A.chervo, a = doma.length; dom(x, y, 'chervo', 0, n); dom(-x, -y, 'chervo', 0, n); doma[a].para = a + 1; doma[a + 1].para = a; } // урок Червоточины: пара на месте
   const tipy = ['korzina', 'korobok', 'katushka'];
@@ -96,7 +96,7 @@ export const szhChisla = D => { const Z0 = D.svob && D.svob.szhatie; return Z0 &
 export const szhatie = (D, t) => { const Z = szhChisla(D); return Z && Z.vkl && t >= Z.s ? Math.min(1, (t - Z.s) / Z.za_s + 1e-9) : 0; };
 // Осада (svob.osada): чьи силы (искры на планетах) меньше dolya сил соперника, у того Ядро гаснет — за s секунд броня тает до 1, рост Ядра падает до rost; силы вернулись — Ядро разгорается так же. Ядро держит бой, пока он равный, и падает, когда исход ясен.
 export function osada(S, D, dt) { const O = D.svob && D.svob.osada; if (!O || !O.vkl) return; const s = [0, 0, 0]; for (const d of S.doma) if (d.vlad) s[d.vlad] += Math.max(0, d.n); const o = S.osada || (S.osada = [0, 0, 0]); if (D.strazh && STR.podShchitom(S, D)) { o[2] = 0; if (S.tObmen != null) o[1] = 0; return; } /* страж только что взорвался: щит полный */ for (const k of [1, 2]) o[k] = Math.max(0, Math.min(1, o[k] + (s[k] < O.dolya * s[3 - k] ? dt : -dt) / O.s)); if (O.uchenik === false && D.uchenik != null) o[1] = 0; /* уроки блока 1: слитое Ядро новичка не гаснет (шлифовка 18.12: 20–35 с на Ядре «1», потом смерть за 0,3 с) */ }
-const osadaRost = (S, D, d) => { const O = D.svob && D.svob.osada, o = d.tip === 'hq' && S.osada ? S.osada[d.vlad] || 0 : 0; return o && O ? 1 - o * (1 - O.rost) : 1; };
+export const osadaRost = (S, D, d) => { const O = D.svob && D.svob.osada, o = d.tip === 'hq' && S.osada ? S.osada[d.vlad] || 0 : 0; return o && O ? 1 - o * (1 - O.rost) : 1; };
 // Шайба (svob.shajba): искра, погасшая в камне, толкает его по линии «точка удара → центр». В центр — вся сила вперёд, по краю — вбок и слабее (доля — косинус угла между полётом искры и этой линией). Кружащий камень (k.R) стоит на своём круге, если не krug.
 const svTolk = (D, k, w, p) => { const H = D.svob.shajba; if (!H || !H.vkl || k.R && !H.krug) return; if (k.R) { k.cx = p.x; k.cy = p.y; k.R = 0; } const nx = p.x - w.x, ny = p.y - w.y, L = Math.hypot(nx, ny) || 1, c = Math.max(0, (w.ux * nx + w.uy * ny) / L) * H.imp; k.vx = (k.vx || 0) + nx / L * c; k.vy = (k.vy || 0) + ny / L * c; k.kto = w.vlad; };
 // Едущий камень: трение; боковой край отражает там же, где искру (зеркало), иначе — и сверху, снизу — камень встаёт; к Ядру ближе svob.kamni.ot_yadra не подъезжает (вечной пробки нет); въехал в планету — гасит её искры (taran_k за единицу скорости, не больше taran_max) и встаёт; камни бьются друг о друга, как шары.
@@ -498,3 +498,4 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
 // Ядро догоняет (svob.dogon): у кого планет меньше, у того Ядро растёт быстрее — на za_planetu за каждую планету отставания, не больше max. Отрыв к 20-й секунде не решает партию сам.
 export const dogon = (S, D, kto) => { const G = D.svob.dogon; if (!G || !G.vkl) return 1; let r = 0; for (const d of S.doma) if (d.vlad && d.tip !== 'hq') r += d.vlad === kto ? -1 : 1; return Math.min(G.max, 1 + G.za_planetu * Math.max(0, r)); };
 export const sila = (S, kto) => S.doma.reduce((s, d) => s + (d.vlad === kto ? d.n : 0), 0) + S.voiny.reduce((s, w) => s + (w.vlad === kto ? 1 : 0), 0);
+;(globalThis.__sb || (globalThis.__sb = {}))['22a760b'] = 1;

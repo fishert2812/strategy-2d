@@ -51,7 +51,7 @@ export const vZhurnal = o => ({ greben: o.greben, grebenT: +o.grebenT.toFixed(1)
 // Лежит в o.hod (уходит в сохранение партии); hodS и hodN — сумма и число замеров текущего отрезка.
 export function hodShag(o, K, t, moi, ego) {
   const H = K && K.sled; if (!H) return o; if (!o.hod) { o.hod = []; o.hodS = 0; o.hodN = 0; }
-  o.hodS += moi + ego ? (moi - ego) / (moi + ego) : 0; o.hodN++;
+  const dl = moi + ego ? (moi - ego) / (moi + ego) : 0; o.hodS += dl; o.hodN++; if (!(o.hodDno <= dl)) o.hodDno = +dl.toFixed(2); // hodDno — самое глубокое отставание за бой: по нему «Вёл весь бой» честное
   if (t >= (o.hod.length + 1) * H.shag_s) { const v = +(o.hodS / o.hodN).toFixed(2); while (t >= (o.hod.length + 1) * H.shag_s) o.hod.push(v); o.hodS = 0; o.hodN = 0; }
   return o;
 }
@@ -66,11 +66,13 @@ export const vel = s => (s || []).filter(v => v > 0).length;
 // Какой след помнит звезда уровня. z — запись телефона { ключ уровня: { s: след, y: глубина ямы этой победы или 0 } }.
 // Правило: звезда помнит победу с самым глубоким затмением (диск и след — один бой). Среди побед без затмения — ту, где игрок вёл
 // в большем числе частей; при равенстве — новую. Победа хуже записанной запись не меняет.
-export function sledLuchshij(z, kl, s, r) {
+export function sledLuchshij(z, kl, s, r, d) {
   const b = (z || {})[kl], y = r && r.vid === 'venec' ? r.n : 0; if (!s) return z || {};
-  return !b || y > b.y || y === b.y && vel(s) >= vel(b.s) ? { ...(z || {}), [kl]: { s, y } } : z;
+  return !b || y > b.y || y === b.y && vel(s) >= vel(b.s) ? { ...(z || {}), [kl]: d == null ? { s, y } : { s, y, d } } : z;
 }
+// «Вёл весь бой» — только если игрок ни разу не отстал глубже O.vel_dno (z.d — самое глубокое отставание боя; в старой записи его нет — берём худшую часть следа).
 // Знак взятого боя по записи следа { s, y } (ступень 3, шаг Б): затмение, «вёл весь бой», «вырвал в конце», просто бой; '' — победа старая, следа нет.
-export const znak = (z, O) => !z || !z.s ? '' : z.y ? 'venec' : vel(z.s) >= O.vel_ves ? 'vel_ves' : vel(z.s) <= O.vyrval ? 'vyrval' : 'boj';
+export const znak = (z, O) => !z || !z.s ? '' : z.y ? 'venec' : vel(z.s) >= O.vel_ves && (z.d == null ? Math.min(...z.s) : z.d) > -O.vel_dno ? 'vel_ves' : vel(z.s) <= O.vyrval ? 'vyrval' : 'boj';
 // Насколько знак «сильный»: бой без следа первым зовёт переиграть, потом «вырвал», потом обычный.
 export const sila = (z, O) => ['', 'vyrval', 'boj', 'vel_ves', 'venec'].indexOf(znak(z, O));
+;(globalThis.__sb || (globalThis.__sb = {}))['22a760b'] = 1;

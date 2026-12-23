@@ -1,9 +1,9 @@
 // Проба лора «Вспышка» (АРИЗ design/neon_lor/ariz_vspyshka_2312.md): вселенная думает вспышками, и где вспыхнуло, остаётся свет.
 // Всё из настоящих 80 побед похода (boi.json). Небо: от Большого взрыва до сейчас. Мир: поле конца боя сворачивается в шар, на нём твои ходы идут заново.
-import { galaktika, mesto, pyatno, rnd, zvezdy, tumannost, CVS } from '../nebo_igroka.js';
-import { krupinki, sozdatGL } from './svet.js';
-import { Z, zavesti } from './zvuk.js';
-const [K, D] = await Promise.all(['lor.json', 'boi.json'].map(f => fetch(f).then(r => r.json()))), B = D.boi, $ = i => document.getElementById(i);
+import { galaktika, mesto, pyatno, rnd, zvezdy, tumannost, CVS } from '../nebo_igroka.js?b=22a760b';
+import { krupinki, sozdatGL } from './svet.js?b=22a760b';
+import { Z, zavesti } from '../zvuk_vspyshki.js?b=22a760b';
+const [K, D] = await Promise.all(['lor.json?b=22a760b', 'boi.json?b=22a760b'].map(f => fetch(f).then(r => r.json()))), B = D.boi, $ = i => document.getElementById(i);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a));
 const cv = $('fon'), X = cv.getContext('2d'), L = sozdatGL($('gl'), K), G = galaktika(), NEM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W, H, zv; const razmer = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; X.setTransform(d, 0, 0, d, 0, 0); L.razmer(W, H, d); zv = zvezdy(W, H, 190, 0.8, 5, 0.7); }; razmer(); addEventListener('resize', razmer);
@@ -64,3 +64,4 @@ addEventListener('pointermove', e => { const p = S.palec; if (!p || S.vid !== 'm
 addEventListener('pointerup', () => { if (S.palec && S.vid === 'mir' && !S.avto) { S.avto = true; S.m = M.hod + S.u * K.hod_s; S.zvuk = 3; S.j = 0; const b = B[S.i]; while (S.j < b.z.length && b.z[S.j] / b.T <= S.u) S.j += 5; knopki(); slovo(''); } S.palec = null; });
 $('a').onclick = () => S.vid === 'mir' ? vnebo() : nachat(); $('b').onclick = () => { zavesti(); S.vid === 'mir' ? vmir((S.i + 1) % 80, true) : vmir(B.findIndex(b => b.k === '4.2')); };
 slovo('Коснись темноты'); window.__lor = { S, B, M, K, konec, shag, vmir, nachat, stop: () => { shag = null; } }; requestAnimationFrame(kadr);
+;(globalThis.__sb || (globalThis.__sb = {}))['22a760b'] = 1;
