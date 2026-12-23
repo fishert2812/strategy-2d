@@ -236,6 +236,7 @@
  "R":38,
  "drug_r":50,
  "drug_boev":14,
+ "uzel":{"_":"клетка режима (dom_sceny.js): cvet — свой у каждого; vynos — на сколько своих радиусов тянутся волокна; lapok — отростков; obvivka — волокон вокруг тела; drozh — как дрожит волокно; zeren и vetvitsya — доля шагов с зерном и с веткой","cvet":{"_":"#27d8c6","grozd":"#2fe0c0","sverhnovaya":"#ffb347","zagovor":"#a98bff","brosok":"#6fd35c"},"vynos":2.6,"lapok":17,"obvivka":34,"drozh":0.75,"zeren":0.16,"vetvitsya":0.2},
  "seti_kadrov":12,
  "seti_son":6,
  "yarche_pustoj":0.15,

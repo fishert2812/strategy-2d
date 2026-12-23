@@ -14,7 +14,7 @@ import { sozdat as sozdatKartu } from './dom_karta.js';
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t), t * t * (3 - 2 * t));
 export function sozdat({ N, koren, cv, X, NEM, hran, KLYUCHI, TX, igrat, zvuk, proBoj }) {
   const holst = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0'; koren.insertBefore(c, cv); return c; }, fonC = holst(), tkC = holst(), setC = holst(); cv.style.cssText += ';position:relative';
-  const Ge = sozdatGeroev(N.geroj), Ka = sozdatKartu({ N: N.kam, TX, igrat, zvuk }), VSE = N.rost.kletki.rozhd.boev - 1, Sc = sozdatSceny(X), Ms = sozdatMesta(N.mesta), pokaz = {}, DRUG = vyrastit('kletki', N.drug_zerno, { ...N.rost, kletki: { ...N.rost.kletki, ...N.drug_rost } }, []), svet = Sc.svet;
+  const Ge = sozdatGeroev(N.geroj), Ka = sozdatKartu({ N: N.kam, TX, igrat, zvuk }), VSE = N.rost.kletki.rozhd.boev - 1, Sc = sozdatSceny(X, N.uzel), Ms = sozdatMesta(N.mesta), pokaz = {}, DRUG = vyrastit('kletki', N.drug_zerno, { ...N.rost, kletki: { ...N.rost.kletki, ...N.drug_rost } }, []), svet = Sc.svet;
   // Клетка 0 — я сам, клетка i — моя i-я победа. pochka — где вырастет следующая при обычном бое: туда зовёт враг
   let slovaI = 0, zapas = 0, kl = [], naBoj = '', R = sozdatRost(N.rost, Ms.zerno()), G = R.G, U = G.U, boi = [], DM = null, d0 = null, kl0 = [], slovo_ = null, konec = null, poslD = null, zader = false, sdv = 0, skal = 1, verhY = 0;
   function rastit(d, zanovo) { const L = sverit(hran, d.gorit, KLYUCHI).slice(0, VSE); if (zanovo || boi.some((b, i) => !L[i] || L[i].k !== b.k)) { R = sozdatRost(N.rost, Ms.zerno()); R.rodit({}); boi = []; }
