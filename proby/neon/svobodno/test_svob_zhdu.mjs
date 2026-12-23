@@ -4,7 +4,7 @@
 // Самопроверка: без ожидания (nebo.zhdu пуст) — обязано дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_zhdu.mjs <адрес игры>
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2], b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const zu = {}; for (let q = 1; q <= 15; q++) for (let w = 1; w <= 5; w++) zu[q + '.' + w] = 3; for (let s = 1; s < 6; s++) zu['с' + s] = 3;
-const PAM = { neon_blok: { blok: 16, uroven: 0, boss: 0 }, neon_zv_urovni: zu, neon_partij: 198, neon_final_vid: 1, neon_final: '2026-12-22' };
+const PAM = { neon_blok: { blok: 16, uroven: 0, boss: 0 }, neon_zv_urovni: zu, neon_partij: 198, neon_final_vid: 1, neon_final: '2026-12-22', neon_final_zalp: 1 };
 async function vhod(w, h, slom) { const r = [], ok = (t, v) => r.push([t, !!v]), c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = []; let derzhat = false, pusti = [];
   await c.addInitScript(m => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in m) localStorage.setItem('sv_' + k, JSON.stringify(m[k])); }, PAM);
   await c.route(q => q.pathname.endsWith('/dom_neba.js'), async q => { if (derzhat) await new Promise(z => pusti.push(z)); await q.continue().catch(() => {}); }); const otpustit = () => { derzhat = false; pusti.forEach(z => z()); pusti = []; };
