@@ -8,7 +8,7 @@ import { kodMain } from './kod_main.mjs';
 import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, pricel } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
-import { ugrozy, vkl } from './priliv.js';
+import { ugrozy, vkl, vidna, vyderzhka } from './priliv.js';
 const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), MAIN = kodMain(), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const nabor = r => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, r, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; return P; };
@@ -30,7 +30,10 @@ nado(polno(r4, 7) && r4.srazu[7].kto === 1 && r4.pravda[7] === 1, `4. мой з�
 nado(!Object.keys(ugrozy(pole(), P)).length, '6. ничего не летит — угроз нет');
 { const d = r2.doli[4] || [], min = Math.min(...d), max = Math.max(...d); nado(d.length > 3 && min > 0 && max - min < 0.35, `7. пока залп бьёт, доля держится: от ${min.toFixed(2)} до ${max.toFixed(2)} за ${d.length} замеров`); }
 { const P0 = nabor({}); nado(!vkl(P0) && vkl(P) && P0.svob.otklik.popal.shrift[0] === RAW.svob.otklik.popal.shrift[0] && P0.zona_pushki.kolco === RAW.zona_pushki.kolco, '8. галочка снята — раздела нет, цифры попаданий и кольцо Пушки прежние'); }
-nado(/PRL\.kadr\(S, P, dt, !!drag, chas\)/.test(MAIN) && /PRL\.fon\(P\)/.test(MAIN) && /PRLV\.vkl\(P\) \? null/.test(MAIN), '9. main.js рисует сердцевину, приглушает порталы, число оставляет белым');
+nado(/PRL\.kadr\(S, P, dt, !!drag, chas\)/.test(MAIN) && /PRL\.fon\(P\)/.test(MAIN) && /PRLV\.vidna\(P, radius\(d\)\) \? null/.test(MAIN), '9. main.js рисует сердцевину, приглушает порталы, число оставляет белым');
+nado(vidna(P, 0.74) && !vidna(P, 0.45) && !vidna(nabor({}), 0.74), '10. сердцевина есть у обычной планеты (0,74), на крошке «Попкорна» (0,45) её нет: там цветное число');
+{ const V = P.svob.vid.priliv, z = {}, hod = (est, s, vz) => { let r; for (let t = 0; t < s; t += 1 / 60) r = vyderzhka(z, est, vz, 1 / 60, V); return r; }, a = hod(true, 0.2), b = hod(false, 0.2), c = hod(true, 0.1), d = hod(false, 0.5), e = hod(true, 0.2), g = hod(true, 1 / 60, true);
+  nado(a && b && c && !d && e && !g, '11. прогноз пропал на 0,2 с — сердцевина не мигнула; на 0,5 с — погасла; планету взяли — погасла сразу'); }
 { const S = pole(); zalp(S, 1, 3); const ok = ugrozy(S, P)[3].f === 1 && r3.pravda[3] === 1; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: без моей подмоги в случае 3 сердцевина горит, а планета устояла — расхождение видно'); if (!ok) plokho.push('самопроверка молчит'); }
 console.log(`ПАСПОРТ svob_priliv: заказано — 4 залпа против доигранной партии, сразу и в полёте; вышло — расхождений ${plokho.length}`);
 if (plokho.length) { console.log('ПРОВАЛ: svob_priliv — ' + plokho.join('; ')); process.exit(1); }
