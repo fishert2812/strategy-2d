@@ -8,6 +8,7 @@
 // zalp_palec false — прежняя автонаводка от 21.12 (zalp_vstrecha): палец вёл только первую планету, каждая другая сама целила в планету, куда придёт залп первой, со своей поправкой на ветер.
 import { luch, pricel, svoyaVPustote, veer, rPop, zalp, zalpS, ryadKto, perezaryadVkl } from './sim.js';
 import { zalpPo, sbivayut } from './pricel_yadra.js';
+import { probnaya, tverdo } from './schet_zalpa.js';
 
 // Куда придут искры планеты d при точке tq — как sim.js → poslat: сначала «своя планета в пустоте», потом путь искр.
 export function kuda(S, P, d, tq) { const q = svoyaVPustote(S, P, d, tq) || tq, L = luch(S, P, d, q.x, q.y, q.cel == null ? -1 : q.cel); return { dom: L.konec === 'dom' ? L.dom : -1, konec: L.konec, L, q }; }
@@ -72,11 +73,11 @@ export function ryadZhesta(S, P, d, tq, zan) { const L = Math.hypot(tq.x - d.x, 
 // поэтому кружащий камень, ветер, портал и зеркало уже внутри счёта. Вернёт залп для chisloZhesta: k — сколько дойдёт в среднем, vsego — сколько уйдёт, pushki — чужие Пушки у пути.
 export function dojdet(S, P, d, tq, w, c0, k, L) { const c = S.doma[c0], C = P.svob, n = C.vid.dojdet.luchej; if (!c || !tq || !(k > 0)) return null;
   const q = svoyaVPustote(S, P, d, tq) || tq; if (q.cel >= 0) return null; /* залп сядет в свою планету */ const R = Math.hypot(q.x - d.x, q.y - d.y) || 1, ux = (q.x - d.x) / R, uy = (q.y - d.y) / R, dl = (k - 1) * Math.min(P.voin.vyhod_s, (C.zalp_s || 99) / k); let pop = 0;
-  for (let j = 0; j < n; j++) { const ug = (w || 0) * ((2 * j + 1) / n - 1), t = dl * ((j * 0.618034) % 1), un = Math.hypot(1, ug), vx = (ux - uy * ug) / un, vy = (uy + ux * ug) / un, b = C.razbros * (2 * ((0.5 + j * 0.754878) % 1) - 1), x = d.x - vy * b, y = d.y + vx * b; if (luch(S, P, { ...d, x, y }, x + vx * R, y + vy * R, -1, null, t).dom === c0) pop++; }
+  for (let j = 0; j < n; j++) { const z = probnaya(j, n), ug = (w || 0) * z.u, t = dl * z.t, un = Math.hypot(1, ug), vx = (ux - uy * ug) / un, vy = (uy + ux * ug) / un, b = C.razbros * z.b, x = d.x - vy * b, y = d.y + vx * b; if (luch(S, P, { ...d, x, y }, x + vx * R, y + vy * R, -1, null, t).dom === c0) pop++; }
   if (!pop) return null; const kE = k * pop / n; return { k: kE, vsego: k, pushki: zalpPo(S, P, d, c, L || luch(S, P, d, q.x, q.y, -1), kE, w || 0).pushki }; }
 // Число жеста: все залпы вместе минус сбитое чужими Пушками и минус sigma разбросов — веер случаен, и лишнего прицел не обещает.
 export function chisloZhesta(P, zalpy) { let k = 0, d2 = 0; const sb = sbivayut(P, zalpy); for (const z of zalpy) { const p = Math.min(1, z.k / z.vsego); k += z.k - (sb.get(z) || 0); d2 += z.vsego * p * (1 - p); }
-  return Math.max(0, Math.round(k - P.svob.vid.dojdet.sigma * Math.sqrt(d2))); }
+  return tverdo(k, d2, P.svob.vid.dojdet.sigma); }
 
 // Своя планета под пальцем. Палец в её круге — она. Иначе палец в круге другой планеты — касание той планеты, своей нет.
 // Иначе ближайшая своя, чей край не дальше kas клеток. Зона своей планеты одна и та же при живом выборе и без него: один палец — один ход.
