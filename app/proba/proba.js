@@ -4,7 +4,7 @@
   var chitat = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, tZv = 0, shir0 = innerWidth + '×' + innerHeight, ushla = false, kadrov = 0;
   (function kadr() { if (ushla) kadrov++; requestAnimationFrame(kadr); })(); // сколько кадров страница нарисовала после заставки
   // что страница увидела от пальца: по этому тест отличает касание, потерянное симулятором, от потерянного игрой
-  var sob = []; ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click'].forEach(function (t) { addEventListener(t, function (e) { var b = e.target && e.target.closest && e.target.closest('[data-m]'); sob.push(t + ':' + (b ? b.dataset.m : (e.target && (e.target.id || e.target.tagName)) || '?')); if (sob.length > 20) sob.shift(); }, true); });
+  var sob = []; ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click'].forEach(function (t) { addEventListener(t, function (e) { var b = e.target && e.target.closest && e.target.closest('[data-m]'); sob.push(Math.round(performance.now()) + ' ' + t + (e.isTrusted ? ':' : '*:') + (b ? b.dataset.m : (e.target && (e.target.id || e.target.tagName)) || '?')); if (sob.length > 20) sob.shift(); }, true); });
   setInterval(function () {
     var N = window.__neon, S = N && N.S, m = document.querySelector('#menu'), zg = document.querySelector('#zagruzka'), vidno = !!m && /\bon\b/.test(m.className), kn = {}, zv = chitat('neon_zv_urovni');
     [].forEach.call(document.querySelectorAll('#menu.on [data-m]'), function (e) { var r = e.getBoundingClientRect(); if (r.width) kn[e.dataset.m] = [r.left + r.width / 2, r.top + r.height / 2]; });

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # svob_kasanie (test_svob_kasanie): меню перерисовалось под пальцем — касание «Играть» не пропало. Сбой пойман 22.12 в движке Safari.
 # Самопроверка внутри теста: без kasanie.js та же сцена обязана не начать бой.
-# вес: 35
+# вес: 55
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — касание проверить нечем"; exit 1; }
