@@ -1,5 +1,5 @@
 // dom_sceny.js — входы режимов внутри сети (дом «Сеть», dom_seti.js): одно движение и три роли. Голубой узел — я, розовый — враг, серый — ничей. Сцена повторяется, в покое стоит на понятном кадре.
-import { pyatno } from './nebo_igroka.js?b=d75be55';
+import { pyatno } from './nebo_igroka.js?b=50aeeb2';
 const YA = '#4fd0ff', VRAG = '#ff4f86', NIK = '#a9b0e0', TAU = 6.2832, lim = v => Math.min(1, Math.max(0, v)), mezh = (t, a, b) => { t = lim((t - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const KRUG = { sverhnovaya: 4.4, zagovor: 4.8, brosok: 3.6, grozd: 5 };
 export function sozdatSceny(X) {
@@ -30,8 +30,11 @@ export function sozdatSceny(X) {
   // веточка, которой вход держится за сеть: одна тусклая для всех, чтобы не спорила с сетью
   E.stebel = (a, b, g, f = -1) => { X.save(); X.globalCompositeOperation = 'lighter'; duga(a, b, '#6f86d8', 1, 0.45, g); if (f >= 0 && f <= 1) svet(...nakrivoj(a, b, g, f), 9, '#ffffff', 1); X.restore(); };
   E.vetka = (a, b, g, al) => duga(a, b, '#3fe8d0', 1.8, al, g);
+  // Клетка режима: свой цвет и оболочка, внутри идёт сама игра
+  const CR = '#27d8c6', otr = {}, otrostok = (ax, ay, bx, by, wa, wb, al, iz) => { const mx = (ax + bx) / 2 - (by - ay) * iz, my = (ay + by) / 2 + (bx - ax) * iz; for (const [c, k, a] of [[CR, 3.2, 0.16], [CR, 1, 0.8], ['#d9fffa', 0.35, 0.8]]) { const L = [], P = []; for (let i = 0; i <= 10; i++) { const h = i / 10, g = 1 - h, x = g * g * ax + 2 * h * g * mx + h * h * bx, y = g * g * ay + 2 * h * g * my + h * h * by, tx = g * (mx - ax) + h * (bx - mx), ty = g * (my - ay) + h * (by - my), l = Math.hypot(tx, ty) || 1, w = (wa + (wb - wa) * h * h) * k / 2; L.push([x - ty / l * w, y + tx / l * w]); P.unshift([x + ty / l * w, y - tx / l * w]); } X.globalAlpha = al * a; X.fillStyle = c; X.beginPath(); [...L, ...P].forEach((p, i) => i ? X.lineTo(...p) : X.moveTo(...p)); X.fill(); } };
+  E.kletka = (k, x, y, r, al) => { if (!otr[k]) { let z = [...k].reduce((s, c) => s * 31 + c.charCodeAt(0) & 65535, 7); const s = () => (z = z * 75 % 65537) / 65537; otr[k] = Array.from({ length: 7 }, (_, i) => [(i + s() * 0.7) / 7 * 6.283, 0.22 + s() * 0.3, (s() - 0.5) * 0.5, s() - 0.5]); } X.save(); X.globalCompositeOperation = 'lighter'; svet(x, y, r * 2.3, CR, 0.34 * al); for (const [a, l, iz, w] of otr[k]) { const ex = x + Math.cos(a) * r * (1 + l), ey = y + Math.sin(a) * r * (1 + l); otrostok(ex, ey, x + Math.cos(a) * r * 0.96, y + Math.sin(a) * r * 0.96, 0.5, r * 0.2, 0.75 * al, iz); otrostok(ex + Math.cos(a + w) * r * 0.28, ey + Math.sin(a + w) * r * 0.28, ex, ey, 0.3, 1, 0.55 * al, -iz); } X.globalCompositeOperation = 'source-over'; const g = X.createRadialGradient(x, y - r * 0.2, r * 0.2, x, y, r); [[0, '#04141f'], [0.72, '#06303a'], [0.92, '#1fae9f'], [1, '#c9fff8']].forEach(q => g.addColorStop(...q)); X.globalAlpha = al; X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.restore(); };
   E.ris = (k, x, y, R, t, al = 1) => { X.save(); X.globalCompositeOperation = 'lighter'; A = al; V[k]((a, b) => [x + a * R, y + b * R], R, t % KRUG[k] / KRUG[k]); A = 1; X.restore(); };
   E.svet = svet; E.est = k => !!V[k];
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['50aeeb2'] = 1;

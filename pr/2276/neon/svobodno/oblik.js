@@ -3,7 +3,7 @@
 // Рисует хозяин сети (rozhdenie.js, dom_*): vel → полнота кроны, yama → тёмное ядро в теле, konec → один длинный отросток, skoro → длина главного побега, znak → общая сила клетки.
 // В строке боя сети (neon_set_boi) те же числа зовут коротко: v = vel, y = yama, f = konec.
 // Числа: neon.json → svob.ocenka.oblik и svob.ocenka.odna (vel_ves, vyrval). След: neon_sled_urovni[бой] = { s: доли перевеса −1…1, y: яма }.
-import { vel as velChastej, sila } from './ocenka.js?b=d75be55';
+import { vel as velChastej, sila } from './ocenka.js?b=50aeeb2';
 const lim = v => Math.max(0, Math.min(1, v));
 // sled — запись следа или пусто; vremya — лучшее время боя в секундах или пусто; zapas — запас сил из записи сети (в облик пока не входит:
 // его уже показывает рост клетки, одно и то же дважды не мерим); K — svob.ocenka.
@@ -19,4 +19,4 @@ export function oblik(sled, vremya, zapas, K) {
     znak: sila(sled, K.odna) / 4, // сила знака: 0,25 «вырвал в конце», 0,5 бой, 0,75 «вёл весь бой», 1 затмение
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d75be55'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['50aeeb2'] = 1;
