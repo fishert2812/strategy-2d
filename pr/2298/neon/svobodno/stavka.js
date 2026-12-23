@@ -3,8 +3,8 @@
 // Игла в чужое Ядро с планеты (не с Ядра) — ставка: весь залп долетел или погас, а Ядро стоит — планета-стрелок уходит хозяину Ядра
 // с долей ostatok своих искр. Вдвоём снимок поля идёт другу через JSON: в S только числа и id. S.stavki = [[номер залпа, стрелок, Ядро]],
 // номер залпа лежит в очереди (o.st) и в каждой его искре (w.st). Сторона не хранится: хозяин Ядра — тот, у кого оно сейчас.
-import { pricel, bronya } from './sim.js?b=b098e3c';
-import { polovina } from './um.js?b=b098e3c';
+import { pricel, bronya } from './sim.js?b=09f02c9';
+import { polovina } from './um.js?b=09f02c9';
 export const vkl = D => { const K = D.svob && D.svob.stavka; return K && K.vkl ? K : null; };
 const igla = (K, rb) => rb != null && rb <= K.porog_rb;
 
@@ -30,4 +30,4 @@ export function tochka(S, D, ist, c) { const K = vkl(D), d = ist[0]; if (!K || !
 // Вес хода защиты: в моё Ядро летит или нацелена видимая игла — подмога туда отнимет у стрелка планету
 export function ves(S, D, kto, c) { const K = vkl(D); if (!K || c.tip !== 'hq' || c.vlad !== kto) return 1; const T = S.teleg && S.teleg[3 - kto];
   return (S.stavki || []).some(e => e[2] === c.id) || T && T.cel === c.id && igla(K, T.rb) ? K.um.ves_zashch : 1; }
-;(globalThis.__sb || (globalThis.__sb = {}))['b098e3c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['09f02c9'] = 1;

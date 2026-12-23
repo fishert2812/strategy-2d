@@ -3,15 +3,15 @@
 // Победил — его мир опускается под палец, прежний падает в галактику. Проиграл — на чужом мире остаётся твой свет (neon_dom_dolya).
 // Кнопки — те же, что в меню (main.js): модуль только ставит их на тела неба, поэтому все правила запуска боя остаются в main.js.
 // Числа — neon.json → nebo_dom, слова — tekst.nebo_dom. Рисование: nebo_mir.js, nebo_dyra.js, nebo_igroka.js; данные боя и друга — dom_neba_dannye.js.
-import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=b098e3c';
-import { dyra, DK } from './nebo_dyra.js?b=b098e3c';
-import { tumannost, zvezdy, galaktika, pyatno, kaplya, CVS } from './nebo_igroka.js?b=b098e3c';
-import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=b098e3c';
-import { sozdat as vhody } from './vhody.js?b=b098e3c'; import { svetUzla } from './oblik.js?b=b098e3c';
-import { sozdat as sozdatVsk } from './vspyshka.js?b=b098e3c';
-import { sozdat as sozdatIshod, mera } from './dom_ishod.js?b=b098e3c';
-import { sozdat as sozdatNyrok } from './nyrok.js?b=b098e3c';
-import { sozdatItogDoma } from './dom_itog.js?b=b098e3c';
+import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=09f02c9';
+import { dyra, DK } from './nebo_dyra.js?b=09f02c9';
+import { tumannost, zvezdy, galaktika, pyatno, kaplya, CVS } from './nebo_igroka.js?b=09f02c9';
+import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=09f02c9';
+import { sozdat as vhody } from './vhody.js?b=09f02c9'; import { svetUzla } from './oblik.js?b=09f02c9';
+import { sozdat as sozdatVsk } from './vspyshka.js?b=09f02c9';
+import { sozdat as sozdatIshod, mera } from './dom_ishod.js?b=09f02c9';
+import { sozdat as sozdatNyrok } from './nyrok.js?b=09f02c9';
+import { sozdatItogDoma } from './dom_itog.js?b=09f02c9';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a)), vyhod = t => 1 - Math.pow(1 - t, 3);
 const tyazh = t => { const s = 1 - Math.pow(1 - t, 1.55); return s * s * s * (s * (6 * s - 15) + 10); }; // тяжёлый разгон, долгая посадка
 const ROZ = [255, 61, 139], GOL = [37, 224, 255], ZOL = [255, 200, 110], cvet = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -186,13 +186,13 @@ export function sozdat(o) {
     if (SE.vedyot()) return vzyatie(tC);
     cherez(tC, () => { SE.zazhgi(); si.zol = 1; const [a, b] = si.k ? SE.kletka(d, si.k) : SE.stvol(0, J.do_vraga).at(-1); vsp.push({ x: a, y: b, r: 170, t: 0, T: 0.9, c: '#ffd28a' }, { x: a, y: b, r: 80, t: 0, T: 0.5, c: '#ffffff' }); o.tolchok(); o.zvon(9, 0.7, 0.11); });
     if (I.faza) { dvig(si, { vrag: 1, puls: 1 }, 0.5, gl, tC); dvig(K, { dal: 1 }, 0.4, gl, tC); } else { dvig(si, { put: 0 }, 0.9, gl, tC + J.vzdoh_s + J.beg_s); const tB = tC + J.vzdoh_s; dvig(si, { beg: 1 }, J.beg_s, t => t, tB); cherez(tB + J.beg_s * 0.9, () => { const [x, y] = SE.naEkrane(SE.vrag()); vsp.push({ x, y, r: 120, t: 0, T: 0.8, c: '#ff2f66' }); o.zvon(2, 0.6, 0.1); }); dvig(si, { vrag: 1, puls: 1 }, 0.4, gl, tB + J.beg_s * 0.9); dvig(K, { dal: 1 }, 0.4, gl, tB + J.beg_s); }
-    const slova = tC + 0.25; menu.style.setProperty('--nebp', slova + 's'); itogDo = itogT + (tC + J.vzdoh_s + J.beg_s + 2) * 1000;
+    menu.style.removeProperty('--nebt'); const slova = tC + 0.25; menu.style.setProperty('--nebp', slova + 's'); itogDo = itogT + (tC + J.vzdoh_s + J.beg_s + 2) * 1000;
   }
   // «Картины»: путь лёг на дорогу между мной и красной клеткой. Свет дошёл — красная на том же месте становится моей, от неё кругом просыпается ткань, и только потом камера едет к новой красной
   menu.addEventListener('click', e => { if (rezhim === 'itog' && SE && e.target.closest('.uslr')) { menu.classList.toggle('podr'); mestaSlov(si && si.k || ''); } });
   function vzyatie(tC) {
     const J = N.ishod.kartiny, tV = tC + J.volna_ot, tP = tV + J.volna_s, tK = tP + J.pereezd_s; dv = dv.filter(a => a.q !== si || !('fok' in a.k)); dvig(si, { fok: J.fok }, 0.4, gl, tC - 0.8); dvig(si, { fok: 0 }, 0.3, gl, tC); dvig(si, { sl: 1 }, 0.3, gl, tC - 0.3); dvig(si, { put: 0 }, J.gasnet_s, gl, tC); dvig(si, { sl: 0 }, 0.4, gl, tC); dvig(si, { vz: 1 }, J.vzyat_s, t => t, tC); dvig(si, { vo: 1 }, J.volna_s, t => t, tV); dvig(si, { pe: 1 }, J.pereezd_s, gl, tP);
-    cherez(tC + J.udar_ot, () => { SE.zazhgi(); const [x, y] = SE.stvol().at(-1); vsp.push({ x, y, r: 230, t: 0, T: 1, c: '#7fe9ff' }, { x, y, r: 90, t: 0, T: 0.5, c: '#ffffff' }); o.tolchok(); o.zvon(9, 0.8, 0.12); }); cherez(tV, () => o.zvon(4, 1.2, 0.08)); cherez(tP, () => o.zvon(-3, 0.9, 0.06));
+    cherez(tC + J.udar_ot, () => { SE.zazhgi(); const [x, y] = SE.stvol().at(-1); vsp.push({ x, y, r: 230, t: 0, T: 1, c: '#7fe9ff' }, { x, y, r: 90, t: 0, T: 0.5, c: '#ffffff' }); o.tolchok(); o.zvon(9, 0.8, 0.12); }); menu.style.setProperty('--nebt', tC + J.udar_ot + 's'); /* «Победа» — в тот миг, когда чужая клетка стала моей */ cherez(tV, () => o.zvon(4, 1.2, 0.08)); cherez(tP, () => o.zvon(-3, 0.9, 0.06));
     cherez(tK - 0.25, () => { const [x, y] = SE.naEkrane(SE.vrag()); vsp.push({ x, y, r: 120, t: 0, T: 0.8, c: '#ff2f66' }); o.zvon(2, 0.6, 0.1); }); dvig(si, { vrag: 1, puls: 1 }, 0.4, gl, tK - 0.25); dvig(K, { dal: 1 }, 0.4, gl, tK - 0.2); menu.style.setProperty('--nebp', tK + 's'); /* кнопки и слова — когда камера встала */ itogDo = itogT + (tK + 1.5) * 1000;
   }
   // Поражение: путь ложится на ствол между мной и врагом. Мой свет доходит по нему ровно туда, куда дошёл бой; узелок — прошлая лучшая попытка. Ответ — слова для окна итога или null, если показать нечего
@@ -202,8 +202,8 @@ export function sozdat(o) {
     try { const V = sozdatVsk({ N: N.vspyshka, log: o.log(), W, H, vPx: o.vPx, rPx: o.rPx, pyatno, svet, zvon() {} }); if (V) vsk = { V }; } catch (_) {} /* только дорога моих ходов, без показа */ nachatIshod(o.S(), { do: 0, chuzhoj: 1, vrag: 1, vs: 0, vk: 0.45, vc: '#ff3d6f', metka: b ? b[0] : 0 }); vsk = null; si.V = si.A; si.fok = J.fok; const tP = J.gorit_s, tC = tP + J.put_s; dvig(si, { ten: 1 }, 0.25, gl); dvig(si, { fok: J.fok_potom }, 0.8, gl, tC + J.rastet_s); dvig(K, { nebo: 1 }, 0.4, gl); dvig(si, { put: 1 }, 0.25, gl, 0.1); dvig(si, { u: 0 }, J.put_s, gl, tP); dvig(si, { do: M.s }, J.rastet_s, tyazh, tC - 0.25); if (SE.kartiny()) { dvig(si, { sl: 1 }, 0.3, gl, tC - 0.25); dvig(si, { put: J.kartiny.put_por }, 0.6, gl, tC + J.rastet_s); } /* свет на дороге держит сама ткань */ o.tolchok(); o.zvon(-12, 1, 0.12); for (let i = 0; i < 4; i++) cherez(tC + J.rastet_s * (0.1 + 0.2 * i), () => o.zvon(i * 2, 0.35, 0.05));
     const tS = tC - 0.25 + J.rastet_s; cherez(tS - 0.1, () => { const [x, y] = SE.stvol(0, J.do_vraga)[Math.round(40 * M.s)]; vsp.push({ x, y, r: luchshe ? 130 : 60, t: 0, T: 0.8, c: '#7fe9ff' }); if (luchshe && b) { vsp.push({ x, y, r: 60, t: 0, T: 0.5, c: '#ffffff' }); o.zvon(12, 0.9, 0.1); } }); dvig(K, { dal: 1 }, 0.4, gl, tC); cherez(tS + 2.4, () => {}); // последние вспышки дорисованы
     const [px, py] = SE.naEkrane(SE.stvol(0, J.do_vraga)[Math.round(40 * M.s)]), vx = SE.vrag()[0], s = kon.style; s.setProperty('--isx', Math.round(vx > W / 2 ? px - 18 : px + 18) + 'px'); s.setProperty('--isy', Math.round(py) + 'px'); s.setProperty('--ist', tS - 0.1 + 's'); s.setProperty('--isk', tC + 's'); s.setProperty('--isn', Math.round(H - Y.ya) + 'px'); kon.classList.toggle('sleva', vx > W / 2); dok.body.classList.add('porset'); pusk();
-    const glav = M.n ? o.TX('nebo_dom.ostavalos', { n: M.n }) : ''; IT.porazhenie(kon, glav);
-    return { glav: IT.est() ? '' : glav, /* ясный итог говорит это вверху, у точки остаётся только «дальше, чем в прошлый раз» */ pod: b && luchshe ? o.TX('nebo_dom.dalshe_chem') : '', luchshe, s: M.s };
+    const glav = M.n ? o.TX('nebo_dom.ostavalos', { n: M.n }) : ''; IT.porazhenie(kon, '');
+    return { glav, /* вверху — почему проиграл, у точки света — сколько оставалось в чужом Ядре: точка сама себя объясняет */ pod: b && luchshe ? o.TX('nebo_dom.dalshe_chem') : '', luchshe, s: M.s };
   }
   // Финал похода внутри сети (final_seti.js): камеру и свет ведёт он, дом даёт холст, сеть и часы. Сети нет — null, идёт прежний финал
   let FIN = null; function final(mod, q) { if (!SE || rezhim !== 'dom' && rezhim !== 'itog' || !d || d.n < 80 || !SE.karta) return null; dv = []; vsp = []; si = null; mestaSlov(''); SE.karta.zakryt(); SE.zazhgi(); SE.kVragu(true); SE.sdvig(0, 1); SE.gotov(d); Object.assign(K, { sd: 0, sk: 1, nebo: 1, vse: 1 }); koren.style.opacity = ''; const L = SE.info().boi, po = new Map(q.boi.map(b => [b.k, b])); FIN = mod.sozdat({ ...q, F: o.D.dom_set.final, SE, X, svet, ISH, razmer: () => [W, H], imena: L.map(k => (po.get(k) || {}).im || ''), strazhi: new Set(L.map((k, i) => (po.get(k) || {}).strazh ? i + 1 : 0).filter(Boolean)), zvon: (n, s, g) => o.zvon(n, s, g), tolchok: o.tolchok }); rezhim = 'final'; pusk(); return FIN; }
@@ -238,4 +238,4 @@ export function sozdat(o) {
     info: () => ({ set: SE && SE.info(), tleet: rezhim === 'dom' && tlP ? tlP[0] : 0, set_vidno: itogSet, kletka: si && { u: si.u, do: si.do, put: si.put, beg: si.beg, vz: si.vz, vo: si.vo, pe: si.pe, vrag: si.vrag, metka: si.metka, sled: si.sled, x: si.x, y: si.y, k: si.k, gde: si.k && SE.kletka(d, si.k), konec: si.ish && (si.k ? SE.vetv(d, si.k) : SE.stvol(0, N.ishod.do_vraga)).at(-1) }, rezhim, kadrov, vse: K.vse, dvizh: dv.length, vhody: VH && VH.info(), ochered: och.length, ya: ya && { k: ya.k, vid: ya.vid, x: ya.x, y: ya.y, r: ya.r }, op: op && { k: op.k, vid: op.vid, x: op.x, y: op.y, r: op.r, zarya: op.zarya, para: op.para && op.para.map(t => t.k), sliv: op.sliv }, utr: utr && { x: utr.x, y: utr.y, para: utr.para.map(t => t.k) }, orb: orbN, slovo: t0 - slovoT < N.zavtra.slovo_s ? slovo : '', vzyata: vzT && vzT.s, gor: { ...gor }, luny: luny.map(q => ({ tip: q.tip, rk: q.rk, imya: q.imya, pod: q.pod, x: q.x, y: q.y })), imya: d && d.boj.imya, pod: d && d.boj.pod, n: d && d.n, pole: pole.length, ne: K.nebo, vsk: !!vsk }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['b098e3c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['09f02c9'] = 1;

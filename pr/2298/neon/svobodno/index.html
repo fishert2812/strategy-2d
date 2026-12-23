@@ -506,7 +506,7 @@ body.nebo #igry, body.nebkarta #igry { display: none !important; } /* на но�
 @keyframes nebvid { from { opacity: 0; visibility: hidden; } } @keyframes nebkn { from { opacity: 0; } }
 body.nebo #menu#menu.itog .pob2 > *:not(.gl):not(.otkr) { animation: nebvid 0.3s var(--nebp, 0s) both; } /* пока мир летит, слов на пути нет */ body.nebset #menu#menu.itog > .vchi { animation: nebvid 0.3s calc(var(--nebp, 0s) + 0.3s) both; } body.nebset #menu#menu.itog .pob2 > button.vtor[data-m="pobej"]:not(.gl) { position: fixed; left: 6px; bottom: 170px; width: min(118px, calc(50vw - 76px)) !important; min-width: 0 !important; min-height: 64px; margin: 0; padding: 0 4px; font-size: 13px; line-height: 1.25; white-space: normal; } /* «Побей» стоит слева от шара: под ним места нет */
 /* итог в сети: на экране сеть, время и три кнопки. Касание времени открывает остальное: лучший миг, «Побей», закон */ body.nebset #menu#menu.itog:not(.podr) :is(.pob2 > .svmom, .pob2 > [data-m="pobej"], .vchi) { display: none !important; } body.nebset #menu#menu.itog .pob2 > .uslr { pointer-events: auto; cursor: pointer; touch-action: manipulation; } body.nebset #menu#menu.itog .uslr .korvr::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid #9fb0e6; border-width: 0 2px 2px 0; transform: rotate(45deg); } body.nebset #menu#menu.itog.podr .uslr .korvr::after { transform: rotate(225deg) translate(-3px, -3px); }
-/* ясный итог (dom_itog.js): слова и кнопки одного слоя поверх сети; прежние стоят под ним невидимые и держат место для камеры */ body.nebset #menu#menu.itog.ityes > :is(.pob2, .schet, .vchi), body.porset #konec#konec.ityes > :not(.ity):not(.ryad), body.porset #konec#konec.ityes > .ryad > *, body.porset #konec#konec.ityes #ktext > :not(.isbl) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; } body.nebset #menu#menu.itog.ityes .pob2 *, body.porset #konec#konec.ityes > .ryad * { visibility: hidden !important; pointer-events: none !important; } body.porset #konec#konec.ityes > #ktext { opacity: 1 !important; visibility: visible !important; } .ity.ity { position: fixed; z-index: 5; } .ity.ity-pob > div { animation: nebvid 0.3s var(--nebp, 0s) both; } .ity.ity-por > div { animation: nebvid 0.3s var(--isk, 0s) both; } body.pokoj :is(#menu#menu, #konec#konec) .ity > div { animation-play-state: running !important; } #menu#menu .ity-gl, #konec#konec .ity-gl { min-height: 0; margin: 0; } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 30px; animation: none; } .ity.ity-por { --ity-kn-niz: calc(var(--isn) - var(--ity-kl) / 2 - var(--ity-bz)) !important; } .ity.ity-por .ity-niz { justify-content: flex-end; } /* на поражении кнопка стоит на моей клетке */ .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 28px); } @media (max-height: 700px) { .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 22px); } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 24px; } .ity .ity-verh .ity-sd { margin-top: 4px; font-size: 15px; } }
+/* ясный итог (dom_itog.js): слова и кнопки одного слоя поверх сети; прежние стоят под ним невидимые и держат место для камеры */ body.nebset #menu#menu.itog.ityes > :is(.pob2, .schet, .vchi), body.porset #konec#konec.ityes > :not(.ity):not(.ryad), body.porset #konec#konec.ityes > .ryad > *, body.porset #konec#konec.ityes #ktext > :not(.isbl) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; } body.nebset #menu#menu.itog.ityes .pob2 *, body.porset #konec#konec.ityes > .ryad * { visibility: hidden !important; pointer-events: none !important; } body.porset #konec#konec.ityes > #ktext { opacity: 1 !important; visibility: visible !important; } .ity.ity { position: fixed; z-index: 5; } .ity.ity-pob > div { animation: nebvid 0.3s var(--nebp, 0s) both; } .ity.ity-por > div { animation: nebvid 0.3s var(--isk, 0s) both; } /* чем кончилось — сразу, кнопки — когда камера встала */ .ity.ity-pob > .ity-verh { animation-delay: var(--nebt, var(--nebp, 0s)); } .ity.ity-por > .ity-verh { animation-delay: 0.3s; } body.pokoj :is(#menu#menu, #konec#konec) .ity > div { animation-play-state: running !important; } #menu#menu .ity-gl, #konec#konec .ity-gl { min-height: 0; margin: 0; } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 30px; animation: none; } .ity.ity-por { --ity-kn-niz: calc(var(--isn) - var(--ity-kl) / 2 - var(--ity-bz)) !important; } .ity.ity-por .ity-niz { justify-content: flex-end; } /* на поражении кнопка стоит на моей клетке */ .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 28px); } @media (max-height: 700px) { .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 22px); } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 24px; } .ity .ity-verh .ity-sd { margin-top: 4px; font-size: 15px; } }
 body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { animation: nebkn 0.2s var(--nebp, 0s) both !important; }
 @media (max-height: 700px) { body.nebo #menu#menu.velk:not(.itog) > .gl.gl, body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { font-size: 14px; } }
 body.nebo.gk #menu#menu.itog .pob2 .zv3 .slot { --zd: calc(var(--nebp, 0s) + 0.2s + var(--k, 0) * var(--gk-zv-shag)); }
@@ -537,7 +537,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js?b=b098e3c"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=09f02c9"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -659,30 +659,30 @@ zvuk_vspyshki.js
 zvuki.js
 `;
 const B = `../../zaplyv/three.module.min.js
-dom.js?b=b098e3c
-dom_neba_dannye.js?b=b098e3c
-druzya.js?b=b098e3c
-imena.js?b=b098e3c
-koloda.js?b=b098e3c
-merka.js?b=b098e3c
-natyag.js?b=b098e3c
-nebo_dyra.js?b=b098e3c
-nebo_igroka.js?b=b098e3c
-nebo_mir.js?b=b098e3c
-pochta.js?b=b098e3c
-pryamo.js?b=b098e3c
-schet.js?b=b098e3c
-sim.js?b=b098e3c
-ssylki.js?b=b098e3c
-stavka.js?b=b098e3c
-strazhi.js?b=b098e3c
-sverhnovaya.js?b=b098e3c
-sverka.js?b=b098e3c
-svyaz.js?b=b098e3c
-teksty.js?b=b098e3c
-um.js?b=b098e3c
-urovni.js?b=b098e3c
-vhody.js?b=b098e3c`;
+dom.js?b=09f02c9
+dom_neba_dannye.js?b=09f02c9
+druzya.js?b=09f02c9
+imena.js?b=09f02c9
+koloda.js?b=09f02c9
+merka.js?b=09f02c9
+natyag.js?b=09f02c9
+nebo_dyra.js?b=09f02c9
+nebo_igroka.js?b=09f02c9
+nebo_mir.js?b=09f02c9
+pochta.js?b=09f02c9
+pryamo.js?b=09f02c9
+schet.js?b=09f02c9
+sim.js?b=09f02c9
+ssylki.js?b=09f02c9
+stavka.js?b=09f02c9
+strazhi.js?b=09f02c9
+sverhnovaya.js?b=09f02c9
+sverka.js?b=09f02c9
+svyaz.js?b=09f02c9
+teksty.js?b=09f02c9
+um.js?b=09f02c9
+urovni.js?b=09f02c9
+vhody.js?b=09f02c9`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }

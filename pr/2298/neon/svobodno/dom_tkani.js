@@ -33,4 +33,4 @@ export function sozdatDom(g, T) {
   E.ris = (m, M, t, W, H, A, B, sila, slovo) => { if (!E.est || sila < 0.01) return; g.useProgram(P); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.bindBuffer(g.ARRAY_BUFFER, b); const l = g.getAttribLocation(P, 'p'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0); teks.forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x); }); g.uniform1i(U('a'), 0); g.uniform1i(U('b'), 1); g.uniform4f(U('c'), m.x, m.y, m.z, m.f); g.uniform4f(U('e'), W, H, m.cy, 0); g.uniform3f(U('A'), ...A); g.uniform3f(U('B'), ...B); g.uniform2f(U('o'), ...ok); g.uniformMatrix3fv(U('M'), false, [0, 1, 2].flatMap(j => M.map(r => r[j]))); g.uniform1f(U('d0'), m.dist); g.uniform1f(U('t'), t); g.uniform4f(U('u'), sila, slovo, slovo, 0); g.uniform1f(U('nov'), Math.min(1, (t - E.t0) / T.rozhd_s)); for (const x of [1]) { g.uniform1f(U('gl'), x); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); } };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['b098e3c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['09f02c9'] = 1;

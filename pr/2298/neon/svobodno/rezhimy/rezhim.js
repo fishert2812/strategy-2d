@@ -1,13 +1,13 @@
 // Режим на весь экран: nachat(k, { konec }) → партия, «Ещё раз» внутри, выход зовёт konec({ k, vzyal, mera, luchshee, rekord, partij }) и убирает всё за собой.
-import * as B from './boj.js?b=b098e3c';
-import * as G from './zagovor.js?b=b098e3c';
-import * as GR0 from './grozd.js?b=b098e3c';
-import * as LO from './loza.js?b=b098e3c';
-import { sozdat as drugHod, zerkalo } from './drug_hod.js?b=b098e3c';
-import { sozdat, CVET } from './vid.js?b=b098e3c';
-import { Z, sozdatZvuk, zavesti, usypit, tiho } from './zvuk.js?b=b098e3c';
-import { sozdat as zhurnal } from './zhurnal.js?b=b098e3c';
-import { vid as vidPauzy, vernut } from '../pauza.js?b=b098e3c';
+import * as B from './boj.js?b=09f02c9';
+import * as G from './zagovor.js?b=09f02c9';
+import * as GR0 from './grozd.js?b=09f02c9';
+import * as LO from './loza.js?b=09f02c9';
+import { sozdat as drugHod, zerkalo } from './drug_hod.js?b=09f02c9';
+import { sozdat, CVET } from './vid.js?b=09f02c9';
+import { Z, sozdatZvuk, zavesti, usypit, tiho } from './zvuk.js?b=09f02c9';
+import { sozdat as zhurnal } from './zhurnal.js?b=09f02c9';
+import { vid as vidPauzy, vernut } from '../pauza.js?b=09f02c9';
 
 const kluch = 'neon_rezhimy', chitat = () => { try { return JSON.parse(localStorage.getItem(kluch)) || {}; } catch { return {}; } }, pisat = o => { try { localStorage.setItem(kluch, JSON.stringify(o)); } catch {} };
 const json = u => fetch(new URL(u, import.meta.url)).then(r => r.json()), el = (t, k, p) => { const e = document.createElement(t); if (k) e.className = k; p.append(e); return e; };
@@ -16,8 +16,8 @@ const SLOVA = { ru: { pob: 'Победа', por: 'Почти', por2: 'Ядро п
 let stil = null; const noviOkna = () => ({ 1: { x: 0, y: 0, h: 0, z: 0 }, [-1]: { x: 0, y: 0, h: 0, z: 0 } });
 
 export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru', set = null } = {}) {
-  const [K, sp, zerna] = await Promise.all([json('rezhimy.json?b=b098e3c'), json('spisok.json?b=b098e3c'), json('zerna.json?b=b098e3c').catch(() => ({}))]), R = sp.rezhimy.find(q => q.k === k); if (!R) throw new Error('нет режима ' + k); const en = yaz === 'en', X = en ? R.en : R, F = SLOVA[en ? 'en' : 'ru'];
-  if (!stil) { stil = document.querySelector('link[data-rz]'); } if (!stil) { stil = document.createElement('link'); stil.dataset.rz = '1'; stil.rel = 'stylesheet'; stil.href = new URL('rezhim.css?b=b098e3c', import.meta.url); await new Promise(o => { stil.onload = stil.onerror = o; document.head.append(stil); }); }
+  const [K, sp, zerna] = await Promise.all([json('rezhimy.json?b=09f02c9'), json('spisok.json?b=09f02c9'), json('zerna.json?b=09f02c9').catch(() => ({}))]), R = sp.rezhimy.find(q => q.k === k); if (!R) throw new Error('нет режима ' + k); const en = yaz === 'en', X = en ? R.en : R, F = SLOVA[en ? 'en' : 'ru'];
+  if (!stil) { stil = document.querySelector('link[data-rz]'); } if (!stil) { stil = document.createElement('link'); stil.dataset.rz = '1'; stil.rel = 'stylesheet'; stil.href = new URL('rezhim.css?b=09f02c9', import.meta.url); await new Promise(o => { stil.onload = stil.onerror = o; document.head.append(stil); }); }
   const kor = el('div', 'rz', document.body), P = K.pole, V = sozdat(kor, P, K.vid.chetkost), cisla = el('div', 'rz-cisla', kor), verh = el('div', 'rz-verh', kor), shag = el('div', 'rz-shag', kor), knP = el('button', 'rz-pz', kor), fin = el('div', 'rz-fin', kor); el('i', '', verh); knP.setAttribute('aria-label', F.pz);
   const hodami = k === 'zagovor', grozd = k === 'grozd', vers = new URLSearchParams(location.search).get('v') || K.loza.vers, loza = grozd && vers !== 'prezhnee', GR = loza ? LO : GR0, pricel = grozd || k === 'obychnyj' || k === 'sverhnovaya', zap = () => { const o = chitat(); return o[k] || { sila: K.podstrojka.start_r[k] ?? K.podstrojka.start, partij: 0, luchshee: null }; };
   let S, D = [], metki = [], rojChisla = [], silaZ = null, T = 0, t0 = 0, palec = null, ochered = [], rezh = 'igrok', medl = 0, zhiv = true, itog = null, volnaPosl = 0, ekran = false, otmotka = false, sledy = [], prizrak = 0, tihoT = 0, trev = false, raf = 0, pred = 0, shagT = 0, brosit = [], sudba = null, sbor = 0, stenaT = -9, proboj = 0, okna = noviOkna(), oknoA = null, podP = null, podT = 0, molchu = false, stoit = false, shtP = null, otmP = null, zhdet = null, dumaet = null, glyad = null, kometa = 0, ZH = null;
@@ -168,4 +168,4 @@ export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru', set = 
   sozdatZvuk(); partiya(); if (DR) { set.prinyat(DR.pismo); DR.nachalo(); } raf = requestAnimationFrame(t => { pred = t; kadr(t); });
   const ya = { zakryt, get S() { return S; }, get D() { return D; }, get rezh() { return sudba ? 'konec' : rezh; }, get itog() { return itog; }, get stoit() { return stoit; }, pauza, V, sdelat, get ZH() { return ZH; }, takt, stop: () => { cancelAnimationFrame(raf); raf = 0; }, partiya, G, B }; window.rz = ya; return ya; /* режим объявляет себя сам, откуда бы его ни открыли: зов друга ждёт его итога и закрывает его (onlajn.js) */
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['b098e3c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['09f02c9'] = 1;
