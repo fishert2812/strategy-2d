@@ -13,9 +13,10 @@ let srv = null, URL0 = process.argv[2];
 if (!URL0) { const PROBY = path.join(KOREN, 'proby'), TIP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
   srv = http.createServer((q, r) => { let f = path.join(PROBY, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIP[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); URL0 = `http://127.0.0.1:${srv.address().port}/neon/svobodno/`; }
-const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+import { rukaV } from './most_ruka.mjs'; const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+rukaV(b); // мост включён: карту и «готов» жмёт рука
 const LOM = "shliVezde({ t: 'pe', ot: moj, h: pechZhdu });"; // друг говорит хозяину «печать есть»; в самопроверке молчит
-const LOM2 = 'vzK = resh ? vzIz(resh.vz, zkK) : vzDa() ? VC().hod(kod, s) : null; if (!resh) {', LOM2N = 'vzK = vzDa() ? VC().hod(kod, s) : null; if (true) {'; // решающая берёт карту закона вечера из сохранённой партии; в самопроверке тянет новую и добавляет её закон
+const LOM2 = 'vzK = resh ? vzIz(resh.vz, zkK) : lbSn ? null /* бой со Звездой: второй закон не добавляем */ : vzDa() ? VC().hod(kod, s) : null; if (!resh) {', LOM2N = 'vzK = vzDa() ? VC().hod(kod, s) : null; if (true) {'; // решающая берёт карту закона вечера из сохранённой партии; в самопроверке тянет новую и добавляет её закон
 const KOL = JSON.parse(fs.readFileSync(path.join(DIR, 'neon.json'), 'utf8')).svob.vecher.koloda.map(z => z.k);
 async function para(slomat) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', ...(slomat ? { serviceWorkers: 'block' } : {}) }), osh = [], Q = []; let podmen = 0;
   const nd = (ok, t, k) => Q.push([!!ok, t, k]);
