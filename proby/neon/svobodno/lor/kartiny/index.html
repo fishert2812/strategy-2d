@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Сеть из картин</title>
+<style>@font-face{font-family:Unbounded;font-weight:200 900;src:url(../../shrift/unbounded-lat.woff2) format('woff2')}@font-face{font-family:Unbounded;font-weight:200 900;src:url(../../shrift/unbounded-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+html,body{margin:0;height:100%;background:#020107;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#m{position:fixed;inset:0;width:100%;height:100%}.n{position:fixed;left:0;top:0;font:700 16px Unbounded,system-ui;color:#fff;pointer-events:none;white-space:nowrap;text-shadow:0 0 12px #020107,0 0 4px #020107}#ya{font-size:18px}</style>
+<canvas id="m"></canvas><div id="ya" class="n">Играть</div><div id="vr" class="n"></div>
+<script type="module">
+// Живая проба. ?n= побед, ?k=a|b|smelo|ostorozhno — чьи бои, ?z= зерно игрока, ?o=0…1 — отъезд, ?chisto=1 — без надписей.
+// Потяни вниз — вся сеть, вверх — ближе. Касание «Играть» или боя — победа, сеть растёт.
+import { sozdatMir } from './mir.js';
+const [K, Z] = await Promise.all(['kartiny.json', 'zapisi.json'].map(f => fetch(f).then(r => r.json()))), Q = new URLSearchParams(location.search), boi = Z[Q.get('k') || 'a'].map(b => ({ ...b, veha: b.k[0] === 'с' })), $ = i => document.getElementById(i); let n = Math.max(1, Math.min(80, +(Q.get('n') || 8)));
+const M = await sozdatMir($('m'), K, +(Q.get('z') || 3), './'), rz = () => M.razmer(innerWidth, innerHeight, devicePixelRatio || 1); rz(); addEventListener('resize', rz); M.zagruz(boi.slice(0, n)); M.S.u = M.S.cel = +(Q.get('o') || 0);
+if (Q.has('chisto')) $('ya').style.display = $('vr').style.display = 'none';
+const stav = (e, [x, y], dy, a) => { e.style.transform = `translate(${x}px,${y + dy}px) translate(-50%,-50%)`; e.style.opacity = a; };
+let p0 = performance.now(), y0 = null; const shag = dt => { M.ris(dt); const k = 1 - Math.min(1, Math.abs(M.S.u) * 3), v = Math.min(1, Math.max(0, (M.S.t - M.S.pob - 2.6) * 2)); stav($('ya'), M.ya(), 0, k * v); stav($('vr'), M.vrag(), 44, k * v); $('vr').textContent = n < 80 ? 'Бой ' + boi[n].k : 'Новый бой'; };
+requestAnimationFrame(function kadr(q) { requestAnimationFrame(kadr); if (!window.stoj) shag(Math.min(0.05, Math.max(0, (q - p0) / 1000))); p0 = q; });
+addEventListener('pointerdown', e => { y0 = [e.clientX, e.clientY, M.S.cel]; }); addEventListener('pointermove', e => { if (y0) { const d = (e.clientY - y0[1]) / innerHeight * 2; if (Math.abs(d) > 0.05) M.otjezd(y0[2] + d); } });
+addEventListener('pointerup', e => { if (!y0) return; const d = Math.hypot(e.clientX - y0[0], e.clientY - y0[1]); y0 = null; M.otjezd(M.S.cel > 0.5 ? 1 : 0); if (d < 8 && M.S.u < 0.3 && n < 80 && M.S.t - M.S.pob > 3) for (const q of [M.ya(), M.vrag()]) if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < 64) { M.pobeda(boi[n]); n++; break; } });
+window.__mir = { M, shag, K, n: () => n, pobeda: () => { M.pobeda(boi[n]); n++; } };
+</script></html>
