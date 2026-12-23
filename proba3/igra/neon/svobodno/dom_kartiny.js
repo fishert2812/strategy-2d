@@ -6,7 +6,7 @@ export function sozdatKartinyDoma(cv, zerno, telo, adres = './kartiny/') {
   const primenit = () => { if (raz) A.razmer(raz[0], raz[1], Math.min(raz[2], K.dpr)); if (zad) polozhit(); };
   (async () => { try { K = await (await fetch(adres + 'kartiny.json')).json(); A = await sozdatKartiny(cv, K, zerno, adres); primenit(); E.ms = E.ms_grubo = performance.now() - t1; } catch (e) { E.oshibka = String(e); } })();
   // Бой → его узел картины. Последний в списке — следующий бой: он ткань тянет, но не светит
-  function polozhit() { const { G, D, mir } = zad, p = i => [G.U[i][0], G.U[i][1]], n = G.boi.length; A.zagruz([...G.boi.map((i, j) => [...p(i), lim((G.shir[i] / telo - 0.8) / 2), mir(j)]), [...p(D.vrag), 0, 0]], G.rebra.filter(e => e[6] && e[3] < 96).map(e => [...p(e[0]), ...p(e[1]), lim(e[2] / 0.0033)]), n !== n0 + 1 || n0 < 0); if (n !== n0) t0 = -1; n0 = n; dor = true; E.est = true; }
+  function polozhit() { const { G, D, mir } = zad, p = i => [G.U[i][0], G.U[i][1]], n = G.boi.length; A.zagruz([...G.boi.map((i, j) => [...p(i), lim((G.shir[i] / telo - 0.8) / 2), mir(j)]), [...p(D.vrag), 0, 0]], G.rebra.filter(e => e[6] && e[3] < 296).map(e => [...p(e[0]), ...p(e[1]), lim(e[2] / 0.0033)]), n !== n0 + 1 || n0 < 0); if (n !== n0) t0 = -1; n0 = n; dor = true; E.est = true; }
   E.razmer = (w, h, d) => { raz = [w, h, d]; dor = true; if (A) A.razmer(w, h, Math.min(d, K.dpr)); };
   E.zagruz = (G, _, D, __, mir) => { zad = { G, D, mir }; if (A) polozhit(); };
   // Камера дома (x, y, поворот, даль) → камера картин: сколько точек холста на единицу мира и где середина. ek(k) — точка мира на экране для камеры k

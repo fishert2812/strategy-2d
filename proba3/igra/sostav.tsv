@@ -1,10 +1,13 @@
 2236	eb2f449	Игра вдвоём: мост между партиями, «готов», проигравший выбирает из трёх карт, быстрая связь, ответ другу с итога
-/mnt/project-files/design/dom_set_2312/patch/menyu_kartiny.bundle menyu-kartiny	5c69b03	Меню нарисовано картинами: отъезд до всей сети идёт за пальцем, камера ныряет в клетку боя
+/mnt/project-files/design/dom_set_2312/patch/menyu_kartiny.bundle menyu-kartiny	d57ada4	Меню нарисовано картинами, вход без замирания, камера ныряет в клетку боя
 /mnt/project-files/design/lor_2312/rozhdenie/kod/lor-set.bundle lor-set	8f8d16f	Сеть, которую рождают твои бои | lor/
 2277	391819a	«Играть» срабатывает, даже если iPhone отменил касание
-2275	41552a6	«Заговор» вдвоём: основа, пока не видна
 /mnt/project-files/proba3/grozd_v_pachke14.patch	fc6032e	«Гроздь» учит сама, залп не теряется при быстром жесте
 /mnt/project-files/podstrojka_2212/molchit2.bundle dobit	791bebe	Брошенный бой соперник заканчивает сам; враг с горой искр бьёт, а не ждёт
 /mnt/project-files/proba3/hvost_zalpa.patch	f8057a1	«Бросок» и «Сверхновая»: остаток залпа остаётся во взятой планете
 2291	8b949bf	Журнал запоминает, на каком экране телефон тормозит
 /mnt/project-files/design/ocenka_2112/oblik_2285.bundle claude/project-thread-g9ex9j	6ce8675	«Вёл весь бой» только когда ты правда вёл
+/mnt/project-files/design/duel_sport_2312/vetka/mig-dvoih.bundle mig-dvoih	2a830c4	Игра вдвоём: нить между сетями показывает, кто вёл бой и где его перехватили
+/mnt/project-files/neon/svobodno/krasota_1812/tkan_2312/tkan.bundle tkan	df8d553	Бой идёт внутри той же сети, что в меню
+/mnt/project-files/neon/svobodno/krasota_1812/igly_2312/igly.bundle igly	c6dda4e	Планеты соперника светят иглами
+/mnt/project-files/design/karty_sluchaj_2312/yadra_vbok.patch	edf9362	Случайные карты: Ядра стоят наискосок

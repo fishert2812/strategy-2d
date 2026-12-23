@@ -24,6 +24,12 @@ done
 for f in 20_guards 22_ariz 23_novinki 30_tests; do staraya_shag "tools/checks/$f.sh" && bad "общий шаг $f пропал бы в режиме svob"; done
 staraya_shag tools/checks/211_neon.sh || bad "самопроверка: шаг основной игры 211_neon шёл бы в режиме svob"
 [ "$idut" -ge 6 ] || bad "в режиме svob идёт только $idut шагов 210+, а шагов копии не меньше 6"
+# 23.12: 58_rost, 58_zaplyv_evo и 59_kniga_panel режим не спрашивали и гоняли «Заплыв» на каждом PR, 3,5 минуты машины.
+bez_rezhima() { local f; for f in "$@"; do if pauza_shag "$f" || staraya_shag "$f"; then grep -q '; run_in ' "$f" || basename "$f"; fi; done; }
+b=$(bez_rezhima $(ls tools/checks/*.sh | grep -vE '/6[01]_(povtory|metrics)\.sh$') | tr '\n' ' ')
+[ -z "$b" ] || bad "шаги старой игры идут на каждом PR, нет run_in: $b"
+t=$(mktemp -d); echo 'node proby/zaplyv/test_rost.mjs' > "$t/58_rost.sh"
+[ "$(bez_rezhima "$t/58_rost.sh")" = 58_rost.sh ] || bad "самопроверка: шаг «Заплыва» без run_in не замечен"; rm -rf "$t"
 echo "  заказали: режим svob без шагов основной игры; получили: из шагов 210+ идут $idut, стоят $stoyat"
 [ $fail = 0 ] || { echo "ПРОВАЛ: rezhim_svob"; exit 1; }
 echo "rezhim_svob: ок"
