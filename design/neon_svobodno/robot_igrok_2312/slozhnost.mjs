@@ -1,6 +1,6 @@
 // ЗАМЕР СЛОЖНОСТИ ОДНОЙ КОМАНДОЙ. Перед выкладкой любой правки боя, поля или соперника:
 //   node design/neon_svobodno/robot_igrok_2312/slozhnost.mjs            — эта папка против origin/main, блоки 1–3, 200 походов
-//   …--do <блок> (докуда идти, всегда с блока 1)  --serij 400  --s <коммит или ветка> (с чем сравнить)
+//   …--do <блок> (докуда идти, всегда с блока 1)  --serij 400  --s <коммит или ветка> (с чем сравнить)  --strazhi 1 (и бои стражей: сходство с людьми там НЕ доказано, верь только разнице «было → стало»)
 // Печатает у каждого боя долю побед с первой попытки «было → стало», разброс и вердикт. Код выхода 1 — какой-то бой просел.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -9,11 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { parseArgs } from 'node:util';
 import { sluchaj } from './robot.mjs';
-const { values: v } = parseArgs({ options: { do: { type: 'string', default: '3' }, serij: { type: 'string', default: '200' }, s: { type: 'string', default: 'origin/main' } } }), N = +v.serij, papka = fileURLToPath(new URL('.', import.meta.url)), git = (...a) => execFileSync('git', ['-C', papka, ...a], { maxBuffer: 1e9 });
+const { values: v } = parseArgs({ options: { do: { type: 'string', default: '3' }, serij: { type: 'string', default: '200' }, s: { type: 'string', default: 'origin/main' }, strazhi: { type: 'string', default: '0' } } }), N = +v.serij, papka = fileURLToPath(new URL('.', import.meta.url)), git = (...a) => execFileSync('git', ['-C', papka, ...a], { maxBuffer: 1e9 });
 const koren = String(git('rev-parse', '--show-toplevel')).trim(), sha = String(git('rev-parse', '--short', v.s)).trim(), vr = mkdtempSync(tmpdir() + '/slozhnost_'), PUT = 'proby/neon/svobodno';
 try {
   execFileSync('tar', ['x', '-C', vr, '--exclude=*.png', '--exclude=*.mp3', '--exclude=*.ogg', '--exclude=*.woff2'], { input: execFileSync('git', ['-C', koren, 'archive', sha, PUT], { maxBuffer: 1e9 }) });
-  const progon = kor => Promise.all([0, 1, 2, 3].map(w => new Promise((ok, net) => { const W = new Worker(new URL('seriya.mjs', import.meta.url), { workerData: { seriya: 1, bloki: [1, +v.do], popytok: 3, kto: 'novichki', papka: kor, sdvig: 0, s: Array.from({ length: N }, (_, i) => i).filter(i => i % 4 === w) } }); W.on('message', ok); W.on('error', net); }))).then(o => o.flat());
+  const progon = kor => Promise.all([0, 1, 2, 3].map(w => new Promise((ok, net) => { const W = new Worker(new URL('seriya.mjs', import.meta.url), { workerData: { seriya: 1, strazhi: v.strazhi === '1', bloki: [1, +v.do], popytok: 3, kto: 'novichki', papka: kor, sdvig: 0, s: Array.from({ length: N }, (_, i) => i).filter(i => i % 4 === w) } }); W.on('message', ok); W.on('error', net); }))).then(o => o.flat());
   const bylo = await progon(`${vr}/${PUT}`), stalo = await progon(`${koren}/${PUT}`), r = sluchaj(5), ruk = 10, sr = a => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length), kv = (a, q) => a[Math.floor(q * (a.length - 1))], pc = x => (100 * x).toFixed(0);
   // Разброс: пересдаём людей (рук всего 10) и их походы. Он честно широк: другие десять новичков дали бы другое число.
   const poRukam = o => { const m = Array.from({ length: ruk }, () => []); for (const q of o) if (!q.pop) m[q.s % ruk].push(q.itog === 1 ? 1 : 0); return m; }, vyb = a => a.map(() => a[Math.floor(r() * a.length)]);
