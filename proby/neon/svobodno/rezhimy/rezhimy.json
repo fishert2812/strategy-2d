@@ -6,7 +6,7 @@
   "pole": { "shir": 9, "vys": 16.4, "hq_y": 6.1, "kraj_x": 3.5, "niz_y": [1.3, 4.6], "mezhdu": 2.2, "par": [3, 4], "nichyi": [4, 10] },
   "yadro": { "r": 0.98, "start": 16, "rost": 1.0, "potolok": 60, "bronya": 2, "bronya_r": { "brosok": 1.7, "sverhnovaya": 4 } },
   "planeta": { "r": [0.62, 0.8], "rost": [0.6, 1.1], "potolok": 40 },
-  "zalp": { "dolya": 0.5, "za_s": 0.32, "skor": 5.2, "shir": 0.06, "zaryad_s": 0.7, "proshivka": 3 },
+  "zalp": { "dolya": 0.5, "za_s": 0.32, "skor": 5.2, "shir": 0.06, "zaryad_s": 0.7, "proshivka": 999, "_proshivka": "999 — хвост залпа остаётся во взятой планете. Было 3: столько оставалось, остальные летели сквозь (Роман 23.12: «остатки мимо… нет смысла пускать большое кол-во»; design/rezhimy_2212/ariz_hvost_2312.md)" },
   "szhatie": { "s": 70, "za_s": 20, "bronya": 0.8 },
   "bot": { "_": "сила 0…1 меняет паузу хода и дрожь руки; pokaz_s — сколько планета вздрагивает перед выстрелом компьютера", "start_s": 2.2, "pauza": [3.0, 0.75], "drozh": [0.13, 0.02], "zapas": [1.0, 1.25], "pokaz_s": 0.45, "vedet": 0.35 },
   "podstrojka": { "_": "сила соперника на телефоне: победа прибавляет, поражение убавляет; быстрая победа (короче bystro_s) прибавляет вдвое", "start": 0.3, "start_r": { "brosok": 0, "zagovor": 0, "grozd": 0 }, "pobeda": 0.08, "porazhenie": 0.1, "bystro_s": 35, "ot": 0.0, "do": 1.0 },
