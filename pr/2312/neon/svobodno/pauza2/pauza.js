@@ -1,10 +1,10 @@
 // pauza.js, проба «Ядро — дверь обратно» (АРИЗ design/pauza_2412/ariz_pauza_yadro.md). Договор прежний: vid(), vernut(), polozhit().
 // Поле не уезжает: оно гаснет на месте. Меню лежит отдельным слоем над полем: ▶ в середине экрана и на месте ⏸, под ним значки. Слов нет.
 // Бой с другом и незнакомый набор кнопок идут в прежний вид (staraya/): там нужны вопросы словами.
-import * as ST from './staraya/pauza.js?b=15f90bb';
-import { nachat, otpustit } from './staraya/cena_palca.js?b=15f90bb';
+import * as ST from './staraya/pauza.js?b=9a0f969';
+import { nachat, otpustit } from './staraya/cena_palca.js?b=9a0f969';
 const V = new URL(import.meta.url).search; // номер версии модуля — тот же у стилей и значков: телефон не возьмёт старые из запаса
-if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=15f90bb' + V, import.meta.url).href; document.head.append(l); }
+if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=9a0f969' + V, import.meta.url).href; document.head.append(l); }
 const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PREZHNYAYA = new URLSearchParams(location.search).get('pz') === '1'; // ?pz=1 — прежняя пауза на той же сборке, для сравнения
 const DERZHAT = 600, ZNAK = { novaya: 'arrow-counter-clockwise', inoe: 'shuffle', inaya: 'squares-four', dom: 'house' }, PORYADOK = ['novaya', 'inoe', 'zvukp', 'inaya', 'dom'];
@@ -45,4 +45,4 @@ addEventListener('click', e => { const b = e.target.closest && e.target.closest(
 // Касание замершего поля мимо кнопок — тоже «дальше»: так ждёт рука. Первые 0,4 с не считаем: это хвост касания, которое открыло паузу.
 addEventListener('click', e => { const K = e.target.closest && e.target.closest('.pzy'); if (!K || e.target !== K || performance.now() - (+K.dataset.t || 0) < 400) return; const g = K.querySelector('.pzyg'); if (g) g.click(); });
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['15f90bb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9a0f969'] = 1;

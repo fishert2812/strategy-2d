@@ -1,10 +1,10 @@
 // ekran_igry.js — «Другие игры»: четыре живых окна, в каждом игра сама играет три секунды; коснулся окна — оно выросло в бой (описание игры, раздел 09_drugie_igry, пункт 2).
 // Только вид и касания. vid(состояние): { igry: { grozd: { s — лучшее в секундах | hodov — лучшее в ходах, nov — побил только что, zhdet — бой ждёт, net — не скачана и сети нет }, … }, vernulsya — имя игры, из которой пришёл }
 // c.kasanie: 'nazad'; 'igra' + имя ('grozd', 'sverhnovaya', 'brosok', 'zagovor'). vhod(имя, дальше): окно за 0,6 с растёт до экрана, потом зовёт «дальше».
-import { holst } from './holst_ekranov.js?b=15f90bb';
-import { berechKasanie } from './kasanie.js?b=15f90bb';
-import { SCENY } from './ekran_igry_sceny.js?b=15f90bb';
-for (const f of ['ekran_dvoih.css?b=15f90bb', 'ekran_igry.css?b=15f90bb']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=9a0f969';
+import { berechKasanie } from './kasanie.js?b=9a0f969';
+import { SCENY } from './ekran_igry_sceny.js?b=9a0f969';
+for (const f of ['ekran_dvoih.css?b=9a0f969', 'ekran_igry.css?b=9a0f969']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 
 // тот же знак, что у огонька игры на главном: спит — пустое колечко, горит — точка и десятая колечка за победу (описание, 09)
@@ -38,4 +38,4 @@ export function sozdat(c) {
     vid(n) { X = holst(); if (!X) return false; const srazu = kor.hidden; st = n; vh = null; kor.classList.remove('vhod'); kor.hidden = false; if (srazu) { X.otkryt(kor, chas()); X.P.zabyt(); W = H = 0; t0 = chas(); voz = n.vernulsya ? { k: n.vernulsya, t: t0 } : null; razmer(); } else slova(); if (!kadrT && !c.stop) kadrT = requestAnimationFrame(kadr); },
     vhod(k, dalshe) { vh = { k, dalshe, t: chas() }; kor.classList.add('vhod'); },
     zakryt() { kor.hidden = true; st = null; vh = voz = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['15f90bb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9a0f969'] = 1;
