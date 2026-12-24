@@ -8,7 +8,7 @@ set -euo pipefail
 APP=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); KOREN=$(cd "$APP/.." && pwd)
 IMYA=${IGRA:-svobodno}; IGRA=$KOREN/proby/neon; [ "$IMYA" = neon ] || IGRA=$IGRA/$IMYA; THREE=$KOREN/proby/zaplyv/three.module.min.js; WWW=${WWW:-$APP/www}
 # Папки внутри игры, которые нужны ей самой: значки, шрифты, звуки, режимы кнопки «Игры», картины сети, новая пауза (pauza2), меню «вся сеть» (menyu). Любая другая папка — отдельная страница-проба.
-PAPKI_IGRY="ik shrift zvuki rezhimy kartiny pauza2 menyu"
+PAPKI_IGRY="ik shrift zvuki rezhimy kartiny pauza2 menyu nastr_ik"
 [ -f "$IGRA/index.html" ] && [ -f "$THREE" ] || { echo "нет игры или three.js: $IGRA, $THREE"; exit 1; }
 rm -rf "$WWW"; mkdir -p "$WWW"
 # «Свободный выстрел»: уровни выключенных проб (галочки recept и konstr; без файла игра берёт urovni.json) и большие значки ярлыка в приложении не читаются

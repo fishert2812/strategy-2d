@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# вес: 300
 # svob_zov: счёт с другом за всё время в «С кем играть», зов с экрана «Вдвоём», отказ и ответный зов ведут в дуэль (две вкладки). Вынесено из svob_dvoe 22.12.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

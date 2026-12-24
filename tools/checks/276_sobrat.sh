@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sobrat: в приложение для App Store идёт одна игра — «Свободный выстрел» (svobodno), без других копий-проб, и паспорт приватности на месте.
-# Собираем app/sobrat.sh во временную папку: только папки ik/shrift/zvuki/rezhimy/kartiny/pauza2/menyu, меньше 6 МБ, есть index.html и three.js;
+# Собираем app/sobrat.sh во временную папку: только папки ik/shrift/zvuki/rezhimy/kartiny/pauza2/menyu/nastr_ik, меньше 6 МБ, есть index.html и three.js;
 # PrivacyInfo.xcprivacy читается как plist и включён в ресурсы проекта Xcode.
 # Родной запас прогресса (Zapas.swift, zapas.js) включён в проект; сценарий пробы PROBA_JS живёт только под #if DEBUG.
 # Самопроверка: та же проверка на нарочно испорченной сборке (подложена папка-проба) и на коде без #if DEBUG обязана дать красное.
@@ -11,7 +11,7 @@ proverit() { # $1 — папка сборки; печатает причину �
   local w=$1 d kb
   [ -f "$w/index.html" ] && [ -f "$w/three.module.min.js" ] || { echo "  нет index.html или three.js в $w"; return 1; }
   for d in "$w"/*/; do [ -d "$d" ] || continue; d=$(basename "$d")
-    case " ik shrift zvuki rezhimy kartiny pauza2 menyu " in *" $d "*) ;; *) echo "  в приложение попала проба $d/"; return 1; esac; done
+    case " ik shrift zvuki rezhimy kartiny pauza2 menyu nastr_ik " in *" $d "*) ;; *) echo "  в приложение попала проба $d/"; return 1; esac; done
   python3 - "$w" <<'P' || return 1
 # каждый файл, который код зовёт по относительному адресу, лежит внутри сборки (22.12 папка rezhimy/ в приложение не попала, и кнопки «Игры» в нём не было)
 import pathlib, re, sys
