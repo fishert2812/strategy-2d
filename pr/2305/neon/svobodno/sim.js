@@ -1,8 +1,8 @@
-import { sozdat as sozdatSN } from './sverhnovaya.js?b=aa845bb';
-import * as STR from './strazhi.js?b=aa845bb'; // стражи: своё правило и вторая жизнь (D.strazh)
-import * as ZP from './zakony_polya.js?b=aa845bb'; // закон поля «Двойник»
-import * as VT from './vertushka.js?b=aa845bb'; // «Портал-пушка» (svob.vertushka)
-import * as ST from './stavka.js?b=aa845bb'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
+import { sozdat as sozdatSN } from './sverhnovaya.js?b=a67d9a0';
+import * as STR from './strazhi.js?b=a67d9a0'; // стражи: своё правило и вторая жизнь (D.strazh)
+import * as ZP from './zakony_polya.js?b=a67d9a0'; // закон поля «Двойник»
+import * as VT from './vertushka.js?b=a67d9a0'; // «Портал-пушка» (svob.vertushka)
+import * as ST from './stavka.js?b=a67d9a0'; // «Ставка» (svob.stavka): чужое Ядро берёт только видимая игла
 // Правила «Башен» без экрана: поле, рост гарнизонов, отряды, захват, бот. Числа — bashni.json.
 // Владелец: 0 ничей, 1 игрок (синие, внизу), 2 соперник (красные, вверху).
 
@@ -506,4 +506,4 @@ export function botHod(S, D, kto, oshibka = 0, mir = false) { // mir: бот «�
 // Ядро догоняет (svob.dogon): у кого планет меньше, у того Ядро растёт быстрее — на za_planetu за каждую планету отставания, не больше max. Отрыв к 20-й секунде не решает партию сам.
 export const dogon = (S, D, kto) => { const G = D.svob.dogon; if (!G || !G.vkl) return 1; let r = 0; for (const d of S.doma) if (d.vlad && d.tip !== 'hq') r += d.vlad === kto ? -1 : 1; return Math.min(G.max, 1 + G.za_planetu * Math.max(0, r)); };
 export const sila = (S, kto) => S.doma.reduce((s, d) => s + (d.vlad === kto ? d.n : 0), 0) + S.voiny.reduce((s, w) => s + (w.vlad === kto ? 1 : 0), 0);
-;(globalThis.__sb || (globalThis.__sb = {}))['aa845bb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;

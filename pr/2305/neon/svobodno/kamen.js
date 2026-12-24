@@ -29,4 +29,4 @@ export function sozdat(GS, K) { // GS: THREE; K: S(), P(), kamni() (svVid.kamni:
     vid: () => { const kam = K.kamni() || []; return { vt: vt.length, sjel: kam.map(q => +(q.sjel || 0).toFixed(2)) }; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['aa845bb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;

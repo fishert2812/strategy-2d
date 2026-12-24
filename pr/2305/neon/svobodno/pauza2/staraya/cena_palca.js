@@ -1,3 +1,3 @@
 // Показ цены под пальцем — прежний модуль на своём месте.
-export * from '../../cena_palca.js?b=aa845bb';
-;(globalThis.__sb || (globalThis.__sb = {}))['aa845bb'] = 1;
+export * from '../../cena_palca.js?b=a67d9a0';
+;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;

@@ -2,8 +2,8 @@
 // const SB = await zagruzit(VER); SB.dat(nomer, zerno, otkrytye, proshlye) → { nomer, igra, zerno, stihiya, cvet, uzor }; SB.nachat(tochka, { yaz, konec }) → true, если бой открылся.
 // Одни и те же входы дают одну и ту же точку, поэтому свою память модуль не держит: что показано и что взято, помнит дом.
 // konec зовётся один раз, когда игрок ушёл с точки: { pobeda, t } после доигранного боя, { pobeda: false, vyhod: true } — вышел раньше.
-import { sozdat as sozdatKarty } from './karty.js?b=aa845bb';
-import { rng } from './sim.js?b=aa845bb';
+import { sozdat as sozdatKarty } from './karty.js?b=a67d9a0';
+import { rng } from './sim.js?b=a67d9a0';
 const zerna0 = (a, b) => (Math.imul(a + 1, 0x9E3779B1) ^ Math.imul(b + 1, 0x85EBCA6B)) >>> 0;
 export function sozdat({ KJ, zerna = {}, VER = '' }) {
   const N = KJ.sluchajnyj, K = sozdatKarty(KJ), est = k => k === 'boj' || (zerna[k] || []).length > 0;
@@ -23,5 +23,5 @@ export function sozdat({ KJ, zerna = {}, VER = '' }) {
   }
   return { dat, nachat };
 }
-export async function zagruzit(VER = '') { const j = f => fetch(new URL(f + '?v=' + VER, import.meta.url)).then(r => r.ok ? r.json() : {}); const [KJ, zerna] = await Promise.all([j('karty.json?b=aa845bb'), j('rezhimy/zerna.json').catch(() => ({}))]); return sozdat({ KJ, zerna, VER }); }
-;(globalThis.__sb || (globalThis.__sb = {}))['aa845bb'] = 1;
+export async function zagruzit(VER = '') { const j = f => fetch(new URL(f + '?v=' + VER, import.meta.url)).then(r => r.ok ? r.json() : {}); const [KJ, zerna] = await Promise.all([j('karty.json?b=a67d9a0'), j('rezhimy/zerna.json').catch(() => ({}))]); return sozdat({ KJ, zerna, VER }); }
+;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;
