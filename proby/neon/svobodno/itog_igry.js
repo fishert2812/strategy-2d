@@ -42,6 +42,7 @@ export function sozdatItog(o) {
   function kasanie(chto, n) { if (zanyat || !tek) return; const z = tek, vz = o.vzyato();
     if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b) : o.pohod());
     else if (chto === 'novoe' || chto === 'drugoe' || chto === 'glav' && n > K.pohod) vBoj(o.novoePole); // «Другое поле» после трёх поражений: случайное поле, бой похода ждёт
+    else if (chto === 'glav' && n > vz && o.cherezSet && o.cherezSet()) domoj(); /* меню «вся сеть»: в следующий бой ведёт оно — вылет из взятой звезды в сеть и нырок в следующую */
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
     else if (chto === 'projdennye' && o.projdennye) { domoj(); o.projdennye(z.nomer); } // «Пройденные бои» открываются на бою, с которого пришли
     else domoj(); }
