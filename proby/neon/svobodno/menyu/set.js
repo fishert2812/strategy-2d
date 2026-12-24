@@ -4,7 +4,7 @@ const VS = `#version 300 es
 in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform sampler2D T,L;uniform vec4 cam;uniform float t,gas,shir;uniform vec3 dom,rod,vsp;uniform vec4 w[6],sv;uniform vec2 sv2;
+uniform sampler2D T,L;uniform vec4 cam;uniform float t,gas,shir;uniform vec3 dom,rod,vsp;uniform vec4 w[6],sv,put;uniform vec2 sv2;
 uniform vec3 c0,c1,c2,c3,s1,s2,s3,dr,vr,zov;
 vec3 lest(float x,vec3 a,vec3 b,vec3 c,vec3 d){x=clamp(x,0.,1.)*3.;return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):mix(c,d,x-2.);}
 void main(){
@@ -27,7 +27,9 @@ void main(){
   float za=smoothstep(0.,.16,l.r)*(1.-aw*.6)*smoothstep(1.,.5,aw),fb=fract(r*7.-t*.36+m*4.+zad*2.);          // за краем: мысль тянется по нитям в спящее и гаснет
   c+=mix(c2,c3,.45)*smoothstep(0.,.05,fb)*smoothstep(.26,.05,fb)*x*x*za*sv.w;
   float rz=distance(p,zov.xy),fz=fract(rz*10.+t*.55+m*1.5);                // к зовущему узлу по нитям сбегаются импульсы
-  c+=mix(vr,c3,.25)*smoothstep(0.,.12,fz)*smoothstep(.45,.12,fz)*exp(-rz*rz*70.)*zov.z*x*2.4;
+  c+=mix(vr,c3,.25)*smoothstep(0.,.12,fz)*smoothstep(.45,.12,fz)*exp(-rz*rz*160.)*zov.z*x*2.;
+  vec2 ab=put.zw-put.xy;float dl=dot(ab,ab);if(dl>1e-6&&zov.z>0.){float hq=clamp(dot(p-put.xy,ab)/dl,0.,1.),ds=distance(p,put.xy+ab*hq),fp=fract(hq*sqrt(dl)*9.-t*.42+m*1.3); // дорога: мысль бежит по нитям от моей последней звезды к следующему бою
+    c+=mix(c2,vr,hq)*(smoothstep(0.,.1,fp)*smoothstep(.42,.1,fp)*.85+.15)*exp(-ds*ds*1100.)*zov.z*(x*2.3+.03);}
   for(int i=0;i<6;i++){if(w[i].w<=0.)continue;float q=distance(p,w[i].xy),k=w[i].z;
     float g=k<=0.?exp(-q*q*900.):exp(-pow((q-k)/(.012+k*.09),2.));
     c+=mix(s3,c3,aw)*g*w[i].w*(x*1.7+.04);}
@@ -35,8 +37,9 @@ void main(){
                      // рождение: сеть открывает фронт взрыва
     c=c*smoothstep(k,k*.72-.05,rq)+mix(s3,c3,.35)*exp(-pow((rq-k)/(.018+k*.07),2.))*(x*2.6+.05)*exp(-k*.9)*step(.001,k);}
   if(vsp.x+vsp.y+vsp.z>0.){float px=distance(p,rod.xy)/cam.z*shir,tv=vsp.z;     // вспышка: та же, что в ролике «Вспышка»
-    float v=exp(-tv*2.1),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
-    c+=vsp.x*(vec3(.81,.93,1.)*v*exp(-a1*a1*5.)+vec3(1.)*v*1.4*exp(-a2*a2*3.)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
+    float v=exp(-tv*1.7),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
+    vec3 zl=mix(vec3(1.,.8,.5),vec3(.6,.42,1.),smoothstep(.45,1.5,tv));             // свет взрыва остывает: белый, золотой, фиолетовый
+    c+=vsp.x*(mix(vec3(1.),zl,smoothstep(.12,.6,tv))*v*1.15*exp(-a1*a1*2.2)+vec3(1.)*v*1.5*exp(-a2*a2*3.)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
     float d0=.6+.4*sin(t*2.2),b1=px/(5.+d0*3.),b2=px/(34.+12.*d0);
     c+=vsp.y*(vec3(1.)*.9*exp(-b1*b1*3.)+vec3(.5,.85,1.)*.3*d0*exp(-b2*b2*4.));}
   c*=1.-gas*.75;
@@ -57,6 +60,8 @@ void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.
     a+=q.y*exp(-r*r*4.)*.2;a*=1.+q.z*2.5;}
   else if(q.x>3.5&&q.x<4.5){c=mix(ya,vec3(.92,1.,1.),exp(-r*r*12.));a=(exp(-r*r*40.)*1.3+exp(-r*r*4.5)*.5+luch)*dy*(1.+q.z*2.5);} // я: цвет моего Ядра в бою
   else if(q.x>2.5&&q.x<3.5){c=mix(dr,vec3(1.,.94,.97),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
+  else if(q.x>6.5){c=mix(c2,c3,.4);a=exp(-pow((r-.62-.03*sin(t*4.))/.028,2.))*.7;} // кольцо выбранного боя
+  else if(q.x>5.5){float hb=pow(.5+.5*sin(t*1.5),4.);c=mix(mix(vr,s2,.45),s3,exp(-r*r*40.));a=exp(-r*r*34.)*.55+exp(-r*r*5.)*(.1+.2*hb)+exp(-pow((r-.5-.12*hb)/.05,2.))*(.1+.16*hb);} // ближний страж спит, но у него бьётся сердце
   else if(q.x>4.5){c=mix(vec3(.55,.45,1.),vec3(.9,.88,1.),exp(-r*r*8.));a=exp(-r*r*9.)*q.y;}                // пыль взрыва
   else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*70.));a=exp(-r*r*50.)*1.25+exp(-r*r*7.)*(.46+.14*sin(t*2.2))+luch;}  // зовёт
   a*=smoothstep(1.,.75,r)*(1.-gas*.8);o=vec4(c*a,a);}`;
@@ -100,7 +105,7 @@ export async function sozdatSet(holst, K, kartina) {
     const c4 = [cam.x, cam.y, cam.s, A.H / A.W];
     g.uniform4fv(U(P, 'cam'), c4); g.uniform1f(U(P, 't'), t); g.uniform1f(U(P, 'gas'), A.gas); g.uniform3f(U(P, 'dom'), A.dom[0], A.dom[1], 0);
     for (const n of ['c0', 'c1', 'c2', 'c3', 's1', 's2', 's3', 'dr', 'vr']) g.uniform3fv(U(P, n), cv(n));
-    g.uniform3fv(U(P, 'zov'), A.zov); g.uniform3fv(U(P, 'rod'), A.rod); g.uniform3fv(U(P, 'vsp'), A.vsp); g.uniform1f(U(P, 'shir'), A.W); g.uniform4f(U(P, 'sv'), K.svet.nit[0], K.svet.nit[1], K.svet.dymka, K.svet.kraj); g.uniform2f(U(P, 'sv2'), K.svet.son, 0);
+    g.uniform3fv(U(P, 'zov'), A.zov); g.uniform4fv(U(P, 'put'), A.put || [0, 0, 0, 0]); g.uniform3fv(U(P, 'rod'), A.rod); g.uniform3fv(U(P, 'vsp'), A.vsp); g.uniform1f(U(P, 'shir'), A.W); g.uniform4f(U(P, 'sv'), K.svet.nit[0], K.svet.nit[1], K.svet.dymka, K.svet.kraj); g.uniform2f(U(P, 'sv2'), K.svet.son, 0);
     const w = new Float32Array(24); let i = 0;
     A.volny = A.volny.filter(q => (q.t += dt) < q.zhizn);
     for (const q of A.volny) { q.r += q.skor * dt; w.set([q.x, q.y, q.r, q.sila * (1 - q.t / q.zhizn) ** 1.5], i++ * 4); }
