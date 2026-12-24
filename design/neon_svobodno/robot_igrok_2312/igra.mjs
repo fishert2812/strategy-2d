@@ -27,7 +27,7 @@ async function sobratIgru(KOR) {
     if (o.pole) { P.ur = { doma: o.pole.doma, chervo: null }; P.svUr = o.pole.sv; } // поле случайной карты вместо поля похода
     const S = SIM.novayaPartiya(P, o.semya ?? BL.semya(b), ur); CEL.celPolya(P, S); if (P.rezh) P.rezh.vkl = false;
     const nt = NT.nachalo(NJm, S, P, 0, true); nt.b = { dumaet_s: mk.r.dumaet_s, oshibka: mk.r.oshibka }; nt.mk = 1;
-    if (vkl.dirizher) DZ.nachalo(DJ, MJ, nt, S, P, { th: tel.merka.th, x: mk.x, temp: tel.merka.temp, uroven: mk.u, proigr: b.proigr, blok: MK.blokNomer(b), zerk: mk.zerk });
+    if (vkl.dirizher) DZ.nachalo(DJ, MJ, nt, S, P, { th: tel.merka.th, x: mk.x, temp: tel.merka.temp, uroven: mk.u, proigr: b.proigr, pobed: b.pobed ?? tel.podryad ?? 0, blok: MK.blokNomer(b), zerk: mk.zerk });
     return { S, P, nt, mk, vkl, rzV, b, pcZ: P.pocherk ? PC.novyj() : null };
   }
   function shag(q, dt) { SIM.shag(q.S, q.P, dt); if (q.pcZ) PC.shag(q.pcZ, q.S, q.P); if (q.nt.dz) DZ.shag(DJ, MJ, NJm, q.nt, q.S, q.P, dt); else NT.shag(NJm, q.nt, q.S, q.P, dt); }
@@ -35,6 +35,7 @@ async function sobratIgru(KOR) {
   function posle(tel, q) { const { S, P, nt, mk, vkl, rzV, b } = q, pobeda = S.itog === 1, n = { ...tel }, bV = RZ.bVar(P.rezhisser, rzV), uB = UR.uroven(UJ, b);
     n.rezhisser = RZ.zapisat(P.rezhisser, tel.rezhisser, { k: UR.klyuch(b), v: rzV, pob: pobeda, minDol: nt.minDol, t: S.t, norma: uB && uB.norma_s }, 'pohod', vkl);
     n.merka = (nt.dz ? DZ.posle.bind(null, DJ) : MK.posle)(MJ, tel.merka, { pobeda, minDol: nt.minDol, maxDol: nt.maxDol, x: mk.x, b: mk.b + bV, bVar: bV }, S, nt);
+    n.podryad = pobeda ? (tel.podryad || 0) + 1 : 0;
     if (nt.dz && nt.dz.zk) n.zerkalo = DZ.zerkPosle(DJ, tel.zerkalo, pobeda); const p = q.pcZ && PC.itog(q.pcZ, P.pocherk); if (p) n.pocherk = PC.nakopit(tel.pocherk, p, P.pocherk); return n; }
   return { KOR, SIM, UM, ZL, MK, BL, UR, PC, D, MJ, DJ, telefon, sobrat, shag, posle };
 }

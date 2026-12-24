@@ -9,7 +9,7 @@ export const vkl17 = (D = J('neon.json')) => { const o = D.opyty.find(o => o.k =
 export const F17 = J('urovni_17.json'), KOPIYA = await igra(new URL('../svobodno_1712/', import.meta.url).href);
 // main.js при загрузке: urovni_17.json ложится поверх полей и уроков, трудности и чисел «Дирижёра». Чего не дали, то не трогает.
 export function polozhit17({ UJ = null, D = null, MJ = null, DJ = null }) { if (UJ && D) UR.nalozhit17(UJ, D, F17); if (MJ) Object.assign(MJ.trudnost_ur, F17.trudnost_ur); if (DJ) Object.assign(DJ, F17.dirizher); }
-export const sborka17 = () => { ZH.NASTR.galki.sv_pravila17 = 'vkl'; polozhit17({ UJ: ZH.UJ, D: ZH.D0, MJ: ZH.MJ, DJ: ZH.DIRIZHER }); }; // то же для замера zhivoj.mjs, на котором стоит сверка
+export const sborka17 = () => { ZH.NASTR.galki.sv_pravila17 = 'vkl'; ZH.NASTR.galki.sv_vertushka = 'vykl'; /* порталы Роман попросил изменить 24.12: сверяем без них, а что с ними другими стали только поля с порталами, держит test_svob_pravila17 */ polozhit17({ UJ: ZH.UJ, D: ZH.D0, MJ: ZH.MJ, DJ: ZH.DIRIZHER }); }; // то же для замера zhivoj.mjs, на котором стоит сверка
 export const mesto = (blok, uroven, q = {}) => ({ blok, uroven, proigr: 0, vBloke: 0, boss: 0, faza: 0, ...q });
 // Нарочно не те же, что 17 декабря: поля переделаны после снятия «Кипятка» (Роман 22.12) и починка 15.3 (PR 2195). Сам «Кипяток» снят у обеих сторон.
 export const POLE_NOVOE = ['10.4', '12.4', '13.2', '13.5', '14.5', '15.2', '15.3', '15.5'];

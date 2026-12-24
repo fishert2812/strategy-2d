@@ -38,7 +38,7 @@ export function zerkalno(S) { const K = S.kamni || [], T = S.portaly || [], bliz
   const kz = k => K.some(m => blizko(m.cx, -k.cx) && blizko(m.cy, -k.cy) && blizko(m.r, k.r) && (!k.R ? !m.R : blizko(m.R, k.R) && blizko(m.w, k.w) && ug(m.f, k.f + Math.PI)));
   const iz = p => T.findIndex(q => blizko(q.x, -p.x) && blizko(q.y, -p.y));
   return K.every(kz) && T.every(p => { const i = iz(p); return i >= 0 && iz(T[p.para]) === T[i].para; }); }
-const sled = S => JSON.stringify({ k: S.kamni || [], p: S.portaly || [], z: S.zerkala || [] });
+const sled = S => JSON.stringify({ k: S.kamni || [], p: (S.portaly || []).map(({ hod, ...q }) => q) /* hod считает сама партия (vertushka.js), автор его не пишет */, z: S.zerkala || [] });
 // Зеркала краёв (neon.json → svob.zerkala): внутри поля по y, y0 < y1, длина не меньше 1,5 клетки; у каждого есть пара (s, y) → (−s, −y). Вернёт список бед.
 const OTSKOK = ['valun', 'rikoshet', 'zerkalo']; // мотивы, чей путь идёт отскоком от зеркала
 export function zerkalaBedy(Z, V) { const out = [], bl = (a, b) => Math.abs(a - b) < 1e-6;
