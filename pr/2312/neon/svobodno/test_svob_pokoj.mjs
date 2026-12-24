@@ -1,0 +1,20 @@
+// test_svob_pokoj: «Покой поля» (svob.vid.pokoj, АРИЗ design/neon_svobodno/ariz_uborka_dvizheniya_2312.md). Роман 23.12: «что то сужается как то искревляетчя… отвлекает».
+// Никто не стреляет 2 секунды — поле стоит. Снимаем 6 кадров, сравниваем соседние точка в точку. Не считаем круги планет кроме Ядер (там растёт число и живёт значок) и середину Ядер.
+// 1. С видом sv_yasno_vid движется не больше MOZHNO точек. 2. Самопроверка: без него движения в разы больше — обязано быть красное. 3. Порталы и Ядра на поле есть.
+// Запуск: node proby/neon/svobodno/test_svob_pokoj.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
+import { doma, igratNov } from './itog_ruka.mjs';
+const MOZHNO = 0.002, t00 = Date.now(), URL0 = process.argv[2], pw = await import(process.env.PW).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+async function odin(vid) {
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU', serviceWorkers: 'block' })).newPage(); await p.clock.install({ time: new Date('2026-12-23T12:00:00') });
+  await p.addInitScript(z => { for (const k in z) localStorage.setItem(k, JSON.stringify(z[k])); }, { neon_prolet: 1, neon_partij: 30, neon_blok: { blok: 2, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }, sv_neon_opyty: { sv_pravila17: 'vkl', sv_set: 'vkl', sv_yasno_vid: vid, sv_vecher: 'vykl', sv_zavtra: 'vykl', sv_vspyshka: 'vykl' } });
+  await p.goto(URL0 + '?seed=5&test=1'); if (await doma(p)) await igratNov(p); else await p.click('[data-m="dalshe"]'); await p.waitForTimeout(1200); await p.mouse.click(195, 30); await p.waitForFunction(() => window.__neon.S && window.__neon.S.t >= 0.5, null, { timeout: 30000 });
+  await p.clock.pauseAt(new Date(await p.evaluate(() => Date.now()) + 600)); const est = await p.evaluate(() => { const S = window.__neon.S; S.botT = 1e9; S.voiny.length = 0; for (const d of S.doma) d.ochered.length = 0; return { portalov: S.portaly.length, yader: S.doma.filter(d => d.tip === 'hq').length }; });
+  const idti = async n => { for (let i = 0; i < n; i++) await p.clock.runFor(1000 / 60); }; await idti(120); const kadry = []; for (let i = 0; i < 6; i++) { await idti(20); kadry.push((await p.screenshot()).toString('base64')); }
+  const dolya = await p.evaluate(async K => { const S = window.__neon.S, E = window.__sv.vEkran, [x0] = E(0, 0), [x1] = E(1, 0), kl = x1 - x0, krugi = S.doma.map(d => [...E(d.x, d.y), (d.tip === 'hq' ? 0.8 : 1.3) * kl]), tochki = []; let W = 0, H = 0;
+    for (const s of K) { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob()), c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d'); W = im.width; H = im.height; g.drawImage(im, 0, 0); tochki.push(g.getImageData(0, 0, W, H).data); }
+    let dv = 0, vsego = 0; for (let y = 60; y < H; y++) for (let x = 0; x < W; x++) { if (krugi.some(k => Math.hypot(x - k[0], y - k[1]) < k[2])) continue; const i = (y * W + x) * 4; for (let k = 1; k < tochki.length; k++) { vsego++; const a = tochki[k], q = tochki[k - 1]; if (Math.abs(a[i] - q[i]) + Math.abs(a[i + 1] - q[i + 1]) + Math.abs(a[i + 2] - q[i + 2]) > 9) dv++; } } return dv / vsego; }, kadry);
+  await p.context().close(); return { ...est, dolya }; }
+const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); }, pc = x => (x * 100).toFixed(2) + ' %';
+const [A, B] = await Promise.all([odin('vkl'), odin('vykl')]);
+nado(A.portalov > 0 && A.yader === 2, `поле: порталов ${A.portalov}, Ядер ${A.yader}`); nado(A.dolya <= MOZHNO, `никто не стреляет: движется ${pc(A.dolya)} точек (можно ${pc(MOZHNO)})`); nado(B.dolya > MOZHNO * 3, `самопроверка: без вида движется ${pc(B.dolya)} — красное`);
+console.log(`ПАСПОРТ: заказано 2 боя по 6 кадров; вышло ${pc(A.dolya)} и ${pc(B.dolya)}; ${Math.round((Date.now() - t00) / 1000)} с`); console.log(plokho.length ? `svob_pokoj: ПРОВАЛОВ ${plokho.length}` : 'svob_pokoj: ок'); await b.close(); process.exit(plokho.length ? 1 : 0);

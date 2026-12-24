@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#04030c"><title>Завтрашняя звезда</title>
+<style>
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:block;src:url(../../../shrift/unbounded-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:block;src:url(../../../shrift/unbounded-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2191,U+2193,U+2212}
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(../../../shrift/inter-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(../../../shrift/inter-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2191,U+2193,U+2212}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#04030c;overflow:hidden;overscroll-behavior:none;color:#f3f3ff;font-family:Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.sl{position:fixed;left:0;right:0;pointer-events:none;transition:opacity .45s;opacity:0}.sl.on{opacity:1}.sl.on button{pointer-events:auto}
+#verh{top:calc(max(env(safe-area-inset-top),8px) + 2px);height:48px}
+#shest{position:absolute;left:10px;top:0;width:48px;height:48px;font:22px system-ui;opacity:.75}
+#zv{position:absolute;right:20px;top:13px;font:700 15px Unbounded;color:#ffdf9a}#zv i,#itog i{display:inline-block;background:currentColor;-webkit-mask:url(../../ik/round-star.svg) center/contain no-repeat;mask:url(../../ik/round-star.svg) center/contain no-repeat}#zv i{width:15px;height:15px;margin-right:6px;vertical-align:-2px}
+#itog{top:calc(max(env(safe-area-inset-top),8px) + 6px);text-align:center;padding:0 62px}
+#itog b{display:block;font:800 25px/30px Unbounded}#itog div{height:26px;margin-top:4px}#itog i{width:23px;height:23px;margin:0 3px;color:#ffd36b}#itog i.n{color:#494764}#itog small{display:block;font-size:14px;color:#c9cce6;margin-top:3px;line-height:19px}
+#final{top:0;text-align:center;transition:opacity .5s,transform 1.3s cubic-bezier(.6,0,.2,1)}
+#final b{display:block;font:900 46px/50px Unbounded;letter-spacing:-.02em;text-shadow:0 0 34px #ffb45caa,0 2px 18px #04030c}#final small{display:block;font:500 16px Inter;color:#ffe2a8;margin-top:12px;transition:opacity .5s}
+#sektor{text-align:center}#sektor b{display:block;font:800 34px Unbounded}#sektor small{display:block;font-size:16px;color:#e6e6fa;margin-top:8px}
+#imya{text-align:center;bottom:calc(max(env(safe-area-inset-bottom),14px) + 22px)}#imya b{display:block;font:800 27px Unbounded}#imya small{display:block;white-space:pre-line;font-size:15px;line-height:21px;color:#cfd3f2;margin-top:7px}
+#niz{bottom:calc(max(env(safe-area-inset-bottom),14px) + 4px);text-align:center}
+#slovo{font-size:15.5px;line-height:22px;color:#e3e5fb;padding:0 16px;margin-bottom:14px;min-height:22px;text-wrap:balance;text-shadow:0 0 12px #04030c}
+#gl{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:min(300px,78vw);height:64px;border-radius:32px;color:#241300;background:linear-gradient(#ffe3a4,#f6ae45);box-shadow:0 0 0 1px #fff3d0 inset,0 0 44px #ffab4577;transition:transform .12s}
+#gl:active,.kn:active{transform:scale(.96)}#gl b{font:800 17px/22px Unbounded}#gl small{font:600 13px/16px Inter;opacity:.78}#gl small:empty{display:none}
+#gl.st{color:#fff;background:linear-gradient(#ff7eb0,#e02b73);box-shadow:0 0 0 1px #ffc0d8 inset,0 0 50px #ff3d8b88}
+#rezh{display:flex;justify-content:center;gap:10px;margin-top:12px;height:66px}#rezh:empty{height:0;margin-top:26px}#rezh{transition:opacity .3s}
+.kn{width:104px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e9eaff;font-size:14px;font-weight:600;transition:transform .12s;position:relative}.kn::before{content:'';width:25px;height:25px;margin-bottom:4px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;filter:none}.kn small{font-size:12px;font-weight:500;color:#a9add0}
+.kn.nov{animation:nov 1.8s ease-in-out infinite}.kn.nov small{color:var(--c)}@keyframes nov{50%{filter:brightness(1.5) drop-shadow(0 0 10px var(--c))}}
+#put{position:fixed;pointer-events:none;text-align:center;transform:translate(-50%,0);left:50%;height:44px;opacity:0;transition:opacity .4s;font-size:15px;font-weight:600;color:#ffe2a8;padding:0 14px;white-space:nowrap;text-shadow:0 0 10px #04030c,0 0 4px #04030c}#put.on{opacity:1;pointer-events:auto}
+#karta{bottom:0;padding:26px 24px calc(max(env(safe-area-inset-bottom),14px) + 6px);text-align:center;background:linear-gradient(#04030c00,#04030ce8 30%)}#karta b{font:800 22px Unbounded;display:block}#karta p{margin:7px 0 16px;font-size:15px;line-height:21px;color:#cfd3f2;min-height:42px;white-space:pre-line}
+.vt{min-height:46px;min-width:120px;font-size:16px;font-weight:600;color:#c9cce6}
+.zl{height:58px;width:min(300px,78vw);border-radius:29px;color:#241300;background:linear-gradient(#ffe3a4,#f6ae45);font:800 17px Unbounded;display:block;margin:0 auto 4px}
+#vyh{position:fixed;left:10px;top:calc(max(env(safe-area-inset-top),8px) + 2px);width:48px;height:48px;font:300 30px/44px system-ui;opacity:0;pointer-events:none;transition:opacity .3s;color:#cfd3f2}#vyh.on{opacity:.8;pointer-events:auto}
+#prop{position:fixed;right:12px;top:calc(max(env(safe-area-inset-top),8px) + 2px);height:48px;padding:0 10px;font-size:14px;color:#a9add0;opacity:0;pointer-events:none;transition:opacity .5s}#prop.on{opacity:1;pointer-events:auto}
+#sht{position:fixed;inset:0;background:#04030c99;opacity:0;pointer-events:none;transition:opacity .3s}#sht.on{opacity:1;pointer-events:auto}#sht>div{position:absolute;left:0;right:0;bottom:0;background:#100e28f5;border-radius:28px 28px 0 0;padding:22px 24px calc(max(env(safe-area-inset-bottom),14px) + 8px);transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}#sht.on>div{transform:none}
+#sht h2{font:800 20px Unbounded;margin:0 0 8px;text-align:center}.st2{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;font-size:17px;text-align:left}.st2 i{width:16px;height:16px;border-radius:50%;background:#3a375c;margin-right:8px;transition:.3s}.st2.v i{background:#eaffff;box-shadow:0 0 14px 5px #25e0ff}
+.pr{border-top:1px solid #2a2750;margin-top:8px;padding-top:8px;font-size:13px;color:#8f93bb;text-align:center}.pr button{min-height:44px;padding:0 9px;font-size:14px;color:#b9bde0}
+</style></head><body>
+<div id="verh" class="sl"><button id="shest" aria-label="Настройки">⚙&#xFE0E;</button><div id="zv"></div></div>
+<div id="itog" class="sl"></div><div id="final" class="sl"><b>Ты прошёл<br>поход</b><small></small></div><div id="sektor" class="sl"><b></b><small></small></div>
+<div id="imya" class="sl"><b></b><small></small></div><button id="put"></button>
+<div id="niz" class="sl"><div id="slovo"></div><button id="gl"><b></b><small></small></button><div id="rezh"></div></div>
+<div id="karta" class="sl"><b></b><p></p><button class="zl" id="kigr">Играть</button><button class="vt" id="kdom">Домой</button></div>
+<button id="vyh" aria-label="Выйти">×</button><button id="prop">Пропустить</button>
+<div id="sht"><div><h2>Настройки</h2><button class="st2" data-t="zvuk">Звук<i></i></button><button class="st2" data-t="drozh">Дрожь<i></i></button><button class="st2" id="sfin">Посмотреть финал<span>›</span></button><button class="vt" id="sgot" style="display:block;margin:4px auto">Готово</button>
+<div class="pr">Для пробы, в игре этого не будет<br><button id="szav">завтра</button><button data-k="novichok">новичок</button><button data-k="seredina">40 побед</button><button data-k="finish">перед финалом</button><button data-k="roman">Роман</button></div></div></div>
+<script type="module" src="menu.js"></script></body></html>
