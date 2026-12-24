@@ -37,9 +37,12 @@ void main(){
                      // рождение: сеть открывает фронт взрыва
     c=c*smoothstep(k,k*.72-.05,rq)+mix(s3,c3,.35)*exp(-pow((rq-k)/(.018+k*.07),2.))*(x*2.6+.05)*exp(-k*.9)*step(.001,k);}
   if(vsp.x+vsp.y+vsp.z>0.){float px=distance(p,rod.xy)/cam.z*shir,tv=vsp.z;     // вспышка: та же, что в ролике «Вспышка»
-    float v=exp(-tv*1.7),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
+    float v=exp(-tv*.95),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
     vec3 zl=mix(vec3(1.,.8,.5),vec3(.6,.42,1.),smoothstep(.45,1.5,tv));             // свет взрыва остывает: белый, золотой, фиолетовый
     c+=vsp.x*(mix(vec3(1.),zl,smoothstep(.12,.6,tv))*v*1.15*exp(-a1*a1*2.2)+vec3(1.)*v*1.5*exp(-a2*a2*3.)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
+    float R=30.+560.*(1.-exp(-tv*1.25)),an=atan(p.y-rod.y,p.x-rod.x);                 // ударная волна: кольцо уходит за край экрана, за ним второе; от ядра лучи
+    float ko=exp(-pow((px-R)/(7.+R*.05),2.))+.5*exp(-pow((px-R*.6)/(5.+R*.04),2.)),lu=pow(.5+.5*sin(an*9.+sin(an*4.+1.)*2.4),10.)*exp(-px/(90.+520.*(1.-exp(-tv*2.5))));
+    c+=vsp.x*step(.015,tv)*(zl*ko*1.3*exp(-tv*1.05)+mix(vec3(1.),zl,.6)*lu*.9*exp(-tv*1.5));
     float d0=.6+.4*sin(t*2.2),b1=px/(5.+d0*3.),b2=px/(34.+12.*d0);
     c+=vsp.y*(vec3(1.)*.9*exp(-b1*b1*3.)+vec3(.5,.85,1.)*.3*d0*exp(-b2*b2*4.));}
   c*=1.-gas*.75;
