@@ -40,8 +40,8 @@ new MutationObserver(razlozhit).observe(document.documentElement, { childList: t
 // Кнопка, которая стирает бой, срабатывает удержанием: кольцо заполняется, на поле гаснут взятые планеты. Отпустил — всё вернулось. Короткое касание отвечает без слов: кольцо пробегает треть круга и откатывается.
 let zh = null; const brosit = () => { if (!zh) return; clearTimeout(zh.t); zh.b.classList.remove('zh'); zh = null; otpustit(); };
 addEventListener('pointerdown', e => { brosit(); const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (!b) return; b.classList.remove('malo'); b.classList.add('zh'); if (b.closest('#menu')) nachat(b.dataset.m === 'dom' ? 'sdat' : 'zanovo', DERZHAT); zh = { b, t: setTimeout(() => { brosit(); b.dataset.gotov = '1'; b.click(); }, DERZHAT) }; }, true);
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, brosit, true);
-addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); } }, true); // с клавиатуры и из VoiceOver (detail 0) — сразу
-// Касание замершего поля мимо кнопок — тоже «дальше»: так ждёт рука. Первые 0,4 с не считаем: это хвост касания, которое открыло паузу.
-addEventListener('click', e => { const K = e.target.closest && e.target.closest('.pzy'); if (!K || e.target !== K || performance.now() - (+K.dataset.t || 0) < 400) return; const g = K.querySelector('.pzyg'); if (g) g.click(); });
+const pokazat = b => { b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); }; // показ без слов: кнопка сама «нажимается и держится», кольцо обходит круг и уходит
+addEventListener('pointerup', () => { const b = zh && zh.b; brosit(); if (b && b.isConnected) pokazat(b); }, true); addEventListener('pointercancel', brosit, true);
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // короткое касание бой не стирает; показ удержания идёт с отпускания пальца (click на телефоне может не прийти) // с клавиатуры и из VoiceOver (detail 0) — сразу
+// Касание мимо кнопок паузу не снимает (критики 24.12: промах между кнопками запускал бой). Дальше — только ▶.
 }

@@ -18,11 +18,11 @@ async function progon(slom) { const bylo = plohih; let { c, p } = await otkryt('
   nado(await p.boj(), 'случайное поле открылось адресом'); const z = [await p.zerno()];
   for (let i = 1; i <= 3; i++) { await p.pauza(); await p.derzhi('[data-m=inoe]', 2000); await p.boj(z[z.length - 1]); z.push(await p.zerno()); }
   nado(new Set(z).size === 4, '«Другое поле» три раза подряд — три новых поля', z);
-  await p.waitForTimeout(600); await p.pauza(); await p.tap('[data-m=dom]'); nado(!!await p.zhdi('.gv:not([hidden]) [data-k=glav]'), '«Домой» со случайного поля открывает главный');
-  const slovo = await p.evaluate(() => document.querySelector('.gv:not([hidden]) [data-k=glav]').textContent.trim()); nado(/Продолжить/.test(slovo), 'главная кнопка зовёт продолжить', slovo);
-  await p.tap('.gv:not([hidden]) [data-k=glav]'); const vern = await p.boj(), z2 = await p.zerno(); nado(vern && z2 === z[3], '«Продолжить» возвращает в то же случайное поле', [z[3], z2]);
+  await p.waitForTimeout(600); await p.pauza(); await p.tap('[data-m=dom]'); nado(!!await p.zhdi('.gv:not([hidden]) [data-k=glav], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat'), '«Домой» со случайного поля открывает главный');
+  const slovo = await p.evaluate(() => document.querySelector('.gv:not([hidden]) [data-k=glav], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat').textContent.trim()); nado(/Продолжить/.test(slovo), 'главная кнопка зовёт продолжить', slovo);
+  await p.tap('.gv:not([hidden]) [data-k=glav], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat'); const vern = await p.boj(), z2 = await p.zerno(); nado(vern && z2 === z[3], '«Продолжить» возвращает в то же случайное поле', [z[3], z2]);
   nado(!p.osh.length, 'ошибок страницы нет', p.osh); await c.close();
-  if (!slom) { ({ c, p } = await otkryt('?test=1&posylka=net')); await p.addInitScript(() => 0); const est = await p.tap('.gv:not([hidden]) [data-k=glav]'); const pohod = await p.waitForFunction(() => window.__neon && window.__neon.S && !document.querySelector('.gv:not([hidden])'), null, { timeout: 15000 }).then(() => true, () => false); nado(est && pohod && await p.zerno() == null, 'ничего не ждёт — «Играть» ведёт в бой похода, не на случайное поле', await p.zerno()); nado(!p.osh.length, 'поход: ошибок страницы нет', p.osh); await c.close(); }
+  if (!slom) { ({ c, p } = await otkryt('?test=1&posylka=net')); await p.addInitScript(() => 0); const est = await p.tap('.gv:not([hidden]) [data-k=glav], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat'); const pohod = await p.waitForFunction(() => window.__neon && window.__neon.S && !document.querySelector('.gv:not([hidden])'), null, { timeout: 15000 }).then(() => true, () => false); nado(est && pohod && await p.zerno() == null, 'ничего не ждёт — «Играть» ведёт в бой похода, не на случайное поле', await p.zerno()); nado(!p.osh.length, 'поход: ошибок страницы нет', p.osh); await c.close(); }
   return plohih > bylo; }
 await progon();
 const chestno = plohih, vsego = n;

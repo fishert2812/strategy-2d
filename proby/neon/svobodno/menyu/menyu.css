@@ -31,7 +31,7 @@
 .mn .gl i{font-style:normal;font-size:13px;font-weight:600;opacity:.62;line-height:1.2}
 .mn .gl::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#fffc 50%,#fff0 65%);transform:translateX(-120%);animation:mn_blik 4.2s infinite}
 @keyframes mn_blik{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.mn .gl.dr{background:linear-gradient(180deg,#e6fcff,#7fe3f2);color:#062a2c;box-shadow:0 0 0 1px #fff8,0 10px 44px #35dcf266,0 0 90px #35dcf233}
+.mn .gl.drg{background:linear-gradient(180deg,#e6fcff,#7fe3f2);color:#062a2c;box-shadow:0 0 0 1px #fff8,0 10px 44px #35dcf266,0 0 90px #35dcf233}
 .mn .gl.zhdu{filter:saturate(.6) brightness(.8)}
 .mn.zanyat .niz,.mn.zanyat .verh{opacity:0;transition:opacity .35s;pointer-events:none}
 .mn .niz,.mn .verh{transition:opacity .6s .2s}
@@ -48,7 +48,7 @@
 .mn .nazad.vid{opacity:1;pointer-events:auto}
 .mn:not([data-tab=pohod]) .nazad{display:none}
 
-.mn .imya{position:absolute;left:0;top:0;pointer-events:none;display:none;white-space:nowrap;font-size:15px;font-weight:600;color:#c9fbf6;text-shadow:0 0 14px #04030b,0 0 4px #04030b;will-change:transform;transition:opacity .3s}
+.mn .imya{position:absolute;left:0;top:0;pointer-events:none;display:none;white-space:nowrap;font-size:15px;font-weight:600;color:#ffd3e4;text-shadow:0 0 14px #04030b,0 0 4px #04030b;will-change:transform;transition:opacity .3s}
 .mn[data-tab=vdvoem] .imya{display:block}
 .mn .sch2{display:flex;align-items:baseline;gap:10px;margin-top:6px;line-height:1}
 .mn .sch2 b{font-size:40px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
