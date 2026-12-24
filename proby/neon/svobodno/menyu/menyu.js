@@ -112,7 +112,7 @@ const vynyrnut = () => { kamTaba(); ehat({ ...cel }, K.vozvrat_s, u => { vsp.sty
 const otmenaZova = () => { if (zhdu) { zhdu = false; podpisi(); na.otmena && na.otmena(); } };
 $('.vyzvat').onclick = () => {
   const d = druzya[drug]; if (zanyat) return; if (zhdu) { otmenaZova(); return nota(-5, 0.3, 0.06, 0, 'triangle'); }
-  if (!d || !d.seti) { zvKas(5); return na.pozvat && na.pozvat(); }
+  if (!d || !d.seti) { zvKas(5); return na.pozvat && na.pozvat(d ? d.kod ?? drug : undefined); } // друг не в сети: ссылка именно ему
   zvNyrok(); A.volna(ya.x, ya.y, 1.4, 0.3, 1.6); zhdu = true; podpisi(); na.vyzvat && na.vyzvat(d.kod ?? drug, pole);
 };
 $('.shest').onclick = () => { zvTab(); na.nastrojki && na.nastrojki(); };
