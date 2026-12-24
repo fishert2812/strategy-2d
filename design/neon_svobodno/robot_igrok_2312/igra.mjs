@@ -10,6 +10,8 @@ async function sobratIgru(KOR) {
   const m = async f => { try { return await import(KOR + f); } catch (e) { if (e.code === 'ERR_MODULE_NOT_FOUND') return null; throw e; } }, J = f => JSON.parse(readFileSync(new URL(KOR + f)));
   const [SIM, OP, NT, MK, DZ, PC, RZ, BL, UR, LS, CEL, UM, ZL] = await Promise.all(['sim', 'opyty', 'natyag', 'merka', 'dirizher', 'pocherk', 'rezhisser', 'blok', 'urovni', 'lestnica', 'cel', 'um', 'zalp'].map(f => m(f + '.js')));
   const D = J('neon.json'), NJ = J('natyag.json'), MJ = J('merka.json'), DJ = J('dirizher.json'), UJ = J('urovni.json'), NJm = { ...NJ, v_partii: { ...NJ.v_partii, sobran_k: 1 } };
+  // Правила 17 декабря: как main.js при загрузке — urovni_17.json ложится поверх полей, трудности и чисел «Дирижёра», если галочка sv_pravila17 стоит в этой версии.
+  if (UR.nalozhit17 && OP.galki(D.opyty, {}).sv_pravila17) { const F = J('urovni_17.json'); UR.nalozhit17(UJ, D, F); Object.assign(MJ.trudnost_ur, F.trudnost_ur); Object.assign(DJ, F.dirizher); }
   const telefon = () => ({ merka: MK.novoe(MJ), pocherk: null, zerkalo: { acc: DJ.zerk ? DJ.zerk.acc0 : 1 }, rezhisser: [], pristrel: 0 });
   // b — место похода, tel — память телефона, o — { semya, variant, galki }: что записал журнал. Без них — как решит игра.
   function sobrat(b, tel, o = {}) {
