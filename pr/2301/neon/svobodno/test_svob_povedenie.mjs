@@ -5,7 +5,7 @@
 import * as SIM from './sim.js'; import { igra } from '../../../design/neon_svobodno/robot_igrok_2312/igra.mjs';
 let bed = 0; const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) bed++; };
 const G = await igra(), Q = G.D.opyty.find(o => o.k === 'sv_povedenie').pravka.svob.povedenie; G.DJ.chasy_vkl = 0; // бой по правилам 17 декабря: «Часов соперника» нет
-const boj = (proigr, pobed, vkl = true) => G.sobrat({ blok: 8, uroven: 0, proigr, pobed, vBloke: proigr, boss: 0, faza: 0 }, G.telefon(), { galki: { sv_pravila17: 'vkl', ...(vkl ? { sv_povedenie: 'vkl' } : {}) } });
+const boj = (proigr, pobed, vkl = true) => G.sobrat({ blok: 8, uroven: 0, proigr, pobed, vBloke: proigr, boss: 0, faza: 0 }, G.telefon(), { galki: { sv_pravila17: 'vkl', sv_povedenie: vkl ? 'vkl' : 'vykl' } });
 const st = (...a) => boj(...a).nt.dz.pv || 0;
 nado(st(0, 0) === 0 && st(1, 0) === -1 && st(9, 5) === -Q.vniz.max && st(0, 2) === 2 && st(0, 9) === Q.vverh.max && !st(3, 0, false), `1. ступень: 1 поражение ${st(1, 0)}, 9 поражений ${st(9, 5)}, 2 победы ${st(0, 2)}, 9 побед ${st(0, 9)}, без галочки ${st(3, 0, false)}`);
 G.DJ.chasy_vkl = 1; nado(st(3, 0) === 0, '1. с «Часами соперника» не складывается'); G.DJ.chasy_vkl = 0;

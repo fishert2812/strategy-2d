@@ -32,4 +32,4 @@ export function dyra(o, D) {
   }
   h.x.putImageData(h.im, 0, 0); return h.c;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['97ee7a9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;

@@ -26,4 +26,4 @@ export function risovat(x, cx, cy, R, zapis, cvet, K, faza = 1, t = 0) {
     x.globalCompositeOperation = 'lighter'; const k = Math.min(1, y / K.yama_poln) * F, ax = cx + dx - Math.cos(ug) * rd, ay = cy + dyy - Math.sin(ug) * rd; /* блик на краю диска, загорается, когда диск встал */ svet(x, ax, ay, R * (0.35 + 0.5 * k), bel, F * F); svet(x, ax, ay, R * (0.18 + 0.2 * k), bel, F * F); }
   x.restore();
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['97ee7a9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;

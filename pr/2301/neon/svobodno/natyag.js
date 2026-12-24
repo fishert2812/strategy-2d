@@ -9,9 +9,9 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=97ee7a9';
-import * as UM from './um.js?b=97ee7a9';
-import * as ST from './stavka.js?b=97ee7a9';
+import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=8bded95';
+import * as UM from './um.js?b=8bded95';
+import * as ST from './stavka.js?b=8bded95';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -62,7 +62,7 @@ export function metriki(N, sost) {
 
 // Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже. На узле-уроке первый ход — через son_s урока (на узле 1 соперник спит).
 export function nachalo(N, S, D, s, umno = false) {
-  delete S.botPromah; delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
+  delete S.botPromah; delete S.botMimoT; delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
   return { umno, s, b: bot(N, s, umno), hodT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
@@ -162,4 +162,4 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
   if (tyl.n >= 6) hodP(S, D, tyl.id, po[0].id);
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['97ee7a9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;
