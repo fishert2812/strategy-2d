@@ -22,4 +22,4 @@ export const KONTUR = {
 export function risunok(g, w, imya, tolsh, zalit) { g.scale(w / 24, w / 24); g.translate(12, 12); g.scale(0.86, 0.86); g.translate(-12, -12); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = tolsh; g.lineCap = g.lineJoin = 'round'; for (const p of KONTUR[imya]) { const q = new Path2D(p); if (zalit) g.fill(q); g.stroke(q); } }
 // Камень: гранёная глыба — тело плотное, край светлее. Планета круглая и с числом, глыба угловатая и без числа.
 export function glyba(g, w, K) { g.scale(w / 24, w / 24); const q = new Path2D(KONTUR.hexagon[0]); g.fillStyle = K.telo; g.fill(q); g.save(); g.clip(q); g.fillStyle = K.gran; g.beginPath(); g.moveTo(3, 7); g.lineTo(12, 12); g.lineTo(21, 7); g.lineTo(12, 1.5); g.fill(); g.restore(); g.strokeStyle = K.kraj; g.lineWidth = K.tolsh; g.lineJoin = 'round'; g.stroke(q); }
-;(globalThis.__sb || (globalThis.__sb = {}))['30b18db'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
