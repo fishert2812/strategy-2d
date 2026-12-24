@@ -1,6 +1,6 @@
 // dom_sceny.js — входы режимов внутри сети (дом «Сеть», dom_seti.js): место сети, а в нём маленькая партия. Голубая планета — я, розовая — враг, серая — ничья. Сцена повторяется, в покое стоит на понятном кадре.
-import { pyatno } from './nebo_igroka.js?b=2c85ffd';
-import { sozdatPolya } from './dom_polya.js?b=2c85ffd';
+import { pyatno } from './nebo_igroka.js?b=3a1224b';
+import { sozdatPolya } from './dom_polya.js?b=3a1224b';
 const YA = '#4fd0ff', VRAG = '#ff4f86', NIK = '#a9b0e0', TAU = 6.2832, lim = v => Math.min(1, Math.max(0, v)), mezh = (t, a, b) => { t = lim((t - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const KRUG = { sverhnovaya: 4.4, zagovor: 4.8, brosok: 3.6, grozd: 5 };
 export function sozdatSceny(X, N) { // N — neon.json → dom_set.uzel
@@ -47,4 +47,4 @@ export function sozdatSceny(X, N) { // N — neon.json → dom_set.uzel
   E.svet = svet; E.est = k => !!V[k];
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['2c85ffd'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['3a1224b'] = 1;
