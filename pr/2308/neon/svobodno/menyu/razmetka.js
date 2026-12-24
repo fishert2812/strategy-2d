@@ -31,4 +31,4 @@ export const RAZMETKA = `
 
 <div class="list"><div><h2></h2></div></div>
 `;
-;(globalThis.__sb || (globalThis.__sb = {}))['30e6062'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['e4c6dda'] = 1;
