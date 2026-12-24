@@ -86,3 +86,4 @@
 .mn.tma .ten{opacity:0}
 .mn .tma_s{position:absolute;left:20px;right:20px;bottom:calc(var(--niz) + 118px);text-align:center;font-size:17px;font-weight:700;color:#fff;opacity:0;transition:opacity .5s;pointer-events:none}
 .mn.tma .tma_s{opacity:1;transition:opacity 1.2s .8s}
+.mn.tma .niz,.mn.tma .verh,.mn.tmaK .niz,.mn.tmaK .verh{opacity:0;transition:none}

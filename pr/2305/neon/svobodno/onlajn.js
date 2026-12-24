@@ -5,18 +5,18 @@
 // которого оба уже сказали все свои ходы. Хозяин (позвал) главный: раз в snimok_tikov тактов шлёт снимок, и если у
 // друга поле разошлось, друг берёт снимок хозяина. Конец партии объявляет хозяин.
 // Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
-import { sozdat as sozdatDvoih } from './dvoih.js?b=089c1d5';
-import { sozdat as sozdatPolya } from './polya_dvoih.js?b=089c1d5';
-import { portalnye } from './vertushka_polya.js?b=089c1d5';
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=089c1d5';
-import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=089c1d5';
-import { pryamo } from './pryamo.js?b=089c1d5';
-import { sozdatDruzej } from './druzya.js?b=089c1d5';
-import { tx } from './teksty.js?b=089c1d5';
-import { sozdat as sozdatSchet } from './schet.js?b=089c1d5';
-import { sozdat as sozdatPochtu } from './pochta.js?b=089c1d5';
-import { sozdat as sverka } from './sverka.js?b=089c1d5';
-import { osnova } from './ssylki.js?b=089c1d5';
+import { sozdat as sozdatDvoih } from './dvoih.js?b=fbb390b';
+import { sozdat as sozdatPolya } from './polya_dvoih.js?b=fbb390b';
+import { portalnye } from './vertushka_polya.js?b=fbb390b';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=fbb390b';
+import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=fbb390b';
+import { pryamo } from './pryamo.js?b=fbb390b';
+import { sozdatDruzej } from './druzya.js?b=fbb390b';
+import { tx } from './teksty.js?b=fbb390b';
+import { sozdat as sozdatSchet } from './schet.js?b=fbb390b';
+import { sozdat as sozdatPochtu } from './pochta.js?b=fbb390b';
+import { sozdat as sverka } from './sverka.js?b=fbb390b';
+import { osnova } from './ssylki.js?b=fbb390b';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -144,7 +144,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'rtc') { if (pr) pr.pismo(m); return; } // знакомство для прямой связи
     if (m.t === 'privet' && m.v && vozvrat && rol === 'h' && K) { vozvrat = false; if (!igra) return; } // вернулись оба: поле хозяина — правда
     if (m.t === 'privet' && m.v && igra && !itog && K && !vozvrat) { // друг вернулся после вылета: шлём ему поле
-      if (rol === 'h') gost = m.ot; if (m.z && m.z !== z) return; znayu = hnDo = 0; vidal = new Set(); /* у вернувшегося номера ходов новые */ znaet = true; rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, ...poleDlya() }); return; }
+      if (rol === 'h') gost = m.ot; if (m.z && m.z !== z) return; znayu = hnDo = 0; vidal = new Set(); /* у вернувшегося номера ходов новые */ znaet = true; if (pr) pr.zakryt(); /* прежняя прямая связь вела в закрытую вкладку: письма уходили в неё, и вернувшийся 10 с видел «Связь пропала» (приёмка лобби 24.12) */ rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, ...poleDlya() }); return; }
     if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) OT.z('ОШИБКА', 'версия друга ' + m.ver); vosstanovit(m); return; }
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }
@@ -310,4 +310,4 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   window.__onlajn = { ON, DR, LB, MN, OT, sost: () => ({ stoit: MN.stoit(), z, schet: schet(), rol, kod, moj, vozvrat, sv, prinyato, put, putN, pr, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['089c1d5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fbb390b'] = 1;

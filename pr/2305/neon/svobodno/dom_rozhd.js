@@ -59,4 +59,4 @@ export function sozdatRost(K0, zerno) {
     pochki() { ubrat(); const n = G.boi.length, o = []; if (n >= R.boev) return o; chisto = { U: G.U.length, R: G.rebra.length, T: G.tela.length, t: T.length, s: svyazi.length }; for (const t of T) t.zan0 = t.zan.length; const vidy = n ? [0.95, 0.5, 0.1] : [0.5]; vidy.forEach((q, i) => { const h = { tyazh: 1 - q, skor: q, rana: 0, ohvat: 0, poteri: 0.2, storona: 0 }; r = sluchaj(zerno * 7919 + n * 104729 + 7); const m = mesto(n, h, r); o.push({ ...m, h }); }); const T1 = T.length; o.forEach((m, i) => { r = sluchaj(n * 31 + i); const t = telo(m.p, razmer(m.h, n) * R.pochka, 296 + i); if (n) m.put = svyaz(m.ot, T.length - 1, 0).id; for (let k = 0; k < 5; k++) vetv(t.i, t.p, nar(t.p) + k / 5 * TAU + g() * 0.3, K.dlina * t.v * 0.8, K.stvol * t.v, 296 + i, 0, K.delen); }); tolshina(); return o; } };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['089c1d5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fbb390b'] = 1;

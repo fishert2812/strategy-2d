@@ -7,7 +7,7 @@
 // отклонение и скорость, соседние тянут друг друга. Углы края — в поле, а картинка листа вращается сама: колючки не дрожат.
 // Память по номеру планеты: вдвоём сами планеты каждый такт новые. Числа — neon.json → svob.sochno.
 import * as THREE from '../../zaplyv/three.module.min.js';
-import { bronya, vesVoina, rPop } from './sim.js?b=089c1d5';
+import { bronya, vesVoina, rPop } from './sim.js?b=fbb390b';
 
 const N = 48, DU = Math.PI * 2 / N, SHAG = 1 / 240; // точек края; шаг счёта, с (волна не обгоняет сетку: volna · SHAG < DU)
 const KOLCA = [[0.2, 0.3], [0.34, 0.8], [0.42, 1], [0.503, 1]]; // [радиус в долях листа, насколько кольцо идёт за краем]: середина под числом почти стоит
@@ -135,4 +135,4 @@ export function sozdat(K) {
     vid: () => ({ ...sch, zhivyh: Object.values(tela).filter(b => b.zhiv).length }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['089c1d5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fbb390b'] = 1;
