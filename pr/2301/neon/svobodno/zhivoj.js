@@ -2,8 +2,8 @@
 // Компьютер не ищет лучший ход. Он ходит рукой человека из журнала партий: когда ходить, сколькими планетами, во что бить,
 // бить ли снова туда же, мстить ли за отнятую планету — всё это числа почерка (zhivye.json, вечер 16.12, 25 партий Романа с Давидом).
 // Из правил боя модуль берёт только «можно ли так выстрелить» (vidno, pricel) и руку компьютера (фокус). Числа модуля — neon.json → svob.zhivoj.
-import { poslat, vidno, pricel, pricelZhesta, botFokus, zalp, bronya } from './sim.js?b=177e221';
-import * as UM from './um.js?b=177e221';
+import { poslat, vidno, pricel, pricelZhesta, botFokus, zalp, bronya } from './sim.js?b=ce6c28f';
+import * as UM from './um.js?b=ce6c28f';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Чей почерк в этой партии: стоит одна галочка — он; обе — по очереди от номера партии. Нет галочек или файла — null (играет прежний соперник).
 export function kto(Z, Zh, nomer = 0) { if (!Z || !Zh) return null; const im = Z.imena.filter(k => Z[k] && Z[k].vkl && Zh[k]); return im.length ? im[nomer % im.length] : null; }
@@ -48,4 +48,4 @@ export function vecher(Z, Zh, g, pam) { if (!Z || !Zh || !Zh.vecher || !g.svob |
 export const pobeda = (pam, v) => { const p = pam && typeof pam === 'object' ? pam : {}; return { ...p, [v.im]: v.n + 1, [v.im + '_bity']: [...(p[v.im + '_bity'] || []).filter(x => x !== v.semya), v.semya].slice(-40) }; }; // победа на поле: следующее поле этой руки
 // Числа такой партии — как вдвоём (onlajn.vkl) плюс галочки игрока: разрешённые вдвоём, живой соперник и вид экранов (Z.vecher.galki).
 export const galkiVechera = (D, g, osn) => ({ ...Object.fromEntries((osn || [...D.onlajn.vkl, 'svob']).map(k => [k, true])), ...Object.fromEntries(D.opyty.filter(o => g[o.k] && (!osn && o.vdvoem || /^sv_zhiv_/.test(o.k) || D.svob.zhivoj.vecher.galki.includes(o.k))).map(o => [o.k, true])) });
-;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ce6c28f'] = 1;

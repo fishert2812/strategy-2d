@@ -18,4 +18,4 @@ export function sozdat(holst, K) { // K — svob.vid.chuzhoj_kraj; листы р
   // лист для планеты или null, если край обычный; melko — крошечные планеты «Попкорна» (не Ядро): лучей меньше
   return { krupnee: K.krupnee, svoj: t => L.krupno.includes(t) || L.melko.includes(t) /* живое тело с лучами — для сторожа вида дуэли */, list: (d, popkorn) => d.vlad === 2 ? L[popkorn && d.tip !== 'hq' ? 'melko' : 'krupno'][d.id % 3] : null };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ce6c28f'] = 1;

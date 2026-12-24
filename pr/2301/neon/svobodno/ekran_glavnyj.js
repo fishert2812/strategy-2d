@@ -3,9 +3,9 @@
 // состояние: { vzyato — взято боёв похода 0…80, nov — сколько из них новых с прошлого показа, volna — победа на случайном поле: волна по всем огням, zhdet — есть отложенный бой,
 //   zerno — номер игрока, nomer — номер ждущего боя, если он не следующий по походу, sluchajnoe — ждёт случайное поле, dalnih — взято полей после похода,
 //   vdvoem: { net, imya, schet: [мои, его] — сегодня, bylo: [мои, его] — в прошлый раз, druzya } , igry: { zhdet: имя | null, eshche } или null — строки нет }
-import { holst } from './holst_ekranov.js?b=177e221'
-import { berechKasanie } from './kasanie.js?b=177e221';
-for (const f of ['ekran_dvoih.css?b=177e221', 'ekran_glavnyj.css?b=177e221']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=ce6c28f'
+import { berechKasanie } from './kasanie.js?b=ce6c28f';
+for (const f of ['ekran_dvoih.css?b=ce6c28f', 'ekran_glavnyj.css?b=ce6c28f']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const SHEST = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c3d0e2" stroke-width="2" stroke-linecap="round"><path d="M3 7h3M12 7h9M3 17h9M18 17h3"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg>';
 
@@ -50,4 +50,4 @@ export function sozdat(c) {
     vid(n) { const srazu = kor.hidden; X = holst(); if (!X) return false; st = n; vhodT = 0; zalp = null; kor.classList.remove('vhod'); kor.hidden = false; const t = chas(); clearTimeout(ognSrok); if (n.nov) { ognByl = Math.max(0, Math.min(n.vzyato, K.ogni.vsego) - n.nov); nota = 0; ognT = t + .35; ognSrok = setTimeout(() => { const stalo = st === n ? Math.min(n.vzyato, K.ogni.vsego) : boj; if (boj !== stalo) { ognByl = boj = stalo; slova(); } }, (.35 + K.s.ogon) * 1000 + 150); /* кадры встали (вкладка в фоне, телефон занят) — номер боя всё равно станет верным в срок */ } else if (srazu) ognByl = K.ogni.vsego; boj = n.nov ? ognByl : Math.min(n.vzyato, K.ogni.vsego); if (n.volna) volna = t + .3; if (srazu) { X.otkryt(kor, t); W = H = 0; t0 = t; razmer(); } else slova(); if (!kadrT && !c.stop) kadrT = requestAnimationFrame(kadr); return true; },
     vhod(pole, dalshe) { const m = (B.ya_y - B.drug_y) * H / (2 * B.yadro), y = (B.ya_y + B.drug_y) / 2 * H; tela = (pole ? pole.doma : []).map(d => ({ x: W / 2 + d.x * m, y: y - d.y * m, r: (d.r || .62) * m * .95, vlad: d.vlad | 0, znak: d.znak, chislo: d.chislo })); X.P.zabyt(); vhodT = chas(); nazhal = 0; puskaj(W * M.drug_x, drugY(), true); gotovo = dalshe; kor.classList.add('vhod'); },
     zakryt() { kor.hidden = true; st = null; vhodT = 0; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ce6c28f'] = 1;
