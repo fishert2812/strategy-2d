@@ -1,5 +1,5 @@
 // Свет пробы «Вспышка»: пыль взрыва, огни мира, тёмный шар с рассветом, планеты конца боя. Два прохода WebGL, правил здесь нет.
-import { rnd } from '../nebo_igroka.js?b=07bb621';
+import { rnd } from '../nebo_igroka.js?b=5c6b6f7';
 const SH = `float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float s3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return s3(p)*.5+s3(p*2.1+3.)*.27+s3(p*4.3+7.)*.15+s3(p*8.7)*.08;}`;
@@ -57,4 +57,4 @@ export function sozdatGL(cv, K) {
   };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['07bb621'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5c6b6f7'] = 1;
