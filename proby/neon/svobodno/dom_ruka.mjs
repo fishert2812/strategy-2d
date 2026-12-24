@@ -1,6 +1,6 @@
 // dom_ruka — рука для тестов, которые идут и по прежнему дому, и по новому главному экрану. Какой экран перед ней, узнаёт со страницы (класс glvk у body), а не из имени сборки.
 // Жмёт только настоящим касанием и только то, что стоит на месте и лежит под пальцем сверху: закрытая или едущая кнопка касания не получит.
-export const GV = '.dv.gv:not([hidden])', GL = GV + ' [data-k="glav"]', IT = '.dv.it.bere:not([hidden])', PB = '.dv.pb:not([hidden]):not(.vhod)', IG = '.dv.ig:not([hidden]):not(.vhod)', NS = '.dv.ns:not([hidden])';
+export const GV = '.dv.gv:not([hidden])', GL = GV + ' [data-k="glav"], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat', IT = '.dv.it.bere:not([hidden])', PB = '.dv.pb:not([hidden]):not(.vhod)', IG = '.dv.ig:not([hidden]):not(.vhod)', NS = '.dv.ns:not([hidden])';
 export const zhd = (p, f, a, ms = 25000) => p.waitForFunction(f, a, { timeout: ms, polling: 40 }).then(() => true, () => false);
 export const vidno = (p, s, ms) => zhd(p, q => !!document.querySelector(q), s, ms);
 // Новый ли главный экран показывает эта сборка: открываем игру чистым телефоном с одним боем за плечами и смотрим
