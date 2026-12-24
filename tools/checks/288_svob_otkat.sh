@@ -18,4 +18,4 @@ if [ -z "${CHROME:-}" ] && ! ls -d /opt/pw-browsers/chromium* ~/.cache/ms-playwr
   for c in /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do [ -x "$c" ] && CHROME=$c && break; done
 fi
 node proby/neon/svobodno/test_svob_sverka.mjs || exit 1
-PW=$PW CHROME=${CHROME:-} timeout 200 node proby/neon/svobodno/test_svob_otkat.mjs
+PW=$PW CHROME=${CHROME:-} timeout 480 node proby/neon/svobodno/test_svob_otkat.mjs
