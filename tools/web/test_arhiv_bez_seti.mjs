@@ -2,7 +2,7 @@
 // Запуск: PW=…/playwright/index.mjs node tools/web/test_arhiv_bez_seti.mjs <адрес папки, где лежат bylo/ и stalo/>
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2]; let provalov = 0, vsego = 0;
 const ok = (t, v, q = '') => { vsego++; if (!v) provalov++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); };
-const KOPII = ['', 'fable/', 'galaktika/', 'kniga/', 'strategiya/', 'svobodno_1712/', 'svobodno_fable/'], ADRES = '?test=1&seed=5&drug=12345&b=1&kopiya=abcdefghjkmn&pobej=1.1.30.' + encodeURIComponent('<b>Имя</b>');
+const KOPII = ['', 'fable/', 'galaktika/', 'kniga/', 'strategiya/', 'svobodno_1712/', 'svobodno_2412/', 'svobodno_fable/'], ADRES = '?test=1&seed=5&drug=12345&b=1&kopiya=abcdefghjkmn&pobej=1.1.30.' + encodeURIComponent('<b>Имя</b>');
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 async function zajti(papka, k) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await c.newPage(), osh = []; p.on('pageerror', e => osh.push(e.message));
   await p.addInitScript(() => { window.__set = 0; for (const n of ['WebSocket', 'BroadcastChannel', 'RTCPeerConnection']) window[n] = class { constructor() { window.__set++; } send() {} close() {} postMessage() {} }; });
