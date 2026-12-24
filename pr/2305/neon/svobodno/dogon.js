@@ -23,4 +23,4 @@ export function sozdat(GS, K) { // GS: THREE; K: S(), P(), dogon(S, D, kto), szh
     vid: () => ({ pyl: pyl.length }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['eb643eb'] = 1;

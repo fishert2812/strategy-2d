@@ -27,4 +27,4 @@ export function sozdat(c) { // c: S(), P(), radius(d), list(svet) — лист �
       spryatat(obody, n); spryatat(ogni, k); },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['eb643eb'] = 1;

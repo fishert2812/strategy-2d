@@ -9,9 +9,9 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
 export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=a67d9a0', 'uzly.json?b=a67d9a0'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=eb643eb', 'uzly.json?b=eb643eb'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=a67d9a0'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=eb643eb'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -30,7 +30,7 @@ const ya = boi[0], mesta = []; for (const q of vse.filter(q => !boi.includes(q) 
 
 // ——— состояние
 sost = { n: 0, zvuk: true, prodolzhit: false, druzya: [], ...sost }; sost.n = Math.max(0, sost.n | 0);
-let fon = false, fonKam = null, tab = 'pohod', vybran = null, zanyat = false, svetGryaz = true, T0 = 0;
+let vIgre = false, fon = false, fonKam = null, tab = 'pohod', vybran = null, zanyat = false, svetGryaz = true, T0 = 0;
 let druzya = [], drug = 0, pole = 0, zhdu = false;
 const rasstavit = () => { druzya = sost.druzya.slice(0, mesta.length).map((d, i) => ({ ...d, seti: !!(d.vSeti ?? d.seti), schet: [...(d.schet || [0, 0])], x: mesta[i].x, y: mesta[i].y, vsp: 0 })); drug = Math.min(drug, Math.max(0, druzya.length - 1)); };
 rasstavit();
@@ -116,7 +116,7 @@ const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.4
 { const im = new Image(); im.src = adres('set.webp'); await im.decode(); const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   S.igry_spisok.forEach((g, i) => { const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
     for (let j = 0; j < d.data.length; j += 4) { const q = Math.min(1, Math.max(0, (d.data[j] / 255 - 0.05) / 0.5)), e = q ** 0.7 * 1.15, m = q * q; for (let k = 0; k < 3; k++) d.data[j + k] = Math.min(255, (a[k] * (1 - m) + b[k] * m) * e + 6); }
-    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundSize = '100% auto'; k.style.setProperty('--akc', (K.igry_cvet || {})[g.k] || '#fff'); k.style.backgroundRepeat = 'no-repeat'; k.style.backgroundPosition = '50% 0%'; k.style.backgroundColor = '#08061a'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
+    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundSize = '100% auto'; k.style.setProperty('--akc', (K.igry_cvet || {})[g.k] || '#fff'); k.style.backgroundRepeat = 'no-repeat'; k.style.backgroundPosition = '50% 0%'; k.style.backgroundColor = '#08061a'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); zanyato(true); vIgre = true; /* нырок в игру идёт: ни настройки, ни вкладки, ни вторая плитка не нажимаются */ na.igra && na.igra(g.k); if (mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин без своей блокировки (проба меню): не запираем */ }; $('.igry').append(k); }); }
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
 const zanyato = da => { zanyat = da; mn.classList.toggle('zanyat', da); };
 const nyrnut = (c, potom, dl = K.nyrok_s) => ehat({ x: c.x, y: c.y + (vsp.classList.contains('vrag') ? 0.25 * K.nyrok_do * asp() : 0) /* чужая звезда встаёт туда, где в бою будет Ядро соперника: вспышка выходит из неё */, s: K.nyrok_do }, dl, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2 * 0.88; }, potom);
@@ -149,7 +149,7 @@ const otpustil = e => {
   if (tab !== 'pohod') return zvKas(Math.floor(x * 40));
   let l = -1, ld = U.kasanie * Math.max(1, cam.s / KM.dom); boi.forEach((q, i) => { const d = hyp(q.x - x, q.y - y); if (d < ld) { ld = d; l = i; } });
   const cp = posle(), kCel = cp ? hyp(cp.x - x, cp.y - y) < U.kasanie * Math.max(1, cam.s / KM.dom) : l === sost.n; /* касание красной цели: первый раз подводит к ней, у неё — начинает бой */
-  if (kCel) { const doma = vybran == null && hyp(cam.x - cel.x, cam.y - cel.y) < 0.02 && Math.abs(cam.s - cel.s) < 0.02 * cel.s; vybran = null; if (doma && sost.n > 0) { metka(null); podpisi(); return gl.onclick(); } domKam(); zvKas(l < 0 ? 7 : l); }
+  if (kCel) { const doma = vybran == null && hyp(cam.x - cel.x, cam.y - cel.y) < 0.02 && Math.abs(cam.s - cel.s) < 0.02 * cel.s; vybran = null; if (doma && sost.n > 0 && !(sost.prodolzhit && sost.prodolzhitN)) { metka(null); podpisi(); return gl.onclick(); } /* ждёт недоигранная переигровка: «Играть» открыла бы её, а не бой этой звезды, поэтому касание звезды боя не начинает */ domKam(); zvKas(l < 0 ? 7 : l); }
   else if (l < 0) { vybran = null; zvKas(Math.floor(y * 30)); }
   else if (l < sost.n) { vybran = l; navesti(boi[l].x, boi[l].y, Math.min(cam.s, KM.dom)); boi[l].vsp = 0.6; zvKas(l); }
   else if (l === sost.n) { vybran = null; domKam(); zvKas(l); }
@@ -198,7 +198,7 @@ const rodShag = dt => { if (!rod || rod.t < 0) return; const q = rod.k, u = q ? 
   if (rod.t >= (q ? Math.max(q.slova_s, rod.konec + q.kamera_s * 0.6) : VZ.slova_s) && !rod.otkryt) { rod.otkryt = true; mn.classList.remove('tmaK', 'schetVid', 'fin'); podpisi(); zanyato(false); na.vzryv && na.vzryv(); }
   if (k > VZ.front[2]) { rod = null; pyl = []; A.rod = [0, 0, -1]; A.vsp = [0, 0, 0]; } };
 const rodK = q => !rod ? 1 : rod.t < 0 ? 0 : plav(Math.min(1, Math.max(0, (A.rod[2] - hyp(q.x - A.rod[0], q.y - A.rod[1])) / 0.07))); // узел встаёт, когда до него дошёл фронт
-const kadr = tn => {
+const kadr = tn => { if (vIgre && vidno && mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин вернул касания: игра кончилась или не загрузилась */
   if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } const dt = Math.max(0, Math.min(0.05, (tn - tp) / 1000)); tp = tn; T0 += dt; /* первый кадр после показа: метка времени кадра бывает раньше прежней, назад время не идёт */
   if (hod) { hod.t += dt; const u = Math.min(1, hod.t / hod.dl), e = plav(u); cam.x = hod.ot.x + (hod.k.x - hod.ot.x) * e; cam.y = hod.ot.y + (hod.k.y - hod.ot.y) * e; cam.s = hod.ot.s * (hod.k.s / hod.ot.s) ** e; hod.f(u); if (u >= 1) { const h = hod; hod = null; Object.assign(cel, h.k); h.konec(); } }
   else { const a = 1 - Math.exp(-dt * KM.myagko); cam.x += (cel.x - cam.x) * a; cam.y += (cel.y - cam.y) * a; cam.s *= (cel.s / cam.s) ** a; }
@@ -243,4 +243,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['eb643eb'] = 1;

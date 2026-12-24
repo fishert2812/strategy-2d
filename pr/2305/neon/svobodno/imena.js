@@ -10,4 +10,4 @@ export function imya(I, im) { const A = I.pervoe, B = I.vtoroe, n = I.chislo_do 
   return `${A[im % A.length]} ${B[Math.floor(im / A.length) % B.length]} ${I.chislo_ot + Math.floor(im / (A.length * B.length)) % n}`; }
 // Режим приложения: имена только из набора. dom.js спрашивает его, когда druzya.js ещё не создан: тогда имени друга на доме нет, а не чужой текст.
 export const vNabore = Q => (typeof window !== 'undefined' && !!window.Capacitor) || Q.get('imena') === 'nabor';
-;(globalThis.__sb || (globalThis.__sb = {}))['a67d9a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['eb643eb'] = 1;
