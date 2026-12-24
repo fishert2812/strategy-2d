@@ -1,3 +1,3 @@
 // Прежняя пауза лежит на своём месте (../../pauza.js): новая зовёт её для боя с другом и незнакомых наборов кнопок.
-export * from '../../pauza.js?b=a71b0e2';
-;(globalThis.__sb || (globalThis.__sb = {}))['a71b0e2'] = 1;
+export * from '../../pauza.js?b=d269f70';
+;(globalThis.__sb || (globalThis.__sb = {}))['d269f70'] = 1;

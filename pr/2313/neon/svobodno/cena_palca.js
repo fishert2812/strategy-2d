@@ -11,4 +11,4 @@ function risovat() { const g = cv.getContext('2d'), ya = doma.find(d => d.hq && 
   const serost = (d, a) => { g.fillStyle = `rgba(20,20,32,${.72 * a})`; g.beginPath(); g.arc(d.x, d.y, d.r * 1.12, 0, 7); g.fill(); g.lineWidth = 1.5; g.strokeStyle = `rgba(${NICH},${a})`; g.stroke(); };
   if (vid === 'sdat' && on) { const N = 26; serost(ya, .75 * pl(q)); for (let i = 0; i < N; i++) { const s = i / N * .62, u = (q - s) / .38; if (u <= 0 || u >= 1) continue; const e = pl(u), b = Math.sin(i * 2.4) * 16 * Math.sin(Math.PI * u); tochka(ya.x + (on.x - ya.x) * e + b, ya.y + (on.y - ya.y) * e, 2.4, u < .6 ? YA : EGO, 1); } chislo(ya, Math.round(ya.n * (1 - q)), '#e8fbff'); if (q > .4) tochka(on.x, on.y, on.r * .5 * q, EGO, .5 * q); }
   else for (const d of doma) if (d.hq !== true && d.vlad) serost(d, pl(q)); }
-;(globalThis.__sb || (globalThis.__sb = {}))['a71b0e2'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['d269f70'] = 1;
