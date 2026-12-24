@@ -15,7 +15,7 @@ const M = await sozdatMenyu(document.body, {
     vyzvat(drug, pole) {},   // игрок позвал друга. drug — номер в druzya, pole — номер в slova.polya
     otmena() {},             // игрок отменил зов
     duel(drug, pole) {},     // нырок в клетку друга кончился: начинай бой вдвоём
-    pozvat() {},             // «Позвать друга» ссылкой
+    pozvat(drug) {},         // ссылкой: drug — выбранный друг не в сети (его kod или номер); без drug — «+ Позвать друга», новый друг
     igra(klyuch) {},         // окно другой игры: brosok, grozd, sverhnovaya, zagovor
     nastrojki() {},          // значок справа сверху
   },

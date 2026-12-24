@@ -62,7 +62,7 @@ export function metriki(N, sost) {
 
 // Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже. На узле-уроке первый ход — через son_s урока (на узле 1 соперник спит).
 export function nachalo(N, S, D, s, umno = false) {
-  delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
+  delete S.botPromah; delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
   return { umno, s, b: bot(N, s, umno), hodT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
