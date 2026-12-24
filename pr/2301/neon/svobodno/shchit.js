@@ -41,4 +41,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1);
     vid: () => ({ dug: dugi.length, oskolkov: oskolki.length, est: { ...est } }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d9f97ab'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['e26c140'] = 1;

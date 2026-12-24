@@ -2,7 +2,7 @@
 // Роман 23.12: «есть какие то скрытые правила - они не ясны вообще». Залп вылетает за vylet секунд, а камень за это время уходит: прицел обещал одно, выходило другое.
 // Планета, куда придёт залп, отзывается светом. Теперь так же отвечает и камень, который залп съест: разгорается весь, тем ярче, чем больше искр в нём погаснет.
 // И число «N✦» считает только те искры, что пройдут мимо камня. Правил боя модуль не меняет. Числа — karty.json → kamni.
-import { luch } from './sim.js?b=d9f97ab';
+import { luch } from './sim.js?b=e26c140';
 // Путь залпа по частям: первая искра, средние, последняя. Чистая функция: её же проверяет test_svob_kamni.mjs настоящим залпом.
 export const polet = (S, P, d, tq, vylet) => vylet.map(dt => luch(S, P, d, tq.x, tq.y, tq.cel == null ? -1 : tq.cel, null, dt));
 export function sozdat({ THREE, K, S, P, est, vid, kamenXY }) {
@@ -25,4 +25,4 @@ export function sozdat({ THREE, K, S, P, est, vid, kamenXY }) {
     vid: () => [...svet.values()].map(z => +z.a.toFixed(2)),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d9f97ab'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['e26c140'] = 1;
