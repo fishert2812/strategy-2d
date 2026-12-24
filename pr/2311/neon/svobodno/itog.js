@@ -1,6 +1,6 @@
 // Итог партии в одну кнопку (галочка itog1): одно слово на состояние и не больше двух строк текста.
 // Главное — что случилось (звёзды, узел), мелко — как (время, что даст следующую звезду). Роман жмёт сразу и не читает.
-import { tx } from './teksty.js?b=2266aa1';
+import { tx } from './teksty.js?b=5264115';
 export function itogKnopki({ pobeda, tren, vyzov, zvezd, pere }, T = {}) { // главная кнопка: что начнётся по слову; второстепенное — «↻ Ещё раз» ради звёзд и «Карта»
   const gl = vyzov || tren ? { k: 'povtor', t: tx(T, 'itog.kn_esche') } : pobeda ? { k: 'dalshe', t: tx(T, 'itog.kn_dalshe') } : { k: 'revansh', t: tx(T, 'itog.kn_revansh') };
   return { gl, vtor: [...(pere && pobeda && !tren && !vyzov && zvezd != null && zvezd < 3 ? [{ k: 'pere', t: tx(T, 'itog.kn_pere') }] : []), { k: 'karta', t: tx(T, 'karta.karta') }] };
@@ -18,4 +18,4 @@ export function itogStroki(o, T = {}) {
 }
 // Победа в походе показывается на карте (галочка itogk); поражение, переигровка и вызов дня — окном итога поверх поля.
 export const naKarte = o => !!(o.itogk && o.pobeda && o.sop && o.karta && !o.vyzov && !o.tren);
-;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5264115'] = 1;

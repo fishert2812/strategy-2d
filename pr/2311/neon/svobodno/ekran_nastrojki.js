@@ -4,8 +4,8 @@
 //   sbros: 'mozhno' | 'pusto' (побед нет: тусклая) | 'vernut', dnej — сколько суток ещё можно вернуть, vzyato, zerno — для клетки, которая гаснет под пальцем,
 //   predupr: 'pamyat' | 'safari' | null — строка над списком, okno: '' | 'napisat' | 'konf' | 'kak', pismo: '' | 'otpravlyaem' | 'otpravleno' | 'pozzhe' | 'ne_ushlo', tekst — разметка privacy.html, uroki: [{ k, t }] }
 // касания: 'nazad', 'zvuk', 'drozh', 'yazyk', 'kak', 'napisat', 'konf', 'versiya', 'sbros' — удержал до конца, 'vernut', 'predupr', 'otpravit' + текст, 'skopirovat', 'urok' + k
-import { holst } from './holst_ekranov.js?b=2266aa1';
-for (const f of ['ekran_dvoih.css?b=2266aa1', 'ekran_nastrojki.css?b=2266aa1']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=5264115';
+for (const f of ['ekran_dvoih.css?b=5264115', 'ekran_nastrojki.css?b=5264115']) if (!document.querySelector(`link[data-ekr="${f}"], link[href$="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f, import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), STREL = '<svg width="9" height="15" fill="none" stroke="#93a0b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 5 5.5L2 13"/></svg>';
 const NAZAD = '<svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg>';
 
@@ -44,4 +44,4 @@ export function sozdat(c) {
   return { kor, kadr, otkryt: () => !kor.hidden, sost: () => ({ svet, kletka: vidna }),
     vid(n) { const srazu = kor.hidden; X = holst(); st = n; kor.hidden = false; if (srazu) { if (X) X.otkryt(kor, chas()); W = H = 0; svet = cel = 1; vidna = nado = 0; razmer(); t0 = chas(); kadr(); } else slova(); },
     zakryt() { brosit(); kor.hidden = true; st = null; bylo = ''; cancelAnimationFrame(kadrT); kadrT = 0; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5264115'] = 1;

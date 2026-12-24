@@ -21,4 +21,4 @@ export function berechKasanie(M, okno = window) { let z = null, gasit = 0, zhdem
   okno.addEventListener('pointermove', e => { if (z && e.isPrimary && Math.hypot(e.clientX - z.x, e.clientY - z.y) > SDVIG) z = null; }, true); // свайп, даже если палец вернулся
   okno.addEventListener('pointerup', otpustil, true); okno.addEventListener('pointercancel', otmenen, true);
   okno.addEventListener('click', e => { clearTimeout(zhdem); zhdem = 0; if (e.isTrusted && performance.now() < gasit) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
-;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5264115'] = 1;

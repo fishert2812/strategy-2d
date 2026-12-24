@@ -2,8 +2,8 @@
 // Прежнее меню живёт под ним без вида: его кнопки уже умеют начать бой, открыть настройки и «Вдвоём», поэтому второй раз правила входа здесь не пишем.
 // o: { K — ekran_glavnyj.json, yaz, hran, menu — #menu, vid() — какое окно открыто, karta() — открыты ли пройденные бои, idet(), otl() — отложенный бой, S(), znak(тип), vzyato(), konec() — поход пройден,
 //   sluchajnyj() → Promise<да|нет> — поставить новое случайное поле, slabyj() — запасной бой без сети, projdennye(), KI — ekran_igry.json, nachat(игра, вернуть) → Promise<да|нет>, zvon(нота, сила) }
-import { sozdat } from './ekran_glavnyj.js?b=2266aa1';
-import { sozdat as sozdatIgry } from './ekran_igry.js?b=2266aa1';
+import { sozdat } from './ekran_glavnyj.js?b=5264115';
+import { sozdat as sozdatIgry } from './ekran_igry.js?b=5264115';
 // Сколько боёв похода взято по порядку: 15 блоков по 5 боёв, после каждого третьего — страж. b — запись места в походе (blok.js)
 export const vzyatoBoev = (b, konec) => konec ? 80 : (b.blok - 1) * 5 + (b.boss ? b.boss - 1 : b.uroven + Math.floor((b.blok - 1) / 3));
 const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
@@ -35,4 +35,4 @@ export function sozdatGlavnyj(o) {
   addEventListener('online', () => pokazat()); addEventListener('offline', () => pokazat());
   return { menu: () => pokazat(true), igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5264115'] = 1;
