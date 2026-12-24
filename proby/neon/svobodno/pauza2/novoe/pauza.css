@@ -9,10 +9,10 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 .pzy button { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 50%; min-width: 0; min-height: 0; max-width: none; display: grid; place-items: center; translate: -50% -50%; text-shadow: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; cursor: pointer; }
 .pzyz { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--z) center / contain no-repeat; mask: var(--z) center / contain no-repeat; pointer-events: none; }
 /* ▶ на своём Ядре: единственное яркое на экране, дышит и зовёт */
-#menu#menu .pzy .pzyg, .pzy .pzyg { left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); background: radial-gradient(circle at 50% 38%, #f2feff, #9aeaf8 42%, #35bdd9 78%, #1f9dbd); color: #06202b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 26px rgba(120, 232, 255, .8), 0 0 90px rgba(46, 200, 255, .45); animation: pzyvhod .36s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh 2.4s ease-in-out .36s infinite alternate; }
+#menu#menu .pzy .pzyg, .pzy .pzyg { left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); background: radial-gradient(circle at 50% 38%, #f2feff, #9aeaf8 42%, #35bdd9 78%, #1f9dbd); color: #06202b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 26px rgba(120, 232, 255, .8), 0 0 44px rgba(46, 200, 255, .5); animation: pzyvhod .36s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh 2.4s ease-in-out .36s infinite alternate; }
 .pzyg .pzyz { width: 40%; height: 40%; translate: 7% 0; }
 .pzyg::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(160, 240, 255, .7); pointer-events: none; animation: pzyzov 2.4s ease-out .5s infinite; opacity: 0; }
-@keyframes pzyvhod { from { scale: .72; opacity: 0; } } @keyframes pzydysh { to { scale: 1.05; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 34px rgba(150, 240, 255, .95), 0 0 120px rgba(46, 200, 255, .6); } }
+@keyframes pzyvhod { from { scale: .72; opacity: 0; } } @keyframes pzydysh { to { scale: 1.05; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 34px rgba(150, 240, 255, .95), 0 0 52px rgba(46, 200, 255, .65); } }
 @keyframes pzyzov { from { scale: 1; opacity: .7; } 70%, to { scale: 1.7; opacity: 0; } }
 .pzyg:active { filter: brightness(.88); }
 /* кольцо света сходится к Ядру: бой вдохнул и замер */
