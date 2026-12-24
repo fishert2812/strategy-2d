@@ -75,4 +75,4 @@ export function sledLuchshij(z, kl, s, r, d) {
 export const znak = (z, O) => !z || !z.s ? '' : z.y ? 'venec' : vel(z.s) >= O.vel_ves && (z.d == null ? Math.min(...z.s) : z.d) > -O.vel_dno ? 'vel_ves' : vel(z.s) <= O.vyrval ? 'vyrval' : 'boj';
 // Насколько знак «сильный»: бой без следа первым зовёт переиграть, потом «вырвал», потом обычный.
 export const sila = (z, O) => ['', 'vyrval', 'boj', 'vel_ves', 'venec'].indexOf(znak(z, O));
-;(globalThis.__sb || (globalThis.__sb = {}))['d5f836c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5c14d14'] = 1;

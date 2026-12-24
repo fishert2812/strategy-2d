@@ -1,7 +1,7 @@
 // Прямая связь двух телефонов (WebRTC, канал данных). Знакомятся через почтовый ящик: предложение, ответ и адреса
 // идут письмами { t: 'rtc' }. Дальше письма партии идут напрямую — без круга через ящик. Прямая не прошла или оборвалась —
 // письма снова идут через ящик (он не закрывается). Адреса STUN — neon.json, onlajn.ice.
-import { razbor } from './svyaz.js?b=d5f836c';
+import { razbor } from './svyaz.js?b=5c14d14';
 export function pryamo(ice, poslatYashik, naPismo, naSost) {
   let pc = null, dc = null, otkryt = false, ochered = Promise.resolve();
   const sost = v => { if (otkryt !== v) { otkryt = v; naSost(v); } };
@@ -25,4 +25,4 @@ export function pryamo(ice, poslatYashik, naPismo, naSost) {
     otkryt: () => otkryt, zakryt,
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d5f836c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5c14d14'] = 1;
