@@ -44,7 +44,7 @@ const zvPobeda = st => { [0, 7, 12, 16, 19].forEach((p, i) => nota(p + 12, 1.4, 
 
 // ——— вид
 const holst = $('.set'), A = await sozdatSet(holst, K, adres('set.webp'));
-let W = 1, H = 1; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
+let W = 1, H = 1, bezRazmera = false; const razmer = () => { const w = mn.clientWidth || innerWidth, h = mn.clientHeight || innerHeight, byl = bezRazmera; bezRazmera = !(w > 0 && h > 0); W = bezRazmera ? 430 : w; H = bezRazmera ? 932 : h; /* окно без размера (первый миг приложения): считаем как телефон, а не делим ноль на ноль */ if (byl && !bezRazmera && !zanyat) { kamTaba(); Object.assign(cam, cel); } A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
 razmer();
 const asp = () => H / W, cam = { x: 0.5, y: 1, s: 1.6 }, cel = { x: 0.5, y: 1, s: 1 };
 const vMir = (px, py) => [cam.x + (px / W - 0.5) * cam.s, cam.y + (py / H - 0.5) * cam.s * asp()];
@@ -202,7 +202,7 @@ const kadr = tn => {
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
-const poRazmeru = () => { if (vidno) razmer(); }; addEventListener('resize', poRazmeru); let zhiv = true;
+const poRazmeru = () => { if (vidno) razmer(); }; const chRazmer = setInterval(() => { if (bezRazmera && vidno) razmer(); }, 300); /* размер пришёл без события */ addEventListener('resize', poRazmeru); let zhiv = true;
 if (sost.vzryv) tma(sost.vzryv === 'korotko');
 mn.classList.add('gotovo'); requestAnimationFrame(kadr);
 return {
@@ -210,7 +210,7 @@ return {
   // скрыться — плавно: бой проступает сквозь тёплую вспышку нырка, а не встаёт стыком
   pokazat(da = true) { clearTimeout(gasnet); const st = mn.style; if (da) { vidno = true; st.display = ''; st.transition = 'none'; st.opacity = 1; st.pointerEvents = ''; razmer(); return; } if (!vidno) return; st.transition = `opacity ${K.gasnet_s}s`; st.opacity = 0; st.pointerEvents = 'none'; gasnet = setTimeout(() => { vidno = false; st.display = 'none'; }, K.gasnet_s * 1000); },
   skryt() { this.pokazat(false); },
-  ubrat() { zhiv = false; removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
+  ubrat() { zhiv = false; clearInterval(chRazmer); removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
   obnovit(nov) { Object.assign(sost, nov); sost.n = Math.max(0, sost.n | 0); boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); svetGryaz = true; vybran = null; rasstavit(); podpisatDruzej(); chipy(); podpisi(); if (!zanyat) kamTaba(); },
   // бой похода кончился: победа в новом бою будит сеть вокруг узла
   // dalshe: игрок на итоге выбрал следующий бой — камера вылетает из взятой звезды в сеть, свет доходит, и она сама ныряет в следующую
