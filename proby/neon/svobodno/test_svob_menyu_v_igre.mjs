@@ -13,7 +13,7 @@ const LOMKI = {
   vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; vidno = true; return; M.vernulsya('], /* поломка считает меню показанным, не показав: следующий tik его уже не поднимет, и красное не зависит от скорости машины */
   pereigrat: ['o.boj(i + 1);', 'I.boj(i + 1);'],
   igry: ['Promise.resolve(G.igra(k))', 'Promise.resolve(void k)'],
-  nastrojki: ["nastrojki() { G.delo('nastrojki'); }", 'nastrojki() {}'],
+  nastrojki: ["G.delo('nastrojki'); const zhdu", 'const zhdu'],
   novichok: ['s.vzyato >= K.s_boya', 's.vzyato >= 99'],
   dalshe: ['dalshe: sled && n > v.n', 'dalshe: false'] };
 const VZYATO = 5; // игрок середины первого сектора: блок 2, уровень 0 — пять взятых боёв

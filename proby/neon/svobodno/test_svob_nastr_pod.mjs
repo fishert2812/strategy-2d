@@ -25,7 +25,19 @@ async function proba(pauza, slom, medlenno) {
     await p.touchscreen.tap(k.ig[0], k.ig[1]); r.bojPosle = await p.waitForFunction(() => { const S = window.__neon && window.__neon.S; return !!S && !S.itog && S.t > 0.2 && getComputedStyle(document.querySelector('.mn')).display === 'none'; }, null, { timeout: 30000 }).then(() => true, () => false); }
   r.osh = osh.join(' | '); await c.close(); return r;
 }
+async function yazyk(slom) { // игра перезагружена из настроек (смена языка): показа запуска нет
+  const c = await b.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
+  if (slom) await c.route(q => q.pathname.endsWith('/main.js'), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM3[0])) throw Error('в main.js нет строки про перезагрузку из настроек — самопроверку надо обновить'); await r.fulfill({ response: o, body: t.replace(LOM3[0], LOM3[1]) }); });
+  await c.addInitScript(([bl, ur]) => { if (!localStorage.getItem('uzhe')) { const zv = {}; for (let i = 1; i <= bl; i++) for (let j = 1; j <= (i < bl ? 5 : ur); j++) zv[i + '.' + j] = 2; const z = { uzhe: 1, sv__gotovo: '1', sv_neon_zahodov: 30, sv_neon_partij: 30, sv_neon_prolet: 1, sv_neon_blok: { blok: bl, uroven: ur, boss: 0 }, sv_neon_zv_urovni: zv }; for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }
+    try { sessionStorage.setItem('neon_v_nastr2', '1'); } catch (_) {} window.__pokaz = 0; const f = () => { const m = document.querySelector('.mn'); if (m && m.classList.contains('tmaK') && getComputedStyle(m).display !== 'none') window.__pokaz++; requestAnimationFrame(f); }; requestAnimationFrame(f); }, [BL, UR]);
+  const p = await c.newPage(), r = {}; await p.goto(U + '?posylka=net'); // без test=1: обычный запуск показ начинает
+  r.menyu = await p.waitForFunction(() => { const m = document.querySelector('.mn'); return m && !document.querySelector('#zagruzka') && getComputedStyle(m).display !== 'none'; }, null, { timeout: 60000 }).then(() => true, () => false); await p.waitForTimeout(1500);
+  r.pokaz = await p.evaluate(() => window.__pokaz); await c.close(); return r;
+}
+const LOM3 = ["zapusk: () => !snovaNastr && ", "zapusk: () => "];
 let plohih = 0; const stroka = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plohih++; };
 for (const [pz, md] of [[120, 0], [40, 0], [300, 1500]]) { const r = await proba(pz, false, md); stroka(r.nastr && !r.bojPod && r.bojPosle && !r.osh, `шестерёнка и через ${pz} мс «Играть»${md ? `, файлы настроек идут ${md} мс` : ''}: настройки ${r.nastr ? 'открыты' : 'НЕ открыты'}, бой под ними ${r.bojPod ? 'НАЧАЛСЯ' : 'не начался'}, после «Назад» «Играть» ${r.bojPosle ? 'открыла бой' : 'бой НЕ открыла'}${r.osh ? ', ошибки: ' + r.osh : ''}`); }
+{ const r = await yazyk(false); stroka(r.menyu && r.pokaz === 0, `перезагрузка из настроек (смена языка): меню ${r.menyu ? 'встало' : 'НЕ встало'}, кадров показа запуска ${r.pokaz}`); }
+if (!process.env.BEZ_SAMO) { const r = await yazyk(true); stroka(r.pokaz > 0, `самопроверка: без строки показ запуска после смены языка ${r.pokaz > 0 ? 'снова идёт, красное есть' : 'НЕ идёт — сторож слепой'}`); }
 if (!process.env.BEZ_SAMO) { const r = await proba(300, true, 1500); stroka(r.bojPod, `самопроверка: без замка бой под настройками ${r.bojPod ? 'начался, красное есть' : 'НЕ начался — сторож слепой'}`); }
 await b.close(); console.log(plohih ? `svob_nastr_pod: ПРОВАЛ (${plohih})` : 'svob_nastr_pod: ок'); process.exit(plohih ? 1 : 0);
