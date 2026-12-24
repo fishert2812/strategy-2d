@@ -62,12 +62,15 @@ const U = K.uzel;
 const ves = q => 0.8 + Math.min(1, q.w / 45) * 0.6;
 const sobratTochki = () => {
   const t = [], pohod = tab === 'pohod', blStrazh = pohod ? boi.findIndex((q, i) => i > sost.n && q.strazh) : -1;
-  boi.forEach((q, i) => { const k = (q.strazh ? U.strazh : 1) * ves(q), v = Math.max(q.vsp, i === vybran ? 0.45 + 0.15 * Math.sin(T0 * 5) : 0); if (i < sost.n) t.push([q.x, q.y, (i ? U.moj : U.zovet * 0.8) * k, 0.4 + 0.6 * q.rost + v * 0.8, i ? 1 : 4, +q.strazh, v]); /* первый узел — я: цвет моего Ядра */ else if (i === sost.n && pohod) t.push([q.x, q.y, U.zovet * k * zovK(), 1, 2, +q.strazh, 0]); else t.push([q.x, q.y, U.spit * k * (i === blStrazh ? 1.5 : 1), 1, i === blStrazh ? 6 : 0, +q.strazh, q.bliz || 0]); });
-  druzya.forEach((d, i) => t.push([d.x, d.y, U.zovet * (i === drug && !pohod ? 1 : 0.7), 1, 3, d.seti ? 1 : 0, d.vsp]));
+  boi.forEach((q, i) => { const k = (q.strazh ? U.strazh : 1) * ves(q), v = Math.max(q.vsp, i === vybran ? 0.45 + 0.15 * Math.sin(T0 * 5) : 0); if (i < sost.n) t.push([q.x, q.y, (i ? U.moj * (i === sost.n - 1 ? U.svezhij : 1) : U.zovet * 0.8) * k, 0.4 + 0.6 * q.rost + v * 0.8, i ? 1 : 4, +q.strazh, v]); /* первый узел — я: цвет моего Ядра */ else if (i === sost.n && pohod) t.push([q.x, q.y, U.zovet * k * zovK(), 1, 2, +q.strazh, 0]); else t.push([q.x, q.y, U.spit * k * (i === blStrazh ? 1.5 : 1), 1, i === blStrazh ? 6 : 0, +q.strazh, q.bliz || 0]); });
+  if (pohod && vybran != null) t.push([boi[vybran].x, boi[vybran].y, U.moj * 2.1, 1, 7, 0, 0]); /* выбранный бой в кольце */
+  druzya.forEach((d, i) => t.push([d.x, d.y, U.zovet * (pohod ? 0.42 : i === drug ? 1 : 0.7), 1, 3, d.seti ? 1 : 0, d.vsp]));
   if (!pohod && sost.n === 0) t.push([ya.x, ya.y, U.zovet * 0.8, 1, 4, 0, 0]);
-  if (rod) { for (const q of t) q[2] *= rodK({ x: q[0], y: q[1] }) * (q[4] === 2 && !rod.k ? Math.min(1, Math.max(0, rod.t) / VZ.zov_s) ** 2 : 1); /* красный зов первого боя проступает после вспышки */ if (rod.t >= 0 && !rod.k) { const r = 1 - Math.exp(-rod.t * VZ.pyl_skor), a = (1 - Math.exp(-rod.t * 9)) * Math.exp(-rod.t * VZ.pyl_gasnet); for (const [dx, dy, v] of pyl) t.push([ya.x + dx * r, ya.y + dy * r, VZ.pyl_r * v, 1, 5, a * Math.min(1, v), 0]); } }
+  if (rod) { for (const q of t) q[2] *= rodK({ x: q[0], y: q[1] }) * (q[4] === 2 && !rod.k ? Math.min(1, Math.max(0, rod.t) / VZ.zov_s) ** 2 : 1); /* красный зов первого боя проступает после вспышки */ if (rod.t >= 0) { const r = 1 - Math.exp(-rod.t * VZ.pyl_skor), a = (1 - Math.exp(-rod.t * 9)) * Math.exp(-rod.t * VZ.pyl_gasnet); for (const [dx, dy, v] of pyl) t.push([ya.x + dx * r, ya.y + dy * r, VZ.pyl_r * v, 1, 5, a * Math.min(1, v), 0]); } }
   A.put = pohod && sost.n > 0 && sost.n < P.boev && zovT >= 0 ? [boi[sost.n - 1].x, boi[sost.n - 1].y, boi[sost.n].x, boi[sost.n].y] : [0, 0, 0, 0];
-  A.tochki(t); A.zov = pohod && rod && !rod.otkryt ? [0, 0, 0] : pohod && sost.n < P.boev ? [boi[sost.n].x, boi[sost.n].y, 1] : tab === 'vdvoem' && zhdu && druzya[drug] ? [druzya[drug].x, druzya[drug].y, 1] : [0, 0, 0];
+  if (iskra >= 0 && pohod && sost.n > 0 && sost.n < P.boev) { const a = boi[sost.n - 1], b = boi[sost.n], gde = e => { const nx = -(b.y - a.y), ny = b.x - a.x, w = Math.sin(e * Math.PI * 3) * 0.045 * (1 - e) * e * 4; return [a.x + (b.x - a.x) * e + nx * w, a.y + (b.y - a.y) * e + ny * w]; }, e0 = plav(iskra); /* искра от взятой звезды бежит к следующему бою: её приход его и будит */
+    for (let j = 0; j < 7; j++) { const e = e0 - j * 0.035; if (e <= 0) break; const [x, y] = gde(e); t.push([x, y, U.moj * (1.25 - j * 0.14), 1, 1, 0, j ? 0.25 : 1]); } const [px, py] = gde(e0); A.put = [a.x, a.y, px, py]; }
+  A.tochki(t); A.zov = pohod && rod && !rod.otkryt ? [0, 0, 0] : pohod && sost.n < P.boev ? [boi[sost.n].x, boi[sost.n].y, zovT >= 0 ? 1 : iskra >= 0 ? 0.6 : 0] : tab === 'vdvoem' && zhdu && druzya[drug] ? [druzya[drug].x, druzya[drug].y, 1] : [0, 0, 0];
 };
 const sobratSvet = () => { const p = []; boi.forEach((q, i) => { if (i < sost.n) p.push([q.x, q.y, K.svet.r * (q.strazh ? 1.25 : 1) * q.rost, 0, 1]); }); druzya.forEach(d => p.push([d.x, d.y, 0.1, 1, d.seti ? 1 : 0.4])); if (sost.n === 0) p.push([ya.x, ya.y, 0.07, 0, 0.7]); A.svet(p); svetGryaz = false;
   boi.forEach((q, i) => { q.bliz = i <= sost.n ? 0 : Math.max(0, 1 - blizh(q, boi.slice(0, Math.max(1, sost.n))) / (K.svet.r * K.svet.bliz)); }); /* спящий узел у края моего света вздрагивает */ };
@@ -76,13 +79,14 @@ boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); A.dom = [boi[0].x, boi[
 const vsp = $('.vspyshka');
 const plav = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
 let hod = null; // { t, dl, ot, k, f, konec }: камера едет сама
-let zovT = 9; const zovK = () => { const u = Math.min(1, zovT / K.pobeda.zov_s); return u <= 0 ? 0 : 1 + 0.45 * Math.sin(u * Math.PI) * (1 - u) + (u - 1) * (1 - u); }; /* следующий бой просыпается после победы: вырастает с перелётом и встаёт */
+let iskra = -1, zovT = 9; const zovK = () => { const u = Math.min(1, zovT / K.pobeda.zov_s); return u <= 0 ? 0 : 1 + 0.45 * Math.sin(u * Math.PI) * (1 - u) + (u - 1) * (1 - u); }; /* следующий бой просыпается после победы: вырастает с перелётом и встаёт */
 const ehat = (k, dl, f, konec) => { hod = { t: 0, dl, ot: { ...cam }, k, f, konec }; };
 // ——— слова и кнопки
 const bN = $('b.n'), gl = $('.igrat');
 const podpisi = () => {
   bN.textContent = sost.n; $('.iz').textContent = sost.n > P.boev ? '' : S.iz;
   const [b, i] = gl.children; mn.classList.toggle('nol', sost.n === 0);
+  gl.classList.toggle('povtor', vybran != null);
   if (vybran != null) { b.textContent = S.pereigrat; i.textContent = `${S.boj} ${vybran + 1}`; }
   else if (sost.n >= P.boev) { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; i.textContent = `${S.boj} ${sost.n + 1}`; }
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha} ${ds}`; }
@@ -108,10 +112,10 @@ const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.4
 { const im = new Image(); im.src = adres('set.webp'); await im.decode(); const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   S.igry_spisok.forEach((g, i) => { const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
     for (let j = 0; j < d.data.length; j += 4) { const q = Math.min(1, Math.max(0, (d.data[j] / 255 - 0.05) / 0.5)), e = q ** 0.7 * 1.15, m = q * q; for (let k = 0; k < 3; k++) d.data[j + k] = Math.min(255, (a[k] * (1 - m) + b[k] * m) * e + 6); }
-    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
+    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundPosition = '50% 0%'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
 const zanyato = da => { zanyat = da; mn.classList.toggle('zanyat', da); };
-const nyrnut = (c, potom, dl = K.nyrok_s) => ehat({ x: c.x, y: c.y, s: K.nyrok_do }, dl, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2; }, potom);
+const nyrnut = (c, potom, dl = K.nyrok_s) => ehat({ x: c.x, y: c.y, s: K.nyrok_do }, dl, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2 * 0.88; }, potom);
 const vynyrnut = (dl = K.vozvrat_s, potom = () => zanyato(false)) => { vsp.classList.remove('vrag'); kamTaba(); ehat({ ...cel }, dl, u => { vsp.style.opacity = (1 - u) ** 3; }, potom); };
 const otmenaZova = () => { if (zhdu) { zhdu = false; podpisi(); na.otmena && na.otmena(); } };
 $('.vyzvat').onclick = () => {
@@ -165,19 +169,20 @@ let tp = performance.now();
 let vidno = true, gasnet = 0;
 // ——— рождение: первый вход — темнота и взрыв из ролика «Вспышка», и из взрыва растёт эта самая сеть (числа menyu.json → vzryv)
 const VZ = K.vzryv; let rod = null, pyl = [], zvVz = null; const tmaS = el('div', 'tma_s', S.kosnis); mn.append(tmaS);
+const novPyl = () => Array.from({ length: VZ.pyl }, () => { const u = Math.random() * 6.2832, v = VZ.razlet * (0.12 + Math.random() ** 0.6); return [Math.cos(u) * v, Math.sin(u) * v * 1.25, 0.5 + Math.random()]; });
 const tma = (korotko = false) => { if (korotko) { const Q = VZ.korotko, n = Math.min(sost.n, P.boev), moi = boi.slice(0, Math.min(P.boev, n + 1)), xs = moi.map(q => q.x), ys = moi.map(q => q.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    rod = { t: 0, k: Q, otkryt: false, x: ya.x, y: ya.y, n, zazh: 0, shag: Math.min(Q.shag_s, Q.cep_max_s / Math.max(1, n)) }; rod.konec = Q.cep_s + rod.shag * n; pyl = []; zanyato(true); mn.classList.add('tmaK');
+    rod = { t: 0, k: Q, otkryt: false, x: ya.x, y: ya.y, n, zazh: 0, shag: Math.min(Q.shag_s, Q.cep_max_s / Math.max(1, n)) }; rod.konec = Q.cep_s + rod.shag * n; pyl = novPyl(); zanyato(true); mn.classList.add('tmaK');
     boi.forEach(q => { q.rost = 0; q.gorit = false; }); svetGryaz = true; /* сеть раскрывается спящей, мои победы загораются следом, одна за другой, в том порядке, как были взяты */
     rod.vid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s: Math.min(KM.vsya, Math.max(KM.dom, (x1 - x0) * 1.5 + 0.12, ((y1 - y0) * 1.3 + 0.2) / asp())) }; if (rod.vid.s >= KM.vsya) { rod.vid.x = 0.5; rod.vid.y = 1; } /* вид на всё моё: видно, как оно загорается */
     cam.x = cel.x = ya.x; cam.y = cel.y = ya.y; cam.s = cel.s = KM.dom; rod.mas = rod.vid.s / KM.dom; /* вспышка в середине экрана, там же, где искра заставки; потом камера отъезжает */
     A.rod = [ya.x, ya.y, 0]; A.vsp = [1, 0, 0]; return; } /* запуск игрока с победами: без темноты и касания, сеть раскрывается из середины экрана быстрой вспышкой */
   rod = { t: -1 }; pyl = []; zanyato(true); mn.classList.add('tma'); cam.x = cel.x = ya.x; cam.y = cel.y = ya.y; cam.s = cel.s = VZ.kamera; A.rod = [ya.x, ya.y, 0]; A.vsp = [0, 1, 0]; import(adres('../zvuk_vspyshki.js')).then(z => { zvVz = z; }, () => {}); };
 const vzorvat = () => { if (!rod || rod.t >= 0) return; rod.t = 0; mn.classList.remove('tma'); if (sost.zvuk && zvVz) { zvVz.zavesti(); zvVz.Z.vzryv(1.2); }
-  pyl = Array.from({ length: VZ.pyl }, () => { const u = Math.random() * 6.2832, v = VZ.razlet * (0.12 + Math.random() ** 0.6); return [Math.cos(u) * v, Math.sin(u) * v * 1.25, 0.5 + Math.random()]; });
+  pyl = novPyl();
   domKam(); hod = { t: 0, dl: VZ.otezd_s, ot: { ...cam }, k: { ...cel }, f() {}, konec() {} }; };
 mn.addEventListener('pointerdown', e => { if (rod && rod.t < 0) { e.stopPropagation(); vzorvat(); } else if (rod && rod.k && !rod.otkryt && rod.t > rod.k.propusk_s) { e.stopPropagation(); rodKonec(); } }, true);
 const rodKonec = () => { boi.forEach((q, i) => { q.gorit = true; if (i < sost.n) q.rost = 1; }); svetGryaz = true; mn.classList.remove('tmaK'); rod = null; pyl = []; A.rod = [0, 0, -1]; A.vsp = [0, 0, 0]; domKam(); zanyato(false); na.vzryv && na.vzryv(); }; // касание во время раскрытия: сразу готовое меню
-const rodShag = dt => { if (!rod || rod.t < 0) return; const q = rod.k, u = q ? q.skor * rod.mas : 1, t = (rod.t += dt) * u, k = VZ.front[0] * (1 - Math.exp(-t * 6)) + VZ.front[1] * t; A.rod = [rod.x ?? ya.x, rod.y ?? ya.y, k]; A.vsp = [(q ? rod.t * q.skor : t) < VZ.dl ? (q ? q.sila : 1) : 0, 0, q ? rod.t * q.skor : t];
+const rodShag = dt => { if (!rod || rod.t < 0) return; const q = rod.k, u = q ? q.skor * rod.mas : 1, t = (rod.t += dt) * u, tf = Math.max(0, rod.t - VZ.front_s) * u /* сначала сам взрыв, сеть открывается следом */, k = VZ.front[0] * (1 - Math.exp(-tf * 6)) + VZ.front[1] * tf; A.rod = [rod.x ?? ya.x, rod.y ?? ya.y, k]; A.vsp = [(q ? rod.t * q.skor : t) < VZ.dl ? (q ? q.sila : 1) : 0, 0, q ? rod.t * q.skor : t];
   if (q) { if (rod.t >= q.otezd_s && !rod.otezd) { rod.otezd = true; hod = { t: 0, dl: q.otezd_dl, ot: { ...cam }, k: { ...rod.vid }, f() {}, konec() {} }; }
     while (rod.zazh < rod.n && rod.t >= q.cep_s + rod.zazh * rod.shag) { const b = boi[rod.zazh]; b.gorit = true; b.vsp = Math.max(b.vsp, b.strazh ? 1 : 0.6); if (rod.zazh % Math.max(1, Math.ceil(0.07 / rod.shag)) === 0 || b.strazh) nota(NOTY[rod.zazh % NOTY.length] + (b.strazh ? 0 : 12), 0.35, b.strazh ? 0.07 : 0.035); if (b.strazh) A.volna(b.x, b.y, 0.7); rod.zazh++; }
     if (rod.t >= rod.konec && !rod.dom) { rod.dom = true; const ot = { ...cam }; domKam(); hod = { t: 0, dl: q.kamera_s, ot, k: { ...cel }, f() {}, konec() {} }; if (sost.n < P.boev) A.volna(boi[sost.n].x, boi[sost.n].y, 0.9); } }
@@ -212,9 +217,9 @@ return {
   vernulsya({ pobeda, nomer, dalshe }) {
     const v = vBoyu; vBoyu = null; if (!v) return; const { c } = v, novaya = pobeda && v.novaya, rost = pobeda && v.rost; vybran = null; sost.prodolzhit = false;
     if (novaya) sost.n = nomer ?? sost.n + 1; if (rost) c.rost = 0; if (pobeda) { c.vsp = 1; zvPobeda(c.strazh); A.volna(c.x, c.y, 2, 0.5, 2); } else nota(-7, 0.7, 0.06, 0, 'triangle');
-    podpisi(); if (novaya) { bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); }
-    const PB = K.pobeda, prosnis = () => { zovT = 0; if (sost.n < P.boev && tab === 'pohod') { const q = boi[sost.n]; A.volna(q.x, q.y, 1.1, 0.3, 1.4); nota(q.strazh ? -12 : -5, 0.9, 0.06, 0, 'triangle'); } };
-    const sPobedoj = (derzh, dl, potom) => { zovT = -1; hod = null; cam.x = c.x; cam.y = c.y; cam.s = K.nyrok_do; vsp.classList.remove('vrag'); ehat({ x: c.x, y: c.y, s: PB.derzh_do }, derzh, u => { vsp.style.opacity = (1 - u) ** 2 * 0.9; }, () => { A.volna(c.x, c.y, 1.2, 0.35, 2.2); kamTaba(); ehat({ ...cel }, dl, () => { vsp.style.opacity = 0; }, () => { prosnis(); potom(); }); }); }; // взятая звезда разгорается вблизи, потом камера уходит, свет идёт по нитям, и просыпается следующий бой
+    podpisi(); if (novaya && tab === 'pohod') bN.textContent = sost.n - 1; /* счёт прибавится, когда искра дойдёт до следующего боя */
+    const PB = K.pobeda, prosnis = () => { zovT = 0; setTimeout(() => mn.classList.remove('schetVid'), 900); /* счёт виден, пока прибавляется */ if (novaya) { bN.textContent = sost.n; bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); nota(24, 0.5, 0.05); } if (sost.n < P.boev && tab === 'pohod') { const q = boi[sost.n]; A.volna(q.x, q.y, 1.1, 0.3, 1.4); nota(q.strazh ? -12 : -5, 0.9, 0.06, 0, 'triangle'); } };
+    const sPobedoj = (derzh, dl, potom) => { zovT = -1; hod = null; cam.x = c.x; cam.y = c.y; cam.s = K.nyrok_do; vsp.classList.remove('vrag'); ehat({ x: c.x, y: c.y, s: PB.derzh_do }, derzh, u => { vsp.style.opacity = (1 - u) ** 2 * 0.9; }, () => { A.volna(c.x, c.y, 1.2, 0.35, 2.2); kamTaba(); mn.classList.add('schetVid'); ehat({ ...cel }, dl, u => { vsp.style.opacity = 0; iskra = sost.n < P.boev && u > PB.iskra_ot ? (u - PB.iskra_ot) / (1 - PB.iskra_ot) : -1; }, () => { iskra = -1; prosnis(); potom(); }); }); }; // взятая звезда разгорается вблизи, потом камера уходит, свет идёт по нитям, и просыпается следующий бой
     if (dalshe && pobeda && tab === 'pohod') { const D = ++dalsheRaz > K.dalshe.polnyh ? K.dalshe.korotko : K.dalshe; sPobedoj(D === K.dalshe ? PB.derzh_s : PB.derzh_s * 0.5, D.vylet_s, () => { setTimeout(() => { if (zhiv && vidno && zanyat && !vBoyu) vBoj(D.nyrok_s); }, D.pauza_s * 1000); }); return; } /* кнопки молчат весь полёт: меню занято от вылета до нырка */
     if (novaya && tab === 'pohod') sPobedoj(PB.derzh_s, PB.vylet_s, () => zanyato(false)); else vynyrnut();
   },

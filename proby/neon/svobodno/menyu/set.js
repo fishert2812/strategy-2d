@@ -37,8 +37,9 @@ void main(){
                      // рождение: сеть открывает фронт взрыва
     c=c*smoothstep(k,k*.72-.05,rq)+mix(s3,c3,.35)*exp(-pow((rq-k)/(.018+k*.07),2.))*(x*2.6+.05)*exp(-k*.9)*step(.001,k);}
   if(vsp.x+vsp.y+vsp.z>0.){float px=distance(p,rod.xy)/cam.z*shir,tv=vsp.z;     // вспышка: та же, что в ролике «Вспышка»
-    float v=exp(-tv*2.1),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
-    c+=vsp.x*(vec3(.81,.93,1.)*v*exp(-a1*a1*5.)+vec3(1.)*v*1.4*exp(-a2*a2*3.)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
+    float v=exp(-tv*1.7),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
+    vec3 zl=mix(vec3(1.,.8,.5),vec3(.6,.42,1.),smoothstep(.45,1.5,tv));             // свет взрыва остывает: белый, золотой, фиолетовый
+    c+=vsp.x*(mix(vec3(1.),zl,smoothstep(.12,.6,tv))*v*1.15*exp(-a1*a1*2.2)+vec3(1.)*v*1.5*exp(-a2*a2*3.)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
     float d0=.6+.4*sin(t*2.2),b1=px/(5.+d0*3.),b2=px/(34.+12.*d0);
     c+=vsp.y*(vec3(1.)*.9*exp(-b1*b1*3.)+vec3(.5,.85,1.)*.3*d0*exp(-b2*b2*4.));}
   c*=1.-gas*.75;
@@ -59,6 +60,7 @@ void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.
     a+=q.y*exp(-r*r*4.)*.2;a*=1.+q.z*2.5;}
   else if(q.x>3.5&&q.x<4.5){c=mix(ya,vec3(.92,1.,1.),exp(-r*r*12.));a=(exp(-r*r*40.)*1.3+exp(-r*r*4.5)*.5+luch)*dy*(1.+q.z*2.5);} // я: цвет моего Ядра в бою
   else if(q.x>2.5&&q.x<3.5){c=mix(dr,vec3(1.,.94,.97),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
+  else if(q.x>6.5){c=mix(c2,c3,.4);a=exp(-pow((r-.62-.03*sin(t*4.))/.028,2.))*.7;} // кольцо выбранного боя
   else if(q.x>5.5){float hb=pow(.5+.5*sin(t*1.5),4.);c=mix(mix(vr,s2,.45),s3,exp(-r*r*40.));a=exp(-r*r*34.)*.55+exp(-r*r*5.)*(.1+.2*hb)+exp(-pow((r-.5-.12*hb)/.05,2.))*(.1+.16*hb);} // ближний страж спит, но у него бьётся сердце
   else if(q.x>4.5){c=mix(vec3(.55,.45,1.),vec3(.9,.88,1.),exp(-r*r*8.));a=exp(-r*r*9.)*q.y;}                // пыль взрыва
   else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*70.));a=exp(-r*r*50.)*1.25+exp(-r*r*7.)*(.46+.14*sin(t*2.2))+luch;}  // зовёт
