@@ -1,5 +1,5 @@
 // pauza.js, проба «Ядро — дверь обратно» (АРИЗ design/pauza_2412/ariz_pauza_yadro.md). Договор прежний: vid(), vernut(), polozhit().
-// Поле не уезжает: оно гаснет на месте. Своё Ядро становится кнопкой ▶, остальные действия выходят из него значками. Слов нет.
+// Поле не уезжает: оно гаснет на месте. Меню лежит отдельным слоем над полем: ▶ в середине экрана и на месте ⏸, под ним значки. Слов нет.
 // Бой с другом и незнакомый набор кнопок идут в прежний вид (staraya/): там нужны вопросы словами.
 import * as ST from './staraya/pauza.js';
 import { nachat, otpustit } from './staraya/cena_palca.js';
@@ -12,7 +12,7 @@ const zn = imya => `<i class="pzyz" style="--z:url(${new URL('pauza_ik/' + imya 
 for (const i of ['play', 'house', 'arrow-counter-clockwise', 'speaker-high', 'speaker-slash']) new Image().src = new URL('pauza_ik/' + i + '.svg', import.meta.url).href; // значки готовы до первой паузы
 const tiho = () => { try { return !!JSON.parse(localStorage.getItem('neon_tiho')); } catch (_) { return false; } };
 
-let pole = null; export const polozhit = f => { pole = f; ST.polozhit(f); };
+export const polozhit = f => ST.polozhit(f); // поле нужно только показу цены при удержании (cena_palca)
 export const vernut = ST.vernut;
 if (!window.__pauzaMesto) window.__pauzaMesto = () => null;
 
@@ -24,15 +24,10 @@ export const vid = o => { const { glav, prochie = [], zvuk, bag, pod = '' } = o;
     + `<button class="pzyv" data-m="${glav.m}" aria-label="${chisto(glav.t)}">${zn('play')}</button>` /* там, где была ⏸, теперь ▶: пауза снимается и тем же местом, которым ставилась */
     + (bag ? `<button class="pzyu" data-m="${bag.m}" aria-label="${chisto(bag.t)}">${zn('bug')}</button>` : '') + '</div>'; };
 
-// Места: ▶ стоит на своём Ядре, значки веером со стороны середины экрана. В других играх своего Ядра у нас нет: ▶ внизу посередине.
-function razlozhit() { for (const K of document.querySelectorAll('.pzy')) { const W = innerWidth, H = innerHeight; let y = null;
-  if (K.closest('#menu') && pole) try { y = pole().find(d => d.hq && d.vlad === 1); } catch (_) {}
-  const svoe = !!y && y.y > H * .45 && y.y < H - 50 && y.x > 70 && y.x < W - 70; if (!svoe) y = { x: W / 2, y: H - Math.max(150, H * .2), r: 48 }; // своё Ядро на месте — оно и есть кнопка, сквозь окно в тёмном слое; нет — светлый круг внизу
-  const D = svoe ? Math.max(120, Math.min(170, y.r * 3)) : 124 /* кольцо шире щитов Ядра: оно их не режет */, cx = y.x, cy = y.y, L = [...K.querySelectorAll('.pzyl')], n = L.length, R = D / 2 + 50;
-  const shag = n > 1 ? Math.min(60, 170 / (n - 1)) : 0, a0 = Math.atan2(cy - H * .42, W / 2 - cx) * 180 / Math.PI;
-  K.classList.toggle('yadro', svoe); K.style.setProperty('--cx', cx + 'px'); K.style.setProperty('--cy', cy + 'px'); K.style.setProperty('--d', D + 'px'); K.style.setProperty('--r', y.r + 'px');
-  L.forEach((b, i) => { const a = (a0 + shag * (n - 1) / 2 - shag * i) * Math.PI / 180, x = Math.max(40, Math.min(W - 40, cx + R * Math.cos(a))), yy = Math.max(84, Math.min(H - 44, cy - R * Math.sin(a)));
-    b.style.left = x + 'px'; b.style.top = yy + 'px'; b.style.setProperty('--dx', cx - x + 'px'); b.style.setProperty('--dy', cy - yy + 'px'); });
+// Места. Роман 24.12 12:18: «странно что она на планете». Меню — отдельный слой над полем, оно не садится на Ядро: ▶ в середине экрана, значки рядом под ним.
+function razlozhit() { for (const K of document.querySelectorAll('.pzy')) { const W = innerWidth, H = innerHeight, D = Math.max(108, Math.min(132, W * .3)), cx = W / 2, cy = H * .5, L = [...K.querySelectorAll('.pzyl')], n = L.length, shag = Math.min(96, (W - 80) / Math.max(1, n - 1));
+  K.style.setProperty('--cx', cx + 'px'); K.style.setProperty('--cy', cy + 'px'); K.style.setProperty('--d', D + 'px');
+  L.forEach((b, i) => { const x = cx + (i - (n - 1) / 2) * shag, y = cy + D / 2 + 64; b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--dx', cx - x + 'px'); b.style.setProperty('--dy', cy - y + 'px'); });
   if (!K.dataset.t) K.dataset.t = performance.now(); K.classList.add('gotovo'); } }
 new MutationObserver(razlozhit).observe(document.documentElement, { childList: true, subtree: true }); addEventListener('resize', razlozhit);
 
