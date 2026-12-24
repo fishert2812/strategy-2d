@@ -49,4 +49,4 @@ export function sozdatTkan(T, papka, ver, budit = null) {
     } catch { net(); } };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;

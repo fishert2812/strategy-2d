@@ -1,6 +1,6 @@
 // dom_neba_dannye.js — что показать на доме «Взял — твоё»: следующий бой с настоящим полем, взятые миры, доля света после поражения, друг, режимы, итог победы.
 // Холста не касается. Всё берёт из памяти телефона и чисел игры через o (main.js); слова — neon.json → tekst.nebo_dom.
-import { opcii } from './dom.js?b=f9b0748';
+import { opcii } from './dom.js?b=177e221';
 export const NOM = {}, KLYUCHI = []; for (let s = 0; s < 5; s++) { for (let q = 0; q < 15; q++) KLYUCHI.push(3 * s + 1 + Math.floor(q / 5) + '.' + (q % 5 + 1)); KLYUCHI.push('с' + (s + 1)); } KLYUCHI.forEach((k, i) => { NOM[k] = i; }); // бой похода → место в галактике: 5 рукавов по 15 боёв и Страж
 export const forma = n => n % 10 === 1 && n % 100 !== 11 ? 1 : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 2 : 5; // 1 бой, 2 боя, 5 боёв
 export function dannye(o) {
@@ -31,7 +31,7 @@ export function dannye(o) {
     return r; }
   fetch('rezhimy/spisok.json?v=' + o.VER).then(q => q.ok ? q.json() : []).then(q => { rezhimy = Array.isArray(q) ? q : q.rezhimy || []; zvR = q.vhod_zvezd || 0; boevR = q.vhod_boev || 0; if (kogdaRezh) kogdaRezh(); }).catch(() => {}); // список просим сразу: входы встают вместе с домом
   const rezhim = (k, stop, nazad, gotovo) => { if (window.__rezhim) return; window.__rezhim = true; const dom = r => { window.__rezhim = false; nazad(r); }; if (stop) stop(); import('./rezhimy/rezhim.js?v=' + o.VER).then(m => m.nachat(k, { yaz: o.en ? 'en' : 'ru', konec: dom })).then(() => gotovo && gotovo()).catch(e => { console.warn('режим', e); bezSeti = k; bezDo = performance.now() + o.N.net_svyazi_s * 1000; dom(); }); }; // пока идёт режим, main.js поле не рисует
-  const zaranee = () => { import('./rezhimy/rezhim.js?v=' + o.VER).catch(() => {}); for (const f of ['rezhimy.json?b=f9b0748', 'spisok.json?b=f9b0748', 'rezhim.css?b=f9b0748']) fetch('rezhimy/' + f).then(r => r.blob()).catch(() => {}); }; // палец лёг — режим уже грузится
+  const zaranee = () => { import('./rezhimy/rezhim.js?v=' + o.VER).catch(() => {}); for (const f of ['rezhimy.json?b=177e221', 'spisok.json?b=177e221', 'rezhim.css?b=177e221']) fetch('rezhimy/' + f).then(r => r.blob()).catch(() => {}); }; // палец лёг — режим уже грузится
   return { sobrat, proBoj, itog, sosedi, rezhim, zaranee, kogda(f) { kogdaRezh = f; } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;

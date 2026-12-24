@@ -31,4 +31,4 @@ export function vyrastitKletki(K, r, oblako) { // oblako — точки в ру�
   for (let i = 0; i < K.dalnih; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 1.5, n0 = boi.length, p = [K.centr[0] + Math.cos(a) * q * K.shir * 1.5, K.centr[1] + Math.sin(a) * q * K.vys * 1.2, -0.45 - 0.6 * r()], v = 1 + r(), t = uz(p, v * K.telo, -2, 0, 0); tela.push({ i: t, v, dal: true }); boi.push(t); for (let k = 0; k < 4; k++) vetv(t, p, k * 1.57 + r(), K.dlina * v * 1.4, K.stvol * v, n0, 0, K.delen - 1); boi.pop(); for (let k = t; k < U.length; k++) { chej[k] = -2; dorogi[k] = 0; } }
   for (const e of rebra) if (chej[e[1]] === -2) e[3] = -2; return { U, rebra, boi: boi.slice(0, N), rezh: rezh.map(q => ({ ...q, i: boi[q.n] })), puti, tochki: oblako, dorogi, chej, sdvig, shir, tela };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;

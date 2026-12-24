@@ -1,5 +1,7 @@
 // test_svob_nyrok: бой лежит внутри клетки сети (nyrok.js, ?set=1). Вход не дольше прежнего, касание в полёте сразу стреляет, живьём в полёте не рисуется ни сеть, ни поле, выход приходит в ту же клетку, картинка поверх боя не остаётся.
 // PW=…/playwright/index.mjs node test_svob_nyrok.mjs http://127.0.0.1:8965/neon/svobodno/   — время в игре идёт по часам теста, поэтому медленная машина чисел не меняет
+import { propustit } from './test_pom_galki.mjs';
+propustit('вход в бой из клетки сети (nyrok.js, дом «Сеть»)', { zamena: ['sv_glavnyj'] });
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2], T0 = Date.now(); let plokho = 0, vsego = 0; const itogi = {};
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const SLOM = { zhivo: ['main.js', 'if (nebo.A && nebo.A.letit()) return;', '', 'nebo.A.zhdetPole()', 'nebo.A.nyrok()'], kasanie: ['dom_neba.js', "NY && NY.idet() ? NY.konec() : konecLeta(); }, true)", '0; }, true)'], kletka: ['dom_seti.js', 'return { p: [e[0], e[1]], r: C.telo(i)', 'return { p: [e[0] + 90, e[1]], r: C.telo(i)'], fon: ['nyrok.js', 'if (document.hidden && P)', 'if (false)'] };

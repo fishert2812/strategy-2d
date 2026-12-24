@@ -1,7 +1,7 @@
 // dom_geroj.js — два главных нейрона дома «Сеть»: мой и чужой (АРИЗ design/neon_dom/ariz_odin_mir_2312.md; числа neon.json → dom_set.geroj).
 // Рисуются один раз после победы на свой холст, кадр только ставит готовую картинку. Мой растёт из боёв: после первой победы росток, дальше каждая победа — своя ветвь или корень. Быстрый бой — длинная прямая, долгий — короткая толстая и кустистая, на волоске — с изломом, сторона ветви — сторона поля. Ветвь не меняет вида, только крепнет.
 // Объём без швов: всё дерево проходим слоями — край, тело, свет, блик. Слой сразу у всех ветвей, поэтому на развилках они срастаются.
-import { sluchaj } from './dom_rozhd.js?b=f9b0748';
+import { sluchaj } from './dom_rozhd.js?b=177e221';
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, lim = v => Math.min(1, Math.max(0, v));
 export function sozdat(N) {
   // Ветвь: живая кривая. Сужается к концу, раздваивается, по дороге пускает веточки
@@ -65,4 +65,4 @@ export function sozdat(N) {
     naStvole(a, b, s) { da(); const i = Math.min(0.999, s) * (M.put.length - 1), j = Math.floor(i), p = M.put[j], q = M.put[j + 1]; return naEkran(a, b, [mix(p[0], q[0], i - j), mix(p[1], q[1], i - j)]); },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;

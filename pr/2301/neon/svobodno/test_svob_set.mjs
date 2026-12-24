@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { novayaPartiya, shag, poslat, luch } from './sim.js';
 import { primenit } from './opyty.js';
 
-const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))); D.versiya = 1;
+const D = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))); D.versiya = 1; D.karty = JSON.parse(readFileSync(new URL('./karty.json', import.meta.url))); // поля двоим — случайные карты (polya_dvoih.js), как даёт main.js
 const sl = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 let R = sl(1);
 
@@ -29,7 +29,7 @@ const LS = {}; Object.defineProperties(LS, { getItem: { value: k => (k in LS ? L
 const el = () => { const e = { textContent: '', innerHTML: '', className: '', dataset: {}, style: {}, sl: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener(t, f) { (e.sl[t] = e.sl[t] || []).push(f); }, removeEventListener() {},
   querySelector: () => null, querySelectorAll: () => [], insertAdjacentHTML() {}, appendChild: x => x, prepend() {}, remove() {}, replaceWith() {}, focus() {}, blur() {}, setAttribute() {}, closest: () => null }; return e; };
 Object.assign(globalThis, { localStorage: LS, sessionStorage: LS, location: { search: '?svyaz=vkladki', origin: 'http://test', pathname: '/neon/svobodno/' }, history: { pushState() {}, replaceState() {} }, innerWidth: 390,
-  window: { addEventListener() {}, removeEventListener() {} }, document: { body: el(), hidden: false, createElement: el, getElementById: el, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null } });
+  addEventListener() {}, removeEventListener() {}, window: { addEventListener() {}, removeEventListener() {} }, document: { body: el(), documentElement: el(), head: { append() {} }, hidden: false, createElement: el, getElementById: el, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null } });
 const { sozdat } = await import('./onlajn.js');
 
 // Игрок: onlajn.js и то, что ему даёт main.js. Партия — по правилам sim.js на числах primenit (как novaya вдвоём).
@@ -40,7 +40,7 @@ function igrok(svob, profil) {
   I.ON = sozdat({ D, $, shag(S_, P_, dt) { shag(S_, P_, dt); const s = I.sost(); if (S_ === s.K) I.otp.set(s.tc, fp(S_)); }, novaya(pov) { if (!pov) return; P = primenit(D, pov.onlajn); S = novayaPartiya(P, pov.semya, pov.ur); }, menu() {}, vShtorke: () => false, S: () => S, P: () => P,
     OT: { z: (...a) => I.L.push(a.join(' ')), spisok: () => I.L }, otchet() {}, obnovit() {}, vPx: () => [0, 0], svob: () => svob,
     poslat(S_, P_, iz, v, vt, tk) { const kto = S_.doma[iz] && S_.doma[iz].vlad, r = poslat(S_, P_, iz, v, vt, tk); const s = I.sost(); if (S_ === s.K && r) I.zhurnal.set(s.tc + '/' + kto + '/' + iz, { tc: s.tc, kto, iz, tk: tk ? [tk.x, tk.y, tk.cel] : null, dom: S_.doma[iz].ochered.at(-1).v }); return r; } });
-  I.sost = window.__onlajn.sost; I.P = () => P; I.$ = $; return I;
+  I.sost = window.__onlajn.sost; I.LB = window.__onlajn.LB; I.P = () => P; I.$ = $; return I;
 }
 const fp = S => S.doma.map(d => d.vlad + ':' + d.n.toFixed(4) + ':' + d.ochered.length).join(' ') + ' | ' + S.voiny.length + ' ' + S.voiny.reduce((s, w) => s + w.x + w.y, 0).toFixed(4);
 const pustoe = (V, P, iz) => { const C = P.pole; for (let i = 0; i < 60; i++) { const x = (R() * 2 - 1) * (C.shir / 2 - 0.3), y = (R() * 2 - 1) * (C.vys / 2 - 0.6); if (Math.hypot(x - iz.x, y - iz.y) > 1.5 && V.doma.every(d => Math.hypot(d.x - x, d.y - y) > P.svob.magnit + 0.4)) return { x, y, cel: -1 }; } return null; };
@@ -50,9 +50,10 @@ function partiya({ bez = false, staryj = false, lomSnimok = false, semya = 1 } =
   R = sl(semya); CH = 0; tajmery = []; for (const k of kanaly) k.zakryt = true; kanaly = []; pisma = []; for (const k of Object.keys(LS)) delete LS[k];
   const js = JSON.stringify; if (lomSnimok) JSON.stringify = (v, r, s) => r && v && v.doma ? js(v, (k, x) => (k === 'ux' || k === 'uy' ? undefined : r(k, x)), s) : js(v, r, s);
   const A = igrok(!bez, 'a'), B = igrok(!bez, 'b'), bed = [], nado = (u, t) => { if (!u) bed.push(t); }, M = { 1: 1, 2: -1 };
-  A.$('menu').sl.click[0]({ target: { closest: () => ({ dataset: { m: 'd_pozvat' } }) } }); B.ON.voiti(A.sost().kod);
+  // Встреча на экране «Вдвоём» (dvoih.js): хозяин ждёт по ссылке, друг входит по коду, память пары сверена — оба «готовы». Самих кнопок тут нет, их жмёт test_svob_dvoe в двух вкладках.
+  A.LB.snova('', null, ''); B.LB.vojti(A.sost().kod, null, ''); const vstrecha = () => { const V = A.LB.sost().V; if (V && V.byl && V.slito && V.L && !V.L.v && !(V.got.ya && V.got.drug)) V.got = { ya: 1, drug: 1 }; };
   const vystr = { 1: [], 2: [] }, popyt = { 1: 0, 2: 0 }, otpech = { 1: A.otp, 2: B.otp }, sob = {}; let porcha = -1, iL = 0, vPolete = 0, kadr = 0, raz0 = 0, sled = { 1: 0, 2: 1100 }, zerk = 0, zerkVse = 0, nachalo = false;
-  while (CH < 200000) { idtiDo(CH + 1000 / 60); kadr++;
+  while (CH < 200000) { idtiDo(CH + 1000 / 60); kadr++; if (!A.sost().igra) vstrecha();
     for (const [kto, X] of [[1, A], [2, B]]) { if (!X.sost().igra && !X.sost().itog) continue; const V = X.ON.shag(); for (const e of V.sob) sob[e.tip] = (sob[e.tip] || 0) + 1; }
     const a = A.sost(), b = B.sost(); if (!a.K || !b.K) continue;
     if (!nachalo && bez) { nachalo = true; nado(!A.P().svob && !B.P().svob && !a.K.kamni && !a.K.portaly, 'без галочки в партии вдвоём свободный выстрел'); }

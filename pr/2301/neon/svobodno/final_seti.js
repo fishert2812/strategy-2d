@@ -66,4 +66,4 @@ export function sozdat(o) {
   SE.finalNachat(); requestAnimationFrame(() => okno.classList.add('est'));
   return { okno, kadr, ubrat, t: () => t, zhiv: () => !konec && !(tb > 9), kasnulsya, pryg: s => { t = s; }, sost: () => ({ t, tb, gor, n, faza: tb >= 0 ? 'vzryv' : t >= M.tochka ? 'tochka' : t >= M.tih ? 'tiho' : t >= M.szh ? 'szhat' : t >= M.vse ? 'vse' : 'polet' }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;

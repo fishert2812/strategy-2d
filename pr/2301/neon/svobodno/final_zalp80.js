@@ -152,4 +152,4 @@ export function sozdat(c) {
     sost() { return S ? { faza: S.faza, voshlo: S.voshlo, vypushcheno: S.vypushcheno, zazhzheno: S.zazhzheno, dalnih: S.far.length, itog: !!S.tItog, slabo: S.slabo, mimo: S.mimo || 0, podskazka: !!S.pods, volna: S.volKon ? 'doshla' : S.tVol ? 'idyot' : null, konec: S.konec, yadro: { x: ekrX(S.ya.x), y: ekrY(S.ya.y), r: S.ya.r * S.z }, zov: { x: ekrX(S.zov.x), y: ekrY(S.zov.wy) }, kraj: ekrY(S.ob.y0), razlom: S.zl ? +(S.zl.tB).toFixed(2) : null, t: +tNow().toFixed(2) } : null; }
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['177e221'] = 1;

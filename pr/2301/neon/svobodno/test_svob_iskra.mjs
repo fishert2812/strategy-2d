@@ -3,6 +3,7 @@
 // Запуск: PW=…/playwright/index.mjs node test_svob_iskra.mjs <адрес игры>
 import { readFileSync } from 'node:fs';
 import { brosok, mozhno, ryadom } from './iskra.js';
+import { pochemu } from './test_pom_galki.mjs';
 const N = JSON.parse(readFileSync(new URL('neon.json', import.meta.url))), U = JSON.parse(readFileSync(new URL('urovni_k.json', import.meta.url))), Z = N.svob.iskra;
 let plokho = 0, vsego = 0; const ok = (t, v, q = '') => { vsego++; if (!v) plokho++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v || q === '' ? '' : ' — ' + JSON.stringify(q)}`); };
 // ── Правило места ──
@@ -13,6 +14,8 @@ ok(`${polya.length} полей, ${broskov} бросков: планета не �
 { const S = { t: 0, doma: [{ x: 0, y: -5.6, tip: 'hq' }, { x: 0, y: 5.6, tip: 'hq' }, { x: 0, y: -1, tip: 'korzina' }], kamni: [{ cx: 2, cy: 0, r: 0.5 }] }, a = brosit(S, -2, 1); ok('свободно — искра гаснет под пальцем', Math.hypot(a.x + 2, a.y - 1) < 0.01, a); ok('палец почти не сдвинут — не бросок', brosit(S, 0, -5.2) === null); ok('камень рядом занимает место', !mozhno(S, Z, { x: 2.5, y: 0.5 }) && !!ryadom(S, Z, { x: 2.9, y: 0.8 })); }
 ok('самопроверка: правило без соседей поймано', polya.some(f => blizko(f.S, brosit({ ...f.S, doma: f.S.doma.slice(0, 2) }, f.S.doma[2].x, 0))));
 // ── Рука ──
+// Живого броска в действующей игре нет: галочка sv_iskra снята. Вернут её — рука проверит и то, что новый итог (.dv.it) ждёт броска: 24.12 он открывался через 0,07 с после поражения и искру закрывал.
+{ const t = pochemu('«Последняя искра» (бросок после поражения)', { nuzhna: ['sv_iskra'] }); if (t) { console.log('  ' + t); console.log(plokho ? 'ПРОВАЛ test_svob_iskra' : `ок test_svob_iskra: правило места, проверок ${vsego}`); process.exit(plokho ? 1 : 0); } }
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, A = process.argv[2], b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), osh = [];
 async function tel(q) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }); await c.addInitScript(() => { const put = (k, v) => { if (!localStorage.getItem('sv_' + k) && !localStorage.getItem(k)) localStorage.setItem('sv_' + k, JSON.stringify(v)); }; put('neon_blok', { blok: 3, uroven: 1, boss: 0 }); put('neon_partij', 40); put('neon_opyty', { sv_glavnyj: 'vkl' }); });
   const p = await c.newPage(); p.on('pageerror', e => osh.push(e.message)); await p.goto(A + '?test=1' + q); const zhd = (f, a, ms = 20000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false); await zhd(() => window.__neon && document.querySelector('.dv.gv:not([hidden]) [data-k="glav"]') && !document.querySelector('#zagruzka')); await p.waitForTimeout(900); await p.locator('.dv.gv:not([hidden]) [data-k="glav"]').tap(); await zhd(() => __neon.S.t > 0.4 && !document.querySelector('#menu.on') && !document.querySelector('.dv:not([hidden])')); return { c, p, zhd }; }

@@ -1,6 +1,8 @@
 // Чистый дом (dom_chisto.js; АРИЗ design/neon_dom/ariz_chistyj_dom_2312.md): «Играть», «Вдвоём», «Карта» и ряд игр — видимые кнопки не меньше 44 точек, не налезают друг на друга и не выходят за край; «Играть» одна и самая большая;
 // каждая игра подписана и открывается касанием; новичку игр не показываем; ?chisto=0 — прежний дом. Самопроверка: ряд за краем, игра без названия и касание не туда обязаны дать красное.
 // Запуск: PW=…/playwright/index.mjs node test_svob_chisto.mjs <адрес игры>
+import { propustit } from './test_pom_galki.mjs';
+propustit('чистый дом с сетью (dom_chisto.js)', { zamena: ['sv_glavnyj'] }); // новый главный экран меряют шаги 356 и 357
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2]; let plokho = 0, tiho = false, upalo = [], vsego = 0;
 const ok = (t, v, q = '') => { if (!v) { upalo.push(t); if (!tiho) plokho++; } if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v || q === '' ? '' : ' — ' + JSON.stringify(q)}`); } };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
