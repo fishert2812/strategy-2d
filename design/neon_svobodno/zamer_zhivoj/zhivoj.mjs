@@ -45,7 +45,7 @@ const sluchaj = n => { let z = (n * 2654435761 + 12345) >>> 0; return () => { z 
 
 // Память телефона, от которой зависит соперник: neon_merka, neon_pocherk, neon_zerkalo, neon_rezhisser, sv_ab_pristrel.
 export function telefon(semya = 0, o = NASTR) { const dolya = chisla(o).svob.bot.uchenik.pristrel?.dolya ?? 0;
-  return { merka: MK.novoe(MJ), pocherk: null, zerkalo: { acc: DJ.zerk.acc0 }, rezhisser: [], pristrel: o.pristrel === 'zhrebij' ? (sluchaj(semya + 7)() < dolya ? 1 : 0) : +o.pristrel }; }
+  return { merka: MK.novoe(MJ), pocherk: null, zerkalo: { acc: DJ.zerk.acc0 }, rezhisser: [], podryad: 0, pristrel: o.pristrel === 'zhrebij' ? (sluchaj(semya + 7)() < dolya ? 1 : 0) : +o.pristrel }; }
 
 // novaya() из main.js: числа партии, поле и соперник. b — место похода (blok.js), tel — память телефона.
 export function sobrat(b, semya, tel, o) { const D = chisla(o), st = BL.stupen(b), sop0 = sopernik(D.lestnica, D.soperniki.spisok, st);
@@ -63,7 +63,7 @@ export function sobrat(b, semya, tel, o) { const D = chisla(o), st = BL.stupen(b
   UR.vUroven(P, D, UJ, UR.uroven(UJ, b, rzV), b, mk.r.zapas); if (P.pristrel && !tel.pristrel) delete P.pristrel;
   const S = novayaPartiya(P, semya, ur); celPolya(P, S); if (P.rezh) P.rezh.vkl = false;
   const nt = NT.nachalo(novichok ? NJ : NJm, S, P, 0, true); nt.b = { dumaet_s: mk.r.dumaet_s, oshibka: mk.r.oshibka }; nt.mk = 1;
-  if (!novichok && vkl.dirizher) DZ.nachalo(DJ, MJ, nt, S, P, { th: sost.th, x: mk.x, temp: sost.temp, uroven: mk.u, proigr: b.proigr, blok: MK.blokNomer(b), zerk: mk.zerk });
+  if (!novichok && vkl.dirizher) DZ.nachalo(DJ, MJ, nt, S, P, { th: sost.th, x: mk.x, temp: sost.temp, uroven: mk.u, proigr: b.proigr, pobed: tel.podryad || 0, blok: MK.blokNomer(b), zerk: mk.zerk });
   return { S, P, nt, mk, vkl, rzV, sost };
 }
 
@@ -78,7 +78,7 @@ export function partiya(b, semya, tel, nastr = {}) { const o = { ...NASTR, ...na
       if (S.t >= sek) { sek++; const pl = k => S.doma.filter(d => d.vlad === k && d.tip !== 'hq').length; sily.push([+S.t.toFixed(1), Math.round(sila(S, 1)), Math.round(sila(S, 2)), pl(1), pl(2)]); }
       if ((palec -= o.dt) <= 0) { palec = rb(S, P); S.sob.length = 0; MK.kas(MJ, S); }
     }
-    const pobeda = S.itog === 1, n = { ...tel };
+    const pobeda = S.itog === 1, n = { ...tel, podryad: pobeda ? (tel.podryad || 0) + 1 : 0 }; // побед подряд, в телефоне lest.podryad
     if (!novichok) { // событие 'konec' в main.js
       const bV = RZ.bVar(P.rezhisser, rzV), uB = UR.uroven(UJ, b); n.rezhisser = RZ.zapisat(P.rezhisser, tel.rezhisser, { k: UR.klyuch(b), v: rzV, pob: pobeda, minDol: nt.minDol, t: S.t, norma: uB && uB.norma_s }, 'pohod', vkl);
       n.merka = (nt.dz ? DZ.posle.bind(null, DJ) : MK.posle)(MJ, tel.merka, { pobeda, minDol: nt.minDol, maxDol: nt.maxDol, x: mk.x, b: mk.b + bV, bVar: bV }, S, nt);
