@@ -6,11 +6,11 @@
 // Друзья появляются сами — кто сыграл с тобой вдвоём; второй путь — ссылка «Добавь меня» (?drug_id=).
 // «В сети»: открытый телефон кладёт в ящик записку «я тут» (с хранением) в трубку s2d-neon/u/<номер>/s, а ящику
 // оставлено «завещание» — пропал без слов, ящик сам кладёт «не в сети». «Позвать» — письмо в трубку друга …/zov.
-import { svyaz, vkladki } from './svyaz.js?b=0c03735';
+import { svyaz, vkladki } from './svyaz.js?b=cc64e74';
 
-import { tx } from './teksty.js?b=0c03735';
-import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=0c03735';
-import { osnova } from './ssylki.js?b=0c03735';
+import { tx } from './teksty.js?b=cc64e74';
+import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=cc64e74';
+import { osnova } from './ssylki.js?b=cc64e74';
 export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса), zovut(z) — друг зовёт в партию, obnovit() — список поменялся
   const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx; // profil — для проверки двумя окнами
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -76,4 +76,4 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
         + `</div><p class="tih">${tx(c.D.tekst, 'vdvoem.ty')} ${nabor ? `<button id="drimya" class="vtor" data-m="dr_imya" aria-label="${tx(c.D.tekst, 'vdvoem.drugoe_imya')}" style="width:auto !important;min-width:0;min-height:44px !important;border:0;background:transparent;color:#fff;font:inherit;text-align:right">${esc(moe())} ↻</button>` : `<input id="drimya" maxlength="24" value="${svoe() ? esc(ya.imya) : ''}" placeholder="${tx(c.D.tekst, 'vdvoem.tvoe_imya')}" style="width:150px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font:inherit;text-align:center">`}</p><button class="vtor" data-m="dr_ssylka">${tx(c.D.tekst, 'vdvoem.dobavit')}</button>`; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['0c03735'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cc64e74'] = 1;

@@ -5,15 +5,15 @@
 // которого оба уже сказали все свои ходы. Хозяин (позвал) главный: раз в snimok_tikov тактов шлёт снимок, и если у
 // друга поле разошлось, друг берёт снимок хозяина. Конец партии объявляет хозяин.
 // Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
-import { svyaz, vkladki } from './svyaz.js?b=0c03735';
-import { pryamo } from './pryamo.js?b=0c03735';
-import { sozdatDruzej } from './druzya.js?b=0c03735';
-import { tx } from './teksty.js?b=0c03735';
-import { sozdat as sozdatKolodu } from './koloda.js?b=0c03735';
-import { sozdat as sozdatSchet } from './schet.js?b=0c03735';
-import { sozdat as sozdatPochtu } from './pochta.js?b=0c03735';
-import { sozdat as sverka } from './sverka.js?b=0c03735';
-import { osnova } from './ssylki.js?b=0c03735';
+import { svyaz, vkladki } from './svyaz.js?b=cc64e74';
+import { pryamo } from './pryamo.js?b=cc64e74';
+import { sozdatDruzej } from './druzya.js?b=cc64e74';
+import { tx } from './teksty.js?b=cc64e74';
+import { sozdat as sozdatKolodu } from './koloda.js?b=cc64e74';
+import { sozdat as sozdatSchet } from './schet.js?b=cc64e74';
+import { sozdat as sozdatPochtu } from './pochta.js?b=cc64e74';
+import { sozdat as sverka } from './sverka.js?b=cc64e74';
+import { osnova } from './ssylki.js?b=cc64e74';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -299,4 +299,4 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   window.__onlajn = { ON, DR, sost: () => ({ zovZhdet: !!zovZhdet, pechLetel, pechTakt, z, kz: kzK, vz: vzK, schet, ushel, rol, kod, moj, vozvrat, sv, prinyato, put, putN, pr, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['0c03735'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cc64e74'] = 1;
