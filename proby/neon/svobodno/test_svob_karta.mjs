@@ -8,6 +8,8 @@
 // невидимого (galaktika.json → vid.nevidimo; раньше два листа рукава шли с яркостью 0 на весь экран); 5) порог меньше половины ступени
 // из 255 — пропуск не меняет ни одной точки; 6) холст карты не больше ×1,5 точек окна (vid.chetkost). Самопроверка: порог 0 и чёткость 2.
 // Запуск: node proby/neon/svobodno/test_svob_karta.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
+import { propustit } from './test_pom_galki.mjs';
+propustit('карта-галактика на прежнем доме (galaktika.js)', { zamena: ['sv_glavnyj'] });
 const pw = await import(process.env.PW || 'playwright').then(m => m.default || m), URL0 = process.argv[2] || 'http://127.0.0.1:8765/neon/svobodno/', STARYJ = 16, SEK = 4;
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [];
 const GJ = await (await fetch(URL0 + 'galaktika.json')).json(), NEV = GJ.vid.nevidimo, CHET = GJ.vid.chetkost, OKNO = 390, POLSTUP = 0.5 / 255, HOLST_MAX = 1.5;

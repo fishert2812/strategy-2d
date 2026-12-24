@@ -3,11 +3,13 @@
 // 2. Прошедшему поход раньше финал идёт сам один раз; после перезапуска сам не идёт, кнопка «Финал похода» показывает снова.
 // Самопроверка: финал, где бои не загораются (как 22.12: свет шёл за краем экрана), обязан дать красное по яркости неба.
 // Запуск: node proby/neon/svobodno/test_svob_final.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
+import { pochemu } from './test_pom_galki.mjs';
 import path from 'node:path'; import { execSync } from 'node:child_process'; import { readFileSync } from 'node:fs'; import { moment, skolko } from './final_pohoda.js';
 const U = process.argv[2]; if (!U) { console.log('нужен адрес'); process.exit(2); }
 const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m), F = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url), 'utf8')).sozv.final_pohod, M = moment(F);
 let n = 0, plohih = 0, stranic = 0; const ok = (u, t) => { n++; console.log((u ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!u) plohih++; };
 ok(M.kon >= 8 && M.kon <= 15, `финал длится ${M.kon.toFixed(1)} с, жду 8–15`); ok(!skolko(0, F.vhod_s - 0.1, F) && skolko(79, M.V, F), 'к концу пяти секторов горят все 80 боёв');
+{ const t = pochemu('прежний финал похода (final_pohoda.js)', { zamena: ['sv_glavnyj'] }); if (t) { console.log('  ' + t); console.log(plohih ? 'svob_final: ПРОВАЛ' : `svob_final: ок, проверок ${n} (сроки без браузера)`); process.exit(plohih ? 1 : 0); } } // новый финал меряют шаги с ekran_final
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), BYLO = 'while (gor < 79 && skolko(gor + 1, t, F))', LOM = 'while (false)';
 async function str(blk, slomat) { stranic++; let podmen = 0; const zu = {}, ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = [];
   for (let q = 1; q <= 15; q++) for (let u = 1; u <= 5; u++) zu[q + '.' + u] = 2; for (let q = 1; q <= (blk.boss ? 4 : 5); q++) zu['с' + q] = 2; zu['7.3'] = 1;

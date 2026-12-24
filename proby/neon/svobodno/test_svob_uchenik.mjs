@@ -5,6 +5,8 @@
 import { shag, poslat } from './sim.js';
 import * as NT from './natyag.js';
 import { J, NJ, MJ, MESTA, sobrat, RAW as PR } from '../../../design/neon_svobodno/polya/pole_ur.mjs';
+import { propustit } from './test_pom_galki.mjs';
+propustit('«Соперник учится у тебя» (svob.bot.uchenik)', { zamena: ['sv_pravila17'] }); // по правилам 17 декабря его нет (blok_do 0)
 const UJ = J('urovni.json'), RAW = J('neon.json'), Uc = RAW.svob.bot.uchenik; let oshibok = 0, shagov = 0;
 const ok = (u, t) => { shagov++; if (!u) { oshibok++; console.log('  ПРОВАЛ: ' + t); } };
 // Прежние поля 1.2 и 1.4 (до 18.12, design/neon_svobodno/ariz_pervye_boi_1812.md) и их прежняя трудность «Мерки»: на них новичок проигрывал за 6 и 20 с. Поля уроков стали мягче, а защита обязана держать и тот, жёсткий случай — самопроверки идут на нём.
