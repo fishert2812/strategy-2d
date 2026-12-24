@@ -23,4 +23,4 @@ export const Z = {
   vzryv: () => { ton(120, 28, 0.9, 0.7); ton(700, 60, 0.6, 0.3, 'sawtooth'); },
   pobeda: () => { [0, 3, 5, 8].forEach((n, i) => ton(nota(n), nota(n), 0.5, 0.26, 'triangle', i * 0.08)); ton(100, 30, 0.9, 0.6); }, porazh: () => { ton(300, 70, 0.8, 0.35, 'triangle'); ton(90, 30, 0.9, 0.5); } };
 const Z0 = { ...Z }; export const zamenit = o => Object.assign(Z, Z0, o); // sochno_igr.js ставит свои удары вместо прежних; {} — вернуть прежние
-;(globalThis.__sb || (globalThis.__sb = {}))['0a00508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['78d1172'] = 1;

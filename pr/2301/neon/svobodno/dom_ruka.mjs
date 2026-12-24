@@ -13,7 +13,7 @@ export const zhat = async (p, s, ms) => { const m = await mesto(p, s, ms); if (m
 export const vBoyu = (p, ms = 12000) => zhd(p, () => !document.querySelector('#menu.on, .dv:not([hidden])') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.3, null, ms);
 // Конец боя: тем же событием, каким его объявляет sim.js (без ?test=1 короткого пути игра не даёт)
 export const konec = async (p, kto) => { await p.evaluate(k => { if (window.__neon.konec) return window.__neon.konec(k); const S = window.__neon.S; S.itog = k; S.sob.push({ tip: 'konec', kto: k }); }, kto); return vidno(p, IT + ' .gl', 30000); };
-export const slova = (p, s) => p.evaluate(q => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s*\n+\s*/g, ' | ').trim() : ''; }, s);
+export const slova = (p, s) => p.evaluate(q => { let e = document.querySelector(q); if (e && e.matches('.mn .gl.igrat')) return e.firstElementChild.textContent.trim(); /* кнопка меню «вся сеть» в две строки: слово («Играть», «Продолжить») и под ним номер боя — берём слово */ return e ? e.innerText.replace(/\s*\n+\s*/g, ' | ').trim() : ''; }, s);
 // Планеты поля одной строкой: по ней видно, то же это поле или другое
 export const pole = p => p.evaluate(() => window.__neon.S.doma.map(d => [d.x, d.y, d.tip].join()).join(' '));
 // Из боя домой через паузу: пауза, потом «Домой»

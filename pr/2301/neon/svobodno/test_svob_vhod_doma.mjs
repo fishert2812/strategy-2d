@@ -4,6 +4,7 @@
 // Норма: на главном экране картинки фона нет; бой, начатый сразу касанием «Играть», стоит на фоне, а не на пустоте; прежний вход без нового главного и без дома-неба (?nebo=0) фон рисует: счётчик картинок не слеп.
 // Самопроверка: с прежней строкой (фон ставится всегда) первая норма обязана быть красной.
 // Запуск: PW=<playwright> node proby/neon/svobodno/test_svob_vhod_doma.mjs <адрес /neon/svobodno/>
+import { propustit as propustitMn } from './test_pom_galki.mjs'; propustitMn('фон за прежним главным на входе: с меню «вся сеть» прежний главный без вида, рисовать за ним нечего', { zamena: ['sv_menyu'] }); // сторож прежнего главного: экран снят вместе с включением меню (решение координатора 24.12)
 const U = process.argv[2], { chromium } = await import(process.env.PW || 'playwright').then(m => m.chromium ? m : m.default), t0 = Date.now(), plokho = [];
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });

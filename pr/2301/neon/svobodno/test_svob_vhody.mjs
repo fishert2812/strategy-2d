@@ -3,6 +3,7 @@
 // свою игру, слова гаснут, назад — в те же окна, подписи целы на 375×667, лучший счёт виден в окне, за всю сцену ни одно тело и ни один свет не срезаны рамкой окна. Дом с входами и новый экран проверяются оба, какая бы галочка ни стояла в neon.json.
 // Самопроверка: вход открывает чужой режим; победа не меняет вход; картинке не хватает поля; на новом экране — чужая игра, окно без счёта, пустое окно, сцена мимо окна — обязано дать красное.
 // Запуск: PW=…/playwright/index.mjs node test_svob_vhody.mjs <адрес игры>
+import { propustit as propustitMn } from './test_pom_galki.mjs'; propustitMn('входы в режимы на главном экране: с меню «вся сеть» они стоят в его разделе «Игры», их держит test_svob_menyu_v_igre', { zamena: ['sv_menyu'] }); // сторож прежнего главного: экран снят вместе с включением меню (решение координатора 24.12)
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2], T0 = Date.now(); let plokho = 0, tiho = false, upalo = [], vsego = 0;
 const ok = (t, v, q = '') => { if (!v) { upalo.push(t); if (!tiho) plokho++; } if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v || q === '' ? '' : ' — ' + JSON.stringify(q)}`); } };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), IGRY = (await (await fetch(new URL('rezhimy/spisok.json', U))).json()).rezhimy.filter(r => r.gotov);

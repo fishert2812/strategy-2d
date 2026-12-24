@@ -8,7 +8,7 @@ export async function sozdatMenyuVIgre(o) {
   const schet = () => { const s = G.sost(); return s.vzyato + (s.vzyato >= K.boev ? s.dalnih : 0); };
   const sost = () => ({ n: schet(), zvuk: !o.tiho(), prodolzhit: !!G.sost().zhdet, druzya: o.druzya() });
   let vBoyu = null, vdvoem = null, vidno = false, ishod = 0, srok = 0; let sled = false; /* с итога выбран следующий бой: меню покажет вылет и нырнёт само */
-  const lobbi = () => window.__onlajn && window.__onlajn.LB, kto = d => { const s = o.druzya(), q = s.find(x => x.kod === d) || s[d]; return q ? q.kod : ''; }, /* меню называет друга его kod или номером в списке (menyu/CHITAT.md) */ vdvoemIdet = () => { const q = window.__onlajn && window.__onlajn.sost(); return !!(q && (q.rol || q.vozvrat || q.igra)) || performance.now() < K.zhdu_vstrechu_s * 1000 && !!o.vstrecha(); /* игру открыли по ссылке друга или посреди встречи: пока связь не встала, меню не показываем — иначе оно вспыхивает поверх боя */ };
+  const lobbi = () => window.__onlajn && window.__onlajn.LB, kto = d => { const s = o.druzya(), q = s.find(x => x.kod === d) || s[d]; return q ? q.kod : ''; }, /* меню называет друга его kod или номером в списке (menyu/CHITAT.md) */ vdvoemIdet = () => { const q = window.__onlajn && window.__onlajn.sost(), L = lobbi(), otkr = !!(L && L.otkryt && L.otkryt()); if (otkr) vdvoemIdet.byl = true; return !!(q && (q.rol || q.vozvrat || q.igra)) || performance.now() < K.zhdu_vstrechu_s * 1000 && !!o.vstrecha() && !(vdvoemIdet.byl && !otkr); /* вошёл по ссылке и сам вышел «‹»: встречи не ждём, сразу сеть, а не прежний главный */ /* игру открыли по ссылке друга или посреди встречи: пока связь не встала, меню не показываем — иначе оно вспыхивает поверх боя */ };
   const gnezdo = document.body.appendChild(document.createElement('div')); gnezdo.style.display = 'none'; /* меню собирается не мгновенно и до первого показа видно быть не должно: иначе оно вспыхивает поверх боя, в который игру открыли ссылкой друга */
   const M = await sozdatMenyu(gnezdo, { sost: sost(), yaz: o.yaz, na: {
     igrat(i, povtor) { o.zvukVkl(); vBoyu = { n: schet(), povtor }; ishod = 0; srok = performance.now() + K.zhdu_boj_s * 1000; if (povtor) { G.zakryt(); o.boj(i + 1); } else G.igrat(true); tik(); },
@@ -28,4 +28,4 @@ export async function sozdatMenyuVIgre(o) {
   const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik(); window.__zhduMenyu = 0; /* меню встало (или решило не вставать: идёт встреча вдвоём) — заставка запуска может уйти, прежний главный игрок не увидит */
   return { M, tik, dalshe: () => { if (!vBoyu || vBoyu.povtor) return false; sled = true; return true; }, sost: () => ({ vidno, vBoyu: !!vBoyu, ...sost() })  };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['0a00508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['78d1172'] = 1;
