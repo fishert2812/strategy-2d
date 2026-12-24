@@ -34,10 +34,10 @@ export const ZAMYSLY = {
   // — открытое небо —
   // Созвездие: много дешёвых планет и ни одной стены. Гонка: куда расти раньше
   sozvezdie(m) { seredina(m, m.odin([TURBO, PUSHKA]), m.G.daleko); for (let i = 0, n = 0; i < 90 && n < 5; i++) { const x = m.mezh(-3.65, 3.65), y = -m.mezh(0, 4.4); if (m.svobodno(okr(x), okr(y), true)) { pl(m, x, y, n === 2 ? m.odin([TURBO, PUSHKA]) : FERMA, [2, 6]); n++; } } if (m.doma.length < 5) m.dom(99, 99, FERMA, 1, true); },
-  // Мост: Ядра в разных углах, между ними цепь планет, а в двух других углах богатство
-  most(m) { const y = m.yx; for (const t of [0.34, 0]) t ? pl(m, y * t * 1.15 + m.mezh(-0.2, 0.2), -YADRO * t * 1.15, FERMA) : seredina(m, FERMA, m.G.daleko); const s = -Math.sign(y || 1); pl(m, s * m.mezh(2.6, 3.4), -m.mezh(4.2, 5.4), TURBO, m.G.klad); if (m.da(0.6)) pl(m, s * m.mezh(2.6, 3.6), -m.mezh(1.2, 2.4), PUSHKA, m.G.daleko); },
+  // Углы: Ядра по диагонали, прямую держит глыба. Дорога к чужому Ядру идёт через свой пустой угол
+  most(m) { const y = m.yx, s = -Math.sign(y || 1); m.sv.kamni.push({ cx: 0, cy: 0, r: okr(m.mezh(0.75, 1)) }); pl(m, y * 0.45 + m.mezh(-0.4, 0.4), -m.mezh(2.2, 2.9), FERMA); pl(m, s * m.mezh(2.6, 3.4), -m.mezh(4.2, 5.4), TURBO, m.G.daleko); pl(m, s * m.mezh(2.4, 3.6), -m.mezh(1.2, 2.4), PUSHKA, m.G.daleko); if (m.da(0.5)) pl(m, -s * m.mezh(3, 3.6), -m.mezh(0.6, 2), FERMA); },
   // Два острова: планеты двумя тесными гроздьями по бокам, между ними пусто. Какой остров твой
-  ostrova(m) { const s = m.znak(), cx = s * m.mezh(2.35, 2.5), cy = -m.mezh(0.3, 1.3), f = m.mezh(0, 2 * PI / 3); m.sv.kamni.push({ cx: 0, cy: 0, r: okr(m.mezh(0.6, 0.95)) }); for (let i = 0; i < 3; i++) pl(m, cx + 1.18 * Math.cos(f + i * 2 * PI / 3), cy + 1.18 * Math.sin(f + i * 2 * PI / 3), [FERMA, PUSHKA, TURBO][i], [[5, 8], [7, 11], [10, 14]][i]); },
+  ostrova(m) { const s = m.znak(), cx = s * m.mezh(2.35, 2.5), cy = -m.mezh(0.3, 1.3), f = m.mezh(0, 2 * PI / 3); m.sv.kamni.push({ cx: 0, cy: 0, r: okr(m.mezh(0.6, 0.95)) }); for (let i = 0; i < 3; i++) pl(m, cx + 1.18 * Math.cos(f + i * 2 * PI / 3), cy + 1.18 * Math.sin(f + i * 2 * PI / 3), [FERMA, PUSHKA, TURBO][i], [[5, 8], [7, 11], [6, 10]][i]); },
   // — всё уже занято —
   // Крепости: у каждого с начала две свои планеты, а посередине один большой куш
   kreposti(m, ch) { const x = m.mezh(1.7, 2.6); for (const s of [-1, 1]) pl(m, s * x, -m.mezh(3.7, 4.3), FERMA, m.G.svoya, 1); seredina(m, TURBO, m.G.klad); const s = m.znak(); pl(m, s * m.mezh(2.8, 3.6), -m.mezh(0, 1.4), PUSHKA, m.G.daleko); stena(m, ch.r, [-0.9, -m.mezh(2.4, 2.8)], [0.9, -m.mezh(2.4, 2.8)], 0.15); },
@@ -53,14 +53,14 @@ export const ZAMYSLY = {
   // — укрытия —
   // Лес: много отдельных камней, искать надо просвет
   les(m) { const s = m.znak(); pl(m, s * m.mezh(2.2, 3.4), -m.mezh(0.2, 1.4), TURBO, m.G.daleko); pl(m, -s * m.mezh(1.8, 3.4), -m.mezh(2.2, 3.4)); if (m.da(0.6)) seredina(m, PUSHKA, m.G.daleko); else pl(m, s * m.mezh(1.2, 3), -m.mezh(3.2, 4.2), PUSHKA, m.G.daleko); const K = []; for (let i = 0; i < 200 && K.length < 6; i++) { const r = okr(m.mezh(0.3, 0.52)), x = okr(m.mezh(-3.9, 3.9)), y = okr(-m.mezh(0, 3)); if (Math.hypot(2 * x, 2 * y) < 2 * r + 0.8 || Math.hypot(x, y + YADRO) < 2.4 || K.some(k => [1, -1].some(z => Math.hypot(k.cx - z * x, k.cy - z * y) < k.r + r + 0.75)) || m.doma.some(d => [1, -1].some(z => Math.hypot(d[0] - z * x, d[1] - z * y) < 0.74 + r + 0.35))) continue; K.push({ cx: x, cy: y, r }); } m.sv.kamni.push(...K); },
-  // Ракушки: планета сидит в скорлупе, открытой в одну сторону. Одна открыта тебе, другая — только из середины
-  rakushki(m, ch) { const s = m.znak(), r = ch.r_rak, p = m.mezh(1.2, 1.5), a = [s * m.mezh(2.2, 2.6), -m.mezh(1.1, 1.6)], b = [-s * m.mezh(2, 2.6), -m.mezh(2.4, 2.9)]; pl(m, ...a, TURBO, m.G.klad); duga(m, r, ...a, 1.42, s > 0 ? m.mezh(-0.7, 0.1) : PI + m.mezh(-0.1, 0.7), p); pl(m, ...b, FERMA, m.G.daleko); duga(m, r, ...b, 1.42, PI / 2 + m.mezh(-0.5, 0.5), p - 0.1); seredina(m, FERMA, m.G.blizko); pl(m, s * m.mezh(1.8, 3), -m.mezh(3.6, 4.6)); },
+  // Ракушки: планета сидит в скорлупе, открытой в одну сторону. Одна открыта тебе, другая — только сбоку
+  rakushki(m, ch) { const s = m.znak(), r = ch.r_rak, p = m.mezh(1.2, 1.5), a = [s * m.mezh(2.2, 2.6), -m.mezh(1.1, 1.6)], b = [-s * m.mezh(2, 2.6), -m.mezh(2.4, 2.9)]; pl(m, ...a, TURBO, m.G.klad); duga(m, r, ...a, 1.42, s > 0 ? m.mezh(-0.7, 0.1) : PI + m.mezh(-0.1, 0.7), p); pl(m, ...b, FERMA, m.G.daleko); duga(m, r, ...b, 1.42, PI / 2 + m.mezh(-0.5, 0.5), p - 0.1); m.sv.kamni.push({ cx: 0, cy: 0, r: okr(m.mezh(0.7, 0.9)) }); pl(m, s * m.mezh(1.8, 3), -m.mezh(3.6, 4.6)); },
   // Кольцо: клад в середине за круглой стеной с двумя воротами
   kolco(m, ch) { const R = m.mezh(1.75, 2.05), f = m.mezh(0, PI), p = m.mezh(1.05, 1.2); seredina(m, TURBO, m.G.klad); duga(m, ch.r, 0, 0, R, f, p); const s = m.znak(); pl(m, s * m.mezh(3.3, 3.6), -m.mezh(0.9, 2.2)); pl(m, -s * m.mezh(2.2, 3.4), -m.mezh(2.7, 3.8), m.odin([FERMA, PUSHKA])); },
   // — стена у самого Ядра —
   // Часы: стена у Ядра кружит, двери обходят планеты по очереди
   chasy(m, ch) { const R = m.mezh(...ch.stena_R), D = ch.chasy, w = m.znak() * m.mezh(...D.hod), f0 = m.mezh(0, 2 * PI / D.dverej), n = Math.round(2 * PI / D.dverej / ch.shag); for (let d = 0; d < D.dverej; d++) for (let i = 0; i < n; i++) { const a = -PI / D.dverej + (i + 0.5) * 2 * PI / D.dverej / n; if (Math.abs(a) > D.proem) m.sv.kamni.push({ cx: m.yx, cy: -YADRO, R: okr(R), f: okr(f0 + d * 2 * PI / D.dverej + a, 1000), w: okr(w, 1000), r: ch.stena_r }); }
     const s = m.znak(); pl(m, s * m.mezh(2.6, 3.5), -m.mezh(1.2, 2.6)); pl(m, -s * m.mezh(1.6, 3), -m.mezh(0, 1.6), m.odin([TURBO, PUSHKA]), m.G.daleko); seredina(m, FERMA, m.G.daleko); },
-  // Холм: стоячая стена у Ядра, середина видит оба Ядра, в обход идёт боковая дверь
-  holm(m, ch) { const s = m.znak(), b = [s * m.mezh(2.6, 3.5), -m.mezh(0.6, 2.4)]; seredina(m, m.odin([TURBO, FERMA]), ch.holm); pl(m, ...b); pl(m, -s * m.mezh(2.6, 3.4), -m.mezh(1.4, 2.6), PUSHKA, m.G.daleko); vorota(m, ch, [[0, 0], b]); },
+  // Зонт: перед Ядром глухая стена, бока открыты. Середина до Ядра не достаёт, но от неё ближе к обоим бокам
+  holm(m, ch) { const s = m.znak(), x = m.mezh(2.9, 3.6); pl(m, s * x, -m.mezh(3, 4.4)); pl(m, -s * x, -m.mezh(1.4, 3.2), m.odin([FERMA, PUSHKA]), m.G.daleko); seredina(m, TURBO, m.G.daleko); if (m.da(0.5)) pl(m, s * m.mezh(0.9, 1.5), -m.mezh(1.2, 2), PUSHKA, m.G.daleko); vorota(m, { ...ch, stena_ugol: ch.zont }, []); },
 };
