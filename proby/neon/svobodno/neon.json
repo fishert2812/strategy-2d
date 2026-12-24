@@ -10,6 +10,7 @@
  "sglazhivanie":false,
  "cvet_kornyami":true,
  "volna":null,
+ "medlenno":{"_":"Телефон замедлен (24.12, design/neon_nagrev/ariz_rovno_2412.md, medlenno.js, сторож test_svob_rovno): iPhone в экономии заряда или при нагреве даёт 30 кадров вместо 60. Игра узнаёт это по ритму: середина интервалов последних okno кадров не меньше vkl_ms при нашем коде легче nash_ms — бой рисуется с чёткостью chetkost вместо chetkost_max. Назад — середина не больше vykl_ms; между порогами ничего не меняется. Решение только в начале боя. Не считаются кадры длиннее propusk_ms и первые zagruzka_s секунд после запуска. null — режима нет. Робот проверки включает режим только с ?medlenno=1","okno":90,"vkl_ms":28,"vykl_ms":20,"nash_ms":16,"chetkost":1.25,"propusk_ms":200,"zagruzka_s":4},
  "iskr_v_pachke":512,
  "blikov_v_pachke":256,
  "zapas_verh":62,
