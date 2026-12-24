@@ -5,7 +5,9 @@
 import { luch } from './sim.js';
 import { sozdat as sozdatTkan } from './pregrada.js';
 // Путь залпа по частям: первая искра, средние, последняя. Чистая функция: её же проверяет test_svob_kamni.mjs настоящим залпом.
-export const polet = (S, P, d, tq, vylet) => vylet.map(dt => luch(S, P, d, tq.x, tq.y, tq.cel == null ? -1 : tq.cel, null, dt));
+// w — ширина веера (как у залпа, sim.js → veer): искры расходятся вбок, и движущийся край стены съедает часть веера, хотя средняя линия проходит. luchi — на сколько лучей делить веер.
+export const polet = (S, P, d, tq, vylet, w = 0, luchi = 1) => vylet.flatMap(dt => { const n = w ? luchi : 1, cel = tq.cel == null ? -1 : tq.cel, dx = tq.x - d.x, dy = tq.y - d.y;
+  return Array.from({ length: n }, (_, j) => { const u = n > 1 ? w * (2 * j / (n - 1) - 1) : 0; return luch(S, P, d, d.x + dx - dy * u, d.y + dy + dx * u, cel, null, dt); }); });
 export function sozdat({ THREE, K, S, P, est, vid, kamenXY, fajl }) {
   const TK = K.tkan ? sozdatTkan({ THREE, K, fajl }) : null;
   const TAU = Math.PI * 2, svet = new Map(); // камень или дуга стены → { m: светлые слои, a: яркость сейчас, cel: куда идёт }
@@ -17,14 +19,17 @@ export function sozdat({ THREE, K, S, P, est, vid, kamenXY, fajl }) {
     const m = sloj(st ? kl : q.m[0], !!st); (st ? st.g : q.m[0]).add(m); z = { m: [m], a: 0, cel: 0, ud: 0 }; svet.set(kl, z); return z; }
   const hodyat = () => !!(S().kamni || []).some(k => k.w);
   const blizhe = (x, y, t) => { let q = null, b = Infinity; for (const c of vid().kamni) { const p = kamenXY(c.k, t), r = Math.hypot(p.x - x, p.y - y) - c.k.r; if (r < b) { b = r; q = c; } } return b < 0.4 ? q : null; };
+  let pam = null; // прогноз залпа за кадр спрашивают число, отзыв планеты и камень: считаем один раз
+  const zalpom = (d, tq, w) => { const kl = [d.id, tq.x, tq.y, tq.cel, w, S().t, K.luchej].join(); if (!pam || pam.S !== S() || pam.kl !== kl) pam = { S: S(), kl, L: polet(S(), P(), d, tq, K.vylet, hodyat() ? w : 0, K.luchej) }; return pam.L; };
+  const pridet = (L, c0) => L.filter(l => l.dom === c0).length / L.length;
   return {
     tkan: TK,
     // какой долей залпа планета под прицелом отзовётся: больше половины съест уходящая глыба — планета молчит, горит глыба
-    otzyv(d, tq, dom) { const k = this.dojdet(d, tq, dom); return k > 0.5 ? k : 0; },
+    otzyv(d, tq, dom, w) { if (!est() || dom < 0 || !hodyat()) return 1; const k = pridet(zalpom(d, tq, w), dom); return k > 0.5 ? k : 0; },
     udar(e) { if (!est() || !vid() || !TK) return; const q = blizhe(e.x, e.y, S().t); if (q) vzyat(q, e, 0).ud = 1; }, // искра погасла о преграду — та вспыхнула и цела
     // доля залпа, которую не съест уходящий камень; сама доля веера — дело zalp.js
-    dojdet(d, tq, c0) { if (!est() || c0 < 0 || !hodyat()) return 1; const L = polet(S(), P(), d, tq, K.vylet); return L[0].dom !== c0 ? 1 : L.filter(l => l.dom === c0).length / L.length; },
-    pricel(d, tq) { if (!est() || !vid() || !(S().kamni || []).length) return; const L = polet(S(), P(), d, tq, K.vylet), n = new Map();
+    dojdet(d, tq, c0, w) { if (!est() || c0 < 0 || !hodyat()) return 1; const L = zalpom(d, tq, w), n = L.length / K.vylet.length, seichas = pridet(L.slice(0, n), c0); return seichas ? pridet(L, c0) / seichas : 1; }, // доля веера в этот миг уже посчитана в zalp.js, здесь — во сколько раз её изменит движение; просвет открывается — больше единицы
+    pricel(d, tq, w) { if (!est() || !vid() || !(S().kamni || []).length) return; const L = zalpom(d, tq, w), n = new Map();
       L.forEach((l, i) => { if (l.konec !== 'kamen') return; const e = l.tochki[l.tochki.length - 1]; let q = null, b = Infinity; for (const c of vid().kamni) { const p = kamenXY(c.k, S().t + l.t), r = Math.hypot(p.x - e.x, p.y - e.y) - c.k.r; if (r < b) { b = r; q = c; } } if (q) { const z = vzyat(q, e, l.t); n.set(z, (n.get(z) || 0) + 1 / L.length); } });
       for (const [z, k] of n) z.cel = Math.max(z.cel, K.otvet[0] + (K.otvet[1] - K.otvet[0]) * k); },
     kadr(dt) { for (const z of svet.values()) { z.a += (z.cel - z.a) * Math.min(1, dt / K.s); z.cel = 0; z.ud = Math.max(0, z.ud - dt / K.udar[1]); for (const m of z.m) { m.visible = Math.max(z.a, z.ud) > 0.01; m.material.opacity = Math.max(z.a, z.ud * K.udar[0]); } } },
