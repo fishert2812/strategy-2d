@@ -1,8 +1,8 @@
 // Случайный бой (адрес ?karty=1; АРИЗ design/neon_svobodno/karty_sluchaj_2312/ariz_karty_sluchaj_2312.md): карту собирает karty.js, здесь — только игра с ней.
 // Поле и есть меню: пока игрок не выстрелил, бой стоит, камни ходят, кнопка у края меняет карту. Первый выстрел — согласие с картой.
 // Прогресс похода, звёзды и меру игрока случайный бой не трогает (itog.js → schet: партия с karta не в счёт).
-import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=1b2ee2e';
-import { sozdat as sozdatDalshe } from './dalshe.js?b=1b2ee2e';
+import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=2266aa1';
+import { sozdat as sozdatDalshe } from './dalshe.js?b=2266aa1';
 const PAMYAT = 'neon_karty', NACHATA = 'neon_karta_boj', ZHDET = 'neon_sohr_sl'; // NACHATA — карта, которую показали и не доиграли: перезагрузка и «Домой» её не теряют. PAMYAT — последние зёрна этого телефона: новая карта на них не похожа
 export function sozdat({ KJ: KJ0, yasno = false, bezZakonov = false, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk, zapisatBoj, kopiya = () => {} }) {
   const KJ = yasno ? yasnyj(KJ0) : KJ0, K = sozdatKarty(KJ), dalshe = sozdatDalshe({ K, KJ, hran, zapisat: zapisatBoj }); let kn = null, zhdu = null, tochka = null; // tochka — бой открыт точкой на сети: одно поле до ухода домой, кнопки «другая карта» нет
@@ -31,4 +31,4 @@ export function sozdat({ KJ: KJ0, yasno = false, bezZakonov = false, D, novaya, 
     kadr(dt) { poloska(); if (zhdu && zhdu.itog) { if (tochka) zapisat(zhdu); else hran(NACHATA, 0); zhdu = null; } const vidna = stoit() && !tochka; if (kn && kn.classList.contains('on') !== vidna) kn.classList.toggle('on', vidna); if (!stoit()) return false; const s = S(); if (!P().veter) s.t += dt; return true; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;

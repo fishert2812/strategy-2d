@@ -25,7 +25,7 @@ const LUCIDE = {
 // Знак фермы — искра всходит из раскрытой чаши (svob.vid.znaki.ferma, 23.12, АРИЗ design/neon_svobodno/ariz_znachok_fermy_2312.md; Роман: значки фермы «как будто из концепта
 // выпадают чутка»). Искра зреет и поднимается, пока планета растит настоящую. На крошечной планете чаша — сама планета. Контур искры — sparkle из Lucide, тот же знак ✦, которым игра считает искры сверху. Нет ключа — росток.
 const ISKRA = 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'; // sparkle
-import { risunok, glyba } from './znaki_nabor.js?b=1b2ee2e';
+import { risunok, glyba } from './znaki_nabor.js?b=2266aa1';
 export function sozdat(GS, K) { // GS: THREE, holst(w, h, ris); K: P(), S(), BELYJ
   const bel = new GS.THREE.Color(K.BELYJ), kart = {}; let bylo = {}, puls = {}, S0 = null;
   const kartinka = tip => GS.holst(128, 128, (g, w) => { g.scale(w / 24, w / 24); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; for (const p of LUCIDE[tip].zalit) { const q = new Path2D(p); g.fill(q); g.stroke(q); } for (const p of LUCIDE[tip].liniya) g.stroke(new Path2D(p)); });
@@ -60,4 +60,4 @@ export function sozdat(GS, K) { // GS: THREE, holst(w, h, ris); K: P(), S(), BEL
     },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;

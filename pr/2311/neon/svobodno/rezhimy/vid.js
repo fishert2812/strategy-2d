@@ -1,6 +1,6 @@
 // Экран режимов: фон, планеты и свет (искры, лучи, кольца). Правил здесь нет. Три вызова рисования на кадр: фон, планеты, свет.
 import * as THREE from '../../../zaplyv/three.module.min.js';
-import { sozdatTkanRezhima } from './tkan_rezhima.js?b=1b2ee2e';
+import { sozdatTkanRezhima } from './tkan_rezhima.js?b=2266aa1';
 
 export const CVET = [[0.56, 0.54, 0.74], [0.1, 0.89, 1.0], [1.0, 0.24, 0.5]];
 const SHUM = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -67,4 +67,4 @@ export function sozdat(koren, P, chetkost = 1.5) {
   V.ubrat = () => { tkan.stop(); if (tkT) tkT.dispose(); pl.g.dispose(); sv.g.dispose(); cel.dispose(); krai.value.dispose(); kv.dispose(); for (const m of [pl.m.material, sv.m.material, fonM, kop]) m.dispose(); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
   V.fonFormy = () => { const i = tkT && tkT.image; return i ? i.width / i.height : null; }; /* для проверки: какой формы картина на экране; null — запасной фон */
   V.razmer(); return V; }
-;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;

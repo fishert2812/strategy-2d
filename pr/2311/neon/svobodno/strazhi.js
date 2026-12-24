@@ -48,4 +48,4 @@ export function tyaga(S, D, w, dt, t) { const Y = D.strazh && D.strazh.dyh, v = 
 export function zalpIgroka(S, D, iz, tochka) { if (D.strazh && D.strazh.ekho && S.tObmen == null && !(S.doma[tochka.cel] && S.doma[tochka.cel].vlad === 1) && !tochka.ryad) (S.ekho || (S.ekho = [])).push({ x: iz.x, y: iz.y, tx: tochka.x, ty: tochka.y, rb: tochka.rb }); }
 function otvet(S, D, e, E, i) { const dal = o => Math.hypot(o.x + e.x, o.y + e.y), d = S.doma.filter(o => o.vlad === 2 && o.n >= E.ot && !S.ekho.some(q => q.d === o.id)).sort((a, b) => dal(a) - dal(b))[0]; if (!d) return false;
   e.d = d.id; e.p = d.plan = { x: -e.tx, y: -e.ty, cel: -1, rb: e.rb ?? D.svob.fokus.igla, sila: E.sila[i], pora: S.t + E.zad_s[i], vl: 2 }; S.sob.push({ tip: 'strazh_ekho', dom: d.id, vlad: 2 }); return true; }
-;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['2266aa1'] = 1;
