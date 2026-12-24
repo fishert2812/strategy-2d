@@ -9,8 +9,7 @@
 ```js
 import { sozdatMenyu } from './menyu/menyu.js';
 const M = await sozdatMenyu(document.body, {
-  koren: './menyu/',
-  sost: { n: взятоБоёв, zvuk: true, druzya: [{ imya, seti, schet: [мои, его] }] },
+  sost: { n: взятоБоёв, zvuk: true, prodolzhit: false, druzya: [{ imya, kod, vSeti, schet: [мои, его] }] },
   na: {
     igrat(boj, povtor) {},   // нырок в узел кончился: начинай бой. boj с нуля; povtor — бой уже взят
     vyzvat(drug, pole) {},   // игрок позвал друга. drug — номер в druzya, pole — номер в slova.polya
@@ -25,11 +24,14 @@ const M = await sozdatMenyu(document.body, {
 
 Ответы хозяина:
 
-- `M.vernulsya({ pobeda })` — бой похода кончился. Победа в новом бою сама прибавляет счёт и будит сеть вокруг узла.
+- `M.vernulsya({ pobeda, nomer })` — бой похода кончился; nomer — сколько боёв взято теперь. Победа в новом бою сама прибавляет счёт и будит сеть вокруг узла.
 - `M.otvetil()` — друг принял зов: меню ныряет в его клетку и зовёт `na.duel`.
 - `M.vernulsyaVdvoem({ pobeda })` — бой вдвоём кончился, счёт с другом растёт.
 - `M.obnovit({ n, druzya, zvuk })` — данные сменились не через меню.
-- `M.pokazat(false)` на время боя: меню не рисует и не греет телефон. `M.pokazat(true)` перед возвратом.
+- `M.skryt()` на время боя: меню не рисует и не греет телефон. `M.pokazat()` перед возвратом. `M.ubrat()` освобождает холст и слушателей.
+- `drug` в `vyzvat` и `duel` — `kod` друга, если он дан, иначе номер в списке.
+- После похода `n` растёт дальше (81, 82…): сеть вся разбужена, кнопка зовёт следующий бой.
+- Файлы меню запрашиваются с тем же `?…`, что и сам модуль.
 
 Меню не хранит прогресс и ничего не знает про бой. Шрифт Inter подключает страница.
 
