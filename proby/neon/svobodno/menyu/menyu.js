@@ -82,6 +82,7 @@ const podpisi = () => {
   bN.textContent = sost.n; $('.iz').textContent = sost.n > P.boev ? '' : S.iz;
   const [b, i] = gl.children; mn.classList.toggle('nol', sost.n === 0);
   if (vybran != null) { b.textContent = S.pereigrat; i.textContent = `${S.boj} ${vybran + 1}`; }
+  else if (sost.prodolzhit && sost.prodolzhitN) { b.textContent = S.prodolzhit; i.textContent = `${S.boj} ${sost.prodolzhitN}`; } /* недоигранный бой не следующий по походу: на кнопке его номер, она его и открывает */
   else if (sost.n >= P.boev) { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; i.textContent = `${S.boj} ${sost.n + 1}`; }
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha} ${ds}`; }
   const d = druzya[drug], [vb, vi] = $('.vyzvat').children;
