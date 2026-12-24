@@ -36,7 +36,7 @@ const zakryt = p => p.context().close();
 
 // 1) «Играть» открывает бой; победа и «Домой» возвращают меню с n + 1
 const igratIVozvrat = async lomka => { const p = await otkryt({ lomka }), r = {}; r.vstrecha = await p.menyu() && await p.n() === VZYATO; const kn = await p.evaluate(() => document.querySelector('.mn .gl.igrat').innerText.replace(/\s+/g, ' '));
-  await p.kas('.mn .gl.igrat'); r.igrat = await p.boj(lomka ? 7000 : 15000); r.kn = kn;
+  await p.kas('.mn .gl.igrat'); r.igrat = await p.boj(lomka === 'igrat' ? 7000 : 15000) /* короткий срок только там, где боя и не должно быть */; r.kn = kn;
   if (r.igrat) { r.itog = await p.pobeda(); await p.domoj(); r.vozvrat = await p.menyu(lomka ? 7000 : 15000) && await p.n() === VZYATO + 1; r.n = await p.n().catch(() => -1); }
   r.osh = p.osh.join(' | '); await zakryt(p); return r; };
 // 2) взятый узел и «Переиграть» открывают бой без ошибок страницы
