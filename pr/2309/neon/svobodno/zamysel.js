@@ -26,4 +26,4 @@ export const ZAMYSLY = {
   // Перевал: через середину стоит хребет, дороги по краям; стены у Ядра нет, ключи — планеты у краёв хребта
   pereval(m, ch) { const f = m.znak() * m.mezh(0.12, 0.6), r = 0.42, n = m.odin([2, 3, 3]), s = f > 0 ? 1 : -1; m.sv.kamni.push({ cx: 0, cy: 0, r }); for (let i = 1; i <= n; i++) for (const q of [0, 1]) m.sv.kamni.push({ cx: 0, cy: 0, R: Math.round(i * r * 190) / 100, f: Math.round((f + q * PI) * 100) / 100, w: 0, r }); planeta(m, s * m.mezh(2.8, 3.6), -m.mezh(0, 1.2), m.da(0.7)); planeta(m, -s * m.mezh(1.6, 3.4), -m.mezh(1.8, 3.6), false); if (m.da(0.7)) planeta(m, s * m.mezh(1, 2.8), -m.mezh(2, 3.6), m.da(0.4)); },
 };
-;(globalThis.__sb || (globalThis.__sb = {}))['7039fe5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ebfae5e'] = 1;

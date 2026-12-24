@@ -9,9 +9,9 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=7039fe5';
-import * as UM from './um.js?b=7039fe5';
-import * as ST from './stavka.js?b=7039fe5';
+import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=ebfae5e';
+import * as UM from './um.js?b=ebfae5e';
+import * as ST from './stavka.js?b=ebfae5e';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -162,4 +162,4 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
   if (tyl.n >= 6) hodP(S, D, tyl.id, po[0].id);
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7039fe5'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ebfae5e'] = 1;
