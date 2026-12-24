@@ -19,4 +19,4 @@ export function zapisat(R, ist, z, istochnik, galki) { if (!R || !galki || !galk
   return [...(ist || []), { k: z.k, v: z.v, pob: z.pob ? 1 : 0, minDol: z.minDol == null ? null : +(+z.minDol || 0).toFixed(2), t: Math.round(z.t), ...(z.norma != null ? { norma: z.norma } : {}) }].slice(-(R.hranit || 20)); }
 // Поправка трудности варианта — только для меры ПОСЛЕ партии (правила 6–9): победа на тугом поднимает меру сильнее, на мягком — слабее.
 export const bVar = (R, v) => R && R.b_var && R.b_var[v] || 0;
-;(globalThis.__sb || (globalThis.__sb = {}))['5c6b6f7'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;

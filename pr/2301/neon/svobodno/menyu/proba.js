@@ -1,7 +1,7 @@
 // Проба меню без игры: бой пропущен, друг отвечает сам. Так видно рост сети и все переходы.
-import { sozdatMenyu } from './menyu.js?b=5c6b6f7';
+import { sozdatMenyu } from './menyu.js?b=1210977';
 const KL = 'menyu_proba', zapros = new URLSearchParams(location.search);
-const K = await fetch(new URL('menyu.json?b=5c6b6f7', import.meta.url)).then(r => r.json()), S = K.slova.ru;
+const K = await fetch(new URL('menyu.json?b=1210977', import.meta.url)).then(r => r.json()), S = K.slova.ru;
 let hran = { n: K.proba.boj, zvuk: true }; try { Object.assign(hran, JSON.parse(localStorage.getItem(KL) || '{}')); } catch (e) { /* закрытое хранилище */ }
 if (zapros.has('n')) hran.n = +zapros.get('n') || 0;
 hran.vzryv = zapros.get('vzryv') !== '0' && !hran.n; // с первого боя проба начинается, как игра: с темноты и взрыва

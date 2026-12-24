@@ -1,7 +1,7 @@
 // «Бросок» и «Сверхновая»: чем кончится залп, если отпустить палец сейчас. Пробные искры летят по настоящим правилам boj.js, счёт — общий с походом (../schet_zalpa.js).
 // Руку не ведёт и линию не рисует: только говорит, каким станет число на каждой планете, куда искры придут, — и на тех, что съедят их по дороге. АРИЗ: design/rezhimy_2212/ariz_ishod_zalpa_2312.md
-import { tverdo } from '../schet_zalpa.js?b=5c6b6f7';
-import { shag, zalp, rng, bronya, szhatie, gotovaZv, brosokChisla, zazhat } from './boj.js?b=5c6b6f7';
+import { tverdo } from '../schet_zalpa.js?b=1210977';
+import { shag, zalp, rng, bronya, szhatie, gotovaZv, brosokChisla, zazhat } from './boj.js?b=1210977';
 
 // Кто и куда бросает: один расчёт для броска и для прогноза. o — ответ руки (zhest.js): ist, kuda, d, vx, vy, sk; p — палец.
 // «Бросок»: собранное сбегается в последнюю планету и летит одной горстью точно по руке. В «Сверхновой» каждая планета бьёт в точку пальца, как в походе.
@@ -25,4 +25,4 @@ export function svesti(S, P) { const C = S.K.ishod, M = P.length, sr = (q, f) =>
   if (S.zv && S.zv.gaz < 0 && !gotovaZv(S)) { const { k, bylo, chuzh, t } = chto('zv'), K = S.K.sverhnovaya, q = S.zv.q + k + bylo - chuzh; if (k >= 1) ven[S.pl.length] = { n: Math.max(0, Math.ceil(K.predel * K.zapal - S.zv.m - K.rost * t - k - bylo - chuzh)), vlad: q > 0 ? 1 : q < 0 ? 2 : 0, k, d: Math.min(1, (S.zv.m + K.rost * t + k + bylo + chuzh) / (K.predel * K.zapal)) }; } /* на Звезде — сколько искр ей ещё не хватает */
   return ven; }
 export const ishod = (S, vys) => svesti(S, Array.from({ length: S.K.ishod.prob }, (_, i) => proba(S, vys, i)));
-;(globalThis.__sb || (globalThis.__sb = {}))['5c6b6f7'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;

@@ -26,4 +26,4 @@ export function rost(S) { const Z = S.K.zagovor; for (const d of S.pl) if (d.vla
 export function vzglyadYader(S, videnie) { const [a, b] = S.pl, v = videnie(S, a).filter(d => d.vlad === 1).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0]; if (!v) return false; a.a = Math.atan2(v.y - a.y, v.x - a.x); b.a = a.a + Math.PI; return true; }
 // Видит ли Ядро чужое Ядро хоть под каким-то углом. Такое поле не годится: дуэль двух Ядер в упор решила бы партию без планет. Середину закрывает пара серых (seredina — их отступ от оси).
 export function pryamo(S, kuda) { const [a, b] = S.pl, L = b.y - a.y; for (let i = -20; i <= 20; i++) if (kuda(S, a, Math.atan2(L, i / 20 * b.r * 1.05)) === b) return true; return false; }
-;(globalThis.__sb || (globalThis.__sb = {}))['5c6b6f7'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;
