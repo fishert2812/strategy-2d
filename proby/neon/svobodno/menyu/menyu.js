@@ -104,10 +104,10 @@ const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.4
 { const im = new Image(); im.src = adres('set.webp'); await im.decode(); const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   S.igry_spisok.forEach((g, i) => { const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
     for (let j = 0; j < d.data.length; j += 4) { const q = Math.min(1, Math.max(0, (d.data[j] / 255 - 0.05) / 0.5)), e = q ** 0.7 * 1.15, m = q * q; for (let k = 0; k < 3; k++) d.data[j + k] = Math.min(255, (a[k] * (1 - m) + b[k] * m) * e + 6); }
-    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
+    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
 const zanyato = da => { zanyat = da; mn.classList.toggle('zanyat', da); };
-const nyrnut = (c, potom) => ehat({ x: c.x, y: c.y, s: K.nyrok_do }, K.nyrok_s, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2; }, potom);
+const nyrnut = (c, potom, dl = K.nyrok_s) => ehat({ x: c.x, y: c.y, s: K.nyrok_do }, dl, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2; }, potom);
 const vynyrnut = (dl = K.vozvrat_s, potom = () => zanyato(false)) => { vsp.classList.remove('vrag'); kamTaba(); ehat({ ...cel }, dl, u => { vsp.style.opacity = (1 - u) ** 3; }, potom); };
 const otmenaZova = () => { if (zhdu) { zhdu = false; podpisi(); na.otmena && na.otmena(); } };
 $('.vyzvat').onclick = () => {
@@ -144,11 +144,12 @@ holst.addEventListener('pointerup', otpustil); holst.addEventListener('pointerca
 
 // ——— вход в бой: нырок в узел, дальше бой ведёт хозяин и отвечает M.vernulsya
 let vBoyu = null; // { c, novaya }
-const vBoj = () => {
+let dalsheRaz = 0; // сколько раз за запуск игрок уже пролетел с итога в следующий бой: первые разы полёт полный, дальше короткий
+const vBoj = (dl) => {
   const povtor = vybran != null, vsyo = sost.n >= P.boev, i = povtor ? vybran : sost.n, c = boi[vsyo && !povtor ? (sost.n * 37) % P.boev : i]; // после похода бои идут дальше по той же сети
   vsp.classList.toggle('vrag', !povtor); /* нырок в невзятую звезду раскрывается красным светом чужого Ядра сверху, а не тёплым светом победы */
   zvNyrok(); if (!povtor && !vsyo && i > 0) { const o = boi.slice(0, i).sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0]; A.volna(o.x, o.y, 1.6, 0.2, 1.2); }
-  nyrnut(c, () => { vBoyu = { c, novaya: !povtor, rost: !povtor && !vsyo }; na.igrat && na.igrat(i, povtor); });
+  nyrnut(c, () => { vBoyu = { c, novaya: !povtor, rost: !povtor && !vsyo }; na.igrat && na.igrat(i, povtor); }, dl);
 };
 gl.onclick = () => { if (zanyat) return; zanyato(true); vBoj(); };
 
@@ -182,7 +183,7 @@ return {
     const v = vBoyu; vBoyu = null; if (!v) return; const { c } = v, novaya = pobeda && v.novaya, rost = pobeda && v.rost; vybran = null; sost.prodolzhit = false;
     if (novaya) sost.n = nomer ?? sost.n + 1; if (rost) c.rost = 0; if (pobeda) { c.vsp = 1; zvPobeda(c.strazh); A.volna(c.x, c.y, 2, 0.5, 2); } else nota(-7, 0.7, 0.06, 0, 'triangle');
     podpisi(); if (novaya) { bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); }
-    if (dalshe && pobeda && tab === 'pohod') { let zhdet = 0; vynyrnut(K.dalshe.vylet_s, () => { zhdet = setTimeout(() => { if (zhiv && vidno && zanyat && !vBoyu) vBoj(); }, K.dalshe.pauza_s * 1000); }); return; } /* кнопки молчат весь полёт: меню занято от вылета до нырка */
+    if (dalshe && pobeda && tab === 'pohod') { const D = ++dalsheRaz > K.dalshe.polnyh ? K.dalshe.korotko : K.dalshe; vynyrnut(D.vylet_s, () => { setTimeout(() => { if (zhiv && vidno && zanyat && !vBoyu) vBoj(D.nyrok_s); }, D.pauza_s * 1000); }); return; } /* кнопки молчат весь полёт: меню занято от вылета до нырка */
     vynyrnut();
   },
   // хозяин увёл игрока в свой экран вместо боя: меню встаёт как было, без возврата с итогом
