@@ -7,7 +7,7 @@
 const KL = 'neon_otlov';
 const vr = ms => { const d = new Date(ms), n = (v, k = 2) => String(v).padStart(k, '0'); return `${n(d.getHours())}:${n(d.getMinutes())}:${n(d.getSeconds())}.${n(d.getMilliseconds(), 3)}`; };
 
-import { tx } from './teksty.js?b=4a330da';
+import { tx } from './teksty.js?b=461c9b7';
 export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: слова окна отчёта
   let L = [], oshibok = 0, sohrT = 0;
   let proshlyj = null; // события прошлого запуска: если он оборвался недавно — скорее всего это и есть вылет
@@ -56,4 +56,4 @@ export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: 
     document.body.appendChild(e); return e; }
   return { z, kadr, tekst, otdat, okno, spisok: () => L, oshibok: () => oshibok };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['4a330da'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['461c9b7'] = 1;

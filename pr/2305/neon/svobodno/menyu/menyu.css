@@ -99,3 +99,4 @@
 .mn .ryad{-webkit-mask-image:linear-gradient(90deg,#000 86%,#0000);mask-image:linear-gradient(90deg,#000 86%,#0000);padding-right:44px}
 .mn .kart{border-color:color-mix(in srgb,var(--akc,#fff) 38%,transparent);box-shadow:inset 0 -70px 60px -50px color-mix(in srgb,var(--akc,#fff) 22%,transparent)}.mn .kart b{color:var(--akc,#fff)}
 .mn.vsyo .schet .iz{color:var(--tepl);opacity:.95}
+.mn.fin .tma_s{opacity:1;transition:opacity .5s;color:var(--tepl);font-size:24px;letter-spacing:-.01em;text-shadow:0 0 24px #ff9a4a99}

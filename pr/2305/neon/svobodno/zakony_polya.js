@@ -48,4 +48,4 @@ export function svesti(S, P) {
   for (const a of S.doma) if (a.dv > a.id) { const o = [...(P[a.id] || []), ...(P[a.dv] || [])]; if (o.length) P[a.id] = P[a.dv] = o; }
   return P;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['4a330da'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['461c9b7'] = 1;

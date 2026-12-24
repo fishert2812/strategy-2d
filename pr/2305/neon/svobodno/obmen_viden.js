@@ -58,4 +58,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1),
     vid: () => ({ idet: sek !== -1, sek, f: +f.toFixed(3), pary, pricel: kolca.filter(k => k.visible).length, cel, para, sloev: [...sloi.values()].reduce((n, s) => n + (s.zh.visible ? 1 : 0) + (s.pu.visible ? 1 : 0), 0) + kolca.filter(k => k.visible).length }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['4a330da'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['461c9b7'] = 1;
