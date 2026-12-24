@@ -487,7 +487,7 @@ function nit(i, x0, y0, x1, y1, cvet, tolsh, prozr, kusok) {
   const n = nitki[i] || (nitki[i] = list(TnitK, 8)); const dx = x1 - x0, dy = y1 - y0;
   n.visible = true; n.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); n.rotation.z = Math.atan2(dy, dx); n.scale.set(Math.hypot(dx, dy) * (kusok ? 1.015 : 1), tolsh, 1); n.material.color.setHex(cvet); n.material.opacity = prozr; const tx = kusok ? Tnit : TnitK; if (n.material.map !== tx) { n.material.map = tx; n.material.needsUpdate = true; } /* кусок ломаной (прогноз хода): концы не тают, куски встык — сплошная нить, не пунктир */
 }
-const blesk = (cvet, s) => { vspyshka.material.color.setHex(cvet); vspyshka.material.opacity = Math.max(vspyshka.material.opacity, s); }; let vspSpad = 1.4; const bleskBel = s => { blesk(BELYJ, s); vspSpad = s / 0.08; }; /* круг 6: белый кадр взятия Ядра гаснет за 0,08 с настоящего времени, поле не заливается цветом */
+const blesk = (cvet, s) => { { const sb = P && P.svob && P.svob.vid.set_boj; if (sb && sb.blesk != null) s *= sb.blesk; } /* сеть под боем: вспышка во весь экран светит и нити, поэтому тише */ vspyshka.material.color.setHex(cvet); vspyshka.material.opacity = Math.max(vspyshka.material.opacity, s); }; let vspSpad = 1.4; const bleskBel = s => { blesk(BELYJ, s); vspSpad = s / 0.08; }; /* круг 6: белый кадр взятия Ядра гаснет за 0,08 с настоящего времени, поле не заливается цветом */
 
 const OTZ = {}, OTS = { zahvat: 'захват', rozhd: 'родилась планета', sshibka: 'сшибка', skachok: 'прыжок через червоточину' }; // главные события механик — в чёрный ящик
 function sobytiya() {
