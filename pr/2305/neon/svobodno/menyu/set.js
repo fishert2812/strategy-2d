@@ -75,32 +75,40 @@ const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
 export async function sozdatSet(holst, K, kartina) {
   const g = holst.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!g) throw new Error('нет webgl2');
-  const P = prog(g, VS, FS), Q = prog(g, VP, FP), U = (p, n) => g.getUniformLocation(p, n);
-  const kv = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, kv); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
-  const tb = g.createBuffer();
-  const img = new Image(); img.src = kartina; await img.decode();
-  const T = g.createTexture(); g.bindTexture(g.TEXTURE_2D, T);
-  g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+  const U = (p, n) => g.getUniformLocation(p, n), img = new Image(); img.src = kartina; await img.decode();
   // карта света: красный — мой свет, зелёный — свет друга
   const LW = K.svet.karta, kh = document.createElement('canvas'); kh.width = LW; kh.height = LW * 2; const kx = kh.getContext('2d');
-  const L = g.createTexture(); g.bindTexture(g.TEXTURE_2D, L);
-  for (const n of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, n, g.CLAMP_TO_EDGE);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+  // Всё, что живёт в видеочипе. iPhone может забрать чип (игра в фоне, мало памяти): вернул — собираем заново, иначе сеть осталась бы чёрной до перезапуска
+  let P, Q, kv, tb, T, L, pyatnaByli = [], tochkiByli = [];
+  const sobrat = () => {
+    P = prog(g, VS, FS); Q = prog(g, VP, FP); tb = g.createBuffer();
+    kv = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, kv); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    T = g.createTexture(); g.bindTexture(g.TEXTURE_2D, T);
+    g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+    L = g.createTexture(); g.bindTexture(g.TEXTURE_2D, L);
+    for (const n of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, n, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+  };
+  sobrat(); let ubrano = false;
+  holst.addEventListener('webglcontextlost', e => { if (!ubrano) e.preventDefault(); }); // preventDefault: чип можно вернуть; убранному меню он не нужен
+  holst.addEventListener('webglcontextrestored', () => { if (ubrano) return; sobrat(); A.svet(pyatnaByli); A.tochki(tochkiByli); });
   const A = { volny: [], gas: 0, dom: [0.5, 1.5], zov: [0, 0, 0], W: 1, H: 1, rod: [0, 0, -1] /* место взрыва и радиус фронта; меньше нуля — сеть открыта вся */, vsp: [0, 0, 0] /* вспышка, искра в темноте, секунд от касания */ };
   A.razmer = (w, h, dpr) => { holst.width = Math.round(w * dpr); holst.height = Math.round(h * dpr); A.W = w; A.H = h; A.dpr = dpr; };
   // pyatna: [x, y, радиус, канал 0|1, сила]
   A.svet = pyatna => {
+    pyatnaByli = pyatna;
     kx.globalCompositeOperation = 'source-over'; kx.fillStyle = '#000'; kx.fillRect(0, 0, LW, LW * 2); kx.globalCompositeOperation = 'lighter';
     for (const [x, y, r, k, s] of pyatna) { if (r <= 0) continue; const X = x * LW, Y = y * LW, R = r * LW, gr = kx.createRadialGradient(X, Y, 0, X, Y, R), c = k ? '0,255,0' : '255,0,0'; gr.addColorStop(0, `rgba(${c},${0.6 * s})`); gr.addColorStop(0.5, `rgba(${c},${0.3 * s})`); gr.addColorStop(1, `rgba(${c},0)`); kx.fillStyle = gr; kx.fillRect(X - R, Y - R, R * 2, R * 2); }
     g.bindTexture(g.TEXTURE_2D, L); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, kh);
   };
   // tochki: [x, y, размер в мире, рост 0…1, вид 0 спит | 1 мой | 2 зовёт | 3 друг | 4 я, страж 0|1, вспышка 0…1]
-  let nt = 0; A.tochki = t => { nt = t.length; g.bindBuffer(g.ARRAY_BUFFER, tb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(t.flat()), g.DYNAMIC_DRAW); };
+  let nt = 0; A.tochki = t => { tochkiByli = t; nt = t.length; g.bindBuffer(g.ARRAY_BUFFER, tb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(t.flat()), g.DYNAMIC_DRAW); };
   A.volna = (x, y, sila = 1, skor = K.volna.skor, zhizn = K.volna.zhizn) => { A.volny.push({ x, y, r: 0.0001, sila, skor, zhizn, t: 0 }); if (A.volny.length > 5) A.volny.shift(); };
   A.palec = null; // [x, y] в мире: свет под пальцем
   const C = K.cvet, cv = n => rgb(C[n]);
   A.ris = (cam, t, dt) => {
+    if (g.isContextLost()) return;
     g.viewport(0, 0, holst.width, holst.height); g.disable(g.BLEND); g.useProgram(P);
     g.bindBuffer(g.ARRAY_BUFFER, kv); const la = g.getAttribLocation(P, 'a'); g.enableVertexAttribArray(la); g.vertexAttribPointer(la, 2, g.FLOAT, false, 0, 0);
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, T); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, L);
@@ -122,7 +130,7 @@ export async function sozdatSet(holst, K, kartina) {
     for (const n of ['c2', 'c3', 's2', 's3', 'vr', 'dr', 'ya']) g.uniform3fv(U(Q, n), cv(n));
     g.drawArrays(g.POINTS, 0, nt); g.disableVertexAttribArray(pb);
   };
-  A.ubrat = () => { const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
+  A.ubrat = () => { ubrano = true; const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['44301d2'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['2c85ffd'] = 1;
