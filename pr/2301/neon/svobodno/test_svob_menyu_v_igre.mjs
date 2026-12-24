@@ -10,7 +10,7 @@ const ok = (da, s) => { R.push(!!da); console.log((da ? '  ок: ' : '  ПРОВ
 // Поломки: одна строка переходника заменена. Каждая обязана окрасить свою проверку.
 const LOMKI = {
   igrat: ['else G.igrat(true); tik(); }', 'else void 0; tik(); }'],
-  vozvrat: ['vBoyu = null; M.pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; return; M.vernulsya('],
+  vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; return; M.vernulsya('],
   pereigrat: ['o.boj(i + 1);', 'I.boj(i + 1);'],
   igry: ['G.igra(k); tik(); }', 'void k; tik(); }'],
   nastrojki: ["nastrojki() { G.delo('nastrojki'); }", 'nastrojki() {}'],
