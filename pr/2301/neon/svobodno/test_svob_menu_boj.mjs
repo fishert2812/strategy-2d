@@ -1,6 +1,6 @@
 // Меню в бою вдвоём (onlajn.js → MN): открыл один — бой стоит у обоих; другое поле только по согласию, бой не в счёт, встреча цела; «Сдаться» ведёт на «Вдвоём»; перезагрузка под меню ничего не ломает.
 // Самопроверка: меню бой не останавливает — обязано дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_menu_boj.mjs <адрес игры>
-import { rukaV, derzhat, EK } from './most_ruka.mjs';
+import { rukaV, derzhat, EK, vMenyu } from './most_ruka.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1';
 const b = rukaV(await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] }));
 const LOM = 'if (zhdu || MN.stoit()) { n = 0;'; let upalo = [], tiho = false, vsego = 0;
@@ -8,7 +8,7 @@ const ok = (t, v, q = '') => { if (!v) upalo.push(t); if (!tiho) { vsego++; cons
 const st = p => p.evaluate(() => { const s = window.__onlajn.sost(), m = document.querySelector('#menu'); return { igra: s.igra, tik: s.tik, stoit: s.stoit, ekran: (window.__onlajn.LB.sost().vid || {}).s || '', schet: s.schet, menu: m.classList.contains('on') ? m.innerText.replace(/\s+/g, ' ') : '' }; });
 const zhdi = (p, f, a = null, ms = 40000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false), vBoyu = () => { const s = window.__onlajn && window.__onlajn.sost(); return s && s.igra && s.tik > 30; }, naMostu = () => /^(P1|P2)$/.test((window.__onlajn.LB.sost().vid || {}).s) && !window.__onlajn.sost().igra;
 // Позвать друга с нового главного экрана: «Вдвоём», потом главная кнопка экрана «Вдвоём»; ссылку отдаёт подменённый navigator.share
-const pozvat = async p => { await p.waitForFunction(() => window.__onlajn && document.querySelector('.dv.gv:not([hidden]) [data-k="vdvoem"]') && !document.querySelector('#zagruzka'), null, { timeout: 60000 }); await p.evaluate(() => { navigator.share = async o => { window.__slal = o; }; }); await p.waitForTimeout(900); await p.tap('.dv.gv:not([hidden]) [data-k="vdvoem"]');
+const pozvat = async p => { await p.waitForFunction(() => window.__onlajn && !document.querySelector('#zagruzka'), null, { timeout: 60000 }); await p.evaluate(() => { navigator.share = async o => { window.__slal = o; }; }); if (!(await vMenyu(p))) { /* меню «вся сеть» открывает «Вдвоём» само (most_ruka.vMenyu); без него — строка прежнего главного */ await p.waitForFunction(() => document.querySelector('.dv.gv:not([hidden]) [data-k="vdvoem"]'), null, { timeout: 60000 }); await p.waitForTimeout(900); await p.tap('.dv.gv:not([hidden]) [data-k="vdvoem"]'); }
   await p.waitForFunction(() => { const v = window.__onlajn.LB.sost().vid; return v && 'D1 D2 D5'.includes(v.s); }, null, { timeout: 15000 }); await p.waitForTimeout(400); await p.tap(EK + ' [data-k="glav"]'); await p.waitForFunction(() => window.__slal && window.__onlajn.sost().kod, null, { timeout: 15000 }); return p.evaluate(() => window.__onlajn.sost().kod); };
 const ruka = (ps, v) => Promise.all(ps.map(p => p.evaluate(q => { window.__ruka = q; }, v)));
 async function progon(slom) {

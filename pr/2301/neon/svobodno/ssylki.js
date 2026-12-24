@@ -3,7 +3,7 @@
 // В браузере, с ярлыка и на пробах /pr/N/ основа ссылки — адрес самой страницы. В приложении App Store страница открыта с capacitor://localhost:
 // у друга такой адрес не откроется, поэтому основа — адрес игры в вебе из neon.json → ssylki.veb. Ящики и трубки игры вдвоём от адреса не зависят.
 // Перезагрузка, смена языка, privacy.html и support.html ходят по относительным адресам и сюда не заходят: в приложении они остаются местными.
-import { imya, godno, vNabore } from './imena.js?b=8bded95';
+import { imya, godno, vNabore } from './imena.js?b=04107d3';
 const okno = () => (typeof window !== 'undefined' ? window : {});
 // Приложение: есть window.Capacitor или адрес страницы не http(s) (вторая примета — на случай, если плагины не встали: ссылка с чужой схемой не откроется нигде).
 export const vPrilozhenii = (w = okno()) => !!w.Capacitor || !/^https?:$/.test((w.location && w.location.protocol) || 'https:');
@@ -14,4 +14,4 @@ export const pobejAdres = (S, u, t, ya, w) => `${osnova(S, w)}?pobej=${u.blok}.$
 // Имя из ссылки «Побей моё время» для экрана. Браузер — текст из ссылки, как раньше. Приложение (правило Apple 1.2) чужой текст не показывает:
 // имя из набора по числу im на своём языке, а без годного числа — zapas (слово игры «друг»).
 export function pobejImya(D, Q, tekst, zapas) { if (!vNabore(Q)) return tekst; const s = Q.get('im') || '', im = /^\d{1,10}$/.test(s) ? +s : -1; return godno(im) && D.imena ? imya(D.imena, im) : zapas; }
-;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;

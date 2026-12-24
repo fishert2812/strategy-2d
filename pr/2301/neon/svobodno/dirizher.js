@@ -3,9 +3,9 @@
 // 2) обратная связь — натяг x идёт за долей сил игрока по ходу партии: сначала давит до испуга, потом ведёт к развязке;
 // 3) рывок «на волоске» — раз за партию бот бросается на Ядро игрока и не добивает: броня Ядра съедает у него вдвое больше, чем у игрока.
 // Партия сама меряет игрока: где x нашёл равновесие — там мера для следующей партии (posle). Ходы делает natyag.shag.
-import * as NT from './natyag.js?b=8bded95';
-import * as MK from './merka.js?b=8bded95';
-import { poslat, sila, vesVoina, botZhest, bronya } from './sim.js?b=8bded95';
+import * as NT from './natyag.js?b=04107d3';
+import * as MK from './merka.js?b=04107d3';
+import { poslat, sila, vesVoina, botZhest, bronya } from './sim.js?b=04107d3';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Выключатель: dirizher.json → chasy_vkl. 1 — «Часы соперника» и всё, что с ними пришло (волны, память поражений, защита Ядра в начале, широкий ход «Зеркала»); 0 — подстройка как до 22.12 (ariz_chasy_2212.md).
 const PREZHNIE = new WeakMap();
@@ -20,10 +20,10 @@ export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   return T.dz;
 }
 // «Поведение» (svob.povedenie, галочка sv_povedenie, design/neon_svobodno/ariz_povedenie_2412.md; Роман 24.12: «Он должен не менять силу блин !! А должен алгоритмически быстрее или активнее или точнее»):
-// ступень pv < 0 — поражения подряд на этом бою, pv > 0 — победы подряд в походе. Меняется только рука соперника: пауза между ходами (pauza за ступень) и дрожь прицела (promah за ступень, доля расстояния вбок).
-// Рост, запас, скорость искр и поле не трогаются. Пора добивать (dob) — рука обычная.
-const stupenPv = (Q, o) => o.proigr ? -Math.min(Q.vniz.max, o.proigr) : Math.min(Q.vverh.max, o.pobed || 0);
-function povedenie(Q, Z, S, dob) { const n = dob ? 0 : Z.pv, V = n < 0 ? Q.vniz : Q.vverh; S.botPromah = n < 0 ? -n * V.promah : 0; S.botPristrel = V.pristrel_s || 0; return 1 + Math.abs(n) * V.pauza; } // во сколько раз длиннее пауза
+// ступень pv < 0 — поражения подряд на этом бою: доля ходов lob за ступень уходит самыми полными планетами в самую крепкую планету игрока (natyag.js → vLob): соперник занят и давит, но берёт меньше.
+// pv > 0 — победы подряд в походе: паузы между ходами короче на pauza за ступень; на страже нет: он и так труднее. Рост, запас, прицел, скорость искр и поле не трогаются. Пора добивать (dob) — соперник обычный.
+const stupenPv = (Q, o) => o.proigr ? -Math.min(Q.vniz.max, o.proigr) : o.uroven === 'boss' ? 0 : Math.min(Q.vverh.max, o.pobed || 0);
+function povedenie(Q, Z, T, dob) { const n = dob ? 0 : Z.pv; T.lobPv = n < 0 ? -n * Q.vniz.lob : 0; return n > 0 ? 1 + n * Q.vverh.pauza : 1; } // во сколько раз длиннее пауза
 const temp = (J, Z, S, dob) => cl(dob ? Math.min(Z.tp, J.temp.start_s) : Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу; бросил бой (NT.molchit) — темп прежний, даже если игрок впереди: копировать тишину незачем
 // Рывок на Ядро игрока: сначала из своего Ядра, потом с ближних планет — столько, чтобы Ядру игрока осталось ost искр. Возвращает, сколько послано.
 export function ryvok(J, S, D, ost) {
@@ -48,7 +48,7 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   const dno = Z.x <= Z.ot + 0.01; // дирижёр упёрся: помощь паузой и «руками» кончилась — остаются рывки и вылазки
   if (S.t >= J.mera.merit_s) { Z.sx += Z.x * dt; Z.st += dt; }
   const dob = !urok && (NT.molchit(S, T, D, 0) || T.yavT >= (D.svob?.bot?.dobit?.yav_s ?? Infinity)); // бой брошен или решён: соперник не тянет — ни пауза игрока, ни помощь слабому его не замедляют
-  if (Z.pv) Z.pvK = povedenie(D.svob.povedenie, Z, S, dob);
+  if (Z.pv) Z.pvK = povedenie(D.svob.povedenie, Z, T, dob);
   if (!urok) { const tp = temp(J, Z, S, dob); let p = cl(tp * cl(Math.exp(-(dob ? Math.max(0, Z.x) : Z.x) / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
     T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = dob || Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x)); T.um = J.um && J.um.pri0 + J.um.naTh * Z.th > 0 ? cl(J.um.pri0 + J.um.naTh * Z.th + J.um.naX * (Z.x - Z.x0), J.um.min, J.um.max) : 0; /* слабому игроку (мера не выше нуля) ум не достаётся совсем */
     if (Z.zk) { zerkalo(J, Z, T, d, dt, tp, cel); p = T.b.dumaet_s = dob ? Math.min(T.b.dumaet_s, tp) : T.b.dumaet_s; }
@@ -63,7 +63,6 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   if (Z.yadro_s && S.t < Z.yadro_s && !S.bilYadro) T.bezHqDo = Math.max(T.bezHqDo || 0, S.t + dt); // первые yadro_s секунд (в ранних блоках yadro_rano.s) соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро: мгновенное поражение ничему не учит
   const bylo = T.hodT; NT.shag(NJ, T, S, D, dt);
   if (J.razmen && !urok) razmen(J.razmen, Z, S, D, d, spit);
-  if (urok && Z.pv && S.poslano && T.hodT > bylo) T.hodT *= Z.pvK; // на уроке паузу ставит natyag.js, «Поведение» растягивает её так же
   if (!urok && T.hodT > bylo) { const tp = temp(J, Z, S, dob); if (J.pauza.strogo) T.hodT = Math.max(T.hodT, tp * (Z.pvK || 1)); if (T.hodT < tp - 1e-9) Z.bystree++; } // бот сходил: следующий ход не раньше живого темпа игрока
 }
 // «Часы соперника» (dirizher.json → chasy, design/neon_svobodno/ariz_chasy_2212.md): натяг сдвигает не одну паузу, а всё его время — как он думает, так у него и растут искры (sim.js: S.hod2).
@@ -111,4 +110,4 @@ export function posle(J, M, sost, p, S, T) {
   let sdvig = K * (y - Z.cel + R.pomoshch * (Math.min(0, sr - Z.x0 + R.svoboda) + Math.max(0, sr - Z.x0 - R.svobodaVverh)) + (R.var_k || 0) * (p.bVar || 0)); /* bVar — поправка варианта поля от Режиссёра (rezhisser.js): на тугом поле мера растёт смелее, на мягком — осторожнее */ if (sdvig < 0) sdvig *= R.vnizK;
   return { ...sost, n: sost.n + 1, th: cl(sost.th + cl(sdvig, -R.D, Z.urok ? 0 : R.Dvverh), M.xMin, M.xMax), temp: Z.n >= 3 ? cl(0.5 * sost.temp + 0.5 * Z.tp, J.temp.ot, J.temp.do) : sost.temp };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;

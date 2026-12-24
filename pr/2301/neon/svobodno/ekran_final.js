@@ -6,8 +6,8 @@
 // состояние: { vypushcheno: [0|1 × 5] или число выпущенных слева, vzyatye: [номера взятых дальних полей 81…238], sled: номер поля, куда поведёт «Играть» (81),
 //   ot: { x, y, r } — откуда въезжает моё Ядро (нет — клетка уже на месте), srazu: вернулся в игру — без въезда }
 // Клетка — тот же рисовальщик, что на главном (kletka.js через holst_ekranov.js); ветви, искры, точки и свет — на своём холсте обычной прозрачностью.
-import { holst } from './holst_ekranov.js?b=8bded95';
-if (!document.querySelector('link[data-ekr="ekran_final.css?b=8bded95"], link[href*="ekran_final.css?b=8bded95"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = 'ekran_final.css?b=8bded95'; l.href = new URL('ekran_final.css?b=8bded95' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=04107d3';
+if (!document.querySelector('link[data-ekr="ekran_final.css?b=04107d3"], link[href*="ekran_final.css?b=04107d3"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = 'ekran_final.css?b=04107d3'; l.href = new URL('ekran_final.css?b=04107d3' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
 const dolya = v => Math.max(0, Math.min(1, v)), pl = v => (v = dolya(v), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q, rgba = (c, a) => `rgba(${c},${dolya(a).toFixed(3)})`;
 const sluch = z => { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -156,4 +156,4 @@ export function sozdat(c) {
       const skolko = vyp.filter(q => q).length; vidno = [0, 1, 2, 3, 4].map(i => i < skolko ? 1 : 0); nat = [0, 0, 0, 0, 0]; tron = [0, 0, 0, 0, 0]; poryadok = []; tonov = 0; palec = null; zalp = null; konecT = 0; konecKak = ''; vhod = null; kor.hidden = false; W = H = 0; razmer(); t0 = pokoj0 = chas(); kadr.t = 0; if (X) X.otkryt(kor, t0); budi(); return true; },
     zakryt() { kor.hidden = true; st = null; vhod = null; konecT = 0; konecKak = ''; palec = null; zalp = null; cancelAnimationFrame(kadrT); clearTimeout(pokojT); kadrT = 0; } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;

@@ -1,10 +1,10 @@
 // pauza.js, проба «Ядро — дверь обратно» (АРИЗ design/pauza_2412/ariz_pauza_yadro.md). Договор прежний: vid(), vernut(), polozhit().
 // Поле не уезжает: оно гаснет на месте. Меню лежит отдельным слоем над полем: ▶ в середине экрана и на месте ⏸, под ним значки. Слов нет.
 // Бой с другом и незнакомый набор кнопок идут в прежний вид (staraya/): там нужны вопросы словами.
-import * as ST from './staraya/pauza.js?b=8bded95';
-import { nachat, otpustit } from './staraya/cena_palca.js?b=8bded95';
+import * as ST from './staraya/pauza.js?b=04107d3';
+import { nachat, otpustit } from './staraya/cena_palca.js?b=04107d3';
 const V = new URL(import.meta.url).search; // номер версии модуля — тот же у стилей и значков: телефон не возьмёт старые из запаса
-if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=8bded95' + V, import.meta.url).href; document.head.append(l); }
+if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=04107d3' + V, import.meta.url).href; document.head.append(l); }
 const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PREZHNYAYA = new URLSearchParams(location.search).get('pz') === '1'; // ?pz=1 — прежняя пауза на той же сборке, для сравнения
 const DERZHAT = 600, ZNAK = { novaya: 'arrow-counter-clockwise', inoe: 'shuffle', inaya: 'squares-four', dom: 'house' }, PORYADOK = ['novaya', 'inoe', 'zvukp', 'inaya', 'dom'];
@@ -40,9 +40,9 @@ new MutationObserver(razlozhit).observe(document.documentElement, { childList: t
 // Кнопка, которая стирает бой, срабатывает удержанием: кольцо заполняется, на поле гаснут взятые планеты. Отпустил — всё вернулось. Короткое касание отвечает без слов: кольцо пробегает треть круга и откатывается.
 let zh = null; const brosit = () => { if (!zh) return; clearTimeout(zh.t); zh.b.classList.remove('zh'); zh = null; otpustit(); };
 addEventListener('pointerdown', e => { brosit(); const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (!b) return; b.classList.remove('malo'); b.classList.add('zh'); if (b.closest('#menu')) nachat(b.dataset.m === 'dom' ? 'sdat' : 'zanovo', DERZHAT); zh = { b, t: setTimeout(() => { brosit(); b.dataset.gotov = '1'; b.click(); }, DERZHAT) }; }, true);
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, brosit, true);
-addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); } }, true); // с клавиатуры и из VoiceOver (detail 0) — сразу
-// Касание замершего поля мимо кнопок — тоже «дальше»: так ждёт рука. Первые 0,4 с не считаем: это хвост касания, которое открыло паузу.
-addEventListener('click', e => { const K = e.target.closest && e.target.closest('.pzy'); if (!K || e.target !== K || performance.now() - (+K.dataset.t || 0) < 400) return; const g = K.querySelector('.pzyg'); if (g) g.click(); });
+const pokazat = b => { b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); }; // показ без слов: кнопка сама «нажимается и держится», кольцо обходит круг и уходит
+addEventListener('pointerup', () => { const b = zh && zh.b; brosit(); if (b && b.isConnected) pokazat(b); }, true); addEventListener('pointercancel', brosit, true);
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // короткое касание бой не стирает; показ удержания идёт с отпускания пальца (click на телефоне может не прийти) // с клавиатуры и из VoiceOver (detail 0) — сразу
+// Касание мимо кнопок паузу не снимает (критики 24.12: промах между кнопками запускал бой). Дальше — только ▶.
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['8bded95'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;
