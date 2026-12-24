@@ -48,7 +48,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   { const id = c.Q.get('drug_id'); if (id) dobavit({ id, im: c.Q.has('im') ? +c.Q.get('im') : null, imya: c.Q.get('imya') || tx(c.D.tekst, 'vdvoem.drug') }, true); }
   podkl();
   return {
-    ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })),
+    ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), nabor, dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })),
     zovi(id, kod, b, sl = '') { return sv && sv.poslat({ ot: { id: ya.id, im: ya.im, imya: moe() }, kod, b, t: Date.now(), ...(sl ? { sl } : {}) }, tr(id, 'zov')); }, // sl — слово о зове: '' зову, 'snyat' передумал; ответы: 'vidno', 'boj', 'zanyat', 'net'
     ubrat(id) { druzya = druzya.filter(d => d.id !== id); pisat(KD, druzya); podkl(); },
     drugoeImya() { ya.im = sluchajnoe(); pisat(KY, ya); zapiska(); return moe(); }, // приложение, кнопка у имени: другое имя из набора

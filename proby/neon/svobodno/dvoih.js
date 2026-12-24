@@ -32,7 +32,7 @@ export function sozdat(c) {
     return st(!drug ? 'D1' : D.vSeti(drug) ? 'D3' : 'D2', { ...sl, ...(otmT[drug] > T() && D.vSeti(drug) ? { tusklo: true } : {}) }); }
 
   function pokazat() { if (!ekr || c.idet()) return; if (!E) { gruz().then(pokazat, () => {}); return; }
-    if (ekr === 'sk') { const n = { druzya: D.spisok().map(d => ({ id: d.id, imya: d.imya, v: d.v, schet: S.vzyat(d.id), t: S.segodnya(d.id).t })).sort((a, b) => b.v - a.v || b.t - a.t).map(({ t, ...d }) => d), imya: D.bezImeni() ? '' : D.ya().imya, kod: kodSt ? { stroka: kodSt === 'zhdu' ? '' : kodSt } : null }, k = 'sk' + JSON.stringify(n); if (k !== byloVid || !N.otkryt()) { byloVid = k; N.vid(n); } if (E.otkryt()) E.zakryt(); return; }
+    if (ekr === 'sk') { const n = { druzya: D.spisok().map(d => ({ id: d.id, imya: d.imya, v: d.v, schet: S.vzyat(d.id), t: S.segodnya(d.id).t })).sort((a, b) => b.v - a.v || b.t - a.t).map(({ t, ...d }) => d), imya: D.bezImeni() ? '' : D.ya().imya, nabor: D.nabor, kod: kodSt ? { stroka: kodSt === 'zhdu' ? '' : kodSt } : null }, k = 'sk' + JSON.stringify(n); if (k !== byloVid || !N.otkryt()) { byloVid = k; N.vid(n); } if (E.otkryt()) E.zakryt(); return; }
     const n = sostoyanie(), k = JSON.stringify(n); if (k !== byloVid || !E.otkryt()) { byloVid = k; E.vid(n); } if (N.otkryt()) N.zakryt(); }
   const skryt = () => { ekr = ''; byloVid = ''; if (E) { E.zakryt(); N.zakryt(); } };
 
