@@ -25,4 +25,4 @@ export function vyhod(V, w, p, q, i, t, zhivaya) { const a = w.vug != null ? w.v
 // Это не наводка: цель, на которой луч не лежал, залп не получит. Правило одно для обеих сторон. mig(−t) — тот же луч, но t секунд назад.
 export function uspel(D, S, iz, L, mig) { const V = vkl(D), cel = l => l.w && l.w.vert != null && l.dom >= 0 && S.doma[l.dom].vlad !== iz.vlad; if (!V || !V.ruka_s || !L.w || L.w.vert == null || L.dom >= 0) return L;
   let q = null; for (let t = V.ruka_shag; t <= V.ruka_s + 1e-9; t += V.ruka_shag) { const l = mig(-t); if (q ? l.dom === q.dom && cel(l) : cel(l)) q = l; else if (q) break; } return q || L; } // берём миг поглубже: у самого края половина залпа прошла бы мимо
-;(globalThis.__sb || (globalThis.__sb = {}))['47bb078'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['871374a'] = 1;

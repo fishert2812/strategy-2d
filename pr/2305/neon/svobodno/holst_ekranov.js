@@ -1,8 +1,8 @@
 // holst_ekranov.js — один живой холст на все экраны вокруг боя: клетки (kletka.js) и поле (pole.js). Экран открылся — холст переезжает к нему,
 // поэтому клетки не гаснут между экранами, а перелетают со старых мест на новые (описание игры, 01_obshchee, «Движение»).
-import { sozdat as sozdatKletki } from './kletka.js?b=47bb078';
-import { sozdatPole } from './pole.js?b=47bb078';
-import { risunok } from './znaki_nabor.js?b=47bb078';
+import { sozdat as sozdatKletki } from './kletka.js?b=871374a';
+import { sozdatPole } from './pole.js?b=871374a';
+import { risunok } from './znaki_nabor.js?b=871374a';
 // PLOT — плотность холста, как у боя: на 2 экран весит вдвое больше, а глаз разницы не видит. SON_S — столько секунд после касания или перемены экран рисует каждый кадр, потом через один (30 в секунду).
 const PLOT = 1.5, SON_S = 1.2;
 // Отклик на палец один на все экраны: кнопка остаётся нажатой ещё 0,16 с после пальца (.nzh, вид в ekran_dvoih.css) — короткое касание видно, пока следующий экран догружается
@@ -19,4 +19,4 @@ export function holst() { if (H) return H; const cv = document.createElement('ca
     moj(kor, t) { const p = cv.parentNode; if (p === kor) return true; if (p && !p.hidden && p.isConnected) return false; this.otkryt(kor, t); P.zabyt(); return true; },
     otkuda: () => ot, // откуда летят клетки открытого экрана (для проверок)
     zapomnit(ya, drug, t) { const q = ot ? pl((t - t0) / .35) : 1; if (q < 1) for (const [k, o] of [[ya, ot.ya], [drug, ot.drug]]) { k.x = mz(o.x, k.x, q); k.y = mz(o.y, k.y, q); k.r = mz(o.r, k.r, q); k.rost *= .3 + .7 * q; } posl = { ya: { x: ya.x, y: ya.y, r: ya.r }, drug: { x: drug.x, y: drug.y, r: drug.r }, t }; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['47bb078'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['871374a'] = 1;

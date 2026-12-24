@@ -20,4 +20,4 @@ export function sozdatPolya(N) {
   // Готовая картинка места или null, пока картина не пришла; за один кадр считаем не больше одного места
   let poslT = 0; return { telo(k, r) { if (tela[k]) return tela[k]; if (!N.polya[k]) return null; if (!kart) { if (!zhdem) zagruz(); return null; } const t = performance.now(); if (t - poslT < 60) return null; const n = Math.ceil(r * N.vynos * 2 * N.dpr), c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').putImageData(new ImageData(risunok(N.polya[k], N, n, kart), n, n), 0, 0); poslT = performance.now(); return tela[k] = c; } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['47bb078'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['871374a'] = 1;
