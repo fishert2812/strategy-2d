@@ -1,9 +1,9 @@
 // ekran_s_kem.js — «С кем играть»: друзья, новый друг, ввод кода, своё имя; и плашка «друг зовёт» поверх любого экрана (описание игры, раздел 02_vdvoem, пункты 6 и 8).
 // Только вид и касания. vid(состояние): { druzya: [{ id, imya, v — в сети, schet: [мои, его] }] в готовом порядке, imya — моё, kod: null | { stroka: '' | 'ishchem' | 'net_koda' | 'net_inet' } }
 // c.kasanie: 'nazad', 'drug' + id, 'novyj', 'kod_otkryt', 'kod' + пять цифр, 'imya' + новое имя, 'ubrat' + id
-import { holst } from './holst_ekranov.js?b=b66d129';
-import { berechKasanie } from './kasanie.js?b=b66d129';
-for (const f of ['ekran_dvoih.css?b=b66d129', 'ekran_s_kem.css?b=b66d129']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=16bbe60';
+import { berechKasanie } from './kasanie.js?b=16bbe60';
+for (const f of ['ekran_dvoih.css?b=16bbe60', 'ekran_s_kem.css?b=16bbe60']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), slova = c => (k, v = {}) => (c.K[c.yaz] || c.K.ru)[k].replace(/\{(\w+)\}/g, (_, q) => esc(v[q] ?? ''));
 
 export function sozdat(c) {
@@ -25,4 +25,4 @@ export function sozdat(c) {
 
 // плашка зова: vid('zovet' | 'zhdet' | 'zval', имя), касания: 'igrat', 'ne_sejchas'
 export function plashka(c) { const T = slova(c); let e = null; const snyat = () => { if (e) e.remove(); e = null; }; return { snyat, est: () => !!e, vid(k, imya) { snyat(); e = document.createElement('div'); e.className = 'pzv'; e.setAttribute('role', 'alert'); e.innerHTML = `<b>${T(k, { imya })}</b><button class="n" data-k="ne_sejchas">${T('ne_sejchas')}</button><button data-k="igrat">${T(k === 'zval' ? 'pozvat' : 'igrat')}</button>`; e.addEventListener('click', q => { const b = q.target.closest('[data-k]'); if (b) { snyat(); c.kasanie(b.dataset.k); } }); document.body.append(e); } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['b66d129'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['16bbe60'] = 1;
