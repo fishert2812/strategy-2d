@@ -67,8 +67,12 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
   await Promise.all([A, B].map(p => zhdi(p, () => { const v = window.__onlajn.LB.sost().vid; return !!v && !!v.schet && v.schet[0] + v.schet[1] === 1 && !v.zamok; }, null, 8000))); const v2 = [await vid(A), await vid(B)];
   nado(v2[0].schet === S1 && v2[1].schet === S1d, `счёт на экране после боя 1: хозяин ${v2[0].schet}, друг ${v2[1].schet}`, 'schet1');
   if (!slomat) { const dn = await Promise.all([A, B].map(p => p.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('neon_den' + (new URLSearchParams(location.search).get('profil') || '')) || 'null'); return o ? (o.n | 0) + (o.zh || []).length : 0; } catch (_) { return -1; } }))); nado(dn[0] === 1 && dn[1] === 1, `конец боя вдвоём записал бой дня у обоих (лучи дня): хозяин ${dn[0]}, друг ${dn[1]}`, 'den'); }
-  const tri = await Promise.all([A, B].map(p => p.evaluate(() => { const L = window.__onlajn.LB.sost().V.L; return L && L.tri ? L.tri.join() : ''; }))), knP = await Promise.all([PR, PB].map(p => p.evaluate(k => document.querySelectorAll(k + ' [data-k="vybor"]:not(:disabled)').length, EK)));
-  nado(tri[0] && tri[0] === tri[1] && tri[0].split(',').length === 3 && knP[0] === 3, `три поля на выбор одни у обоих (${tri[0]} / ${tri[1]}), у проигравшего под пальцем ${knP[0]} поля`, 'tri');
+  // поля приходят другу примерно на 0,3 с позже хозяина: ждём, пока у каждого окна их ровно три (и у проигравшего три кнопки), не дольше 5 с; решает подсчёт после ожидания
+  const TRI = 3, knopok = p => p.evaluate(k => document.querySelectorAll(k + ' [data-k="vybor"]:not(:disabled)').length, EK);
+  await Promise.all([...[A, B].map(p => zhdi(p, n => { const V = window.__onlajn.LB.sost().V, L = V && V.L; return !!L && !!L.tri && L.tri.length === n; }, TRI, 5000)), zhdi(PR, ([k, n]) => document.querySelectorAll(k + ' [data-k="vybor"]:not(:disabled)').length === n, [EK, TRI], 5000)]);
+  const tri = await Promise.all([A, B].map(p => p.evaluate(() => { const L = window.__onlajn.LB.sost().V.L; return L && L.tri ? L.tri.join() : ''; }))), knP = await knopok(PR), nT = tri.map(t => t ? t.split(',').length : 0);
+  const malo = [['хозяин', nT[0]], ['друг', nT[1]], ['кнопки проигравшего', knP]].filter(x => x[1] !== TRI).map(([k, n]) => `${k}: полей ${n}, ждали ${TRI}`);
+  nado(!malo.length && tri[0] === tri[1], `три поля на выбор одни у обоих (${tri[0]} / ${tri[1]}), у проигравшего под пальцем ${knP} поля` + (malo.length ? ' — за 5 с не дождались: ' + malo.join('; ') : ''), 'tri');
   // ——— следующий бой: поле трогает только проигравший ———
   await kas(PR, '[data-k="vybor"][data-n="1"]'); const rev = await idet(slomat ? 8000 : 25000);
   nado(rev, `следующий бой в одно касание: поле тронул только проигравший (${hp ? 'друг' : 'хозяин'}), победитель экрана не касался — у обоих идёт новый бой`, 'sled_boj'); if (slomat || !rev) return konec();
