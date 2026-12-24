@@ -65,4 +65,4 @@ export function sozdat(GS, K) {
     nasledovat(S, m) { const c = zv(S); if (c && m > 0) { c.m = Math.min(K.predel * K.ostatok, m); c.rk = rk(c.m); } },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['ce6c28f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6ca7a7a'] = 1;

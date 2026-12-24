@@ -2,7 +2,7 @@
 // «Остаток звучит»: удар моей искры по чужому Ядру звучит по остатку (к взятию — октава); «Вдох»: мой залп в полёте по весу берёт Ядро и уже входит — оболочка его щита дрожит.
 // «Выдох»: моё Ядро почти взято, моя подмога или перехват спасли его — оболочка расходится и садится, тон вверх (зеркало стуку беды). «Щит треснул»: Осада легла на Ядро — оболочка вздрагивает и сжимается, тон треска; обеим сторонам одинаково.
 // Без замедлений, вспышек и надписей. Правила боя не трогает: переходы Осады читает по S.osada, который ведёт sim.js. Числа — neon.json → svob.mig. Без THREE и DOM: сторож test_svob_mig.mjs зовёт его в node.
-import { bronya, porogNol, vesVoina, rPop } from './sim.js?b=ce6c28f';
+import { bronya, porogNol, vesVoina, rPop } from './sim.js?b=6ca7a7a';
 export function sozdat(K) { // K: S(), P(), zvuk(imya, f0, f1, dl, gr, vid, pauza), kolco(x, y, hex, r, tolsh), tryaska(v), otklik(imya), CV, drozh() — можно ли трясти
   let st = null; const M = () => { const P = K.P(); return P && P.svob && P.svob.mig && P.svob.mig.vkl ? P.svob.mig : null; };
   const nov = () => ({ t: -1, ser: {}, vdoh: {}, okno: null, os: [0, false, false], mash: {}, sch: { vdoh: 0, sorv: 0, vydoh: 0, osada: [0, 0, 0], ton: 0 } });
@@ -35,4 +35,4 @@ export function sozdat(K) { // K: S(), P(), zvuk(imya, f0, f1, dl, gr, vid, pauz
     sbros() { st = null; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['ce6c28f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6ca7a7a'] = 1;

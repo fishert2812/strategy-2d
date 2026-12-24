@@ -67,4 +67,4 @@ export function celPalca(doma, x, y, magnit, magnitSvoj, radius, zapas = 0) { le
   b = null; /* палец в круге чужой или ничьей планеты и не в круге своей — это касание той планеты: зона запаса своей сюда не достаёт, цель не своя. Одно правило с касанием (zalp.js → svoyaPod; критик круга 2, НК3: касание давало чужую, отрыв — свою) */
   for (const d of doma) { if (chuzh && d.vlad === 1) continue; const L = Math.hypot(d.x - x, d.y - y); if (L < best && L < (d.vlad === 1 ? Math.max(magnitSvoj, radius(d) + zapas) : magnit)) { best = L; b = d; } }
   return b ? { x: b.x, y: b.y, cel: b.vlad === 1 ? b.id : -1, dom: b } : { x, y, cel: -1, dom: null }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['ce6c28f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6ca7a7a'] = 1;
