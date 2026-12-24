@@ -4,7 +4,7 @@ const VS = `#version 300 es
 in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform sampler2D T,L;uniform vec4 cam;uniform float t,gas;uniform vec3 dom;uniform vec4 w[6];
+uniform sampler2D T,L;uniform vec4 cam;uniform float t,gas,shir;uniform vec3 dom,rod,vsp;uniform vec4 w[6],sv;uniform vec2 sv2;
 uniform vec3 c0,c1,c2,c3,s1,s2,s3,dr,vr,zov;
 vec3 lest(float x,vec3 a,vec3 b,vec3 c,vec3 d){x=clamp(x,0.,1.)*3.;return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):mix(c,d,x-2.);}
 void main(){
@@ -13,9 +13,10 @@ void main(){
   d+=(d-m2)*.15;                                  // нити резче вблизи
   float x=smoothstep(.035,.64,d),h=smoothstep(.1,.5,m);
   float zad=smoothstep(.12,.5,textureLod(T,u*.55+vec2(.31,.17)+t*.0007,3.2).r);  // дальний слой: глубина
-  vec4 l=texture(L,u);float aw=smoothstep(.02,.85,l.r),dru=smoothstep(.02,.85,l.g);
-  vec3 son=lest(pow(x,.85),c0,s1,s2,s3)+s1*h*.6+s1*zad*.5;                // спящая сеть: холодная и тихая
-  vec3 moe=(lest(pow(x,.62),c0,c1,c2,c3)+c1*h*.85+c2*h*h*.4)*(.66+.46*l.r)+c1*zad*.25;       // разбуженная: тёплая, с дымкой
+  vec4 l=texture(L,u);float nit=sv.x+sv.y*x+.25*h;                          // свет идёт по ткани: по нитям дальше, в пустоту не льётся
+  float aw=smoothstep(.03,.8,l.r*nit),dru=smoothstep(.02,.85,l.g);
+  vec3 son=(lest(pow(x,.85),c0,s1,s2,s3)+s1*h*.6+s1*zad*.5)*sv2.x;                // спящая сеть: холодная и тихая
+  vec3 moe=(lest(pow(x,.62),c0,c1,c2,c3)+(c1*h*.85+c2*h*h*.4)*sv.z)*(.66+.46*l.r*sv.z)+c1*zad*.25;       // разбуженная: тёплая, с дымкой
   vec3 ego=lest(pow(x,.8),c0,dr*.35,dr,vec3(1.,.94,.97))+dr*h*.3;  // свет друга
   // мысль идёт от дома к границе по нитям
   float r=distance(p,dom.xy),f=fract(r*2.2-t*.15+m*1.7),imp=smoothstep(0.,.05,f)*smoothstep(.22,.05,f);
@@ -23,11 +24,21 @@ void main(){
   float kr=aw*(1.-aw)*4.;                                           // край моего света дышит
   vec3 c=mix(son,moe,aw);c=mix(c,ego,dru*(1.-aw));
   c+=c2*kr*x*(.35+.25*sin(t*1.3+m*30.));
+  float za=smoothstep(0.,.16,l.r)*(1.-aw*.6)*smoothstep(1.,.5,aw),fb=fract(r*7.-t*.36+m*4.+zad*2.);          // за краем: мысль тянется по нитям в спящее и гаснет
+  c+=mix(c2,c3,.45)*smoothstep(0.,.05,fb)*smoothstep(.26,.05,fb)*x*x*za*sv.w;
   float rz=distance(p,zov.xy),fz=fract(rz*10.+t*.55+m*1.5);                // к зовущему узлу по нитям сбегаются импульсы
   c+=mix(vr,c3,.25)*smoothstep(0.,.12,fz)*smoothstep(.45,.12,fz)*exp(-rz*rz*70.)*zov.z*x*2.4;
   for(int i=0;i<6;i++){if(w[i].w<=0.)continue;float q=distance(p,w[i].xy),k=w[i].z;
     float g=k<=0.?exp(-q*q*900.):exp(-pow((q-k)/(.012+k*.09),2.));
     c+=mix(s3,c3,aw)*g*w[i].w*(x*1.7+.04);}
+  if(rod.z>=0.){float rq=distance(p,rod.xy)*(1.35-1.5*m),k=rod.z;         // по густым жилам фронт уходит дальше: край рваный, с выбросами
+                     // рождение: сеть открывает фронт взрыва
+    c=c*smoothstep(k,k*.72-.05,rq)+mix(s3,c3,.35)*exp(-pow((rq-k)/(.018+k*.07),2.))*(x*2.6+.05)*exp(-k*.9)*step(.001,k);}
+  if(vsp.x+vsp.y+vsp.z>0.){float px=distance(p,rod.xy)/cam.z*shir,tv=vsp.z;     // вспышка: та же, что в ролике «Вспышка»
+    float v=exp(-tv*2.1),a1=px/(60.+900.*(1.-exp(-tv*5.))),a2=px/(30.+260.*(1.-exp(-tv*3.))),a3=px/300.;
+    c+=vsp.x*(vec3(.81,.93,1.)*v*exp(-a1*a1*5.)+vec3(1.)*v*1.4*exp(-a2*a2*3.)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
+    float d0=.6+.4*sin(t*2.2),b1=px/(5.+d0*3.),b2=px/(34.+12.*d0);
+    c+=vsp.y*(vec3(1.)*.9*exp(-b1*b1*3.)+vec3(.5,.85,1.)*.3*d0*exp(-b2*b2*4.));}
   c*=1.-gas*.75;
   float vin=1.-.32*dot(v-.5,v-.5)*2.;
   o=vec4(c*vin,1.);
@@ -41,12 +52,13 @@ const FP = `#version 300 es
 precision highp float;in vec3 q;in float fa;out vec4 o;uniform float t,gas;uniform vec3 c2,c3,s2,s3,vr,dr,ya;
 void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.8+fa);vec3 c;
   float luch=pow(abs(cos(atan(d.y,d.x)*3.+fa)),14.)*exp(-r*5.)*.5;                                   // узел не шарик: от ядра идут лучи
-  if(q.x<.5){c=s3;a=exp(-r*r*30.)*.42+exp(-r*r*5.)*.1+q.y*exp(-r*r*2.5)*.12;}                         // спит
-  else if(q.x<1.5){c=mix(c2,c3,exp(-r*r*9.));a=(exp(-r*r*46.)*1.3+exp(-r*r*6.)*.46+luch)*dy;         // мой
-    a+=q.y*exp(-r*r*2.2)*.34;a*=1.+q.z*2.5;}
-  else if(q.x>3.5){c=mix(ya,vec3(.92,1.,1.),exp(-r*r*12.));a=(exp(-r*r*40.)*1.3+exp(-r*r*4.5)*.5+luch)*dy*(1.+q.z*2.5);} // я: цвет моего Ядра в бою
-  else if(q.x>2.5){c=mix(dr,vec3(1.,.94,.97),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
-  else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*26.));a=exp(-r*r*36.)*1.3+exp(-r*r*3.6)*(.62+.16*sin(t*2.2))+luch;}  // зовёт
+  if(q.x<.5){float mg=q.z*pow(.5+.5*sin(t*1.9+fa*5.),6.);c=mix(s3,mix(c2,c3,.5),mg);a=exp(-r*r*30.)*(.42+mg*.9)+exp(-r*r*5.)*(.1+mg*.25)+q.y*exp(-r*r*2.5)*.12;}  // спит; у края моего света вздрагивает тёплым
+  else if(q.x<1.5){c=mix(c2,c3,exp(-r*r*14.));a=(exp(-r*r*60.)*1.15+exp(-r*r*11.)*.26+luch*.25)*dy;         // мой: острое ядро и лучи, ореол даёт сама ткань
+    a+=q.y*exp(-r*r*4.)*.2;a*=1.+q.z*2.5;}
+  else if(q.x>3.5&&q.x<4.5){c=mix(ya,vec3(.92,1.,1.),exp(-r*r*12.));a=(exp(-r*r*40.)*1.3+exp(-r*r*4.5)*.5+luch)*dy*(1.+q.z*2.5);} // я: цвет моего Ядра в бою
+  else if(q.x>2.5&&q.x<3.5){c=mix(dr,vec3(1.,.94,.97),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
+  else if(q.x>4.5){c=mix(vec3(.55,.45,1.),vec3(.9,.88,1.),exp(-r*r*8.));a=exp(-r*r*9.)*q.y;}                // пыль взрыва
+  else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*70.));a=exp(-r*r*50.)*1.25+exp(-r*r*7.)*(.46+.14*sin(t*2.2))+luch;}  // зовёт
   a*=smoothstep(1.,.75,r)*(1.-gas*.8);o=vec4(c*a,a);}`;
 
 const prog = (g, vs, fs) => { const p = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return p; };
@@ -67,7 +79,7 @@ export async function sozdatSet(holst, K, kartina) {
   const L = g.createTexture(); g.bindTexture(g.TEXTURE_2D, L);
   for (const n of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, n, g.CLAMP_TO_EDGE);
   g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
-  const A = { volny: [], gas: 0, dom: [0.5, 1.5], zov: [0, 0, 0], W: 1, H: 1 };
+  const A = { volny: [], gas: 0, dom: [0.5, 1.5], zov: [0, 0, 0], W: 1, H: 1, rod: [0, 0, -1] /* место взрыва и радиус фронта; меньше нуля — сеть открыта вся */, vsp: [0, 0, 0] /* вспышка, искра в темноте, секунд от касания */ };
   A.razmer = (w, h, dpr) => { holst.width = Math.round(w * dpr); holst.height = Math.round(h * dpr); A.W = w; A.H = h; A.dpr = dpr; };
   // pyatna: [x, y, радиус, канал 0|1, сила]
   A.svet = pyatna => {
@@ -88,7 +100,7 @@ export async function sozdatSet(holst, K, kartina) {
     const c4 = [cam.x, cam.y, cam.s, A.H / A.W];
     g.uniform4fv(U(P, 'cam'), c4); g.uniform1f(U(P, 't'), t); g.uniform1f(U(P, 'gas'), A.gas); g.uniform3f(U(P, 'dom'), A.dom[0], A.dom[1], 0);
     for (const n of ['c0', 'c1', 'c2', 'c3', 's1', 's2', 's3', 'dr', 'vr']) g.uniform3fv(U(P, n), cv(n));
-    g.uniform3fv(U(P, 'zov'), A.zov);
+    g.uniform3fv(U(P, 'zov'), A.zov); g.uniform3fv(U(P, 'rod'), A.rod); g.uniform3fv(U(P, 'vsp'), A.vsp); g.uniform1f(U(P, 'shir'), A.W); g.uniform4f(U(P, 'sv'), K.svet.nit[0], K.svet.nit[1], K.svet.dymka, K.svet.kraj); g.uniform2f(U(P, 'sv2'), K.svet.son, 0);
     const w = new Float32Array(24); let i = 0;
     A.volny = A.volny.filter(q => (q.t += dt) < q.zhizn);
     for (const q of A.volny) { q.r += q.skor * dt; w.set([q.x, q.y, q.r, q.sila * (1 - q.t / q.zhizn) ** 1.5], i++ * 4); }
@@ -105,4 +117,4 @@ export async function sozdatSet(holst, K, kartina) {
   A.ubrat = () => { const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['15b93ee'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fafae8c'] = 1;

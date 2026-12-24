@@ -6,11 +6,11 @@
 // Друзья появляются сами — кто сыграл с тобой вдвоём; второй путь — ссылка «Добавь меня» (?drug_id=).
 // «В сети»: открытый телефон кладёт в ящик записку «я тут» (с хранением) в трубку s2d-neon/u/<номер>/s, а ящику
 // оставлено «завещание» — пропал без слов, ящик сам кладёт «не в сети». «Позвать» — письмо в трубку друга …/zov.
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=15b93ee';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=fafae8c';
 
-import { tx } from './teksty.js?b=15b93ee';
-import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=15b93ee';
-import { osnova } from './ssylki.js?b=15b93ee';
+import { tx } from './teksty.js?b=fafae8c';
+import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=fafae8c';
+import { osnova } from './ssylki.js?b=fafae8c';
 export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса), zovut(z) — друг зовёт в партию, obnovit() — список поменялся
   const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx; // profil — для проверки двумя окнами
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -62,4 +62,4 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     ssylka: () => `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`,
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['15b93ee'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fafae8c'] = 1;

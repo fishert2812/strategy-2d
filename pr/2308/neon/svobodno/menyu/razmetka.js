@@ -19,7 +19,7 @@ export const RAZMETKA = `
   <div class="pan p_vdvoem">
     <div class="ryad druzya"></div>
     <div class="ryad polya"></div>
-    <button class="gl dr vyzvat"><b></b><i></i></button>
+    <button class="gl drg vyzvat"><b></b><i></i></button>
   </div>
   <div class="pan p_igry"><div class="setka igry"></div></div>
   <nav class="taby">
@@ -31,4 +31,4 @@ export const RAZMETKA = `
 
 <div class="list"><div><h2></h2></div></div>
 `;
-;(globalThis.__sb || (globalThis.__sb = {}))['15b93ee'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fafae8c'] = 1;

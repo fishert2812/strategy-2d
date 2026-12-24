@@ -5,6 +5,7 @@
 // файл главного не пришёл — прежний дом работает; «Играть» крупная, внизу и в одно касание; победа зажигает один узел и записана; игры открываются касанием со своих окон и возвращают туда же, рекорд виден и переживает перезапуск; новичку их нет;
 // чужая клетка видна и не под кнопкой, слова не налезают и не вылезают на четырёх экранах у пяти игроков; видеопамять вернули — клетка нарисована снова. Самопроверки: свет не доходит, строка под кнопкой, враг за краем, игра не возвращает, клетка не вернулась.
 // Запуск: PW=…/playwright/index.mjs node test_svob_seti.mjs <адрес игры>
+import { propustit as propustitMn } from './test_pom_galki.mjs'; propustitMn('дом «Сеть» и раскладка слов прежнего главного: с меню «вся сеть» этого экрана нет', { zamena: ['sv_menyu'] }); // сторож прежнего главного: экран снят вместе с включением меню (решение координатора 24.12)
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2], T0 = Date.now(); let plokho = 0, tiho = false, upalo = [], vsego = 0;
 const ok = (t, v, q = '') => { if (!v) { upalo.push(t); if (!tiho) plokho++; } if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v || q === '' ? '' : ' — ' + JSON.stringify(q)}`); } };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });

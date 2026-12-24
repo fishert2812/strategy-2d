@@ -9,9 +9,9 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=15b93ee';
-import * as UM from './um.js?b=15b93ee';
-import * as ST from './stavka.js?b=15b93ee';
+import { poslat, sila, blizhVidnye, vidno, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=fafae8c';
+import * as UM from './um.js?b=fafae8c';
+import * as ST from './stavka.js?b=fafae8c';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -62,7 +62,7 @@ export function metriki(N, sost) {
 
 // Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже. На узле-уроке первый ход — через son_s урока (на узле 1 соперник спит).
 export function nachalo(N, S, D, s, umno = false) {
-  delete S.botPromah; delete S.botMimoT; delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
+  delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
   return { umno, s, b: bot(N, s, umno), hodT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
@@ -133,6 +133,7 @@ export function shag(N, T, S, D, dt) {
   if (T.rezhim === 'zhadnyj' && !uch && !T.dz && S.t - T.zhadT >= V.zhad_pauza_s && zhadnichat(S, D, V)) { T.zhadT = S.t; T.zhadnichal++; return; }
   let h = hody(S, D, 2, dob ? 0 : T.ruki, bezHq, dob); // дирижёр: число «рук» и передышка Ядру игрока после рывка
   if (!dob && T.lider != null && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider) h = h.filter(q => q.c.tip === 'hq'); // дирижёр: по числу планет бот не уходит от игрока дальше T.lider (Ядро брать можно всегда)
+  if (T.lobPv && !dob && !uch && S.r() < T.lobPv && vLob(S, D, V, true)) { T.lob++; return; } // «Поведение» (dirizher.js): ход потрачен на самую крепкую планету игрока — соперник занят и давит, но берёт меньше
   if (T.um > 0 && D.um && (S.r() < T.um || T.porUm)) { T.porUm = false; const m = UM.hod(S, D, 2, T.ruki, bezHq, T.lider != null && h.every(q => q.c.tip === 'hq') && S.doma.filter(q => q.vlad === 2).length - S.doma.filter(q => q.vlad === 1).length >= T.lider); if (m && UM.sdelat(S, D, m, T.um)) { T.umno = (T.umno || 0) + 1; return; } } /* ум: ход с прогнозом (защита, перехват, удар в пустую); T.um — доля таких ходов, её ведёт «Дирижёр» */
   if (!h.length && (!T.ruki || T.lider == null)) return stjanut(S, D);
   if (!dob && (T.rezhim === 'myagkij' || T.rezhim === 'zhadnyj') && S.r() < Math.min(1, (V.nizhe - d) / V.razmah) && vLob(S, D, V)) { T.lob++; return; }
@@ -143,11 +144,11 @@ export function shag(N, T, S, D, dt) {
 
 // Удар в лоб: ведущий соперник самоуверенно бьёт по самой крепкой башне игрока (не по Трону) теми, что рядом.
 // Атака настоящая и видна, но силы не хватает: игрок «выстоял», а у соперника опустели башни.
-function vLob(S, D, V) {
+function vLob(S, D, V, polnye = false) { // polnye («Поведение») — бьют самые полные планеты, а не ближние: запас идёт в дело, а не лежит
   const moi = S.doma.filter(d => d.vlad === 2 && d.n >= V.lob_min); if (!moi.length) return false;
   const cel = S.doma.filter(d => d.vlad === 1 && d.tip !== 'hq').sort((a, b) => b.n * (D.doma[b.tip].bronya || 1) - a.n * (D.doma[a.tip].bronya || 1))[0]; if (!cel) return false;
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
-  const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
+  const ist = polnye ? moi.filter(d => vidno(S, D, d, cel) && Math.ceil(Math.floor(d.n) * D.posyl.dolya) < zashchita).sort((a, b) => b.n - a.n).slice(0, V.lob_istochnikov) : moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov); if (!ist.length) return false;
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
   if (D.svob?.pravila17) { let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id); } if (n) S.sob.push({ tip: 'lob', dom: cel.id, n }); return n > 0; }
   let n = 0, m = 0; const strel = []; for (const x of ist) { const k = Math.ceil(Math.floor(x.n) * D.posyl.dolya); if (m >= hvatit || m + k >= zashchita) break; strel.push(x); m += k; } /* сначала отбор тех, кто стреляет, потом точка жеста: иначе точку усредняли и по планетам, которые в залп не вошли */
@@ -162,4 +163,4 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
   if (tyl.n >= 6) hodP(S, D, tyl.id, po[0].id);
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['15b93ee'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fafae8c'] = 1;
