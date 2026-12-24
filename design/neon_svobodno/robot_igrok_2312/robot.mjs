@@ -14,6 +14,8 @@ export function robot(G, R, seed) { const r = sluchaj(seed), M = Z.novPamyat(); 
     for (const d of moi) if (d !== iz && d !== c && r() < 1 / (1 + Math.exp(-mul(R.dob, dobor(G, S, P, iz, c, d, M))))) ist.push(d);
     const f = G.SIM.pricel(S, P, iz, c) || c, F = P.svob.fokus, dx = R.sigma * gauss(r), dy = R.sigma * gauss(r), h = R.derzhit * Math.exp(0.5 * gauss(r)), rb = F ? F.veer + (F.igla - F.veer) * Math.min(1, h / F.s) : P.svob.razbros;
     let tk = { x: f.x + dx, y: f.y + dy, cel: -1, dom: null, rb }; if (c.vlad === 1 && Math.hypot(dx, dy) < radius(c) + (P.svob.palec_zapas || 0.2)) tk = { x: c.x, y: c.y, cel: c.id, dom: c };
+    // Портал-пушка: луч под пальцем виден, поэтому залп в пустоту или не в ту планету рука не отпускает, а целится заново.
+    if (P.svob.vertushka && P.svob.vertushka.vkl) { const L = G.SIM.luch(S, P, iz, tk.x, tk.y); if (L.w && L.w.vert != null && L.dom !== c.id) { sled = S.t + 0.25; return null; } }
     const z = { t: S.t, iz: iz.id, cel: c.id, ist: ist.map(d => d.id), zalpov: 0, mimo: 0, n: 0, svoya: c.vlad === 1 }; // чего хотел и что вышло
     for (const d of ist) { const tq = G.ZL && G.ZL.tochka ? G.ZL.tochka(S, P, z.ist, d.id, tk, rb) : tk; if (!tq) continue; const bylo = d.ochered.length, n = G.SIM.poslat(S, P, d.id, -1, false, tq); if (n) { z.zalpov++; z.n += n; if (d.ochered.length > bylo && d.ochered[d.ochered.length - 1].v < 0) z.mimo++; } }
     M.cel = c.id; M.iz = iz.id; M.ist = z.ist; return z; }; }
