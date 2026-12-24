@@ -13,7 +13,7 @@ export async function sozdatMenyuVIgre(o) {
     // друг: нырок в его клетку открывает экран «Вдвоём» хозяина лобби — зов, ожидание и бой ведёт он
     vyzvat() { vdvoem = { bylo: JSON.stringify(o.druzya().map(d => d.schet)) }; M.otvetil(); }, duel() { G.delo('vdvoem'); tik(); }, pozvat() { vdvoem = null; G.delo('vdvoem'); tik(); }, otmena() {},
     igra(k) { o.zvukVkl(); G.igra(k); tik(); }, nastrojki() { G.delo('nastrojki'); } } });
-  M.koren.style.zIndex = K.sloj; M.skryt();
+  M.koren.style.zIndex = K.sloj; M.skryt(); M.koren.style.display = 'none'; /* до первого показа меню нет совсем: M.skryt() гасит плавно и на миг показал бы его поверх первого боя */
   function tik() {
     const s = G.sost(), nado = s.otkryt && s.vzyato >= K.s_boya && !window.__rezhim && !document.querySelector('.dv:not(.gv):not([hidden])'); /* поверх главного встал экран хозяина («Вдвоём», зов друга, настройки): меню уступает сразу */ if (!nado && o.itog()) ishod = o.itog();
     if (nado && vBoyu && !vidno) { /* вернулись из боя, начатого из меню */ const n = schet(), v = vBoyu; vBoyu = null; M.pokazat(); vidno = true; M.vernulsya({ pobeda: n > v.n || ishod === 1, nomer: n }); if (n - v.n > 1 || v.povtor) M.obnovit(sost()); return; }
