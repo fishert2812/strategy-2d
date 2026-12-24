@@ -2,6 +2,7 @@
 // Часть 2 — настоящий браузер 390×844: серия из памяти видна лучами дома; новичок без лучей.
 // Самопроверка: модуль с нарочно сломанным ростом серии обязан дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_den.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
+import { pochemu } from './test_pom_galki.mjs';
 import path from 'node:path'; import fs from 'node:fs'; import { fileURLToPath } from 'node:url'; import { execSync } from 'node:child_process';
 const tut = path.dirname(fileURLToPath(import.meta.url)), V = JSON.parse(fs.readFileSync(path.join(tut, 'galaktika.json'), 'utf8')).dom.den;
 let n = 0, plohih = 0; const ok = (u, t) => { n++; console.log((u ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!u) plohih++; };
@@ -23,7 +24,8 @@ async function sutki(sozdat) { const pam = {}; let now = T(1, 21); const D = soz
 const IM = ['новичок без лучей', 'первый бой: 1 луч, «сегодня»', 'второй бой суток серию не растит', 'бой в 02:00 — тот же вечер', 'утром лучи ждут боя', 'день 2: 2 луча', 'пропуск дня: серия цела, лёд', 'бой после льда: +1', 'два пропуска: лучей нет', 'после обрыва серия с одного луча', `предел ${V.max} лучей`, 'на пределе луч заново не растёт', 'новый луч растёт с первого показа дома', 'бои до загрузки чисел карты не теряются'];
 (await sutki(await modul(kod))).forEach((u, i) => ok(u, 'сутки: ' + IM[i]));
 if (!process.env.BEZ_SAMO) { if (!kod.includes(LOM)) { ok(false, 'самопроверка: в den.js нет строки роста — обнови тест'); } else { const v = await sutki(await modul(kod.replace(LOM, 's.n : 1'))); ok(!v[5] && !v[7], `самопроверка: сломанный рост серии пойман (день 2: ${v[5]}, после льда: ${v[7]})`); } }
-const URL0 = process.argv[2]; let stranic = 0;
+const NET = pochemu('лучи дня на доме-галактике', { zamena: ['sv_glavnyj'] }); if (NET) console.log('  ' + NET);
+const URL0 = NET ? '' : process.argv[2]; let stranic = 0;
 if (URL0) { const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
   const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
   const str = async (den) => { stranic++; const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU' }), osh = [];
