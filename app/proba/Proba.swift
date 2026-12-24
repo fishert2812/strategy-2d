@@ -57,7 +57,7 @@ final class Proba: XCTestCase {
             tochka(chislo(s["shir"]) / 2, chislo(s["vys"]) / 2).tap()
             s = zhdat("меню после вспышки, запуск \(Proba.zapusk)", 90) { dozhdalis($0, "dom") }
         }
-        pishi("запуск \(Proba.zapusk): \((s["seti"] as? Bool) == true ? "меню «вся сеть»" : "прежний главный экран") через \(Int(Date().timeIntervalSince(nachalo))) с, кадров \(Int(chislo(s["kadrov"]))), самый долгий кадр \(Int(chislo(s["dolgij"]))) мс, странице \(Int(chislo(s["stranice"]))) мс")
+        pishi("запуск \(Proba.zapusk): \((s["seti"] as? Bool) == true ? "меню «вся сеть»" : "прежний главный экран") через \(Int(Date().timeIntervalSince(nachalo))) с, кадров \(Int(chislo(s["kadrov"]))), самый долгий кадр \(Int(chislo(s["dolgij"]))) мс, странице \(Int(chislo(s["stranice"]))) мс\(chislo(s["mig"]) > 0 ? "; до меню \(Int(chislo(s["mig"]))) мс был виден прежний главный" : "")")
         sleep(2)  // заставка гаснет, карта дорисовывается: ждём 40 кадров страницы и ещё 2 с
         if let o = sost()["oshibka"] as? String, !o.isEmpty { proval("игра показала ошибку на главном экране, запуск \(Proba.zapusk): \(o)") }
         return s
@@ -123,12 +123,18 @@ final class Proba: XCTestCase {
                 return
             }
         }
-        // бой: из самой полной своей планеты тянем в самую слабую чужую, пока приложение не убито
-        let konec = Date().addingTimeInterval(240), myagko = XCTExpectedFailure.Options()
+        // бой: из самой полной своей планеты тянем в самую слабую чужую, пока приложение не убито. Медленная машина стреляет раз в 3–4 с и может проиграть
+        // (24.12, прогон 51624638167): проигранный бой не поломка, жмём «Ещё раз», как игрок. Сколько проиграно, пишет паспорт
+        var proigrano = 0
+        let konec = Date().addingTimeInterval(300), myagko = XCTExpectedFailure.Options()
         myagko.isStrict = false
         XCTExpectFailure("приложение убито посреди жеста", options: myagko) {
             while Date() < konec && tekst("ubit.txt").isEmpty {
                 s = sost()
+                if chislo(s["itog"]) == 2, let e = (s["kn"] as? [String: Any])?["eshche"] as? [Any] {
+                    proigrano += 1; pishi("бой проигран (\(proigrano)), жму «Ещё раз»: \(tekst("zalpy.txt").count) залпов")
+                    sleep(3); tochka(e.first, e.last).tap(); sleep(3); continue
+                }
                 let doma = (s["doma"] as? [[String: Any]]) ?? []
                 guard chislo(s["itog"]) == 0, let iz = doma.filter({ chislo($0["v"]) == 1 && chislo($0["n"]) >= 2 }).max(by: { chislo($0["n"]) < chislo($1["n"]) }),
                       let v = doma.filter({ chislo($0["v"]) != 1 }).min(by: { chislo($0["n"]) < chislo($1["n"]) }) else { usleep(200_000); continue }

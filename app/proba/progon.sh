@@ -10,7 +10,7 @@ sudo mdutil -a -i off > /dev/null 2>&1 || true
 vklyuchit() {
   xcrun simctl boot $U || true
   xcrun simctl bootstatus $U -b > $P/vklyuchenie.log 2>&1 & B=$!
-  for i in $(seq 1 60); do sleep 5; [ $((i % 12)) -eq 0 ] && mashina "включение, $((i / 12)) мин"
+  for i in $(seq 1 96); do sleep 5; [ $((i % 12)) -eq 0 ] && mashina "включение, $((i / 12)) мин"
     kill -0 $B 2>/dev/null || [ "$(sysctl -n vm.loadavg | awk '{print ($2 < 12)}')" != 1 ] || break; done
   kill -9 $B 2>/dev/null || true; mashina "симулятор включён через $((i * 5)) с"
 }

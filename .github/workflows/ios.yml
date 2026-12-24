@@ -21,7 +21,7 @@ concurrency:
 jobs:
   simulyator:
     runs-on: macos-latest
-    timeout-minutes: 55
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }  # номер версии игры считается по истории (tools/web/svob_versiya.sh)
@@ -53,7 +53,7 @@ jobs:
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
       - name: Проба в симуляторе — бой и прогресс
         working-directory: app/ios/App
-        timeout-minutes: 38
+        timeout-minutes: 45
         run: |
           bash ../../proba/progon.sh
       - name: Паспорт пробы
