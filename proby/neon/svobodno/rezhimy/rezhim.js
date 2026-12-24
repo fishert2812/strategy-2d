@@ -11,7 +11,7 @@ import * as SOCH from './sochno_igr.js';
 import { sozdat as zhurnal } from './zhurnal.js';
 import { sozdat as ruka } from './zhest.js';
 import { vystrely, proba, svesti } from './ishod_zalpa.js';
-import { vid as vidPauzy, vernut } from '../pauza.js';
+import { pauza as kakayaPauza } from '../pauza2/vybor.js';
 import * as ITOG from '../itog_yasnyj.js';
 import * as ZHDET from './zhdet.js';
 
@@ -22,7 +22,7 @@ const SLOVA = { ru: { prich: { grozd: 'Соперник достал до тво
 let stil = null; const noviOkna = () => ({ 1: { x: 0, y: 0, h: 0, z: 0 }, [-1]: { x: 0, y: 0, h: 0, z: 0 } });
 
 export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru', set = null } = {}) {
-  const [K, sp, zerna, NJ, EJ, sochC] = await Promise.all([json('rezhimy.json'), json('spisok.json'), json('zerna.json').catch(() => ({})), json('../neon.json'), yaz === 'en' ? json('../en.json') : null, SOCH.vklyuchen() ? json('sochno_igr.json').catch(() => null) : null]), R = sp.rezhimy.find(q => q.k === k); if (!R) throw new Error('нет режима ' + k); const en = yaz === 'en', X = en ? R.en : R, F = SLOVA[en ? 'en' : 'ru'], SLOVAR = EJ ? { ...NJ, tekst: EJ.tekst } : NJ;
+  const [K, sp, zerna, NJ, EJ, sochC] = await Promise.all([json('rezhimy.json'), json('spisok.json'), json('zerna.json').catch(() => ({})), json('../neon.json'), yaz === 'en' ? json('../en.json') : null, SOCH.vklyuchen() ? json('sochno_igr.json').catch(() => null) : null]), R = sp.rezhimy.find(q => q.k === k); if (!R) throw new Error('нет режима ' + k); const { vid: vidPauzy, vernut } = await kakayaPauza(NJ.opyty, new URL(import.meta.url).search); /* пауза та же, что в походе */ const en = yaz === 'en', X = en ? R.en : R, F = SLOVA[en ? 'en' : 'ru'], SLOVAR = EJ ? { ...NJ, tekst: EJ.tekst } : NJ;
   if (!stil) { stil = document.querySelector('link[data-rz]'); } if (!stil) { stil = document.createElement('link'); stil.dataset.rz = '1'; stil.rel = 'stylesheet'; stil.href = new URL('rezhim.css', import.meta.url); await new Promise(o => { stil.onload = stil.onerror = o; document.head.append(stil); }); }
   const kor = el('div', 'rz', document.body), P = K.pole, V = sozdat(kor, P, K.vid.chetkost), cisla = el('div', 'rz-cisla', kor), verh = el('div', 'rz-verh', kor), shag = el('div', 'rz-shag', kor), knP = el('button', 'rz-pz', kor), fin = el('div', 'rz-fin', kor); el('i', '', verh); knP.setAttribute('aria-label', F.pz);
   const hodami = k === 'zagovor', grozd = k === 'grozd', vers = new URLSearchParams(location.search).get('v') || K.loza.vers, loza = grozd && vers !== 'prezhnee', GR = loza ? LO : GR0, pricel = grozd || k === 'obychnyj' || k === 'sverhnovaya', svod = hodami && primenit(K, vers === 'prezhnee' ? null : K.zagovor.svody[vers] ? vers : K.zagovor.svod).zagovor.svodImya, zap = () => { const o = chitat(); const z = o[k] || { sila: K.podstrojka.start_r[k] ?? K.podstrojka.start, partij: 0, luchshee: null }; if (svod && z.svod !== svod) { z.svod = svod; z.sila = Math.max(z.sila, poPohodu()); } return z; };
