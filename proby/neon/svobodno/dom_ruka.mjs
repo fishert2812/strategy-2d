@@ -17,7 +17,7 @@ export const slova = (p, s) => p.evaluate(q => { let e = document.querySelector(
 // Планеты поля одной строкой: по ней видно, то же это поле или другое
 export const pole = p => p.evaluate(() => window.__neon.S.doma.map(d => [d.x, d.y, d.tip].join()).join(' '));
 // Из боя домой через паузу: пауза, потом «Домой»
-export const domoj = async p => await zhat(p, '#pz') && await zhat(p, '#menu.on [data-m="dom"]') && await glavnyj(p, 15000);
+export const domoj = async p => { for (let i = 0; i < 3; i++) { if (!(await zhat(p, '#pz'))) return false; if (await zhat(p, '#menu.on [data-m="dom"]', 3000)) return glavnyj(p, 15000); } return false; }; // угол паузы в первый миг боя виден, но касание ещё не берёт (поле въезжает): игрок касается снова, рука теста тоже — до трёх раз
 // Память игры до первого открытия (приставка sv_), один раз на телефон
 export const pamyat = (c, P) => c.addInitScript(P => { if (localStorage.getItem('sv__s')) return; localStorage.setItem('sv__s', '1'); for (const k in P) localStorage.setItem('sv_' + k, typeof P[k] === 'object' ? JSON.stringify(P[k]) : String(P[k])); }, P);
 // Сломать строку в файле игры: самопроверка. Нет строки — тест падает, а не зеленеет
