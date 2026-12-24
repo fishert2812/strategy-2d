@@ -44,7 +44,7 @@ const zvPobeda = st => { [0, 7, 12, 16, 19].forEach((p, i) => nota(p + 12, 1.4, 
 
 // ——— вид
 const holst = $('.set'), A = await sozdatSet(holst, K, adres('set.webp'));
-let W = 1, H = 1; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
+let W = 1, H = 1; let bezRazmera = false; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; if (!W || !H) { W = H = 1; bezRazmera = true; } /* окно открылось без размера: деление на ноль навсегда увело бы камеру в NaN, сеть осталась бы чёрной */ A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
 razmer();
 const asp = () => H / W, cam = { x: 0.5, y: 1, s: 1.6 }, cel = { x: 0.5, y: 1, s: 1 };
 const vMir = (px, py) => [cam.x + (px / W - 0.5) * cam.s, cam.y + (py / H - 0.5) * cam.s * asp()];
@@ -182,7 +182,7 @@ const kadr = tn => {
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
-const poRazmeru = () => { if (vidno) razmer(); }; addEventListener('resize', poRazmeru); let zhiv = true;
+const poRazmeru = () => { if (!vidno) return; const byl = bezRazmera; bezRazmera = false; razmer(); if (byl && !bezRazmera && !hod && !(rod && rod.t < 0)) { kamTaba(); Object.assign(cam, cel); if (rod) { rod.x = cel.x; rod.y = cel.y; A.rod = [cel.x, cel.y, A.rod[2]]; } } /* размер пришёл: камера встаёт заново */ }; addEventListener('resize', poRazmeru); let zhiv = true;
 if (sost.vzryv) tma(sost.vzryv === 'korotko');
 mn.classList.add('gotovo'); requestAnimationFrame(kadr);
 return {
