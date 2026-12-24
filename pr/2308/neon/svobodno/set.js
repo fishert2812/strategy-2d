@@ -68,4 +68,4 @@ export function sozdatSet(THREE, scene, Tnit, V) {
     g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; g.setDrawRange(0, nq * 6);
   }, rebra: () => rebra, otrezkov: () => mesh.visible ? nq : 0 /* сколько отрезков нитей и отростков ушло в рисование в этом кадре (сторож) */ };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['413be07'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['15b93ee'] = 1;

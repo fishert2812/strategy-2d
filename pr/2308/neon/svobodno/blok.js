@@ -46,4 +46,4 @@ export function kartaBlokov(s) {
   }
   return out;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['413be07'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['15b93ee'] = 1;
