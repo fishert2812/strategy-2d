@@ -12,7 +12,7 @@ const LOMKI = {
   igrat: ['else G.igrat(true); tik(); }', 'else void 0; tik(); }'],
   vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; return; M.vernulsya('],
   pereigrat: ['o.boj(i + 1);', 'I.boj(i + 1);'],
-  igry: ['G.igra(k); tik(); }', 'void k; tik(); }'],
+  igry: ['Promise.resolve(G.igra(k))', 'Promise.resolve(void k)'],
   nastrojki: ["nastrojki() { G.delo('nastrojki'); }", 'nastrojki() {}'],
   novichok: ['s.vzyato >= K.s_boya', 's.vzyato >= 99'],
   dalshe: ['dalshe: sled && n > v.n', 'dalshe: false'] };
