@@ -2,9 +2,9 @@
 // Прежнее меню живёт под ним без вида: его кнопки уже умеют начать бой, открыть настройки и «Вдвоём», поэтому второй раз правила входа здесь не пишем.
 // o: { K — ekran_glavnyj.json, yaz, hran, menu — #menu, vid() — какое окно открыто, karta() — открыты ли пройденные бои, idet(), otl() — отложенный бой, S(), znak(тип), vzyato(), konec() — поход пройден,
 //   sluchajnyj() → Promise<да|нет> — поставить новое случайное поле, slabyj() — запасной бой без сети, projdennye(), KI — ekran_igry.json, nachat(игра, вернуть) → Promise<да|нет>, zvon(нота, сила) }
-import { sozdat } from './ekran_glavnyj.js?b=e4c6dda';
-import { holst } from './holst_ekranov.js?b=e4c6dda';
-import { sozdat as sozdatIgry } from './ekran_igry.js?b=e4c6dda';
+import { sozdat } from './ekran_glavnyj.js?b=b66d129';
+import { holst } from './holst_ekranov.js?b=b66d129';
+import { sozdat as sozdatIgry } from './ekran_igry.js?b=b66d129';
 // Сколько боёв похода взято по порядку: 15 блоков по 5 боёв, после каждого третьего — страж. b — запись места в походе (blok.js)
 export const dalnih = hran => Object.keys((hran('neon_dalshe') || {}).L || {}).length; // взятые дальние поля после похода: номер боя растёт 81, 82, … и переживает перезапуск
 export const ogonkiIgr = (poryadok, pobed, zerno) => poryadok.map((_, m) => pobed(poryadok[((m - (zerno | 0) % poryadok.length) % poryadok.length + poryadok.length) % poryadok.length])); // победы игр по местам огоньков: номер игрока сдвигает игры по кругу, при остатке 1 первая игра уходит на второе место
@@ -42,4 +42,4 @@ export function sozdatGlavnyj(o) {
   for (const q of ['online', 'offline']) addEventListener(q, () => { if (!zanyat) pokazat(); }); /* сеть вернулась в миг «Играть»: вход в бой не перерисовываем, кнопка не пропадает */
   return { menu: () => pokazat(true), zakryt: () => E.zakryt(), delo: k => { const f = DELA[k]; if (f) f(); }, igra: k => { E.zakryt(); const vernut = () => pokazat(true); o.nachat(k, vernut).then(da => { if (!da) vernut(); }); }, /* три входа для нового меню (menyu_v_igre.js) */ igryVon: () => { if (I && I.otkryt()) I.zakryt(); }, bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e4c6dda'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b66d129'] = 1;

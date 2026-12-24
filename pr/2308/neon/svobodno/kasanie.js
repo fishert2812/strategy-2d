@@ -22,4 +22,4 @@ export function berechKasanie(M, okno = window, o = {}) { const SEL = o.sel || '
   okno.addEventListener('pointermove', e => { if (z && e.isPrimary && Math.hypot(e.clientX - z.x, e.clientY - z.y) > SDVIG) z = null; }, true); // свайп, даже если палец вернулся
   okno.addEventListener('pointerup', otpustil, true); okno.addEventListener('pointercancel', otmenen, true);
   okno.addEventListener('click', e => { clearTimeout(zhdem); zhdem = 0; if (e.isTrusted && performance.now() < gasit) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
-;(globalThis.__sb || (globalThis.__sb = {}))['e4c6dda'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b66d129'] = 1;
