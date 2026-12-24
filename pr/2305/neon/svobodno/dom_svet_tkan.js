@@ -1,7 +1,7 @@
 // dom_svet_tkan.js — (тред «живой свет») из боёв в жгуты. Каждый бой приносит свой узел, малые узлы рядом и связи с тем, что уже есть.
 // Старое не меняется: у каждого боя своё зерно, поэтому новая победа только добавляет свет.
-import { sluchaj } from './dom_rozhd.js?b=27d47fb';
-import { naZhgute } from './dom_svet_pole.js?b=27d47fb';
+import { sluchaj } from './dom_rozhd.js?b=aa845bb';
+import { naZhgute } from './dom_svet_pole.js?b=aa845bb';
 const TAU = Math.PI * 2;
 export function sozdatTkan(G, K, zerno) {
   const uz = [], zh = [], est = new Set(), sdelano = { n: 0 };
@@ -41,4 +41,4 @@ export function sozdatTkan(G, K, zerno) {
     return { S: new Float32Array(S), U: new Float32Array(U), ya, vr, boi, mx, kraj: K.do_kraya * Math.min(1, Math.max(0, n - 12) / 60) }; };
   return { sobrat, boi, uz };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['27d47fb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['aa845bb'] = 1;
