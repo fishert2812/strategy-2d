@@ -7,6 +7,7 @@ export const zavesti = () => { if (tiho()) return; sozdatZvuk(); try { if (A && 
 export const usypit = () => { try { A && A.suspend(); } catch {} };
 const ton = (f, f2, dl, gr, vid = 'sine', cherez = 0) => { if (!A || A.state !== 'running') return; const t = A.currentTime + cherez, o = A.createOscillator(), v = A.createGain(); o.type = vid; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dl); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(gr, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + dl); o.connect(v); v.connect(g); o.start(t); o.stop(t + dl + 0.02); };
 const redko = (k, s) => { const t = performance.now() / 1000; if (t - (tih[k] || 0) < s) return false; tih[k] = t; return true; };
+export const vyhod = () => A && A.state === 'running' ? [A, g] : null; // для своих звуков соседнего модуля (sochno_igr.js)
 const LAD = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24], nota = i => 196 * Math.pow(2, LAD[Math.min(i, LAD.length - 1)] / 12);
 export const Z = {
   zalp: (s = 0.4, moj = true) => redko('zalp', 0.05) && ton(moj ? 300 + 260 * s : 210, moj ? 620 + 500 * s : 330, 0.14, 0.22, 'triangle'),
@@ -21,4 +22,5 @@ export const Z = {
   shchit: () => redko('shchit', 0.06) && ton(1500, 1100, 0.09, 0.1, 'triangle'), stena: () => redko('stena', 0.05) && ton(640, 980, 0.07, 0.12),
   vzryv: () => { ton(120, 28, 0.9, 0.7); ton(700, 60, 0.6, 0.3, 'sawtooth'); },
   pobeda: () => { [0, 3, 5, 8].forEach((n, i) => ton(nota(n), nota(n), 0.5, 0.26, 'triangle', i * 0.08)); ton(100, 30, 0.9, 0.6); }, porazh: () => { ton(300, 70, 0.8, 0.35, 'triangle'); ton(90, 30, 0.9, 0.5); } };
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+const Z0 = { ...Z }; export const zamenit = o => Object.assign(Z, Z0, o); // sochno_igr.js ставит свои удары вместо прежних; {} — вернуть прежние
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

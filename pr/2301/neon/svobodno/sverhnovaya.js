@@ -32,7 +32,7 @@ export function sozdat(GS, K) {
         let p = [d.x * K.svobodno / L, d.y * K.svobodno / L]; poisk: for (const k of M.mezhdu) for (let t = K.svobodno; t < K.svobodno + 3; t += M.shag) for (let i = 0; i * M.ugol <= Math.PI; i++) for (const zn of i ? [1, -1] : [1]) { const a = a0 + zn * i * M.ugol, x = Math.cos(a) * t, y = Math.sin(a) * t; if (mest(x, y, d, z, Pl.mezhdu * k)) { p = [x, y]; break poisk; } }
         d.x = p[0]; d.y = p[1]; if (z) { z.x = -p[0]; z.y = -p[1]; } }
       if (c) { c.tip = 'zvezda'; c.para = undefined; c.x = 0; c.y = 0; } else { c = { id: S.doma.length, x: 0, y: 0, tip: 'zvezda', vlad: 0, ochered: [], strel: 0, udar: 0 }; S.doma.push(c); }
-      Object.assign(c, { n: K.shchit, m: 0, q: 0, rk: rk(0), gaz: -1, spela: false });
+      Object.assign(c, { n: K.shchit, m: 0, q: 0, rk: rk(0), gaz: K.start_s ? S.t + K.start_s : -1, spela: false }); // start_s — Звезда загорается не сразу: сперва бой за планеты
       const km = S.kamni || []; for (let i = km.length - 1; i >= 0; i--) if (!km[i].R && Math.hypot(km[i].cx, km[i].cy) < K.svobodno + km[i].r) km.splice(i, 1); // камни середины Звезда сжигает: сдвинутые к её краю, они висели на оси «спутниками» и закрывали прямую Ядро → Звезда (кадры 18.12)
     },
     shag(S, D, dt) { const c = zv(S); if (!c) return;
@@ -65,4 +65,4 @@ export function sozdat(GS, K) {
     nasledovat(S, m) { const c = zv(S); if (c && m > 0) { c.m = Math.min(K.predel * K.ostatok, m); c.rk = rk(c.m); } },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

@@ -9,9 +9,9 @@
 //    Это честная атака, но его башни пустеют — у игрока появляется шанс «вытащить».
 // Модуль не меняет sim.js: игра выключает встроенного бота (S.botT = Infinity, rezh.vkl = false) и после
 // каждого shag() зовёт natyag.shag(). Без этого вызова игра работает как раньше — это и есть выключатель.
-import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=7f6dd88';
-import * as UM from './um.js?b=7f6dd88';
-import * as ST from './stavka.js?b=7f6dd88';
+import { poslat, sila, blizhVidnye, pricel, zalp, sn, bronya, botZhest } from './sim.js?b=1402091';
+import * as UM from './um.js?b=1402091';
+import * as ST from './stavka.js?b=1402091';
 
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const posredi = (m, x) => { const i = Math.max(0, Math.min(m.length - 1, x)), a = Math.floor(i), b = Math.min(m.length - 1, a + 1); return m[a] + (m[b] - m[a]) * (i - a); };
@@ -149,6 +149,7 @@ function vLob(S, D, V) {
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
   const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
+  if (D.svob?.pravila17) { let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id); } if (n) S.sob.push({ tip: 'lob', dom: cel.id, n }); return n > 0; }
   let n = 0, m = 0; const strel = []; for (const x of ist) { const k = Math.ceil(Math.floor(x.n) * D.posyl.dolya); if (m >= hvatit || m + k >= zashchita) break; strel.push(x); m += k; } /* сначала отбор тех, кто стреляет, потом точка жеста: иначе точку усредняли и по планетам, которые в залп не вошли */
   const g = botZhest(S, D, strel, cel); for (const x of strel) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id, false, g ? g.t(x) : null); }
   if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });
@@ -161,4 +162,4 @@ function stjanut(S, D) { // ни на что не хватает: стягива
   const po = moi.slice().sort((x, y) => mezhdu(x, vrag) - mezhdu(y, vrag)), tyl = po[po.length - 1];
   if (tyl.n >= 6) hodP(S, D, tyl.id, po[0].id);
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

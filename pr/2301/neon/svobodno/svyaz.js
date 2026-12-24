@@ -1,5 +1,8 @@
 // Связь двух телефонов без своего сервера: общий бесплатный почтовый ящик MQTT по wss (порт 443, проходит любую сеть).
 // Каждая сторона пишет в свою «трубку» комнаты и слушает чужую. Сообщения — JSON. Адреса ящиков — neon.json, onlajn.brokery.
+// Корень трубок: у пробы (адрес pr/N, «проба 3.0») он свой, чтобы её игроки встречались друг с другом, а не с основной игрой, где связь может быть старой.
+const im = (typeof window !== 'undefined' && window.__proba && window.__proba.imya) || 'svobodno';
+export const KOREN = 's2d-neon' + (im === 'svobodno' ? '' : '-' + im.replace(/^svobodno_/, ''));
 // Всё, что пришло от друга, — чужой текст. Угловые скобки меняем на похожие буквы ‹ › сразу на входе: разметкой письмо не станет, куда бы его ни вставили.
 export const razbor = s => JSON.parse(s, (k, v) => typeof v === 'string' ? v.replace(/</g, '‹').replace(/>/g, '›') : v);
 const te = new TextEncoder(), td = new TextDecoder();
@@ -10,12 +13,12 @@ const paket = (tip, ...telo) => { const t = sklejka(...telo), d = []; let n = t.
 // broker: {url, user, pass}; slushat — имя трубки или список; pisat — трубка по умолчанию; naPismo(obj, trubka); naSost('svyaz' | 'net').
 // zav: { t, m } — «завещание»: ящик сам положит m в трубку t (с хранением), если связь пропала без слов.
 export function svyaz(broker, slushat, pisat, naPismo, naSost, zav = null) {
-  let ws = null, zhiv = true, gotov = false, hvost = new Uint8Array(0), ping = 0;
+  let ws = null, zhiv = true, gotov = false, hvost = new Uint8Array(0), ping = 0, slyshT = 0, sprosT = 0;
   const otkryt = () => {
     ws = new WebSocket(broker.url, ['mqtt']); ws.binaryType = 'arraybuffer'; gotov = false;
     ws.onopen = () => { const id = 'neon' + Math.random().toString(36).slice(2, 10), f = 0x02 | (broker.user ? 0xC0 : 0) | (zav ? 0x24 : 0);
       ws.send(paket(0x10, str('MQTT'), [4, f, 0, 30], str(id), ...(zav ? [str(zav.t), str(JSON.stringify(zav.m))] : []), ...(broker.user ? [str(broker.user), str(broker.pass || '')] : []))); };
-    ws.onmessage = e => { hvost = sklejka(hvost, new Uint8Array(e.data)); razobrat(); };
+    ws.onmessage = e => { slyshT = performance.now(); sprosT = 0; hvost = sklejka(hvost, new Uint8Array(e.data)); razobrat(); };
     ws.onclose = ws.onerror = () => { if (ws && ws.readyState < 2) try { ws.close(); } catch (_) {} if (gotov || zhiv) naSost('net'); gotov = false; clearInterval(ping); if (zhiv) setTimeout(() => zhiv && ws.readyState >= 2 && otkryt(), 1500); };
   };
   function razobrat() {
@@ -26,7 +29,7 @@ export function svyaz(broker, slushat, pisat, naPismo, naSost, zav = null) {
       else if (tip === 3) { const L = (telo[0] << 8) | telo[1]; try { naPismo(razbor(td.decode(telo.subarray(2 + L))), td.decode(telo.subarray(2, 2 + L))); } catch (_) {} } }
   }
   otkryt(); // poslat: hranit — ящик держит последнее письмо трубки для новых слушателей
-  return { poslat(o, t = pisat, hranit = false) { if (gotov && ws.readyState === 1) ws.send(paket(hranit ? 0x31 : 0x30, str(t), te.encode(JSON.stringify(o)))); return gotov; }, steret(t) { if (gotov && ws.readyState === 1) ws.send(paket(0x31, str(t))); /* пустое письмо с хранением стирает записку трубки */ }, gotov: () => gotov, zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
+  return { poslat(o, t = pisat, hranit = false) { if (gotov && ws.readyState === 1) ws.send(paket(hranit ? 0x31 : 0x30, str(t), te.encode(JSON.stringify(o)))); return gotov; }, steret(t) { if (gotov && ws.readyState === 1) ws.send(paket(0x31, str(t))); /* пустое письмо с хранением стирает записку трубки */ }, gotov: () => gotov, proverit() { const t = performance.now(); if (!gotov || t - slyshT < 1500) return; if (!sprosT) { sprosT = t; if (ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0])); } else if (t - sprosT > 4000) { sprosT = 0; const w = ws; w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (_) {} gotov = false; clearInterval(ping); naSost('net'); if (zhiv) otkryt(); } }, /* друг молчит: жив ли сам ящик — спросить сейчас, а не через 20 с; не ответил за 4 с — связи нет, открываем заново */ zakryt() { zhiv = false; try { ws.close(); } catch (_) {} } };
 }
 
 // Та же связь между вкладками одного браузера (BroadcastChannel) — для проверки без сети: ?svyaz=vkladki.
@@ -37,4 +40,4 @@ export function vkladki(_, slushat, pisat, naPismo, naSost, zav = null) {
   const umer = () => zav && shli(zav.m, zav.t, true); window.addEventListener('pagehide', umer); // завещание: окно закрыли
   return { poslat(o, t = pisat, hranit = false) { shli(o, t, hranit); return true; }, steret(t) { localStorage.removeItem(H + t); }, gotov: () => true, zakryt() { window.removeEventListener('pagehide', umer); k.close(); } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

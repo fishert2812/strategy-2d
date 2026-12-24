@@ -8,11 +8,12 @@ const pw = await import(process.env.PW || 'playwright').then(m => m.default || m
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), plokho = [], T0 = Date.now();
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const KOD = readFileSync(new URL('./rezhimy/vhod.js', import.meta.url), 'utf8'), NOVOE = 'n = zvezd ? zvezd() : 0;', STAROE = "n = parseInt((menu.querySelector('.schet b')?.textContent || '').replace(/\\D/g, '')) || 0;";
-const { vhod_zvezd: Z, vhod_boev: B } = JSON.parse(readFileSync(new URL('./rezhimy/spisok.json', import.meta.url), 'utf8'));
+const SPISOK = { ...JSON.parse(readFileSync(new URL('./rezhimy/spisok.json', import.meta.url), 'utf8')), vhod_zvezd: 9, vhod_boev: 5 }, { vhod_zvezd: Z, vhod_boev: B } = SPISOK; // порог свой: в игре он 1, на нём «мало ★» и «надпись не открывает» не различить; само число здесь не проверяем
 // Телефон: поход на узле 2.5 (много ★) или 2.2 (мало ★: взятый бой без записи — 1 ★), ★ боёв заданы. Надпись на экране подменяем рукой и смотрим кнопку.
 async function proba(zv, nadpis, slomat, uroven = 4, odna = 'vykl') {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block' }), p = await ctx.newPage(), osh = []; p.on('pageerror', e => osh.push(String(e)));
   if (slomat) await p.route('**/rezhimy/vhod.js*', r => r.fulfill({ contentType: 'text/javascript', body: KOD.replace(NOVOE, STAROE) }));
+  await p.route('**/rezhimy/spisok.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(SPISOK) }));
   await ctx.addInitScript(([zv, uroven, odna]) => { const z = { neon_blok: { blok: 2, uroven, proigr: 0, vBloke: 0, boss: 0 }, neon_zv_urovni: zv, neon_opyty: { sv_odna_zvezda: odna } }; for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); }, [zv, uroven, odna]);
   await p.goto(URL0 + '?test=1'); await p.waitForFunction(() => window.__neon && document.querySelector('#menu.on .schet b') && document.getElementById('igry'), null, { timeout: 30000 }); await p.waitForTimeout(800);
   const vid = () => p.evaluate(() => { const e = document.getElementById('igry'), m = document.getElementById('menu').classList; return { vidna: !e.hidden, ekran: ['on', 'dom', 'velk'].every(k => m.contains(k)) && !m.contains('drug'), schet: document.querySelector('#menu .schet b').textContent }; });

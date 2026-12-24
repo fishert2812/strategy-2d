@@ -22,7 +22,7 @@ export const podShchitom = (S, D) => !!(S.strazhT > 0 && S.t < S.strazhT + D.str
 
 // «Обратная сторона» (obratno у стража в urovni.json, числа и галочка — neon.json → svob.strazh_obratno; АРИЗ design/neon_svobodno/ariz_obratno_2312.md): взял Ядро стража — ты в нём, а всё построенное переходит ему вместе со старым Ядром. Планет и искр у сторон становится поровну: лишние планеты гаснут (ничьи, garn искр), не меньше min у каждого,
 // сумму искр остальные делят почти поровну: часть перевеса игрока (pereves) остаётся с ним, его доля — в пределах dolya, в планете не больше do. Броня и сжатие считают время с chasy_s-й секунды, щит у обоих, эха больше нет, соперник молчит bot_zhdet_s секунд: игрок находит себя. Проиграл после обмена — faza 1: партия начинается сразу с другой стороны.
-export const obmenVkl = Z => !!(Z && Z.obratno), chasy = S => S.t - (S.tObmen || 0);
+export const obmenVkl = Z => !!(Z && Z.obratno), chasy = S => S.zhdet ? 0 : S.t - (S.tObmen || S.tSon || 0) /* бой ждёт первого выстрела игрока (случайное поле стоит, первая партия новичка): часы щита и «Сжатия» не идут */;
 function obmen(S, O) { const pl = v => S.doma.filter(d => d.vlad === v && d.tip !== 'hq'); S.tObmen = S.t - O.chasy_s; S.botZhdet = O.bot_zhdet_s; const sl = v => S.doma.reduce((q, d) => q + (d.vlad === v ? d.n : 0), 0), a = sl(1), b = sl(2), dol = Math.min(O.dolya[1], Math.max(O.dolya[0], 0.5 + O.pereves * (a / (a + b || 1) - 0.5))); S.ekho = []; S.osada = [0, 0, 0];
   for (const d of S.doma) { if (d.vlad) d.vlad = 3 - d.vlad; d.ochered = []; d.plan = null; d.zas = null; d.prosh = null; d.kor = null; if (d.tip === 'hq') d.n = O.n; }
   const blizko = (v, a) => { const h = yadro(S, v); return a.sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y)); }, vsego = pl(1).length + pl(2).length, n = Math.max(Math.min(O.min, vsego >> 1), Math.min(pl(1).length, pl(2).length));
@@ -48,4 +48,4 @@ export function tyaga(S, D, w, dt, t) { const Y = D.strazh && D.strazh.dyh, v = 
 export function zalpIgroka(S, D, iz, tochka) { if (D.strazh && D.strazh.ekho && S.tObmen == null && !(S.doma[tochka.cel] && S.doma[tochka.cel].vlad === 1) && !tochka.ryad) (S.ekho || (S.ekho = [])).push({ x: iz.x, y: iz.y, tx: tochka.x, ty: tochka.y, rb: tochka.rb }); }
 function otvet(S, D, e, E, i) { const dal = o => Math.hypot(o.x + e.x, o.y + e.y), d = S.doma.filter(o => o.vlad === 2 && o.n >= E.ot && !S.ekho.some(q => q.d === o.id)).sort((a, b) => dal(a) - dal(b))[0]; if (!d) return false;
   e.d = d.id; e.p = d.plan = { x: -e.tx, y: -e.ty, cel: -1, rb: e.rb ?? D.svob.fokus.igla, sila: E.sila[i], pora: S.t + E.zad_s[i], vl: 2 }; S.sob.push({ tip: 'strazh_ekho', dom: d.id, vlad: 2 }); return true; }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

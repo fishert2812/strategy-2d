@@ -13,11 +13,11 @@ import { novayaPartiya, shag, rng, luch, pricel, svoyaVPustote, zalpS, zalp, pos
 import { vybrat, primenit } from './opyty.js';
 import * as ZL from './zalp.js';
 import { kodMain } from './kod_main.mjs';
-import { sozdat, prognoz, zalpPo, front } from './pricel_yadra.js';
+import { sozdat, prognoz, nuzhno, zalpPo, front } from './pricel_yadra.js';
 import { ROB } from '../../../design/neon_svobodno/zamer/rob.mjs';
 const T0 = Date.now(), RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url))), EN = JSON.parse(readFileSync(new URL('./en.json', import.meta.url)));
-const cfg = (zakon = null, pravka = null) => { const P = primenit(RAW, vybrat(RAW.opyty, {}, zakon)); if (P.rezh) P.rezh.vkl = false; delete P.sshibka; if (pravka) pravka(P); return P; };
-const POLN = 0.95, NEPOLN = 0.9, PARTIJ = +(process.env.PARTIJ || 240);
+const cfg = (zakon = null, pravka = null) => { const P = primenit(RAW, vybrat(RAW.opyty, {}, zakon)); if (P.rezh) P.rezh.vkl = false; delete P.sshibka; P.svob.vid.bronya.pricel ||= structuredClone(RAW.svob.vid.bronya.pricel); /* «Правила 17 декабря» снимают заливку: здесь она проверяется со своими числами, а число «N✦ из M», что видно вместо неё, — видом nuzhno */ if (pravka) pravka(P); return P; };
+const POLN = 0.95, NEPOLN = 0.9, POLN_CH = 0.9, PARTIJ = +(process.env.PARTIJ || 240);
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; console.log('  ПРОВАЛ: ' + chto); } };
 const svap = S => { for (const d of S.doma) if (d.vlad) d.vlad = 3 - d.vlad; for (const w of S.voiny) w.vlad = 3 - w.vlad; };
 const kopiya = (S, seed) => { const r = S.r; S.r = null; const K = structuredClone(S); S.r = r; K.r = rng(seed); return K; }; // поле мига: тот же бой, своя случайность разброса
@@ -37,7 +37,8 @@ function ishod(S, P, g, tK) { for (const [id, tq] of g.hody) poslat(S, P, id, -1
 
 const PARY = [['Z12', 'Z12'], ['RN', 'RN'], ['N06', 'N18'], ['RN', 'N12']], ZAKONY = [null, null, null, 'kom', 'veter', 'popkorn', 'razgon', 'kipyatok'], PK = {};
 const nast = (S, P, g, G) => prognoz(S, P, g.h, g.zalpy.map(q => q.z), G);
-const VIDY = { nast, // настоящий прогноз и два испорченных (самопроверка) — на одних и тех же залпах
+const VIDY = { nast, chislo: (S, P, g) => ({ hvatit: g.N >= nuzhno(S, P, g.h, g.zalpy.map(q => q.z), g.N, P.svob.vid.bronya.nuzhno) }), // «N✦ из M» под прицелом, пока заливки нет
+  // настоящий прогноз и два испорченных (самопроверка) — на одних и тех же залпах
   bez_rosta: (S, P, g, G) => prognoz(S, P, g.h, g.zalpy.map(q => ({ ...q.z, t: 0, shag: 0 })), G), // без времени полёта: Ядро не растёт, броня — на сейчас
   bez_vesa: (S, P, g, G) => prognoz(S, P, g.h, g.zalpy.map(q => ({ ...q.z, k: q.k, ves: 1, pushki: [] })), G) }; // без веса искры, без Пушек и планет у пути
 // Замер: счёт [полных, из них взято, неполных, из них не взято] для каждого вида прогноза, для старого «N ≥ M» (star) и по законам поля.
@@ -59,6 +60,8 @@ const Z = zamer(), A = Z.sch.nast, St = Z.sch.star;
 ok(A[0] >= 60 && A[2] >= 60, `мало залпов для замера: полных ${A[0]}, неполных ${A[2]} (нужно по 60)`);
 ok(A[1] / A[0] >= POLN, `полная заливка врёт: Ядро взято в ${pc(A[1], A[0])} из ${A[0]} (нужно ≥ ${POLN * 100} %)`);
 ok(A[3] / A[2] >= NEPOLN, `неполная заливка врёт: Ядро не взято в ${pc(A[3], A[2])} из ${A[2]} (нужно ≥ ${NEPOLN * 100} %)`);
+const Ch = Z.sch.chislo; ok(Ch[0] >= 60 && Ch[1] / Ch[0] >= POLN_CH, `число «N из M» врёт: обещало взятие, взято в ${pc(Ch[1], Ch[0])} из ${Ch[0]} (нужно ≥ ${POLN_CH * 100} %)`); ok(Ch[2] >= 60 && Ch[3] / Ch[2] >= NEPOLN, `число «N из M» врёт: обещало нехватку, не взято в ${pc(Ch[3], Ch[2])} из ${Ch[2]} (нужно ≥ ${NEPOLN * 100} %)`);
+console.log(`  число «N из M»: хватает ${Ch[0]} → взято ${pc(Ch[1], Ch[0])}; не хватает ${Ch[2]} → не взято ${pc(Ch[3], Ch[2])}`);
 console.log(`  паспорт: залпов ${Z.zalpov} (партий ${PARTIJ}, мигов ${Z.migov}, средняя заливка ${(100 * Z.dolya).toFixed(0)} %; не в счёт ${Z.konec}: партию раньше кончили искры соперника в полёте)`);
 console.log(`  заливка: полная ${A[0]} → взято ${pc(A[1], A[0])}; неполная ${A[2]} → не взято ${pc(A[3], A[2])} | старое «N ≥ M»: хватает ${St[0]} → взято ${pc(St[1], St[0])}; не хватает ${St[2]} → не взято ${pc(St[3], St[2])}`);
 console.log(`  из ${A[1] + A[2] - A[3]} взятых Ядер заливка была полной в ${pc(A[1], A[1] + A[2] - A[3])} (старое правило: ${pc(St[1], St[1] + St[2] - St[3])})`);
@@ -94,7 +97,7 @@ const P0 = cfg(); for (const b of pravilo(P0)) ok(false, b);
 
 // 4. Крючки, числа, тексты
 { const MJ = kodMain(), G = RAW.svob.vid.bronya.pricel, stroki = MJ.split('\n').filter(s => s.includes('PRY')).length;
-  for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
+  for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv], svDo)']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(stroki >= 3 && stroki <= 15, `в main.js строк с PRY: ${stroki} (можно до 15)`);
   ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8 && G.r_nep > 1 && G.r_nep < G.r && G.kegl_poln > G.kegl && G.cvet_poln !== G.cvet && G.ostatok.length === 5 && G.telo[4] < 1, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная; неполная — по телу, уже полной; «−N» полной крупнее и другого цвета; жар остатка — 5 чисел, голубой край неполной тусклее полной)');
   ok(RAW.tekst.pole.iz_yadra && EN.tekst.pole.iz_yadra, 'строка pole.iz_yadra пропала: она нужна прежнему пути без ключа');

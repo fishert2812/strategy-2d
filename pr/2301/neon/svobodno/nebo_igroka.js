@@ -1,5 +1,5 @@
 // nebo_igroka.js — фон, звёзды и галактика игрока: рукав — сектор, огонь — взятый бой. Из пробы menu3/a7. Всё тяжёлое рисуется один раз в отдельный холст.
-import { fbm } from './nebo_dyra.js?b=7f6dd88';
+import { fbm } from './nebo_dyra.js?b=1402091';
 export const CVS = ['#8b97ff', '#ffa65e', '#4fe3c1', '#ffd070', '#ff6c93'];
 const NEB = [[60, 66, 170], [150, 80, 40], [20, 120, 120], [150, 105, 40], [150, 34, 70], [70, 90, 190]];
 const holst = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
@@ -11,6 +11,8 @@ const tum = {}; export function tumannost(s) {
   for (let j = 0, q = 0; j < V; j++) for (let i = 0; i < W; i++, q += 4) { const u = i / 46 + s * 9, v = j / 46, w = fbm(u, v, s * 3, 4), n = Math.pow(Math.max(0, fbm(u + w * 1.8, v + w * 1.4, 5 + s, 5) - 0.36) * 2.1, 1.7), y = j / V, ve = Math.pow(1 - y, 1.5), ni = Math.pow(y, 2.6), z = (Math.random() - 0.5) * 2.2; im.data[q] = 5 + N[0] * n * (0.2 + 0.75 * ve) + 6 * ni + z; im.data[q + 1] = 4 + N[1] * n * (0.2 + 0.75 * ve) + 26 * ni * (0.5 + n) + z; im.data[q + 2] = 14 + N[2] * n * (0.22 + 0.75 * ve) + 46 * ni * (0.5 + n) + z; im.data[q + 3] = 255; }
   x.putImageData(im, 0, 0); return tum[s] = c;
 }
+// Большое пятно света без края: спад по Гауссу и мелкое зерно, чтобы не было ступеней
+const kapli = {}; export function kaplya(cv) { if (kapli[cv]) return kapli[cv]; const n = 256, [c, x] = holst(n, n), I = x.createImageData(n, n), D = I.data, q = [1, 3, 5].map(i => parseInt(cv.slice(i, i + 2), 16)); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) { const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1, r2 = u * u + v * v, a = r2 < 1 ? Math.exp(-r2 * 5.5) * (1 - r2) * (1 - r2) : 0; D[k] = q[0]; D[k + 1] = q[1]; D[k + 2] = q[2]; D[k + 3] = a * 255 + (a > 0.002 ? Math.random() : 0); } x.putImageData(I, 0, 0); return kapli[cv] = c; }
 export function zvezdy(w, h, n, rmax, s, a) { const d = 2, [c, x] = holst(w * d, h * d), r = rnd(s); x.scale(d, d); for (let i = 0; i < n; i++) { const m = Math.pow(r(), 5), R = 0.35 + m * rmax, px = r() * w, py = 8 + r() * (h - 16); x.globalAlpha = a * (0.25 + 0.75 * r()); x.fillStyle = ['#ffffff', '#cfe0ff', '#ffe6cf'][Math.floor(r() * 3)]; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); if (m > 0.35) { x.globalAlpha *= 0.5; x.drawImage(pyatno('#bcd2ff'), px - R * 6, py - R * 6, R * 12, R * 12); } } return c; }
 // ── Галактика ──  рукав = сектор, 16 миров от края к середине. Последний мир — сама середина.
 export const GP = 1120, GR = 0.385;
@@ -38,4 +40,4 @@ export function galaktika() {
   G.tochka = (i, px, py, rad, szh, pov) => { const [u, v] = mesto(i), s = Math.sin(pov), co = Math.cos(pov); return [px + (u * co - v * s) * rad, py + (u * s + v * co) * rad * szh]; };
   return G;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

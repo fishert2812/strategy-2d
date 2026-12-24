@@ -2,7 +2,7 @@
 // «Остаток звучит»: удар моей искры по чужому Ядру звучит по остатку (к взятию — октава); «Вдох»: мой залп в полёте по весу берёт Ядро и уже входит — оболочка его щита дрожит.
 // «Выдох»: моё Ядро почти взято, моя подмога или перехват спасли его — оболочка расходится и садится, тон вверх (зеркало стуку беды). «Щит треснул»: Осада легла на Ядро — оболочка вздрагивает и сжимается, тон треска; обеим сторонам одинаково.
 // Без замедлений, вспышек и надписей. Правила боя не трогает: переходы Осады читает по S.osada, который ведёт sim.js. Числа — neon.json → svob.mig. Без THREE и DOM: сторож test_svob_mig.mjs зовёт его в node.
-import { bronya, vesVoina, rPop } from './sim.js?b=7f6dd88';
+import { bronya, porogNol, vesVoina, rPop } from './sim.js?b=1402091';
 export function sozdat(K) { // K: S(), P(), zvuk(imya, f0, f1, dl, gr, vid, pauza), kolco(x, y, hex, r, tolsh), tryaska(v), otklik(imya), CV, drozh() — можно ли трясти
   let st = null; const M = () => { const P = K.P(); return P && P.svob && P.svob.mig && P.svob.mig.vkl ? P.svob.mig : null; };
   const nov = () => ({ t: -1, ser: {}, vdoh: {}, okno: null, os: [0, false, false], mash: {}, sch: { vdoh: 0, sorv: 0, vydoh: 0, osada: [0, 0, 0], ton: 0 } });
@@ -18,7 +18,7 @@ export function sozdat(K) { // K: S(), P(), zvuk(imya, f0, f1, dl, gr, vid, pauz
     ton(d, e) { const C = M(); if (!C || !d || d.tip !== 'hq' || d.vlad !== 2 || e.vlad !== 1) return false; sv(); const q = st.ser[d.id], T = C.ostatok.ton; if (!q) return false;
       const f = T[0] * 2 ** (1 - Math.max(0, Math.min(1, Math.max(0, e.ost) / q.n0))); q.f = f; st.sch.ton++; K.zvuk('mig_ost', f, f * 1.01, T[1], T[2], 'triangle'); return true; }, // к нулю — октава: вход в аккорд победы
     kadr(dt) { const C = M(), S = K.S(), P = K.P(); if (!C || !S) return; sv(); const sch = st.sch;
-      if (!S.itog) { const h = hq(S, 2); if (h) { const V = C.vdoh, nado = Math.floor(Math.max(0, h.n) * bronya(S, P, h)) + 1, R = rPop(P, h); let ves = 0, eta = 1e9;
+      if (!S.itog) { const h = hq(S, 2); if (h) { const V = C.vdoh, nado = Math.floor(Math.max(0, h.n - porogNol(P)) * bronya(S, P, h)) + 1, R = rPop(P, h); let ves = 0, eta = 1e9;
           for (const w of S.voiny) if (w.vlad === 1 && !w.ubit && (w.cel ?? w.v) === h.id) { ves += vesVoina(P, w, h); eta = Math.min(eta, Math.max(0, Math.hypot(w.x - h.x, w.y - h.y) - R) / (w.sk || P.voin.skorost)); }
           const q = st.vdoh[h.id] || (st.vdoh[h.id] = { on: false }); const da = ves >= nado * V.zapas && eta <= V.t_vhod_s;
           if (da && !q.on) { q.on = true; sch.vdoh++; } else if (!da && q.on && ves === 0) { q.on = false; if (h.vlad === 2) { sch.sorv++; const s = st.ser[h.id], f = (s && s.f || C.ostatok.ton[0]) * C.ostatok.sorv; K.zvuk('mig_sorv', f, f * 0.98, C.ostatok.ton[1] * 1.6, C.ostatok.ton[2], 'triangle'); } } } } // залп кончился, а Ядро стоит — тон на кварту вниз
@@ -35,4 +35,4 @@ export function sozdat(K) { // K: S(), P(), zvuk(imya, f0, f1, dl, gr, vid, pauz
     sbros() { st = null; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;

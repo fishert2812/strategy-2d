@@ -11,7 +11,7 @@ export function sozdat(GS, K) {
   // Два самых горячих боя, которые можно соединить: чем меньше сумма мест, тем пара горячее. Боёв дня не хватило — добавляем самые трудные бои похода
   function vybrat(s, vz) {
     const L = Object.keys(s).sort((a, b) => s[b] - s[a]), byli = new Set(vz.map(z => z.k)), g = L.length; for (const k of K.trudnye()) if (!L.includes(k)) L.push(k);
-    let luch = null, ves = Infinity; for (let i = 0; i < L.length && i < ves; i++) for (let j = i + 1; j < L.length && i + j < ves; j++) { const p = sobrat(L[i], L[j]); if (p && !byli.has(imya(p))) { luch = p; ves = i + j; } }
+    let luch = null, ves = Infinity; const nedavno = new Set(vz.slice(-(K.V.svezhih || 0) || vz.length).flatMap(z => z.k.split('+'))); /* бои последних звёзд не повторяем: иначе новый бой с виду и по имени тот же */ for (let i = 0; i < L.length && i < ves; i++) for (let j = i + 1; j < L.length && i + j < ves; j++) { const p = sobrat(L[i], L[j]); if (p && !byli.has(imya(p)) && !p.some(k => nedavno.has(k))) { luch = p; ves = i + j; } }
     return luch && { p: luch, svoih: luch.filter(k => L.indexOf(k) < g).length };
   }
   const chit = () => { const o = K.hran(KL) || {}; return { d: o.d | 0, s: o.s || {}, p: Array.isArray(o.p) ? o.p : null, vz: Array.isArray(o.vz) ? o.vz : [] }; }, pisat = o => K.hran(KL, o);
@@ -29,4 +29,4 @@ export function sozdat(GS, K) {
     semya: k => 1000 + 37 * ([...k].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 10), // расклад постоянный и один из тех, что играл робот
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7f6dd88'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;
