@@ -10,7 +10,7 @@ const ok = (da, s) => { R.push(!!da); console.log((da ? '  ок: ' : '  ПРОВ
 // Поломки: одна строка переходника заменена. Каждая обязана окрасить свою проверку.
 const LOMKI = {
   igrat: ['else G.igrat(true); tik(); }', 'else void 0; tik(); }'],
-  vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; return; M.vernulsya('],
+  vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; vidno = true; return; M.vernulsya('], /* поломка считает меню показанным, не показав: следующий tik его уже не поднимет, и красное не зависит от скорости машины */
   pereigrat: ['o.boj(i + 1);', 'I.boj(i + 1);'],
   igry: ['Promise.resolve(G.igra(k))', 'Promise.resolve(void k)'],
   nastrojki: ["nastrojki() { G.delo('nastrojki'); }", 'nastrojki() {}'],
@@ -52,7 +52,7 @@ const igry = async lomka => { const p = await otkryt({ lomka }), r = {}; await p
   r.osh = p.osh.join(' | '); await zakryt(p); return r; };
 // 4) настройки открываются и возвращают
 const nastrojki = async lomka => { const p = await otkryt({ lomka }), r = {}; await p.menyu(); await p.waitForTimeout(600); const k = await p.kas('.mn .shest'); r.knopka = !!k && k.width >= 44 && k.height >= 44;
-  r.otkryty = await p.zhdat(() => !!document.querySelector('.dv:not([hidden]) [data-k=sbros]') && getComputedStyle(document.querySelector('.mn')).display === 'none', null, lomka ? 6000 : 15000);
+  r.otkryty = await p.zhdat(() => !!document.querySelector('.dv:not([hidden]) [data-k=sbros]') && (m => m.classList.contains('fon') && getComputedStyle(m).pointerEvents === 'none' && +getComputedStyle(m.querySelector('.niz')).opacity < 0.05)(document.querySelector('.mn')), null, lomka ? 6000 : 15000); /* настройки поверх сети: меню остаётся тихим фоном без кнопок и касаний */
   if (r.otkryty) { await p.waitForTimeout(500); await p.kas('.dv:not([hidden]) [data-k=nazad]'); r.nazad = await p.menyu(); }
   r.osh = p.osh.join(' | '); await zakryt(p); return r; };
 // 5) новичок: первый бой, победа, «Домой» — и его встречает меню с одним взятым боем
@@ -86,7 +86,7 @@ const [a, pr, ig, ns, nv, la, lv, lp, li, ln, lnv, s1, s3, sl, dl, ldl] = await 
 if (a) { ok(a.vstrecha, `игрока с ${VZYATO} взятыми боями на входе встречает меню, на кнопке «${a.kn}»`); ok(a.igrat, '«Играть» касанием: меню ушло, бой идёт'); ok(a.itog === 1 && a.vozvrat, `победа и «Домой»: меню вернулось, взято ${a.n} (ждали ${VZYATO + 1})`); ok(!a.osh, 'ошибок страницы нет ' + a.osh); }
 if (pr) { ok(pr.uzlov > 0 && pr.vybran, `касание взятого узла (бой ${pr.nomer}): на кнопке «Переиграть» (узлов на экране ${pr.uzlov})`); ok(pr.boj && pr.chisto, '«Переиграть» открывает бой без ошибок страницы ' + (pr.osh || '')); }
 if (ig) { ok(ig.okon, '«Игры»: четыре окна'); ok(ig.igra, 'касание окна: игра началась, меню ушло'); ok(ig.nazad && !ig.osh, 'из игры назад: меню снова на экране ' + (ig.osh || '')); }
-if (ns) { ok(ns.knopka, 'кнопка настроек не меньше 44 пунктов'); ok(ns.otkryty, 'настройки открылись, меню уступило'); ok(ns.nazad && !ns.osh, 'назад: меню снова на экране ' + (ns.osh || '')); }
+if (ns) { ok(ns.knopka, 'кнопка настроек не меньше 44 пунктов'); ok(ns.otkryty, 'настройки открылись, сеть осталась фоном без кнопок'); ok(ns.nazad && !ns.osh, 'назад: меню снова на экране ' + (ns.osh || '')); }
 if (nv) { ok(nv.boj && nv.itog === 1, 'новичок сыграл и взял первый бой'); ok(nv.menyu && nv.n === 1, `после первого боя «Домой» ведёт в меню, взято ${nv.n}`); ok(!nv.osh, 'у новичка ошибок страницы нет ' + nv.osh); }
 if (la) ok(la.vstrecha && !la.igrat, 'самопроверка: «Играть» не зовёт бой — красное');
 if (lv) ok(lv.igrat && lv.itog === 1 && !lv.vozvrat, 'самопроверка: меню не показано после боя — красное');
