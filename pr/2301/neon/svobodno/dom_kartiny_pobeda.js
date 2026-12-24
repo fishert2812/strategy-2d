@@ -39,4 +39,4 @@ export function sozdatPobedu(K, V) {
     if (q >= 1) { const d = P.L.pop(); [...new Set([P.pam, ...P.L, P.vsya, P.staryj])].forEach(e => V.ubrat(e.o)); V.sest(d.o, d.k, d.p, d.okno); P = null; } return { k, q, gotovo }; };
   return { nachat, kadr, idet: () => !!P, brosit: () => { if (P && P.rost) P.rost(); if (P) [...new Set([P.pam, ...P.L, P.vsya, P.staryj])].forEach(e => e.o && V.ubrat(e.o)); P = null; } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['6c405a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['49b79d7'] = 1;

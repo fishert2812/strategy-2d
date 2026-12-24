@@ -25,4 +25,4 @@ export async function sozdatMenyuVIgre(o) {
   const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik();
   return { M, tik, sost: () => ({ vidno, vBoyu: !!vBoyu, ...sost() }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['6c405a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['49b79d7'] = 1;

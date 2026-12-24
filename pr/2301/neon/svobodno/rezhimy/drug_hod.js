@@ -35,4 +35,4 @@ export function sozdat({ poslat, snimok, pervyj, molchit = 2, partiya = null, ch
       if (q.n === s.hod && svoj && svoj.za && svoj.n === s.hod && !q.za && h) { const baza = doZa; svoj = doZa = null; return { h, posle, baza }; }
       if (posle.itog && (!s.itog || ranshe(q, s)) && q.n <= s.hod) { svoj = doZa = null; return { posle }; }
       if (q.n <= s.hod || s.itog) return null; svoj = doZa = null; return q.n === s.hod + 1 && s.chej === 2 && h ? { h, posle } : { posle }; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['6c405a0'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['49b79d7'] = 1;
