@@ -12,7 +12,7 @@ export function sozdat({ KJ, zerna = {}, VER = '' }) {
     const r = rng(zerna0(zerno, nomer)), posl = proshlye.at(-1), vse = ['boj', ...otkrytye.filter(k => k !== 'boj' && N.ves[k] && est(k))], L = vse.length > 1 && posl ? vse.filter(k => k !== posl.igra) : vse;
     let x = r() * L.reduce((s, k) => s + N.ves[k], 0), igra = L[L.length - 1]; for (const k of L) if ((x -= N.ves[k]) < 0) { igra = k; break; }
     const byli = proshlye.filter(p => p.igra === igra).map(p => p.zerno).slice(-KJ.dalshe), los = Math.floor(r() * 2 ** 32); let z, stihiya = '';
-    if (igra === 'boj') { z = K.sleduyushchaya(byli, 'boj', los); stihiya = K.karta(z).zakony[0] || ''; } else { const sv = zerna[igra].filter(q => !byli.includes(q)), iz = sv.length ? sv : zerna[igra]; z = iz[los % iz.length]; }
+    if (igra === 'boj') { z = K.sleduyushchaya(byli, 'boj', los); stihiya = K.karta(z).zakony[0] || ''; } else { const nedavno = byli.slice(-(zerna[igra].length - 1) || byli.length), sv = zerna[igra].filter(q => !nedavno.includes(q)), iz = sv.length ? sv : zerna[igra]; z = iz[los % iz.length]; }
     return { nomer, igra, zerno: z, stihiya, cvet: N.cvet[igra], uzor: stihiya || igra };
   }
   async function nachat(tochka, { yaz = 'ru', konec = () => {} } = {}) {
