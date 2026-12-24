@@ -14,7 +14,7 @@
 (async () => {
   const s = document.getElementById('s'), b = document.getElementById('b'), pauza = ms => new Promise(k => setTimeout(k, ms)); b.onclick = () => location.reload();
   const ne = t => { s.textContent = t; b.hidden = false; };
-  if (!navigator.serviceWorker) return ne('Открой ссылку в Safari, в обычной вкладке: в приватной проба не работает.');
+  if (!navigator.serviceWorker) return ne(`Открой ссылку в ${/Android/.test(navigator.userAgent) ? 'Chrome' : 'Safari'}, в обычной вкладке: в приватной проба не работает.`);
   try {
     const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await r.update().catch(() => {});
     const w = r.installing || r.waiting; // новый воркер ждём: прошлый не знает нашего вопроса

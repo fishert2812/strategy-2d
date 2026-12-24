@@ -13,6 +13,7 @@
 //   kas   — каждое касание экрана в бою: [t, исход, x, y, элемент]; исход — KAS ниже, x и y в клетках поля. Выстрел — только [t, 0]: точка лежит в hody.
 //           Элемент — что лежало поверх поля и забрало касание. Исход −1 до конца партии — браузер не сообщил, что палец отпущен;
 //   chasy — скорость роста у соперника на тех же секундах, что sily, пока работает «Дирижёр» (dirizher.js → chasy);
+//   yadro — сколько искр оставалось в Ядре соперника после самого глубокого удара игрока; не достал — поля нет;
 //   itog  — конец партии — даёт main.js.
 export const KAS = { vystrel: 0, vybor: 1, otmena: 2, pusto: 3, chuzhaya: 4, net_iskr: 5, zaryad: 6, poteryan: 7, otnyali: 8, pauza: 9, vtoroj: 10, ne_pole: 11, predmet: 12 };
 const okr = (x, n = 1) => Math.round(x * 10 ** n) / 10 ** n;
@@ -41,6 +42,7 @@ export function sozdatLog() {
     for (const d of S.doma) for (const o of d.ochered) if (!videl.has(o)) { videl.add(o); if (o.pr || o.ry) continue; /* o.ry — планету поднял «Ряд», не жест; порох (svob.poroh) вылетел сам: в логе он событием poroh, не посылом */
       if (L.hody.length < K.hodov_max) L.hody.push([okr(S.t), d.vlad, d.id, o.v, o.ost + (o.dar || 0), ...(d.vlad === 1 && o.tx != null && !(o.cel >= 0) ? [okr(o.tx, 2), okr(o.ty, 2), okr(o.rb || 0, 2)] : [])]); else L.obrezano++; }
     for (const e of S.sob) {
+      if (e.tip === 'udar' && e.vlad === 1) { const J = S.doma.find(d => d.id === e.dom); if (J && J.tip === 'hq' && J.vlad === 2 && e.ost >= 0 && (L.yadro == null || e.ost < L.yadro)) L.yadro = okr(e.ost); }
       if (K.schitat.includes(e.tip)) { const kl = e.tip + '.' + (e.vlad || 0); L.schet[kl] = (L.schet[kl] || 0) + 1; continue; }
       if (L.sob.length >= K.sob_max) { L.obrezano++; continue; }
       const { tip, dom: dm, vlad, x, y, ...dop } = e, z = [okr(S.t), tip, dm == null ? -1 : dm, vlad || 0];

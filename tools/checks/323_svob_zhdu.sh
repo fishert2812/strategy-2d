@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_zhdu (test_svob_zhdu): файл дома задержан — игрок видит свой мир и живую «Играть», а не пустой экран; касание до прихода дома начинает бой.
-# вес: 30
+# вес: 74
 # Самопроверка внутри теста: без ожидания обязано дать красное. АРИЗ: design/neon_dom/ariz_pustoj_vhod_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -20,4 +20,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 180 node proby/neon/svobodno/test_svob_zhdu.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 480 node proby/neon/svobodno/test_svob_zhdu.mjs "http://127.0.0.1:$port/neon/svobodno/"

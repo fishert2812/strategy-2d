@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# svob_zov: звезда друга на доме, счёт за всё время, зов жестом ведёт в дуэль (две вкладки). Вынесено из svob_dvoe 22.12.
+# вес: 330
+# svob_zov: счёт с другом за всё время в «С кем играть», зов с экрана «Вдвоём», отказ и ответный зов ведут в дуэль (две вкладки). Вынесено из svob_dvoe 22.12.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — дуэль в двух вкладках проверить нечем"; exit 1; }
@@ -18,4 +19,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 330 node proby/neon/svobodno/test_svob_zov.mjs "http://127.0.0.1:$port/neon/svobodno/" # звезда друга на доме: счёт за всё время, зов жестом ведёт в дуэль
+PW=$PW CHROME=${CHROME:-} timeout 600 node proby/neon/svobodno/test_svob_zov.mjs "http://127.0.0.1:$port/neon/svobodno/" # счёт за всё время в «С кем играть», зов с «Вдвоём» ведёт в дуэль

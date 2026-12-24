@@ -15,7 +15,7 @@ export function zalp(S, D, iz, q, c) { const K = vkl(D); if (!K || !igla(K, q.rb
 // sim.js → svVyhod: искра несёт метку залпа
 export const iskra = o => o.ig ? (o.st ? { ig: 1, st: o.st } : { ig: 1 }) : {};
 // sim.js → prishel: удар в чужое Ядро не иглой — Ядро не ниже min (n0 — сколько было до удара)
-export function zamok(D, w, c, n0) { const K = vkl(D); if (K && c.tip === 'hq' && c.n < 0 && !w.ig) c.n = Math.max(c.n, Math.min(n0, K.min)); }
+export function zamok(D, w, c, n0, nol = 0) { const K = vkl(D); if (K && c.tip === 'hq' && c.n < nol + 1e-12 && !w.ig && (c.n < 0 || nol)) c.n = Math.max(c.n, Math.min(n0, K.min), nol); }
 // sim.js → shag: залп-ставка кончился, а Ядро стоит — стрелок уходит хозяину Ядра
 export function shag(S, D, zahvatit) { const K = vkl(D); if (!K || !S.stavki || !S.stavki.length || S.itog) return;
   for (let i = S.stavki.length - 1; i >= 0; i--) { const [k, iz, hq] = S.stavki[i]; if (S.voiny.some(w => w.st === k && !w.ubit) || S.doma.some(d => d.ochered.some(o => o.st === k))) continue;

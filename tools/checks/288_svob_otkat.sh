@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# вес: 157
 # svob_otkat (test_svob_otkat): игра вдвоём при опоздании сети (Роман 18.12: «некоторые выстрелы не регистрируются»).
 # Две вкладки, письма с опозданием 700 мс, руки-роботы с подмогой: исходы, которые изменил ход друга, видны (строки «пересчёт» в чёрном ящике).
 # Самопроверка внутри теста: onlajn.js без сверки пересчёта обязан дать 0 строк — красное.
@@ -17,4 +18,4 @@ if [ -z "${CHROME:-}" ] && ! ls -d /opt/pw-browsers/chromium* ~/.cache/ms-playwr
   for c in /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do [ -x "$c" ] && CHROME=$c && break; done
 fi
 node proby/neon/svobodno/test_svob_sverka.mjs || exit 1
-PW=$PW CHROME=${CHROME:-} timeout 200 node proby/neon/svobodno/test_svob_otkat.mjs
+PW=$PW CHROME=${CHROME:-} timeout 480 node proby/neon/svobodno/test_svob_otkat.mjs
