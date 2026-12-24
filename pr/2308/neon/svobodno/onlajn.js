@@ -5,17 +5,18 @@
 // которого оба уже сказали все свои ходы. Хозяин (позвал) главный: раз в snimok_tikov тактов шлёт снимок, и если у
 // друга поле разошлось, друг берёт снимок хозяина. Конец партии объявляет хозяин.
 // Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
-import { sozdat as sozdatDvoih } from './dvoih.js?b=16bbe60';
-import { sozdat as sozdatPolya } from './polya_dvoih.js?b=16bbe60';
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=16bbe60';
-import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=16bbe60';
-import { pryamo } from './pryamo.js?b=16bbe60';
-import { sozdatDruzej } from './druzya.js?b=16bbe60';
-import { tx } from './teksty.js?b=16bbe60';
-import { sozdat as sozdatSchet } from './schet.js?b=16bbe60';
-import { sozdat as sozdatPochtu } from './pochta.js?b=16bbe60';
-import { sozdat as sverka } from './sverka.js?b=16bbe60';
-import { osnova } from './ssylki.js?b=16bbe60';
+import { sozdat as sozdatDvoih } from './dvoih.js?b=6d6fed4';
+import { sozdat as sozdatPolya } from './polya_dvoih.js?b=6d6fed4';
+import { portalnye } from './vertushka_polya.js?b=6d6fed4';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=6d6fed4';
+import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=6d6fed4';
+import { pryamo } from './pryamo.js?b=6d6fed4';
+import { sozdatDruzej } from './druzya.js?b=6d6fed4';
+import { tx } from './teksty.js?b=6d6fed4';
+import { sozdat as sozdatSchet } from './schet.js?b=6d6fed4';
+import { sozdat as sozdatPochtu } from './pochta.js?b=6d6fed4';
+import { sozdat as sverka } from './sverka.js?b=6d6fed4';
+import { osnova } from './ssylki.js?b=6d6fed4';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -46,7 +47,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   let svezhie = [], pred = 0, znayu = 0, hnDo = 0, hodTik = -99, nadT = 0; const BK = O.bystryj || null, bystryjEst = () => !!(BK && pr && pr.bystryj && pr.bystryj() && performance.now() - slyshal < O.tiho_s * 1000);
   const bystro = m => { while (svezhie.length > BK.hodov) pred = svezhie.shift()[0]; return pr.bystro({ ...m, b: svezhie, pr: pred }); };
   // Поля и экран «Вдвоём» (polya_dvoih.js, dvoih.js; описание игры, раздел 02_vdvoem)
-  const KARTY = D.karty ? sozdatKarty(yasnyj(D.karty)) : null, QP = new URLSearchParams(location.search), POL = sozdatPolya({ KARTY, v: D.karty ? D.karty.v : 0, imennye: () => D.polya_vdvoem ? D.polya_vdvoem.spisok : [], sluchaj: () => crypto.getRandomValues(new Uint32Array(1))[0], adres: QP.get('polya') || '' });
+  const KARTY = D.karty ? portalnye(sozdatKarty(yasnyj(D.karty)), D.portalPolya, () => c.zakonySv && c.zakonySv().includes('sv_vertushka')) : null, QP = new URLSearchParams(location.search), POL = sozdatPolya({ KARTY, v: D.karty ? D.karty.v : 0, imennye: () => D.polya_vdvoem ? D.polya_vdvoem.spisok : [], sluchaj: () => crypto.getRandomValues(new Uint32Array(1))[0], adres: QP.get('polya') || '' });
   const ZNAKI = (o => o ? o.pravka.svob.vid.znaki.nabor : {})(D.opyty.find(o => o.k === 'sv_znaki')); let lbPl = null, poslednij = 0;
   const shliVezde = o => { if (pr) pr.poslat(o); return sv && sv.poslat(o); }; // «вышел», «пропал» — обеими дорогами
 
@@ -309,4 +310,4 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   window.__onlajn = { ON, DR, LB, MN, OT, sost: () => ({ stoit: MN.stoit(), z, schet: schet(), rol, kod, moj, vozvrat, sv, prinyato, put, putN, pr, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['16bbe60'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6d6fed4'] = 1;

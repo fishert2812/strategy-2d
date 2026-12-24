@@ -16,7 +16,7 @@ void main(){
   vec4 l=texture(L,u);float aw=smoothstep(.02,.85,l.r),dru=smoothstep(.02,.85,l.g);
   vec3 son=lest(pow(x,.85),c0,s1,s2,s3)+s1*h*.6+s1*zad*.5;                // спящая сеть: холодная и тихая
   vec3 moe=(lest(pow(x,.62),c0,c1,c2,c3)+c1*h*.85+c2*h*h*.4)*(.66+.46*l.r)+c1*zad*.25;       // разбуженная: тёплая, с дымкой
-  vec3 ego=lest(pow(x,.8),c0,dr*.35,dr,vec3(.9,1.,1.))+dr*h*.3;  // свет друга
+  vec3 ego=lest(pow(x,.8),c0,dr*.35,dr,vec3(1.,.94,.97))+dr*h*.3;  // свет друга
   // мысль идёт от дома к границе по нитям
   float r=distance(p,dom.xy),f=fract(r*2.2-t*.15+m*1.7),imp=smoothstep(0.,.05,f)*smoothstep(.22,.05,f);
   moe*=1.+imp*x*2.4;moe+=c2*imp*x*.5;son*=1.+imp*x*.5;
@@ -38,13 +38,14 @@ void main(){vec2 s=(a.xy-cam.xy)/cam.z;gl_Position=vec4(s.x*2.,-s.y*2./cam.w,0.,
   fa=fract(sin(dot(a.xy,vec2(12.9898,78.233)))*43758.5453)*6.283;
   float k=b.x>1.5&&b.x<2.5?1.+.08*sin(t*2.2):1.+.05*sin(t*.9+fa);gl_PointSize=a.z*ek.x/cam.z*a.w*k;q=b;}`;
 const FP = `#version 300 es
-precision highp float;in vec3 q;in float fa;out vec4 o;uniform float t,gas;uniform vec3 c2,c3,s2,s3,vr,dr;
+precision highp float;in vec3 q;in float fa;out vec4 o;uniform float t,gas;uniform vec3 c2,c3,s2,s3,vr,dr,ya;
 void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.8+fa);vec3 c;
   float luch=pow(abs(cos(atan(d.y,d.x)*3.+fa)),14.)*exp(-r*5.)*.5;                                   // узел не шарик: от ядра идут лучи
   if(q.x<.5){c=s3;a=exp(-r*r*30.)*.42+exp(-r*r*5.)*.1+q.y*exp(-r*r*2.5)*.12;}                         // спит
   else if(q.x<1.5){c=mix(c2,c3,exp(-r*r*9.));a=(exp(-r*r*46.)*1.3+exp(-r*r*6.)*.46+luch)*dy;         // мой
     a+=q.y*exp(-r*r*2.2)*.34;a*=1.+q.z*2.5;}
-  else if(q.x>2.5){c=mix(dr,vec3(.9,1.,1.),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
+  else if(q.x>3.5){c=mix(ya,vec3(.92,1.,1.),exp(-r*r*12.));a=(exp(-r*r*40.)*1.3+exp(-r*r*4.5)*.5+luch)*dy*(1.+q.z*2.5);} // я: цвет моего Ядра в бою
+  else if(q.x>2.5){c=mix(dr,vec3(1.,.94,.97),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
   else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*26.));a=exp(-r*r*36.)*1.3+exp(-r*r*3.6)*(.62+.16*sin(t*2.2))+luch;}  // зовёт
   a*=smoothstep(1.,.75,r)*(1.-gas*.8);o=vec4(c*a,a);}`;
 
@@ -74,7 +75,7 @@ export async function sozdatSet(holst, K, kartina) {
     for (const [x, y, r, k, s] of pyatna) { if (r <= 0) continue; const X = x * LW, Y = y * LW, R = r * LW, gr = kx.createRadialGradient(X, Y, 0, X, Y, R), c = k ? '0,255,0' : '255,0,0'; gr.addColorStop(0, `rgba(${c},${0.6 * s})`); gr.addColorStop(0.5, `rgba(${c},${0.3 * s})`); gr.addColorStop(1, `rgba(${c},0)`); kx.fillStyle = gr; kx.fillRect(X - R, Y - R, R * 2, R * 2); }
     g.bindTexture(g.TEXTURE_2D, L); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, kh);
   };
-  // tochki: [x, y, размер в мире, рост 0…1, вид 0 спит | 1 мой | 2 зовёт, страж 0|1, вспышка 0…1]
+  // tochki: [x, y, размер в мире, рост 0…1, вид 0 спит | 1 мой | 2 зовёт | 3 друг | 4 я, страж 0|1, вспышка 0…1]
   let nt = 0; A.tochki = t => { nt = t.length; g.bindBuffer(g.ARRAY_BUFFER, tb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(t.flat()), g.DYNAMIC_DRAW); };
   A.volna = (x, y, sila = 1, skor = K.volna.skor, zhizn = K.volna.zhizn) => { A.volny.push({ x, y, r: 0.0001, sila, skor, zhizn, t: 0 }); if (A.volny.length > 5) A.volny.shift(); };
   A.palec = null; // [x, y] в мире: свет под пальцем
@@ -98,10 +99,10 @@ export async function sozdatSet(holst, K, kartina) {
     g.bindBuffer(g.ARRAY_BUFFER, tb); const pa = g.getAttribLocation(Q, 'a'), pb = g.getAttribLocation(Q, 'b');
     g.enableVertexAttribArray(pa); g.vertexAttribPointer(pa, 4, g.FLOAT, false, 28, 0); g.enableVertexAttribArray(pb); g.vertexAttribPointer(pb, 3, g.FLOAT, false, 28, 16);
     g.uniform4fv(U(Q, 'cam'), c4); g.uniform2f(U(Q, 'ek'), holst.width, holst.height); g.uniform1f(U(Q, 't'), t); g.uniform1f(U(Q, 'gas'), A.gas);
-    for (const n of ['c2', 'c3', 's2', 's3', 'vr', 'dr']) g.uniform3fv(U(Q, n), cv(n));
+    for (const n of ['c2', 'c3', 's2', 's3', 'vr', 'dr', 'ya']) g.uniform3fv(U(Q, n), cv(n));
     g.drawArrays(g.POINTS, 0, nt); g.disableVertexAttribArray(pb);
   };
   A.ubrat = () => { const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['16bbe60'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6d6fed4'] = 1;

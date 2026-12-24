@@ -1,18 +1,17 @@
 // Проба меню «вся сеть»: поход — карта из одной живой вселенной, «Вдвоём» и «Игры» — другие места той же сети.
-import { sozdatSet } from './set.js?b=16bbe60';
-import { RAZMETKA } from './razmetka.js?b=16bbe60';
 const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElement(t); if (k) e.className = k; e.innerHTML = h; return e; };
 
 // sozdatMenyu(гнездо, { koren, sost, na }) — меню ничего не знает про бой: зовёт хозяина и ждёт ответа.
-//   sost — { n: взято боёв (после похода 81, 82…), zvuk, prodolzhit: ждёт недоигранный бой, druzya: [{ imya, kod, vSeti, schet: [мои, его] }] }.
+//   yaz — 'ru' или 'en'. sost — { n: взято боёв (после похода 81, 82…), zvuk, prodolzhit: ждёт недоигранный бой, druzya: [{ imya, kod, vSeti, schet: [мои, его] }] }.
 //   na — что зовёт меню: igrat(бой с нуля, повтор), vyzvat(друг, поле), otmena(), duel(друг, поле), pozvat(), igra(ключ), nastrojki().
 //   Ответы хозяина: M.vernulsya({ pobeda }) после боя похода, M.otvetil() когда друг принял зов, M.vernulsyaVdvoem({ pobeda }),
+//   M.sbros() если вместо боя открыт другой экран, M.igrat() — нажать главную кнопку,
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
-export async function sozdatMenyu(gnezdo, { sost, na = {} }) {
+export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ] = await Promise.all(['menyu.json?b=16bbe60', 'uzly.json?b=16bbe60'].map(f => fetch(adres(f)).then(r => r.json())));
-const S = K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=16bbe60'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=6d6fed4', 'uzly.json?b=6d6fed4'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=6d6fed4'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -63,9 +62,9 @@ const U = K.uzel;
 const ves = q => 0.8 + Math.min(1, q.w / 45) * 0.6;
 const sobratTochki = () => {
   const t = [], pohod = tab === 'pohod';
-  boi.forEach((q, i) => { const k = (q.strazh ? U.strazh : 1) * ves(q), v = Math.max(q.vsp, i === vybran ? 0.45 + 0.15 * Math.sin(T0 * 5) : 0); if (i < sost.n) t.push([q.x, q.y, U.moj * k, 0.4 + 0.6 * q.rost + v * 0.8, 1, +q.strazh, v]); else if (i === sost.n && pohod) t.push([q.x, q.y, U.zovet * k, 1, 2, +q.strazh, 0]); else t.push([q.x, q.y, U.spit * k, 1, 0, +q.strazh, 0]); });
+  boi.forEach((q, i) => { const k = (q.strazh ? U.strazh : 1) * ves(q), v = Math.max(q.vsp, i === vybran ? 0.45 + 0.15 * Math.sin(T0 * 5) : 0); if (i < sost.n) t.push([q.x, q.y, (i ? U.moj : U.zovet * 0.8) * k, 0.4 + 0.6 * q.rost + v * 0.8, i ? 1 : 4, +q.strazh, v]); /* первый узел — я: цвет моего Ядра */ else if (i === sost.n && pohod) t.push([q.x, q.y, U.zovet * k, 1, 2, +q.strazh, 0]); else t.push([q.x, q.y, U.spit * k, 1, 0, +q.strazh, 0]); });
   druzya.forEach((d, i) => t.push([d.x, d.y, U.zovet * (i === drug && !pohod ? 1 : 0.7), 1, 3, d.seti ? 1 : 0, d.vsp]));
-  if (!pohod && sost.n === 0) t.push([ya.x, ya.y, U.zovet * 0.8, 1, 1, 0, 0]);
+  if (!pohod && sost.n === 0) t.push([ya.x, ya.y, U.zovet * 0.8, 1, 4, 0, 0]);
   A.tochki(t); A.zov = pohod && sost.n < P.boev ? [boi[sost.n].x, boi[sost.n].y, 1] : tab === 'vdvoem' && zhdu && druzya[drug] ? [druzya[drug].x, druzya[drug].y, 1] : [0, 0, 0];
 };
 const sobratSvet = () => { const p = []; boi.forEach((q, i) => { if (i < sost.n) p.push([q.x, q.y, K.svet.r * (q.strazh ? 1.25 : 1) * q.rost, 0, 1]); }); druzya.forEach(d => p.push([d.x, d.y, 0.1, 1, d.seti ? 1 : 0.4])); if (sost.n === 0) p.push([ya.x, ya.y, 0.07, 0, 0.7]); A.svet(p); svetGryaz = false; };
@@ -85,11 +84,11 @@ const podpisi = () => {
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha} ${ds}`; }
   const d = druzya[drug], [vb, vi] = $('.vyzvat').children;
   $('.zag_v').innerHTML = S.vdvoem + (d ? `<div class="sch2"><i>${S.ty}</i><b>${d.schet[0]} : ${d.schet[1]}</b><i></i></div>` : ''); if (d) $('.zag_v .sch2').lastChild.textContent = d.imya;
-  vb.textContent = zhdu ? S.zhdem : d && d.seti ? S.vyzvat : S.ssylkoj; vi.textContent = zhdu ? S.otmena : d && d.seti ? S.polya[pole] : '';
+  mn.classList.toggle('vseti', druzya.some(q => q.seti)); vb.textContent = zhdu ? S.zhdem : d && d.seti ? S.vyzvat : S.ssylkoj; vi.textContent = zhdu ? S.otmena : d && d.seti ? S.polya[pole] : '';
   $('.vyzvat').classList.toggle('zhdu', !!zhdu);
 };
 $('.nachalo').textContent = S.nachalo; let imena = [];
-const podpisatDruzej = () => { imena.forEach(e => e.remove()); imena = druzya.map(d => { const e = el('div', 'imya'); e.textContent = d.imya; mn.insertBefore(e, $('.vspyshka')); return e; }); };
+const podpisatDruzej = () => { imena.forEach(e => e.remove()); imena = [...druzya, { imya: S.ty, ya: 1 }].map(d => { const e = el('div', d.ya ? 'imya ya' : 'imya'); e.textContent = d.imya; mn.insertBefore(e, $('.vspyshka')); return e; }); };
 const vybratDruga = i => { if (zhdu || zanyat) return; drug = i; druzya[i].vsp = 0.8; chipy(); podpisi(); kamTaba(); zvKas(i + 2); A.volna(druzya[i].x, druzya[i].y, 0.9); };
 $('.zag_i').textContent = S.igry;
 mn.querySelectorAll('.taby button').forEach(b => { b.lastElementChild.textContent = S[b.dataset.t]; b.onclick = () => smenitTab(b.dataset.t); });
@@ -154,7 +153,7 @@ gl.onclick = () => {
 
 // ——— кадр
 let tp = performance.now();
-let vidno = true;
+let vidno = true, gasnet = 0;
 const kadr = tn => {
   if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } const dt = Math.min(0.05, (tn - tp) / 1000); tp = tn; T0 += dt;
   if (hod) { hod.t += dt; const u = Math.min(1, hod.t / hod.dl), e = plav(u); cam.x = hod.ot.x + (hod.k.x - hod.ot.x) * e; cam.y = hod.ot.y + (hod.k.y - hod.ot.y) * e; cam.s = hod.ot.s * (hod.k.s / hod.ot.s) ** e; hod.f(u); if (u >= 1) { const h = hod; hod = null; Object.assign(cel, h.k); h.konec(); } }
@@ -163,7 +162,7 @@ const kadr = tn => {
   if (svetGryaz) sobratSvet(); sobratTochki();
   const gas = tab === 'igry' ? 0.62 : 0; A.gas += (gas - A.gas) * (1 - Math.exp(-dt * 4));
   A.ris(cam, T0, dt);
-  if (tab === 'vdvoem') druzya.forEach((q, i) => { const [x, y] = naEkran(q.x, q.y); imena[i].style.transform = `translate(${x + 22}px,${y - 30}px)`; imena[i].style.opacity = i === drug ? 1 : 0.55; });
+  if (tab === 'vdvoem') [...druzya, ya].forEach((q, i) => { const [x, y] = naEkran(q.x, q.y); imena[i].style.transform = `translate(${x + 22}px,${y - 30}px)`; imena[i].style.opacity = i === drug || q === ya ? 1 : 0.55; });
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
@@ -171,7 +170,9 @@ const poRazmeru = () => { if (vidno) razmer(); }; addEventListener('resize', poR
 mn.classList.add('gotovo'); requestAnimationFrame(kadr);
 return {
   koren: mn, K, boi, cam, cel, get sost() { return sost; }, get druzya() { return druzya; }, smenitTab,
-  pokazat(da = true) { vidno = da; mn.style.display = da ? '' : 'none'; if (da) razmer(); }, skryt() { this.pokazat(false); },
+  // скрыться — плавно: бой проступает сквозь тёплую вспышку нырка, а не встаёт стыком
+  pokazat(da = true) { clearTimeout(gasnet); const st = mn.style; if (da) { vidno = true; st.display = ''; st.transition = 'none'; st.opacity = 1; st.pointerEvents = ''; razmer(); return; } if (!vidno) return; st.transition = `opacity ${K.gasnet_s}s`; st.opacity = 0; st.pointerEvents = 'none'; gasnet = setTimeout(() => { vidno = false; st.display = 'none'; }, K.gasnet_s * 1000); },
+  skryt() { this.pokazat(false); },
   ubrat() { zhiv = false; removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
   obnovit(nov) { Object.assign(sost, nov); sost.n = Math.max(0, sost.n | 0); boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); svetGryaz = true; vybran = null; rasstavit(); podpisatDruzej(); chipy(); podpisi(); if (!zanyat) kamTaba(); },
   // бой похода кончился: победа в новом бою будит сеть вокруг узла
@@ -180,8 +181,12 @@ return {
     if (novaya) sost.n = nomer ?? sost.n + 1; if (rost) c.rost = 0; if (pobeda) { c.vsp = 1; zvPobeda(c.strazh); A.volna(c.x, c.y, 2, 0.5, 2); } else nota(-7, 0.7, 0.06, 0, 'triangle');
     podpisi(); if (novaya) { bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); } vynyrnut();
   },
+  // хозяин увёл игрока в свой экран вместо боя: меню встаёт как было, без возврата с итогом
+  sbros() { vBoyu = null; zhdu = false; hod = null; vsp.style.opacity = 0; zanyato(false); vybran = null; kamTaba(); Object.assign(cam, cel); podpisi(); },
+  igrat() { gl.click(); },
   otvetil() { const d = druzya[drug]; if (!zhdu || !d) return; zhdu = false; zanyato(true); podpisi(); nota(24, 0.8, 0.06); A.volna(d.x, d.y, 1.4, 0.3, 1.4); nyrnut(d, () => { na.duel && na.duel(d.kod ?? drug, pole); }); },
-  vernulsyaVdvoem({ pobeda }) { const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
+  // pobeda: true, false или null — бой не состоялся: счёт и свет не меняются
+  vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['16bbe60'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6d6fed4'] = 1;
