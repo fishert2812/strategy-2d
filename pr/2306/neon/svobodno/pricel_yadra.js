@@ -6,7 +6,7 @@
 // Тот же образ, что настоящий захват (zaliv.js): новый цвет идёт от точки входа, только до выстрела и бледно.
 // Обещание — «если соперник не ответит»: его ход и встречные искры прогноз не знает. Правил боя не трогает.
 // Числа — neon.json → svob.vid.bronya.pricel; без ключа у Ядра всё как раньше. Сторож — test_svob_pricel_yadra.mjs.
-import { bronya, vesVoina, dogon, szhatie, rPop, gotova, perezaryadVkl, zasadaVkl, zalpS, vesPromaha, vesFinala } from './sim.js?b=9c44d60';
+import { bronya, vesVoina, dogon, szhatie, rPop, gotova, perezaryadVkl, zasadaVkl, zalpS, vesPromaha, vesFinala } from './sim.js?b=46b5bfb';
 
 // Планету q уже берут: чужих искр, что летят в неё и ждут в очередях, больше её гарнизона с бронёй.
 const padet = (S, P, q) => { let u = 0; for (const w of S.voiny) if (!w.ubit && w.vlad !== q.vlad && (w.cel ?? w.v) === q.id) u += vesVoina(P, w, q); for (const d of S.doma) if (d.vlad && d.vlad !== q.vlad) for (const o of d.ochered || []) if (o.v === q.id) u += o.ost; return u > Math.max(0, q.n) * bronya(S, P, q); };
@@ -123,4 +123,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1),
     vid: () => ({ vidna: !!(m && m.visible), a, f, dolya: pr && cel ? pr.dolya : 0, hvatit: !!(pr && cel && pr.hvatit), minus: el && el.style.display !== 'none' ? el.textContent : '', storona: [ux, uy] }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['9c44d60'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['46b5bfb'] = 1;

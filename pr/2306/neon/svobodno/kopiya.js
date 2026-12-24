@@ -3,10 +3,10 @@
 // 1) просим браузер не стирать память; 2) после узла 3 зовём поставить игру на экран;
 // 3) после каждой партии кладём копию прогресса в тот же ящик, что у друзей, под тайным кодом (сервер не нужен);
 // код и ссылка-перенос возвращают прогресс на новом телефоне или в игре с экрана «Домой». Числа — neon.json (kopiya).
-import { svyaz, vkladki } from './svyaz.js?b=9c44d60';
-import { tx } from './teksty.js?b=9c44d60';
-import { osnova } from './ssylki.js?b=9c44d60';
-import { BLOKOV, UROVNEJ } from './blok.js?b=9c44d60';
+import { svyaz, vkladki } from './svyaz.js?b=46b5bfb';
+import { tx } from './teksty.js?b=46b5bfb';
+import { osnova } from './ssylki.js?b=46b5bfb';
+import { BLOKOV, UROVNEJ } from './blok.js?b=46b5bfb';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // без похожих букв и цифр: код читают глазами
 export const novyjKod = (r = crypto.getRandomValues(new Uint8Array(12))) => [...r].map(x => ABC[x % ABC.length]).join('');
@@ -62,4 +62,4 @@ export function sozdatKopiyu(c) { // c: D, Q
       + `<div class="kblok"><p>${TX('est_kod')}</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="${TX('vvedi')}">` + kn('kop_vvod', TX('zabrat')) + '<p id="kopsost"></p></div>' + kn('kop_nazad', TX('nazad'), true),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['9c44d60'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['46b5bfb'] = 1;
