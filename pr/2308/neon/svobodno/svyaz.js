@@ -40,4 +40,4 @@ export function vkladki(_, slushat, pisat, naPismo, naSost, zav = null) {
   const umer = () => zav && shli(zav.m, zav.t, true); window.addEventListener('pagehide', umer); // завещание: окно закрыли
   return { poslat(o, t = pisat, hranit = false) { shli(o, t, hranit); return true; }, steret(t) { localStorage.removeItem(H + t); }, gotov: () => true, zakryt() { window.removeEventListener('pagehide', umer); k.close(); } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;

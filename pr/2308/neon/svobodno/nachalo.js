@@ -88,4 +88,4 @@ export function sozdat(c) {
     zhdet: () => !!cv && tk < 0, idet: () => !!cv, t: () => tk, ubrat,
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;

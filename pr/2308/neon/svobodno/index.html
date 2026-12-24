@@ -75,7 +75,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .pfr { display: block; font-size: 16px; font-style: italic; opacity: 0.9; }
 #menu .vtor.ugol { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; min-width: 0; min-height: 44px; font-size: 15px; padding: 0 12px; background: rgba(25, 227, 255, 0.12); border-color: #19e3ff; box-shadow: 0 0 12px rgba(25, 227, 255, 0.5); } html[lang="en"] #menu .vtor.ugol:not(.lev) { font-size: 13px; line-height: 1.15; } /* игра вдвоём видна без прокрутки; английская подпись в две строки */ #menu .vtor.ugol.lev { right: auto; left: 8px; width: 44px; padding: 0; font-size: 22px; } #menu .lor { max-width: 340px; } #menu .nver { margin-top: -10px; font-size: 12px; letter-spacing: 1px; padding: 8px 24px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } body.lab #ostat { display: none; }
 #doroga { width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 5px; }
-.dr { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
+.dr:not(.gl) { /* .gl — кнопка нового меню с тем же именем класса: её это правило делало серой */ display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
 .dr i { font-style: normal; font-size: 24px; width: 32px; text-align: center; filter: grayscale(1); } .dr b { display: block; font-size: 15px; } .dr small { display: block; font-size: 12px; opacity: 0.75; }
 .dr.moj { opacity: 0.9; border-color: rgba(25, 227, 255, 0.6); background: rgba(25, 227, 255, 0.1); } .dr.moj i { filter: none; }
 .dr.boss { border-color: rgba(255, 210, 74, 0.7); } .dr.boss small { color: #ffd24a; }
@@ -555,7 +555,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(.sil, .svzn) { visibility: hidden; } /* полоса сил в первом бою видна (описание, раздел 10, 5) */
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js?b=f7e53c1"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=cfe4fd1"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -705,59 +705,74 @@ znaki.js
 znaki_nabor.js
 zvuk_vspyshki.js
 zvuki.js
+urovni_17.json
+vid_broska.js
+glavnyj_igry.js
+rezhimy/vhod.js
 `;
 const B = `../../zaplyv/three.module.min.js
-blok.js?b=f7e53c1
-dom.js?b=f7e53c1
-dom_neba_dannye.js?b=f7e53c1
-druzya.js?b=f7e53c1
-imena.js?b=f7e53c1
-ishod.js?b=f7e53c1
-karty.js?b=f7e53c1
-koloda.js?b=f7e53c1
-ekran_glavnyj.js?b=f7e53c1
-glavnyj_igry.js?b=f7e53c1
-menyu_v_igre.js?b=f7e53c1
-nastrojki_igry.js?b=f7e53c1
-projdennye_igry.js?b=f7e53c1
-ekran_projdennye.js?b=f7e53c1
-ekran_nastrojki.js?b=f7e53c1
-itog_igry.js?b=f7e53c1
-final_igry.js?b=f7e53c1
-final_zalp80.js?b=f7e53c1
-ekran_itog.js?b=f7e53c1
-yadro_lopaet.js?b=f7e53c1
-posled_liniya.js?b=f7e53c1
-ekran_igry.js?b=f7e53c1
-ekran_igry_sceny.js?b=f7e53c1
-dvoih.js?b=f7e53c1
-polya_dvoih.js?b=f7e53c1
-ekran_dvoih.js?b=f7e53c1
-ekran_s_kem.js?b=f7e53c1
-holst_ekranov.js?b=f7e53c1
-kletka.js?b=f7e53c1
-pole.js?b=f7e53c1
-merka.js?b=f7e53c1
-natyag.js?b=f7e53c1
-nebo_dyra.js?b=f7e53c1
-nebo_igroka.js?b=f7e53c1
-nebo_mir.js?b=f7e53c1
-pochta.js?b=f7e53c1
-pryamo.js?b=f7e53c1
-schet.js?b=f7e53c1
-sim.js?b=f7e53c1
-ssylki.js?b=f7e53c1
-stavka.js?b=f7e53c1
-strazhi.js?b=f7e53c1
-sverhnovaya.js?b=f7e53c1
-sverka.js?b=f7e53c1
-svyaz.js?b=f7e53c1
-teksty.js?b=f7e53c1
-um.js?b=f7e53c1
-urovni.js?b=f7e53c1
-utro.js?b=f7e53c1
-vhody.js?b=f7e53c1
-zakony_polya.js?b=f7e53c1`;
+blok.js?b=cfe4fd1
+dom.js?b=cfe4fd1
+dom_neba_dannye.js?b=cfe4fd1
+druzya.js?b=cfe4fd1
+imena.js?b=cfe4fd1
+ishod.js?b=cfe4fd1
+karty.js?b=cfe4fd1
+koloda.js?b=cfe4fd1
+ekran_glavnyj.js?b=cfe4fd1
+glavnyj_igry.js?b=cfe4fd1
+menyu_v_igre.js?b=cfe4fd1
+nastrojki_igry.js?b=cfe4fd1
+projdennye_igry.js?b=cfe4fd1
+ekran_projdennye.js?b=cfe4fd1
+ekran_nastrojki.js?b=cfe4fd1
+itog_igry.js?b=cfe4fd1
+final_igry.js?b=cfe4fd1
+final_zalp80.js?b=cfe4fd1
+ekran_itog.js?b=cfe4fd1
+yadro_lopaet.js?b=cfe4fd1
+posled_liniya.js?b=cfe4fd1
+ekran_igry.js?b=cfe4fd1
+ekran_igry_sceny.js?b=cfe4fd1
+dvoih.js?b=cfe4fd1
+polya_dvoih.js?b=cfe4fd1
+ekran_dvoih.js?b=cfe4fd1
+ekran_s_kem.js?b=cfe4fd1
+holst_ekranov.js?b=cfe4fd1
+kletka.js?b=cfe4fd1
+pole.js?b=cfe4fd1
+merka.js?b=cfe4fd1
+natyag.js?b=cfe4fd1
+nebo_dyra.js?b=cfe4fd1
+nebo_igroka.js?b=cfe4fd1
+nebo_mir.js?b=cfe4fd1
+pochta.js?b=cfe4fd1
+pryamo.js?b=cfe4fd1
+schet.js?b=cfe4fd1
+sim.js?b=cfe4fd1
+ssylki.js?b=cfe4fd1
+stavka.js?b=cfe4fd1
+strazhi.js?b=cfe4fd1
+sverhnovaya.js?b=cfe4fd1
+sverka.js?b=cfe4fd1
+svyaz.js?b=cfe4fd1
+teksty.js?b=cfe4fd1
+um.js?b=cfe4fd1
+urovni.js?b=cfe4fd1
+utro.js?b=cfe4fd1
+vhody.js?b=cfe4fd1
+zakony_polya.js?b=cfe4fd1
+vertushka.js?b=cfe4fd1
+vertushka_polya.js?b=cfe4fd1
+kasanie.js?b=cfe4fd1
+znaki_nabor.js?b=cfe4fd1
+rezhimy/vid.js?b=cfe4fd1
+rezhimy/tkan_rezhima.js?b=cfe4fd1
+tkan_polya.js?b=cfe4fd1
+pauza2/staraya/pauza.js?b=cfe4fd1
+pauza2/staraya/cena_palca.js?b=cfe4fd1
+pauza.js?b=cfe4fd1
+cena_palca.js?b=cfe4fd1`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
   const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }

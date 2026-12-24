@@ -73,4 +73,4 @@ export async function vosstanovitPokupki() {
   try { await N.restorePurchases(); await kupleno(N); } catch (_) {}
   return estBezReklamy();
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;

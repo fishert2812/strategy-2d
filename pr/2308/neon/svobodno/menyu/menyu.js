@@ -9,9 +9,9 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
 export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=f7e53c1', 'uzly.json?b=f7e53c1'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=cfe4fd1', 'uzly.json?b=cfe4fd1'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=f7e53c1'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=cfe4fd1'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -112,7 +112,7 @@ const vynyrnut = () => { kamTaba(); ehat({ ...cel }, K.vozvrat_s, u => { vsp.sty
 const otmenaZova = () => { if (zhdu) { zhdu = false; podpisi(); na.otmena && na.otmena(); } };
 $('.vyzvat').onclick = () => {
   const d = druzya[drug]; if (zanyat) return; if (zhdu) { otmenaZova(); return nota(-5, 0.3, 0.06, 0, 'triangle'); }
-  if (!d || !d.seti) { zvKas(5); return na.pozvat && na.pozvat(); }
+  if (!d || !d.seti) { zvKas(5); return na.pozvat && na.pozvat(d ? d.kod ?? drug : undefined); } // друг не в сети: ссылка именно ему
   zvNyrok(); A.volna(ya.x, ya.y, 1.4, 0.3, 1.6); zhdu = true; podpisi(); na.vyzvat && na.vyzvat(d.kod ?? drug, pole);
 };
 $('.shest').onclick = () => { zvTab(); na.nastrojki && na.nastrojki(); };
@@ -189,4 +189,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;

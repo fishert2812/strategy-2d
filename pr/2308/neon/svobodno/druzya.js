@@ -6,11 +6,11 @@
 // Друзья появляются сами — кто сыграл с тобой вдвоём; второй путь — ссылка «Добавь меня» (?drug_id=).
 // «В сети»: открытый телефон кладёт в ящик записку «я тут» (с хранением) в трубку s2d-neon/u/<номер>/s, а ящику
 // оставлено «завещание» — пропал без слов, ящик сам кладёт «не в сети». «Позвать» — письмо в трубку друга …/zov.
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=f7e53c1';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=cfe4fd1';
 
-import { tx } from './teksty.js?b=f7e53c1';
-import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=f7e53c1';
-import { osnova } from './ssylki.js?b=f7e53c1';
+import { tx } from './teksty.js?b=cfe4fd1';
+import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=cfe4fd1';
+import { osnova } from './ssylki.js?b=cfe4fd1';
 export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса), zovut(z) — друг зовёт в партию, obnovit() — список поменялся
   const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx; // profil — для проверки двумя окнами
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -48,7 +48,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   { const id = c.Q.get('drug_id'); if (id) dobavit({ id, im: c.Q.has('im') ? +c.Q.get('im') : null, imya: c.Q.get('imya') || tx(c.D.tekst, 'vdvoem.drug') }, true); }
   podkl();
   return {
-    ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })),
+    ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), nabor, dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })),
     zovi(id, kod, b, sl = '') { return sv && sv.poslat({ ot: { id: ya.id, im: ya.im, imya: moe() }, kod, b, t: Date.now(), ...(sl ? { sl } : {}) }, tr(id, 'zov')); }, // sl — слово о зове: '' зову, 'snyat' передумал; ответы: 'vidno', 'boj', 'zanyat', 'net'
     ubrat(id) { druzya = druzya.filter(d => d.id !== id); pisat(KD, druzya); podkl(); },
     drugoeImya() { ya.im = sluchajnoe(); pisat(KY, ya); zapiska(); return moe(); }, // приложение, кнопка у имени: другое имя из набора
@@ -62,4 +62,4 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     ssylka: () => `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`,
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;

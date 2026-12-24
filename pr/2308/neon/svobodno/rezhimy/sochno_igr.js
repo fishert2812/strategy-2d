@@ -2,7 +2,7 @@
 // Планета — то же упругое тело, что в походе (uprugo.js). Модуль слушает события боя и меняет только вид: край, сдвиг, размер, свет. Правил не меняет.
 // Главный миг каждой игры: срезанная ветка гаснет от среза к концу; база стреляет куском себя; стена — струна; взрыв Звезды толкает всех.
 // Галочка sv_sochno снята — все вызовы пустые, игра прежняя. Числа — sochno_igr.json.
-import { N, DU, mezhdu, tesno, plav, vsplesk, novoeTelo, vmyat, tolknut, kadrTela, zvuki } from '../uprugo.js?b=f7e53c1';
+import { N, DU, mezhdu, tesno, plav, vsplesk, novoeTelo, vmyat, tolknut, kadrTela, zvuki } from '../uprugo.js?b=cfe4fd1';
 
 export const vklyuchen = () => { const q = new URLSearchParams(location.search).get('sochno'); return q ? q === '1' : !!(window.__sochno && window.__sochno()); }; // window.__sochno ставит поход (sochno.js)
 const bugor = (kraj, ug, g, sh) => { for (let j = 0; j < N; j++) { let f = j * DU - ug; f -= Math.round(f / (2 * Math.PI)) * 2 * Math.PI; kraj[j] += g * Math.exp(-f * f / (sh * sh)); } }; // выступ или рана на краю
@@ -104,4 +104,4 @@ export function sozdat({ C, V, CVET, kakoj, zv, pokrasit, pravila }) {
     vid: () => ({ ...sch, zhivyh: tela.filter(b => b && b.zhiv).length, zhdut: zhdut.length, stena: stZh[1] || stZh[-1] }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7e53c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;
