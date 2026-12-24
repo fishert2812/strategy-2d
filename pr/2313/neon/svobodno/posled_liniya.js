@@ -35,4 +35,4 @@ export function sozdatLiniyu({ luch } = {}) {
 }
 // Поле в миг конца для экрана итога: r — радиус планеты на экране боя в клетках
 export const snimok = (S, r) => ({ doma: S.doma.map(d => ({ id: d.id, x: d.x, y: d.y, r: r(d), tip: d.tip, vlad: d.vlad })) });
-;(globalThis.__sb || (globalThis.__sb = {}))['fdef73f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6992678'] = 1;

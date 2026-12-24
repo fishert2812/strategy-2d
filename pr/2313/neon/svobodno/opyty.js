@@ -78,4 +78,4 @@ export function svodka(zhurnal, spisok, seichas, predel_s = 600) {
   const vse = zhurnal.map((z, i) => ({ z, i }));
   return { vsego: schet(vse), opyty: spisok.map(o => ({ k: o.k, imya: o.imya, s: schet(vse.filter(q => q.z.vkl && q.z.vkl[o.k])), bez: schet(vse.filter(q => q.z.vkl && q.z.vkl[o.k] === false)) })) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['fdef73f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6992678'] = 1;

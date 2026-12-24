@@ -9,9 +9,9 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
 export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=fdef73f', 'uzly.json?b=fdef73f'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=6992678', 'uzly.json?b=6992678'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=fdef73f'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=6992678'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -32,7 +32,7 @@ const ya = boi[0], mesta = []; for (const q of vse.filter(q => !boi.includes(q) 
 sost = { n: 0, zvuk: true, prodolzhit: false, druzya: [], ...sost }; sost.n = Math.max(0, sost.n | 0);
 let vIgre = false, fon = false, fonKam = null, tab = 'pohod', vybran = null, zanyat = false, svetGryaz = true, T0 = 0;
 let druzya = [], drug = 0, pole = 0, zhdu = false;
-const rasstavit = () => { const kto = druzya[drug] && druzya[drug].kod; /* выбранного друга помним по его коду: хозяин после боя ставит последнего соперника первым, и номер в списке указывал на другого */ druzya = sost.druzya.slice(0, mesta.length).map((d, i) => ({ ...d, seti: !!(d.vSeti ?? d.seti), schet: [...(d.schet || [0, 0])], x: mesta[i].x, y: mesta[i].y, vsp: 0 })); const gde = kto ? druzya.findIndex(d => d.kod === kto) : -1; drug = gde >= 0 ? gde : Math.min(drug, Math.max(0, druzya.length - 1)); };
+const rasstavit = () => { const kto = sost.vybrat || druzya[drug] && druzya[drug].kod; /* sost.vybrat — друг, с которым только что сыграли (его мог позвать и не игрок): после боя выбран он */ /* выбранного друга помним по его коду: хозяин после боя ставит последнего соперника первым, и номер в списке указывал на другого */ druzya = sost.druzya.slice(0, mesta.length).map((d, i) => ({ ...d, seti: !!(d.vSeti ?? d.seti), schet: [...(d.schet || [0, 0])], x: mesta[i].x, y: mesta[i].y, vsp: 0 })); const gde = kto ? druzya.findIndex(d => d.kod === kto) : -1; drug = gde >= 0 ? gde : Math.min(drug, Math.max(0, druzya.length - 1)); };
 rasstavit();
 
 // ——— звук: короткие щипки, без музыки
@@ -246,4 +246,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['fdef73f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6992678'] = 1;
