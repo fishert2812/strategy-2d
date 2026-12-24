@@ -1,7 +1,7 @@
 // «Сердце» (23.12, design/neon_svobodno/ariz_serdce_2312.md): Ядро того, у кого меньше планет, растёт быстрее (sim.js → dogon), и это видно на нём самом.
 // Внутри Ядра от середины к краю копится жар его цвета: дошёл до края — число прибавило, Ядро толкнулось. Чем больше отставание, тем ярче и чаще. Нет отставания, Сжатие или потолок — Ядро спокойно.
 // Новых фигур и летящих частиц нет: поток к Ядру слепые принимали за перестрелку. Правил модуль не меняет. Числа — svob.dogon.serdce; раздела нет — вид прежний.
-import { dogon, osadaRost, szhatie } from './sim.js?b=e26c140';
+import { dogon, osadaRost, szhatie } from './sim.js?b=f273b84';
 
 export const vkl = P => !!(P && P.svob && P.svob.dogon && P.svob.dogon.vkl && P.svob.dogon.serdce);
 // Во сколько раз Ядро d сейчас растёт быстрее обычного, с вычетом осады: жар не обещает лишнего; 1 — как обычно или не растёт вовсе.
@@ -30,4 +30,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, holst; K: S(), P(), radius(
     vid: () => Object.fromEntries(Object.entries(z).map(([id, q]) => [id, +(q.zh || 0).toFixed(2)])),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e26c140'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['f273b84'] = 1;

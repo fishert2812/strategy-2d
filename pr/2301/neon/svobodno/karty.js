@@ -2,7 +2,7 @@
 // Случай выбирает не места, а роли: середина, подступ к Ядру, край. Каждую роль играет деталь с замыслом, закон приходит туда, где ему есть работа.
 // Модуль без экрана, сети, часов и Math.random: iPhone и Android по одному зерну получают одно поле. Числа — karty.json.
 // Задаётся нижняя половина поля (y < 0), вторую строят sim.js и svAvtor поворотом (x, y) → (−x, −y): стороны равны по построению.
-import { rng } from './sim.js?b=e26c140';
+import { rng } from './sim.js?b=f273b84';
 
 // «Ясное поле» (sv_yasno): случайный бой берёт поля, которые роботы приняли без законов, и без «Лифта» (первый залп через портал сразу бил в чужое Ядро); законы этих полей снимает sluchaj.js. Список и секунды к нему — karty.json → yasno.
 export const yasnyj = KJ => KJ.yasno ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.yasno.boj }, sek: { ...KJ.sek, boj: KJ.yasno.sek } } : KJ;
@@ -101,4 +101,4 @@ export function sozdat(KJ) {
   const otpechatok = (rezhim = 'boj') => { let h = 2166136261; for (const z of KJ.zapas[rezhim] || []) { const s = JSON.stringify(karta(z, rezhim)); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); } return h >>> 0; }; // сверка запаса: любая правка деталей меняет число
   return { karta, sleduyushchaya, pohozhe, daleko, otpechatok };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e26c140'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['f273b84'] = 1;
