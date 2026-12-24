@@ -87,3 +87,7 @@
 .mn .tma_s{position:absolute;left:20px;right:20px;bottom:calc(var(--niz) + 118px);text-align:center;font-size:17px;font-weight:700;color:#fff;opacity:0;transition:opacity .5s;pointer-events:none}
 .mn.tma .tma_s{opacity:1;transition:opacity 1.2s .8s}
 .mn.tma .niz,.mn.tma .verh,.mn.tmaK .niz,.mn.tmaK .verh{opacity:0;transition:none}
+.mn .metka{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:14px;background:#120d28d9;border:1px solid #fff1;white-space:nowrap}
+.mn .metka.vid{opacity:1}
+.mn .metka b{font-size:14px;font-weight:700;color:#fff}
+.mn .metka i{font-style:normal;font-size:12px;font-weight:500;color:var(--tih)}
