@@ -17,10 +17,11 @@ const POROG = 10, POKOJ = 6;
 const CHEJ = ['эскиз, показанный Роману', 'прежний экран'];
 const KARTINKI = JSON.parse(readFileSync(new URL('./kartinki.json', import.meta.url), 'utf8'));
 const otpechatok = f => createHash('sha256').update(readFileSync(f)).digest();
+// neon_zv_urovni — победы: игра с галочкой sv_nachalo узнаёт по ним телефон, на котором уже играли, и без них открывает темноту первого входа
 const PROGRESS = {
   novichok: {},
-  seredina: { neon_blok: { blok: 7, uroven: 3, boss: 0 }, neon_partij: 60 },
-  proshel: { neon_blok: { blok: 16, uroven: 0, boss: 0 }, neon_partij: 198, neon_final_vid: 1, neon_final: '2026-12-22', neon_prolet: 1 },
+  seredina: { neon_blok: { blok: 7, uroven: 3, boss: 0 }, neon_partij: 60, neon_zv_urovni: { 1.1: 3 } },
+  proshel: { neon_blok: { blok: 16, uroven: 0, boss: 0 }, neon_partij: 198, neon_final_vid: 1, neon_final: '2026-12-22', neon_prolet: 1, neon_zv_urovni: { 1.1: 3 } },
 };
 
 const pw = process.env.PW ? await import(process.env.PW) : createRequire(import.meta.url)('playwright');
@@ -80,8 +81,10 @@ async function snyat(url, papka) {
       kadry[ekran] = put;
     };
     await p.goto(url);
-    await p.waitForFunction(() => { if (document.querySelector('.dv.gv:not([hidden]) [data-k="glav"]')) return !document.querySelector('#zagruzka'); /* новый главный экран: прежний дом под ним не строится */ const n = window.__neon && window.__neon.nebo; const i = n && n.A && n.A.info(), k = i && i.set && i.set.tkan; return i && i.rezhim === 'dom' && i.vse === 1 && (!k || (k.celaya && k.mir_ms > 0)); /* ткань сети считается в стороне: судим готовую, а не набросок */ }, null, { timeout: 60000 });
+    await p.waitForFunction(() => { if (document.querySelector('.dv.gv:not([hidden]) [data-k="glav"], #nachalo')) return !document.querySelector('#zagruzka'); /* новый главный экран: прежний дом под ним не строится */ const n = window.__neon && window.__neon.nebo; const i = n && n.A && n.A.info(), k = i && i.set && i.set.tkan; return i && i.rezhim === 'dom' && i.vse === 1 && (!k || (k.celaya && k.mir_ms > 0)); /* ткань сети считается в стороне: судим готовую, а не набросок */ }, null, { timeout: 60000 });
     await p.waitForTimeout(1500);
+    // Телефон без побед (галочка sv_nachalo) дома не видит: первым стоит экран темноты. Это другой экран, у него своё имя и свой паспорт
+    if (await p.locator('#nachalo').count()) { await kadr('nachalo_' + kto); return c.close(); }
     // Новый главный экран дышит и сам меняет 5–7 % клеток (замер 23.12, поход пройден), мерка покоя 6 % его не ловит. Мерку не трогаем: ставим часы на одну и ту же миллисекунду, и у всех версий один и тот же вдох (0,0 % между кадрами)
     const projd = p.locator('.dv.gv:not([hidden]) [data-k="projdennye"]'), novyj = await projd.count() > 0, zamri = ms => novyj && p.evaluate(ms => window.__chasy.stop(ms), ms);
     await zamri(1e6);

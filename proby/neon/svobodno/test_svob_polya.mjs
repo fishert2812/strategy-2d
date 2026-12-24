@@ -7,6 +7,7 @@ import { novayaPartiya, svAvtor, rPop, vidno, luch } from './sim.js';
 import { vybrat, primenit } from './opyty.js';
 import * as BL from './blok.js';
 import * as UR from './urovni.js';
+import { vkl } from './test_pom_galki.mjs';
 import { sopernik, nastroit, sektor, rostSektora, chervoUzla, urokUzla, hozyain, stol } from './lestnica.js';
 const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url))), RAW = J('neon.json'), PR = RAW.svob.portal.r;
 // Зазоры от видимого края планеты (rPop) до края камня и портала — те же числа, что у генератора (recepty_sv.json → obshchee). Ноль и меньше — красное: камень не прячется под планетой и не касается её края.
@@ -49,14 +50,16 @@ function putZerkala(S, P, z) { const H1 = S.doma.find(d => d.tip === 'hq' && d.v
   const doma = S.doma.map(d => ({ ...d, ochered: [], vlad: d === H2 ? 2 : d === H1 ? 1 : m === 'start' ? d.vlad : m === 'svoi' ? 1 : d.y <= 0 ? 1 : 0 })), S2 = { ...S, doma, t: 0 }, naj = xy => doma.find(d => Math.hypot(d.x - xy[0], d.y - xy[1]) < 1e-6);
   const src = naj(z.put.iz), T = naj(z.put.v); if (!src || !T) return false; const q = luch(S2, P, src, ...(z.put.cel || [z.s * P.pole.shir - T.x, T.y])); return /* put.cel — точка прицела, если путь идёт ещё и порталом (бой 2.4 «Выход в спину») */ q.dom === T.id && q.usil > 1; }
 let zerkal = 0, sZerk = 0;
-const UJ = J('urovni.json'), UK = UR.razvernut(J('urovni_k.json'), 'rovnyj'); let sSv = 0, sNull = 0, pustyh = 0, kamnej = 0, portalov = 0, polej = 0;
+const UJ = J('urovni.json');
+const V17 = vkl('sv_pravila17'), F17 = J('urovni_17.json'), iz17 = (U, b) => V17 && U === UJ && !!(b.boss ? F17.strazhi[b.boss] : (F17.bloki[b.blok] || {})[b.uroven + 1]) /* причина пустых мест этого файла — в его шапке */; if (V17) UR.nalozhit17(UJ, RAW, F17); // поля похода — те, что видит игрок (main.js при загрузке): с галочкой sv_pravila17 сверху лежат поля 17 декабря
+const UK = UR.razvernut(J('urovni_k.json'), 'rovnyj'); let sSv = 0, sNull = 0, pustyh = 0, kamnej = 0, portalov = 0, polej = 0;
 // Первая цель поля: от Ядра видна ничья планета; ничьих нет — своя планета или Ядро видят Ядро соперника.
 const pervCel = (S, P) => { const H1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), H2 = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), nich = S.doma.some(d => d.vlad === 0), t0 = S.t; const da = [0, 2, 4, 6].some(t => { S.t = t; return nich ? S.doma.some(d => d.vlad === 0 && vidno(S, P, H1, d)) : S.doma.some(a => a.vlad === 1 && vidno(S, P, a, H2)); }); S.t = t0; return da; };
 for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK, ['myagkij', 'rovnyj', 'tugoj']]]) for (const blk of MESTA) {
   const u = UR.uroven(U, blk), k = `${imya} ${kl(blk)}`; if (!ok(u && 'sv' in u, `${k}: нет sv`)) continue; if (!ok(u.sv !== null || blk.blok === 1 && !blk.boss, `${k}: sv: null вне блока 1`)) continue;
   if (U === UJ) { if (u.sv) { sSv++; const F = svAvtor(u.sv); kamnej += F.kamni.length; portalov += F.portaly.length; if (!F.kamni.length && !F.portaly.length) pustyh++; } else sNull++; }
   if (blk.boss) ok('sv2' in u, `${k}: у второго поля стража нет sv2`);
-  if (u.sv && !u.sv.kamni.length && !u.sv.portaly.length) ok(!!u.sv.pochemu, `${k}: пустое sv без причины`);
+  if (u.sv && !u.sv.kamni.length && !u.sv.portaly.length) ok(!!u.sv.pochemu || iz17(U, blk), `${k}: пустое sv без причины`);
   for (const v of vary) for (const faza of blk.boss ? [0, 1] : [0]) { const b = { ...blk, faza }, { S, P } = partiya(U, b, v), m = `${k}${v ? ' ' + v : ''}${faza ? ' поле 2' : ''}`, uf = UR.uroven(U, b, v); polej++;
     const VR = (S.kamni || []).filter(q => q.strazh), S0 = { ...S, kamni: (S.kamni || []).filter(q => !q.strazh) }; if (VR.length) { vorot++; const VB = vorotaBedy(S, P, VR); ok(blk.boss && !VB.length, `${m}: ${VB[0]}`); } // ворота стража (strazhi.js) — не камни поля: правила поля им не годятся, у них своё
     ok(sled(S0) === sled(svAvtor(uf.sv, P)), `${m}: в партии не поле автора`);
@@ -70,9 +73,9 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
     ok(sled(partiya(U, b, v).S) === sled(S) && sled(partiya(U, b, v, 12345).S) === sled(S), `${m}: реванш даёт другое поле`);
     ok(pervCel(S, P), `${m}: от Ядра не видно ни одной ничьей планеты` + (S.doma.some(d => d.vlad === 0) ? '' : ' (ничьих нет — тогда своя планета или Ядро обязаны видеть Ядро соперника)')); } }
 // Поле без ничьих планет (бой 1.1 «Последний удар», 18.12): первая цель — Ядро соперника, его обязана видеть своя планета или Ядро. Самопроверка: глыба между ними — красное.
-{ const { S, P } = partiya(UJ, MESTA[75], null), VR = S.kamni.filter(q => q.strazh), D1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), D0 = S.doma.find(d => d.tip !== 'hq'); ok(vorot >= 8 && VR.length > 0, `ворот у стража 1 нет (полей с воротами ${vorot})`);
+if (V17) ok(vorot === 0, `по правилам 17 декабря ворот у стражей нет, а на полях их ${vorot}`); else { const { S, P } = partiya(UJ, MESTA[75], null), VR = S.kamni.filter(q => q.strazh), D1 = S.doma.find(d => d.tip === 'hq' && d.vlad === 1), D0 = S.doma.find(d => d.tip !== 'hq'); ok(vorot >= 8 && VR.length > 0, `ворот у стража 1 нет (полей с воротами ${vorot})`);
   ok(vorotaBedy(S, P, VR.map(k => ({ ...k, cx: D1.x, cy: D1.y }))).length > 0, 'самопроверка: ворота вокруг Ядра игрока не дали красного'); ok(vorotaBedy(S, P, VR.map(k => ({ ...k, R: Math.hypot(D0.x - k.cx, D0.y - k.cy) }))).length > 0, 'самопроверка: ворота сквозь планету не дали красного'); }
-{ const { S, P } = partiya(UJ, MESTA[0], null); ok(S.doma.filter(d => d.vlad === 0 && Math.abs(d.x) < 1e-6).length >= 2, 'бой 1.1 «Шашлык»: две ничьи планеты на прямой «Ядро — Ядро» (один залп прошивает обе)'); ok(!pervCel({ ...S, kamni: [{ cx: 0, cy: 0, r: 4 }] }, P), 'самопроверка: поле без ничьих планет с глыбой перед Ядром соперника прошло проверку первой цели'); }
+if (!V17) /* с галочкой sv_pravila17 бой 1.1 — «Первая нить» с уроком 17 декабря */ { const { S, P } = partiya(UJ, MESTA[0], null); ok(S.doma.filter(d => d.vlad === 0 && Math.abs(d.x) < 1e-6).length >= 2, 'бой 1.1 «Шашлык»: две ничьи планеты на прямой «Ядро — Ядро» (один залп прошивает обе)'); ok(!pervCel({ ...S, kamni: [{ cx: 0, cy: 0, r: 4 }] }, P), 'самопроверка: поле без ничьих планет с глыбой перед Ядром соперника прошло проверку первой цели'); }
 // Свободная игра (без уровня): прежняя случайная расстановка — разные семена дают разные поля.
 { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); delete P.svUr; const a = new Set(); for (let s = 1; s <= 8; s++) a.add(sled(novayaPartiya(P, s))); ok(a.size > 3, 'свободная игра потеряла случайные камни и порталы'); }
 // Самопроверка: камень на планете и сломанное зеркало обязаны дать красное.
@@ -90,6 +93,8 @@ for (const [imya, U, vary] of [['urovni.json', UJ, [null]], ['urovni_k.json', UK
     ok(putZerkala(partiya(UJ, b14, null).S, Q.P, z) && !putZerkala(Q.S, Q.P, sdv.zerkala[0]), 'самопроверка: зеркало боя ' + (b14.blok + '.' + (uI + 1)) + ' не на пути — путь не дал красного'); } } ok(S.kamni.length > 0 && !zerkalno(S2), 'самопроверка: сломанное зеркало не дало красного');
   const S3 = { ...S, portaly: [...S.portaly, { x: S.portaly.length ? S.portaly[0].x : 0, y: 0.01, para: 0, cv: 0 }] }; ok(!zerkalno(S3) || bedy(S3, P).length > 0, 'самопроверка: лишний портал не дал красного'); void u; }
 // Закон боя (поле уровня zakon, design/neon_svobodno/ariz_urovni_metodika_1812.md): бой включает свой закон только у себя — у соседнего боя и в общих числах игры (вдвоём, свободная игра) он выключен. Самопроверка: бой без поля zakon закон не включает.
+if (V17) { const U0 = J('urovni.json'), z = MESTA.filter(b => !b.boss && (UR.uroven(U0, b) || {}).zakon), P0 = JSON.stringify(RAW.svob); // законов в уровнях 17 декабря не было: и на нынешних полях с законом он молчит
+  ok(z.length > 0, 'в urovni.json нет ни одного боя с законом — проверять нечем'); for (const b of z) for (const k of [].concat(UR.uroven(U0, b).zakon)) ok(!(partiya(U0, b, null).P.svob[k] || {}).vkl, `${kl(b)}: по правилам 17 декабря закон боя ${k} обязан молчать`); ok(!MESTA.some(b => (UR.uroven(UJ, b) || {}).zakon && iz17(UJ, b)), 'в полях 17 декабря нашёлся закон боя'); ok(JSON.stringify(RAW.svob) === P0, 'закон боя утёк в общие числа игры (RAW.svob)'); } else
 { const zak = [], P0 = JSON.stringify(RAW.svob); for (const b of MESTA.filter(b => !b.boss)) { const u = UR.uroven(UJ, b); if (!u || !u.zakon) continue; const { P } = partiya(UJ, b, null); for (const k of [].concat(u.zakon)) { zak.push(k); ok(P.svob[k] && P.svob[k].vkl === true, `${kl(b)}: закон боя ${k} не включился`); } }
   ok(zak.length > 0, 'в походе нет ни одного боя с законом (zakon)'); ok(JSON.stringify(RAW.svob) === P0, 'закон боя утёк в общие числа игры (RAW.svob)');
   for (const k of new Set(zak)) { const b = MESTA.find(b => !b.boss && !(UR.uroven(UJ, b) || {}).zakon); ok(!partiya(UJ, b, null).P.svob[k].vkl, `самопроверка: закон ${k} включён и в бою ${kl(b)} без поля zakon`); } }
