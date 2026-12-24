@@ -101,6 +101,7 @@ export async function sozdatSet(holst, K, kartina) {
     for (const n of ['c2', 'c3', 's2', 's3', 'vr', 'dr']) g.uniform3fv(U(Q, n), cv(n));
     g.drawArrays(g.POINTS, 0, nt); g.disableVertexAttribArray(pb);
   };
+  A.ubrat = () => { const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['c0014c2'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['679473c'] = 1;

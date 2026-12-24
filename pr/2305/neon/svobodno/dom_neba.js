@@ -3,12 +3,12 @@
 // Победил — его мир опускается под палец, прежний падает в галактику. Проиграл — на чужом мире остаётся твой свет (neon_dom_dolya).
 // Кнопки — те же, что в меню (main.js): модуль только ставит их на тела неба, поэтому все правила запуска боя остаются в main.js.
 // Числа — neon.json → nebo_dom, слова — tekst.nebo_dom. Рисование: nebo_mir.js, nebo_dyra.js, nebo_igroka.js; данные боя и друга — dom_neba_dannye.js.
-import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=c0014c2';
-import { dyra, DK } from './nebo_dyra.js?b=c0014c2';
-import { tumannost, zvezdy, galaktika, pyatno, CVS } from './nebo_igroka.js?b=c0014c2';
-import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=c0014c2';
-import { sozdat as vhody } from './vhody.js?b=c0014c2';
-import { sozdat as sozdatVsk } from './vspyshka.js?b=c0014c2';
+import { shar, gotov, gotovit, karta } from './nebo_mir.js?b=679473c';
+import { dyra, DK } from './nebo_dyra.js?b=679473c';
+import { tumannost, zvezdy, galaktika, pyatno, CVS } from './nebo_igroka.js?b=679473c';
+import { dannye, NOM, KLYUCHI } from './dom_neba_dannye.js?b=679473c';
+import { sozdat as vhody } from './vhody.js?b=679473c';
+import { sozdat as sozdatVsk } from './vspyshka.js?b=679473c';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a)), vyhod = t => 1 - Math.pow(1 - t, 3);
 const tyazh = t => { const s = 1 - Math.pow(1 - t, 1.55); return s * s * s * (s * (6 * s - 15) + 10); }; // тяжёлый разгон, долгая посадка
 const ROZ = [255, 61, 139], GOL = [37, 224, 255], ZOL = [255, 200, 110], cvet = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -188,4 +188,4 @@ export function sozdat(o) {
     info: () => ({ set: SE && SE.info(), kletka: si && { u: si.u, vid: si.vid, x: si.x, y: si.y, k: si.k, gde: si.k && SE.kletka(d, si.k) }, rezhim, kadrov, vse: K.vse, dvizh: dv.length, vhody: VH && VH.info(), ochered: och.length, ya: ya && { k: ya.k, vid: ya.vid, x: ya.x, y: ya.y, r: ya.r }, op: op && { k: op.k, vid: op.vid, x: op.x, y: op.y, r: op.r, zarya: op.zarya, para: op.para && op.para.map(t => t.k), sliv: op.sliv }, utr: utr && { x: utr.x, y: utr.y, para: utr.para.map(t => t.k) }, orb: orbN, slovo: t0 - slovoT < N.zavtra.slovo_s ? slovo : '', vzyata: vzT && vzT.s, gor: { ...gor }, luny: luny.map(q => ({ tip: q.tip, rk: q.rk, imya: q.imya, pod: q.pod, x: q.x, y: q.y })), imya: d && d.boj.imya, pod: d && d.boj.pod, n: d && d.n, pole: pole.length, ne: K.nebo, vsk: !!vsk }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['c0014c2'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['679473c'] = 1;
