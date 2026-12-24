@@ -24,4 +24,4 @@ export function zashchita(renderer) {
     }
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;

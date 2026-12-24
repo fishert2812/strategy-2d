@@ -29,4 +29,4 @@ export function sozdat(GS, K) { // GS: THREE; K: svoj() — свои числа 
     vid: () => { const kam = K.kamni() || []; return { vt: vt.length, sjel: kam.map(q => +(q.sjel || 0).toFixed(2)) }; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;

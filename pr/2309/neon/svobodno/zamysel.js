@@ -64,4 +64,4 @@ export const ZAMYSLY = {
   // Зонт: перед Ядром глухая стена, бока открыты. Середина до Ядра не достаёт, но от неё ближе к обоим бокам
   holm(m, ch) { const s = m.znak(), x = m.mezh(2.9, 3.6); pl(m, s * x, -m.mezh(3, 4.4)); pl(m, -s * x, -m.mezh(1.4, 3.2), m.odin([FERMA, PUSHKA]), m.G.daleko); seredina(m, TURBO, m.G.daleko); if (m.da(0.5)) pl(m, s * m.mezh(0.9, 1.5), -m.mezh(1.2, 2), PUSHKA, m.G.daleko); vorota(m, { ...ch, stena_ugol: ch.zont }, []); },
 };
-;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;

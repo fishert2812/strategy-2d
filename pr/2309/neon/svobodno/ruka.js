@@ -69,4 +69,4 @@ export function portal(e, t, Z) {
 export function pushka(e, Z) { const G = Z && Z.gasit; return G && e.vlad === 1 && e.kto === 2 ? { imya: 'gasit', f0: G.ton[0], f1: G.ton[1], dl: G.dl, gr: G.gr, vid: 'triangle' } : null; }
 // Звено прошивки nP (0, 1, 2…): микротряска растёт с цепью до потолка, вибрация — «тк» на каждое звено.
 export function zveno(nP, Z) { const O = Z && Z.proshivka; return O ? { tryaska: Math.min(O.tryaska_max, O.tryaska * (1 + nP)), vibro: O.vibro } : { tryaska: 0, vibro: 0 }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;

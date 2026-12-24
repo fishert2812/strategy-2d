@@ -2,8 +2,8 @@
 // Роман 23.12: «есть какие то скрытые правила - они не ясны вообще». Залп вылетает за vylet секунд, а камень за это время уходит: прицел обещал одно, выходило другое.
 // Планета, куда придёт залп, отзывается светом. Теперь так же отвечает и камень, который залп съест: разгорается весь, тем ярче, чем больше искр в нём погаснет.
 // И число «N✦» считает только те искры, что пройдут мимо камня. Правил боя модуль не меняет. Числа — karty.json → kamni.
-import { luch } from './sim.js?b=614e3d6';
-import { sozdat as sozdatTkan } from './pregrada.js?b=614e3d6';
+import { luch } from './sim.js?b=cd3dd32';
+import { sozdat as sozdatTkan } from './pregrada.js?b=cd3dd32';
 // Путь залпа по частям: первая искра, средние, последняя. Чистая функция: её же проверяет test_svob_kamni.mjs настоящим залпом.
 // w — ширина веера (как у залпа, sim.js → veer): искры расходятся вбок, и движущийся край стены съедает часть веера, хотя средняя линия проходит. luchi — на сколько лучей делить веер.
 export const polet = (S, P, d, tq, vylet, w = 0, luchi = 1) => vylet.flatMap(dt => { const n = w ? luchi : 1, cel = tq.cel == null ? -1 : tq.cel, dx = tq.x - d.x, dy = tq.y - d.y;
@@ -20,12 +20,12 @@ export function sozdat({ THREE, K, S, P, est, vid, kamenXY, fajl }) {
   const hodyat = () => !!(S().kamni || []).some(k => k.w);
   const blizhe = (x, y, t) => { let q = null, b = Infinity; for (const c of vid().kamni) { const p = kamenXY(c.k, t), r = Math.hypot(p.x - x, p.y - y) - c.k.r; if (r < b) { b = r; q = c; } } return b < 0.4 ? q : null; };
   let pam = null; // прогноз залпа за кадр спрашивают число, отзыв планеты и камень: считаем один раз
-  const zalpom = (d, tq, w) => { const kl = [d.id, tq.x, tq.y, tq.cel, w, S().t, K.luchej].join(); if (!pam || pam.S !== S() || pam.kl !== kl) pam = { S: S(), kl, L: polet(S(), P(), d, tq, K.vylet, hodyat() ? w : 0, K.luchej) }; return pam.L; };
+  const zalpom = (d, tq, w) => { const kl = [d.id, tq.x, tq.y, tq.cel, w, S().t, K.luchej].join(); if (!pam || pam.S !== S() || pam.kl !== kl) pam = { S: S(), kl, L: polet(S(), P(), d, tq, hodyat() ? K.vylet : [0], w, K.luchej) }; return pam.L; };
   const pridet = (L, c0) => L.filter(l => l.dom === c0).length / L.length;
   return {
     tkan: TK,
-    // какой долей залпа планета под прицелом отзовётся: больше половины съест уходящая глыба — планета молчит, горит глыба
-    otzyv(d, tq, dom, w) { if (!est() || dom < 0 || !hodyat()) return 1; const k = pridet(zalpom(d, tq, w), dom); return k > 0.5 ? k : 0; },
+    // какой долей планета отзовётся: из искр, что летят к ней, слишком много съедят камни — она молчит, горит камень. Так же молчит соседка, куда попадёт одна искра с края веера
+    otzyv(d, tq, dom, w) { if (!est() || dom < 0 || !(S().kamni || []).length) return 1; const L = zalpom(d, tq, w), a = L.filter(l => l.dom === dom).length, k = a / (a + L.filter(l => l.konec === 'kamen').length || 1); return k > K.otzyv_ot ? k : 0; },
     udar(e) { if (!est() || !vid() || !TK) return; const q = blizhe(e.x, e.y, S().t); if (q) vzyat(q, e, 0).ud = 1; }, // искра погасла о преграду — та вспыхнула и цела
     // доля залпа, которую не съест уходящий камень; сама доля веера — дело zalp.js
     dojdet(d, tq, c0, w) { if (!est() || c0 < 0 || !hodyat()) return 1; const L = zalpom(d, tq, w), n = L.length / K.vylet.length, seichas = pridet(L.slice(0, n), c0); return seichas ? pridet(L, c0) / seichas : 1; }, // доля веера в этот миг уже посчитана в zalp.js, здесь — во сколько раз её изменит движение; просвет открывается — больше единицы
@@ -37,4 +37,4 @@ export function sozdat({ THREE, K, S, P, est, vid, kamenXY, fajl }) {
     vid: () => [...svet.values()].map(z => +z.a.toFixed(2)),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;

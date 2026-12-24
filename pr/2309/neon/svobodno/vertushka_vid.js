@@ -1,6 +1,6 @@
 // Вид «Портала-пушки» (правило — vertushka.js, числа — neon.json → svob.vertushka.vid).
 // У выхода по кругу идёт яркое дуло со снопом света. Палец на портале — сноп пары тянется туда, куда придёт залп. Залп вышел — сноп замирает и гаснет.
-import { ugol, zaryad } from './vertushka.js?b=614e3d6';
+import { ugol, zaryad } from './vertushka.js?b=cd3dd32';
 export function sozdat({ THREE, holst }, c) { // c: S(), P(), list(map, порядок) — лист света, svet — картинка мягкого света, CV, BELYJ
   let snop = null, chas = 0, Sb = null, vidno = false; const listy = [], vyshli = new Map(), pric = new Map(); // vyshli: выход → последний залп; pric: выход → прицел этого кадра
   // Сноп света, как у маяка: у дула узкий и яркий, дальше шире, к концу сходит на нет языком света; края мягкие, по середине белая жила. Рисуется один раз.
@@ -28,4 +28,4 @@ export function sozdat({ THREE, holst }, c) { // c: S(), P(), list(map, поря
     sost: () => ({ vyhody: listy.filter(Boolean).length, vidno, vyshlo: vyshli.size }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;
