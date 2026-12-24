@@ -1,7 +1,7 @@
 # Strategy 2D — для тредов
 
 - **Живая игра — «Неон» (proby/neon, Three.js).** Сначала proby/neon/README_DLYA_ISPOLNITELYA.md. Что дальше: design/doska.md.
-- **Какая игра нужна: docs/igra.md**, одна страница словами Романа. Это цель, не чертёж.
+- **До работы прочти три листа**: docs/igra.md (какая игра), docs/vid.md (как выглядит), docs/ugrozy.md (что её портит). Это цель и вкус, не чертёж.
 - **Правка игры (proby/neon/**, не тесты) начинается с документа АРИЗ**: design/<тема>/ariz_<имя>.md по шаблону docs/ariz_shablon.md, до сборки. Держит шаг `ariz` (L166). Правка по старому документу — строка «АРИЗ: путь» в коммите.
 - Правила: docs/pravila_proekta.md. Причины, проверки, старая игра на Godot: docs/spravochnik.md.
 - Приёмка — одна команда: `bash tools/check.sh`; итоговую строку (out/check.txt) и sha — в отчёт. Новый шаг — новый файл в tools/checks/ с весом в шапке («# вес: 25», секунды), check.sh и check_ves.txt не трогать.
