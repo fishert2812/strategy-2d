@@ -40,7 +40,7 @@ export function sozdatItog(o) {
     EI.vhod({ doma: S.doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) }, () => { chisto(); EI.zakryt(); o.stoj(false); o.gotovo(); }); } finally { zanyat = false; } }
   function domoj() { EI.zakryt(); chisto(); o.domoj(); }
   function kasanie(chto, n) { if (zanyat || !tek) return; const z = tek, vz = o.vzyato();
-    if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b) : o.pohod());
+    if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b, z.urok) : o.pohod());
     else if (chto === 'novoe' || chto === 'drugoe' || chto === 'glav' && n > K.pohod) vBoj(o.novoePole); // «Другое поле» после трёх поражений: случайное поле, бой похода ждёт
     else if (chto === 'glav' && n > vz && o.cherezSet && o.cherezSet()) domoj(); /* меню «вся сеть»: в следующий бой ведёт оно — вылет из взятой звезды в сеть и нырок в следующую */
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
