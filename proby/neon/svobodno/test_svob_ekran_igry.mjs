@@ -1,12 +1,13 @@
 // Экран «Другие игры» (ekran_igry.js): четыре окна на местах описания (09_drugie_igry, раздел 2), играет одно окно за раз по кругу, ждущее и нескачанное стоят, касание окна — вход, палец увёл дальше 12 точек — ничего.
 // PW=…/playwright/index.mjs node test_svob_ekran_igry.mjs http://127.0.0.1:PORT/neon/svobodno/ [папка для кадров]
+const { shriftIgry } = await import('./test_pom_shrift.mjs');
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2], KADRY = process.argv[3]; let plokho = 0, vsego = 0, tiho = false, upalo = 0;
 const ok = (t, v, q = '') => { if (tiho) { if (!v) upalo++; return; } vsego++; if (!v) plokho++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v || q === '' ? '' : ' — ' + JSON.stringify(q)}`); };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const VYS = { 956: { nz: 62, okna: [[32, 132], [232, 132], [32, 494], [232, 494]], w: 176, h: 230, slova: [374, 736] }, 667: { nz: 20, okna: [[24, 76], [196, 76], [24, 340], [196, 340]], w: 155, h: 160, slova: [244, 508] } }, IM = ['grozd', 'sverhnovaya', 'brosok', 'zagovor'];
 async function progon(w, h, slom) { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage(), osh = [], R = `${w}×${h}`; p.on('pageerror', e => osh.push(e.message));
   if (slom) await c.route(q => q.pathname.endsWith('/ekran_igry.js'), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(slom[0])) throw Error('слом: нет строки ' + slom[0]); await r.fulfill({ response: o, body: t.replace(slom[0], slom[1]) }); });
-  await p.goto(new URL('privacy.html', U).href); await p.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0">');
+  await p.goto(new URL('privacy.html', U).href); await p.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0">'); await shriftIgry(p, U);
   await p.evaluate(async U => { const { sozdat } = await import(U + 'ekran_igry.js'), K = await (await fetch(U + 'ekran_igry.json')).json(); window.log = []; window.T = 100; window.F = sozdat({ K, yaz: 'ru', stop: true, tiho: false, chas: () => T, kasanie: (k, v) => log.push(k + (v == null ? '' : ':' + v)) }); window.V = { igry: { grozd: { s: 41 }, zagovor: { hodov: 9 } } }; F.vid(V); F.kadr(); }, U);
   await p.waitForFunction(() => [...document.styleSheets].some(q => (q.href || '').endsWith('ekran_igry.css')) && [...document.styleSheets].some(q => (q.href || '').endsWith('ekran_dvoih.css')));
   const idi = d => p.evaluate(d => { T += d; F.kadr(); return F.sost(); }, d), snyat = async im => { if (KADRY && !slom) await p.screenshot({ path: `${KADRY}/ig_${h}_${im}.jpg`, type: 'jpeg', quality: 88 }); };
