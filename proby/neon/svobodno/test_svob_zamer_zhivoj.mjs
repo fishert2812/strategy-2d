@@ -20,7 +20,7 @@ function proverka(nastr) { const o = { ...nastr, popytok: 1 }, serii = (bloki, n
   return { bed, a, b, n: vse.length }; }
 
 const VYZOVY = [ // слова main.js, которые повторяет zhivoj.mjs
-  'DZ.nachalo(DJ, MJ, nt, S, P, { th: mkSost.th, x: mk.x, temp: mkSost.temp, uroven: mk.u, proigr: ub ? ub.proigr : 0, blok: MK.blokNomer(ub), zerk: mk.zerk })',
+  'DZ.nachalo(DJ, MJ, nt, S, P, { th: mkSost.th, x: mk.x, temp: mkSost.temp, uroven: mk.u, proigr: ub ? ub.proigr : 0, pobed: blk ? lest.podryad || 0 : 0, blok: MK.blokNomer(ub), zerk: mk.zerk })',
   'shag(S, P, dt); if (pcZ) PC.shag(pcZ, S, P); if (zh) ZH.shag(zh, S, P, dt); else if (nt && nt.dz) DZ.shag(DJ, MJ, NJm, nt, S, P, dt)',
   "mkSost = (nt.dz ? DZ.posle.bind(null, DJ) : MK.posle)(MJ, mkSost, { pobeda: e.kto === 1, minDol: nt.minDol, maxDol: nt.maxDol, x: mk.x, b: mk.b + RZ.bVar(P.rezhisser, rzV), bVar: RZ.bVar(P.rezhisser, rzV) }, S, nt)",
   'x = MK.natyag(MJ, mkSost.th, u, b, ub ? ub.proigr : 0, MK.blokNomer(ub))',
