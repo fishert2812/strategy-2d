@@ -9,9 +9,9 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
 export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=3a1224b', 'uzly.json?b=3a1224b'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=06e0ae2', 'uzly.json?b=06e0ae2'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=3a1224b'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=06e0ae2'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -68,7 +68,7 @@ const sobratTochki = () => {
   if (pohod && vybran != null) t.push([boi[vybran].x, boi[vybran].y, U.moj * 2.1, 1, 7, 0, 0]); /* выбранный бой в кольце */
   druzya.forEach((d, i) => t.push([d.x, d.y, U.zovet * (pohod ? 0.42 : i === drug ? 1 : 0.7), 1, 3, d.seti ? 1 : 0, d.vsp]));
   if (!pohod && sost.n === 0) t.push([ya.x, ya.y, U.zovet * 0.8, 1, 4, 0, 0]);
-  if (rod) { for (const q of t) q[2] *= rodK({ x: q[0], y: q[1] }) * (q[4] === 2 && !rod.k ? Math.min(1, Math.max(0, rod.t) / VZ.zov_s) ** 2 : 1); /* красный зов первого боя проступает после вспышки */ if (rod.t >= 0) { const r = 1 - Math.exp(-rod.t * VZ.pyl_skor), a = (1 - Math.exp(-rod.t * 9)) * Math.exp(-rod.t * VZ.pyl_gasnet); for (const [dx, dy, v] of pyl) t.push([ya.x + dx * r, ya.y + dy * r, VZ.pyl_r * v, 1, 5, a * Math.min(1, v), 0]); } }
+  if (rod) { for (const q of t) q[2] *= rodK({ x: q[0], y: q[1] }) * (q[4] === 2 && !rod.k ? Math.min(1, Math.max(0, rod.t) / VZ.zov_s) ** 2 : 1); /* красный зов первого боя проступает после вспышки */ if (rod.t >= 0) { const r = 1 - Math.exp(-rod.t * VZ.pyl_skor), a = (1 - Math.exp(-rod.t * 2.4)) ** 2 * 1.6 * Math.exp(-rod.t * VZ.pyl_gasnet) /* крупинки проступают, когда уже разлетелись: в ядре взрыва они сыпью не лежат */; for (const [dx, dy, v] of pyl) t.push([ya.x + dx * r, ya.y + dy * r, VZ.pyl_r * v, 1, 5, a * Math.min(1, v), 0]); } }
   A.put = pohod && sost.n > 0 && sost.n < P.boev && zovT >= 0 ? [boi[sost.n - 1].x, boi[sost.n - 1].y, boi[sost.n].x, boi[sost.n].y] : [0, 0, 0, 0];
   if (iskra >= 0 && pohod && sost.n > 0 && sost.n < P.boev) { const a = boi[sost.n - 1], b = boi[sost.n], gde = e => { const nx = -(b.y - a.y), ny = b.x - a.x, w = Math.sin(e * Math.PI * 3) * 0.045 * (1 - e) * e * 4; return [a.x + (b.x - a.x) * e + nx * w, a.y + (b.y - a.y) * e + ny * w]; }, e0 = plav(iskra); /* искра от взятой звезды бежит к следующему бою: её приход его и будит */
     for (let j = 0; j < 12; j++) { const e = e0 - j * 0.02; if (e <= 0) break; const [x, y] = gde(e); t.push([x, y, U.moj * (j ? 0.8 - j * 0.05 : 1.5), 1, 1, 0, j ? 0.2 : 1]); } /* яркая голова и тонкий хвост, а не пятно */ const [px, py] = gde(e0); A.put = [a.x, a.y, px, py]; }
@@ -181,7 +181,7 @@ const tma = (korotko = false) => { if (korotko) { const Q = VZ.korotko, n = Math
     boi.forEach(q => { q.rost = 0; q.gorit = false; }); svetGryaz = true; /* сеть раскрывается спящей, мои победы загораются следом, одна за другой, в том порядке, как были взяты */
     rod.vid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s: Math.min(KM.vsya, Math.max(KM.dom, (x1 - x0) * 1.5 + 0.12, ((y1 - y0) * 1.3 + 0.2) / asp())) }; if (rod.vid.s >= KM.vsya) { rod.vid.x = 0.5; rod.vid.y = 1; } /* вид на всё моё: видно, как оно загорается */
     cam.x = cel.x = ya.x; cam.y = cel.y = ya.y; cam.s = cel.s = KM.dom; rod.mas = rod.vid.s / KM.dom; /* вспышка в середине экрана, там же, где искра заставки; потом камера отъезжает */
-    A.rod = [ya.x, ya.y, 0]; A.vsp = [1, 0, 0]; return; } /* запуск игрока с победами: без темноты и касания, сеть раскрывается из середины экрана быстрой вспышкой */
+    A.rod = [ya.x, ya.y, 0]; A.vsp = [1, 0, 0]; if (sost.zvuk && !(na.tiho && na.tiho())) import(adres('../zvuk_vspyshki.js')).then(z => { z.zavesti(); setTimeout(() => zhiv && rod && z.Z.vzryv(Q.zvuk), 60); }, () => {}); /* удар слышен, если звук уже разрешён касанием; иначе модуль молчит сам */ return; } /* запуск игрока с победами: без темноты и касания, сеть раскрывается из середины экрана быстрой вспышкой */
   tmaS.textContent = S.kosnis; rod = { t: -1 }; pyl = []; zanyato(true); mn.classList.add('tma'); cam.x = cel.x = ya.x; cam.y = cel.y = ya.y; cam.s = cel.s = VZ.kamera; A.rod = [ya.x, ya.y, 0]; A.vsp = [0, 1, 0]; import(adres('../zvuk_vspyshki.js')).then(z => { zvVz = z; }, () => {}); };
 const vzorvat = () => { if (!rod || rod.t >= 0) return; rod.t = 0; mn.classList.remove('tma'); if (sost.zvuk && zvVz) { zvVz.zavesti(); zvVz.Z.vzryv(1.2); }
   pyl = novPyl();
@@ -243,4 +243,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['3a1224b'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['06e0ae2'] = 1;

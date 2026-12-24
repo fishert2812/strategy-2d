@@ -21,4 +21,4 @@ export function sozdat(O) {
       return out; },
     zhdut: () => zhdut.length };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['3a1224b'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['06e0ae2'] = 1;
