@@ -567,7 +567,7 @@ const Qz = new URLSearchParams(location.search); try { if (Qz.get('lab') === '1'
 window.addEventListener('error', e => { document.getElementById('oshibka').textContent += (e.message || e) + '\n'; });
 window.addEventListener('unhandledrejection', e => { document.getElementById('oshibka').textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
 document.addEventListener('gesturestart', e => e.preventDefault());
-(function zhdat() { const z = document.getElementById('zagruzka'); if (window.__neon) { z.classList.add('ushla'); setTimeout(() => z.remove(), 400); } else requestAnimationFrame(zhdat); })(); // игра готова — экран загрузки гаснет
+(function zhdat() { const z = document.getElementById('zagruzka'); if (window.__neon && !(window.__zhduMenyu > performance.now())) { z.classList.add('ushla'); setTimeout(() => z.remove(), 400); } else requestAnimationFrame(zhdat); })(); // игра готова — экран загрузки гаснет; при новом меню (sv_menyu) ждёт, пока оно встанет, чтобы прежний главный не мелькал
 </script>
 <script type="module">
 const v = new URLSearchParams(location.search).get('v') || Date.now();
