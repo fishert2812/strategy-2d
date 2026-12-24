@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 30
+# вес: 155
 # svob_imena_tablica: требования Apple в «Свободном выстреле» (proby/neon/svobodno/ — эту игру собирает приложение; доска, строка 23;
 # АРИЗ design/obertka/ariz_imena_tablica.md). Перенос сторожей старой игры 277_imena и 280_gamecenter на копию.
 # 1) test_svob_imena (без браузера): в приложении (window.Capacitor или ?imena=nabor) имя игрока из набора слов, ввода нет; списки слов
