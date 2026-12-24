@@ -2,7 +2,7 @@
 // Три места, всегда в одном порядке: чем кончилось и что я сделал; что выросло; одна главная кнопка. Малое — внизу и не над главной кнопкой.
 // Файл ничего не знает про бой и сеть: хозяин экрана зовёт itogYasnyj(o, T), ставит razmetka(I) поверх сети после движения и ловит нажатия по data-k.
 // Слова: neon.json → tekst.itog2 (en.json — то же). Числа вида: neon.json → svob.itog2.
-import { tx } from './teksty.js?b=1210977';
+import { tx } from './teksty.js?b=7c446eb';
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // o.vid: 'pohod' — бой похода, 'igra' — одна из игр (Заговор, Гроздь, Бросок, Сверхновая), 'sluchaj' — случайный бой.
 // o.pobeda; o.znak — знак боя из ocenka.js → znak ('venec', 'vel_ves', 'vyrval', 'boj', ''); o.yama — глубина для 'venec'; o.vremya — секунды боя;
@@ -55,4 +55,4 @@ export function pokazat(kuda, o, P, naKnopku) {
   el.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) naKnopku(b.dataset.k); }); return I;
 }
 export const ubrat = kuda => { const el = kuda.querySelector(':scope > .ity'); if (el) el.remove(); kuda.classList.remove('ity-est'); };
-;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7c446eb'] = 1;

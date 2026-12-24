@@ -163,4 +163,4 @@ export function sozdatPole(canvas, K) {
     g.uniform4f(U.uF, ...(S.front || [0, 0, 0, 0])); g.uniform4f(U.uI, ...S.impuls, kam.mas); g.uniform3f(U.uV, ...S.vrag); g.uniform3f(U.uY, ...S.ya); g.drawArrays(g.TRIANGLES, 0, 3); g.activeTexture(g.TEXTURE0); };
   return { g, razmer, set, ottenki, zakaz, schitat, vernut, kadr, zhdut: () => ochered.length, razm: () => [W, H], otpustit, dozhdatsya: () => g.finish() };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7c446eb'] = 1;

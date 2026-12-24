@@ -1,8 +1,8 @@
 // dom_svet.js — (тред «живой свет») вид сети живым светом для меню. Камеру, жесты и рост сети ведёт меню, здесь только картинка. АРИЗ: ariz_svet_2312.md
 // Матрёшка: на пути камеры от дома к виду всей сети заранее запечены снимки, каждый крупнее прежнего. Кадр складывает до трёх снимков, цена кадра не зависит от числа побед.
 // Пока камера движется, ничего не печётся. Первым идёт грубый снимок: он появляется сразу, полный его сменяет.
-import { sozdatTkan } from './dom_svet_tkan.js?b=1210977';
-import { sozdatPole } from './dom_svet_pole.js?b=1210977';
+import { sozdatTkan } from './dom_svet_tkan.js?b=7c446eb';
+import { sozdatPole } from './dom_svet_pole.js?b=7c446eb';
 const raz = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), gl = t => (t = Math.min(1, Math.max(0, t)), t * t * (3 - 2 * t)), mix = (a, b, t) => a + (b - a) * t;
 export function sozdatSvet(canvas, K, zerno) {
   const P = sozdatPole(canvas, K); if (!P) return null; const E = { est: false, gotovo: false, ms: 0, P };
@@ -37,4 +37,4 @@ export function sozdatSvet(canvas, K, zerno) {
   E.ekran = (p, m, M) => naEkran(p, kam(m, M));
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7c446eb'] = 1;

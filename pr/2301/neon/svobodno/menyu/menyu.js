@@ -9,9 +9,9 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
 export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=1210977', 'uzly.json?b=1210977'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=7c446eb', 'uzly.json?b=7c446eb'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=1210977'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=7c446eb'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -44,7 +44,7 @@ const zvPobeda = st => { [0, 7, 12, 16, 19].forEach((p, i) => nota(p + 12, 1.4, 
 
 // ——— вид
 const holst = $('.set'), A = await sozdatSet(holst, K, adres('set.webp'));
-let W = 1, H = 1; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
+let W = 1, H = 1; let bezRazmera = false; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; if (!W || !H) { W = H = 1; bezRazmera = true; } /* окно открылось без размера: деление на ноль навсегда увело бы камеру в NaN, сеть осталась бы чёрной */ A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
 razmer();
 const asp = () => H / W, cam = { x: 0.5, y: 1, s: 1.6 }, cel = { x: 0.5, y: 1, s: 1 };
 const vMir = (px, py) => [cam.x + (px / W - 0.5) * cam.s, cam.y + (py / H - 0.5) * cam.s * asp()];
@@ -82,6 +82,7 @@ const podpisi = () => {
   bN.textContent = sost.n; $('.iz').textContent = sost.n > P.boev ? '' : S.iz;
   const [b, i] = gl.children; mn.classList.toggle('nol', sost.n === 0);
   if (vybran != null) { b.textContent = S.pereigrat; i.textContent = `${S.boj} ${vybran + 1}`; }
+  else if (sost.prodolzhit && sost.prodolzhitN) { b.textContent = S.prodolzhit; i.textContent = `${S.boj} ${sost.prodolzhitN}`; } /* недоигранный бой не следующий по походу: на кнопке его номер, она его и открывает */
   else if (sost.n >= P.boev) { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; i.textContent = `${S.boj} ${sost.n + 1}`; }
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha} ${ds}`; }
   const d = druzya[drug], [vb, vi] = $('.vyzvat').children;
@@ -182,7 +183,7 @@ const kadr = tn => {
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
-const poRazmeru = () => { if (vidno) razmer(); }; addEventListener('resize', poRazmeru); let zhiv = true;
+const poRazmeru = () => { if (!vidno) return; const byl = bezRazmera; bezRazmera = false; razmer(); if (byl && !bezRazmera && !hod && !(rod && rod.t < 0)) { kamTaba(); Object.assign(cam, cel); if (rod) { rod.x = cel.x; rod.y = cel.y; A.rod = [cel.x, cel.y, A.rod[2]]; } } /* размер пришёл: камера встаёт заново */ }; addEventListener('resize', poRazmeru); let zhiv = true;
 if (sost.vzryv) tma(sost.vzryv === 'korotko');
 mn.classList.add('gotovo'); requestAnimationFrame(kadr);
 return {
@@ -210,4 +211,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1210977'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7c446eb'] = 1;
