@@ -5,7 +5,7 @@
   "s": { "vspyshka": 0.2, "kolco": 0.5, "liniya_ot": 0.5, "liniya": 0.4, "ujti_ot": 0.9, "ujti": 0.35, "knopki": 1.25, "knopki_za": 0.15, "kasanie": 1.5, "strazh": 0.6, "vhod": 0.6, "pole_novoe": 0.25, "gasnet": 0.15, "tiho": 0.2, "faza": 0.5 },
   "liniya": { "tolshina": 2, "yarko": 0.9, "pole": 0.6, "konec": 0.45, "u_celi": 2.4 },
   "cvet": { "ya": [0.1, 0.72, 0.88], "drug": [0.95, 0.2, 0.44], "liniya_ya": "#8feaff", "liniya_drug": "#ff7fa6" },
-  "pobeda": { "obod_s": 0.55, "otvet": 0, "zaliv": { "s": 0.8, "front": 0.6, "rozovyj": 0.17, "gasnet": 0.7 }, "pole": 1, "svet": [0.8, 0.34], "udar_s": 0.45, "otskok": 0.09, "naezd": { "k": 1.2, "v": 0.1, "derzh": 0.42, "iz": 0.38, "centr": 0.75, "y": 0.4 }, "skorlupa": { "s": 0.7, "kuskov": 7, "dalshe": 3 }, "zag": 1.6, "vtoroj": { "mig": 0.8, "otskok": 0.22, "gasnet": 7, "chastota": 16 } },
+  "pobeda": { "obod_s": 0.55, "otvet": 0, "zaliv": { "s": 0.8, "front": 0.6, "rozovyj": 0.17, "gasnet": 0.7 }, "pole": 1, "svet": [0.8, 0.34], "udar_s": 0.45, "otskok": 0.09, "naezd": { "k": 0.8, "v": 0.3, "derzh": 0.26, "iz": 0.34, "centr": 0.75, "y": 0.4 }, "skorlupa": { "s": 0.7, "kuskov": 7, "dalshe": 3 }, "zag": 1.6, "vtoroj": { "mig": 0.8, "otskok": 0.22, "gasnet": 7, "chastota": 16 } },
   "porazhenie": { "pole": 0.4, "gasnet_do": 0.9, "naezd": { "k": 0.7, "v": 0.1, "derzh": 0.36, "iz": 0.38, "centr": 0.6, "y": 0.55 }, "zaliv": { "s": 0.8, "front": 0.5, "rozovyj": 0.17, "gasnet": 0 } },
   "lopaet": { "vzdut": 0.5, "vzdut_s": 0.1, "bel": 0.3, "iskr": 64, "sila": 1.9, "rost_s": 0.34, "perelet": 0.22, "kuski": { "s": 0.42, "kuskov": 0, "dalshe": 3.6 } },
   "cifra": [16, 24],
