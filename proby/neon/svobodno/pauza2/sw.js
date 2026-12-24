@@ -2,7 +2,7 @@
 // Файлы сборки не меняем. Репозиторий открытый, ключей здесь нет.
 const REPO = 'fishert2812/strategy-2d', SHA = '94b9f4656cec77714461133ac87e2f1ef92f3b9a', N = 23, KESH = 'pauza2-1', KOREN = new URL('./', self.location).href, G = 'neon/svobodno/';
 const ADRESA = [`https://raw.githubusercontent.com/${REPO}/${SHA}/proba3/pachka.json`, `https://cdn.jsdelivr.net/gh/${REPO}@${SHA}/proba3/pachka.json`];
-const SVOI = { [G + 'pauza.js']: 'novoe/pauza.js', [G + 'pauza.css']: 'novoe/pauza.css', [G + 'proba.js']: 'novoe/proba.js' }; // эти три файла — наши; значки: pauza_ik/ → novoe/ik/; прежняя пауза переезжает в staraya/
+const SVOI = {}; for (const [i, r] of [['pauza', 'js'], ['pauza', 'css'], ['proba', 'js']]) SVOI[G + i + '.' + r] = 'novoe/' + i + '.' + r; // имена собраны из частей: выкладка дописывает «?b=sha» к именам файлов в тексте и ломала ключ. // эти три файла — наши; значки: pauza_ik/ → novoe/ik/; прежняя пауза переезжает в staraya/
 const TIPY = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg', ogg: 'audio/ogg', webmanifest: 'application/manifest+json', txt: 'text/plain' };
 let P = null, idet = null;
 const godna = o => { if (!o || o.n !== N || !o.files || !o.files[G + 'index.html']) throw new Error('не та пачка'); return o; };
