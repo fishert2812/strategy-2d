@@ -20,12 +20,12 @@ export function sozdat({ THREE, K, S, P, est, vid, kamenXY, fajl }) {
   const hodyat = () => !!(S().kamni || []).some(k => k.w);
   const blizhe = (x, y, t) => { let q = null, b = Infinity; for (const c of vid().kamni) { const p = kamenXY(c.k, t), r = Math.hypot(p.x - x, p.y - y) - c.k.r; if (r < b) { b = r; q = c; } } return b < 0.4 ? q : null; };
   let pam = null; // прогноз залпа за кадр спрашивают число, отзыв планеты и камень: считаем один раз
-  const zalpom = (d, tq, w) => { const kl = [d.id, tq.x, tq.y, tq.cel, w, S().t, K.luchej].join(); if (!pam || pam.S !== S() || pam.kl !== kl) pam = { S: S(), kl, L: polet(S(), P(), d, tq, K.vylet, hodyat() ? w : 0, K.luchej) }; return pam.L; };
+  const zalpom = (d, tq, w) => { const kl = [d.id, tq.x, tq.y, tq.cel, w, S().t, K.luchej].join(); if (!pam || pam.S !== S() || pam.kl !== kl) pam = { S: S(), kl, L: polet(S(), P(), d, tq, hodyat() ? K.vylet : [0], w, K.luchej) }; return pam.L; };
   const pridet = (L, c0) => L.filter(l => l.dom === c0).length / L.length;
   return {
     tkan: TK,
-    // какой долей залпа планета под прицелом отзовётся: больше половины съест уходящая глыба — планета молчит, горит глыба
-    otzyv(d, tq, dom, w) { if (!est() || dom < 0 || !hodyat()) return 1; const k = pridet(zalpom(d, tq, w), dom); return k > 0.5 ? k : 0; },
+    // какой долей планета отзовётся: из искр, что летят к ней, слишком много съедят камни — она молчит, горит камень. Так же молчит соседка, куда попадёт одна искра с края веера
+    otzyv(d, tq, dom, w) { if (!est() || dom < 0 || !(S().kamni || []).length) return 1; const L = zalpom(d, tq, w), a = L.filter(l => l.dom === dom).length, k = a / (a + L.filter(l => l.konec === 'kamen').length || 1); return k > K.otzyv_ot ? k : 0; },
     udar(e) { if (!est() || !vid() || !TK) return; const q = blizhe(e.x, e.y, S().t); if (q) vzyat(q, e, 0).ud = 1; }, // искра погасла о преграду — та вспыхнула и цела
     // доля залпа, которую не съест уходящий камень; сама доля веера — дело zalp.js
     dojdet(d, tq, c0, w) { if (!est() || c0 < 0 || !hodyat()) return 1; const L = zalpom(d, tq, w), n = L.length / K.vylet.length, seichas = pridet(L.slice(0, n), c0); return seichas ? pridet(L, c0) / seichas : 1; }, // доля веера в этот миг уже посчитана в zalp.js, здесь — во сколько раз её изменит движение; просвет открывается — больше единицы
