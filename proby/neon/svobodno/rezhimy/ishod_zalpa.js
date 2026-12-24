@@ -1,11 +1,11 @@
 // «Бросок» и «Сверхновая»: чем кончится залп, если отпустить палец сейчас. Пробные искры летят по настоящим правилам boj.js, счёт — общий с походом (../schet_zalpa.js).
 // Руку не ведёт и линию не рисует: только говорит, каким станет число на каждой планете, куда искры придут, — и на тех, что съедят их по дороге. АРИЗ: design/rezhimy_2212/ariz_ishod_zalpa_2312.md
 import { tverdo } from '../schet_zalpa.js';
-import { shag, zalp, rng, bronya, szhatie, gotovaZv, brosokChisla, zazhat } from './boj.js';
+import { shag, zalp, rng, bronya, szhatie, gotovaZv, brosokChisla, udarRuki, zazhat } from './boj.js';
 
 // Кто и куда бросает: один расчёт для броска и для прогноза. o — ответ руки (zhest.js): ist, kuda, d, vx, vy, sk; p — палец.
 // «Бросок»: собранное сбегается в последнюю планету и летит одной горстью точно по руке. В «Сверхновой» каждая планета бьёт в точку пальца, как в походе.
-export function vystrely(K, k, o, p) { const sv = o.kuda, ist = o.ist, br = k === 'brosok', R = K.brosok.ruka, skoro = br && o.sk >= R[0], f = zazhat((o.sk - R[0]) / (R[1] - R[0])), mimo = ist.length > 1 ? ist.map(d => d.id) : undefined, v0 = ist.at(-1), gorst = br && !sv, bros = br ? brosokChisla(K, sv ? Math.max(f, 0.4) : f) : {}, ruk = gorst && skoro ? { ux: o.vx, uy: o.vy } : { ux: p.x - (v0 || o.d).x, uy: p.y - (v0 || o.d).y }, ven = [];
+export function vystrely(K, k, o, p) { const sv = o.kuda, ist = o.ist, br = k === 'brosok', R = K.brosok.ruka, skoro = br && o.sk >= R[0], f = zazhat((o.sk - R[0]) / (R[1] - R[0])), mimo = ist.length > 1 ? ist.map(d => d.id) : undefined, v0 = ist.at(-1), gorst = br && !sv, bros = br ? brosokChisla(K, sv ? Math.max(f, 0.4) : f, udarRuki(K, o.sk)) : {}, ruk = gorst && skoro ? { ux: o.vx, uy: o.vy } : { ux: p.x - (v0 || o.d).x, uy: p.y - (v0 || o.d).y }, ven = [];
   for (const d of ist) { const kuda = sv || (gorst ? v0 : p), l = gorst && d === v0, ux = l ? ruk.ux : kuda.x - d.x, uy = l ? ruk.uy : kuda.y - d.y; if (Math.hypot(ux, uy) < 0.2) continue; ven.push({ id: d.id, ux, uy, o: gorst && !l ? { ...bros, svoja: -1, sk: K.ruka.gorst_skor, shir: 0.03, mimo, gorst: { id: v0.id, ...ruk, sk: bros.sk, shir: bros.shir } } : { ...bros, mimo, svoja: sv ? sv.id : br ? -1 : undefined } }); } // перелив: искры встают только в ту свою планету, на которой отпущен палец; остальные свои в «Броске» их пропускают: взял планету — открыл через неё дорогу
   return ven; }
 
