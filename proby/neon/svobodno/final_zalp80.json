@@ -109,7 +109,7 @@
   "progib_shir_W": 0.55,
   "kamera_z": 0.5
  },
- "dal": {"volna":{"cherez_s":0.5,"dlit_s":1.6,"shir_px":70,"gasnet":0.3,"vspyshka":2.2,"ostaetsya":0.35,"rost":1.1,"oreol":3.2,"oreol_a":0.75,"ton":[784,0.5]},"ogonyok":{"ot_px":70,"do_px":130,"r":0.5,"a":1.3},
+ "dal": {"volna":{"cherez_s":0.5,"dlit_s":1.6,"shir_px":70,"gasnet":0.3,"vspyshka":2.2,"ostaetsya":0.35,"rost":1.1,"oreol":3.2,"oreol_a":0.75, "oreol_max_px": 30, "prihod": {"gasnet_s": 0.55, "rost": 0.5, "a": 0.5, "tolchok": 0.12, "kolco_s": 0.8, "kolco_a": 0.9, "kolco_px": 5, "kolco_r": [0.7, 2.1]},"ton":[784,0.5]},"ogonyok":{"ot_px":70,"do_px":130,"r":0.5,"a":1.3},
   "skolko": 158,
   "mashtaby": [
    0.075,
