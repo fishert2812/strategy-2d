@@ -30,4 +30,4 @@ export const SCENY = {
     const f = pl(d(u, .9, 1.2)) - pl(d(u, 1.55, 1.85)) + pl(d(u, 3.05, 3.35)) - pl(d(u, 3.7, 4)), mx = mz(YA[0], ON[0], f), my = mz(YA[1] - 25, ON[1] + 25, f), h = 1 + .12 * Math.sin(u * 19); svet(g, mx, my, 15, '255,244,214', .75); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(mx, my - 9 * h); g.quadraticCurveTo(mx + 7, my, mx, my + 5); g.quadraticCurveTo(mx - 7, my, mx, my - 9 * h); g.fill();
     for (let i = 0; i < 3; i++) gorst(S, u, P[i], P[i + 1], i ? t[i] : 2.05, t[i + 1] + .06, 6, GOL); }
 };
-;(globalThis.__sb || (globalThis.__sb = {}))['871374a'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['4a330da'] = 1;

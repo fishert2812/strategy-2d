@@ -1,5 +1,5 @@
 // Какая пауза стоит в этой сборке: галочка sv_pauza2 (neon.json → opyty; ручной выбор игрока — neon_opyty). Одна на поход и на другие игры.
-import { galki } from '../opyty.js?b=871374a';
+import { galki } from '../opyty.js?b=4a330da';
 export const pauza = (opyty, v = '') => { let r = {}; try { r = JSON.parse(localStorage.getItem('neon_opyty')) || {}; } catch (_) {}
   return import((galki(opyty, r).sv_pauza2 ? './pauza.js' : '../pauza.js') + v); };
-;(globalThis.__sb || (globalThis.__sb = {}))['871374a'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['4a330da'] = 1;
