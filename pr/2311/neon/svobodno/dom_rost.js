@@ -4,7 +4,7 @@
 //   spiral — точки лежат в рукавах логарифмической спирали;
 //   slizevik — не дерево, а сеть с петлями: труба, по которой много течёт, толстеет, пустая сохнет (Tero и др., 2007).
 // Толщина ветвей дерева — по закону Мюррея: куб толщины ствола равен сумме кубов ветвей.
-import { vyrastitKletki } from './dom_kletki.js?b=e74336f';
+import { vyrastitKletki } from './dom_kletki.js?b=1b2ee2e';
 const TAU = Math.PI * 2;
 export function sluchaj(z) { let s = z >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const dal = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), g3 = r => (r() + r() + r() - 1.5) / 1.5;
@@ -72,4 +72,4 @@ export function vyrastit(vid, zerno, K, nebo) {
   const dorogi = [...put([[0, 0]]).d], W = [...U], chi = [...chej], sd = [...sdvig]; if (vid !== 'slizevik') perevyazat(k, r, { U: W, sos, dorogi, chej: chi, sdvig: sd, okras });
   return { U: W, rebra: okras, boi, puti, tochki: T, dorogi, chej: chi, sdvig: sd };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e74336f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;

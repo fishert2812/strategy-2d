@@ -5,17 +5,17 @@
 // которого оба уже сказали все свои ходы. Хозяин (позвал) главный: раз в snimok_tikov тактов шлёт снимок, и если у
 // друга поле разошлось, друг берёт снимок хозяина. Конец партии объявляет хозяин.
 // Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
-import { sozdat as sozdatDvoih } from './dvoih.js?b=e74336f';
-import { sozdat as sozdatPolya } from './polya_dvoih.js?b=e74336f';
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=e74336f';
-import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=e74336f';
-import { pryamo } from './pryamo.js?b=e74336f';
-import { sozdatDruzej } from './druzya.js?b=e74336f';
-import { tx } from './teksty.js?b=e74336f';
-import { sozdat as sozdatSchet } from './schet.js?b=e74336f';
-import { sozdat as sozdatPochtu } from './pochta.js?b=e74336f';
-import { sozdat as sverka } from './sverka.js?b=e74336f';
-import { osnova } from './ssylki.js?b=e74336f';
+import { sozdat as sozdatDvoih } from './dvoih.js?b=1b2ee2e';
+import { sozdat as sozdatPolya } from './polya_dvoih.js?b=1b2ee2e';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=1b2ee2e';
+import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=1b2ee2e';
+import { pryamo } from './pryamo.js?b=1b2ee2e';
+import { sozdatDruzej } from './druzya.js?b=1b2ee2e';
+import { tx } from './teksty.js?b=1b2ee2e';
+import { sozdat as sozdatSchet } from './schet.js?b=1b2ee2e';
+import { sozdat as sozdatPochtu } from './pochta.js?b=1b2ee2e';
+import { sozdat as sverka } from './sverka.js?b=1b2ee2e';
+import { osnova } from './ssylki.js?b=1b2ee2e';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -306,4 +306,4 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   window.__onlajn = { ON, DR, LB, MN, OT, sost: () => ({ stoit: MN.stoit(), z, schet: schet(), rol, kod, moj, vozvrat, sv, prinyato, put, putN, pr, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e74336f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;

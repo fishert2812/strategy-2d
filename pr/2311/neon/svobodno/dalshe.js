@@ -32,4 +32,4 @@ export function sozdat({ K, KJ, hran, zapisat, sluchaj = Math.random }) {
   const pro = (k, yaz, mmss, slovo) => { const q = st(), z = zerno(k), t = q.L[z]; return { imya: imya(z, yaz), pod: !t ? '' : q.g[z] ? mmss(t) + '  ' + slovo('cel', { t: mmss(q.g[z]) }) : '★  ' + mmss(t) }; };
   return { sled, cel, itog, dom, pro, moj, zerno, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e74336f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;

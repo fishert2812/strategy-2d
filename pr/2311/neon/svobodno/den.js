@@ -16,4 +16,4 @@ export function sozdat(GS, K) {
       return { n: s.n, segodnya: p === 0, led: p > 1, novyj: p === 0 && s.ros ? (s.rt ? Math.min(1, (t - s.rt) / V.rost_ms) : 0) : 1 }; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['e74336f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1b2ee2e'] = 1;
