@@ -23,7 +23,7 @@ export function nachalo(J, M, T, S, D, o) { J = chisla(J);
 // ступень pv < 0 — поражения подряд на этом бою, pv > 0 — победы подряд в походе. Меняется только рука соперника: пауза между ходами (pauza за ступень) и дрожь прицела (promah за ступень, доля расстояния вбок).
 // Рост, запас, скорость искр и поле не трогаются. Пора добивать (dob) — рука обычная.
 const stupenPv = (Q, o) => o.proigr ? -Math.min(Q.vniz.max, o.proigr) : Math.min(Q.vverh.max, o.pobed || 0);
-function povedenie(Q, Z, S, dob) { const n = dob ? 0 : Z.pv, V = n < 0 ? Q.vniz : Q.vverh; S.botPromah = n < 0 ? -n * V.promah : 0; return 1 + Math.abs(n) * V.pauza; } // во сколько раз длиннее пауза
+function povedenie(Q, Z, S, dob) { const n = dob ? 0 : Z.pv, V = n < 0 ? Q.vniz : Q.vverh; S.botPromah = n < 0 ? -n * V.promah : 0; S.botPristrel = V.pristrel_s || 0; return 1 + Math.abs(n) * V.pauza; } // во сколько раз длиннее пауза
 const temp = (J, Z, S, dob) => cl(dob ? Math.min(Z.tp, J.temp.start_s) : Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу; бросил бой (NT.molchit) — темп прежний, даже если игрок впереди: копировать тишину незачем
 // Рывок на Ядро игрока: сначала из своего Ядра, потом с ближних планет — столько, чтобы Ядру игрока осталось ost искр. Возвращает, сколько послано.
 export function ryvok(J, S, D, ost) {
