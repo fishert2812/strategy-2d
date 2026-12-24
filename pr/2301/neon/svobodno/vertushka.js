@@ -1,7 +1,7 @@
 // «Портал-пушка» (svob.vertushka, галочка sv_vertushka): выход портала вращается, залп вылетает туда, куда он смотрит, и бьёт в sila раз тяжелее.
 // Правило без экрана: одну и ту же функцию зовут луч прицела и летящая искра. АРИЗ: design/neon_svobodno/ariz_portal_pushka_2412.md
 const TAU = Math.PI * 2;
-export const vkl = D => { const V = D.svob && D.svob.vertushka; return V && V.vkl ? V : null; };
+export const vkl = D => { const V = D.svob && D.svob.vertushka; return V && V.vkl && !(D.svUr && D.svUr.bez_pushki) ? V : null; }; // bez_pushki в данных боя: портал на этом поле прежний (начало похода не труднее эталона)
 // Куда смотрит выход q в миг t. Начало отсчёта — направление от центра поля: у портала напротив угол ровно на 180° другой, стороны равны и поле друга поворачивается без поправок.
 export const ugol = (V, q, t) => { const h = hod(V, q.hod), u = ((t + (q.t0 || 0)) / V.oborot_s / h.dolya + h.start) % 1; let i = 0, j = N; while (j - i > 1) { const m = i + j >> 1; if (h.do[m] <= u) i = m; else j = m; } // двоичный поиск места по доле круга
   return (Math.atan2(q.y, q.x) + (i + (u - h.do[i]) / (h.do[i + 1] - h.do[i])) / N * TAU) % TAU; };
@@ -25,4 +25,4 @@ export function vyhod(V, w, p, q, i, t, zhivaya) { const a = w.vug != null ? w.v
 // Это не наводка: цель, на которой луч не лежал, залп не получит. Правило одно для обеих сторон. mig(−t) — тот же луч, но t секунд назад.
 export function uspel(D, S, iz, L, mig) { const V = vkl(D), cel = l => l.w && l.w.vert != null && l.dom >= 0 && S.doma[l.dom].vlad !== iz.vlad; if (!V || !V.ruka_s || !L.w || L.w.vert == null || L.dom >= 0) return L;
   let q = null; for (let t = V.ruka_shag; t <= V.ruka_s + 1e-9; t += V.ruka_shag) { const l = mig(-t); if (q ? l.dom === q.dom && cel(l) : cel(l)) q = l; else if (q) break; } return q || L; } // берём миг поглубже: у самого края половина залпа прошла бы мимо
-;(globalThis.__sb || (globalThis.__sb = {}))['f273b84'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['07bb621'] = 1;

@@ -28,4 +28,6 @@ est(bystro === 0, 'в первые пять секунд портал не бь�
 // Бой похода подобран без портального соперника (с ним новичок в 2.5 брал 3 боя из 100 вместо 39): там через портал стреляет только игрок, в случайном бою — оба.
 { const VB = await import('./vertushka_bot.js'), strelyal = pohod => { let n = 0; for (const p of polya) { const [S, P] = boj(p, VKL), b = VB.sozdat({ sluchaj: () => 0.5 }); S.poslano = 1; while (S.t < 40 && !S.itog) { shag(S, P, 1 / 30); for (const d of S.doma) if (d.vlad === 2) d.n = Math.max(d.n, 20); b.shag(S, P, 1 / 30, pohod); if (b.plan()) { n++; break; } } } return n; };
   const sl = strelyal(false), ph = strelyal(true); est(sl >= polya.length * 0.7 && ph === 0, `соперник целит через портал: в случайном бою на ${sl} полях из ${polya.length}, в походе на ${ph}`); }
+// Бой 2.5 похода («Два фланга») идёт с прежним порталом: с пушкой новичок брал его в 29 % вместо 41 % (решение координатора 24.12)
+{ const U = J('urovni_17.json').bloki['2']['5'], [S, P] = boj({ doma: U.doma, yadro: U.yadro, sv: U.sv }, VKL), [, P2] = boj(polya[0], VKL); const VT = await import('./vertushka.js'); est(U.sv.bez_pushki === true && !VT.vkl(P) && !!VT.vkl(P2), 'бой 2.5: портал-пушки нет, на её полях она есть'); }
 console.log(ploho ? `ПРОВАЛ: ${ploho}` : `портал-пушка: ${vsego} залпов на ${polya.length} полях, всё сошлось`); process.exit(ploho ? 1 : 0);
