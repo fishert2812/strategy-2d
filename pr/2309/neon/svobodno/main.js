@@ -1204,4 +1204,4 @@ if (naPora && NA.tma()) {} /* первый запуск: темнота вмес
 (/^(localhost|127\.|\[?::1)/.test(location.hostname) ? Promise.reject() : fetch('../../version.txt')).then(r => r.ok ? r.text() : '').then(t => { $('ver').textContent = `${TX('karta.versiya', { n: D.versiya })} · ${t.trim().slice(0, 7) || TX('menu.proba')}`; }).catch(() => { $('ver').textContent = TX('karta.versiya', { n: D.versiya }); });
 requestAnimationFrame(kadr);
 import('./rezhimy/vhod.js?v=' + VER).then(m => m.vhod({ menu: $('menu'), znak: ikR('sparkles'), yaz, zvezd: () => ZV.vsegoZvezd(hran('neon_zv_urovni') || {}, blkK()), boev: () => odnaVkl() ? ZV.vzyato(blkK(), hran('neon_zv_urovni') || {}) : 0 })).catch(() => {}); // вход в другие игры; не загрузился — главный экран как был
-;(globalThis.__sb || (globalThis.__sb = {}))['5059da3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['16cb843'] = 1;
