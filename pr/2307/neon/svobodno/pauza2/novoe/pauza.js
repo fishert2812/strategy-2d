@@ -1,9 +1,9 @@
 // pauza.js, проба «Ядро — дверь обратно» (АРИЗ design/pauza_2412/ariz_pauza_yadro.md). Договор прежний: vid(), vernut(), polozhit().
 // Поле не уезжает: оно гаснет на месте. Своё Ядро становится кнопкой ▶, остальные действия выходят из него значками. Слов нет.
 // Бой с другом и незнакомый набор кнопок идут в прежний вид (staraya/): там нужны вопросы словами.
-import * as ST from './staraya/pauza.js?b=25b5b4b';
-import { nachat, otpustit } from './staraya/cena_palca.js?b=25b5b4b';
-if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=25b5b4b', import.meta.url).href; document.head.append(l); }
+import * as ST from './staraya/pauza.js?b=d5f836c';
+import { nachat, otpustit } from './staraya/cena_palca.js?b=d5f836c';
+if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=d5f836c', import.meta.url).href; document.head.append(l); }
 const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PREZHNYAYA = new URLSearchParams(location.search).get('pz') === '1'; // ?pz=1 — прежняя пауза на той же сборке, для сравнения
 const DERZHAT = 600, ZNAK = { novaya: 'arrow-counter-clockwise', inoe: 'shuffle', inaya: 'squares-four', dom: 'house' }, PORYADOK = ['novaya', 'inoe', 'zvukp', 'inaya', 'dom'];
@@ -42,4 +42,4 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, brosit, true
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); } }, true); // с клавиатуры и из VoiceOver (detail 0) — сразу
 // Касание замершего поля мимо кнопок — тоже «дальше»: так ждёт рука. Первые 0,4 с не считаем: это хвост касания, которое открыло паузу.
 addEventListener('click', e => { const K = e.target.closest && e.target.closest('.pzy'); if (!K || e.target !== K || performance.now() - (+K.dataset.t || 0) < 400) return; const g = K.querySelector('.pzyg'); if (g) g.click(); });
-;(globalThis.__sb || (globalThis.__sb = {}))['25b5b4b'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['d5f836c'] = 1;
