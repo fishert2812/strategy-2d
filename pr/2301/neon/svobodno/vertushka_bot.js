@@ -1,7 +1,7 @@
 // Соперник и портал-пушка: он тоже ловит миг. Сначала целится, и его розовый луч виден на выходе; успей выстрелить в портал раньше, и заряд уйдёт тебе.
 // Числа — neon.json → svob.vertushka.bot. Вдвоём не работает: там стреляет друг.
-import { luch, poslat, gotova, zalp } from './sim.js?b=17c89d3';
-import { vkl, zaryad } from './vertushka.js?b=17c89d3';
+import { luch, poslat, gotova, zalp } from './sim.js?b=5fee165';
+import { vkl, zaryad } from './vertushka.js?b=5fee165';
 export function sozdat({ sluchaj = Math.random } = {}) { let Sb = null, zhdat = 0, plan = null; // plan: { d, q, at, L } — планета, портал, миг выстрела
   const mishen = (S, P, d, L) => { const c = L.w && L.w.vert != null && L.dom >= 0 ? S.doma[L.dom] : null; return !c || c.vlad !== 1 ? 0 : c.tip === 'hq' ? 2 : zalp(P, d) * L.w.vsl > c.n + 1 ? 1 : 0; };
   return {
@@ -16,4 +16,4 @@ export function sozdat({ sluchaj = Math.random } = {}) { let Sb = null, zhdat = 
       if (best && best.e < B.celit_s + B.terpit_s) plan = { d: best.d, q: best.q, at: S.t + best.e + (sluchaj() * 2 - 1) * B.promah_s, L: null }; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5fee165'] = 1;

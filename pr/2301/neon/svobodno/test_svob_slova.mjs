@@ -52,7 +52,7 @@ const A = await ekr(pole.ya.x, pole.ya.y), B = await ekr(cel.x, cel.y), C = awai
 await p.mouse.move(...A); await p.mouse.down(); await vedi(A, B); await p.waitForTimeout(400);
 const zhB = await p.evaluate(() => window.__sv.zhest()); S.b = await scena();
 await vedi(B, C); await p.waitForTimeout(400);
-const zhC = await p.evaluate(z => ({ zh: window.__sv.zhest(), l: window.__sv.luch(window.__neon.S.doma.find(d => d.tip === 'hq' && d.vlad === 1).id, z[0], z[1]) }), ZK); S.c = await scena();
+const snC = () => p.evaluate(z => ({ zh: window.__sv.zhest(), l: window.__sv.luch(window.__neon.S.doma.find(d => d.tip === 'hq' && d.vlad === 1).id, z[0], z[1]) }), ZK); let zhC = await snC(); for (let i = 0; i < 30 && !(zhC.l && zhC.l.konec === 'dom'); i++) { await p.waitForTimeout(200); zhC = await snC(); } /* дуло портала кружит, и конец луча меняется каждые полсекунды: ждём миг, когда он снова смотрит в планету */; S.c = await scena();
 await vedi(C, B); await p.waitForTimeout(300); const n0 = await p.evaluate(id => window.__neon.S.doma[id].n, cel.id); await p.mouse.up(); await p.waitForTimeout(2600); /* с 18.12 чужая планета боя 1.5 дальше от Ядра: залп летит до 2,5 с */
 S.d = await scena(); const n1 = await p.evaluate(id => window.__neon.S.doma[id].n, cel.id), vzyata = await p.evaluate(id => window.__neon.S.doma[id].vlad === 1, cel.id);
 nado(zhB && zhB.tk && Math.hypot(zhB.tk.x - cel.x, zhB.tk.y - cel.y) < 0.6, `сцена б: прицел держит чужую Ферму (${zhB && zhB.tk ? zhB.tk.x.toFixed(1) + ',' + zhB.tk.y.toFixed(1) : '—'})`);

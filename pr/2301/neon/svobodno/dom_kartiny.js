@@ -1,10 +1,10 @@
 // dom_kartiny.js — вид сети «картины» в доме: переводит камеру и рост дома в вызовы dom_kartiny_vid.js. Картины (1,3 МБ) грузятся, только когда вид включён; АРИЗ design/neon_dom/ariz_odin_mir_2312.md
-import { sozdatKartiny } from './dom_kartiny_vid.js?b=17c89d3';
+import { sozdatKartiny } from './dom_kartiny_vid.js?b=5fee165';
 const lim = v => Math.min(1, Math.max(0, v)), gl = v => (v = lim(v), v * v * (3 - 2 * v));
 export function sozdatKartinyDoma(cv, zerno, telo, adres = './kartiny/') {
   let A = null, K = null, raz = null, zad = null, dor = false, n0 = -1, t0 = -9, tp = 0, srazuP = false; const E = { est: false, gotovo: false, ms: 0, ms_grubo: 0, oshibka: null }, t1 = performance.now();
   const primenit = () => { if (raz) A.razmer(raz[0], raz[1], Math.min(raz[2], K.dpr)); if (zad) polozhit(); };
-  (async () => { try { K = await (await fetch(adres + 'kartiny.json?b=17c89d3')).json(); A = await sozdatKartiny(cv, K, zerno, adres); primenit(); E.ms = E.ms_grubo = performance.now() - t1; } catch (e) { E.oshibka = String(e); } })();
+  (async () => { try { K = await (await fetch(adres + 'kartiny.json?b=5fee165')).json(); A = await sozdatKartiny(cv, K, zerno, adres); primenit(); E.ms = E.ms_grubo = performance.now() - t1; } catch (e) { E.oshibka = String(e); } })();
   // Бой → его узел картины. Последний в списке — следующий бой: он ткань тянет, но не светит
   function polozhit(srazu) { const { G, D, mir } = zad, p = i => [G.U[i][0], G.U[i][1]], n = G.boi.length; A.pobedy = D.pobed; A.zagruz([...G.boi.map((i, j) => [...p(i), lim((G.shir[i] / telo - 0.8) / 2), mir(j)]), [...p(D.vrag), 0, 0]], G.rebra.filter(e => e[6] && e[3] < 296).map(e => [...p(e[0]), ...p(e[1]), lim(e[2] / 0.0033)]), srazu || n !== n0 + 1 || n0 < 0); srazuP = !!srazu; if (n !== n0) t0 = -1; n0 = n; dor = true; E.est = true; }
   E.razmer = (w, h, d) => { raz = [w, h, d]; dor = true; if (A) A.razmer(w, h, Math.min(d, K.dpr)); };
@@ -28,4 +28,4 @@ export function sozdatKartinyDoma(cv, zerno, telo, adres = './kartiny/') {
   E.finalKonec = () => { dan = null; if (!E.est) return; A.moya = 0; A.zazhech(1); polozhit(true); };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5fee165'] = 1;

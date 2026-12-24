@@ -3,7 +3,7 @@
 // письма снова идут через ящик (он не закрывается). Адреса STUN — neon.json, onlajn.ice.
 // Каналов два (АРИЗ design/neon_svobodno/duel_sport_2312/ariz_bystryj_kanal.md). Надёжный ничего не теряет, но одно потерянное
 // письмо держит все следующие до повтора: ход приходит рывком. Быстрый не ждёт потерянного: свежие ходы лежат в каждом его письме.
-import { razbor } from './svyaz.js?b=17c89d3';
+import { razbor } from './svyaz.js?b=5fee165';
 // Письма знакомства идут через ящик и могут прийти не по порядку или пропасть. Адрес, который пришёл раньше предложения или ответа, ждёт своего часа,
 // а когда все адреса собраны, они уходят ещё раз одним письмом (23.12: прямая не вставала, если игру открывал iPhone; ранние адреса терялись).
 export function pryamo(ice, poslatYashik, naPismo, naSost, naZapis = () => {}) {
@@ -36,4 +36,4 @@ export function pryamo(ice, poslatYashik, naPismo, naSost, naZapis = () => {}) {
     otkryt: () => otkryt, bystryj: () => otkryt && !!bk && bk.readyState === 'open', zakryt,
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5fee165'] = 1;

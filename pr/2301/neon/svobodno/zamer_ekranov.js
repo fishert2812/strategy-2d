@@ -71,4 +71,4 @@ export function sozdatZamer(K, ekran, sreda = {}) {
   function zabrat() { const o = sobrat(); if (!o) return null; k++; kor.fill(0); rab.fill(0); kadrov.fill(0); risov.fill(0); palK.fill(0); palR.fill(0); palP.fill(0); zvN.fill(0); zvMs.fill(0); summa.fill(0); dolg.fill(0); minuty.length = 0; minK = minS = minD = minR = minR16 = minK30 = 0; minEk.fill(0); ryN = 0; razryvov = 0; zavis = 0; son = 0; return o; }
   return { tik, ris, zabrat: tiho(zabrat), vzglyad: tiho(sobrat), ekran, vkl: true };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5fee165'] = 1;
