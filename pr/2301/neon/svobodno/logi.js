@@ -88,4 +88,4 @@ export function razobrat(log) {
     dolMin: okr(Math.min(...dol.map(d => d[1])), 2), dolMax: okr(Math.max(...dol.map(d => d[1])), 2), dolKonec: okr(dol[dol.length - 1][1], 2), smenLidera: smen,
     zahvatov: zah(1), zahvatovSop: zah(2), poteryano: log.sob.filter(e => e[1] === 'zahvat' && e[3] === 2 && e[4] && e[4].byl === 1).length, sobytiya: vid, schet: log.schet };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;

@@ -58,4 +58,4 @@ export function sozdat(GS, K) {
     },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;

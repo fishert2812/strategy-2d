@@ -2,9 +2,9 @@
 // Одна мысль: планета — непрозрачное тело, которое знает свою судьбу. Цвет её числа — цвет того, чьей она станет, когда долетит всё,
 // что уже в пути; искры летят под телами планет, а не поверх. Правил модуль не меняет: только считает и красит.
 // Числа — neon.json → svob.vid.ishod; раздела нет — вид прежний (искры поверх планет, числа белые, ореол цели в полёте горит).
-import { prognoz } from './um.js?b=04107d3';
-import { svesti } from './zakony_polya.js?b=04107d3'; // «Двойник»
-import { vesVoina, rPop } from './sim.js?b=04107d3';
+import { prognoz } from './um.js?b=6b140bb';
+import { svesti } from './zakony_polya.js?b=6b140bb'; // «Двойник»
+import { vesVoina, rPop } from './sim.js?b=6b140bb';
 
 export const vkl = P => !!(P && P.svob && P.svob.vid && P.svob.vid.ishod);
 
@@ -59,4 +59,4 @@ export function zona(v, d, S, P, R, celitsya, dt) { const Q = pushka(P); if (!Q)
   const k0 = v.zonK ?? Q.pokoj; return (v.zonK = k0 + ((nado ? 1 : Q.pokoj) - k0) * Math.min(1, dt / Q.plavno_s)); }
 // Щит «Засады»: огни запаса стоят на месте и горят тускло — их не спутать с летящими искрами. Числа раздела shchit ложатся поверх svob.zasada.vid.
 let shK = null; export function shchit(P, Zv) { const Q = vkl(P) && P.svob.vid.ishod.shchit; if (!Q || !Zv) return Zv; if (!shK || shK.Zv !== Zv || shK.Q !== Q) shK = { Zv, Q, o: { ...Zv, ...Q } }; return shK.o; }
-;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;

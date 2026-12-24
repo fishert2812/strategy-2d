@@ -13,4 +13,4 @@ export function sozdat(k, imya, S, z) {
         if (L.sob.length < SOB) L.sob.push([okr(seichas), e.tip, e.id ?? -1, e.vlad || e.kto || 0, ...(e.byl != null || e.k != null ? [{ ...(e.byl != null ? { byl: e.byl } : {}), ...(e.k != null ? { k: e.k } : {}) }] : [])]); else L.obrezano++; } },
     konec(itog, brosil = false) { if (!L) return null; const log = L; L = null; log.sily.push([okr(seichas), ...sily()]); log.itog = { itog, brosil, dlit: okr(seichas), kasaniy: kas };
       try { const P = window.__posylka; if (P && P.partiya) P.partiya({ ur: log.meta.ur, itog, dlit: Math.round(seichas), kasaniy: kas, zakon: '', brosil, log }, null); } catch (e) { console.warn('журнал режима', e); } return log; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;

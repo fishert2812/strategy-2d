@@ -9,9 +9,9 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
 export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=04107d3', 'uzly.json?b=04107d3'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=6b140bb', 'uzly.json?b=6b140bb'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=04107d3'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=6b140bb'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -108,7 +108,7 @@ const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.4
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
 const zanyato = da => { zanyat = da; mn.classList.toggle('zanyat', da); };
 const nyrnut = (c, potom) => ehat({ x: c.x, y: c.y, s: K.nyrok_do }, K.nyrok_s, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2; }, potom);
-const vynyrnut = () => { kamTaba(); ehat({ ...cel }, K.vozvrat_s, u => { vsp.style.opacity = (1 - u) ** 3; }, () => zanyato(false)); };
+const vynyrnut = (dl = K.vozvrat_s, potom = () => zanyato(false)) => { vsp.classList.remove('vrag'); kamTaba(); ehat({ ...cel }, dl, u => { vsp.style.opacity = (1 - u) ** 3; }, potom); };
 const otmenaZova = () => { if (zhdu) { zhdu = false; podpisi(); na.otmena && na.otmena(); } };
 $('.vyzvat').onclick = () => {
   const d = druzya[drug]; if (zanyat) return; if (zhdu) { otmenaZova(); return nota(-5, 0.3, 0.06, 0, 'triangle'); }
@@ -144,12 +144,13 @@ holst.addEventListener('pointerup', otpustil); holst.addEventListener('pointerca
 
 // ——— вход в бой: нырок в узел, дальше бой ведёт хозяин и отвечает M.vernulsya
 let vBoyu = null; // { c, novaya }
-gl.onclick = () => {
-  if (zanyat) return; zanyato(true);
+const vBoj = () => {
   const povtor = vybran != null, vsyo = sost.n >= P.boev, i = povtor ? vybran : sost.n, c = boi[vsyo && !povtor ? (sost.n * 37) % P.boev : i]; // после похода бои идут дальше по той же сети
+  vsp.classList.toggle('vrag', !povtor); /* нырок в невзятую звезду раскрывается красным светом чужого Ядра сверху, а не тёплым светом победы */
   zvNyrok(); if (!povtor && !vsyo && i > 0) { const o = boi.slice(0, i).sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0]; A.volna(o.x, o.y, 1.6, 0.2, 1.2); }
   nyrnut(c, () => { vBoyu = { c, novaya: !povtor, rost: !povtor && !vsyo }; na.igrat && na.igrat(i, povtor); });
 };
+gl.onclick = () => { if (zanyat) return; zanyato(true); vBoj(); };
 
 // ——— кадр
 let tp = performance.now();
@@ -176,10 +177,13 @@ return {
   ubrat() { zhiv = false; removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
   obnovit(nov) { Object.assign(sost, nov); sost.n = Math.max(0, sost.n | 0); boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); svetGryaz = true; vybran = null; rasstavit(); podpisatDruzej(); chipy(); podpisi(); if (!zanyat) kamTaba(); },
   // бой похода кончился: победа в новом бою будит сеть вокруг узла
-  vernulsya({ pobeda, nomer }) {
+  // dalshe: игрок на итоге выбрал следующий бой — камера вылетает из взятой звезды в сеть, свет доходит, и она сама ныряет в следующую
+  vernulsya({ pobeda, nomer, dalshe }) {
     const v = vBoyu; vBoyu = null; if (!v) return; const { c } = v, novaya = pobeda && v.novaya, rost = pobeda && v.rost; vybran = null; sost.prodolzhit = false;
     if (novaya) sost.n = nomer ?? sost.n + 1; if (rost) c.rost = 0; if (pobeda) { c.vsp = 1; zvPobeda(c.strazh); A.volna(c.x, c.y, 2, 0.5, 2); } else nota(-7, 0.7, 0.06, 0, 'triangle');
-    podpisi(); if (novaya) { bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); } vynyrnut();
+    podpisi(); if (novaya) { bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); }
+    if (dalshe && pobeda && tab === 'pohod') { let zhdet = 0; vynyrnut(K.dalshe.vylet_s, () => { zhdet = setTimeout(() => { if (zhiv && vidno && zanyat && !vBoyu) vBoj(); }, K.dalshe.pauza_s * 1000); }); return; } /* кнопки молчат весь полёт: меню занято от вылета до нырка */
+    vynyrnut();
   },
   // хозяин увёл игрока в свой экран вместо боя: меню встаёт как было, без возврата с итогом
   sbros() { vBoyu = null; zhdu = false; hod = null; vsp.style.opacity = 0; zanyato(false); vybran = null; kamTaba(); Object.assign(cam, cel); podpisi(); },
@@ -189,4 +193,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['04107d3'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;
