@@ -12,7 +12,7 @@ export function sozdatVidBroska(h) { // h: { renderer, scene, cam, razmer() → 
   const dopolnit = (S, K) => { D = S.doma.map((d, i) => D[i] && D[i].d === d ? D[i] : pokaz(d, i, K)); poId = new Map(); D.forEach(q => q && poId.set(q.d.id, q)); }; /* на поле родилась или пропала планета: фон тот же, ткать его заново нельзя — он гас в чёрное на полторы секунды (проверка не автора, 24.12) */
   return {
     // кадр боя: vidy — прежние виды планет по местам S.doma, voinI — прежняя пачка искр, staroe — прежний фон (листы, которые в новом виде не нужны)
-    kadr(S, P, dt, vidy, voinI, staroe, otzyv) { const K = P.svob.vid.brosok; if (!V) V = sozdat(null, { shir: P.pole.shir, vys: P.pole.vys }, 1.5, { renderer: h.renderer, scene: h.scene, kam: h.cam, poryadok: K.poryadok, razmer: h.razmer, naEkran: h.naEkran, vPole: h.vPole });
+    kadr(S, P, dt, vidy, voinI, staroe, otzyv) { const K = P.svob.vid.brosok; if (!V) V = sozdat(null, { shir: P.pole.shir, vys: P.pole.vys }, 1.5, { renderer: h.renderer, scene: h.scene, kam: h.cam, poryadok: K.poryadok, kraj_zhiv: K.kraj_zhiv, razmer: h.razmer, naEkran: h.naEkran, vPole: h.vPole });
       if (!bylo) { V.vidno(true); bylo = true; } if (S !== Sb) novoePole(S, P, K); else if (D.length !== S.doma.length || D.some((q, i) => q && q.d !== S.doma[i])) dopolnit(S, K); spryatano = [];
       const letit = new Map(); for (const w of S.voiny) if (w.cel >= 0) letit.set(w.cel, w.vlad); /* к кому летят искры и чьи: цель держит кольцо весь полёт, как в «Броске» */
       for (const q of D) { if (!q) continue; const d = q.d, v = vidy[q.i]; if (d.vlad !== q.vlad) { q.byl = q.vlad; q.vlad = d.vlad || 0; q.zal = 0; q.zug = q.udUg; } /* новый цвет заливает планету от места удара */
