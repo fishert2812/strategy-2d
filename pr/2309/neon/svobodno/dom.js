@@ -76,8 +76,8 @@ export function sozdat(GS, K) {
 }
 // Данные и запуск дома для карты (main.js отдаёт это в obnovit({ dom })). c: Q — параметры адреса, vkl — галочка sv_dom, V — galaktika.json → dom,
 // mem — память телефона, igrat() — нажать «Играть», dok — document. Адрес ?dom3=1 — образцовые данные для кадров, ?dom3=nov — новичок. Нет галочки и адреса — null.
-import { sozdat as sozdatPochtu } from './pochta.js?b=5f805c9';
-import { vNabore } from './imena.js?b=5f805c9';
+import { sozdat as sozdatPochtu } from './pochta.js?b=aaa3c14';
+import { vNabore } from './imena.js?b=aaa3c14';
 export function opcii(c) {
   const q = c.Q.get('dom3'), obr = q && q !== '0' ? q : ''; if (!(obr || c.vkl) || !c.V) return null;
   const sfx = c.Q.get('profil') || '', chit = k => { try { return JSON.parse(c.mem.getItem(k + sfx) || 'null'); } catch (_) { return null; } }, klik = s => { const b = c.dok.querySelector(s); if (b) b.click(); return !!b; };
@@ -101,4 +101,4 @@ export function opcii(c) {
     chas, novosti: sp => { const n = PCH.novosti(sp); if (n) kesh = null; return n; },
   }; return api;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5f805c9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['aaa3c14'] = 1;

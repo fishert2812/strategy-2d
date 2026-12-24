@@ -2,8 +2,8 @@
 // Роман 23.12: «есть какие то скрытые правила - они не ясны вообще». Залп вылетает за vylet секунд, а камень за это время уходит: прицел обещал одно, выходило другое.
 // Планета, куда придёт залп, отзывается светом. Теперь так же отвечает и камень, который залп съест: разгорается весь, тем ярче, чем больше искр в нём погаснет.
 // И число «N✦» считает только те искры, что пройдут мимо камня. Правил боя модуль не меняет. Числа — karty.json → kamni.
-import { luch } from './sim.js?b=5f805c9';
-import { sozdat as sozdatTkan } from './pregrada.js?b=5f805c9';
+import { luch } from './sim.js?b=aaa3c14';
+import { sozdat as sozdatTkan } from './pregrada.js?b=aaa3c14';
 // Путь залпа по частям: первая искра, средние, последняя. Чистая функция: её же проверяет test_svob_kamni.mjs настоящим залпом.
 // w — ширина веера (как у залпа, sim.js → veer): искры расходятся вбок, и движущийся край стены съедает часть веера, хотя средняя линия проходит. luchi — на сколько лучей делить веер.
 export const polet = (S, P, d, tq, vylet, w = 0, luchi = 1) => vylet.flatMap(dt => { const n = w ? luchi : 1, cel = tq.cel == null ? -1 : tq.cel, dx = tq.x - d.x, dy = tq.y - d.y;
@@ -37,4 +37,4 @@ export function sozdat({ THREE, K, S, P, est, vid, kamenXY, fajl }) {
     vid: () => [...svet.values()].map(z => +z.a.toFixed(2)),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5f805c9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['aaa3c14'] = 1;

@@ -21,4 +21,4 @@ export const sila = (V, q, t) => 1 + (V.sila - 1) * zaryad(V, q, t) ** 2;
 // Искра w вошла в портал p, пара — q (место p.para = i). Угол и сила залпа назначены в миг выстрела (w.vug, w.vsl, sim.js → poslat), поэтому весь залп выходит одним направлением и ровно туда, куда показал прицел.
 // Залп не слипается в луч: на сколько искра шла сбоку от середины входа, на столько она сбоку и на выходе.
 export function vyhod(V, w, p, q, i, t, zhivaya) { const a = w.vug != null ? w.vug : ugol(V, q, t), bok = (w.y - p.y) * w.ux - (w.x - p.x) * w.uy; w.x = q.x - Math.sin(a) * bok; w.y = q.y + Math.cos(a) * bok; w.ux = Math.cos(a); w.uy = Math.sin(a); w.vsl = w.vsl || sila(V, q, t); w.usil = Math.max(w.usil || 1, w.vsl); w.vert = i; w.vug = a; if (zhivaya) p.zt = q.zt = t; }
-;(globalThis.__sb || (globalThis.__sb = {}))['5f805c9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['aaa3c14'] = 1;
