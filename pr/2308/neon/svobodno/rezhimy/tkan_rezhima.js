@@ -1,7 +1,7 @@
 // tkan_rezhima.js — фон четырёх игр из той же картины сети, что меню и поход: правило игры гнёт ткань. АРИЗ: design/rezhimy_2212/ariz_rezhimy_tkan_2312.md
 // Только вид. Считается один раз на поле в стороне (Worker), дальше это одна картинка фона. Темноту под боем и цвет даёт tkan_polya.js. Числа — tkan_rezhimov.json
 // Место на экране — в долях его ширины от левого верхнего угла; место в картине — в долях её ширины (картина вдвое выше). Края картины смыкаются, поэтому круг вокруг Звезды без шва.
-import { vyrez, natyanut, pokrasit } from '../tkan_polya.js?b=cfe4fd1';
+import { vyrez, natyanut, pokrasit } from '../tkan_polya.js?b=413be07';
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), PI2 = Math.PI * 2;
 // Какой кусок картины нужен: { x, y, w, h, m } — m точек на ширину картины; vy — вырез, если узлы встают под планеты
 export function kusok(I, doma, uzly, W, H, zerno, shir) {
@@ -31,7 +31,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
 // Экран зовёт на каждое новое поле: zovi({ k, doma: [[x, y, r]…], zvezda, steny, v }) — gotovo(холст, poyav_s) или sboj(). Новое поле отменяет прежний счёт
 export function sozdatTkanRezhima() {
   const adres = f => new URL(f, import.meta.url).href, json = f => fetch(adres(f)).then(r => { if (!r.ok) throw new Error('нет ' + f); return r.json(); }); let w = null, n = 0, vse = null; const E = { ms: 0 };
-  const zagruz = () => vse || (vse = json('tkan_rezhimov.json?b=cfe4fd1').then(T => Promise.all([T, json(T.uzly), new Promise((ok, net) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => net(new Error('нет картины')); const u = adres(T.kartina); i.src = performance.getEntriesByType('resource').map(r => r.name).find(a => a.split('?')[0] === u) || u; /* поход её уже скачал — второй раз не качаем */ })])).catch(e => { vse = null; throw e; }));
+  const zagruz = () => vse || (vse = json('tkan_rezhimov.json?b=413be07').then(T => Promise.all([T, json(T.uzly), new Promise((ok, net) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => net(new Error('нет картины')); const u = adres(T.kartina); i.src = performance.getEntriesByType('resource').map(r => r.name).find(a => a.split('?')[0] === u) || u; /* поход её уже скачал — второй раз не качаем */ })])).catch(e => { vse = null; throw e; }));
   E.stop = () => { n++; if (w) w.terminate(); w = null; };
   E.zovi = async ({ k, doma, zvezda, steny, v }, gotovo, sboj) => { E.stop(); const moj = n, net = () => { if (moj === n) { E.stop(); sboj(); } };
     try { const [T, U, img] = await zagruz(); if (moj !== n) return; const Ik = T.igry[k] || (T.gosti || {})[k]; if (!Ik) return net(); const I = { ...T.obshchee, ...Ik }, W = T.shirina, H = Math.round(W * v), s = img.naturalWidth, zerno = doma.reduce((a, d) => (a * 31 + Math.round(d[0] * 997) + Math.round(d[1] * 991)) % 1e6, 7), ku = kusok(I, doma, U.uzly, W, H, zerno, s);
@@ -42,4 +42,4 @@ export function sozdatTkanRezhima() {
     } catch { net(); } };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['413be07'] = 1;

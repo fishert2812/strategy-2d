@@ -23,4 +23,4 @@ export function sozdat(GS, K) {
     sost: () => st && { ...st },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cfe4fd1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['413be07'] = 1;
