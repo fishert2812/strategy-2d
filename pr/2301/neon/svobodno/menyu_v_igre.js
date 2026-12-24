@@ -2,7 +2,7 @@
 // Меню только показывает и зовёт. Правила входа в бой, «Вдвоём», другие игры и настройки остаются у хозяина главного (glavnyj_igry.js):
 // от прежнего главного остаются правила (вида у него при sv_menyu нет), и меню видно ровно тогда, когда «открыт» он. Второй раз правила здесь не пишем.
 // o: { G — хозяин главного (sozdatGlavnyj), boj(n) — переиграть взятый бой n с единицы, itog() — исход идущего боя (0 идёт, 1 победа, 2 поражение),
-//   vstrecha() — игру открыли ссылкой друга или посреди встречи вдвоём, tiho() — звук выключен, zvukVkl(), druzya() → [{ imya, kod, vSeti, schet }], K — числа из neon.json (svob.menyu), ver — номер версии для файлов меню, yaz — 'ru' или 'en' }
+//   vstrecha() — игру открыли ссылкой друга или посреди встречи вдвоём, vzryv() — первый вход без побед: меню начинает с темноты и взрыва, tiho() — звук выключен, zvukVkl(), druzya() → [{ imya, kod, vSeti, schet }], K — числа из neon.json (svob.menyu), ver — номер версии для файлов меню, yaz — 'ru' или 'en' }
 export async function sozdatMenyuVIgre(o) {
   const { G, K } = o, { sozdatMenyu } = await import('./menyu/menyu.js?v=' + o.ver);
   const schet = () => { const s = G.sost(); return s.vzyato + (s.vzyato >= K.boev ? s.dalnih : 0); };
@@ -16,7 +16,7 @@ export async function sozdatMenyuVIgre(o) {
     vyzvat() { vdvoem = { bylo: JSON.stringify(o.druzya().map(d => d.schet)) }; M.otvetil(); }, duel(drug) { G.delo('vdvoem'); const id = kto(drug), L = lobbi(); if (id && L) L.pozvat(id); /* тот, кого выбрали в меню: в сети — зов уходит сразу, нет — его экран со ссылкой */ tik(); }, pozvat(drug) { vdvoem = null; G.delo('vdvoem'); const L = lobbi(), id = drug == null ? '' : kto(drug); if (L && id) L.pozvat(id); /* выбранный друг не в сети: его экран и ссылка ему */ else if (L && o.druzya().length) L.novyj(); /* «+ Позвать друга» при живых друзьях: новый друг и ссылка, а не последний соперник */ tik(); }, otmena() {},
     igra(k) { o.zvukVkl(); G.igra(k); tik(); }, nastrojki() { G.delo('nastrojki'); } } });
   M.koren.style.zIndex = K.sloj; M.skryt(); M.koren.style.display = 'none'; /* до первого показа меню нет совсем: M.skryt() гасит плавно и на миг показал бы его поверх первого боя */
-  const pokazat = () => { gnezdo.style.display = ''; M.pokazat(); };
+  let pervyj = true; const pokazat = () => { gnezdo.style.display = ''; M.pokazat(); if (pervyj) { pervyj = false; if (o.vzryv && o.vzryv() && schet() === 0) M.vzryv(); /* первый вход без побед: меню начинает с темноты и взрыва */ } };
   function tik() {
     const s = G.sost(), nado = s.otkryt && s.vzyato >= K.s_boya && !window.__rezhim && !vdvoemIdet() /* встреча вдвоём идёт (друг вернулся по ссылке прямо в бой): меню поверх боя не вспыхивает */ && !document.querySelector('.dv:not(.gv):not([hidden])'); /* поверх главного встал экран хозяина («Вдвоём», зов друга, настройки): меню уступает сразу */ if (!nado && o.itog()) ishod = o.itog();
     if (nado && vBoyu && !vidno) { /* вернулись из боя, начатого из меню */ const n = schet(), v = vBoyu; vBoyu = null; pokazat(); vidno = true; M.vernulsya({ pobeda: n > v.n || ishod === 1, nomer: n, dalshe: sled && n > v.n }); sled = false; if (n - v.n > 1 || v.povtor) M.obnovit(sost()); return; }
@@ -28,4 +28,4 @@ export async function sozdatMenyuVIgre(o) {
   const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik(); window.__zhduMenyu = 0; /* меню встало (или решило не вставать: идёт встреча вдвоём) — заставка запуска может уйти, прежний главный игрок не увидит */
   return { M, tik, dalshe: () => { if (!vBoyu || vBoyu.povtor) return false; sled = true; return true; }, sost: () => ({ vidno, vBoyu: !!vBoyu, ...sost() })  };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['78d1172'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['d9f97ab'] = 1;

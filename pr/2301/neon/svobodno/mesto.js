@@ -21,4 +21,4 @@ export function mesto(o) {
 export function opora(l, w, W, k, M = 2) { const z = (k - 1) * w; if (!(z > 0)) return 0.5; return Math.max(0, Math.min(1, (l - M) / z, Math.max(0.5, 1 - (W - M - l - w) / z))); }
 // Порядок сторон для «−N»: сперва дальняя от залпа, чтобы число не легло на искры. x, y — центр планеты, iskry — искры, что летят в неё; ось y поля вверх, у экрана вниз. Искр нет — null, порядок обычный.
 export function protivZalpa(x, y, iskry) { let ux = 0, uy = 0; for (const w of iskry) { const L = Math.hypot(w.x - x, w.y - y) || 1; ux += (w.x - x) / L; uy -= (w.y - y) / L; } const L = Math.hypot(ux, uy); if (L < 1e-6) return null; const u = ([a, b]) => (a * ux + b * uy) / Math.hypot(a, b); return STORONY.slice().sort((p, q) => u(p) - u(q)); }
-;(globalThis.__sb || (globalThis.__sb = {}))['78d1172'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['d9f97ab'] = 1;
