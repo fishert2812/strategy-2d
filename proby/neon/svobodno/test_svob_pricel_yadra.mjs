@@ -97,7 +97,7 @@ const P0 = cfg(); for (const b of pravilo(P0)) ok(false, b);
 
 // 4. Крючки, числа, тексты
 { const MJ = kodMain(), G = RAW.svob.vid.bronya.pricel, stroki = MJ.split('\n').filter(s => s.includes('PRY')).length;
-  for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv])']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
+  for (const k of ["import('./pricel_yadra.js", 'PRY.zalp(d, L, kDo, w)', 'if (!PRY.kadr(zahv, dt)) ni = svBronyaHq(ni, zahv, svDo[zahv], svDo)']) ok(MJ.includes(k), 'в main.js нет крючка ' + k);
   ok(stroki >= 3 && stroki <= 15, `в main.js строк с PRY: ${stroki} (можно до 15)`);
   ok(G && typeof G._ === 'string' && /[а-я]/.test(G._) && G.zapas > 0 && G.zapas < 0.3 && G.pochti < 1 && G.malo > 0 && G.a < G.a_poln && G.a_poln < 0.8 && G.r_nep > 1 && G.r_nep < G.r && G.kegl_poln > G.kegl && G.cvet_poln !== G.cvet && G.ostatok.length === 5 && G.telo[4] < 1, 'neon.json → svob.vid.bronya.pricel: нет пояснения «_» или числа вне смысла (запас 0…0,3; «почти» < 1; заливка бледная; неполная — по телу, уже полной; «−N» полной крупнее и другого цвета; жар остатка — 5 чисел, голубой край неполной тусклее полной)');
   ok(RAW.tekst.pole.iz_yadra && EN.tekst.pole.iz_yadra, 'строка pole.iz_yadra пропала: она нужна прежнему пути без ключа');

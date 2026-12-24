@@ -147,7 +147,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) OT.z('ОШИБКА', 'версия друга ' + m.ver); vosstanovit(m); return; }
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }
-    if (m.t === 'ozhil') { OT.z(MZ.set, MZ.drug_razvernul); if (pr) pr.zakryt(); rtcN = 0; rtcT = 0; if (igra) otchet(true); return; } // его прямая дорога умерла в фоне: наша тоже уже никуда не ведёт
+    if (m.t === 'ozhil') { OT.z(MZ.set, MZ.drug_razvernul); if (pr) pr.zakryt(); rtcN = 0; rtcT = 0; if (igra) otchet(true); else if (snyat && LB.otkryt() && !document.hidden) shliVezde({ t: 'tut', ot: moj, z: snyat }); /* друг развернул игру после снятого боя, а я стою на экране «Вдвоём»: зову его сойтись. Свой вопрос «ты тут?» он послать не мог: письмо о снятом бое слышал свёрнутым (журнал лобби, 24.12) */ return; } // его прямая дорога умерла в фоне: наша тоже уже никуда не ведёт
     if (m.t === 'pricel') { if (igra && m.z === z) { const g = rol === 'g' ? -1 : 1, q = m.p; chuzhP = q ? { ist: q[0], cel: q[1], x: g * q[2], y: g * q[3], rb: q[4], s: q[5], t } : null; } return; } // прицел друга: точка на поле хозяина, у друга повёрнута
     if (m.t === 'mn') { MN.pismo(m); return; }
     if (m.t === 'smajl') { if (O.smajly.spisok.includes(m.e)) smajl(m.e, false); return; }
