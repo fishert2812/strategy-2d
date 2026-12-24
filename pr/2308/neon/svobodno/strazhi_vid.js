@@ -43,4 +43,4 @@ export function sozdat(K, V) { // K: S(), P(), kolco, iskra, vzryv, zvuk, blesk,
       else if (e.tip === 'strazh_vdoh') { n.vdoh++; K.zvuk('vdoh', 70, 130, 1.1, 0.12, 'sine'); }
       else if (e.tip === 'strazh_vydoh') { for (const q of [1, 0.65]) K.kolco(d.x, d.y, c, K.P().strazh.dyh.dal * V.vydoh * q, 1); K.zvuk('vydoh', 130, 60, 0.7, 0.14, 'sine'); }
       else if (e.tip === 'strazh_ekho') { n.ekho++; K.kolco(d.x, d.y, c, V.ekho, 0.9); K.zvuk('ekho', 520, 390, 0.16, 0.1, 'triangle', 0.1); } } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['6d6fed4'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['4be7a49'] = 1;

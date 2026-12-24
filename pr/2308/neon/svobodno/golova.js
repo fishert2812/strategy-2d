@@ -18,4 +18,4 @@ export function vid(K, w, m, mc, belyj, iz, c) {
 // Пока летят залпы, отростки планет гаснут: росли куда попало и читались выстрелами в другую сторону. Доля их яркости 1…prochie, плавно за tiho_s
 let tiho = 1;
 export const otrostki = (K, S, dt) => tiho += ((S && S.voiny.length ? K.prochie : 1) - tiho) * Math.min(1, dt / K.tiho_s);
-;(globalThis.__sb || (globalThis.__sb = {}))['6d6fed4'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['4be7a49'] = 1;

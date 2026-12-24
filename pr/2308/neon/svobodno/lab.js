@@ -8,4 +8,4 @@ export function sozdat(GS, K) {
   const q = K.Q.get('lab'); if (q === '1' || q === '0') pis(q);
   return { da() { const z = chit(); if (z === '1' || z === '0') return z === '1'; if (Object.keys(GS.ruchnye()).some(k => !GS.ne_lab.includes(k))) { pis('1'); return true; } return false; } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['6d6fed4'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['4be7a49'] = 1;
