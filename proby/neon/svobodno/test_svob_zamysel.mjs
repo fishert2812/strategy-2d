@@ -1,0 +1,14 @@
+// test_svob_zamysel: поля с замыслом (zamysel.js, АРИЗ design/neon_svobodno/karty_zamysel_2412/ariz_zamysel_2412.md).
+// 1. На каждом поле списка место важно: правило pravilo.mjs не находит бед. 2. Поле честное: у каждой планеты и камня есть пара на пол-оборота. 3. Сверка списка сходится. 4. Замыслы разные, подряд не повторяются.
+// 5. Без галочки sv_zamysel случайный бой берёт прежний список. Самопроверка: поле без стен и чужая сверка обязаны дать красное.
+import { readFileSync } from 'node:fs';
+import { pravilo, chisla, SIM } from '../../../design/neon_svobodno/karty_zamysel_2412/pravilo.mjs';
+import { sozdat, sZamyslom, yasnyj } from './karty.js';
+const KJ = JSON.parse(readFileSync(new URL('karty.json', import.meta.url))), K = sozdat(sZamyslom(KJ)), Z = KJ.zamysel.boj, R = [], nado = (ok, t) => { R.push(!!ok); console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); };
+const plohie = Z.map(z => [z, pravilo(K.karta(z)).p]).filter(q => q[1].length); nado(Z.length >= 80 && !plohie.length, `место важно: полей ${Z.length}, плохих ${plohie.length} ${plohie.slice(0, 3).map(q => q.join(' ')).join('; ')}`);
+const goloe = K.karta(Z.find(z => K.karta(z).lico.s === 'otskok')); nado(pravilo({ ...goloe, sv: { kamni: [], portaly: [], zerkala: [] } }).p.includes('Ядро в Ядро'), 'самопроверка: то же поле без стен правило не проходит');
+const parny = (L, x, y, n) => L.some(q => Math.hypot(q[0] + x, q[1] + y) < 0.03 && Math.abs(q[2] - n) < 0.01), krivye = Z.filter(z => { const S = SIM.novayaPartiya(chisla(K.karta(z)), 7, 0), d = S.doma.map(q => [q.x, q.y, q.n]), k = S.kamni.map(q => [q.cx + (q.R || 0) * Math.cos(q.f || 0), q.cy + (q.R || 0) * Math.sin(q.f || 0), q.r]); return !d.every(q => parny(d, ...q)) || !k.every(q => parny(k, ...q)); }); nado(!krivye.length, `стороны равны, кривых полей ${krivye.length} ${krivye.slice(0, 3)}`);
+const sv = K.otpechatok('boj'); nado(sv === KJ.zamysel.otpechatok && sozdat({ ...sZamyslom(KJ), garn: { ...KJ.garn, blizko: [5, 9] } }).otpechatok('boj') !== sv, `сверка ${sv}: ${sv === KJ.zamysel.otpechatok ? 'сходится' : 'детали изменились, пересей (roboty.mjs)'}; чужие числа дают другую`);
+const po = {}; for (const z of Z) { const s = K.karta(z).lico.s; po[s] = (po[s] || 0) + 1; } const ist = []; for (let i = 0; i < 12; i++) ist.push(K.sleduyushchaya(ist, 'boj', 500 + i * 91)); const vid = ist.map(z => K.karta(z).lico.s); nado(Object.keys(po).length >= 6 && vid.every((s, i) => !i || s !== vid[i - 1]) && new Set(vid).size >= 5, `замыслы: ${JSON.stringify(po)}; подряд ${vid.join(' ')}`);
+nado(Z.length === KJ.zamysel.sek.length && yasnyj(KJ).zapas.boj.every(z => z < KJ.zamysel.ot) && Z.every(z => z >= KJ.zamysel.ot), 'прежний список и новый не смешаны');
+const pr = R.filter(x => !x).length; console.log(`ПАСПОРТ: заказано 6 проверок по ${Z.length} полям; вышло ${R.length}`); console.log(pr ? `svob_zamysel: ПРОВАЛ (${pr})` : 'svob_zamysel: ok'); process.exit(pr ? 1 : 0);

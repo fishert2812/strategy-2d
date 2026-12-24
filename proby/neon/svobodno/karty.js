@@ -2,9 +2,12 @@
 // Случай выбирает не места, а роли: середина, подступ к Ядру, край. Каждую роль играет деталь с замыслом, закон приходит туда, где ему есть работа.
 // Модуль без экрана, сети, часов и Math.random: iPhone и Android по одному зерну получают одно поле. Числа — karty.json.
 // Задаётся нижняя половина поля (y < 0), вторую строят sim.js и svAvtor поворотом (x, y) → (−x, −y): стороны равны по построению.
+import { ZAMYSLY } from './zamysel.js';
 import { rng } from './sim.js';
 
 // «Ясное поле» (sv_yasno): случайный бой берёт поля, которые роботы приняли без законов, и без «Лифта» (первый залп через портал сразу бил в чужое Ядро); законы этих полей снимает sluchaj.js. Список и секунды к нему — karty.json → yasno.
+// Поля с замыслом (sv_zamysel): свой список зёрен, у каждого поля есть ключи — места, откуда достают чужое Ядро
+export const sZamyslom = KJ => KJ.zamysel && KJ.zamysel.boj ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.zamysel.boj }, sek: { ...KJ.sek, boj: KJ.zamysel.sek } } : KJ;
 export const yasnyj = KJ => KJ.yasno ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.yasno.boj }, sek: { ...KJ.sek, boj: KJ.yasno.sek } } : KJ;
 const okr = x => Math.round(x * 100) / 100 + 0, YADRO = 5.6, R_PL = 0.74, KRAJ = 3.55, PI = Math.PI;
 const dal = (a, b, x, y) => Math.hypot(a - x, b - y);
@@ -87,7 +90,12 @@ export function sozdat(KJ) {
         if (m.brak() || m.doma.filter(d => !d[5]).length < 2 || !godno(m, chast)) continue;
         const lico = { s, b, f, z: [] }; lico.z = zakony(r, lico); return { lico, imya: S.glavnaya || !(KJ.kraj[f].imya || KJ.podstup[b].imya) ? S.imya : KJ.kraj[f].imya || KJ.podstup[b].imya, m }; } }
     return null; }
-  function karta(zerno, rezhim = 'boj') { zerno = zerno >>> 0; const K = boj(zerno); if (!K) return null; let doma = K.m.doma.map(d => d.slice());
+  // Карта с замыслом (zamysel.js): зёрна от Z.ot. Место победного удара выбрано раньше, чем стены
+  function smysl(zerno) { const Z = KJ.zamysel, r = rng((zerno ^ 0x5bd1e995) >>> 0); r(); r(); const s = vybor(r, Z.vidy);
+    for (let p = 0; p < 200; p++) { const yx = r() < Z.yadra ? okr((r() < 0.5 ? -1 : 1) * r() * Z.sdvig) : 0, m = master(r, false, yx); m.sv.kamni = []; ZAMYSLY[s](m, Z); if (m.brak() || !godno(m, m.sv.kamni.map(k => k.cx || k.cy ? 'stena' : 'seredina'))) continue;
+      return { lico: { s, b: m.doma.length + (m.sv.zerkala.length ? 'z' : ''), f: 'net', z: [] }, imya: Z.vidy[s].imya, m }; }
+    return null; }
+  function karta(zerno, rezhim = 'boj') { zerno = zerno >>> 0; const K = KJ.zamysel && zerno >= KJ.zamysel.ot ? smysl(zerno) : boj(zerno); if (!K) return null; let doma = K.m.doma.map(d => d.slice());
     if (K.lico.z.includes('syurpriz')) { const i = doma.map((d, j) => d[4] && !d[5] ? j : -1).filter(j => j >= 0).pop(); if (i != null) doma.push(...doma.splice(i, 1)); } // подарок игра кладёт на две последние планеты списка: последней обязана быть зеркальная ничья пара
     return { zerno, rezhim, v: KJ.v, imya: K.imya, lico: K.lico, yadro: K.m.yx, doma, sv: K.m.sv, zakony: K.lico.z.slice() }; }
   const pohozhe = (a, b) => (a.s === b.s ? V.s : 0) + (a.b === b.b ? V.b : 0) + (a.f === b.f ? V.f : 0) + (a.z.join() === b.z.join() ? V.z : 0); // 0 — разные во всём, 1 — те же детали
