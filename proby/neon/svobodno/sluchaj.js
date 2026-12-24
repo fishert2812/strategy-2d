@@ -16,7 +16,7 @@ export function sozdat({ KJ: KJ0, yasno = false, bezZakonov = false, D, novaya, 
       kn.addEventListener('click', e => { e.stopPropagation(); if (!stoit()) return; kn.classList.remove('krut'); void kn.offsetWidth; kn.classList.add('krut'); zvuk(); nachat(); }); }
     kn.classList.toggle('on', stoit() && !tochka); }
   // первый выстрел: бой начинается с нуля, а камни остаются там, где их видит палец
-  function vystrel() { if (!stoit()) return; const s = S(), t = s.t; delete s.zhdet; if (!t) return; for (const k of s.kamni || []) if (k.R) k.f += k.w * t; for (const q of s.portaly || []) q.t0 = (q.t0 || 0) + t; /* и дуло портала-пушки */ s.t = 0; vid(); }
+  function vystrel() { if (!stoit()) return; const s = S(), t = s.t; delete s.zhdet; if (!t) return; for (const k of s.kamni || []) if (k.R) k.f += k.w * t; for (const q of s.portaly || []) { q.t0 = (q.t0 || 0) + t; q.zt = 0; } /* и дуло портала-пушки; копить силу он начинает с первого выстрела */ s.t = 0; vid(); }
   // Цель в бою без слов: золотая полоска под полосой сил тает ровно до времени, которое надо побить. Нет её — время вышло
   let pol = null; function poloska() { const s = S(), d = !yasno && tochka && tochka.dalshe && s && !s.itog ? stoit() ? 1 : Math.max(0, 1 - s.t / dalshe.cel(tochka.zerno)) : 0; /* до первого выстрела полоска полная: время ещё не идёт */ if (!pol) { if (!d) return; pol = document.createElement('i'); pol.id = 'celb'; document.body.appendChild(pol); } pol.style.display = d ? '' : 'none'; pol.style.transform = `scaleX(${d.toFixed(3)})`; }
   // лучший итог точки: победа остаётся победой, даже если то же поле переиграли и проиграли
@@ -28,6 +28,6 @@ export function sozdat({ KJ: KJ0, yasno = false, bezZakonov = false, D, novaya, 
     ujti() { const q = tochka; tochka = null; zhdu = null; poloska(); if (kn) kn.classList.remove('on'); q.konec(q.itog || { pobeda: false, vyhod: true }); },
     K, nachat, stoit, zerno: () => partiyaKarty() ? partiya().karta : null,
     // каждый кадр до первого выстрела: время боя не идёт, но камни кружат — ритм ворот видно до согласия
-    kadr(dt) { poloska(); if (zhdu && zhdu.itog) { if (tochka) zapisat(zhdu); else hran(NACHATA, 0); zhdu = null; } const vidna = stoit() && !tochka; if (kn && kn.classList.contains('on') !== vidna) kn.classList.toggle('on', vidna); if (!stoit()) return false; const s = S(); if (!P().veter) s.t += dt; return true; },
+    kadr(dt) { poloska(); if (zhdu && zhdu.itog) { if (tochka) zapisat(zhdu); else hran(NACHATA, 0); zhdu = null; } const vidna = stoit() && !tochka; if (kn && kn.classList.contains('on') !== vidna) kn.classList.toggle('on', vidna); if (!stoit()) return false; const s = S(); if (!P().veter) s.t += dt; for (const q of s.portaly || []) q.zt = s.t; /* бой ждёт — портал-пушка пуста: прицел не обещает силу, которой не будет */ return true; },
   };
 }
