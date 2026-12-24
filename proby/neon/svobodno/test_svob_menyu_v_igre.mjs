@@ -59,11 +59,23 @@ const novichok = async lomka => { const p = await otkryt({ lomka, novichok: true
   if (!(await p.evaluate(() => { const S = window.__neon.S; return !document.querySelector('#menu.on, .dv:not([hidden])') && !S.itog; }))) { /* игра открыла новичку не бой, а экран с «Играть»: меню или прежний главный */ if (await p.menyu(4000)) await p.kas('.mn .gl.igrat'); else await p.kas('.dv.gv:not([hidden]) [data-k=glav]'); }
   r.boj = await p.boj(20000); r.itog = await p.pobeda(); await p.domoj(); r.menyu = await p.menyu(lomka ? 7000 : 15000); r.n = r.menyu ? await p.n() : -1; r.osh = p.osh.join(' | '); await zakryt(p); return r; };
 
+// 6) сбой загрузки переходника: игра пробует меню снова сама; старый экран не залипает до закрытия вкладки (критика 24.12, находка 1)
+// obryvov — сколько первых запросов menyu_v_igre.js оборвать; lomka 'zalip' возвращает прежнее правило «один сбой — и до конца вкладки прежний главный»
+const sboj = async (obryvov, lomka) => { const p = await otkryt(), c = p.context(), r = {}; let n = 0; await p.zhdat(() => !!window.__menyu, null, 20000);
+  p.on('framenavigated', f => { if (f === p.mainFrame()) n++; }); await c.route(/\/menyu_v_igre\.js/, q => n >= 1 && n <= obryvov ? q.abort() : q.continue()); // n — который запуск игры идёт после обрыва связи: страница просит переходник дважды за запуск (заранее и по делу), рвём оба
+  if (lomka) await c.route(/\/main\.js/, async q => { const o = await q.fetch(), t = await o.text(), bylo = 'mnSboev >= D.svob.menyu.popytok'; if (!t.includes(bylo)) throw Error('строки для поломки нет в main.js: ' + bylo); await q.fulfill({ response: o, body: t.replace(bylo, 'mnSboev >= 1') }); });
+  const staryj = () => p.zhdat(() => { const e = document.querySelector('.dv.gv:not([hidden]) [data-k="glav"]'); return !!e && e.getClientRects().length > 0 && !document.querySelector('#zagruzka'); }, null, 25000);
+  await p.reload(); // связь оборвалась на этом запуске
+  if (obryvov < 3) { r.menyu = await p.menyu(lomka ? 12000 : 30000); r.metka = await p.evaluate(() => sessionStorage.getItem('neon_menyu_slom')); }
+  else { r.staryj = await staryj(); await p.waitForTimeout(2500); r.zapuskov = n; r.stoit = await staryj(); r.metka = await p.evaluate(() => sessionStorage.getItem('neon_menyu_slom')); await p.reload(); r.menyu = await p.menyu(30000); }
+  r.osh = p.osh.join(' | '); await zakryt(p); return r; };
+
 const upal = im => e => { ok(false, `${im}: сценарий упал: ${String(e.message || e).slice(0, 200)}`); return null; };
 const posled = async zadachi => { const o = []; for (let i = 0; i < zadachi.length; i += 3) o.push(...await Promise.all(zadachi.slice(i, i + 3).map(f => f()))); return o; }; // по три окна разом: больше — занятая машина путает ожидания
-const [a, pr, ig, ns, nv, la, lv, lp, li, ln, lnv] = await posled([
+const [a, pr, ig, ns, nv, la, lv, lp, li, ln, lnv, s1, s3, sl] = await posled([
   () => igratIVozvrat().catch(upal('играть')), () => pereigrat().catch(upal('переиграть')), () => igry().catch(upal('игры')), () => nastrojki().catch(upal('настройки')), () => novichok().catch(upal('новичок')),
-  () => igratIVozvrat('igrat').catch(upal('поломка играть')), () => igratIVozvrat('vozvrat').catch(upal('поломка возврата')), () => pereigrat('pereigrat').catch(upal('поломка переиграть')), () => igry('igry').catch(upal('поломка игр')), () => nastrojki('nastrojki').catch(upal('поломка настроек')), () => novichok('novichok').catch(upal('поломка новичка'))]);
+  () => igratIVozvrat('igrat').catch(upal('поломка играть')), () => igratIVozvrat('vozvrat').catch(upal('поломка возврата')), () => pereigrat('pereigrat').catch(upal('поломка переиграть')), () => igry('igry').catch(upal('поломка игр')), () => nastrojki('nastrojki').catch(upal('поломка настроек')), () => novichok('novichok').catch(upal('поломка новичка')),
+  () => sboj(1).catch(upal('сбой загрузки')), () => sboj(3).catch(upal('три сбоя подряд')), () => sboj(1, 'zalip').catch(upal('поломка сбоя'))]);
 if (a) { ok(a.vstrecha, `игрока с ${VZYATO} взятыми боями на входе встречает меню, на кнопке «${a.kn}»`); ok(a.igrat, '«Играть» касанием: меню ушло, бой идёт'); ok(a.itog === 1 && a.vozvrat, `победа и «Домой»: меню вернулось, взято ${a.n} (ждали ${VZYATO + 1})`); ok(!a.osh, 'ошибок страницы нет ' + a.osh); }
 if (pr) { ok(pr.uzlov > 0 && pr.vybran, `касание взятого узла (бой ${pr.nomer}): на кнопке «Переиграть» (узлов на экране ${pr.uzlov})`); ok(pr.boj && pr.chisto, '«Переиграть» открывает бой без ошибок страницы ' + (pr.osh || '')); }
 if (ig) { ok(ig.okon, '«Игры»: четыре окна'); ok(ig.igra, 'касание окна: игра началась, меню ушло'); ok(ig.nazad && !ig.osh, 'из игры назад: меню снова на экране ' + (ig.osh || '')); }
@@ -75,6 +87,9 @@ if (lp) ok(lp.vybran && !(lp.boj && lp.chisto), `самопроверка: «П�
 if (li) ok(li.okon && !li.igra, 'самопроверка: окно игры ничего не зовёт — красное');
 if (ln) ok(ln.knopka && !ln.otkryty, 'самопроверка: кнопка настроек пустая — красное');
 if (lnv) ok(!lnv.menyu && lnv.n !== 1, 'самопроверка: меню ждёт 99 боёв — новичок его не видит, красное'); // прежнего главного под меню нет, так что со сломанной строкой новичок и до боя не доходит
-await b.close(); const plohih = R.filter(x => !x).length, ZHDALI = 21;
-console.log(`ПАСПОРТ: заказано 5 путей касанием и 6 поломок, экран 430×932; вышло проверок ${R.length}; ${Math.round((Date.now() - t00) / 1000)} с`);
+if (s1) ok(s1.menyu && s1.metka == null, `переходник не дошёл один раз: игра открылась заново сама, меню на экране, метки сбоя нет (${s1.metka})`);
+if (s3) { ok(s3.staryj && s3.stoit && s3.zapuskov === 4, `три сбоя подряд: игра не крутится в перезапусках, четвёртый запуск открыл прежний главный и стоит (запусков ${s3.zapuskov})`); ok(s3.metka == null && s3.menyu, 'связь вернулась: следующий запуск снова с меню, старый экран не залип'); }
+if (sl) ok(!sl.menyu, 'самопроверка: прежнее правило «один сбой — прежний главный» — меню нет, красное');
+await b.close(); const plohih = R.filter(x => !x).length, ZHDALI = 25;
+console.log(`ПАСПОРТ: заказано 5 путей касанием, 2 сбоя загрузки и 7 поломок, экран 430×932; вышло проверок ${R.length}; ${Math.round((Date.now() - t00) / 1000)} с`);
 console.log(plohih || R.length !== ZHDALI ? `svob_menyu_v_igre: ПРОВАЛОВ ${plohih} из ${R.length}, ждали ${ZHDALI} проверок` : 'svob_menyu_v_igre: ок'); process.exit(plohih || R.length !== ZHDALI ? 1 : 0);
