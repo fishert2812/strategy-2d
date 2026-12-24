@@ -103,4 +103,4 @@ export async function sozdatSet(holst, K, kartina) {
   };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5b2befc'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['c0014c2'] = 1;
