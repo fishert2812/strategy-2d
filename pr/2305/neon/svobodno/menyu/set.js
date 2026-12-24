@@ -125,4 +125,4 @@ export async function sozdatSet(holst, K, kartina) {
   A.ubrat = () => { const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['461c9b7'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['44301d2'] = 1;
