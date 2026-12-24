@@ -1,6 +1,6 @@
 // dom_pautina.js — (тред лора) вселенная издали: одна готовая картинка (tyagoten.js считает её в стороне, один раз после победы) и один кусок ткани, который её несёт. АРИЗ: design/neon_lor/ariz_mir_2312.md
 // Ткань изогнута по глубине клеток, поэтому узел картинки и живая клетка стоят в одной точке при любом повороте. Импульс — волна яркости по готовым нитям, новых предметов в кадре нет.
-import { TON, sozdatDom, izSklada, vSklad } from './dom_tkani.js?b=7eb6c93';
+import { TON, sozdatDom, izSklada, vSklad } from './dom_tkani.js?b=17c89d3';
 const V = `attribute vec3 p;uniform vec4 c;uniform vec3 e;uniform mat3 M;uniform float d0,pole;varying float bl;varying vec2 v,w;void main(){vec3 q=M*(p-c.xyz);float z=d0-q.z;w=p.xy;v=vec2(p.x/pole+.5,p.y/(2.*pole)+.5);bl=smoothstep(.05,.5,z/d0);gl_Position=vec4(q.x*c.w/e.x*2.,z*(1.-e.z/e.y*2.)+q.y*c.w/e.y*2.,0.,z);}`;
 const F = `precision highp float;varying float bl;varying vec2 v,w;uniform sampler2D a,b;uniform vec4 nov,imp,du;uniform float sila,t,rezk;uniform vec2 px,vr;
 ${TON}vec3 cv(float i,float h){vec3 q=ton(h),c=mix(vec3(0.),q*.34,smoothstep(0.,.17,i));c=mix(c,q*.74,smoothstep(.15,.4,i));c=mix(c,mix(q,vec3(.9,.72,1.),.42),smoothstep(.36,.6,i));c=mix(c,vec3(1.,.5,.36),smoothstep(.48,1.,i)*.78);c=mix(c,vec3(1.,.78,.36),smoothstep(.78,1.05,i));c=mix(c,vec3(1.,.96,.84),smoothstep(1.,1.25,i));return c;}
@@ -28,4 +28,4 @@ export function sozdatPautinu(cv, T, zerno, TD) {
   E.ris = (m, M, t, sila, rezk, imp) => { chasy = t; g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); if (!est || sila < 0.01) return; g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, bv); const l = g.getAttribLocation(P, 'p'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 3, g.FLOAT, false, 0, 0); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bi); teks.forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x); }); g.uniform1i(U('a'), 0); g.uniform1i(U('b'), 1); g.uniform4f(U('c'), m.x, m.y, m.z, m.f); g.uniform3f(U('e'), W, H, m.cy); g.uniformMatrix3fv(U('M'), false, [0, 1, 2].flatMap(j => M.map(r => r[j]))); g.uniform1f(U('d0'), m.dist); g.uniform1f(U('pole'), T.pole); g.uniform1f(U('t'), t); g.uniform1f(U('sila'), sila); g.uniform1f(U('rezk'), rezk); const v = (t - novT) * T.volna; g.uniform4f(U('nov'), novK[0], novK[1], Math.min(9, v), Math.max(0, 1 - v / 1.6)); g.uniform4f(U('imp'), ...imp); g.uniform2f(U('vr'), ...(m.vrag || [9, 9]).slice(0, 2)); g.uniform4f(U('du'), ...(m.tiho || [0, 0, 1, 0])); /* вокруг меня и следующего боя ткань тише */ g.drawElements(g.TRIANGLES, NX * NY * 6, g.UNSIGNED_SHORT, 0); };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7eb6c93'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;

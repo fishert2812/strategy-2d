@@ -109,4 +109,4 @@ export function sozdatFon(THREE, scene, V, profil, tkan = null) {
     // Фон и так красит каждую точку: слой он читает с плавным растяжением и прибавляет после перевода в цвета экрана, как прибавлялись листы. Зовётся после zarevo. Отвечает, читает ли фон слой
     svet(t, W, H) { if (!zm || vid.material !== zm) return false; if (!!zm.defines.SVET !== !!t) { if (t) zm.defines.SVET = 1; else delete zm.defines.SVET; zm.needsUpdate = true; } zm.uniforms.svet.value = t || null; if (t) zm.uniforms.svetK.value.set(1 / W, 1 / H); return !!t; }, };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7eb6c93'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;

@@ -85,4 +85,4 @@ layout(location=0)in vec3 p;layout(location=1)in vec4 c;uniform vec2 E;uniform f
 precision highp float;in vec4 q;out vec4 o;void main(){vec2 u=gl_PointCoord*2.-1.;float d=length(u),a=smoothstep(.36,.22,d)*.9+exp(-d*d*7.)*.45*smoothstep(1.,.6,d);o=vec4(mix(q.rgb,vec3(1),smoothstep(.34,.1,d)*.6)*a*q.a,0.);}`), vI = g.createVertexArray(), bI = g.createBuffer(); g.bindVertexArray(vI); g.bindBuffer(g.ARRAY_BUFFER, bI); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 28, 0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 4, g.FLOAT, false, 28, 12);
   K.iskry = sp => { if (!sp.length) return; g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.useProgram(pI.p); g.uniform2f(pI.u('E'), W, Hh); g.uniform1f(pI.u('D'), D); g.bindVertexArray(vI); g.bindBuffer(g.ARRAY_BUFFER, bI); g.bufferData(g.ARRAY_BUFFER, new Float32Array(sp.flatMap(q => [q.x, q.y, q.r, ...q.cvet, q.a ?? 1])), g.DYNAMIC_DRAW); g.drawArrays(g.POINTS, 0, sp.length); };
   return K; }
-;(globalThis.__sb || (globalThis.__sb = {}))['7eb6c93'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['17c89d3'] = 1;
