@@ -3,8 +3,8 @@
 // Игла в чужое Ядро с планеты (не с Ядра) — ставка: весь залп долетел или погас, а Ядро стоит — планета-стрелок уходит хозяину Ядра
 // с долей ostatok своих искр. Вдвоём снимок поля идёт другу через JSON: в S только числа и id. S.stavki = [[номер залпа, стрелок, Ядро]],
 // номер залпа лежит в очереди (o.st) и в каждой его искре (w.st). Сторона не хранится: хозяин Ядра — тот, у кого оно сейчас.
-import { pricel, bronya } from './sim.js?b=cc64e74';
-import { polovina } from './um.js?b=cc64e74';
+import { pricel, bronya } from './sim.js?b=ba86f77';
+import { polovina } from './um.js?b=ba86f77';
 export const vkl = D => { const K = D.svob && D.svob.stavka; return K && K.vkl ? K : null; };
 const igla = (K, rb) => rb != null && rb <= K.porog_rb;
 
@@ -15,7 +15,7 @@ export function zalp(S, D, iz, q, c) { const K = vkl(D); if (!K || !igla(K, q.rb
 // sim.js → svVyhod: искра несёт метку залпа
 export const iskra = o => o.ig ? (o.st ? { ig: 1, st: o.st } : { ig: 1 }) : {};
 // sim.js → prishel: удар в чужое Ядро не иглой — Ядро не ниже min (n0 — сколько было до удара)
-export function zamok(D, w, c, n0) { const K = vkl(D); if (K && c.tip === 'hq' && c.n < 0 && !w.ig) c.n = Math.max(c.n, Math.min(n0, K.min)); }
+export function zamok(D, w, c, n0, nol = 0) { const K = vkl(D); if (K && c.tip === 'hq' && c.n < nol + 1e-12 && !w.ig && (c.n < 0 || nol)) c.n = Math.max(c.n, Math.min(n0, K.min), nol); }
 // sim.js → shag: залп-ставка кончился, а Ядро стоит — стрелок уходит хозяину Ядра
 export function shag(S, D, zahvatit) { const K = vkl(D); if (!K || !S.stavki || !S.stavki.length || S.itog) return;
   for (let i = S.stavki.length - 1; i >= 0; i--) { const [k, iz, hq] = S.stavki[i]; if (S.voiny.some(w => w.st === k && !w.ubit) || S.doma.some(d => d.ochered.some(o => o.st === k))) continue;
@@ -30,4 +30,4 @@ export function tochka(S, D, ist, c) { const K = vkl(D), d = ist[0]; if (!K || !
 // Вес хода защиты: в моё Ядро летит или нацелена видимая игла — подмога туда отнимет у стрелка планету
 export function ves(S, D, kto, c) { const K = vkl(D); if (!K || c.tip !== 'hq' || c.vlad !== kto) return 1; const T = S.teleg && S.teleg[3 - kto];
   return (S.stavki || []).some(e => e[2] === c.id) || T && T.cel === c.id && igla(K, T.rb) ? K.um.ves_zashch : 1; }
-;(globalThis.__sb || (globalThis.__sb = {}))['cc64e74'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ba86f77'] = 1;

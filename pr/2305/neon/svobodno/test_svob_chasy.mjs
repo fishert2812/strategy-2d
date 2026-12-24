@@ -2,10 +2,14 @@
 // Нормы: 1) числа на месте; 2) соперник ведёт — его часы медленнее обычных, игрок давит — быстрее; 3) игрок молчит — помощи нет; 4) пора добивать (svob.bot.dobit) — помощи нет;
 // 5) партии роботов: побед из опасности больше, чем без подстройки, побед у слабой руки не меньше; 6) проваливаться не выгодно: после испуга побед не намного больше, чем без него.
 // Самопроверка: с выключателем chasy_vkl = 0 рост соперника обычный (S.hod2 = 1) — норма 2 обязана быть красной.
+// Нормы 1–6 живут без «Правил 17 декабря»: галочку sv_pravila17 проверка для них снимает сама. Стоит галочка в сборке — «Часов» нет (design/neon_svobodno/ariz_rost_kak_1712_2312.md), и в конце проверяется то, что действует:
+// 7) часов, волн, «Размена», запрета на Ядро и памяти поражений нет; 8) соперник ходит как 17 декабря: полные бои похода против копии svobodno_1712, число в число. Самопроверка: chasy_vkl = 1 обязан разойтись и там, и там.
 import { sobrat, telefon, partiya, NASTR, DIRIZHER as DJ } from '../../../design/neon_svobodno/zamer_zhivoj/zhivoj.mjs';
+import { vkl17, sborka17, sverka, mesto, POLE_NOVOE, KOPIYA } from './test_pom_c_17.mjs';
 import * as DZ from './dirizher.js';
 import { readFileSync } from 'node:fs';
 const J = f => JSON.parse(readFileSync(new URL('./' + f, import.meta.url))), MJ = J('merka.json'), NJ = J('natyag.json'), plokho = [];
+const V17 = vkl17(); NASTR.galki.sv_pravila17 = 'vykl';
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const C = DJ.chasy, MESTO = (blok, uroven) => ({ blok, uroven, proigr: 0, vBloke: 0, boss: 0, faza: 0 });
 nado(DJ.chasy_vkl === 1 && C && C.min > 0 && C.min < 1 && C.max > 1 && C.max <= 1.5, `числа: часы от ${C && C.min} до ${C && C.max}`);
@@ -37,6 +41,17 @@ for (const [im, rob, drozh, th] of RUKI) { const n = seriya(rob, drozh, th); vyk
 nado(stalo.vytashchil > bylo.vytashchil, `побед из опасности ${bylo.vytashchil} → ${stalo.vytashchil} из ${stalo.n}`);
 const sIsp = stalo.pobIsp / stalo.isp, bezIsp = (stalo.pob - stalo.pobIsp) / (stalo.n - stalo.isp); nado(stalo.isp >= 20 && sIsp <= bezIsp + 0.15, `проваливаться не выгодно: побед после испуга ${(100 * sIsp).toFixed(0)} % из ${stalo.isp}, без испуга ${(100 * bezIsp).toFixed(0)} % из ${stalo.n - stalo.isp}`);
 nado(stalo.rano <= bylo.rano, `поражений в первые 20 с ${bylo.rano} → ${stalo.rano}`);
-console.log(`ПАСПОРТ svob_chasy: заказано — 4 положения сил, ${BOI.length} боёв × ${SEMYAN} семени × ${RUKI.length} руки с подстройкой и без; вышло — часы ${vedet}/${davit}/${molch}/${dob}, партий ${stalo.n} и ${stalo.n}; провалов ${plokho.length}`);
+// «Правила 17 декабря»: действуют в сборке — проверяем их.
+let p17 = 'галочка снята, не проверялись';
+if (V17) { sborka17(); const chetyre = () => [hod(4, 30), hod(30, 4), hod(4, 30, { molchit: true }), hod(4, 30, { pozdno: true })];
+  nado(!DJ.chasy_vkl && JSON.stringify(DJ.vnizBoss) === JSON.stringify(KOPIYA.DJ.vnizBoss), `17 декабря: часов нет (chasy_vkl ${DJ.chasy_vkl}), уступка у стражей как тогда (${DJ.vnizBoss})`);
+  const c0 = chetyre(); nado(c0.every(x => x === 1), `17 декабря: соперник растёт обычно, кто бы ни вёл: часы ${c0.join('/')}`);
+  const lishnee = () => { const o = []; for (let blok = 1; blok <= 15; blok++) { const { nt } = sobrat({ ...MESTO(blok, 1), proigr: 2 }, 1, telefon(1, NASTR), NASTR); if (nt.dz.volny || nt.dz.yadro_s || nt.dz.pg || nt.dz.rano) o.push(blok); } return o; };
+  nado(!lishnee().length, `17 декабря: волн, запрета бить в Ядро и памяти поражений нет ни в одном блоке: ${lishnee().join() || 'чисто'}`);
+  const mesta = []; for (let b = 1; b <= 15; b++) for (let u = 0; u < 5; u++) if (!POLE_NOVOE.includes(b + '.' + (u + 1))) mesta.push(mesto(b, u));
+  const [n, raz] = sverka(mesta); nado(!raz.length, `17 декабря: полные бои с соперником как в копии: ${n - raz.length} из ${n}${raz.length ? '; первые: ' + raz.slice(0, 3).join(' | ') : ''}`);
+  { DJ.chasy_vkl = 1; const c = chetyre(), l = lishnee(), [m, r] = sverka(mesta.slice(15, 25), 25); DJ.chasy_vkl = 0; nado(!c.every(x => x === 1) && l.length === 15 && r.length > m / 2, `самопроверка: с часами рост ${c.join('/')}, лишнее в ${l.length} блоках из 15, разошлось боёв ${r.length} из ${m}`); }
+  p17 = `боёв как 17 декабря ${n - raz.length} из ${n}`; }
+console.log(`ПАСПОРТ svob_chasy: заказано — 4 положения сил, ${BOI.length} боёв × ${SEMYAN} семени × ${RUKI.length} руки с подстройкой и без; вышло — часы ${vedet}/${davit}/${molch}/${dob}, партий ${stalo.n} и ${stalo.n}; правила 17 декабря: ${p17}; провалов ${plokho.length}`);
 if (plokho.length) { console.log('ПРОВАЛ: svob_chasy — ' + plokho.join('; ')); process.exit(1); }
 console.log('svob_chasy: ок');

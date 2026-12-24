@@ -76,8 +76,8 @@ export function sozdat(GS, K) {
 }
 // Данные и запуск дома для карты (main.js отдаёт это в obnovit({ dom })). c: Q — параметры адреса, vkl — галочка sv_dom, V — galaktika.json → dom,
 // mem — память телефона, igrat() — нажать «Играть», dok — document. Адрес ?dom3=1 — образцовые данные для кадров, ?dom3=nov — новичок. Нет галочки и адреса — null.
-import { sozdat as sozdatPochtu } from './pochta.js?b=cc64e74';
-import { vNabore } from './imena.js?b=cc64e74';
+import { sozdat as sozdatPochtu } from './pochta.js?b=ba86f77';
+import { vNabore } from './imena.js?b=ba86f77';
 export function opcii(c) {
   const q = c.Q.get('dom3'), obr = q && q !== '0' ? q : ''; if (!(obr || c.vkl) || !c.V) return null;
   const sfx = c.Q.get('profil') || '', chit = k => { try { return JSON.parse(c.mem.getItem(k + sfx) || 'null'); } catch (_) { return null; } }, klik = s => { const b = c.dok.querySelector(s); if (b) b.click(); return !!b; };
@@ -87,17 +87,18 @@ export function opcii(c) {
     if (!b) { b = c.dok.createElement('div'); b.id = spK; b.innerHTML = `<button class="vtor" data-p="" aria-label="${c.T.pochta}"><img src="ik/envelope.svg" alt=""></button><div class="sp"></div>`; c.dok.body.appendChild(b); b.onclick = e => { const k = e.target.closest('button'); if (!k) return; if (k.dataset.p === '') { b.classList.toggle('otkr'); return; } b.classList.remove('otkr'); api.zapusk(k.dataset.p); }; }
     const kl = sp.map(p => p.id + p.t).join('|'); if (b.dataset.kl !== kl) { b.dataset.kl = kl; const e = b.querySelector('.sp'); e.textContent = ''; sp.map((p, i) => [p, i]).reverse().forEach(([p, i]) => { const k = c.dok.createElement('button'); k.className = 'vtor'; k.dataset.p = 'p' + i; k.textContent = p.rod === 'drug' ? c.T.zval.replace('{imya}', p.imya).replace('{chas}', chas(p.t)) : c.T.pismo_boj.replace('{imya}', p.imya || c.T.ot_studii); e.appendChild(k); }); } }; /* запасной список: конверт у ⚙ открывает те же письма строками, виден только когда письма есть */
   const O = c.V.obrazec, par = s => Array.isArray(s) && s.length === 2 && s[0] + s[1] > 0 ? s : null, drug1 = () => { const sp = chit('neon_druzya') || [], z = chit('neon_schet') || {}; return sp.find(q => q.id === z.posl) || sp[0] || null; }; /* на доме — друг, с которым играл последним */
+  const zvat = id => { const w = c.dok.defaultView; if (w && w.__onlajn) w.__onlajn.LB.pozvat(id); };
   const api = {
     dannye() { if (obr) return obr === 'nov' ? { drug: null, pisma: O.pisma.slice(1, 2) } : { drug: { imya: O.drug, schet: O.schet, vecher: O.schet }, pisma: O.pisma };
-      if (kesh && Date.now() - keshT < 2000) return kesh; keshT = Date.now(); const dr = drug1(), v = chit('neon_vecher'), vch = v && Date.now() - v.t < c.V.vecher.chasov * 3600e3 ? par(v.s) : null, vse = dr ? par((chit('neon_schet') || {})[dr.id]) : null;
+      if (kesh && Date.now() - keshT < 2000) return kesh; keshT = Date.now(); const dr = drug1(), v = dr && ((chit('neon_schet') || {}).p || {})[dr.id], vch = v && Date.now() - v.t < c.V.vecher.chasov * 3600e3 ? par(v.s) : null, vse = dr ? par((chit('neon_schet') || {})[dr.id]) : null;
       return kesh = { ya: (ya => ya && ya.svoe ? ya.imya : '')(chit('neon_ya')), drug: dr ? { imya: imDr(dr), schet: vse || vch, vecher: vch } : null, pisma: (sp => { spisok(sp); return sp; })(pisma()) }; },
     zapusk(k) { c.zapis && c.zapis(k); if (k === 'boj') return c.igrat();
       if (k[0] === 'p' && !obr) { const p = pisma()[+k.slice(1)]; if (!p) return; kesh = null; if (p.rod !== 'drug') { PCH.vzyat(p.id); return c.igrat(); } /* письмо студии: выстрел начинает бой */
-        if (!klik('#menu [data-m="drug"]')) return; setTimeout(() => { if (klik(`#menu [data-m="dr_zov"][data-id="${p.ot}"]`)) { PCH.vzyat(p.id); kesh = null; } }, 60); return; } /* письмо друга: зовём его в ответ; его нет в сети — письмо остаётся */
-      if (k === 'drug' || k === 'mesto') { if (!klik('#menu [data-m="drug"]')) return; const dr = drug1(); setTimeout(() => { if (!(dr && klik(`#menu [data-m="dr_zov"][data-id="${dr.id}"]`)) && k === 'mesto') klik('#menu [data-m="d_pozvat"]'); }, 60); } }, // друг в сети — зовём его сразу; место друга — зов с кодом
+        PCH.vzyat(p.id); kesh = null; return zvat(p.ot); } /* письмо друга: зовём его в ответ */
+      if (k === 'drug' || k === 'mesto') { const dr = drug1(); return dr && k === 'drug' ? zvat(dr.id) : void klik('#menu [data-m="drug"]'); } }, // друг у меня дома — зовём его; место друга — «Вдвоём»
     den: () => c.den ? c.den() : null,
     kasanie(k, im) { c.zapis && c.zapis('kas:' + k); if (k === 'boj') return c.kartochka && c.kartochka(im); if (k === 'drug' || k === 'mesto') return void klik('#menu [data-m="drug"]'); if (k[0] === 'p') { const b = c.dok.getElementById(spK); if (b) b.classList.add('otkr'); } }, /* касание не зовёт и не начинает бой */
     chas, novosti: sp => { const n = PCH.novosti(sp); if (n) kesh = null; return n; },
   }; return api;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cc64e74'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ba86f77'] = 1;

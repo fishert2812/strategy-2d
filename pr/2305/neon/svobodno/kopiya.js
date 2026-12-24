@@ -3,10 +3,10 @@
 // 1) просим браузер не стирать память; 2) после узла 3 зовём поставить игру на экран;
 // 3) после каждой партии кладём копию прогресса в тот же ящик, что у друзей, под тайным кодом (сервер не нужен);
 // код и ссылка-перенос возвращают прогресс на новом телефоне или в игре с экрана «Домой». Числа — neon.json (kopiya).
-import { svyaz, vkladki } from './svyaz.js?b=cc64e74';
-import { tx } from './teksty.js?b=cc64e74';
-import { osnova } from './ssylki.js?b=cc64e74';
-import { BLOKOV, UROVNEJ } from './blok.js?b=cc64e74';
+import { svyaz, vkladki } from './svyaz.js?b=ba86f77';
+import { tx } from './teksty.js?b=ba86f77';
+import { osnova } from './ssylki.js?b=ba86f77';
+import { BLOKOV, UROVNEJ } from './blok.js?b=ba86f77';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // без похожих букв и цифр: код читают глазами
 export const novyjKod = (r = crypto.getRandomValues(new Uint8Array(12))) => [...r].map(x => ABC[x % ABC.length]).join('');
@@ -17,10 +17,12 @@ export function snimok(ls, klyuchi) { const o = {}; for (const k of klyuchi) { c
 const tekst = s => s.replace(/</g, '‹').replace(/>/g, '›').replace(/["'`]/g, '’');
 const chisto = v => typeof v === 'string' ? tekst(v) : Array.isArray(v) ? v.map(chisto) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [tekst(k), chisto(x)])) : v;
 const GRAN = { blok: [1, BLOKOV + 1], uroven: [0, UROVNEJ - 1], boss: [0, 5], faza: [0, 1] };
-const mestoVerno = b => !!b && typeof b === 'object' && 'blok' in b && 'uroven' in b && Object.values(b).every(Number.isInteger) && Object.entries(GRAN).every(([k, [ot, d]]) => !(k in b) || b[k] >= ot && b[k] <= d);
+const mestoVerno = b => !!b && typeof b === 'object' && 'blok' in b && 'uroven' in b && Object.entries(GRAN).every(([k, [ot, d]]) => !(k in b) || Number.isInteger(b[k]) && b[k] >= ot && b[k] <= d);
+const schetchiki = b => Object.fromEntries(Object.entries(b).filter(([k, v]) => k in GRAN || Number.isInteger(v)).concat(['proigr', 'vBloke'].filter(k => !Number.isInteger(b[k])).map(k => [k, 0]))); // негодный счётчик — ноль, само место не теряем
 export function godno(k, s) { // строка для памяти телефона или null: такого не берём
   let v; try { v = JSON.parse(s); } catch (_) { return tekst(s); }
-  return k === 'neon_blok' && !mestoVerno(v) ? null : JSON.stringify(chisto(v));
+  if (k === 'neon_blok') { if (!mestoVerno(v)) return null; v = schetchiki(v); }
+  return JSON.stringify(chisto(v));
 }
 export function vernut(ls, klyuchi, o) { let n = 0; for (const k of klyuchi) if (typeof o[k] === 'string') { const v = godno(k, o[k]); if (v != null) { ls.setItem(k, v); n++; } } return n; }
 export const pusto = (ls, klyuchi) => klyuchi.every(k => ls.getItem(k) == null);
@@ -62,4 +64,4 @@ export function sozdatKopiyu(c) { // c: D, Q
       + `<div class="kblok"><p>${TX('est_kod')}</p><input id="kopkod" autocomplete="off" autocapitalize="characters" placeholder="${TX('vvedi')}">` + kn('kop_vvod', TX('zabrat')) + '<p id="kopsost"></p></div>' + kn('kop_nazad', TX('nazad'), true),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cc64e74'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ba86f77'] = 1;

@@ -6,7 +6,7 @@
 // ус каждой планеты идёт по её пути к пальцу, знак раскола — планета придёт не туда, куда первая (zalp.js → celVed: большая часть веера первой), «N✦» — искры, что придут в цель первой.
 // Помощь осталась одна — пополнение своей планеты (палец на своей планете): каждая планета жеста сама берёт поправку на ветер (sim.js → pricel). Пополнение — не выстрел.
 // zalp_palec false — прежняя автонаводка от 21.12 (zalp_vstrecha): палец вёл только первую планету, каждая другая сама целила в планету, куда придёт залп первой, со своей поправкой на ветер.
-import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js?b=cc64e74';
+import { luch, pricel, svoyaVPustote, veer, rPop } from './sim.js?b=ba86f77';
 
 // Куда придут искры планеты d при точке tq — как sim.js → poslat: сначала «своя планета в пустоте», потом путь искр.
 export function kuda(S, P, d, tq) { const q = svoyaVPustote(S, P, d, tq) || tq, L = luch(S, P, d, q.x, q.y, q.cel == null ? -1 : q.cel); return { dom: L.konec === 'dom' ? L.dom : -1, konec: L.konec, L, q }; }
@@ -61,7 +61,7 @@ export function dolya(S, P, d, tq, w, c0, n = 7) { if (c0 < 0 || !tq) return 0; 
 // Своя планета под пальцем. Палец в её круге — она. Иначе палец в круге другой планеты — касание той планеты, своей нет.
 // Иначе ближайшая своя, чей край не дальше kas клеток. Зона своей планеты одна и та же при живом выборе и без него: один палец — один ход.
 export function svoyaPod(doma, x, y, radius, kas, vlad = 1) { let b = null, best = Infinity, chuzh = false;
-  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad !== vlad) { if (L < 0) chuzh = true; continue; } if (L < best && L < kas) { best = L; b = d; } }
+  for (const d of doma) { const L = Math.hypot(d.x - x, d.y - y) - radius(d); if (d.vlad !== vlad) { if (L < 0) chuzh = true; continue; } if (L < best && L < (typeof kas === 'function' ? kas(d) : kas)) { best = L; b = d; } } // kas — запас от края: число или функция планеты (правила 17 декабря меряют зону от центра)
   return b && (best < 0 || !chuzh) ? b : null; }
 
 // Сбор планет жеста: свои планеты, по кругу которых (r(d) — радиус сбора) прошёл путь пальца put [[x, y], …]. uzhe — кто уже в жесте.
@@ -90,4 +90,4 @@ export function splajn(a, b, c, d, shag) { const n = Math.max(1, Math.ceil(Math.
 export function duga(d, r, tk, yarko, V, n) { const u0 = Math.atan2(tk.y - d.y, tk.x - d.x), o = [];
   for (let i = 0; i <= n; i++) { const k = 2 * i / n - 1, u = u0 + k * V[1], s = 1 - k * k; o.push({ x: d.x + Math.cos(u) * r * V[0], y: d.y + Math.sin(u) * r * V[0], nx: Math.cos(u), ny: Math.sin(u), h: Math.max(0.01, V[2] * s), a: yarko * s }); }
   return o; }
-;(globalThis.__sb || (globalThis.__sb = {}))['cc64e74'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ba86f77'] = 1;
