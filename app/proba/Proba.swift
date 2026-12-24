@@ -1,12 +1,12 @@
 import XCTest
 
-/// Проба в симуляторе (.github/workflows/ios.yml, цель добавляет cel.rb): настоящий палец проходит бой 1.1,
+/// Проба в симуляторе (.github/workflows/ios.yml, цель добавляет cel.rb): настоящий палец проходит вход со вспышкой, меню «вся сеть» и бой 1.1,
 /// приложение убивают (SIGKILL из соседнего потока) сразу после записи звёзд и запускают снова, потом стирают данные сайта WKWebView и запускают ещё раз.
 /// Состояние игры читает сценарий proba.js (только сборка Debug). Кадры и паспорт — в /tmp/neon_proba на машине сборки.
 final class Proba: XCTestCase {
     let papka = "/tmp/neon_proba"
     let app = XCUIApplication()
-    static var bylo = 0        // сколько ★ главный экран показал в прошлый раз
+    static var bylo = 0        // сколько взятых боёв главный экран показал в прошлый раз
     static var zapusk = 0      // общий на оба теста: у каждого запуска приложения свой файл состояния
     var masshtab: CGFloat = 1  // точек экрана на CSS-пиксель страницы
     var fajl: String { "\(papka)/sost\(Proba.zapusk).json" }
@@ -34,7 +34,12 @@ final class Proba: XCTestCase {
     func tochka(_ x: Any?, _ y: Any?) -> XCUICoordinate {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: chislo(x) * masshtab, dy: chislo(y) * masshtab))
     }
-    /// Запуск приложения на русском; ждём главный экран с кнопкой «Играть».
+    /// Что страница увидела от пальца после мига t (мс страницы): касание темноты на входе сюда не попадает.
+    func sobPosle(_ t: Double) -> String {
+        let q = (sost()["sob"] as? String ?? "").split(separator: " ").map(String.init)
+        return stride(from: 0, to: q.count - 1, by: 2).filter { (Double(q[$0]) ?? 0) > t }.map { q[$0] + " " + q[$0 + 1] }.joined(separator: " ")
+    }
+    /// Запуск приложения на русском; первый вход — темнота, касаемся её; ждём главный экран с кнопкой «Играть».
     func zapustit() -> [String: Any] {
         Proba.zapusk += 1
         guard let u = Bundle(for: Proba.self).url(forResource: "proba", withExtension: "js"), let js = try? String(contentsOf: u, encoding: .utf8) else { proval("нет proba.js"); return [:] }
@@ -43,8 +48,16 @@ final class Proba: XCTestCase {
         app.launch()
         // 240 с: у холодного симулятора видеочип бывает занят минутами (23.12: 3 кадра за 120 с, потом страница ожила); сколько ждали, пишет паспорт
         let nachalo = Date()
-        let s = zhdat("главный экран, запуск \(Proba.zapusk)", 240) { (($0["menu"] as? String) ?? "").contains("dom") && ($0["kn"] as? [String: Any])?["dalshe"] != nil && chislo($0["versiya"]) > 0 && chislo($0["kadrov"]) >= 40 }
-        pishi("запуск \(Proba.zapusk): главный экран через \(Int(Date().timeIntervalSince(nachalo))) с, самый долгий кадр \(Int(chislo(s["dolgij"]))) мс, странице \(Int(chislo(s["stranice"]))) мс")
+        func dozhdalis(_ q: [String: Any], _ menu: String) -> Bool { (q["menu"] as? String) == menu && chislo(q["versiya"]) > 0 && chislo(q["kadrov"]) >= 40 }
+        var s = zhdat("главный экран или темнота первого входа, запуск \(Proba.zapusk)", 240) { dozhdalis($0, "dom") || dozhdalis($0, "tma") }
+        masshtab = app.frame.width / max(1, chislo(s["shir"]))
+        if (s["menu"] as? String) == "tma" {
+            pishi("запуск \(Proba.zapusk): темнота первого входа через \(Int(Date().timeIntervalSince(nachalo))) с, касаюсь")
+            sleep(1)
+            tochka(chislo(s["shir"]) / 2, chislo(s["vys"]) / 2).tap()
+            s = zhdat("меню после вспышки, запуск \(Proba.zapusk)", 90) { dozhdalis($0, "dom") }
+        }
+        pishi("запуск \(Proba.zapusk): \((s["seti"] as? Bool) == true ? "меню «вся сеть»" : "прежний главный экран") через \(Int(Date().timeIntervalSince(nachalo))) с, кадров \(Int(chislo(s["kadrov"]))), самый долгий кадр \(Int(chislo(s["dolgij"]))) мс, странице \(Int(chislo(s["stranice"]))) мс")
         sleep(2)  // заставка гаснет, карта дорисовывается: ждём 40 кадров страницы и ещё 2 с
         if let o = sost()["oshibka"] as? String, !o.isEmpty { proval("игра показала ошибку на главном экране, запуск \(Proba.zapusk): \(o)") }
         return s
@@ -54,9 +67,9 @@ final class Proba: XCTestCase {
         let zv = zvezdy(s), tekst = s["tekst"] as? String ?? ""
         pishi("\(kogda): звёзды \(zv), блок \(s["blok"] ?? "нет"), запас \(s["zapas"] ?? "нет"), на экране «\(tekst)»")
         if zv["1.1"] == nil || chislo((s["blok"] as? [String: Any])?["uroven"]) != 1 { proval("\(kogda): прогресс потерян") }
-        // сколько ★ показывает карта, решает игра (сумма звёзд или взятые бои); проба держит одно: прогресс есть и не уменьшился
-        let naKarte = tekst.range(of: "★ [0-9]+", options: .regularExpression).flatMap { Int(tekst[$0].dropFirst(2)) } ?? 0
-        if naKarte < max(1, Proba.bylo) { proval("\(kogda): на главном экране ★ \(naKarte), а было не меньше \(max(1, Proba.bylo))") }
+        // новое меню показывает счёт взятых боёв, прежний главный — ★; проба держит одно: прогресс есть и не уменьшился
+        let naKarte = chislo(s["schet"]) >= 0 ? Int(chislo(s["schet"])) : tekst.range(of: "★ [0-9]+", options: .regularExpression).flatMap { Int(tekst[$0].dropFirst(2)) } ?? 0
+        if naKarte < max(1, Proba.bylo) { proval("\(kogda): на главном экране счёт \(naKarte), а было не меньше \(max(1, Proba.bylo))") }
         Proba.bylo = naKarte
     }
 
@@ -71,19 +84,19 @@ final class Proba: XCTestCase {
         if (s["igra"] as? String) != "svobodno" || chislo(s["versiya"]) <= 195 { proval("собрана не та игра или номер версии застыл") }
         if !zvezdy(s).isEmpty { proval("первый запуск не чистый") }
         // кадра главного экрана здесь нет нарочно: сразу после первого запуска служба снимков симулятора не отвечала и обрывала тест (прогоны 51230579449 и 51232768005)
-        masshtab = app.frame.width / max(1, chislo(s["shir"]))
         let kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
+        let t0 = chislo(sost()["stranice"])
         tochka(kn.first, kn.last).tap()
         // бой не начался за 15 с: страница касание видела — это ошибка игры, красное; не видела ничего — касание потерял симулятор, повторяем один раз
         let dokogo = Date().addingTimeInterval(15)
         while Date() < dokogo && (sost()["boj"] as? Bool) != true { usleep(100_000) }
         if (sost()["boj"] as? Bool) != true {
-            let sob = sost()["sob"] as? String ?? ""
+            let sob = sobPosle(t0)
             if !sob.isEmpty { proval("касание «Играть» дошло до страницы, а бой не начался: \(sob); экран: \(sost()["okno"] as? String ?? "")") }
             pishi("касание «Играть» до страницы не дошло (симулятор), повторяю")
             tochka(kn.first, kn.last).tap()
         }
-        pishi("касание «Играть»: \(sost()["sob"] as? String ?? ""); экран: \(sost()["okno"] as? String ?? "")")
+        pishi("касание «Играть»: \(sobPosle(t0)); экран: \(sost()["okno"] as? String ?? "")")
         _ = zhdat("поле боя") { ($0["boj"] as? Bool) == true && chislo($0["t"]) > 0.5 }
         // сторож в соседнем потоке: звёзды записаны — приложение убито тут же, не дожидаясь конца жеста
         let pid = Int32(dom().last ?? "") ?? 0
@@ -168,13 +181,13 @@ final class Proba: XCTestCase {
         for n in 1...skolko {
             app.terminate()
             let s = zapustit(), kn = (s["kn"] as? [String: Any])?["dalshe"] as? [Any] ?? []
-            masshtab = app.frame.width / max(1, chislo(s["shir"]))
+            let t0 = chislo(sost()["stranice"])
             tochka(kn.first, kn.last).tap()
             let d = Date().addingTimeInterval(15)
             while Date() < d && (sost()["boj"] as? Bool) != true { usleep(100_000) }
-            let q = sost(), sob = q["sob"] as? String ?? "", da = (q["boj"] as? Bool) == true
+            let q = sost(), sob = sobPosle(t0), da = (q["boj"] as? Bool) == true
             pishi("касание \(n) из \(skolko) \(imya): бой \(da ? "ДА" : "НЕТ"); страница видела: \(sob.isEmpty ? "ничего" : sob)")
-            if sob.contains("click*") { sama += 1 }
+            if sob.contains("click*:igrat") { sama += 1 }  // «click*:dalshe» — новое меню само зовёт прежнюю кнопку, это не запас
             if da { continue }
             if sob.isEmpty { bez += 1 } else { molchit += 1; proval("касание \(n) \(imya): палец дошёл до страницы, а бой не начался: \(sob)") }
         }

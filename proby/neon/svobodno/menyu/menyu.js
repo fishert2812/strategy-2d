@@ -44,7 +44,7 @@ const zvPobeda = st => { [0, 7, 12, 16, 19].forEach((p, i) => nota(p + 12, 1.4, 
 
 // ——— вид
 const holst = $('.set'), A = await sozdatSet(holst, K, adres('set.webp'));
-let W = 1, H = 1, bezRazmera = false; const razmer = () => { const w = mn.clientWidth || innerWidth, h = mn.clientHeight || innerHeight, byl = bezRazmera; bezRazmera = !(w > 0 && h > 0); W = bezRazmera ? 430 : w; H = bezRazmera ? 932 : h; /* окно без размера (первый миг приложения): считаем как телефон, а не делим ноль на ноль */ if (byl && !bezRazmera && !zanyat) { kamTaba(); Object.assign(cam, cel); } A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
+let W = 1, H = 1; let bezRazmera = false; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; if (!W || !H) { W = H = 1; bezRazmera = true; } /* окно открылось без размера: деление на ноль навсегда увело бы камеру в NaN, сеть осталась бы чёрной */ A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
 razmer();
 const asp = () => H / W, cam = { x: 0.5, y: 1, s: 1.6 }, cel = { x: 0.5, y: 1, s: 1 };
 const vMir = (px, py) => [cam.x + (px / W - 0.5) * cam.s, cam.y + (py / H - 0.5) * cam.s * asp()];
@@ -89,8 +89,8 @@ const podpisi = () => {
   const [b, i] = gl.children; mn.classList.toggle('nol', sost.n === 0); mn.classList.toggle('vsyo', sost.n === P.boev);
   gl.classList.toggle('povtor', vybran != null);
   if (vybran != null) { b.textContent = S.pereigrat; i.textContent = `${S.boj} ${vybran + 1}`; }
+  else if (sost.prodolzhit && sost.prodolzhitN) { b.textContent = S.prodolzhit; i.textContent = `${S.boj} ${sost.prodolzhitN}`; } /* недоигранный бой не следующий по походу: на кнопке его номер, она его и открывает */
   else if (sost.n >= P.boev) { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; i.textContent = `${S.boj} ${sost.n + 1} · ${S.bez_konca}`; }
-  else if (sost.prodolzhit && sost.zhdetBoj > 0 && sost.zhdetBoj !== sost.n + 1) { b.textContent = S.prodolzhit; i.textContent = `${S.boj} ${sost.zhdetBoj}`; } /* ждёт начатая переигровка: кнопка честно называет её, а не следующий бой */
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha[ds === 1 ? 0 : ds < 5 ? 1 : 2].replace('{k}', ds)}`; }
   const d = druzya[drug], [vb, vi] = $('.vyzvat').children;
   $('.zag_v').innerHTML = S.vdvoem + (d ? `<div class="sch2"><i>${S.ty}</i><b>${d.schet[0]} : ${d.schet[1]}</b><i></i></div>` : ''); if (d) $('.zag_v .sch2').lastChild.textContent = d.imya;
@@ -209,7 +209,7 @@ const kadr = tn => {
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
-const poRazmeru = () => { if (vidno) razmer(); }; const chRazmer = setInterval(() => { if (bezRazmera && vidno) razmer(); }, 300); /* размер пришёл без события */ addEventListener('resize', poRazmeru); let zhiv = true;
+const poRazmeru = () => { if (!vidno) return; const byl = bezRazmera; bezRazmera = false; razmer(); if (byl && !bezRazmera && !hod && !(rod && rod.t < 0)) { kamTaba(); Object.assign(cam, cel); if (rod) { rod.x = cel.x; rod.y = cel.y; A.rod = [cel.x, cel.y, A.rod[2]]; } } /* размер пришёл: камера встаёт заново */ }; addEventListener('resize', poRazmeru); let zhiv = true;
 if (sost.vzryv) tma(sost.vzryv === 'korotko');
 mn.classList.add('gotovo'); requestAnimationFrame(kadr);
 return {
@@ -219,7 +219,7 @@ return {
   skryt() { this.pokazat(false); },
   kas() { zvTab(); }, /* нота касания для экранов хозяина поверх сети (строки настроек): та же, что у вкладок */
   fon(da = true) { if (da === fon) return; fon = da; mn.classList.toggle('fon', da); if (da) { this.pokazat(); fonKam = { ...cel }; navesti(cel.x, Math.min(cel.y + K.fon.vyshe, 1.9), cel.s * K.fon.dalshe); } else if (fonKam) { navesti(fonKam.x, fonKam.y, fonKam.s); fonKam = null; } }, /* экран хозяина (настройки) открыт поверх: сеть остаётся за ним тихим фоном, кнопок и касаний нет */
-  ubrat() { zhiv = false; clearInterval(chRazmer); removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
+  ubrat() { zhiv = false; removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
   obnovit(nov) { Object.assign(sost, nov); sost.n = Math.max(0, sost.n | 0); boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); svetGryaz = true; vybran = null; rasstavit(); podpisatDruzej(); chipy(); podpisi(); if (!zanyat) kamTaba(); },
   // бой похода кончился: победа в новом бою будит сеть вокруг узла
   // dalshe: игрок на итоге выбрал следующий бой — камера вылетает из взятой звезды в сеть, свет доходит, и она сама ныряет в следующую

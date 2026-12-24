@@ -21,7 +21,7 @@ concurrency:
 jobs:
   simulyator:
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }  # номер версии игры считается по истории (tools/web/svob_versiya.sh)
@@ -43,25 +43,19 @@ jobs:
         run: |
           set -o pipefail
           ruby ../../proba/cel.rb
-          # самый новый iOS из готовых симуляторов; из его iPhone — 16-й, как у Романа, иначе 17-й, иначе любой
-          xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; v = sorted(([int(n) for n in k.split('iOS-')[1].split('-')], ('iPhone 17', 'iPhone 16').index(x['name']) if x['name'] in ('iPhone 17', 'iPhone 16') else -1, x['udid']) for k in d if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone')); print(v[-1][2])" > udid.txt
-          xcrun simctl boot "$(cat udid.txt)" || true
+          # самый ранний iOS 26 из готовых симуляторов: на нём проба прошла за 4 минуты, на 26.5 машина 24.12 пять раз переставала отвечать (виновата ли версия, не доказано); из его iPhone — 16-й, как у Романа, иначе 17-й, иначе любой
+          xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; v = sorted(([int(n) for n in k.split('iOS-')[1].split('-')], ('iPhone 17', 'iPhone 16').index(x['name']) if x['name'] in ('iPhone 17', 'iPhone 16') else -1, x['udid']) for k in d if 'iOS-26' in k for x in d[k] if x['name'].startswith('iPhone')); m = v[0][0]; print([q for q in v if q[0] == m][-1][2])" > udid.txt
           xcodebuild build-for-testing -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
-            -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:|error |FAILED" build.log | head -40; exit 1; }
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:|error |FAILED" build.log | head -40; exit 1; }
           tail -3 build.log
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           test -f "$APP/public/index.html" && test -f "$APP/public/three.module.min.js" && test -f "$APP/PrivacyInfo.xcprivacy" && test -f "$APP/zapas.js"
           echo "игра внутри приложения: $(find "$APP/public" -type f | wc -l | tr -d ' ') файлов"
       - name: Проба в симуляторе — бой и прогресс
         working-directory: app/ios/App
-        timeout-minutes: 20
+        timeout-minutes: 38
         run: |
-          set -o pipefail
-          rm -rf /tmp/neon_proba; mkdir -p /tmp/neon_proba
-          xcrun simctl bootstatus "$(cat udid.txt)" -b | tail -1
-          P=/tmp/neon_proba
-          xcodebuild test-without-building -project App.xcodeproj -scheme Proba -configuration Debug -sdk iphonesimulator \
-            -destination "id=$(cat udid.txt)" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > $P/xcodebuild.log 2>&1 || { tail -60 $P/xcodebuild.log; echo "ПРОВАЛ: проба в симуляторе"; exit 1; }
+          bash ../../proba/progon.sh
       - name: Паспорт пробы
         if: always()
         run: |

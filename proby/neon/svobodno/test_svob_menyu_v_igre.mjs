@@ -10,9 +10,9 @@ const ok = (da, s) => { R.push(!!da); console.log((da ? '  ок: ' : '  ПРОВ
 // Поломки: одна строка переходника заменена. Каждая обязана окрасить свою проверку.
 const LOMKI = {
   igrat: ['else G.igrat(true); tik(); }', 'else void 0; tik(); }'],
-  vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; return; M.vernulsya('],
+  vozvrat: ['vBoyu = null; pokazat(); vidno = true; M.vernulsya(', 'vBoyu = null; vidno = true; return; M.vernulsya('], /* поломка считает меню показанным, не показав: следующий tik его уже не поднимет, и красное не зависит от скорости машины */
   pereigrat: ['o.boj(i + 1);', 'I.boj(i + 1);'],
-  igry: ['G.igra(k); tik(); }', 'void k; tik(); }'],
+  igry: ['Promise.resolve(G.igra(k))', 'Promise.resolve(void k)'],
   nastrojki: ["nastrojki() { G.delo('nastrojki'); }", 'nastrojki() {}'],
   novichok: ['s.vzyato >= K.s_boya', 's.vzyato >= 99'],
   dalshe: ['dalshe: sled && n > v.n', 'dalshe: false'] };
