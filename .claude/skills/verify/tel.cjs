@@ -16,7 +16,7 @@ if (A !== 'serve') { // команда уже включённому телеф�
   fs.mkdirSync(D, { recursive: true }); fs.rmSync(D + '/port', { force: true });
   const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
-  const c = await b.newContext({ viewport: { width: +W, height: +H }, hasTouch: true, isMobile: true, locale: 'ru-RU' });
+  const c = await b.newContext({ viewport: { width: +W, height: +H }, hasTouch: true, isMobile: true, locale: 'ru-RU', deviceScaleFactor: +process.env.PLOTNO || 1 });
   await c.clock.install();
   const p = await c.newPage(), cdp = await c.newCDPSession(p);
   // Время касания берём из часов игры, иначе после остановки жест выглядит давним.
@@ -50,7 +50,7 @@ if (A !== 'serve') { // команда уже включённому телеф�
     },
     zanovo: async () => { await p.reload(); return zhit(5); },
     boj: async ([blok, uroven]) => { // сохранение игрока, который дошёл до этого боя; приставка у каждого адреса своя (proba.js)
-      const u = new URL(p.url()), pr = u.pathname.match(/\/pr\/(\d+)\//), pre = u.pathname.includes('/proba3/') ? 'sv_proba3_' : pr ? `sv_pr${pr[1]}_` : 'sv_';
+      const u = new URL(p.url()), pr = u.pathname.match(/\/pr\/(\d+)\//), pre = process.env.SOHR || (u.pathname.includes('/proba3/') ? 'sv_proba3_' : pr ? `sv_pr${pr[1]}_` : 'sv_');
       const zv = {}; for (let i = 1; i <= +blok; i++) for (let j = 1; j <= (i < +blok ? 5 : +uroven - 1); j++) zv[i + '.' + j] = 1;
       const z = { neon_zahodov: 30, neon_partij: 30, neon_prolet: 1, neon_blok: { blok: +blok, uroven: +uroven - 1, boss: 0 }, neon_zv_urovni: zv }, id = 'boj' + Date.now();
       await p.addInitScript(([z, pre, id]) => { // до загрузки: потом игра сама дописывает приставку

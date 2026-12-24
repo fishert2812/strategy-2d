@@ -180,7 +180,8 @@ console.log('F1 (игроки 11.12): двойное касание ⚙ и ⏸ �
   await s.evaluate(() => { const m = document.querySelector('#menu'); m.className = 'on pauza'; m.innerHTML = '<button class="gl" data-m="d_dalshe">-</button><button class="vtor" data-m="d_sdatsya">Сдаться и выйти</button>'; });
   const sd = '#menu [data-m="d_sdatsya"]'; await s.click(sd); await s.waitForTimeout(300); const t1 = await s.evaluate(() => { const b = document.querySelector('#menu [data-m="d_sdatsya"]'); return b && b.textContent; });
   nado(t1 === D0.tekst.menu.tochno, `«Сдаться» с одного касания не выходит, а спрашивает «${t1}» (готовая строка menu.tochno)`);
-  await s.click(sd); await s.waitForTimeout(500); const vyshel = await s.evaluate(() => !document.querySelector('#menu [data-m="d_sdatsya"]') && document.querySelector('#menu').classList.contains('dom'));
+  const zhdem = () => s.waitForFunction(o => { const b = document.querySelector(o); return b && performance.now() - b.dataset.da > window.__neon.P.sozv.ramka.ten_ms + 50; }, sd, { timeout: 8000 }); await zhdem(); // раньше ten_ms игра второе касание не берёт (хвост двойного): 0,3 с хватало только медленной машине
+  await s.click(sd); const vyshel = await s.waitForFunction(() => !document.querySelector('#menu [data-m="d_sdatsya"]') && document.querySelector('#menu').classList.contains('dom'), null, { timeout: 8000 }).then(() => true, () => false);
   nado(vyshel, 'самопроверка: второе касание «Точно?» выходит на главный экран — замер видит выход');
   nado(!s.err.length, 'ошибок скрипта нет ' + s.err.join(' | ')); await s.zakryt(); }
 
