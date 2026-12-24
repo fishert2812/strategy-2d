@@ -1,10 +1,13 @@
 // Сторож стражей (strazhi.js; АРИЗ design/neon_svobodno/ariz_strazhi_2212.md). Без браузера, ≈10 с.
 // Роман 22.12: «Почему несколько стражей подряд ! Они не казались чем то необычным!»
 // Проверяет: первая смерть Ядра — взрыв, а не конец; вторая — победа; со второй жизни взрыва нет; у каждого стража своё правило и оно меняет партию; игра вдвоём и обычные бои без правил стражей.
+// Эти правила живут без «Правил 17 декабря»: галочку sv_pravila17 проверка для них снимает сама. Стоит галочка в сборке — у стража, как 17 декабря, два боя на двух полях, и проверяется это:
+// первая же смерть Ядра — победа, взрыва, щита, ворот и эха нет, второй бой на своём поле, поля и ход боя число в число как в копии svobodno_1712 (страж 4 нарочно новый, ariz_strazh4_sila_2312.md: у него — только правила).
 // Самопроверка: без ключа strazh первая же смерть Ядра обязана кончить партию. node proby/neon/svobodno/test_svob_strazhi.mjs
-import { J, MESTA, sobrat } from '../../../design/neon_svobodno/polya/pole_ur.mjs';
+import { J, MESTA, sobrat, RAW } from '../../../design/neon_svobodno/polya/pole_ur.mjs';
 import { shag, poslat, luch } from './sim.js';
-import * as STR from './strazhi.js'; import * as UR from './urovni.js';
+import * as STR from './strazhi.js'; import * as UR from './urovni.js'; import * as BL from './blok.js'; import { vkl17, polozhit17, sborka17, sverkaPolya, mesto } from './test_pom_c_17.mjs';
+const V17 = vkl17(), G17 = RAW.opyty.find(o => o.k === 'sv_pravila17'); G17.vykl = true;
 const UJ = J('urovni.json'), UK = J('urovni_k.json'); let oshibok = 0, n = 0; const pasp = [], ok = (u, t) => { n++; if (!u) { oshibok++; console.log('  ПРОВАЛ: ' + t); } };
 const boj = (q, faza = 0, U = UJ) => { const r = sobrat(U, { ...MESTA.find(m => m.boss === q), proigr: 0, faza }, 1, { th: null }); r.S.botT = 1e9; return r; };
 const hq = (S, v) => S.doma.find(d => d.tip === 'hq' && d.vlad === v), idti = (S, P, s, f = () => {}) => { for (let i = 0; i < s * 30 && !S.itog; i++) { shag(S, P, 1 / 30); f(); for (const e of S.sob) sob.push({ ...e, t: S.t }); S.sob.length = 0; } }; let sob = [];
@@ -41,4 +44,13 @@ pasp.push(`взрыв вместо конца: заказан у 5 страже�
     ok(c[0][0] === c[1][0] && c[0][0] >= O.min && c[0][1] >= c[1][1] - 1 && c[0][1] / (c[0][1] + c[1][1]) < O.dolya[1] + 0.02, `обмен: планет поровну, искр у игрока от половины до ${O.dolya[1]}, вышло ${JSON.stringify(c)}`); ok(STR.podShchitom(S, P), 'обмен: щит'); idti(S, P, 0.1); ok(S.osada[1] === 0 && S.osada[2] === 0, `обмен: щит у обоих, осада ${S.osada}`); ok(Math.abs(STR.chasy(S) - O.chasy_s) < 3, `обмен: время заново, вышло ${STR.chasy(S)}`);
     const iz = S.doma.find(d => d.vlad === 1 && d.tip !== 'hq'); sob = []; iz.n = 20; iz.vystT = -99; poslat(S, P, iz.id, -1, false, { x: 0, y: 0, cel: -1, rb: 0.05 }); idti(S, P, 0.3); ok(!sob.some(e => e.tip === 'strazh_ekho'), 'обмен: эха больше нет'); probit(S, P); ok(S.itog === 1, `обмен: второе Ядро — победа, вышло ${S.itog}`); pasp.push(`обратная сторона${zhad ? ', жадный' : ''}: заказано поровну — вышло ${c.map(q => q[0] + '/' + q[1].toFixed(0)).join(' и ')}`); }
   { const { S, P } = boj(5), h = hq(S, 2).id; probit(S, P); ok(S.tObmen == null && hq(S, 2).id === h, 'самопроверка: без галочки обмена нет'); } }
+// «Правила 17 декабря» действуют в сборке: у стража два боя, правил стража нет.
+if (V17) { delete G17.vykl; const U17 = J('urovni.json'), STAR = J('urovni.json'); polozhit17({ UJ: U17, D: RAW }); sborka17(); let kak = 0; const polya = S => JSON.stringify(S.doma.map(d => [d.x, d.y, d.tip]));
+  for (let q = 1; q <= 5; q++) { const p = [0, 1].map(faza => { const { S, P } = boj(q, faza, U17), kamnej = (S.kamni || []).length, pole = polya(S); sob = []; probit(S, P); ok(S.itog === 1 && S.strazhT == null && !P.strazh, `17 декабря, страж ${q}, бой ${faza + 1}: первая смерть Ядра — победа без взрыва, вышло итог ${S.itog}, взрыв ${S.strazhT}, правило ${!!P.strazh}`);
+      ok(!sob.some(e => e.tip.startsWith('strazh_')) && !(S.kamni || []).some(k => k.strazh) && (S.kamni || []).length === kamnej, `17 декабря, страж ${q}, бой ${faza + 1}: ворот, эха, голода и дыхания нет`); return pole; });
+    ok(p[0] !== p[1], `17 декабря, страж ${q}: у второго боя своё поле`);
+    const m = { ...mesto(3 * q + 1, 0), boss: q }, a = BL.posle(m, true), b = BL.posle(a.sost, true); ok(a.chto === 'faza' && a.sost.faza === 1 && b.chto === 'boss', `17 декабря, страж ${q}: победа открывает второй бой, вторая — берёт стража, вышло «${a.chto}», «${b.chto}»`);
+    if (q !== 4) for (const faza of [0, 1]) { const [da, t] = sverkaPolya({ ...m, faza }); ok(da, `17 декабря, страж ${q}, бой ${faza + 1}: поле и ход боя как в копии — ${t}`); kak += da; } }
+  { const [da] = sverkaPolya({ ...mesto(4, 0), boss: 1 }, 60, P => { P.doma.hq.bronya = 1; }); ok(!da, 'самопроверка: с бронёй 1 бой обязан разойтись с копией'); G17.vykl = true; const { S, P } = boj(1, 0, STAR); G17.vykl = undefined; probit(S, P); ok(!S.itog && S.strazhT > 0, 'самопроверка: без галочки та же смерть Ядра — взрыв, проверка «победа без взрыва» была бы красной'); }
+  pasp.push(`17 декабря: два боя у 5 стражей, как в копии ${kak} из 8`); } else pasp.push('правила 17 декабря: галочка снята, не проверялись');
 console.log(`ПАСПОРТ svob_strazhi: ${pasp.join('; ')}; проверок ${n}, провалов ${oshibok}`); if (oshibok) process.exit(1); console.log('svob_strazhi: ок');

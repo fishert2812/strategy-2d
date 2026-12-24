@@ -1,0 +1,15 @@
+// Замер «Сверхновой» вдвоём: два робота на полях «Вдвоём» и случайных картах, числа дуэли. node zamer_sverhnovaya.mjs '{"predel":30}' <семян> [bez]
+// Пары: umnye — оба бьют через спелую Звезду, если это выгодно; kormyat — оба с первой секунды льют в Звезду всё; znaet — сторона 1 знает Звезду, сторона 2 нет (через бой меняются).
+import { readFileSync } from 'node:fs'; import { STRAT, play, SIM } from '../duel/duel.mjs';
+const B = new URL('../../../proby/neon/svobodno/', import.meta.url).pathname, J = f => JSON.parse(readFileSync(B + f)), DN = J('neon.json'), { primenit, galki } = await import(B + 'opyty.js'), UM = await import(B + 'um.js'), KJ = J('karty.json'), KARTY = (await import(B + 'karty.js')).sozdat(KJ);
+const KH = JSON.parse(process.argv[2] || '{}'), N = +process.argv[3] || 6, bez = process.argv[4] === 'bez', g = galki(DN.opyty, {}), zk = DN.opyty.filter(o => o.vdvoem && g[o.k]).map(o => o.k);
+const polya = [...J('polya_vdvoem.json').spisok, ...KJ.zapas.boj.map(z => KARTY.karta(z, 'boj')).filter(k => k && !k.zakony.length).slice(0, 5).map(k => ({ k: 'sl' + k.zerno, ...k }))];
+const chisla = p => { const P = primenit(structuredClone(DN), { ...Object.fromEntries(DN.onlajn.vkl.map(k => [k, true])), svob: true, ...Object.fromEntries(zk.map(k => [k, true])), ...(bez ? {} : { sv_sverhnovaya: true }), um: true }); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; P.ur = { doma: p.doma, chervo: null }; P.svUr = p.sv; if (!bez) Object.assign(P.svob.sverhnovaya, KH); return P; };
+const zv = S => S.doma.find(d => d.tip === 'zvezda');
+const zalp = (S, P, d, x, y) => SIM.poslat(S, P, d.id, -1, false, { x, y, cel: -1, rb: 0.12 }); // залп точкой: робот duel.mjs целит только в видимую планету, а тут цель за Звездой
+STRAT.umn = { rb: 'adapt', kor: true, custom: (S, P, kto) => { const z = !bez && UM.zvezda(S, P, kto); if (z) zalp(S, P, z.ist[0], z.tochka.x, z.tochka.y); return null; } };
+STRAT.kormit = { rb: 'adapt', kor: true, custom: (S, P, kto, moi, ready) => { const c = zv(S); if (!c || c.gaz >= 0) return null; const h = S.doma.find(d => d.tip === 'hq' && d.vlad === 3 - kto); if (h) for (const d of moi) if (ready(S, P, d) && d.n >= 4) zalp(S, P, d, h.x, h.y); return null; } };
+const med = a => a.sort((x, y) => x - y)[a.length >> 1];
+for (const [im, a, b] of [['umnye', 'umn', 'umn'], ['kormyat', 'kormit', 'kormit'], ['znaet', 'umn', 'adapt']]) { const t = []; let p1 = 0, n = 0, vz = 0;
+  for (const p of polya) for (let s = 1; s <= N; s++) { const ob = im === 'znaet' && s % 2, P = chisla(p); let v = 0; P.__nabl = S => { for (const e of S.sob) if (e.tip === 'sverhnovaya') v++; }; const r = play(s * 101, ob ? b : a, ob ? a : b, P), it = r.itog, T = r.t; t.push(T); vz += v; n++; if ((ob ? 3 - it : it) === 1) p1++; }
+  console.log(`${JSON.stringify(KH)}${bez ? ' без Звезды' : ''} ${im}: боёв ${n}, медиана ${Math.round(med(t))} с, короче 20 с ${Math.round(100 * t.filter(x => x < 20).length / n)} %, короче 30 с ${Math.round(100 * t.filter(x => x < 30).length / n)} %, победа стороны 1 ${Math.round(100 * p1 / n)} %, взрывов за бой ${(vz / n).toFixed(1)}`); }

@@ -18,6 +18,8 @@ html, body { margin: 0; height: 100%; background: #070818; overflow: hidden; tou
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   font-family: ui-rounded, -apple-system, system-ui, sans-serif; color: #fff; }
 canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+#utro { position: fixed; z-index: 40; right: 6px; top: calc(env(safe-area-inset-top) + 58px); width: 104px; padding: 0; border: 0; background: none; color: #fff; font-family: 'Inter', system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; display: none; text-shadow: 0 1px 8px #000; } #utro.est { display: block; } #utro canvas { position: static; margin: 0 auto; width: 84px; height: 84px; border-radius: 50%; box-shadow: 0 0 22px rgba(255, 210, 140, 0.45), inset 0 0 0 1px rgba(255, 225, 170, 0.5); } #utro.zavtra canvas { box-shadow: none; opacity: 0.6; } #utro b, #utro small { display: block; } #utro.vseti { right: auto; margin: -34px 0 0 -52px; } #utro.vseti canvas { width: 68px; height: 68px; box-shadow: none; } #utro.vseti b { margin-top: 10px; font-family: var(--u-zag); font-size: 12px; } #utro.vseti small { font-size: 12px; opacity: 0.9; } #utro small { opacity: 0.75; font-weight: 400; }
+#utro.vzyal { right: 0; left: 0; top: 14%; width: 260px; margin: 0 auto; font-family: var(--u-zag); font-size: 22px; color: #ffdf9a; animation: utro-vzyal 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); } #utro.vzyal::before { content: ''; position: absolute; z-index: -1; inset: -100vh -100vw; background: rgba(6, 7, 22, 0.9); } #utro.vzyal canvas { width: 190px; height: 190px; background: rgba(8, 8, 30, 0.98); box-shadow: 0 0 60px rgba(255, 210, 140, 0.8), inset 0 0 0 3px #ffdf9a; } #utro.vzyal small { font-family: 'Inter', system-ui, sans-serif; font-size: 15px; opacity: 1; color: #fff; margin-top: 4px; } @keyframes utro-vzyal { from { transform: scale(0.2); opacity: 0; } } /* «Утро»: временная дверь пробы */
 #metki { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .metka { position: absolute; left: 0; top: 0; font-size: 21px; font-weight: 900; line-height: 1; text-align: center; will-change: transform; font-variant-numeric: tabular-nums; }
 .metka.hq { font-size: 25px; }
@@ -31,6 +33,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
   box-shadow: 0 0 12px rgba(255, 61, 127, 0.7); pointer-events: none; }
 #verh .obm { position: absolute; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: linear-gradient(90deg, var(--zc, #7dff9a), #fff 50%, var(--zc, #7dff9a)); opacity: calc(0.6 + 0.4 * var(--obn, 0)); box-shadow: 0 0 calc(4px + 10px * var(--obn, 0)) calc(1px + 3px * var(--obn, 0)) var(--zc, #7dff9a); text-decoration: none; } /* Великий обмен: метка порога на полосе сил, наливается светом */ #verh.obskoro .obm { animation: obmgor 0.5s ease-in-out infinite alternate; } @keyframes obmgor { to { width: 10px; margin-left: -5px; } }
 .metka[data-bud]::after { content: attr(data-bud); position: absolute; left: 100%; top: -0.1em; margin-left: 0.35em; font-size: 1em; color: #fff; opacity: 0.75; text-shadow: 0 0 8px var(--zc, #7dff9a); animation: budmig 0.6s ease-in-out infinite alternate; } @keyframes budmig { to { opacity: 0.3; transform: scale(0.85); } } /* будущее число планеты после обмена */
+#verh .zas { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; opacity: 0.75; } #verh.osL .zL, #verh.osP .zP { opacity: 1; box-shadow: 0 0 6px 1px #fff; animation: dyh 0.5s ease-in-out infinite alternate; }
 #verh i { display: block; height: 100%; width: 50%; background: #19e3ff; transition: width 0.3s; box-shadow: 0 0 12px #19e3ff, 3px 0 0 #fff; }
 #verh .vp { display: none; position: absolute; top: 0; line-height: 16px; font-size: 11px; font-weight: 800; color: #07061a; } #verh .vp.ty { left: 8px; } #verh .vp.on { right: 8px; } body.verhpodp #verh { height: 16px; border-radius: 8px; } body.verhpodp #verh .vp { display: block; }
 #pz { position: fixed; top: calc(env(safe-area-inset-top) + 0px); left: 8px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: #cfd4ff; font-size: 24px; padding: 0; }
@@ -72,7 +75,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .pfr { display: block; font-size: 16px; font-style: italic; opacity: 0.9; }
 #menu .vtor.ugol { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; min-width: 0; min-height: 44px; font-size: 15px; padding: 0 12px; background: rgba(25, 227, 255, 0.12); border-color: #19e3ff; box-shadow: 0 0 12px rgba(25, 227, 255, 0.5); } html[lang="en"] #menu .vtor.ugol:not(.lev) { font-size: 13px; line-height: 1.15; } /* игра вдвоём видна без прокрутки; английская подпись в две строки */ #menu .vtor.ugol.lev { right: auto; left: 8px; width: 44px; padding: 0; font-size: 22px; } #menu .lor { max-width: 340px; } #menu .nver { margin-top: -10px; font-size: 12px; letter-spacing: 1px; padding: 8px 24px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } body.lab #ostat { display: none; }
 #doroga { width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 5px; }
-.dr { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
+.dr:not(.gl) { /* .gl — кнопка нового меню с тем же именем класса: её это правило делало серой */ display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
 .dr i { font-style: normal; font-size: 24px; width: 32px; text-align: center; filter: grayscale(1); } .dr b { display: block; font-size: 15px; } .dr small { display: block; font-size: 12px; opacity: 0.75; }
 .dr.moj { opacity: 0.9; border-color: rgba(25, 227, 255, 0.6); background: rgba(25, 227, 255, 0.1); } .dr.moj i { filter: none; }
 .dr.boss { border-color: rgba(255, 210, 74, 0.7); } .dr.boss small { color: #ffd24a; }
@@ -147,13 +150,19 @@ body.ui2 #podskazka.cel2 { display: flex; align-items: center; gap: 10px; paddin
 #sop i { font-style: normal; font-size: 96px; line-height: 1.1; animation: dyh 0.6s ease-in-out infinite alternate; }
 #sop b { font-size: 34px; font-weight: 900; color: #ffd9e4; text-shadow: 0 0 14px #ff3d7f, 0 0 40px #ff3d7f; line-height: 1.1; }
 #sop em { font-style: normal; font-size: 22px; font-weight: 900; color: #fff0a8; text-shadow: 0 0 12px #ffb800; margin-top: 14px; }
-.metka.mal { font-size: 16.5px; }
+.metka.mal { font-size: 16.5px; } .metka.sn { font-size: 26px; -webkit-text-stroke: 5px #05041a; paint-order: stroke fill; }
 #opyty h3 { margin: 12px 0 0; font-size: 20px; color: #fff0a8; text-shadow: 0 0 10px #ffb800; } #opyty .zp { margin: 0; font-size: 13px; opacity: 0.75; line-height: 1.3; }
 #sop.v2 { gap: 10px; background: radial-gradient(ellipse 85% 42% at 50% 48%, rgba(7, 6, 26, 0.96), rgba(7, 6, 26, 0.85) 60%, rgba(5, 4, 20, 0.72)); } body:has(#sop.on.v2) :is(#verh, #podskazka, #seriya) { filter: blur(4px); opacity: 0.3; } body:has(#sop.on.v2) #ver { visibility: hidden; } /* перед боем на большой карте: цель крупно (документ меню, карточка с целью) */
 #sop.v2 span { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.7; } #sop.v2 em { margin: 0; font-size: 46px; line-height: 1.05; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff; } #sop.v2 em.derzhis { color: #ffe9b0; text-shadow: 0 0 14px #ffb300, 0 0 40px #ff9a00; } #sop.v2 em.boss { color: #ffd9e4; text-shadow: 0 0 14px #ff3d7f, 0 0 40px #ff3d7f; }
 #sop.v2 p { margin: 0; font-size: 21px; font-weight: 800; max-width: 330px; } #sop.v2 u { margin: 0; font-size: 15px; color: #ffd27a; text-shadow: none; }
-body:has(#sop.on.pbjv) .sil { filter: none; opacity: 1; } body:has(#sop.on.pbjv) :is(#verh, #podskazka, #seriya) { filter: none; opacity: 1; } body.ui2 #sop.v2.pbjv { -webkit-backdrop-filter: none; backdrop-filter: none; justify-content: flex-end; gap: 0; padding: 0; background: rgba(5, 4, 20, 0.25); } body #sop.on.v2.pbjv em.pbj { width: 100%; box-sizing: border-box; padding: 26px 24px 0; border-radius: 26px 26px 0 0; border-top: 1px solid rgba(255,200,120,0.45); background: #0b0920; font-size: 25px; line-height: 1.15; color: rgb(255,200,120); text-shadow: none; } body.ui2 #sop.on.v2.pbjv .kas { position: static; opacity: 0.9; width: 100%; box-sizing: border-box; margin: 0; padding: 18px 24px calc(env(safe-area-inset-bottom) + 30px); background: #0b0920; white-space: nowrap; border: 0; border-radius: 0; box-shadow: none; font-size: 17px; } body #menu button.vtor.skop { color: rgb(255,200,120); border-color: rgba(255,200,120,0.7); } /* ссылка «Побей моё время»: нижняя шторка перед партией, поле видно над ней */ #sop.v2 .pog { margin-top: 12px; font-size: 18px; font-weight: 800; color: #ffd27a; }
+body.ui2 #sop.v2.pbjv em.pbj.otv { font-size: 21px; } body:has(#sop.on.pbjv) .sil { filter: none; opacity: 1; } body:has(#sop.on.pbjv) :is(#verh, #podskazka, #seriya) { filter: none; opacity: 1; } body.ui2 #sop.v2.pbjv { -webkit-backdrop-filter: none; backdrop-filter: none; justify-content: flex-end; gap: 0; padding: 0; background: rgba(5, 4, 20, 0.25); } body #sop.on.v2.pbjv em.pbj { width: 100%; box-sizing: border-box; padding: 26px 24px 0; border-radius: 26px 26px 0 0; border-top: 1px solid rgba(255,200,120,0.45); background: #0b0920; font-size: 25px; line-height: 1.15; color: rgb(255,200,120); text-shadow: none; } body.ui2 #sop.on.v2.pbjv .kas { position: static; opacity: 0.9; width: 100%; box-sizing: border-box; margin: 0; padding: 18px 24px calc(env(safe-area-inset-bottom) + 30px); background: #0b0920; white-space: nowrap; border: 0; border-radius: 0; box-shadow: none; font-size: 17px; } body #menu button.vtor.skop { color: rgb(255,200,120); border-color: rgba(255,200,120,0.7); } /* ссылка «Побей моё время»: нижняя шторка перед партией, поле видно над ней */ #sop.v2 .pog { margin-top: 12px; font-size: 18px; font-weight: 800; color: #ffd27a; }
 #sop.v2 .yakol { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 3px solid #ff3d7f; box-shadow: 0 0 18px #ff3d7f, inset 0 0 18px rgba(255, 61, 127, 0.6); animation: yak 0.8s ease-in-out infinite alternate; pointer-events: none; } #sop.v2 .yakol.moe { border-color: #19e3ff; box-shadow: 0 0 18px #19e3ff, inset 0 0 18px rgba(25, 227, 255, 0.6); } #sop.v2 .yakol small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 8px; white-space: nowrap; font-size: 15px; font-weight: 800; font-style: normal; color: #ffd9e4; text-shadow: 0 0 8px #ff3d7f; } #sop.v2 .yakol.moe small { color: #eafcff; text-shadow: 0 0 8px #19e3ff; } @keyframes yak { to { transform: scale(1.12); } } /* кольцо на Ядре, о котором цель: слово показано, а не объяснено */
+#rnd { position: fixed; right: 56px; top: calc(env(safe-area-inset-top, 0px) + 16px); z-index: 30; display: none; gap: 7px; pointer-events: none; } #rnd.on { display: flex; }
+#rnd { transition: translate 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), scale 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
+#rnd.prazd::before { content: ""; position: absolute; inset: -16px -26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(4, 6, 12, 0.94) 55%, rgba(4, 6, 12, 0)); z-index: -1; }
+#rnd i { position: relative; }
+#rnd i b { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #9ff3ff; animation: rndvolna 0.8s ease-out both; }
+@keyframes rndvolna { from { scale: 1; opacity: 0.9; } to { scale: 3.4; opacity: 0; } } body:has(#menu.on) #rnd { visibility: hidden; } #rnd i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); } #rnd i.vz { background: #25d9f5; box-shadow: 0 0 10px #25d9f5; } #rnd i.pop { animation: rndvz 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; } #rnd i.tek { box-shadow: inset 0 0 0 2px #25d9f5, 0 0 9px #25d9f5; animation: dyh 0.9s ease-in-out infinite alternate; } @keyframes rndvz { from { scale: 2.4; background: #fff; } } #rndog { position: fixed; z-index: 31; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; pointer-events: none; background: #d9fbff; box-shadow: 0 0 14px 4px #25d9f5; } @media (prefers-reduced-motion: reduce) { #rnd i.pop { animation: none; } }
 .boi { display: flex; gap: 14px; justify-content: center; margin: 12px 0 2px; } .boi i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55); } .boi i.vz { background: #25d9f5; box-shadow: 0 0 12px #25d9f5; } .boi i.tek { scale: 1.3; box-shadow: inset 0 0 0 3px #25d9f5, 0 0 14px #25d9f5; animation: dyh 0.9s ease-in-out infinite alternate; }
 #sop.v2 .kas { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 48px); font-size: 16px; font-style: normal; opacity: 0.85; animation: dyh 0.9s ease-in-out infinite alternate; }
 body.ui2 #podskazka.cel2 b.slova { font-size: 16px; white-space: nowrap; } @media (max-height: 700px) { body.ui2 #podskazka.cel2 { transform: scale(0.86); transform-origin: top center; } } /* первые секунды 5-го уровня блока счётчик цели говорит её словами */
@@ -416,7 +425,7 @@ body.nemoe #podskazka:not(.cel2) { display: none; } body.nemoe #podskazka.nvs { 
 /* «Без слов», пачка 5: победа — звёзды-условия, время под третьей, кнопки значками */
 .pob2.nemoe .zv3 .slot { position: relative; } .pob2.nemoe .zv3 .slot.net { animation: zvnet 0.5s ease-in-out 1.6s 2; } @keyframes zvnet { 25% { transform: translateX(-4px) rotate(-6deg); } 75% { transform: translateX(4px) rotate(6deg); } }
 .pob2.nemoe .zv3 .slot.net::before { background: rgba(255, 61, 139, 0.35); } .pob2 .zv3.usl3 .slot { position: relative; } .pob2 .zv3.usl3, body.ui2 .pob2.sz .zv3.usl3 { margin-bottom: 30px !important; } .pob2 .zv3 .usl { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; color: rgba(255, 255, 255, 0.6); white-space: nowrap; } .pob2 .zv3 .usl.da { color: #ffe08a; } .pob2 .zv3 .usl.pot { color: #ff8db8; }
-.pob2 .zv3 .usl.dv { flex-direction: column; gap: 1px; font-size: 13px; } .pob2 .zv3 .usl.dv > span { display: flex; align-items: center; gap: 3px; color: rgba(255, 255, 255, 0.8); } .pob2 .zv3 .usl.dv small { font-size: 12px; } .pob2 .zv3 .usl.dv .ik { display: none; } .pob2 .zv3 .usl.dv { font-size: 12px; } .pob2 .zv3.usl3:has(.dv), body.ui2 .pob2.sz .zv3.usl3:has(.dv) { margin-bottom: 46px !important; } /* условие звезды и что вышло */ .pob2 .zv3 .usl small { font-size: 12px; font-weight: 700; letter-spacing: -0.2px; color: inherit !important; opacity: 1 !important; } .pob2 .zv3 .usl var.ik, .pob2 .zv3 .usl .ik { width: 18px; height: 18px; font-size: 18px; opacity: 0.85; } .pob2 .zv3 .slot.net .usl { animation: zvnet 0.5s ease-in-out 1.6s 2; }
+.pob2 .zv3 .usl.dvs { flex-direction: column; gap: 1px; font-size: 13px; } .pob2 .zv3 .usl.dvs > span { display: flex; align-items: center; gap: 3px; color: rgba(255, 255, 255, 0.8); } .pob2 .zv3 .usl.dvs small { font-size: 12px; } .pob2 .zv3 .usl.dvs .ik { display: none; } .pob2 .zv3 .usl.dvs { font-size: 12px; } .pob2 .zv3.usl3:has(.dvs), body.ui2 .pob2.sz .zv3.usl3:has(.dvs) { margin-bottom: 46px !important; } /* условие звезды и что вышло */ .pob2 .zv3 .usl small { font-size: 12px; font-weight: 700; letter-spacing: -0.2px; color: inherit !important; opacity: 1 !important; } .pob2 .zv3 .usl var.ik, .pob2 .zv3 .usl .ik { width: 18px; height: 18px; font-size: 18px; opacity: 0.85; } .pob2 .zv3 .slot.net .usl { animation: zvnet 0.5s ease-in-out 1.6s 2; }
  .pob2.nemoe .zvt { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); margin-top: 2px; font-size: 17px; font-weight: 800; color: #ffe08a; white-space: nowrap; letter-spacing: 0.02em; } .pob2.nemoe .zvt.cel { color: rgba(255, 255, 255, 0.55); }
 .pob2.nemoe .zv3 i.nov::after { content: '★'; position: absolute; inset: 0; color: #ffd75a; animation: zvvzlet 0.9s cubic-bezier(.5, 0, .7, 1) both; animation-delay: calc(var(--zd, 0s) + 0.5s); } @keyframes zvvzlet { 0% { transform: none; opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--vx, 0), var(--vy, -60vh)) scale(0.4); opacity: 0; } }
 .pob2.nemoe .zv3 { margin-bottom: 30px; } .pob2.nemoe button:empty::after { content: ''; display: block; width: 28px; height: 28px; margin: auto; background: currentColor; -webkit-mask: url(ik/galaxy.svg) center / contain no-repeat; mask: url(ik/galaxy.svg) center / contain no-repeat; } .pob2.nemoe button.gl:empty::after { -webkit-mask: none; mask: none; background: none; width: 0; height: 0; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent currentColor; }
@@ -447,7 +456,7 @@ body.nemoe #menu button[data-m="novaya"].tochno { background: rgba(255, 61, 139,
 /* проба «Свободный выстрел»: переключатель правила на главном экране копии (кнопка не ниже 44 pt) */
 #strat { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 52px); /* выше: строка под ним не ложится на подписи галактики */ z-index: 4; display: none; gap: 0; padding: 3px; border-radius: 26px; background: rgb(10, 9, 30); /* круг 3: непрозрачный — имя галактики за кнопками не просвечивает */ border: 1px solid rgba(255, 255, 255, 0.16); white-space: nowrap; }
 #strat.on { display: flex; }
-#ruka { position: fixed; left: 0; top: 0; z-index: 3; font-size: 46px; line-height: 1; pointer-events: none; opacity: 0; transition: opacity 0.25s; transform-origin: 50% 8%; filter: drop-shadow(0 0 8px rgba(25, 227, 255, 0.9)); } /* урок 1.1: рука-призрак */
+#ruka { position: fixed; left: 0; top: 0; z-index: 3; font-size: 46px; line-height: 1; pointer-events: none; opacity: 0; transition: opacity 0.25s; transform-origin: 50% 8%; filter: drop-shadow(0 0 8px rgba(25, 227, 255, 0.9)); } /* урок 1.1: рука-призрак */ #ruka.kolco { width: 46px; height: 46px; margin: -19px 0 0 0; border-radius: 50%; transform-origin: 50% 50%; filter: none; box-shadow: inset 0 0 0 3px #d9fbff, 0 0 16px #19e3ff, inset 0 0 12px rgba(25, 227, 255, 0.5); }
 body.ui2 #silA::after { content: '✦'; margin-left: 3px; font-size: 11px; vertical-align: 2px; opacity: 0.85; } body.ui2 #silB::before { content: '✦'; margin-right: 3px; font-size: 11px; vertical-align: 2px; opacity: 0.85; } /* у чисел шкалы — значок искры: это искры сторон */
 #strat small { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.72); white-space: normal; pointer-events: none; text-shadow: 0 1px 3px #000; }
 .svzn { position: absolute; padding: 3px 8px; border-radius: 10px; background: rgba(10, 9, 30, 0.78); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; } /* подпись значка у планеты в первый раз */ /* одна строка: чем режимы отличаются */
@@ -455,7 +464,7 @@ body.ui2 #silA::after { content: '✦'; margin-left: 3px; font-size: 11px; verti
 #strat button.on { background: rgba(120, 220, 255, 0.92); color: #06121c; }
 
 /* круг 4 (svobodno): подписи звёзд победы — строкой из трёх колонок под звёздами, не наезжают и не мельчают; «сгорело N» у Пушки; лучший залп на поражении; полоса сверху на поражении не проступает */
-.pob2 .zv3.usl3, body.ui2 .pob2.sz .zv3.usl3, .pob2 .zv3.usl3:has(.dv), body.ui2 .pob2.sz .zv3.usl3:has(.dv) { margin-bottom: 0 !important; }
+.pob2 .zv3.usl3, body.ui2 .pob2.sz .zv3.usl3, .pob2 .zv3.usl3:has(.dvs), body.ui2 .pob2.sz .zv3.usl3:has(.dvs) { margin-bottom: 0 !important; }
 .pob2 .uslr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(352px, 94vw); margin: 4px auto 12px; }
 .pob2 .uslr p { margin: 0; display: flex; justify-content: center; }
 #menu.velk .pob2 .zv3.odz, body.ui2 #menu.velk .pob2 .zv3.odz { display: block; position: relative; width: 120px; height: 120px; margin: 0 auto 8px !important; } .pob2 .zv3.odz canvas.korz { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; pointer-events: none; } .pob2 .uslr.odz { display: block; text-align: center; margin: 0 auto 10px; } .pob2 .uslr.odz .korpod { display: block; margin: 0 0 2px; font-size: 17px; font-weight: 800; color: #ffe08a; text-shadow: 0 0 14px rgba(255, 184, 0, 0.45); } .pob2 .uslr.odz .korvr { display: block; font-size: 17px; font-weight: 700; color: rgba(214, 224, 255, 0.8); } /* ступень 3, шаг А (галочка sv_odna_zvezda): одна звезда боя с короной вместо трёх ★; холст шире места, лучи выходят за него */
@@ -477,32 +486,52 @@ body.pokoj #menu.on, body.pokoj #menu.on *, body.pokoj #menu.on *::before, body.
 .dkart { display: flex; justify-content: center; gap: 10px; width: 100%; margin: 6px 0 12px; } .dkart span { flex: 1 1 0; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 6px; } .dkart i { font-style: normal; font-size: 40px; line-height: 1; color: #5a5490; } .dkart i.da { color: #ffd23c; text-shadow: 0 0 14px #ffb300, 0 0 30px #ff9a00; } .dkart b { font-size: 14px; font-weight: 600; color: #c9cde0; text-align: center; }
 #domPochta { position: fixed; left: 62px; top: calc(env(safe-area-inset-top) + 10px); z-index: 6; } #domPochta > button { width: 44px; min-width: 0; height: 44px; min-height: 44px; padding: 9px; } #domPochta img { width: 100%; height: 100%; display: block; } #domPochta .sp { display: none; flex-direction: column; gap: 8px; margin-top: 8px; } #domPochta.otkr .sp { display: flex; } #domPochta.otkr > button { background: rgba(25, 227, 255, 0.28); border-color: #19e3ff; } #domPochta .sp button { background: rgba(5, 4, 20, 0.9); } #domPochta .sp button { min-height: 44px; text-align: left; }
 /* Дом «Взял — твоё» (галочка sv_nebo, dom_neba.js): холст — небо, кнопки меню прозрачны и стоят на телах неба (--nx --ny --nr — мир игрока, --dx --dy — друг) */
-#domneb { position: fixed; inset: 0; z-index: -2; background: #05040f; } #domneb canvas { width: 100%; height: 100%; display: block; } #domneb > i { position: absolute; visibility: hidden; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); } #domneb.let { z-index: 30; pointer-events: none; background: none; }
+#domneb { position: fixed; inset: 0; z-index: -2; background: #05040f; } #domneb canvas { width: 100%; height: 100%; display: block; } #domneb > i { position: absolute; visibility: hidden; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); } #domneb.let { z-index: 30; pointer-events: none; background: none; } #domneb canvas.nyrok, canvas.nyrok { position: fixed; inset: 0; z-index: 30; pointer-events: none; } canvas.nyrok.gasnet { opacity: 0; transition: opacity .12s; } #domneb canvas.nyrok { z-index: 1; } body.nyrv #menu > :not(#domneb) { opacity: 0 !important; } body.nyrv #menu > :not(#domneb):not(.gl) { pointer-events: none !important; } @keyframes nyrch { from { opacity: 0; } } body.nyrch :is(#metki, #verh) { z-index: 31; animation: nyrch .12s both; } body.nyrch #verh { animation-delay: .2s; } /* камера летит между сетью и боем (nyrok.js) */ body.nebset #domneb { background: #02010a; } /* сеть на итоге опущена под слова: пустой верх того же чёрного, что её край, без шва */
 body.nebo #menu#menu { background: none !important; touch-action: none; } body.nebo #menu#menu:not(.itog) { background-color: #05040f !important; } body.nebo #menu#menu > canvas.gk, body.nebo #menu#menu.dom > :is(#doroga, .dr, .sektek, .lor, .ostalos, .rten, .kopz), body.nebo #menu#menu::after, body.nebo #strat { display: none !important; }
 body.nebo #menu#menu.velk:not(.itog) > .gl.gl { position: fixed; left: var(--nx, 50%); top: var(--ny, 78%); width: calc(var(--nr, 60px) * 2) !important; height: calc(var(--nr, 60px) * 2); min-width: 0; min-height: 0; margin: 0; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; background: none !important; box-shadow: none !important; animation: none !important; color: #fff !important; font: 700 18px/1 'Unbounded', system-ui, sans-serif; text-shadow: 0 0 10px #012, 0 1px 3px #012 !important; z-index: 2; } body.nebo #menu#menu > .gl.nedl { font-size: 13px !important; letter-spacing: -0.2px; } body.nebo #menu#menu > .gl::before, body.nebo #menu#menu > .gl::after { display: none !important; }
 body.nebo #menu#menu.velk > .dokk.dokk { opacity: 0; display: block; z-index: 1; } body.nebo #menu#menu.velk > .dokk.lv { left: var(--dx, 80%); top: var(--dy, 60%); right: auto; bottom: auto; width: 104px; height: 128px; transform: translate(-50%, -50%); } body.nebo #menu#menu.velk > .dokk.pr { left: 0; right: 0; top: auto; bottom: 0; width: 100%; height: calc(env(safe-area-inset-bottom) + 100px); } body.nebo #menu#menu > .dokk.nebnet { display: none !important; }
+/* финал внутри сети (final_seti.js): под окном живёт сам дом, поэтому окно прозрачное */
+html > body.nebset #menu#menu.itog .pob2.pob2 > .gl.gl { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 134px); margin: 0; transform: translateX(-50%); background: radial-gradient(circle, rgba(5, 16, 62, 0.92) 0 44%, rgba(24, 96, 226, 0.7) 58%, rgba(96, 200, 255, 0) 71%) !important; } /* «Дальше» на всех итогах в одном месте: поздняя строка «Отправить другу» её не толкает */
+body.finset #menu#menu > :not(#domneb) { opacity: 0 !important; pointer-events: none !important; } #finpoh.fins { background: none; } #finpoh.fins :is(.fpt, .fpv, .fpc) { position: absolute; left: 20px; right: 20px; margin: 0; opacity: 0; pointer-events: none; transition: opacity .35s; text-shadow: 0 0 18px #02010a, 0 0 6px #02010a; } #finpoh.fins .fpt { bottom: calc(max(env(safe-area-inset-bottom), 12px) + 74px); } #finpoh.fins .fpt b { display: block; font: 800 64px/1 'Unbounded', system-ui, sans-serif; font-variant-numeric: tabular-nums; } #finpoh.fins .fpt i { display: block; height: 26px; margin-top: 10px; font: 600 18px/26px 'Inter', system-ui, sans-serif; color: #bfe6ff; }
+#finpoh.fins .fpv { bottom: calc(max(env(safe-area-inset-bottom), 12px) + 100px); font: 800 25px/1.25 'Unbounded', system-ui, sans-serif; color: #fff3d8; } #finpoh.fins .fpc { top: 64%; font: 700 20px/1.2 'Unbounded', system-ui, sans-serif; color: #dff6ff; } #finpoh.fins.schet .fpt, #finpoh.fins.vse .fpv, #finpoh.fins.zhdu .fpc { opacity: 1; } #finpoh.fins.bez .fpp { display: none; } #finpoh.fins .fps { top: 13%; text-shadow: 0 0 22px #02010a, 0 0 8px #02010a; }
+/* поражение в доме «Сеть» (dom_ishod.js): сеть вместо поля, «Ещё раз» на моей клетке, строка у места, куда я дотянулся */
+#domneb.por { z-index: 1; pointer-events: none; background: none; } body.porset #konec#konec.velk.ff { z-index: 2; background: none; animation: none; padding-top: calc(env(safe-area-inset-top) + 20px); justify-content: flex-start; } body.porset #konec#konec.ff::before, body.porset #konec#konec.ff::after { display: none; } body.porset #konec#konec h1 { font-size: 24px; animation: nebvid 0.3s var(--isk, 0s) both; } body.porset #konec#konec .ryad { display: contents; }
+body.porset #konec#konec #esche { position: fixed; left: 50%; bottom: var(--isn); width: 132px !important; height: 132px !important; min-height: 0; min-width: 0; padding: 0; transform: translate(-50%, 50%); border-radius: 50%; background: radial-gradient(circle, rgba(5, 16, 62, 0.92) 0 44%, rgba(24, 96, 226, 0.7) 58%, rgba(96, 200, 255, 0) 71%); box-shadow: none; color: #fff; font: 700 17px/1 'Unbounded', system-ui, sans-serif; text-shadow: 0 0 10px #012, 0 1px 3px #012; animation: nebkn 0.3s var(--isk, 0s) both; } body.porset #konec#konec #vmenu { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 8px); width: 148px; height: 44px; min-height: 44px; transform: translateX(-50%); font-size: 15px; animation: nebkn 0.3s var(--isk, 0s) both; } body.porset #konec#konec #propusk { position: fixed; left: 50%; bottom: calc(var(--isn) + 84px); transform: translateX(-50%); }
+body.porset #konec .isbl { position: fixed; left: var(--isx); top: var(--isy); max-width: 150px; transform: translateY(-50%); text-align: left; text-shadow: 0 0 10px #02010a, 0 0 4px #02010a; animation: nebvid 0.35s var(--ist, 0s) both; } body.porset #konec.sleva .isbl { transform: translate(-100%, -50%); text-align: right; } body.porset #konec#konec .isbl b { display: block; font-size: 17px; line-height: 1.2; color: #dff6ff; } body.porset #konec#konec .isbl small { display: block; margin-top: 4px; font-size: 14px; color: #ffe08a; opacity: 1; } body.porset #konec#konec .svsov { animation: nebvid 0.35s var(--ist, 0s) both; } body.porset #konec#konec :is(.vchi, .vzsm) { animation: nebvid 0.35s calc(var(--ist, 0s) + 0.6s) both; } body.pokoj.porset #konec#konec.on :is(h1, #esche, #vmenu, .isbl, .svsov, .vchi, .vzsm) { animation-play-state: running !important; } /* слова поражения приходят позже, чем поле засыпает (son_ms): сон не должен их съесть */
 body.vhlet #menu > :not(#domneb), body.vhlet #zvezdy { opacity: 0 !important; transition: none; } /* небо наезжает на вход режима: слова кнопок не висят поверх (vhody.js) */ body.nebo #menu#menu > .nebrezh { position: fixed; transform: translate(-50%, -50%); width: 104px; height: 128px; min-width: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; opacity: 0; z-index: 1; } body.nebo #menu#menu.velk:not(.itog) > .schet { left: auto; right: 6px; transform: none; } body.nebo #menu#menu.velk.dom > .finsn { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 4px); transform: translateX(-50%); margin: 0; bottom: auto; right: auto; min-height: 44px; }
+/* Чистый дом (dom_chisto.js): прежние кнопки меню видны и стоят внизу: «Играть», под ней «Вдвоём» и «Вся сеть», ниже ряд игр. Новичку, пока игр нет, кнопки ниже */
+body.chisto #menu { --chb: max(env(safe-area-inset-bottom), 12px); --chr: 0px; --chw: min(calc(100vw - 32px), 420px); } body.chisto #menu:has(> .nebrezh) { --chr: 126px; }
+html > body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom:not(.itog) > .gl.gl { left: 50%; top: auto; bottom: calc(var(--chb) + 66px + var(--chr)); width: var(--chw) !important; height: 66px; padding: 0; transform: translateX(-50%); border-radius: 33px; background: linear-gradient(#8fdff1, #5fc3de) !important; color: #041424 !important; font: 800 24px/1 'Unbounded', system-ui, sans-serif !important; letter-spacing: 0; text-shadow: none !important; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .gl.gl[data-boj]:not([data-boj=""])::after { display: block !important; content: attr(data-boj); position: static; width: auto; height: auto; background: none; border: 0; opacity: 0.8; animation: none; font: 700 14px/1 'Inter', system-ui, sans-serif; } body.nebo.chisto #menu#menu > .chzag { position: fixed; left: 0; right: 0; bottom: calc(var(--chb) + 96px); margin: 0; text-align: center; font: 600 14px/1 'Inter', system-ui, sans-serif; color: #b9c5ea; z-index: 1; } body.setkarta #menu > .chzag, body.nyrv #menu > .chzag { display: none; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom:has(> .dokk.pr.nebnet) > .dokk.lv { width: var(--chw); } html > body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .gl.gl:active { background: #b4ecf9 !important; }
+body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .dokk.dokk { opacity: 1; display: flex; align-items: center; justify-content: center; flex-direction: row; visibility: visible !important; top: auto; bottom: calc(var(--chb) + var(--chr)); width: calc(var(--chw) / 2 - 6px); height: 52px !important; border: 1.5px solid #5d74b8; border-radius: 26px; background: rgba(8, 12, 34, 0.92); transform: none; z-index: 3; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .dokk.lv { left: calc(50% - var(--chw) / 2); right: auto; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .dokk.pr { left: auto; right: calc(50% - var(--chw) / 2); } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .dokk var.ik { display: none; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .dokk small { display: block !important; opacity: 1; margin: 0; font: 700 17px/1 'Inter', system-ui, sans-serif; color: #eaf1ff; }
+body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .nebrezh { opacity: 1; left: calc(50% - var(--chw) / 2 + (var(--chw) + 8px) / var(--chn, 4) * var(--chi, 0)) !important; top: auto !important; bottom: var(--chb); width: calc((var(--chw) + 8px) / var(--chn, 4) - 8px); height: 88px !important; transform: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 0 9px; box-sizing: border-box; border: 1px solid #3b4672; border-radius: 18px; background: rgba(8, 12, 34, 0.92); overflow: hidden; z-index: 3; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .nebrezh img { width: 84px; height: 52px; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > .nebrezh b { font: 700 13px/1.1 'Inter', system-ui, sans-serif; color: #eaf1ff; } body.nebo.chisto:not(.setkarta) #menu#menu#menu.velk.dom > :is(.nebrezh, .dokk):active { background: #1c2a5c; }
 /* Победа на том же небе: главная кнопка — взятый мир, над ним звёзды и условия, под ним — ещё раз и домой */
-body.setkarta #menu > :is(.gl, .nebrezh, .naekran, .schet, .ugol, .finsn, .dokk.lv) { opacity: 0 !important; pointer-events: none !important; } .setkart { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 8px); transform: translate(-50%, 24px); width: min(404px, calc(100vw - 28px)); box-sizing: border-box; padding: 16px 12px 12px; display: grid; grid-template-columns: 64px 1fr 64px; justify-items: center; align-items: center; gap: 8px 4px; border: 1.5px solid #3558c4; border-radius: 28px; background: rgba(5, 9, 32, 0.94); color: #fff; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.2s, transform 0.25s, visibility 0s 0.25s; z-index: 5; } .setkart.est { opacity: 1; pointer-events: auto; visibility: visible; transform: translate(-50%, 0); transition: opacity 0.2s, transform 0.25s; } .setkart > :is(b, i, small) { grid-column: 1 / 4; } .setkart > b { font: 700 20px/1.15 Unbounded, system-ui, sans-serif; text-align: center; } .setkart > i { font: 600 16px/1 Inter, system-ui, sans-serif; color: #ffd75a; min-height: 16px; } .setkart > small { font: 500 13px/1 Inter, system-ui, sans-serif; color: #9fb0e6; } #menu#menu .setkart > button { all: unset; box-sizing: border-box; width: 64px; height: 60px; text-align: center; font: 700 34px/56px Inter, system-ui, sans-serif; color: #dfe8ff; touch-action: manipulation; } #menu#menu .setkart > button:disabled { opacity: 0.25; } #menu#menu .setkart > .ig { width: 100%; max-width: 200px; height: 56px; border-radius: 28px; background: linear-gradient(#fff, #8cc8ff); color: #06153f; font: 800 19px/56px Unbounded, system-ui, sans-serif; } html > body.nebset #menu#menu.velk:not(.itog) > .gl.gl { border-color: transparent !important; box-shadow: none !important; outline-color: transparent; color: #fff !important; text-shadow: 0 0 10px #04103a, 0 1px 3px #04103a, 0 0 22px #04103a !important; font-weight: 800; } html > body.nebset #menu#menu.velk .pob2.pob2 > .gl.gl { color: #06153f !important; text-shadow: none !important; font-weight: 800; } /* карточка боя на сети (dom_karta.js) */
+.vidk { position: absolute; left: 14px; height: 44px; min-width: 84px; padding: 0 14px; border: 1.5px solid #5f7fd8; border-radius: 22px; background: rgba(4, 8, 28, 0.8); color: #dfe8ff; font: 600 15px Inter, sans-serif; z-index: 4; } body.setkarta #menu > :is(.gl, .nebrezh, .naekran, .schet, .ugol, .finsn, .dokk.lv) { opacity: 0 !important; pointer-events: none !important; } .setkart { position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 8px); transform: translate(-50%, 24px); width: min(404px, calc(100vw - 28px)); box-sizing: border-box; padding: 16px 12px 12px; display: grid; grid-template-columns: 64px 1fr 64px; justify-items: center; align-items: center; gap: 8px 4px; border: 1.5px solid #3558c4; border-radius: 28px; background: rgba(5, 9, 32, 0.94); color: #fff; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.2s, transform 0.25s, visibility 0s 0.25s; z-index: 5; } .setkart.est { opacity: 1; pointer-events: auto; visibility: visible; transform: translate(-50%, 0); transition: opacity 0.2s, transform 0.25s; } .setkart > :is(b, i, small) { grid-column: 1 / 4; } .setkart > b { font: 700 20px/1.15 Unbounded, system-ui, sans-serif; text-align: center; } .setkart > i { font: 600 16px/1 Inter, system-ui, sans-serif; color: #ffd75a; min-height: 16px; } .setkart > small { font: 500 13px/1 Inter, system-ui, sans-serif; color: #9fb0e6; } #menu#menu .setkart > button { all: unset; box-sizing: border-box; width: 64px; height: 60px; text-align: center; font: 700 34px/56px Inter, system-ui, sans-serif; color: #dfe8ff; touch-action: manipulation; } #menu#menu .setkart > button:disabled { opacity: 0.25; } #menu#menu .setkart > .ig { width: 100%; max-width: 200px; height: 56px; border-radius: 28px; background: linear-gradient(#fff, #8cc8ff); color: #06153f; font: 800 19px/56px Unbounded, system-ui, sans-serif; } html > body.nebset #menu#menu.velk:not(.itog) > .gl.gl { border-color: transparent !important; box-shadow: none !important; outline-color: transparent; color: #fff !important; text-shadow: 0 0 10px #04103a, 0 1px 3px #04103a, 0 0 22px #04103a !important; font-weight: 800; } /* карточка боя на сети (dom_karta.js) */
 body.nebo #menu#menu.itog { justify-content: flex-end; } body.nebo #menu#menu.velk.itog .pob2.pob2 { position: relative; display: flex; flex-flow: row wrap; justify-content: center; align-items: center; align-content: flex-end; gap: 0 10px; width: min(360px, 100%); padding-bottom: 6px; animation: none; } body.nebo #menu#menu.velk .pob2::before { height: 150px; background: linear-gradient(rgba(4, 3, 16, 0), rgba(4, 3, 16, 0.75)) !important; }
 body.nebo #menu#menu .pob2 > * { flex: 1 0 100%; order: 0; text-shadow: 0 1px 6px rgba(4, 3, 16, 0.9); } body.nebo #menu#menu .pob2 > :is(.strokaBl, .zvlet, .ur5), body.nebo #menu#menu.itog > .zvlet, body.nebo #menu#menu .pob2 > .tih:empty { display: none !important; } body.nebo #menu#menu .pob2 > .zv3 { justify-content: center; } body.nebo #menu#menu .pob2 > :is(h1, p) { text-align: center; }
-body.nebo #menu#menu.itog .pob2 .zv3.odz { transform: translate(var(--kx, 0px), var(--ky, 0px)) scale(var(--ks, 1)); pointer-events: none; } body.nebo #menu#menu.itog .pob2 .uslr { transform: translateY(var(--uy, 0px)); } body.nebo #menu#menu.itog .pob2 .svmom { transform: translateY(var(--my, 0px)) scale(var(--ms, 1)); transform-origin: 50% 0; } /* дом «Сеть»: звезда боя стоит на его клетке, слова вверху */
+body.nebo.nebset #menu#menu.itog .pob2 .zv3.odz { transform: translate(var(--kx, 0px), var(--ky, 0px)) scale(var(--ks, 1)); pointer-events: none; } body.nebo.nebset #menu#menu.itog .pob2 .uslr { transform: translateY(var(--uy, 0px)); } body.nebo.nebset #menu#menu.itog .pob2 .svmom { transform: translateY(var(--my, 0px)) scale(var(--ms, 1)); transform-origin: 50% 0; } /* дом «Сеть»: звезда боя стоит на его клетке, слова вверху */ body.nebo.nebset #menu#menu.velk:not(.itog) > .gl.gl { padding-top: 88px; transition: opacity 0.3s 0.75s; } body.setkarta.nebset #menu#menu.velk > .gl.gl { transition: opacity 0.12s; } /* «Играть» под горячей серединой, кругом для пальца остаётся вся клетка; после «Домой» слово ждёт, пока подъедет камера */
 body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { order: 1; flex: 0 0 132px; width: 132px !important; height: 132px; min-width: 0; min-height: 0; max-width: none; margin: 8px 100px 14px; padding: 0; border: 0; transform: none; border-radius: 50%; background: none !important; box-shadow: none !important; animation: none !important; color: #fff !important; font: 700 18px/1 'Unbounded', system-ui, sans-serif; text-shadow: 0 0 10px #012, 0 1px 3px #012 !important; } body.nebo #menu#menu .pob2 > .gl::before, body.nebo #menu#menu .pob2 > .gl::after { display: none !important; }
 body.nebo #menu#menu .pob2 > button:not(.gl) { order: 2; transform: none; margin: 0 0 8px; } body.nebo #menu#menu .pob2 > button:not(.gl):is([data-m="ureshche"], [data-m="dom"], [data-m="pere"]) { order: 3; flex: 0 1 158px; width: 158px !important; min-width: 0; min-height: 48px; font-size: 16px; }
 @media (max-height: 640px) { body.nebo #menu#menu.itog > .schet { display: none; } }
 /* файл дома ещё грузится: снимок моего мира там же и той же величины, что на доме; снимка нет — светлое кольцо. Невидимых кнопок нет */
+body.ui2.bezimen { --u-zag: 'Inter', system-ui, sans-serif; } body.bezimen #menu#menu#menu .gl.gl { font-family: 'Inter', system-ui, sans-serif !important; } body.bezimen #menu#menu.itog [data-m="pobej"] { display: none; } /* «Ясный вид»: один обычный шрифт (Роман 23.12) */
 body.nebzhd.nebo #menu#menu.velk:not(.itog) > .gl.gl { box-shadow: 0 0 0 2px rgba(37, 224, 255, 0.7), 0 0 34px rgba(37, 224, 255, 0.35) !important; animation: nebzhd 1.4s ease-in-out infinite alternate !important; } body.nebzhd.nebo #menu#menu.velk > .dokk.dokk { pointer-events: none; }
 body.nebzhd.nebmir #menu#menu.velk:not(.itog) > .gl.gl { box-shadow: none !important; } body.nebzhd.nebmir #menu#menu.velk:not(.itog) > .gl.gl::before { display: block !important; content: ''; position: absolute; inset: 50% auto auto 50%; width: var(--mird); height: var(--mird); transform: translate(-50%, -50%); background: var(--mir) center / contain no-repeat; border: 0; opacity: 1; animation: none; box-shadow: none; z-index: -1; border-radius: 0; }
 @keyframes nebzhd { from { filter: brightness(0.75); } to { filter: brightness(1.15); } }
 body.nebo #igry, body.nebkarta #igry { display: none !important; } /* на новом доме другие игры — планеты рядом, временная кнопка не нужна */
 @keyframes nebvid { from { opacity: 0; visibility: hidden; } } @keyframes nebkn { from { opacity: 0; } }
-body.nebo #menu#menu.itog .pob2 > *:not(.gl):not(.otkr) { animation: nebvid 0.3s var(--nebp, 0s) both; } /* пока мир летит, слов на пути нет */
+body.nebo #menu#menu.itog .pob2 > *:not(.gl):not(.otkr) { animation: nebvid 0.3s var(--nebp, 0s) both; } /* пока мир летит, слов на пути нет */ body.nebset #menu#menu.itog > .vchi { animation: nebvid 0.3s calc(var(--nebp, 0s) + 0.3s) both; } body.nebset #menu#menu.itog .pob2 > button.vtor[data-m="pobej"]:not(.gl) { position: fixed; left: 6px; bottom: 170px; width: min(118px, calc(50vw - 76px)) !important; min-width: 0 !important; min-height: 64px; margin: 0; padding: 0 4px; font-size: 13px; line-height: 1.25; white-space: normal; } /* «Побей» стоит слева от шара: под ним места нет */
+/* итог в сети: на экране сеть, время и три кнопки. Касание времени открывает остальное: лучший миг, «Побей», закон */ body.nebset #menu#menu.itog:not(.podr) :is(.pob2 > .svmom, .pob2 > [data-m="pobej"], .vchi) { display: none !important; } body.nebset #menu#menu.itog .pob2 > .uslr { pointer-events: auto; cursor: pointer; touch-action: manipulation; } body.nebset #menu#menu.itog .uslr .korvr::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid #9fb0e6; border-width: 0 2px 2px 0; transform: rotate(45deg); } body.nebset #menu#menu.itog.podr .uslr .korvr::after { transform: rotate(225deg) translate(-3px, -3px); }
+/* ясный итог (dom_itog.js): слова и кнопки одного слоя поверх сети; прежние стоят под ним невидимые и держат место для камеры */ body.nebset #menu#menu.itog.ityes > :is(.pob2, .schet, .vchi), body.porset #konec#konec.ityes > :not(.ity):not(.ryad), body.porset #konec#konec.ityes > .ryad > *, body.porset #konec#konec.ityes #ktext > :not(.isbl) { opacity: 0 !important; pointer-events: none !important; } body.nebset #menu#menu.itog.ityes .pob2 *, body.porset #konec#konec.ityes > .ryad * { pointer-events: none !important; } body.porset #konec#konec.ityes > #ktext { opacity: 1 !important; } .ity.ity { position: fixed; z-index: 5; } .ity.ity-pob > div { animation: nebvid 0.3s var(--nebp, 0s) both; } .ity.ity-por > div { animation: nebvid 0.3s var(--isk, 0s) both; } body.pokoj :is(#menu#menu, #konec#konec) .ity > div { animation-play-state: running !important; } #menu#menu .ity-gl, #konec#konec .ity-gl { min-height: 0; margin: 0; } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 30px; animation: none; } .ity.ity-por { --ity-kn-niz: calc(var(--isn, 200px + var(--ity-bz)) - var(--ity-kl) / 2 - var(--ity-bz)) !important; } .ity.ity-por .ity-niz { justify-content: flex-end; } /* на поражении кнопка стоит на моей клетке */ .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 28px); } @media (max-height: 700px) { .ity .ity-verh { top: calc(env(safe-area-inset-top, 0px) + 22px); } #menu#menu .ity h1, body.porset #konec#konec .ity h1 { font-size: 24px; } .ity .ity-verh .ity-sd { margin-top: 4px; font-size: 15px; } }
 body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { animation: nebkn 0.2s var(--nebp, 0s) both !important; }
 @media (max-height: 700px) { body.nebo #menu#menu.velk:not(.itog) > .gl.gl, body.nebo #menu#menu.velk .pob2.pob2 > .gl.gl { font-size: 14px; } }
 body.nebo.gk #menu#menu.itog .pob2 .zv3 .slot { --zd: calc(var(--nebp, 0s) + 0.2s + var(--k, 0) * var(--gk-zv-shag)); }
 body.nebkarta #menu .dokk[data-m="nebdom"] img { width: 34px; height: 34px; border-radius: 50%; display: block; }
 body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } body.dom3 #menu .dokk[data-m="drug"], body.dom3 #menu .dokk[data-m="obzor"] { visibility: hidden !important; }
+#celb { position: fixed; left: 122px; right: 122px; top: calc(env(safe-area-inset-top) + 38px); height: 3px; border-radius: 2px; background: #ffd28a; box-shadow: 0 0 6px rgba(255, 200, 110, 0.7); pointer-events: none; } body:has(#menu.on) #celb, body:has(#konec.on) #celb { visibility: hidden; }
 #peremeshat { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); width: 56px; height: 56px; padding: 0; border: 0; border-radius: 28px; background: rgba(15, 18, 48, 0.78); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; font-size: 28px; z-index: 5; } #peremeshat.on { display: flex; } #peremeshat .ik { transition: rotate 0.35s cubic-bezier(.3, 1.4, .5, 1); } #peremeshat.krut .ik { animation: peremes 0.4s cubic-bezier(.3, 1.3, .5, 1); } @keyframes peremes { from { rotate: -180deg; scale: 0.8; } } #peremeshat:active { scale: 0.94; } body:has(:is(#menu, #konec).on) #peremeshat { display: none; } /* случайный бой: другая карта до первого выстрела */
+/* Новый главный экран (glavnyj_igry.js): прежнее меню под ним без вида, окна поверх него — на весь экран */
+body.glvk #igry { display: none; } body.glvk:not(.glvg) #menu { visibility: hidden; } body.glvk:not(.glvg):has(#menu.on)::after { content: ''; position: fixed; inset: 0; z-index: 69; background: #04060c; } /* пока новый главный и его стили в пути, прежний дом не мелькает */
+body.glv #menu.list { z-index: 80; background: #04060c !important; } body.glv #menu.list > *:not(.shtorka) { display: none; } body.glv #menu.list .shtorka { top: 0; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(90% 50% at 50% 100%, #0a2233, #04060c); padding-top: calc(env(safe-area-inset-top) + 62px); overflow-y: auto; animation: none; } body.glv #menu.list .ruchka { display: none; } body.glv .glvn { position: fixed; z-index: 2; left: 16px; top: calc(env(safe-area-inset-top) + 8px); width: 44px; height: 44px; border: 0; background: none; color: #e9edf7; font: 500 34px/1 Inter, system-ui, sans-serif; }
 </style>
 </head>
 <body>
@@ -521,9 +550,9 @@ body.dom3 #strat, body.dom3 #menu.velk.dom .ur5 { display: none !important; } bo
 <div id="ver"></div>
 <div id="onl"></div>
 <div id="oshibka"></div>
-<style>/* первые пять минут (nachalo.js) */ #nachalo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 880; pointer-events: none; } .nachpalec { position: fixed; z-index: 890; font-size: 46px; line-height: 1; pointer-events: none; transform: translate(-50%, 0); animation: nachp 1.7s ease-in-out infinite; } @keyframes nachp { 0%, 100% { opacity: 0; translate: 14px 34px; } 30%, 60% { opacity: 0.92; translate: 0 0; } 42% { opacity: 0.92; translate: 0 0; scale: 0.86; } }
+<style>/* первые пять минут (nachalo.js) */ #nachalo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 880; pointer-events: none; } .nachpalec { position: fixed; z-index: 890; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 3px #d9fbff, 0 0 18px #19e3ff, inset 0 0 14px rgba(25, 227, 255, 0.55); animation: nachp 1.7s ease-in infinite; } @keyframes nachp { 0% { opacity: 0; scale: 1.7; } 25% { opacity: 0.95; } 80% { opacity: 0.95; scale: 0.5; } 100% { opacity: 0; scale: 0.42; } }
 html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj) > * { display: none; } html.tma #zagruzka:not(.sboj)::after { content: ''; position: absolute; left: 50%; top: 87%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: radial-gradient(#fff 0 7%, #bfefff66 14%, #4a8cff33 36%, #4a8cff00 70%); animation: nachz 1.7s ease-out infinite; } @keyframes nachz { 0% { transform: scale(1.5); } 40%, 100% { transform: scale(0.8); } }
-body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(#verh, .sil, .svzn) { visibility: hidden; }
+body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(.sil, .svzn) { visibility: hidden; } /* полоса сил в первом бою видна (описание, раздел 10, 5) */
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
 <script src="proba.js"></script><script>try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
@@ -562,12 +591,17 @@ fon.js
 galaktika.js
 galaktika.json
 gamecenter.js
+golova.js
 igrok.js
 ishod.js
 iskra.js
 itog.js
+itog_yasnyj.js
 kamen.js
+kamni_otvet.js
 kartochka.js
+karty.js
+karty.json
 kasanie.js
 koloda.js
 kopiya.js
@@ -586,6 +620,7 @@ nachalo.js
 natyag.js
 natyag.json
 neon.json
+nyrok.js
 obmen_viden.js
 ocenka.js
 onlajn.js
@@ -594,19 +629,36 @@ otklik.js
 otlov.js
 pauza.css
 pauza.js
+pauza2/pauza.css
+pauza2/pauza.js
+pauza2/vybor.js
+pauza2/staraya/pauza.js
+pauza2/staraya/cena_palca.js
+pauza2/pauza_ik/arrow-counter-clockwise.svg
+pauza2/pauza_ik/bug.svg
+pauza2/pauza_ik/flag.svg
+pauza2/pauza_ik/house.svg
+pauza2/pauza_ik/play.svg
+pauza2/pauza_ik/shuffle.svg
+pauza2/pauza_ik/speaker-high.svg
+pauza2/pauza_ik/speaker-slash.svg
+pauza2/pauza_ik/squares-four.svg
 pocherk.js
 polya_vdvoem.json
 posylka.js
 pricel.js
 pricel_yadra.js
+priliv.js
 put.js
 razvilki.js
 rezhimy/spisok.json
 rezhisser.js
 ruka.js
+serdce.js
 set.js
 shchit.js
 sim.js
+sochno.js
 sohran.js
 ssylki.js
 strazhi.js
@@ -614,14 +666,24 @@ strazhi_vid.js
 sverhnovaya_vid.js
 teksty.js
 ten.js
+tkan_polya.js
+tkan_uzly.json
 um.js
 urovni.js
 urovni.json
+utro_igra.js
 vecher.js
+vertushka.js
+vertushka.json
+vertushka_bot.js
+vertushka_polya.js
+vertushka_vid.js
 yazyk.js
 zakony.js
+zakony_polya_vid.js
 zaliv.js
 zalp.js
+zamer_ekranov.js
 zavtra.js
 zavtra.json
 zherlo.js
@@ -629,16 +691,46 @@ zhivoj.js
 zhivye.json
 zhurnal.js
 znaki.js
+znaki_nabor.js
 zvuk_vspyshki.js
 zvuki.js
+urovni_17.json
+vid_broska.js
+glavnyj_igry.js
+rezhimy/vhod.js
 `;
 const B = `
 ../../zaplyv/three.module.min.js
+blok.js
 dom.js
 dom_neba_dannye.js
 druzya.js
 imena.js
+ishod.js
+karty.js
 koloda.js
+ekran_glavnyj.js
+glavnyj_igry.js
+menyu_v_igre.js
+nastrojki_igry.js
+projdennye_igry.js
+ekran_projdennye.js
+ekran_nastrojki.js
+itog_igry.js
+final_igry.js
+final_zalp80.js
+ekran_itog.js
+yadro_lopaet.js
+posled_liniya.js
+ekran_igry.js
+ekran_igry_sceny.js
+dvoih.js
+polya_dvoih.js
+ekran_dvoih.js
+ekran_s_kem.js
+holst_ekranov.js
+kletka.js
+pole.js
 merka.js
 natyag.js
 nebo_dyra.js
@@ -657,7 +749,20 @@ svyaz.js
 teksty.js
 um.js
 urovni.js
+utro.js
 vhody.js
+zakony_polya.js
+vertushka.js
+vertushka_polya.js
+kasanie.js
+znaki_nabor.js
+rezhimy/vid.js
+rezhimy/tkan_rezhima.js
+tkan_polya.js
+pauza2/staraya/pauza.js
+pauza2/staraya/cena_palca.js
+pauza.js
+cena_palca.js
 `;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }

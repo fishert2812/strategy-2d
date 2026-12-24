@@ -4,6 +4,8 @@
 // Галочка из настроек игрока («Без слов») лабораторию не включает. ?lab=0 выключает.
 // Самопроверка: lab.js, который всегда отвечает «да», — проверка «у нового телефона переключателя нет» обязана дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_lab.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
+import { propustit } from './test_pom_galki.mjs';
+propustit('лаборатория на прежнем доме (переключатель режима, долгое нажатие на номер версии)', { zamena: ['sv_glavnyj'] });
 import path from 'node:path'; import { execSync } from 'node:child_process';
 const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
 const URL0 = process.argv[2]; if (!URL0) { console.log('нужен адрес'); process.exit(2); }
