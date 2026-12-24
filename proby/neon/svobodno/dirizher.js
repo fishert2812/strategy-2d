@@ -16,8 +16,14 @@ export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
   T.dz = { pg, rano: (o.blok || 99) <= (J.chasy?.rano?.do_bloka || 0), yadro_s: J.yadro_rano && (o.blok || 99) <= J.yadro_rano.do_bloka ? J.yadro_rano.s : J.yadro_s, volny: J.volny && (o.blok || 99) >= (J.volny.s_bloka || 0) ? ((o.blok || 99) < J.volny.raz_s_bloka ? { ...J.volny, raz: 0 } : J.volny) : null, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
+  T.dz.pv = D.svob && D.svob.povedenie && !J.chasy ? stupenPv(D.svob.povedenie, o) : 0; // «Поведение» (галочка sv_povedenie)
   return T.dz;
 }
+// «Поведение» (svob.povedenie, галочка sv_povedenie, design/neon_svobodno/ariz_povedenie_2412.md; Роман 24.12: «Он должен не менять силу блин !! А должен алгоритмически быстрее или активнее или точнее»):
+// ступень pv < 0 — поражения подряд на этом бою, pv > 0 — победы подряд в походе. Меняется только рука соперника: пауза между ходами (pauza за ступень) и дрожь прицела (promah за ступень, доля расстояния вбок).
+// Рост, запас, скорость искр и поле не трогаются. Пора добивать (dob) — рука обычная.
+const stupenPv = (Q, o) => o.proigr ? -Math.min(Q.vniz.max, o.proigr) : Math.min(Q.vverh.max, o.pobed || 0);
+function povedenie(Q, Z, S, dob) { const n = dob ? 0 : Z.pv, V = n < 0 ? Q.vniz : Q.vverh; S.botPromah = n < 0 ? -n * V.promah : 0; S.botPristrel = V.pristrel_s || 0; return 1 + Math.abs(n) * V.pauza; } // во сколько раз длиннее пауза
 const temp = (J, Z, S, dob) => cl(dob ? Math.min(Z.tp, J.temp.start_s) : Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу; бросил бой (NT.molchit) — темп прежний, даже если игрок впереди: копировать тишину незачем
 // Рывок на Ядро игрока: сначала из своего Ядра, потом с ближних планет — столько, чтобы Ядру игрока осталось ost искр. Возвращает, сколько послано.
 export function ryvok(J, S, D, ost) {
@@ -42,9 +48,11 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   const dno = Z.x <= Z.ot + 0.01; // дирижёр упёрся: помощь паузой и «руками» кончилась — остаются рывки и вылазки
   if (S.t >= J.mera.merit_s) { Z.sx += Z.x * dt; Z.st += dt; }
   const dob = !urok && (NT.molchit(S, T, D, 0) || T.yavT >= (D.svob?.bot?.dobit?.yav_s ?? Infinity)); // бой брошен или решён: соперник не тянет — ни пауза игрока, ни помощь слабому его не замедляют
+  if (Z.pv) Z.pvK = povedenie(D.svob.povedenie, Z, S, dob);
   if (!urok) { const tp = temp(J, Z, S, dob); let p = cl(tp * cl(Math.exp(-(dob ? Math.max(0, Z.x) : Z.x) / M.beta), M.rMin, M.rMax), J.pauza.ot, J.pauza.do);
     T.b = { dumaet_s: p, oshibka: NT.bot(NJ, cl(0.3 * Z.x, -0.8, 2), true).oshibka }; T.ruki = Math.round(cl(J.ruki.pri0 + J.ruki.naX * Z.x, J.ruki.min, D.bot.istochnikov)); T.lider = dob || Z.x >= J.lider.bez ? null : Math.max(J.lider.min, Math.round(J.lider.pri0 + J.lider.naX * Z.x)); T.um = J.um && J.um.pri0 + J.um.naTh * Z.th > 0 ? cl(J.um.pri0 + J.um.naTh * Z.th + J.um.naX * (Z.x - Z.x0), J.um.min, J.um.max) : 0; /* слабому игроку (мера не выше нуля) ум не достаётся совсем */
     if (Z.zk) { zerkalo(J, Z, T, d, dt, tp, cel); p = T.b.dumaet_s = dob ? Math.min(T.b.dumaet_s, tp) : T.b.dumaet_s; }
+    if (Z.pv) p = T.b.dumaet_s = T.b.dumaet_s * Z.pvK;
     if (J.chasy) S.hod2 = chasy(J.chasy, D, Z, T, S, d, e, spit, dt);
     if (!Z.n && S.t < J.zhdat_s) T.hodT = Math.max(T.hodT, p * 0.5); else if (T.hodT > p * 1.2) T.hodT = p * 1.2; // ждёт первого посыла игрока; пауза стала короче — не досиживает старую
 }
@@ -55,7 +63,8 @@ export function shag(J, M, NJ, T, S, D, dt) { J = chisla(J);
   if (Z.yadro_s && S.t < Z.yadro_s && !S.bilYadro) T.bezHqDo = Math.max(T.bezHqDo || 0, S.t + dt); // первые yadro_s секунд (в ранних блоках yadro_rano.s) соперник не целит в Ядро игрока, пока игрок сам не ударил в его Ядро: мгновенное поражение ничему не учит
   const bylo = T.hodT; NT.shag(NJ, T, S, D, dt);
   if (J.razmen && !urok) razmen(J.razmen, Z, S, D, d, spit);
-  if (!urok && T.hodT > bylo) { const tp = temp(J, Z, S, dob); if (J.pauza.strogo) T.hodT = Math.max(T.hodT, tp); if (T.hodT < tp - 1e-9) Z.bystree++; } // бот сходил: следующий ход не раньше живого темпа игрока
+  if (urok && Z.pv && S.poslano && T.hodT > bylo) T.hodT *= Z.pvK; // на уроке паузу ставит natyag.js, «Поведение» растягивает её так же
+  if (!urok && T.hodT > bylo) { const tp = temp(J, Z, S, dob); if (J.pauza.strogo) T.hodT = Math.max(T.hodT, tp * (Z.pvK || 1)); if (T.hodT < tp - 1e-9) Z.bystree++; } // бот сходил: следующий ход не раньше живого темпа игрока
 }
 // «Часы соперника» (dirizher.json → chasy, design/neon_svobodno/ariz_chasy_2212.md): натяг сдвигает не одну паузу, а всё его время — как он думает, так у него и растут искры (sim.js: S.hod2).
 // Раньше ослабленный соперник реже ходил, но рос как прежде: искры копились, и помощь слабому игроку становилась стеной. Отклик на перекос сил сразу (kp), не дожидаясь, пока сдвинется натяг.

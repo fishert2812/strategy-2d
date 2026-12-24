@@ -75,7 +75,7 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .pfr { display: block; font-size: 16px; font-style: italic; opacity: 0.9; }
 #menu .vtor.ugol { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; min-width: 0; min-height: 44px; font-size: 15px; padding: 0 12px; background: rgba(25, 227, 255, 0.12); border-color: #19e3ff; box-shadow: 0 0 12px rgba(25, 227, 255, 0.5); } html[lang="en"] #menu .vtor.ugol:not(.lev) { font-size: 13px; line-height: 1.15; } /* игра вдвоём видна без прокрутки; английская подпись в две строки */ #menu .vtor.ugol.lev { right: auto; left: 8px; width: 44px; padding: 0; font-size: 22px; } #menu .lor { max-width: 340px; } #menu .nver { margin-top: -10px; font-size: 12px; letter-spacing: 1px; padding: 8px 24px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } body.lab #ostat { display: none; }
 #doroga { width: 100%; max-width: 330px; display: flex; flex-direction: column; gap: 5px; }
-.dr { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
+.dr:not(.gl) { /* .gl — кнопка нового меню с тем же именем класса: её это правило делало серой */ display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; opacity: 0.6; }
 .dr i { font-style: normal; font-size: 24px; width: 32px; text-align: center; filter: grayscale(1); } .dr b { display: block; font-size: 15px; } .dr small { display: block; font-size: 12px; opacity: 0.75; }
 .dr.moj { opacity: 0.9; border-color: rgba(25, 227, 255, 0.6); background: rgba(25, 227, 255, 0.1); } .dr.moj i { filter: none; }
 .dr.boss { border-color: rgba(255, 210, 74, 0.7); } .dr.boss small { color: #ffd24a; }
@@ -632,6 +632,7 @@ pauza.css
 pauza.js
 pauza2/pauza.css
 pauza2/pauza.js
+pauza2/vybor.js
 pauza2/staraya/pauza.js
 pauza2/staraya/cena_palca.js
 pauza2/pauza_ik/arrow-counter-clockwise.svg
@@ -673,6 +674,11 @@ urovni.js
 urovni.json
 utro_igra.js
 vecher.js
+vertushka.js
+vertushka.json
+vertushka_bot.js
+vertushka_polya.js
+vertushka_vid.js
 yazyk.js
 zakony.js
 zakony_polya_vid.js
@@ -689,6 +695,10 @@ znaki.js
 znaki_nabor.js
 zvuk_vspyshki.js
 zvuki.js
+urovni_17.json
+vid_broska.js
+glavnyj_igry.js
+rezhimy/vhod.js
 `;
 const B = `
 ../../zaplyv/three.module.min.js
@@ -743,6 +753,17 @@ urovni.js
 utro.js
 vhody.js
 zakony_polya.js
+vertushka.js
+vertushka_polya.js
+kasanie.js
+znaki_nabor.js
+rezhimy/vid.js
+rezhimy/tkan_rezhima.js
+tkan_polya.js
+pauza2/staraya/pauza.js
+pauza2/staraya/cena_palca.js
+pauza.js
+cena_palca.js
 `;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
