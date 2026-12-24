@@ -92,7 +92,7 @@ const podpisi = () => {
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha} ${ds}`; }
   const d = druzya[drug], [vb, vi] = $('.vyzvat').children;
   $('.zag_v').innerHTML = S.vdvoem + (d ? `<div class="sch2"><i>${S.ty}</i><b>${d.schet[0]} : ${d.schet[1]}</b><i></i></div>` : ''); if (d) $('.zag_v .sch2').lastChild.textContent = d.imya;
-  mn.classList.toggle('vseti', druzya.some(q => q.seti)); vb.textContent = zhdu ? S.zhdem : d && d.seti ? S.vyzvat : S.ssylkoj; vi.textContent = zhdu ? S.otmena : d && d.seti ? S.polya[pole] : '';
+  mn.classList.toggle('vseti', druzya.some(q => q.seti)); vb.textContent = zhdu ? S.zhdem : d && d.seti ? S.vyzvat : S.ssylkoj; vi.textContent = zhdu ? S.otmena : d && d.seti ? (S.polya.length > 1 ? S.polya[pole] : d.imya) : '';
   $('.vyzvat').classList.toggle('zhdu', !!zhdu);
 };
 $('.nachalo').textContent = S.nachalo; let imena = [];
@@ -112,7 +112,7 @@ const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.4
 { const im = new Image(); im.src = adres('set.webp'); await im.decode(); const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   S.igry_spisok.forEach((g, i) => { const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
     for (let j = 0; j < d.data.length; j += 4) { const q = Math.min(1, Math.max(0, (d.data[j] / 255 - 0.05) / 0.5)), e = q ** 0.7 * 1.15, m = q * q; for (let k = 0; k < 3; k++) d.data[j + k] = Math.min(255, (a[k] * (1 - m) + b[k] * m) * e + 6); }
-    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundPosition = '50% 0%'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
+    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundSize = '100% auto'; k.style.backgroundRepeat = 'no-repeat'; k.style.backgroundPosition = '50% 0%'; k.style.backgroundColor = '#08061a'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); na.igra && na.igra(g.k); }; $('.igry').append(k); }); }
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
 const zanyato = da => { zanyat = da; mn.classList.toggle('zanyat', da); };
 const nyrnut = (c, potom, dl = K.nyrok_s) => ehat({ x: c.x, y: c.y, s: K.nyrok_do }, dl, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2 * 0.88; }, potom);
@@ -198,7 +198,7 @@ const kadr = tn => {
   const gas = tab === 'igry' ? 0.62 : 0; A.gas += (gas - A.gas) * (1 - Math.exp(-dt * 4));
   A.ris(cam, T0, dt);
   if (tab === 'vdvoem') [...druzya, ya].forEach((q, i) => { const [x, y] = naEkran(q.x, q.y); imena[i].style.transform = `translate(${x + 22}px,${y - 30}px)`; imena[i].style.opacity = i === drug || q === ya ? 1 : 0.55; });
-  if (mtUzel) { if (T0 > mtDo || zanyat || tab !== 'pohod') metka(null); else { const [x, y] = naEkran(mtUzel.x, mtUzel.y); mt.style.transform = `translate(${Math.round(Math.min(W - mt.offsetWidth - 10, Math.max(10, x + 16)))}px,${Math.round(y - 46)}px)`; } }
+  if (mtUzel) { if (T0 > mtDo || zanyat || tab !== 'pohod') metka(null); else { const [x, y] = naEkran(mtUzel.x, mtUzel.y); mt.style.transform = `translate(${Math.round(Math.min(W - mt.offsetWidth - 10, Math.max(10, x + (mtUzel === boi[vybran] ? 54 : 16))))}px,${Math.round(y - (mtUzel === boi[vybran] ? 64 : 46))}px)`; } }
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
