@@ -10,7 +10,7 @@ export function sozdatVidBroska(h) { // h: { renderer, scene, cam, razmer() → 
   const pokaz = (d, i, K) => K.ne_risovat.includes(d.tip) ? null : { d, i, x: d.x, y: d.y, R: h.radius(d), vlad: d.vlad || 0, byl: d.vlad || 0, a: 0, tip: d.tip === 'hq' ? 1 : 0, klyuv: 0, seed: (i * 2.399 + d.x) % 6.28, en: 0, ud: 0, zal: 1, zug: 0, svetit: 0, udUg: 0 };
   const novoePole = (S, P, K) => { Sb = S; mesta = new Map(); poId = new Map(); D = S.doma.map((d, i) => pokaz(d, i, K)); D.forEach(q => q && poId.set(q.d.id, q)); V.pole((P.svob.vid.set_boj || K).fon, D.filter(Boolean)); /* сеть под боем (sv_set_boj) ткётся своей тканью: тихо подходит к планетам */ };
   const dopolnit = (S, K) => { D = S.doma.map((d, i) => D[i] && D[i].d === d ? D[i] : pokaz(d, i, K)); poId = new Map(); D.forEach(q => q && poId.set(q.d.id, q)); }; /* на поле родилась или пропала планета: фон тот же, ткать его заново нельзя — он гас в чёрное на полторы секунды (проверка не автора, 24.12) */
-  return {
+  return { setSled: () => V ? V.setSled() : null,
     // кадр боя: vidy — прежние виды планет по местам S.doma, voinI — прежняя пачка искр, staroe — прежний фон (листы, которые в новом виде не нужны)
     kadr(S, P, dt, vidy, voinI, staroe, otzyv) { const K = P.svob.vid.brosok; if (!V) V = sozdat(null, { shir: P.pole.shir, vys: P.pole.vys }, 1.5, { renderer: h.renderer, scene: h.scene, kam: h.cam, poryadok: K.poryadok, kraj_zhiv: K.kraj_zhiv, razmer: h.razmer, naEkran: h.naEkran, vPole: h.vPole });
       if (!bylo) { V.vidno(true); bylo = true; } if (S !== Sb) novoePole(S, P, K); else if (D.length !== S.doma.length || D.some((q, i) => q && q.d !== S.doma[i])) dopolnit(S, K); spryatano = [];
