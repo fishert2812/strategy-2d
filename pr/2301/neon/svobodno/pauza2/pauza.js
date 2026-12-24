@@ -1,20 +1,20 @@
 // pauza.js, проба «Ядро — дверь обратно» (АРИЗ design/pauza_2412/ariz_pauza_yadro.md). Договор прежний: vid(), vernut(), polozhit().
 // Поле не уезжает: оно гаснет на месте. Меню лежит отдельным слоем над полем: ▶ в середине экрана и на месте ⏸, под ним значки. Слов нет.
 // Бой с другом и незнакомый набор кнопок идут в прежний вид (staraya/): там нужны вопросы словами.
-import * as ST from './staraya/pauza.js?b=6ca7a7a';
-import { nachat, otpustit } from './staraya/cena_palca.js?b=6ca7a7a';
-if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=6ca7a7a', import.meta.url).href; document.head.append(l); }
+import * as ST from './staraya/pauza.js?b=3cd4cb6';
+import { nachat, otpustit } from './staraya/cena_palca.js?b=3cd4cb6';
+const V = new URL(import.meta.url).search; // номер версии модуля — тот же у стилей и значков: телефон не возьмёт старые из запаса
+if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=3cd4cb6' + V, import.meta.url).href; document.head.append(l); }
 const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PREZHNYAYA = new URLSearchParams(location.search).get('pz') === '1'; // ?pz=1 — прежняя пауза на той же сборке, для сравнения
 const DERZHAT = 600, ZNAK = { novaya: 'arrow-counter-clockwise', inoe: 'shuffle', inaya: 'squares-four', dom: 'house' }, PORYADOK = ['novaya', 'inoe', 'zvukp', 'inaya', 'dom'];
 // <small> в кнопке — знак игре, что цена показана до касания: второго вопроса «Точно?» она не задаёт.
-const zn = imya => `<i class="pzyz" style="--z:url(${new URL('pauza_ik/' + imya + '.svg', import.meta.url).href})"></i>`;
-for (const i of ['play', 'house', 'arrow-counter-clockwise', 'speaker-high', 'speaker-slash']) new Image().src = new URL('pauza_ik/' + i + '.svg', import.meta.url).href; // значки готовы до первой паузы
+const zn = imya => `<i class="pzyz" style="--z:url(${new URL('pauza_ik/' + imya + '.svg' + V, import.meta.url).href})"></i>`;
+for (const i of ['play', 'house', 'arrow-counter-clockwise', 'speaker-high', 'speaker-slash']) new Image().src = new URL('pauza_ik/' + i + '.svg' + V, import.meta.url).href; // значки готовы до первой паузы
 const tiho = () => { try { return !!JSON.parse(localStorage.getItem('neon_tiho')); } catch (_) { return false; } };
 
 export const polozhit = f => ST.polozhit(f); // поле нужно только показу цены при удержании (cena_palca)
 export const vernut = ST.vernut;
-if (!window.__pauzaMesto) window.__pauzaMesto = () => null;
 
 export const vid = o => { const { glav, prochie = [], zvuk, bag, pod = '' } = o;
   if (PREZHNYAYA || !glav || glav.m !== 'dalshe' || prochie.some(k => !ZNAK[k.m]) || (zvuk && zvuk.m !== 'zvukp') || (bag && bag.m !== 'bag')) return ST.vid(o);
@@ -29,6 +29,12 @@ function razlozhit() { for (const K of document.querySelectorAll('.pzy')) { cons
   K.style.setProperty('--cx', cx + 'px'); K.style.setProperty('--cy', cy + 'px'); K.style.setProperty('--d', D + 'px');
   L.forEach((b, i) => { const x = cx + (i - (n - 1) / 2) * shag, y = cy + D / 2 + 64; b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--dx', cx - x + 'px'); b.style.setProperty('--dy', cy - y + 'px'); });
   if (!K.dataset.t) K.dataset.t = performance.now(); K.classList.add('gotovo'); } }
+// Модуль могут взять дважды (поход с номером версии, другие игры без него): слушатели ставит только первый.
+if (!window.__pauza2) { window.__pauza2 = true;
+// Домой из паузы: клетки главного экрана поднимаются с двух Ядер. Поле у нас не уменьшено, поэтому его место — оно само. Прежний вид (бой с другом) отвечает сам.
+{ const M = document.getElementById('menu'), prezhnee = window.__pauzaMesto; let byla = false, konec = 0; const stoit = () => !!M && M.classList.contains('on') && !!M.querySelector('.pzy');
+  if (M) new MutationObserver(() => { const s = stoit(); if (s === byla) return; byla = s; if (!s) konec = performance.now(); }).observe(M, { attributes: true, attributeFilter: ['class'], childList: true });
+  window.__pauzaMesto = () => { const st = prezhnee && prezhnee(); if (st) return st; if (!byla && performance.now() - konec > 300) return null; const p = document.getElementById('pole'), r = p && p.getBoundingClientRect(); return r ? { l: r.left, t: r.top, kx: r.width / innerWidth, ky: r.height / innerHeight } : null; }; }
 new MutationObserver(razlozhit).observe(document.documentElement, { childList: true, subtree: true }); addEventListener('resize', razlozhit);
 
 // Кнопка, которая стирает бой, срабатывает удержанием: кольцо заполняется, на поле гаснут взятые планеты. Отпустил — всё вернулось. Короткое касание отвечает без слов: кольцо пробегает треть круга и откатывается.
@@ -38,4 +44,5 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, brosit, true
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); b.classList.remove('malo'); void b.offsetWidth; b.classList.add('malo'); } }, true); // с клавиатуры и из VoiceOver (detail 0) — сразу
 // Касание замершего поля мимо кнопок — тоже «дальше»: так ждёт рука. Первые 0,4 с не считаем: это хвост касания, которое открыло паузу.
 addEventListener('click', e => { const K = e.target.closest && e.target.closest('.pzy'); if (!K || e.target !== K || performance.now() - (+K.dataset.t || 0) < 400) return; const g = K.querySelector('.pzyg'); if (g) g.click(); });
-;(globalThis.__sb || (globalThis.__sb = {}))['6ca7a7a'] = 1;
+}
+;(globalThis.__sb || (globalThis.__sb = {}))['3cd4cb6'] = 1;

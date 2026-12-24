@@ -26,4 +26,4 @@ export function sitoLica(U, R, P, shir, vys) { const n = [], sil = U.bloki.map(b
   fg.forEach((f, i) => { if (fg.indexOf(f) !== i) n.push(`системы ${fg.indexOf(f) + 1} и ${i + 1}: одна фигура ${f}`); });
   for (let i = 0; i < sil.length; i++) for (let j = i + 1; j < sil.length; j++) { const s = shodstvo(sil[i], sil[j]); if (s > (j === i + 1 ? P.sosedi : P.lyubye)) n.push(`системы ${i + 1} и ${j + 1}: силуэты похожи на ${Math.round(s * 100)} %`); }
   return { n, sil }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['6ca7a7a'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['3cd4cb6'] = 1;
