@@ -245,7 +245,7 @@ node proby/neon/kadr.mjs --stupen 10 --opyty '{"bezslov":"vykl"}' --w 375 --h 66
 
 **История, не опираться:** `design/neon_menyu_dokument.md` (меню v1, заменён menyu2), `design/arhiv/neon_do_1212/bashni_menyu_po_triz.md` (Неон 25), `design/arhiv/neon_do_1212/neon_do_vypuska_po_triz.md` (план 04.12 по Неон 38; годится как список идей и развилок), `design/arhiv/neon_do_1212/neon_dovodka_otchet.md`, `design/arhiv/neon_do_1212/neon_utro_05_12.md`, `design/arhiv/neon_do_1212/neon_proverka_vdvoem.md` (порядок живой проверки вдвоём — ещё годится). В папке проекта `/mnt/project-files/design/` лежат ранние `bashni_*.md` (фан, цель, подстройка «Натяжение», полная игра) — тема и голоса Романа оттуда в силе, устройство устарело.
 
-**Не про «Неон» вовсе:** `CLAUDE.md` (кроме ссылки сюда), `design/arhiv/do_neona/tasks.md`, `docs/design.md`, `docs/game.md` — старая Godot-игра «Война троп»; `proby/zaplyv/` («Заплыв», «Капля») — на паузе с 01.12; `scenes/`, `scripts/`, `tests/*.gd` — Godot.
+**Не про «Неон» вовсе:** `CLAUDE.md` (кроме ссылки сюда), `design/arhiv/do_neona/tasks.md`, `design/arhiv/voina_trop/zamysel.md`, начало `docs/game.md` — старая Godot-игра «Война троп»; `proby/zaplyv/` («Заплыв», «Капля») — на паузе с 01.12; `scenes/`, `scripts/`, `tests/*.gd` — Godot.
 
 ## 14. Где искать по типу задачи
 
