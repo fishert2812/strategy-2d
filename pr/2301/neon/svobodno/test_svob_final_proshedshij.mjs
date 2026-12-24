@@ -3,7 +3,7 @@
 // Ждущий бой на случайном поле сцена не перебивает: сначала «Продолжить». Самопроверка: с меткой «сцена показана» первое «Играть» сцену показать не должно. Запуск: node test_svob_final_proshedshij.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 const { chromium } = await import(process.env.PW), ADRES = process.argv[2], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 let plohih = 0, n = 0; const nado = (da, t, chto) => { n++; if (!da) plohih++; console.log(`  ${da ? 'ok ' : 'ПРОВАЛ'}  ${t}${da || chto === undefined ? '' : ' — ' + JSON.stringify(chto)}`); };
-const GALKI = ['sv_pravila17', 'sv_yasno_vid', 'sv_znaki', 'sv_glavnyj'];
+const GALKI = ['sv_pravila17', 'sv_yasno_vid', 'sv_znaki', 'sv_glavnyj', 'sv_final_knopka']; // сцена с кнопки «Играть» снята с выпуска 24.12 галочкой: тест держит её живой до возврата
 async function otkryt(videl) { const c = await b.newContext({ viewport: { width: 440, height: 956 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
   await c.route(/\/neon\.json/, async r => { const o = await r.fetch(); let t = await o.text(); for (const k of GALKI) t = t.replace(new RegExp(`("k":"${k}","gruppa":"[a-z]+",)"vykl":true,`), '$1'); await r.fulfill({ response: o, body: t }); });
   await c.addInitScript(videl => { const zv = {}; for (let q = 1; q <= 15; q++) for (let w = 1; w <= 5; w++) zv[q + '.' + w] = 1; for (let q = 1; q <= 5; q++) zv['с' + q] = 1;

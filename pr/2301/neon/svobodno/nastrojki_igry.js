@@ -3,7 +3,7 @@
 // o: { K — ekran_nastrojki.json, yaz, versiya, tiho(), drozhNet(), zvuk(), drozh(), yazyk(), obnovit(), vzyato(), zerno(), uroki() → [строка],
 //   urok(n) — бой-урок номер n, otchet(текст) → Promise<true | 'pozzhe' | false>, tekstOtcheta(), sbrosit(копия) — стирает и кладёт прежние значения в копию, zanovo() — открыть игру заново,
 //   domoj() — показать главный, chas() — миллисекунды по часам телефона }
-import { sozdat } from './ekran_nastrojki.js?b=66bef53';
+import { sozdat } from './ekran_nastrojki.js?b=b55caef';
 const SUTKI = 864e5, DNEJ = 7, KOP = 'neon_sbros_kopiya', SNOVA = 'neon_v_nastr2';
 const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
 // Сколько суток ещё можно вернуть сброшенное: начатые сутки считаем целыми; 0 — возвращать нечего или срок вышел
@@ -33,4 +33,4 @@ export function sozdatNastrojki(o) {
   }
   return { otkryt() { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = ''; vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['66bef53'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b55caef'] = 1;
