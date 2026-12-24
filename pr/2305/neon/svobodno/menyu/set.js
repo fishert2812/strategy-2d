@@ -1,0 +1,106 @@
+// Вид сети меню: одна картина вселенной (set.webp), свет моих побед поверх и узлы-бои точками.
+// Телефону легко: один проход по экрану, три чтения картины, свет лежит на маленькой карте.
+const VS = `#version 300 es
+in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+const FS = `#version 300 es
+precision highp float;in vec2 v;out vec4 o;
+uniform sampler2D T,L;uniform vec4 cam;uniform float t,gas;uniform vec3 dom;uniform vec4 w[6];
+uniform vec3 c0,c1,c2,c3,s1,s2,s3,dr,vr,zov;
+vec3 lest(float x,vec3 a,vec3 b,vec3 c,vec3 d){x=clamp(x,0.,1.)*3.;return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):mix(c,d,x-2.);}
+void main(){
+  vec2 p=cam.xy+vec2(v.x-.5,(.5-v.y)*cam.w)*cam.z,u=vec2(p.x,p.y*.5);
+  float d=texture(T,u).r,m=textureLod(T,u,5.).r,m2=textureLod(T,u,2.5).r;
+  d+=(d-m2)*.15;                                  // нити резче вблизи
+  float x=smoothstep(.035,.64,d),h=smoothstep(.1,.5,m);
+  float zad=smoothstep(.12,.5,textureLod(T,u*.55+vec2(.31,.17)+t*.0007,3.2).r);  // дальний слой: глубина
+  vec4 l=texture(L,u);float aw=smoothstep(.02,.85,l.r),dru=smoothstep(.02,.85,l.g);
+  vec3 son=lest(pow(x,.85),c0,s1,s2,s3)+s1*h*.6+s1*zad*.5;                // спящая сеть: холодная и тихая
+  vec3 moe=(lest(pow(x,.62),c0,c1,c2,c3)+c1*h*.85+c2*h*h*.4)*(.66+.46*l.r)+c1*zad*.25;       // разбуженная: тёплая, с дымкой
+  vec3 ego=lest(pow(x,.8),c0,dr*.35,dr,vec3(.9,1.,1.))+dr*h*.3;  // свет друга
+  // мысль идёт от дома к границе по нитям
+  float r=distance(p,dom.xy),f=fract(r*2.2-t*.15+m*1.7),imp=smoothstep(0.,.05,f)*smoothstep(.22,.05,f);
+  moe*=1.+imp*x*2.4;moe+=c2*imp*x*.5;son*=1.+imp*x*.5;
+  float kr=aw*(1.-aw)*4.;                                           // край моего света дышит
+  vec3 c=mix(son,moe,aw);c=mix(c,ego,dru*(1.-aw));
+  c+=c2*kr*x*(.35+.25*sin(t*1.3+m*30.));
+  float rz=distance(p,zov.xy),fz=fract(rz*10.+t*.55+m*1.5);                // к зовущему узлу по нитям сбегаются импульсы
+  c+=mix(vr,c3,.25)*smoothstep(0.,.12,fz)*smoothstep(.45,.12,fz)*exp(-rz*rz*70.)*zov.z*x*2.4;
+  for(int i=0;i<6;i++){if(w[i].w<=0.)continue;float q=distance(p,w[i].xy),k=w[i].z;
+    float g=k<=0.?exp(-q*q*900.):exp(-pow((q-k)/(.012+k*.09),2.));
+    c+=mix(s3,c3,aw)*g*w[i].w*(x*1.7+.04);}
+  c*=1.-gas*.75;
+  float vin=1.-.32*dot(v-.5,v-.5)*2.;
+  o=vec4(c*vin,1.);
+}`;
+const VP = `#version 300 es
+in vec4 a;in vec3 b;uniform vec4 cam;uniform vec2 ek;uniform float t;out vec3 q;out float fa;
+void main(){vec2 s=(a.xy-cam.xy)/cam.z;gl_Position=vec4(s.x*2.,-s.y*2./cam.w,0.,1.);
+  fa=fract(sin(dot(a.xy,vec2(12.9898,78.233)))*43758.5453)*6.283;
+  float k=b.x>1.5&&b.x<2.5?1.+.08*sin(t*2.2):1.+.05*sin(t*.9+fa);gl_PointSize=a.z*ek.x/cam.z*a.w*k;q=b;}`;
+const FP = `#version 300 es
+precision highp float;in vec3 q;in float fa;out vec4 o;uniform float t,gas;uniform vec3 c2,c3,s2,s3,vr,dr;
+void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.8+fa);vec3 c;
+  float luch=pow(abs(cos(atan(d.y,d.x)*3.+fa)),14.)*exp(-r*5.)*.5;                                   // узел не шарик: от ядра идут лучи
+  if(q.x<.5){c=s3;a=exp(-r*r*30.)*.42+exp(-r*r*5.)*.1+q.y*exp(-r*r*2.5)*.12;}                         // спит
+  else if(q.x<1.5){c=mix(c2,c3,exp(-r*r*9.));a=(exp(-r*r*46.)*1.3+exp(-r*r*6.)*.46+luch)*dy;         // мой
+    a+=q.y*exp(-r*r*2.2)*.34;a*=1.+q.z*2.5;}
+  else if(q.x>2.5){c=mix(dr,vec3(.9,1.,1.),exp(-r*r*10.));a=(exp(-r*r*40.)*1.2+exp(-r*r*5.)*.34+luch)*dy*(.25+.75*q.y)*(1.+q.z*2.5);} // друг
+  else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*26.));a=exp(-r*r*36.)*1.3+exp(-r*r*3.6)*(.62+.16*sin(t*2.2))+luch;}  // зовёт
+  a*=smoothstep(1.,.75,r)*(1.-gas*.8);o=vec4(c*a,a);}`;
+
+const prog = (g, vs, fs) => { const p = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return p; };
+const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
+
+export async function sozdatSet(holst, K, kartina) {
+  const g = holst.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  if (!g) throw new Error('нет webgl2');
+  const P = prog(g, VS, FS), Q = prog(g, VP, FP), U = (p, n) => g.getUniformLocation(p, n);
+  const kv = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, kv); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+  const tb = g.createBuffer();
+  const img = new Image(); img.src = kartina; await img.decode();
+  const T = g.createTexture(); g.bindTexture(g.TEXTURE_2D, T);
+  g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+  // карта света: красный — мой свет, зелёный — свет друга
+  const LW = K.svet.karta, kh = document.createElement('canvas'); kh.width = LW; kh.height = LW * 2; const kx = kh.getContext('2d');
+  const L = g.createTexture(); g.bindTexture(g.TEXTURE_2D, L);
+  for (const n of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, n, g.CLAMP_TO_EDGE);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+  const A = { volny: [], gas: 0, dom: [0.5, 1.5], zov: [0, 0, 0], W: 1, H: 1 };
+  A.razmer = (w, h, dpr) => { holst.width = Math.round(w * dpr); holst.height = Math.round(h * dpr); A.W = w; A.H = h; A.dpr = dpr; };
+  // pyatna: [x, y, радиус, канал 0|1, сила]
+  A.svet = pyatna => {
+    kx.globalCompositeOperation = 'source-over'; kx.fillStyle = '#000'; kx.fillRect(0, 0, LW, LW * 2); kx.globalCompositeOperation = 'lighter';
+    for (const [x, y, r, k, s] of pyatna) { if (r <= 0) continue; const X = x * LW, Y = y * LW, R = r * LW, gr = kx.createRadialGradient(X, Y, 0, X, Y, R), c = k ? '0,255,0' : '255,0,0'; gr.addColorStop(0, `rgba(${c},${0.6 * s})`); gr.addColorStop(0.5, `rgba(${c},${0.3 * s})`); gr.addColorStop(1, `rgba(${c},0)`); kx.fillStyle = gr; kx.fillRect(X - R, Y - R, R * 2, R * 2); }
+    g.bindTexture(g.TEXTURE_2D, L); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, kh);
+  };
+  // tochki: [x, y, размер в мире, рост 0…1, вид 0 спит | 1 мой | 2 зовёт, страж 0|1, вспышка 0…1]
+  let nt = 0; A.tochki = t => { nt = t.length; g.bindBuffer(g.ARRAY_BUFFER, tb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(t.flat()), g.DYNAMIC_DRAW); };
+  A.volna = (x, y, sila = 1, skor = K.volna.skor, zhizn = K.volna.zhizn) => { A.volny.push({ x, y, r: 0.0001, sila, skor, zhizn, t: 0 }); if (A.volny.length > 5) A.volny.shift(); };
+  A.palec = null; // [x, y] в мире: свет под пальцем
+  const C = K.cvet, cv = n => rgb(C[n]);
+  A.ris = (cam, t, dt) => {
+    g.viewport(0, 0, holst.width, holst.height); g.disable(g.BLEND); g.useProgram(P);
+    g.bindBuffer(g.ARRAY_BUFFER, kv); const la = g.getAttribLocation(P, 'a'); g.enableVertexAttribArray(la); g.vertexAttribPointer(la, 2, g.FLOAT, false, 0, 0);
+    g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, T); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, L);
+    g.uniform1i(U(P, 'T'), 0); g.uniform1i(U(P, 'L'), 1);
+    const c4 = [cam.x, cam.y, cam.s, A.H / A.W];
+    g.uniform4fv(U(P, 'cam'), c4); g.uniform1f(U(P, 't'), t); g.uniform1f(U(P, 'gas'), A.gas); g.uniform3f(U(P, 'dom'), A.dom[0], A.dom[1], 0);
+    for (const n of ['c0', 'c1', 'c2', 'c3', 's1', 's2', 's3', 'dr', 'vr']) g.uniform3fv(U(P, n), cv(n));
+    g.uniform3fv(U(P, 'zov'), A.zov);
+    const w = new Float32Array(24); let i = 0;
+    A.volny = A.volny.filter(q => (q.t += dt) < q.zhizn);
+    for (const q of A.volny) { q.r += q.skor * dt; w.set([q.x, q.y, q.r, q.sila * (1 - q.t / q.zhizn) ** 1.5], i++ * 4); }
+    if (A.palec && i < 6) w.set([A.palec[0], A.palec[1], 0, K.volna.palec], i * 4);
+    g.uniform4fv(U(P, 'w'), w); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    if (!nt) return;
+    g.useProgram(Q); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    g.bindBuffer(g.ARRAY_BUFFER, tb); const pa = g.getAttribLocation(Q, 'a'), pb = g.getAttribLocation(Q, 'b');
+    g.enableVertexAttribArray(pa); g.vertexAttribPointer(pa, 4, g.FLOAT, false, 28, 0); g.enableVertexAttribArray(pb); g.vertexAttribPointer(pb, 3, g.FLOAT, false, 28, 16);
+    g.uniform4fv(U(Q, 'cam'), c4); g.uniform2f(U(Q, 'ek'), holst.width, holst.height); g.uniform1f(U(Q, 't'), t); g.uniform1f(U(Q, 'gas'), A.gas);
+    for (const n of ['c2', 'c3', 's2', 's3', 'vr', 'dr']) g.uniform3fv(U(Q, n), cv(n));
+    g.drawArrays(g.POINTS, 0, nt); g.disableVertexAttribArray(pb);
+  };
+  return A;
+}
+;(globalThis.__sb || (globalThis.__sb = {}))['5b2befc'] = 1;
