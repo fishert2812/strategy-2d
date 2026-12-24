@@ -2,7 +2,7 @@
 // Случай выбирает не места, а роли: середина, подступ к Ядру, край. Каждую роль играет деталь с замыслом, закон приходит туда, где ему есть работа.
 // Модуль без экрана, сети, часов и Math.random: iPhone и Android по одному зерну получают одно поле. Числа — karty.json.
 // Задаётся нижняя половина поля (y < 0), вторую строят sim.js и svAvtor поворотом (x, y) → (−x, −y): стороны равны по построению.
-import { rng } from './sim.js?b=679473c';
+import { rng } from './sim.js?b=9f3964c';
 
 const okr = x => Math.round(x * 100) / 100 + 0, YADRO = 5.6, R_PL = 0.74, KRAJ = 3.55, PI = Math.PI;
 const dal = (a, b, x, y) => Math.hypot(a - x, b - y);
@@ -99,4 +99,4 @@ export function sozdat(KJ) {
   const otpechatok = (rezhim = 'boj') => { let h = 2166136261; for (const z of KJ.zapas[rezhim] || []) { const s = JSON.stringify(karta(z, rezhim)); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); } return h >>> 0; }; // сверка запаса: любая правка деталей меняет число
   return { karta, sleduyushchaya, pohozhe, daleko, otpechatok };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['679473c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9f3964c'] = 1;

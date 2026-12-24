@@ -1,7 +1,7 @@
 // pauza.js — одна пауза на всю игру: поход, стражи и режимы (АРИЗ design/put_igroka/ariz_pauza_2312.md).
 // vid() — шторка: главная кнопка, под ней действия, и на каждом написана его цена. Второго вопроса «Точно?» нет: цену видно до касания.
 // vernut() — бой после «Продолжить» ждёт руку: кольцо сходится к своему Ядру. Коснулся экрана — время пошло сразу, и это касание уже ход.
-if (!document.querySelector('link[data-pauza]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza = '1'; l.href = new URL('pauza.css?b=679473c', import.meta.url).href; document.head.append(l); }
+if (!document.querySelector('link[data-pauza]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza = '1'; l.href = new URL('pauza.css?b=9f3964c', import.meta.url).href; document.head.append(l); }
 const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Кнопка, которая стирает бой (teryaet), срабатывает удержанием: заливается, пока держишь, отпустил — отмена. Случайный тычок бой не стирает, второго окна нет.
@@ -21,4 +21,4 @@ export function vernut({ mesto, ms, pusk }) {
   let t = 0; const snyat = () => { clearTimeout(t); k.remove(); removeEventListener('pointerdown', srazu, true); if (idet === snyat) idet = null; }, srazu = () => { snyat(); pusk(); };
   idet = snyat; document.body.append(k); addEventListener('pointerdown', srazu, true); t = setTimeout(srazu, ms); return snyat;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['679473c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9f3964c'] = 1;

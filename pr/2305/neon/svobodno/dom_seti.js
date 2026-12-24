@@ -1,16 +1,16 @@
 // dom_seti.js — дом «Сеть» (галочка sv_set, адрес ?set=1; АРИЗ design/neon_dom/ariz_set_v_dome_2312.md; числа neon.json → dom_set).
 // Внизу мой узел «Играть», вокруг него галактикой растёт сеть, она же карта всех боёв (камера и палец — dom_karta.js): одна победа — одна новая клетка, и какой она выйдет, решает сыгранный бой (dom_rozhd.js, строки боёв — dom_boi.js). Заранее рисунка нет. Враг розовый и с именем. Режимы — тёмные места на боковых ветвях (dom_mesta.js): победа зажигает место, режим переезжает на другое.
 // Кнопки, запуск боя, итог победы и данные остаются в dom_neba.js: здесь только вид главного экрана и места входов.
-import { pyatno, zvezdy, tumannost, CVS } from './nebo_igroka.js?b=679473c';
-import { vyrastit, sluchaj } from './dom_rost.js?b=679473c';
-import { sozdatRost } from './dom_rozhd.js?b=679473c';
-import { sverit } from './dom_boi.js?b=679473c';
-import { sozdatSet } from './dom_vetvi.js?b=679473c';
-import { sozdatPautinu } from './dom_pautina.js?b=679473c';
-import { sozdatSceny } from './dom_sceny.js?b=679473c';
-import { sozdat as sozdatMesta } from './dom_mesta.js?b=679473c';
-import { sozdat as sozdatGeroev } from './dom_geroj.js?b=679473c';
-import { sozdat as sozdatKartu } from './dom_karta.js?b=679473c';
+import { pyatno, zvezdy, tumannost, CVS } from './nebo_igroka.js?b=9f3964c';
+import { vyrastit, sluchaj } from './dom_rost.js?b=9f3964c';
+import { sozdatRost } from './dom_rozhd.js?b=9f3964c';
+import { sverit } from './dom_boi.js?b=9f3964c';
+import { sozdatSet } from './dom_vetvi.js?b=9f3964c';
+import { sozdatPautinu } from './dom_pautina.js?b=9f3964c';
+import { sozdatSceny } from './dom_sceny.js?b=9f3964c';
+import { sozdat as sozdatMesta } from './dom_mesta.js?b=9f3964c';
+import { sozdat as sozdatGeroev } from './dom_geroj.js?b=9f3964c';
+import { sozdat as sozdatKartu } from './dom_karta.js?b=9f3964c';
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t), t * t * (3 - 2 * t));
 export function sozdat({ N, koren, cv, X, NEM, hran, KLYUCHI, TX, igrat, zvuk, proBoj }) {
   const holst = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0'; koren.insertBefore(c, cv); return c; }, fonC = holst(), tkC = holst(), setC = holst(); cv.style.cssText += ';position:relative';
@@ -111,4 +111,4 @@ export function sozdat({ N, koren, cv, X, NEM, hran, KLYUCHI, TX, igrat, zvuk, p
   function kVragu(srazu) { if (!naBoj || !kl.length) return; naBoj = ''; stavlyu(poslD); domKam(srazu); if (srazu) K = Ka.kamera(0.001); }
   return { karta: Ka, kVragu, palec: (chto, id, x, y, otmena) => chto === 'pustil' ? Ka.pustil(id, x, y, ek, otmena) : Ka[chto](id, x, y), razmer, kadr, sosedi, zazhgi, kletka, sdvig, vlez, naEkrane, derzhi: () => { zader = true; }, spisok: l => { spis = l; }, vysota: () => Math.floor(N.mesta.ryad * m) , vrag: () => vrag, skryt() { for (const c of [fonC, tkC, setC]) c.style.display = 'none'; }, lico: () => ({ c: moj(), d: Y.rYa * 2.6 }), info: () => ({ geroj: Ge.info(), gorit: boi.length, vse: VSE, vrag: [...vrag], ya: [Y.cx, Y.ya, Y.rYa], mesta: Ms.vse(), stoyat: { ...mes }, pobegov: pobegi ? pobegi.L.length : 0, vh: { ...vh }, zhdet: boi.length > 0 && C.T[boi.length] > t, boi: boi.map(b => b.k), kletki: G.boi.map(i => U[i].map(v => Math.round(v * 1e4))), slovo: slovo_ && slovo_.s, karta: { otkryta: Ka.otkryta(), vyb: Ka.vyb(), vsja: Ka.vsja(), blizost: Ka.blizost() }, naEkrane: kl.map(p => ek(p).slice(0, 2)) }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['679473c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['9f3964c'] = 1;
