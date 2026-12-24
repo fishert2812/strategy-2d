@@ -42,10 +42,10 @@ void main(){
     vec3 zl=mix(mix(vec3(1.,.8,.5),vec3(1.,.3,.5),smoothstep(.5,1.1,tv)),vec3(.6,.42,1.),smoothstep(.9,1.8,tv));             // свет взрыва остывает: белый, золотой, фиолетовый
     float sg=smoothstep(.6,2.4,tv),ro=1.-sg;vec2 pg=rod.xy+(p-rod.xy)*(1.+.42*ro*ro),ug=vec2(pg.x,pg.y*.5);          // вещество взрыва — та же сеть, ещё не собранная: клубы летят от центра и встают на свои места
     float gz=smoothstep(.02+.07*ro,.64-.34*ro,(textureLod(T,ug,4.5*ro*ro).r+textureLod(T,ug+vec2(.005,-.004)*ro*ro*ro,4.5*ro*ro).r)*.5)*(1.+.5*ro*textureLod(T,ug*1.9+vec2(.13,.4),3.2).r);   // газ стягивается в нити: рисунок один, сначала размытый клубами, потом всё резче
-    if(tv<.9){vec2 nd=normalize(p-rod.xy+1e-5);float kl=.35+1.3*textureLod(T,vec2(.5,.45)+nd*(.1+px*.0011-tv*.22)+vec2(-nd.y,nd.x)*px*.0004,3.4).r*(.6+.8*textureLod(T,vec2(.4,.6)+nd*(.2+px*.0022-tv*.4),2.6).r); // первые доли секунды: сплошные рваные клубы и струи от центра, ячеек сети ещё нет
+    if(tv<.9){vec2 nd=normalize(p-rod.xy+1e-5);float kl=(.26+1.2*textureLod(T,vec2(.5,.45)+nd*(.1+px*.0011-tv*.22)+vec2(-nd.y,nd.x)*px*.0004,3.4).r*(.6+.8*textureLod(T,vec2(.4,.6)+nd*(.2+px*.0022-tv*.4),2.6).r))*(.72+1.7*textureLod(T,ug,4.2).r); // первые доли секунды: сплошные рваные клубы и струи от центра, ячеек сети ещё нет
     gz=mix(kl,gz,smoothstep(.18,.9,tv));}
     vec3 ob=mix(mix(vec3(1.,.886,.66),vec3(1.,.54,.235),smoothstep(.12,.62,a1)),vec3(.48,.17,.84),smoothstep(.55,1.25,a1)); // облако: тёплая сердцевина, рыжее тело, лиловый край
-    c+=vsp.x*(mix(ob,zl,smoothstep(.7,1.7,tv))*v*1.15*exp(-a1*a1*2.2)*(.16+gz*2.3)*(1.+1.6*exp(-pow((a1-.55)/.22,2.))*gz)+vec3(1.)*exp(-tv*5.)*1.6*exp(-a2*a2*3.)+vec3(1.,.8,.5)*exp(-tv*9.)*1.3*exp(-px*px/(330.*330.))+vec3(1.,.9,.7)*exp(-tv*2.6)*.8*exp(-px*px/(110.*110.+tv*9e4))*(.55+.9*textureLod(T,ug*1.9+vec2(.13,.4),3.2).r)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
+    c+=vsp.x*(mix(ob,zl,smoothstep(.7,1.7,tv))*v*1.15*exp(-a1*a1*2.2)*(.16+gz*2.3)*(1.+1.6*exp(-pow((a1-.55)/.22,2.))*gz)+vec3(1.)*exp(-tv*5.)*1.6*exp(-a2*a2*3.)+vec3(1.,.55,.26)*exp(-tv*9.)*.8*exp(-px*px/(260.*260.))+vec3(1.,.9,.7)*exp(-tv*2.6)*.6*exp(-px*px/(60.*60.+tv*7e4))*(.55+.9*textureLod(T,ug*1.9+vec2(.13,.4),3.2).r)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
     float R=(30.+560.*(1.-exp(-tv*1.25)))*(1.+.12*ng);                 // ударная волна: кольцо уходит за край экрана, за ним второе; от ядра лучи
     float ko=exp(-pow((px-R)/(7.+R*.05),2.))+.5*exp(-pow((px-R*.6)/(5.+R*.04),2.)),lu=gz*2.4*exp(-px/(50.+520.*(1.-exp(-tv*1.5))))*smoothstep(1.5,.8,a1); // вместо прямых лучей светятся сами нити сети
     c+=vsp.x*step(.015,tv)*(zl*ko*.45*(.35+gz*2.2)*exp(-tv*1.05)+mix(vec3(1.,.9,.72),zl,.6)*lu*.9*exp(-tv*1.5));
@@ -139,4 +139,4 @@ export async function sozdatSet(holst, K, kartina) {
   A.ubrat = () => { ubrano = true; const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
   return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['06e0ae2'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['27d47fb'] = 1;
