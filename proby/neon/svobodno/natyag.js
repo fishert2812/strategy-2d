@@ -62,7 +62,7 @@ export function metriki(N, sost) {
 
 // Состояние на партию. Встроенного бота выключаем: ходы делает shag() ниже. На узле-уроке первый ход — через son_s урока (на узле 1 соперник спит).
 export function nachalo(N, S, D, s, umno = false) {
-  delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
+  delete S.botPromah; delete S.botMimoT; delete S.hod2; /* часы соперника (dirizher.js → chasy) из сохранённой партии: «Дирижёр» поставит свои, без него рост обычный */ S.botT = Infinity; S.botRuka = !!(D.svob && D.svob.bot && D.svob.bot.ruka && D.svob.bot.ruka.vkl); /* «Рука соперника» (svob.bot.ruka, галочка sv_ruka, выключена): компьютер целит рукой — дрожь, удержание до иглы, прицел виден игроку, финт; design/neon_svobodno/ariz_ruka_1812.md */
   return { umno, s, b: bot(N, s, umno), hodT: D.urok && D.urok.son_s != null ? D.urok.son_s : D.bot.pervyj_hod_s, zhadT: -99, minDol: 1, maxDol: 0, rezhim: '', zhadnichal: 0, lob: 0 };
 }
 
@@ -149,6 +149,7 @@ function vLob(S, D, V) {
   const zashchita = cel.n * (D.doma[cel.tip].bronya || 1), hvatit = zashchita * V.lob_dolya; // толпа большая, но башню не берёт
   const ist = moi.sort((a, b) => mezhdu(a, cel) - mezhdu(b, cel)).slice(0, V.lob_istochnikov);
   if (Math.ceil(Math.floor(ist[0].n) * D.posyl.dolya) >= zashchita) return false; // любой посыл возьмёт башню — это уже не «в лоб»
+  if (D.svob?.pravila17) { let n = 0; for (const x of ist) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id); } if (n) S.sob.push({ tip: 'lob', dom: cel.id, n }); return n > 0; }
   let n = 0, m = 0; const strel = []; for (const x of ist) { const k = Math.ceil(Math.floor(x.n) * D.posyl.dolya); if (m >= hvatit || m + k >= zashchita) break; strel.push(x); m += k; } /* сначала отбор тех, кто стреляет, потом точка жеста: иначе точку усредняли и по планетам, которые в залп не вошли */
   const g = botZhest(S, D, strel, cel); for (const x of strel) { if (n >= hvatit || n + Math.ceil(Math.floor(x.n) * D.posyl.dolya) >= zashchita) break; n += hodP(S, D, x.id, cel.id, false, g ? g.t(x) : null); }
   if (n) S.sob.push({ tip: 'lob', dom: cel.id, n });
