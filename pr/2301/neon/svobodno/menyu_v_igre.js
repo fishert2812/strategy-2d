@@ -25,7 +25,7 @@ export async function sozdatMenyuVIgre(o) {
     if (nado === vidno) { if (vidno && !vBoyu && !M.koren.classList.contains('zanyat')) { const a = sost(), k = JSON.stringify(a); if (k !== tik.byl) { tik.byl = k; M.obnovit(a); } } return; }
     vidno = nado; if (nado) { const a = sost(); tik.byl = JSON.stringify(a); pokazat(); M.obnovit(a); } else M.skryt();
   }
-  const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik();
+  const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik(); window.__zhduMenyu = 0; /* меню встало (или решило не вставать: идёт встреча вдвоём) — заставка запуска может уйти, прежний главный игрок не увидит */
   return { M, tik, dalshe: () => { if (!vBoyu || vBoyu.povtor) return false; sled = true; return true; }, sost: () => ({ vidno, vBoyu: !!vBoyu, ...sost() })  };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5f0ee0f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['0a00508'] = 1;

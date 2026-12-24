@@ -16,4 +16,4 @@ export function sozdat(c) {
       const n = c.sluchaj() % o.length, r = [...o.slice(n), ...o.slice(0, n)].map(klyuch); return levo ? [levo, ...r] : r; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5f0ee0f'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['0a00508'] = 1;
