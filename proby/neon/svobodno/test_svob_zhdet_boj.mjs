@@ -2,7 +2,9 @@
 // 1) Бросил переигровку: на кнопке «Продолжить» номер переигровки, а не следующего боя похода, и открывает она переигровку.
 // 2) Начатый бой похода, потом урок из «Как играть» или переигровка: победа, «Домой», «Продолжить» — тот же бой похода, те же планеты, то же время.
 // 3) Первый вход в другую игру при медленной связи: до её первого кадра на экране сеть, прежний дом с голубой «Играть» не мелькает.
-// Самопроверка: каждая из трёх поломок, возвращённая в файл игры, обязана дать красное.
+// 4) После урока итог зовёт «К урокам» (открывается список уроков), а не в «Бой N»; так же у новичка с начатым боем 2.
+// 5) Новичок начал бой 2, переиграл бой 1 и нажал «Бой 2» на итоге: открывается начатый бой 2, а не новый.
+// Самопроверка: каждая из поломок, возвращённая в файл игры, обязана дать красное.
 // Запуск: node test_svob_zhdet_boj.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
 import { vkl } from './test_pom_galki.mjs';
 if (!vkl('sv_menyu')) { console.log('svob_zhdet_boj: ок (галочка sv_menyu снята, меню «вся сеть» нет)'); process.exit(0); }
@@ -10,13 +12,14 @@ const t00 = Date.now(), U = process.argv[2], pw = await import(process.env.PW ||
 const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
 const BL = 5, UR = 4, VZYATO = 24, SLED = 26; // четыре сектора (в счёт идёт и страж) и четыре боя пятого: следующий по походу — бой 26
 const OTL = "otlozhitSohr(); /* урок из «Как играть» начатый бой похода не стирает */", OTLP = "otlozhitSohr(); /* начатый бой похода ждёт, пока идёт переигровка: иначе её запись затирала его */";
-const LOMKI = { nomer: ['menyu_v_igre.js', 'g.zhdet && !g.sluchajnoe && g.nomer || 0', '0'], urok: ['main.js', OTL, ''], pereigrat: ['main.js', OTLP, ''], igra: ['menyu_v_igre.js', '(window.rz || bylRezhim && !window.__rezhim ||', '(window.__rezhim ||'] };
+const UROK = "partiya.urok = 1;", OTLB = "if (!sv) return novaya();";
+const LOMKI = { kUrokam: ['main.js', UROK, ''], bojN: ['main.js', OTLB, 'return novaya();'], nomer: ['menyu_v_igre.js', 'g.zhdet && !g.sluchajnoe && g.nomer || 0', '0'], urok: ['main.js', OTL, ''], pereigrat: ['main.js', OTLP, ''], igra: ['menyu_v_igre.js', '(window.rz || bylRezhim && !window.__rezhim ||', '(window.__rezhim ||'] };
 
-async function otkryt(slom, medlenno) {
+async function otkryt(slom, medlenno, bl = BL, ur = UR) {
   const c = await b.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
   if (slom) { const [f, iz, na] = LOMKI[slom]; await c.route(q => q.pathname.endsWith('/svobodno/' + f), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(iz)) throw Error(`в ${f} нет строки «${iz}» — самопроверку надо обновить`); await r.fulfill({ response: o, body: t.split(iz).join(na) }); }); }
   if (medlenno) await c.route(q => /\/svobodno\/rezhimy\//.test(q.pathname), async r => { await new Promise(k => setTimeout(k, medlenno)); await r.continue().catch(() => {}); });
-  await c.addInitScript(([bl, ur]) => { if (localStorage.getItem('uzhe')) return; const zv = {}; for (let i = 1; i <= bl; i++) for (let j = 1; j <= (i < bl ? 5 : ur); j++) zv[i + '.' + j] = 2; const z = { uzhe: 1, sv__gotovo: '1', sv_neon_zahodov: 30, sv_neon_partij: 30, sv_neon_prolet: 1, sv_neon_blok: { blok: bl, uroven: ur, boss: 0 }, sv_neon_zv_urovni: zv }; for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, [BL, UR]);
+  await c.addInitScript(([bl, ur]) => { if (localStorage.getItem('uzhe')) return; const zv = {}; for (let i = 1; i <= bl; i++) for (let j = 1; j <= (i < bl ? 5 : ur); j++) zv[i + '.' + j] = 2; const z = { uzhe: 1, sv__gotovo: '1', sv_neon_zahodov: 30, sv_neon_partij: 30, sv_neon_prolet: 1, sv_neon_blok: { blok: bl, uroven: ur, boss: 0 }, sv_neon_zv_urovni: zv }; for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, [bl, ur]);
   const p = await c.newPage(); p.osh = []; p.on('pageerror', e => p.osh.push(String(e).slice(0, 160))); await p.goto(U + '?test=1&posylka=net');
   p.zhdat = (f, a, ms = 20000) => p.waitForFunction(f, a, { timeout: ms, polling: 100 }).then(() => true, () => false);
   // кнопка под пальцем: видна, стоит на месте и ничем не закрыта
@@ -31,8 +34,8 @@ async function otkryt(slom, medlenno) {
   p.pobeda = async () => { for (let i = 0; i < 20 && await p.vystrel(true, true); i++); return p.evaluate(() => window.__neon.S.itog); };
   p.brosit = async () => { await p.waitForTimeout(1300); await p.kas('#pz'); await p.waitForTimeout(500); const d = await p.evaluate(() => (document.querySelector('[data-m=dom]') || { dataset: {} }).dataset.derzhi); await p.kas('[data-m=dom]', 10000, d ? 1500 : 0); return p.menyu(); };
   // взятый узел: камера встала, касание, «Переиграть»; ответ — номер боя
-  p.uzel = async () => { await p.zhdat(() => { const M = window.__menyu.M; return Math.hypot(M.cam.x - M.cel.x, M.cam.y - M.cel.y) < 1e-3 && Math.abs(M.cam.s - M.cel.s) < 1e-3; }); await p.waitForTimeout(300);
-    const u = await p.evaluate(n => { const M = window.__menyu.M, W = innerWidth, H = innerHeight; return M.boi.slice(0, n).map((q, i) => ({ n: i + 1, x: ((q.x - M.cam.x) / M.cam.s + 0.5) * W, y: ((q.y - M.cam.y) / (M.cam.s * H / W) + 0.5) * H })).filter(q => q.x > 30 && q.x < W - 30 && q.y > 110 && q.y < H - 230).pop(); }, VZYATO);
+  p.uzel = async (vz = VZYATO) => { await p.zhdat(() => { const M = window.__menyu.M; return Math.hypot(M.cam.x - M.cel.x, M.cam.y - M.cel.y) < 1e-3 && Math.abs(M.cam.s - M.cel.s) < 1e-3; }); await p.waitForTimeout(300);
+    const u = await p.evaluate(n => { const M = window.__menyu.M, W = innerWidth, H = innerHeight; return M.boi.slice(0, n).map((q, i) => ({ n: i + 1, x: ((q.x - M.cam.x) / M.cam.s + 0.5) * W, y: ((q.y - M.cam.y) / (M.cam.s * H / W) + 0.5) * H })).filter(q => q.x > 30 && q.x < W - 30 && q.y > 110 && q.y < H - 230).pop(); }, vz);
     if (!u) return 0; await p.touchscreen.tap(u.x, u.y); const da = await p.zhdat(() => /Переиграть/.test(document.querySelector('.mn .igrat').innerText), null, 5000); if (!da) return 0; await p.waitForTimeout(700); const n = +((await p.kn()).match(/\d+/) || [0])[0]; for (let i = 0; i < 3; i++) { await p.kas('.mn .igrat'); if (await p.zhdat(() => document.querySelector('.mn').classList.contains('zanyat') || !window.__menyu.sost().vidno, null, 4000)) break; } /* на занятой машине касание может прийти, пока сеть ещё едет */ return n; };
   return p;
 }
@@ -50,6 +53,23 @@ async function nachatyj(chem, slom, ms = 5000) { // 2: chem — 'urok' или 'p
   await p.waitForTimeout(2600); await p.kas('.dv.it:not([hidden]) [data-k=domoj], .dv.it:not([hidden]) [data-k=projdennye]', 20000); r.menyu = await p.menyu(); await p.waitForTimeout(800); r.kn = await p.kn();
   await p.kas('.mn .igrat'); r.snova = await p.boj(); const z = await p.kakoj(); r.z = [+a.t.toFixed(1), +z.t.toFixed(1)]; r.tot = r.snova && z.pole === a.pole && z.t >= a.t - 0.5; r.osh = p.osh.join(' | '); await zakryt(p); return r;
 }
+async function posleUroka(slom, bl, ur) { // 4: начатый бой, урок, победа; главная кнопка итога и куда она ведёт
+  const p = await otkryt(slom, 0, bl, ur), r = {}; await p.menyu(); await p.kas('.mn .igrat'); r.boj = await p.boj(); await p.vystrel(false); await p.waitForTimeout(2500); const a = await p.kakoj(); r.doma = await p.brosit(); await p.waitForTimeout(800);
+  await p.kas('.mn .shest'); await p.kas('.dv:not([hidden]) [data-k=kak]'); await p.waitForTimeout(500); r.vhod = await p.kas('.dv:not([hidden]) [data-k=urok]');
+  await p.zhdat(pole => { const S = window.__neon.S; return !!S && !S.itog && S.t > 0.3 && !document.querySelector('#menu.on, .dv:not([hidden])') && S.doma.map(d => [d.tip, d.x.toFixed(2), d.y.toFixed(2)].join()).join(' ') !== pole; }, a.pole); r.itog = await p.pobeda(); await p.zhdat(() => !!document.querySelector('.dv.it:not([hidden]) .gl'), null, 20000); await p.waitForTimeout(2600);
+  r.knopki = await p.evaluate(() => [...document.querySelectorAll('.dv.it:not([hidden]) button')].filter(e => e.getClientRects().length).map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+  r.glav = await p.evaluate(() => (document.querySelector('.dv.it:not([hidden]) .gl') || { dataset: {} }).dataset.k || ''); await p.kas('.dv.it:not([hidden]) .gl', 20000);
+  r.uroki = await p.zhdat(() => [...document.querySelectorAll('.dv:not([hidden]):not(.it) [data-k=urok]')].some(e => e.getClientRects().length), null, 8000);
+  if (r.uroki) { for (let i = 0; i < 2; i++) { await p.waitForTimeout(600); await p.kas('.dv:not([hidden]) [data-k=nazad]', 4000); } r.menyu = await p.menyu(); await p.waitForTimeout(800); r.kn = await p.kn(); await p.kas('.mn .igrat'); r.snova = await p.boj(); const z = await p.kakoj(); r.tot = r.snova && z.pole === a.pole && z.t >= a.t - 0.5; }
+  r.ok = r.itog === 1 && r.glav === 'uroki' && !r.knopki.some(t => /^Бой \d/.test(t)) && r.uroki; r.osh = p.osh.join(' | '); await zakryt(p); return r;
+}
+async function bojNSItoga(slom) { // 5: новичок (взят бой 1) начал бой 2, переиграл бой 1, «Бой 2» на итоге
+  const p = await otkryt(slom, 0, 1, 1), r = {}; await p.menyu(); await p.kas('.mn .igrat'); r.boj = await p.boj(); await p.vystrel(false); await p.waitForTimeout(2500); const a = await p.kakoj(); r.doma = await p.brosit(); await p.waitForTimeout(800);
+  r.vhod = await p.uzel(1) === 1; await p.zhdat(pole => { const S = window.__neon.S; return !!S && !S.itog && S.t > 0.3 && !document.querySelector('#menu.on, .dv:not([hidden])') && S.doma.map(d => [d.tip, d.x.toFixed(2), d.y.toFixed(2)].join()).join(' ') !== pole; }, a.pole); r.itog = await p.pobeda();
+  await p.zhdat(() => !!document.querySelector('.dv.it:not([hidden]) .gl'), null, 20000); await p.waitForTimeout(2600); r.glav = await p.evaluate(() => (document.querySelector('.dv.it:not([hidden]) .gl') || { innerText: '' }).innerText.replace(/\s+/g, ' ').trim()); await p.kas('.dv.it:not([hidden]) .gl', 20000);
+  r.snova = await p.zhdat(pole => { const S = window.__neon.S; return !!S && !S.itog && S.t > 0.3 && !document.querySelector('#menu.on, #konec.on, .dv:not([hidden])') && getComputedStyle(document.querySelector('.mn')).display === 'none' && S.doma.map(d => [d.tip, d.x.toFixed(2), d.y.toFixed(2)].join()).join(' ') === pole; }, a.pole, 30000);
+  const z = await p.kakoj(); r.z = [+a.t.toFixed(1), +z.t.toFixed(1)]; r.tot = r.snova && z.t >= a.t - 0.5; r.osh = p.osh.join(' | '); await zakryt(p); return r;
+}
 async function vhodVIgru(slom) { // 3
   const p = await otkryt(slom, 1500), r = {}; await p.menyu(); await p.kas('.mn .taby [data-t=igry]'); await p.zhdat(() => document.querySelectorAll('.mn .igry .kart').length === 4); await p.waitForTimeout(900);
   await p.evaluate(() => { const L = window.__kadry = [], t0 = performance.now(); const f = () => { const m = document.querySelector('.mn'), s = getComputedStyle(m), set = s.display !== 'none' && +s.opacity > 0.5, dom = [...document.querySelectorAll('#menu.on .gl, .dv.gv:not([hidden]) .gl')].some(e => { const g = e.getBoundingClientRect(), t = document.elementFromPoint(g.x + g.width / 2, g.y + g.height / 2); return g.height > 0 && t && (t === e || e.contains(t)); }), igra = !!(window.rz && window.rz.S); L.push(set ? 'сеть' : igra ? 'игра' : dom ? 'прежний дом' : 'пусто'); if (performance.now() - t0 < 20000 && L.filter(x => x === 'игра').length < 6) requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -61,9 +81,13 @@ const po2 = async z => { const o = []; for (let i = 0; i < z.length; i += 2) o.p
 const [br, ur, pe, ig] = await po2([() => broshennaya(), () => nachatyj('urok'), () => nachatyj('pereigrat', null, 600), () => vhodVIgru()]);
 nado(br.ok, `брошена переигровка боя ${br.n}: на кнопке «${br.kn}» (до неё было «${br.do_}») ${br.upal || ''}`); nado(br.tot && !br.osh, `кнопка открыла ту же переигровку с того же места ${br.osh || br.upal || ''}`);
 for (const [im, r] of [['урок из «Как играть»', ur], ['переигровка (бой моложе 5 с)', pe]]) { nado(r.boj && r.doma && r.vhod && r.drugoj && r.itog === 1, `начатый бой похода, потом ${im}: сыграно и взято ${r.upal || ''}`); nado(r.menyu && r.tot && !r.osh, `потом «${r.kn}»: тот же бой похода, было ${r.z && r.z[0]} с, стало ${r.z && r.z[1]} с ${r.osh || ''}`); }
+const [pu, pn, bn] = await po2([() => posleUroka(), () => posleUroka(null, 1, 1), () => bojNSItoga()]);
+for (const [im, r] of [['игрок на бое 25', pu], ['новичок на бое 2', pn]]) { nado(r.ok && !r.osh, `после урока, ${im}: кнопки итога «${(r.knopki || []).join('», «')}», главная открыла список уроков ${r.osh || r.upal || ''}`); nado(r.menyu && r.tot, `оттуда домой и «${r.kn}»: тот же начатый бой ${r.upal || ''}`); }
+nado(bn.boj && bn.vhod && bn.itog === 1 && bn.tot && !bn.osh, `новичок начал бой 2, переиграл бой 1, «${bn.glav}» на итоге: тот же бой 2, было ${bn.z && bn.z[0]} с, стало ${bn.z && bn.z[1]} с ${bn.osh || bn.upal || ''}`);
 nado(ig.ok && !ig.osh, `первый вход в другую игру, файлы идут 1,5 с: кадры ${JSON.stringify(ig.kadrov)} ${ig.osh || ig.upal || ''}`);
 if (!process.env.BEZ_SAMO) { const [l1, l2, l3, l4] = await po2([() => broshennaya('nomer'), () => nachatyj('urok', 'urok'), () => nachatyj('pereigrat', 'pereigrat'), () => vhodVIgru('igra')]);
-  nado(l1.boj && l1.doma && !l1.ok, `самопроверка: меню не знает номера ждущего боя — «${l1.kn}», красное ${l1.upal || ''}`); nado(l2.itog === 1 && !l2.tot, `самопроверка: урок стирает начатый бой — красное ${l2.upal || ''}`); nado(l3.itog === 1 && !l3.tot, `самопроверка: переигровка стирает начатый бой — красное ${l3.upal || ''}`); nado(l4.igra && !l4.ok, `самопроверка: меню уходит до первого кадра игры — кадры ${JSON.stringify(l4.kadrov)}, красное ${l4.upal || ''}`); }
-const zhdali = process.env.BEZ_SAMO ? 7 : 11; if (proverok !== zhdali) provalov++;
-console.log(`ПАСПОРТ: заказано 4 пути касанием и 4 поломки, экран 430×932, проверок ${zhdali}; вышло ${proverok}; ${Math.round((Date.now() - t00) / 1000)} с`); console.log(provalov ? `svob_zhdet_boj: ПРОВАЛОВ ${provalov}` : 'svob_zhdet_boj: ок');
+  nado(l1.boj && l1.doma && !l1.ok, `самопроверка: меню не знает номера ждущего боя — «${l1.kn}», красное ${l1.upal || ''}`); nado(l2.itog === 1 && !l2.tot, `самопроверка: урок стирает начатый бой — красное ${l2.upal || ''}`); nado(l3.itog === 1 && !l3.tot, `самопроверка: переигровка стирает начатый бой — красное ${l3.upal || ''}`); nado(l4.igra && !l4.ok, `самопроверка: меню уходит до первого кадра игры — кадры ${JSON.stringify(l4.kadrov)}, красное ${l4.upal || ''}`); 
+  const [l5, l6] = await po2([() => posleUroka('kUrokam'), () => bojNSItoga('bojN')]); nado(l5.itog === 1 && !l5.ok, `самопроверка: итог не знает, что это урок — главная «${l5.glav}», красное ${l5.upal || ''}`); nado(l6.itog === 1 && !l6.tot, `самопроверка: «Бой N» начинает бой заново — красное ${l6.upal || ''}`); }
+const zhdali = process.env.BEZ_SAMO ? 12 : 18; if (proverok !== zhdali) provalov++;
+console.log(`ПАСПОРТ: заказано 7 путей касанием и 6 поломок, экран 430×932, проверок ${zhdali}; вышло ${proverok}; ${Math.round((Date.now() - t00) / 1000)} с`); console.log(provalov ? `svob_zhdet_boj: ПРОВАЛОВ ${provalov}` : 'svob_zhdet_boj: ок');
 await b.close(); process.exit(provalov ? 1 : 0);

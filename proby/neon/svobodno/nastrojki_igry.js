@@ -31,5 +31,5 @@ export function sozdatNastrojki(o) {
     else if (chto === 'versiya') { if (vers === 'obnovlyaem') return; if (navigator.onLine === false) { vers = 'net_inet'; vid(); return; } vers = 'obnovlyaem'; vid(); o.obnovit(); }
     else if (chto === 'sbros') sbros(); else if (chto === 'vernut') vernut();
   }
-  return { otkryt() { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = ''; vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
+  return { otkryt(srazu) { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = ''; if (srazu === 'kak') okno = 'kak'; /* с итога урока: сразу список уроков */ vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
 }
