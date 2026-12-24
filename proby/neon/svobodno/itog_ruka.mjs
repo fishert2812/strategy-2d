@@ -1,6 +1,6 @@
 // itog_ruka — рука для тестов боя и итога: один жест на прежних экранах и на новых (главный .dv.gv, итог .dv.it).
 // Какой экран сейчас, рука узнаёт со страницы (класс glvk), а не из имени сборки. Жмёт настоящим касанием и только туда, где кнопка стоит на месте и ничем не закрыта.
-export const GL = '.dv.gv:not([hidden]) [data-k="glav"]', IT = '.dv.it.bere:not([hidden])';
+export const GL = '.dv.gv:not([hidden]) [data-k="glav"], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat', IT = '.dv.it.bere:not([hidden])';
 export const novyj = p => p.evaluate(() => document.body.classList.contains('glvk'));
 const est = (p, sel, ms) => p.waitForFunction(q => { const e = document.querySelector(q); if (!e || !e.getClientRects().length || document.querySelector('#zagruzka')) return false; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!t && (t === e || e.contains(t)); }, sel, { timeout: ms });
 // Середина кнопки, когда она пять кадров подряд не сдвинулась (лист итога въезжает 0,25 с)

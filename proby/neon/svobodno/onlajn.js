@@ -144,7 +144,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'rtc') { if (pr) pr.pismo(m); return; } // знакомство для прямой связи
     if (m.t === 'privet' && m.v && vozvrat && rol === 'h' && K) { vozvrat = false; if (!igra) return; } // вернулись оба: поле хозяина — правда
     if (m.t === 'privet' && m.v && igra && !itog && K && !vozvrat) { // друг вернулся после вылета: шлём ему поле
-      if (rol === 'h') gost = m.ot; if (m.z && m.z !== z) return; znayu = hnDo = 0; vidal = new Set(); /* у вернувшегося номера ходов новые */ znaet = true; rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, ...poleDlya() }); return; }
+      if (rol === 'h') gost = m.ot; if (m.z && m.z !== z) return; znayu = hnDo = 0; vidal = new Set(); /* у вернувшегося номера ходов новые */ znaet = true; if (pr) pr.zakryt(); /* прежняя прямая связь вела в закрытую вкладку: письма уходили в неё, и вернувшийся 10 с видел «Связь пропала» (приёмка лобби 24.12) */ rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, ...poleDlya() }); return; }
     if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) OT.z('ОШИБКА', 'версия друга ' + m.ver); vosstanovit(m); return; }
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }

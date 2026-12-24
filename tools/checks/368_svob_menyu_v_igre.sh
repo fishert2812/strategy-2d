@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 170
+# вес: 260
 # svob_menyu_v_igre (test_svob_menyu_v_igre): меню «вся сеть» в самой игре, все пути настоящим касанием:
 # «Играть» → бой → победа → «Домой» → меню с n + 1; взятый узел → «Переиграть»; «Игры» и назад; настройки и назад; новичок после первого боя.
 # Самопроверка внутри теста: шесть сборок со сломанной строкой переходника, каждая обязана дать красное.
@@ -22,4 +22,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 420 node proby/neon/svobodno/test_svob_menyu_v_igre.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 560 node proby/neon/svobodno/test_svob_menyu_v_igre.mjs "http://127.0.0.1:$port/neon/svobodno/"

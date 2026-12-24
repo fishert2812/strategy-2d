@@ -9,6 +9,7 @@
 .mn .ten.v{top:0;height:150px;background:linear-gradient(#04030bcc,#04030b00)}
 .mn .ten.n{bottom:0;height:330px;background:linear-gradient(#04030b00,#04030be0 62%,#04030b)}
 .mn .vspyshka{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff6dc,#ffb98a 45%,#ff7a4d00 80%);opacity:0;pointer-events:none}
+.mn .vspyshka.vrag{background:radial-gradient(circle at 50% 24%,#ffe6ec,#ff5c7e 38%,#ff3d5a00 72%)}
 
 .mn .verh{position:absolute;top:calc(var(--verh) + 10px);left:22px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
 .mn .schet{display:flex;align-items:baseline;gap:8px;transition:opacity .4s}
@@ -31,7 +32,7 @@
 .mn .gl i{font-style:normal;font-size:13px;font-weight:600;opacity:.62;line-height:1.2}
 .mn .gl::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#fffc 50%,#fff0 65%);transform:translateX(-120%);animation:mn_blik 4.2s infinite}
 @keyframes mn_blik{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.mn .gl.dr{background:linear-gradient(180deg,#e6fcff,#7fe3f2);color:#062a2c;box-shadow:0 0 0 1px #fff8,0 10px 44px #35dcf266,0 0 90px #35dcf233}
+.mn .gl.drg{background:linear-gradient(180deg,#e6fcff,#7fe3f2);color:#062a2c;box-shadow:0 0 0 1px #fff8,0 10px 44px #35dcf266,0 0 90px #35dcf233}
 .mn .gl.zhdu{filter:saturate(.6) brightness(.8)}
 .mn.zanyat .niz,.mn.zanyat .verh{opacity:0;transition:opacity .35s;pointer-events:none}
 .mn .niz,.mn .verh{transition:opacity .6s .2s}
@@ -48,7 +49,7 @@
 .mn .nazad.vid{opacity:1;pointer-events:auto}
 .mn:not([data-tab=pohod]) .nazad{display:none}
 
-.mn .imya{position:absolute;left:0;top:0;pointer-events:none;display:none;white-space:nowrap;font-size:15px;font-weight:600;color:#c9fbf6;text-shadow:0 0 14px #04030b,0 0 4px #04030b;will-change:transform;transition:opacity .3s}
+.mn .imya{position:absolute;left:0;top:0;pointer-events:none;display:none;white-space:nowrap;font-size:15px;font-weight:600;color:#ffd3e4;text-shadow:0 0 14px #04030b,0 0 4px #04030b;will-change:transform;transition:opacity .3s}
 .mn[data-tab=vdvoem] .imya{display:block}
 .mn .sch2{display:flex;align-items:baseline;gap:10px;margin-top:6px;line-height:1}
 .mn .sch2 b{font-size:40px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -57,6 +58,7 @@
 .mn .nachalo{display:none;font-size:19px;font-weight:600;line-height:1.3;max-width:270px;letter-spacing:-.01em;margin-top:6px;text-shadow:0 0 18px #04030b}
 .mn.nol[data-tab=pohod] .schet{display:none}
 .mn.nol[data-tab=pohod] .nachalo{display:block}
+.mn.nol .taby [data-t=igry]{display:none}
 
 .mn .ryad{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 10px;padding:0 18px;scrollbar-width:none}.mn .ryad::-webkit-scrollbar{display:none}
 .mn .chip{flex:none;height:44px;padding:0 16px;border-radius:22px;background:#150f2cb3;border:1px solid #fff1;font-size:15px;font-weight:600;color:var(--tih);display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:all .2s}

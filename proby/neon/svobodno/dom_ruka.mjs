@@ -1,6 +1,6 @@
 // dom_ruka — рука для тестов, которые идут и по прежнему дому, и по новому главному экрану. Какой экран перед ней, узнаёт со страницы (класс glvk у body), а не из имени сборки.
 // Жмёт только настоящим касанием и только то, что стоит на месте и лежит под пальцем сверху: закрытая или едущая кнопка касания не получит.
-export const GV = '.dv.gv:not([hidden])', GL = GV + ' [data-k="glav"]', IT = '.dv.it.bere:not([hidden])', PB = '.dv.pb:not([hidden]):not(.vhod)', IG = '.dv.ig:not([hidden]):not(.vhod)', NS = '.dv.ns:not([hidden])';
+export const GV = '.dv.gv:not([hidden])', GL = GV + ' [data-k="glav"], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat', IT = '.dv.it.bere:not([hidden])', PB = '.dv.pb:not([hidden]):not(.vhod)', IG = '.dv.ig:not([hidden]):not(.vhod)', NS = '.dv.ns:not([hidden])';
 export const zhd = (p, f, a, ms = 25000) => p.waitForFunction(f, a, { timeout: ms, polling: 40 }).then(() => true, () => false);
 export const vidno = (p, s, ms) => zhd(p, q => !!document.querySelector(q), s, ms);
 // Новый ли главный экран показывает эта сборка: открываем игру чистым телефоном с одним боем за плечами и смотрим
@@ -13,7 +13,7 @@ export const zhat = async (p, s, ms) => { const m = await mesto(p, s, ms); if (m
 export const vBoyu = (p, ms = 12000) => zhd(p, () => !document.querySelector('#menu.on, .dv:not([hidden])') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.3, null, ms);
 // Конец боя: тем же событием, каким его объявляет sim.js (без ?test=1 короткого пути игра не даёт)
 export const konec = async (p, kto) => { await p.evaluate(k => { if (window.__neon.konec) return window.__neon.konec(k); const S = window.__neon.S; S.itog = k; S.sob.push({ tip: 'konec', kto: k }); }, kto); return vidno(p, IT + ' .gl', 30000); };
-export const slova = (p, s) => p.evaluate(q => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s*\n+\s*/g, ' | ').trim() : ''; }, s);
+export const slova = (p, s) => p.evaluate(q => { let e = document.querySelector(q); if (e && e.matches('.mn .gl.igrat')) return e.firstElementChild.textContent.trim(); /* кнопка меню «вся сеть» в две строки: слово («Играть», «Продолжить») и под ним номер боя — берём слово */ return e ? e.innerText.replace(/\s*\n+\s*/g, ' | ').trim() : ''; }, s);
 // Планеты поля одной строкой: по ней видно, то же это поле или другое
 export const pole = p => p.evaluate(() => window.__neon.S.doma.map(d => [d.x, d.y, d.tip].join()).join(' '));
 // Из боя домой через паузу: пауза, потом «Домой»
