@@ -149,7 +149,7 @@ const otpustil = e => {
   if (tab !== 'pohod') return zvKas(Math.floor(x * 40));
   let l = -1, ld = U.kasanie * Math.max(1, cam.s / KM.dom); boi.forEach((q, i) => { const d = hyp(q.x - x, q.y - y); if (d < ld) { ld = d; l = i; } });
   const cp = posle(), kCel = cp ? hyp(cp.x - x, cp.y - y) < U.kasanie * Math.max(1, cam.s / KM.dom) : l === sost.n; /* касание красной цели: первый раз подводит к ней, у неё — начинает бой */
-  if (kCel) { const doma = vybran == null && hyp(cam.x - cel.x, cam.y - cel.y) < 0.02 && Math.abs(cam.s - cel.s) < 0.02 * cel.s; vybran = null; if (doma && sost.n > 0 && !(sost.prodolzhit && sost.prodolzhitN)) { metka(null); podpisi(); return gl.onclick(); } /* ждёт недоигранная переигровка: «Играть» открыла бы её, а не бой этой звезды, поэтому касание звезды боя не начинает */ domKam(); zvKas(l < 0 ? 7 : l); }
+  if (kCel) { const doma = vybran == null && hyp(cam.x - cel.x, cam.y - cel.y) < 0.02 && Math.abs(cam.s - cel.s) < 0.02 * cel.s; vybran = null; if (doma && sost.n > 0) { metka(null); podpisi(); if (!(sost.prodolzhit && sost.prodolzhitN)) return gl.onclick(); if (!zanyat) { zanyato(true); vBoj(undefined, true); } return; } /* ждёт недоигранная переигровка: кнопка «Продолжить» открывает её, а касание красной звезды — свой бой, переигровку хозяин бросает */ domKam(); zvKas(l < 0 ? 7 : l); }
   else if (l < 0) { vybran = null; zvKas(Math.floor(y * 30)); }
   else if (l < sost.n) { vybran = l; navesti(boi[l].x, boi[l].y, Math.min(cam.s, KM.dom)); boi[l].vsp = 0.6; zvKas(l); }
   else if (l === sost.n) { vybran = null; domKam(); zvKas(l); }
@@ -162,11 +162,11 @@ holst.addEventListener('pointerup', otpustil); holst.addEventListener('pointerca
 // ——— вход в бой: нырок в узел, дальше бой ведёт хозяин и отвечает M.vernulsya
 let vBoyu = null; // { c, novaya }
 let dalsheRaz = 0; // сколько раз за запуск игрок уже пролетел с итога в следующий бой: первые разы полёт полный, дальше короткий
-const vBoj = (dl) => {
+const vBoj = (dl, svoj = false) => { // svoj — ждёт брошенная переигровка, а игрок выбрал свой бой: хозяин бросит её (na.igrat, третий довод)
   const povtor = vybran != null, vsyo = sost.n >= P.boev, i = povtor ? vybran : sost.n, c = vsyo && !povtor ? posle() : boi[i]; // после похода бои идут дальше по той же сети
   vsp.classList.toggle('vrag', !povtor); /* нырок в невзятую звезду раскрывается красным светом чужого Ядра сверху, а не тёплым светом победы */
   zvNyrok(); if (!povtor && !vsyo && i > 0) { const o = boi.slice(0, i).sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0]; A.volna(o.x, o.y, 1.6, 0.2, 1.2); }
-  nyrnut(c, () => { vBoyu = { c, novaya: !povtor, rost: !povtor && !vsyo }; na.igrat && na.igrat(i, povtor); }, dl);
+  nyrnut(c, () => { vBoyu = { c, novaya: !povtor, rost: !povtor && !vsyo }; na.igrat && na.igrat(i, povtor, svoj); }, dl);
 };
 gl.onclick = () => { if (zanyat) return; zanyato(true); vBoj(); };
 
