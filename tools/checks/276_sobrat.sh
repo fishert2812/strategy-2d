@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sobrat: в приложение для App Store идёт одна игра — «Свободный выстрел» (svobodno), без других копий-проб, и паспорт приватности на месте.
-# Собираем app/sobrat.sh во временную папку: только папки ik/shrift/zvuki/rezhimy/kartiny/pauza2/menyu/nastr_ik, меньше 6 МБ, есть index.html и three.js;
+# Собираем app/sobrat.sh во временную папку: только папки ik/shrift/zvuki/rezhimy/kartiny/pauza2/menyu/nastr_ik, меньше 7 МБ, есть index.html и three.js;
 # PrivacyInfo.xcprivacy читается как plist и включён в ресурсы проекта Xcode.
 # Родной запас прогресса (Zapas.swift, zapas.js) включён в проект; сценарий пробы PROBA_JS живёт только под #if DEBUG.
 # Самопроверка: та же проверка на нарочно испорченной сборке (подложена папка-проба) и на коде без #if DEBUG обязана дать красное.
@@ -28,7 +28,7 @@ for f in w.rglob('*.json'):
 if net or n < 20: sys.exit(f'  код зовёт файл, которого в сборке нет: {"; ".join(net) or "ссылок всего " + str(n)}')
 print(f'  ссылок из кода {n}, все файлы на месте')
 P
-  kb=$(du -sk "$w" | cut -f1); [ "$kb" -lt 6144 ] || { echo "  сборка $kb КБ, больше 6 МБ"; return 1; }
+  kb=$(du -sk "$w" | cut -f1); [ "$kb" -lt 7168 ] || { echo "  сборка $kb КБ, больше 7 МБ"; return 1; } # 24.12: было 6 МБ; обложки игр в меню и записи уроков в настройках довели сборку до 6,4 МБ
   echo "  сборка: $(find "$w" -type f | wc -l | tr -d ' ') файлов, $kb КБ, папки: $(cd "$w" && ls -d */ 2>/dev/null | tr -d '/' | tr '\n' ' ')"
 }
 # оба варианта игры: по умолчанию «Свободный выстрел», прежняя основная игра — явным IGRA=neon; смена игры не требует других правок
