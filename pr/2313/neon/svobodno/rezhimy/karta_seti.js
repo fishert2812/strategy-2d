@@ -12,4 +12,4 @@ export function sozdatKartu() {
     for (const p of G) { const v = vesa(p[5], p[0], p[1], p[2]), c = p[3], z = p[4], gde = v.gde, w2 = v.w2; for (let q = 0; q < gde.length; q++) { const n = gde[q], f = w2[q] * z; sr[n] += c[0] * f; sg[n] += c[1] * f; sb[n] += c[2] * f; sa[n] += f; } }
     for (let n = 0, o = 0; n < tw * th; n++, o += 4) { const a = sa[n], k = a > 0 ? 255 / a : 0; m[o] = sr[n] * k; m[o + 1] = sg[n] * k; m[o + 2] = sb[n] * k; m[o + 3] = Math.min(1, a) * 255; } },
     vesov: () => ves.filter(Boolean).length }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['7272a4c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fdef73f'] = 1;
