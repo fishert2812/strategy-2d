@@ -70,7 +70,7 @@ const naDom = async g => { await g.p.goto(URL0 + '?posylka=test'); const d = awa
 const vBoyu = g => g.zhdi(() => !document.querySelector('#menu.on') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.3);
 const VHOD = {
   rezhim: k => async g => await naDom(g) && await g.zhat('.dv.gv:not([hidden]) [data-k="igry"]', 30000) && await g.zhat(`.dv:not([hidden]) [data-k="igra"][data-n="${k}"]`) && g.zhdi(() => window.rz && window.rz.S, null, 20000),
-  boj: async g => await naDom(g) && await g.zhat('.dv.gv:not([hidden]) [data-k="glav"]') && vBoyu(g),
+  boj: async g => await naDom(g) && await g.zhat('.dv.gv:not([hidden]) [data-k="glav"], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat') && vBoyu(g),
   karta: async g => { await g.p.goto(URL0 + '?karty=1&posylka=test'); return g.zhdi(() => window.__neon && window.__neon.S && document.querySelector('#peremeshat.on'), null, 30000); },
   // пройденный поход: с главного в «Пройденные бои», стрелка назад, «Играть бой N» обязана начать бой
   zvezda: async g => await naDom(g) && await g.zhat('.dv.gv:not([hidden]) [data-k="projdennye"]') && await g.zhat('.dv.pb:not([hidden]) [data-k="pred"]') && await g.zhat('.dv.pb:not([hidden]) [data-k="glav"]', g.lomka ? 4000 : 20000) && vBoyu(g)
