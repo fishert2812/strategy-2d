@@ -59,9 +59,9 @@ nado(Z.vid.sglazh === false && Z.vid.k <= 1.51, `поле рисуется в ×
 nado(Z.vid.pust.n === 0, `листов с яркостью 0 в кадре боя ${Z.vid.pust.n} — ноль (видеочип не красит точки впустую)`);
 { const P = await zamer({ podmena: { chto: /svobodno\/neon\.json/, iz: '"pustye_ne_risovat":true', na: '"pustye_ne_risovat":false' } }); samo(P.vid.pust.n > 0, `правило выключено — в кадре ${P.vid.pust.n} листов с яркостью 0, мерка краснеет`); }
 { const P = await zamer({ dobavka: '&puls=1', podmena: { chto: /svobodno\/neon\.json/, iz: '"puls_ms":0', na: '"puls_ms":4' } }); samo(P.boj.to > TAJMEROV || P.pauza.to > TAJMEROV, `пульс 4 мс — частых таймеров ${f(Math.max(P.boj.to, P.pauza.to))}/с, мерка краснеет`); }
-{ // на паузе при новом главном экране своих вечных миганий нет: чтобы мерка доказала себя и правило покоя, вносим одно мигание сами
-  const chto = /svobodno\/(\?|index\.html)/, iz = 'body.pokoj #menu.on', plyus = NOV ? '<style>@keyframes proba_mig { to { opacity: .9; } } #menu.on { animation: proba_mig 1s infinite alternate; }</style>' : '';
-  if (NOV) { const Q = await zamer({ podmena: { chto, iz, na: iz, plyus } }); nado(Q.sost.pokoj && Q.sost.migaet.length === 0, `на паузу внесли вечное мигание — правило покоя его остановило (идёт ${Q.sost.migaet.length})`); }
+{ // своих вечных миганий на паузе может не быть: чтобы мерка доказала себя и правило покоя, вносим одно мигание сами
+  const chto = /svobodno\/(\?|index\.html)/, iz = 'body.pokoj #menu.on', plyus = '<style>@keyframes proba_mig { to { opacity: .9; } } #menu.on { animation: proba_mig 1s infinite alternate; }</style>';
+  { const Q = await zamer({ podmena: { chto, iz, na: iz, plyus } }); nado(Q.sost.pokoj && Q.sost.migaet.length === 0, `на паузу внесли вечное мигание — правило покоя его остановило (идёт ${Q.sost.migaet.length})`); }
   const P = await zamer({ podmena: { chto, iz, na: 'body.netpokoya #menu.on', plyus } }); samo(P.sost.migaet.length > 0, `страница без правила покоя — на паузе мигает ${P.sost.migaet.join(', ')}, мерка краснеет`); }
 nado(Z.vid.zar.listov === 0 && Z.vid.zar.v_fone, `отдельных листов зарева в кадре боя ${Z.vid.zar.listov} — ноль: зарево сторон считает фон одним проходом`);
 nado(Z.sv.fon.max <= ZAREVO, `тот же кадр боя прежним способом (листы) и новым (в фоне), ${Z.sv.tochek} точек: наибольшая разница ${Z.sv.fon.max} из 255 (не больше ${ZAREVO}), средняя ${Z.sv.fon.sred.toFixed(2)}`);
