@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as SIM from '../../../proby/neon/svobodno/sim.js';
 import { chisla } from '../karty_sluchaj_2312/sito.mjs';
 export { SIM, chisla };
-const N = 120, KLYUCH = 0.012, VSE = 0.67; // лучей на планету; доля лучей, с которой планета — ключ; больше такой доли ключей — место не важно
+const N = 120, KLYUCH = 0.012, VSE = 0.67, MALO = 5; // лучей на планету; доля лучей, с которой планета — ключ; больше такой доли ключей — место не важно; планет меньше MALO — потерял одну, и делать нечего (слепой игрок, 24.12: худшие два поля, старое и новое, оба с четырьмя)
 export function pravilo(k) {
   const P = chisla({ ...k, zakony: [] }), S = SIM.novayaPartiya(P, 7, 0), E = S.doma[1], hodit = (S.kamni || []).some(q => q.w), T = hodit ? [0, 2.5, 5, 7.5, 10, 12.5] : [0], p = [];
   const moj = (d, f) => { const v = d.vlad; d.vlad = 1; const o = f(); d.vlad = v; return o; };
@@ -17,6 +17,7 @@ export function pravilo(k) {
   for (let i = 0; i < 4; i++) for (const d of S.doma) if (sh[d.id] === i) for (const c of pl) if (sh[c.id] > i + 1 && vid(d, c)) sh[c.id] = i + 1;
   if (sh.slice(2).some(x => x > 4)) p.push('не дойти');
   if (sh.filter(x => x === 1).length < 2) p.push('начало одно');
+  if (pl.length < MALO) p.push('планет мало');
   const kk = kl.map(x => ({ ...x, sh: sh[x.id] })), rod = new Set(kk.map(x => [x.sh, x.pryam < 0.3, x.vrem < 1, x.n > 9].join()));
   if (kk.length > 1 && rod.size < 2) p.push('ключи одинаковы');
   if (hodit && !kk.some(x => x.vrem < 1)) p.push('камень не при деле');
