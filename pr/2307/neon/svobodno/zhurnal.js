@@ -32,4 +32,4 @@ export function ruka(tekst) {
   if (!pauzy.length) return null; pauzy.sort((a, b) => a - b);
   return { hod_s: okr(pauzy[Math.floor(pauzy.length / 2)]), partij: pauzy.length, uzly };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5c14d14'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8a21a50'] = 1;
