@@ -61,4 +61,4 @@ export function sozdatSet(cv, G, K, rnd) {
     vzyat(L, bl, 13, [['p', 3], ['n', 3], ['a', 4], ['b', 3]]); obsh(L); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bi); g.drawElements(g.TRIANGLES, nl, tip, 0); vzyat(P, bt, 7, [['p', 3], ['a', 4]]); obsh(P); g.drawArrays(g.POINTS, 0, nt); g.blendEquation(g.FUNC_ADD); vzyat(Hl, bt, 7, [['p', 3], ['a', 4]]); obsh(Hl); g.drawArrays(g.POINTS, 0, nt); };
   return E;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5f805c9'] = 1;

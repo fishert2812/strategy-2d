@@ -4,10 +4,10 @@
 //   pole — snimok(S, radius), liniya — L.itog(S, P) (оба — posled_liniya.js), blizhe — сейчас, blizheProshl — лучшее за прошлые попытки, ostalos, podryad — поражений подряд в этом бою; у поражения вместе с этим }
 // vid(s) вернёт false и ничего не покажет там, где итога нет: бои 1–5, пока не взяты, и победа в бою 80 (дальше «Первый вход» и «Конец похода»).
 // Касания: 'glav' + номер следующего боя, 'eshche', 'novoe', 'drugoe', 'domoj', 'projdennye'. Главная кнопка шлёт то, что на ней написано.
-import { holst } from './holst_ekranov.js?b=cd3dd32';
-import { berechKasanie } from './kasanie.js?b=cd3dd32';
-import { KONTUR } from './znaki_nabor.js?b=cd3dd32';
-for (const f of ['ekran_dvoih.css?b=cd3dd32', 'ekran_itog.css?b=cd3dd32']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=5f805c9';
+import { berechKasanie } from './kasanie.js?b=5f805c9';
+import { KONTUR } from './znaki_nabor.js?b=5f805c9';
+for (const f of ['ekran_dvoih.css?b=5f805c9', 'ekran_itog.css?b=5f805c9']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + new URL(import.meta.url).search, import.meta.url).href; /* стиль с тем же номером версии, что и модуль: телефон не возьмёт старый из запаса */ document.head.append(l); }
 const dolya = v => Math.max(0, Math.min(1, v)), pl = v => (v = dolya(v), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q, mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const KORONA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${KONTUR.crown.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 
@@ -113,4 +113,4 @@ export function sozdat(c) {
       kor.classList.remove('vhod', 'bere'); kor.hidden = false; telo.add('itg'); W = H = 0; sobratPuti(); nad = podLiniej(); telo.toggle('itpor', !n.pobeda); if (c.metka && n.pole) for (const d of n.pole.doma) if (d.tip === 'hq') { const e = c.metka(d.id); if (e) { cifry.push({ e, bylo: e.style.fontSize, px: parseFloat(getComputedStyle(e).fontSize), stalo: K.cifra[sv.pochti && y && d.vlad === 2 && d.id !== y.id ? 1 : 0] }); e.classList.add('itya'); } } razmer(); zvuki(); kadr(); return true; },
     vhod(pole, dalshe) { X = holst(); const t = chas(); if (!X) { ubrat(); dalshe(); return; } const m = (B.ya_y - B.drug_y) * H / (2 * B.yadro), y = (B.ya_y + B.drug_y) / 2 * H; tela = (pole ? pole.doma : []).filter(d => d.tip !== 'hq').map(d => ({ x: W / 2 + d.x * m, y: y - d.y * m, r: (d.r || .62) * m * .95, vlad: d.vlad | 0, znak: d.znak, chislo: d.chislo })); X.otkryt(kor, t); X.razmer(W, H); X.P.zabyt(); vhodT = t; gotovo = dalshe; kor.classList.add('vhod'); oreol.forEach(e => { e.style.opacity = 0; }); if (!kadrT && !c.stop) kadrT = requestAnimationFrame(kadr); },
     zakryt() { if (kor.hidden) return; if (!vhodT && st) { X = holst(); if (X) X.zapomnit(...yadraNa(0), chas()); } ubrat(); kor.hidden = true; st = null; vhodT = 0; gotovo = null; cancelAnimationFrame(kadrT); kadrT = 0; } }; } // закрыли — следующий экран поднимет клетки с их мест на этом
-;(globalThis.__sb || (globalThis.__sb = {}))['cd3dd32'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5f805c9'] = 1;
