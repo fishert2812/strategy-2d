@@ -19,7 +19,7 @@ export const RAZMETKA = `
   <div class="pan p_vdvoem">
     <div class="ryad druzya"></div>
     <div class="ryad polya"></div>
-    <button class="gl dr vyzvat"><b></b><i></i></button>
+    <button class="gl drg vyzvat"><b></b><i></i></button>
   </div>
   <div class="pan p_igry"><div class="setka igry"></div></div>
   <nav class="taby">
