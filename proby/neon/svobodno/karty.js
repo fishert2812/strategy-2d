@@ -7,7 +7,9 @@ import { rng } from './sim.js';
 
 // «Ясное поле» (sv_yasno): случайный бой берёт поля, которые роботы приняли без законов, и без «Лифта» (первый залп через портал сразу бил в чужое Ядро); законы этих полей снимает sluchaj.js. Список и секунды к нему — karty.json → yasno.
 // Поля с замыслом (sv_zamysel): свой список зёрен, у каждого поля есть ключи — места, откуда достают чужое Ядро
-export const sZamyslom = KJ => KJ.zamysel && KJ.zamysel.boj ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.zamysel.boj }, sek: { ...KJ.sek, boj: KJ.zamysel.sek } } : KJ;
+// С порталом-пушкой (pushka) поля «Норы» уходят: их роботы мерили с прямым порталом. Вместо них — поля самой пушки: vertushka_polya.js кладёт их в запас зёрнами между запасами старых карт и новых
+export const sZamyslom = (KJ, pushka = false) => { const Z = KJ.zamysel; if (!Z || !Z.boj) return KJ; const nory = Object.keys(Z.vidy).indexOf('nory'), n = Object.keys(Z.vidy).length, B = [], T = [], vz = (z, s) => { B.push(z); T.push(s); }; Z.boj.forEach((z, i) => { if (!pushka || z % n !== nory) vz(z, Z.sek[i]); }); if (pushka) KJ.zapas.boj.forEach((z, i) => { if (z > 990000 && z < 1000000) vz(z, KJ.sek.boj[i]); });
+  return { ...KJ, zapas: { ...KJ.zapas, boj: B }, sek: { ...KJ.sek, boj: T } }; };
 export const yasnyj = KJ => KJ.yasno ? { ...KJ, zapas: { ...KJ.zapas, boj: KJ.yasno.boj }, sek: { ...KJ.sek, boj: KJ.yasno.sek } } : KJ;
 const okr = x => Math.round(x * 100) / 100 + 0, YADRO = 5.6, R_PL = 0.74, KRAJ = 3.55, PI = Math.PI;
 const dal = (a, b, x, y) => Math.hypot(a - x, b - y);

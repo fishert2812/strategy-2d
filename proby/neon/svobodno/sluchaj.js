@@ -4,15 +4,15 @@
 import { sozdat as sozdatKarty, yasnyj, sZamyslom } from './karty.js';
 import { sozdat as sozdatDalshe } from './dalshe.js';
 const PAMYAT = 'neon_karty', NACHATA = 'neon_karta_boj', ZHDET = 'neon_sohr_sl'; // NACHATA — карта, которую показали и не доиграли: перезагрузка и «Домой» её не теряют. PAMYAT — последние зёрна этого телефона: новая карта на них не похожа
-export function sozdat({ KJ: KJ0, yasno = false, zamysel = false, bezZakonov = false, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk, zapisatBoj, kopiya = () => {} }) {
-  const KJ = zamysel ? sZamyslom(KJ0) : yasno ? yasnyj(KJ0) : KJ0, K = sozdatKarty(KJ), dalshe = sozdatDalshe({ K, KJ, hran, zapisat: zapisatBoj }); let kn = null, zhdu = null, tochka = null; // tochka — бой открыт точкой на сети: одно поле до ухода домой, кнопки «другая карта» нет
+export function sozdat({ KJ: KJ0, yasno = false, zamysel = false, pushka = false, bezZakonov = false, D, novaya, partiya, S, P, vid, hran, ik, txt, zvuk, zapisatBoj, kopiya = () => {} }) {
+  const KJ = zamysel ? sZamyslom(KJ0, pushka) : yasno ? yasnyj(KJ0) : KJ0, K = sozdatKarty(KJ), dalshe = sozdatDalshe({ K, KJ, hran, zapisat: zapisatBoj }); let kn = null, zhdu = null, tochka = null; // tochka — бой открыт точкой на сети: одно поле до ухода домой, кнопки «другая карта» нет
   const pov = zerno => { const k = K.karta(zerno), zak = yasno ? [] : k.zakony /* правила 17 декабря: поле то же, закона нет */, stol = zak.find(z => D.opyty.some(o => o.k === z && o.zakon)) || ''; // закон стола (ветер, ком…) игра берёт как zakon, законы выстрела — галочками zk
     return { semya: zerno % 1e9, stupen: KJ.igra.stupen, uzel: 0, zakon: stol, stol: '', ur: 0, karta: zerno, imyaKarty: k.imya, pole: { doma: k.doma, sv: k.sv, yadro: k.yadro }, zk: zak.filter(z => z !== stol) }; };
   function nachat(zerno = null, sohrS = null) { if (tochka) hran(ZHDET, 0); /* новый бой на этом месте стирает прежний */ if (tochka && zerno == null) zerno = tochka.zerno; if (zerno == null && !zhdu && !partiyaKarty()) { zerno = hran(NACHATA) || null; if (zerno != null && (!K.karta(zerno) || (yasno || zamysel) && !KJ.zapas.boj.includes(zerno))) zerno = null; /* поле ушло из запаса после обновления: берём новое, а не пустой экран */ } const ist = hran(PAMYAT) || []; if (zerno == null) { zerno = K.sleduyushchaya(ist, 'boj', Math.floor(Math.random() * 2 ** 32), { bezZakonov }); /* проба одного закона: карта без своих законов */ hran(PAMYAT, [...ist, zerno].slice(-KJ.dalshe)); }
     novaya(sohrS ? { ...pov(zerno), sohrS } : pov(zerno)); zhdu = S(); if (!zhdu.poslano) zhdu.zhdet = vystrel; if (!tochka) hran(NACHATA, zerno); knopka(); return zerno; }
   const partiyaKarty = () => { const p = partiya(); return p && p.karta != null; };
   const stoit = () => !!(zhdu && zhdu === S() && !zhdu.poslano && !zhdu.itog);
-  function knopka() { if (!kn) { kn = document.createElement('button'); kn.id = 'peremeshat'; kn.setAttribute('aria-label', txt('karty.drugaya')); kn.innerHTML = ik('cycle'); document.body.appendChild(kn);
+  function knopka() { if (!kn) { kn = document.createElement('button'); kn.id = 'peremeshat'; kn.setAttribute('aria-label', txt('karty.drugaya')); kn.innerHTML = ik('../pauza2/pauza_ik/shuffle'); /* тот же знак, что у «Другое поле» в паузе */ document.body.appendChild(kn);
       kn.addEventListener('click', e => { e.stopPropagation(); if (!stoit()) return; kn.classList.remove('krut'); void kn.offsetWidth; kn.classList.add('krut'); zvuk(); nachat(); }); }
     kn.classList.toggle('on', stoit() && !tochka); }
   // первый выстрел: бой начинается с нуля, а камни остаются там, где их видит палец

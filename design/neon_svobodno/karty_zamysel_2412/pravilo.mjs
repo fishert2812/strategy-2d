@@ -7,7 +7,7 @@ export { SIM, chisla };
 const N = 120, KLYUCH = 0.012, VSE = 0.67, MALO = 5; // лучей на планету; доля лучей, с которой планета — ключ; больше такой доли ключей — место не важно; планет меньше MALO — потерял одну, и делать нечего (слепой игрок, 24.12: худшие два поля, старое и новое, оба с четырьмя)
 const OTKR = JSON.parse(readFileSync(new URL('../../../proby/neon/svobodno/karty.json', import.meta.url))).zamysel.otkrytye;
 export function pravilo(k) { const otkryto = OTKR.includes(k.lico.b); // открытое поле: стен мало, все видят всех, и место решает план; про него спрашивают роботы (dvaPlana)
-  const P = chisla({ ...k, zakony: [] }), S = SIM.novayaPartiya(P, 7, 0), E = S.doma[1], hodit = (S.kamni || []).some(q => q.w), T = hodit ? [0, 2.5, 5, 7.5, 10, 12.5] : [0], p = [];
+  const P = chisla({ ...k, zakony: [] }); if (P.svob) delete P.svob.vertushka; /* «Норы» отобраны с прямым порталом; с порталом-пушкой игра их не даёт (sZamyslom) */ const S = SIM.novayaPartiya(P, 7, 0), E = S.doma[1], hodit = (S.kamni || []).some(q => q.w), T = hodit ? [0, 2.5, 5, 7.5, 10, 12.5] : [0], p = [];
   const moj = (d, f) => { const v = d.vlad; d.vlad = 1; const o = f(); d.vlad = v; return o; };
   const vidit = d => moj(d, () => { let s = 0, vr = 0, pr = 0; for (const t of T) { let n = 0; for (let a = 0; a < N; a++) if (SIM.luch(S, P, d, d.x + 4 * Math.cos(a * 2 * Math.PI / N), d.y + 4 * Math.sin(a * 2 * Math.PI / N), -1, null, t).dom === 1) n++; s += n; if (n) vr++; if (SIM.luch(S, P, d, E.x, E.y, -1, null, t).dom === 1) pr++; } return { id: d.id, n: d.n, shir: s / T.length / N, vrem: vr / T.length, pryam: pr / T.length }; });
   const pl = S.doma.filter(d => d.id > 1), kl = pl.map(vidit).filter(x => x.shir >= KLYUCH);
