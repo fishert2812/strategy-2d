@@ -74,5 +74,5 @@ async function ekran(E) {
     nado(podmena && s.kadrov >= KADROV_MIN && s.kas >= 20 && s.H.length > 0 && s.dolya < DOLYA, `самопроверка: ${E.im}, экономия возвращена${podmena ? '' : ' НЕ БЫЛА: строка в ' + E.fajl + ' не найдена, поправь staryj'} — ${slovo(s)}, обязано быть меньше ${DOLYA}`);
   } catch (e) { nado(false, `${E.im}: ${String(e.message || e).split('\n')[0]}`); } finally { await c.close(); }
 }
-for (const E of EKRANY) await ekran(E);
+const MN = (await import('./test_pom_galki.mjs')).vkl('sv_menyu'); for (const E of EKRANY) { if (MN && E.fajl === 'ekran_projdennye.js') { console.log('  пропущен: «Пройденные бои» — экран снят вместе с включением меню «вся сеть» (галочка sv_menyu стоит); к пройденным боям ведёт узел сети и «Переиграть»'); continue; } await ekran(E); }
 await b.close(); console.log(plokho.length ? `ПРОВАЛ test_svob_palec: ${plokho.length}` : 'ок test_svob_palec'); process.exit(plokho.length ? 1 : 0);

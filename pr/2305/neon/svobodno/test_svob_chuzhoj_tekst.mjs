@@ -7,7 +7,7 @@
 //    его зов, список друзей; потом он входит по моей ссылке («привет» с pa), пока я на главном.
 // Самопроверка: А — убрана только чистка экранов (esc): места из 2 и 3 обязаны пропустить разметку; Б — убраны все три слоя: в каждом месте из 4 обязана встать картинка друга, а где имя не режется — сработать его код.
 // Запуск: PW=…/playwright/index.mjs node test_svob_chuzhoj_tekst.mjs <адрес игры>; BEZ_SAMO=1 — без самопроверки.
-import { EK, VDV, derzhat } from './most_ruka.mjs';
+import { EK, VDV, derzhat, vMenyu } from './most_ruka.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U0 = process.argv[2] + '?svyaz=vkladki&test=1';
 const ZLO = '<img src=x onerror=v=1>', ZID = 'zz"><img src=x onerror=v=1>'; let provalov = 0, vsego = 0;
 const ok = (t, v, q = '') => { vsego++; if (!v) provalov++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); };
@@ -36,7 +36,7 @@ const SK = '.dv.sk:not([hidden])';
 // В настоящем ящике хранимое письмо приходит сразу. Здесь показываем связи её же ключи без приставки — как это сделает починка vkladki.
 const HRAN = () => { const k = Object.keys; Object.keys = o => o === window.localStorage ? k(o).map(x => x.replace(/^sv_/, '')) : k(o); };
 // «Вдвоём» с главного экрана касанием. Новый главный экран грузится позже прежнего дома: при его галочке (метка glvk на теле) ждём его строку, а не кнопку прежнего дома под ним.
-const vdvoem = async p => { const k = await p.waitForFunction(v => { const vidno = e => e && e.getClientRects().length > 0, s = document.querySelector('button[data-m="drug"]'); if (!window.__onlajn || !s) return false; return document.body.classList.contains('glvk') ? vidno(document.querySelector(v)) && v : vidno(s) && 'button[data-m="drug"]'; }, VDV, { timeout: 60000 }).then(h => h.jsonValue()); await p.waitForTimeout(350); await p.click(k); };
+const vdvoem = async p => { const k = await vMenyu(p) ? '' : await p.waitForFunction(v => { const vidno = e => e && e.getClientRects().length > 0, s = document.querySelector('button[data-m="drug"]'); if (!window.__onlajn || !s) return false; return document.body.classList.contains('glvk') ? vidno(document.querySelector(v)) && v : vidno(s) && 'button[data-m="drug"]'; }, VDV, { timeout: 60000 }).then(h => h.jsonValue()); if (k) { await p.waitForTimeout(350); await p.click(k); } };
 const pozvat = async p => { await vdvoem(p); await vid(p, 'D1 D2 D5', 15000); await p.waitForTimeout(400); await p.click(EK + ' [data-k="glav"]'); await p.waitForFunction(() => window.__slal && window.__onlajn.sost().kod, null, { timeout: 15000 }); return p.evaluate(() => window.__onlajn.sost().kod); };
 
 // 2 и 3. Память, ссылка и сами экраны: одна вкладка, друга за ней нет.

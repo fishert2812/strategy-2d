@@ -2,10 +2,10 @@
 // Что показать, решает по фактам игры; касания превращает в действия. Там, где итога нет (бои 1–5, первое поле стража, конец похода), поле само уходит и приходит следующее.
 // o: { K — ekran_itog.json, yaz, hran, BL — blok.js, luch, vPx, radius, znak(тип), metka(id), znaki(да), ton, shoroh, drozh, S(), P(), partiya(), vzyato(), chto() — чем кончился бой похода, prichina() — слова конца, если Ядро не взято (бой на время), 
 //   luchshee(b|null) — прежнее лучшее время, pohod() — первый не взятый бой, blok(b) — взятый бой ещё раз, eshchePole() — то же случайное поле, novoePole() → Promise<да|нет>, domoj(), stoj(да) — бой стоит, gotovo() }
-import { sozdat } from './ekran_itog.js?b=ba86f77';
-import { nuzhen as nuzhenFinal } from './final_igry.js?b=ba86f77';
-import { sozdatLiniyu, snimok } from './posled_liniya.js?b=ba86f77';
-import { vzyatoBoev, dalnih } from './glavnyj_igry.js?b=ba86f77';
+import { sozdat } from './ekran_itog.js?b=089c1d5';
+import { nuzhen as nuzhenFinal } from './final_igry.js?b=089c1d5';
+import { sozdatLiniyu, snimok } from './posled_liniya.js?b=089c1d5';
+import { vzyatoBoev, dalnih } from './glavnyj_igry.js?b=089c1d5';
 // Бой похода по номеру 1–80: тем же шагом, каким поход идёт сам
 export function bojPoNomeru(BL, n) { let b = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }; for (let i = 1; i < n; i++) { b = BL.posle(b, true).sost; if (b.faza) b = BL.posle(b, true).sost; } return b; }
 const SCHET = 'neon_itog_schet', zhdat = s => new Promise(f => setTimeout(f, s * 1000)), telo = document.body.classList;
@@ -42,9 +42,10 @@ export function sozdatItog(o) {
   function kasanie(chto, n) { if (zanyat || !tek) return; const z = tek, vz = o.vzyato();
     if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b) : o.pohod());
     else if (chto === 'novoe' || chto === 'drugoe' || chto === 'glav' && n > K.pohod) vBoj(o.novoePole); // «Другое поле» после трёх поражений: случайное поле, бой похода ждёт
+    else if (chto === 'glav' && n > vz && o.cherezSet && o.cherezSet()) domoj(); /* меню «вся сеть»: в следующий бой ведёт оно — вылет из взятой звезды в сеть и нырок в следующую */
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
     else if (chto === 'projdennye' && o.projdennye) { domoj(); o.projdennye(z.nomer); } // «Пройденные бои» открываются на бою, с которого пришли
     else domoj(); }
   return { konec, snyat, pokazat, ujti: () => { if (EI.otkryt()) { EI.zakryt(); chisto(); } }, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['ba86f77'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['089c1d5'] = 1;
