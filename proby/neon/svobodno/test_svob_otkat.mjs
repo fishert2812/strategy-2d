@@ -31,7 +31,7 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
   await ctx.close(); return { r, osh }; }
 const plokho = [], nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
 const sum = q => q.r.reduce((a, x) => a + x.pozdno + x.otbito, 0); let st = await para(false), igr = 1;
-if (!sum(st) && !st.osh.length) { const v = await para(false); igr++; st = { r: st.r.map((x, i) => ({ ...x, pozdno: x.pozdno + v.r[i].pozdno, otbito: x.otbito + v.r[i].otbito, otkatov: x.otkatov + v.r[i].otkatov })), osh: v.osh }; } // исправления редки (1–4 за 25 с): при нуле — вторая партия
+while (!sum(st) && !st.osh.length && igr < 4) { const v = await para(false); igr++; st = { r: st.r.map((x, i) => ({ ...x, pozdno: x.pozdno + v.r[i].pozdno, otbito: x.otbito + v.r[i].otbito, otkatov: x.otkatov + v.r[i].otkatov })), osh: v.osh }; } // исправления редки (0–5 за 25 с; замер 24.12: ноль в двух партиях подряд бывает): при нуле ещё партия, всего до 4; без сверки их нет ни в одной
 nado(!st.osh.length, `ошибок страницы нет: ${st.osh.slice(0, 2).join(' | ')}`);
 nado(st.r[0].otkatov + st.r[1].otkatov > 0, `при опоздании ${ZD} мс откаты идут (хозяин откатывается редко: его ходы — правда поля): хозяин ${st.r[0].otkatov}, друг ${st.r[1].otkatov}`);
 console.log(`  хозяин: показано поздно ${st.r[0].pozdno}, отбито ${st.r[0].otbito}; друг: показано поздно ${st.r[1].pozdno}, отбито ${st.r[1].otbito}`);
