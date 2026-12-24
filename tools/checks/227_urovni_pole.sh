@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# вес: 131
 # urovni_pole (test_urovni_pole): уровень блока играет своё авторское поле, цель и законы из urovni.json (Роман 05.12).
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

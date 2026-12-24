@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_drugoe_pole (test_svob_drugoe_pole): «Другое поле» каждый раз ставит новое поле; «Домой» со случайного поля и «Продолжить» возвращают в него; без ждущего поля «Играть» ведёт в поход.
-# вес: 75
+# вес: 105
 # Самопроверка внутри теста: прежний вызов «то же поле» и главный экран, который не видит ждущий бой, обязаны дать красное. АРИЗ: design/neon_svobodno/karty_sluchaj_2312/ariz_karty_sluchaj_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
