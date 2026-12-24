@@ -1,6 +1,7 @@
 // Экран режимов: фон, планеты и свет (искры, лучи, кольца). Правил здесь нет. Три вызова рисования на кадр: фон, планеты, свет.
 import * as THREE from '../../../zaplyv/three.module.min.js';
-import { sozdatTkanRezhima } from './tkan_rezhima.js?b=b55caef';
+import { sozdatTkanRezhima } from './tkan_rezhima.js?b=7eb6c93';
+import { sozdatKartu } from './karta_seti.js?b=7eb6c93';
 
 export const CVET = [[0.56, 0.54, 0.74], [0.1, 0.89, 1.0], [1.0, 0.24, 0.5]];
 const SHUM = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -53,10 +54,10 @@ export function sozdat(koren, P, chetkost = 1.5, hoz = null) {
   const sotkat = () => { const e = d => { const q = V.naEkran(d.x, d.y); return [q.x / V.W, q.y / V.W, d.R * V.m / V.W]; }, z = pole.pl.find(d => d.tip === 2); tkan.zovi({ k: pole.k, doma: pole.pl.map(e), zvezda: z ? e(z) : [0.5, V.H / V.W / 2], steny: [-1, 1].map(s => V.naEkran(s * P.shir / 2, 0).x / V.W), v: V.H / V.W }, (holst, s) => { if (tkT) tkT.dispose(); tkT = new THREE.CanvasTexture(holst); tkT.generateMipmaps = false; tkT.minFilter = THREE.LinearFilter; kop.uniforms.k.value = tkT; poyav = s; if (!yarko) tkS = performance.now(); if (V.gotov) V.gotov(); }, () => { kop.uniforms.k.value = cel.texture; tkT = null; poyav = 1; tkS = 0; pole.staryj = true; }); };
   // Новое поле: k — игра, pl — планеты экрана. Фон темнеет и проступает заново: сеть сходится к новому полю
   // Сеть под боем отвечает на захват (АРИЗ design/neon_svobodno/ariz_set_pod_boem_2412.md): V.setK = { dal, sila, volna_s, tochek } или null. Карта считается только пока идёт волна цвета; в покое не трогается
-  let setM = null, setS = [], setN = 0; const setKarta = (planety, K, dt) => { let nado = setN !== planety.length; setN = planety.length; planety.forEach((d, i) => { const q = setS[i] || (setS[i] = { v: d.vlad, s: d.vlad, r: 1 }); if (q.v !== d.vlad) { q.s = q.v; q.v = d.vlad; q.r = 0; } /* s — прежний хозяин: его цвет плавно уступает новому, без скачка */ if (q.r < 1) { q.r = Math.min(1, q.r + dt / K.volna_s); nado = true; } });
+  let setM = null, setS = [], setN = 0; const setV = sozdatKartu(); /* веса точек карты считаются один раз на планету и размер (karta_seti.js) */ const setKarta = (planety, K, dt) => { let nado = setN !== planety.length; setN = planety.length; planety.forEach((d, i) => { const q = setS[i] || (setS[i] = { v: d.vlad, s: d.vlad, r: 1 }); if (q.v !== d.vlad) { q.s = q.v; q.v = d.vlad; q.r = 0; } /* s — прежний хозяин: его цвет плавно уступает новому, без скачка */ if (q.r < 1) { q.r = Math.min(1, q.r + dt / K.volna_s); nado = true; } });
     const tw = K.tochek, th = Math.max(2, Math.round(tw * V.H / V.W)); if (!setM || setM.image.width !== tw || setM.image.height !== th) { if (setM) setM.dispose(); setM = new THREE.DataTexture(new Uint8Array(tw * th * 4), tw, th, THREE.RGBAFormat); setM.minFilter = setM.magFilter = THREE.LinearFilter; kop.uniforms.m.value = setM; nado = true; } kop.uniforms.ms.value = K.sila; kop.uniforms.mp.value = K.potolok; kop.uniforms.mk.value = K.kraj; if (!nado) return;
-    const G = planety.flatMap((d, i) => { const q = setS[i], c = V.naEkran(d.x, d.y), e = V.naEkran(d.x + d.R, d.y), z = q.r * q.r * (3 - 2 * q.r), R = Math.abs(e.x - c.x) * K.dal; return [q.v && z > 0.01 ? [c.x, c.y, R, CVET[q.v], z] : null, q.s && z < 0.99 ? [c.x, c.y, R, CVET[q.s], 1 - z] : null]; }).filter(Boolean), m = setM.image.data;
-    for (let j = 0, n = 0; j < th; j++) for (let i = 0; i < tw; i++, n += 4) { const x = (i + 0.5) / tw * V.W, y = (1 - (j + 0.5) / th) * V.H; let r = 0, g = 0, b = 0, a = 0; for (const p of G) { const w = 1 - Math.hypot(x - p[0], y - p[1]) / p[2]; if (w > 0) { const f = w * w * p[4]; r += p[3][0] * f; g += p[3][1] * f; b += p[3][2] * f; a += f; } } const k = a > 0 ? 255 / a : 0; m[n] = r * k; m[n + 1] = g * k; m[n + 2] = b * k; m[n + 3] = Math.min(1, a) * 255; } setM.needsUpdate = true; };
+    const G = planety.flatMap((d, i) => { const q = setS[i], c = V.naEkran(d.x, d.y), e = V.naEkran(d.x + d.R, d.y), z = q.r * q.r * (3 - 2 * q.r), R = Math.abs(e.x - c.x) * K.dal; return [q.v && z > 0.01 ? [c.x, c.y, R, CVET[q.v], z, i] : null, q.s && z < 0.99 ? [c.x, c.y, R, CVET[q.s], 1 - z, i] : null]; }).filter(Boolean);
+    setV.schitat(setM.image.data, tw, th, V.W, V.H, G); setM.needsUpdate = true; };
   V.pole = (k, pl) => { pole = { k, pl }; setS = []; yarko = 0; if (tkT) tkT.dispose(); tkT = null; sotkat(); };
   V.vPole = hoz ? hoz.vPole : (x, y) => ({ x: (x - V.W / 2) / V.m, y: (V.H / 2 - y) / V.m }); V.naEkran = hoz ? hoz.naEkran : (x, y) => ({ x: V.W / 2 + x * V.m, y: V.H / 2 - y * V.m });
   // Свет кадра: положить одно пятно. yarch больше 1 — почти белое.
@@ -75,4 +76,4 @@ export function sozdat(koren, P, chetkost = 1.5, hoz = null) {
   V.fonFormy = () => { const i = tkT && tkT.image; return i ? i.width / i.height : null; }; /* для проверки: какой формы картина на экране; null — запасной фон */
   V.vidno = v => { pl.m.visible = sv.m.visible = fon.visible = v; }; /* гость: хозяин прячет вид, когда бой рисуется по-старому */
   V.razmer(); return V; }
-;(globalThis.__sb || (globalThis.__sb = {}))['b55caef'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7eb6c93'] = 1;
