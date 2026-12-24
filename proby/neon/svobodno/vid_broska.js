@@ -12,18 +12,19 @@ export function sozdatVidBroska(h) { // h: { renderer, scene, cam, razmer() → 
     D.forEach(q => q && poId.set(q.d.id, q)); V.pole(K.fon, D.filter(Boolean)); };
   return {
     // кадр боя: vidy — прежние виды планет по местам S.doma, voinI — прежняя пачка искр, staroe — прежний фон (листы, которые в новом виде не нужны)
-    kadr(S, P, dt, vidy, voinI, staroe) { const K = P.svob.vid.brosok; if (!V) V = sozdat(null, { shir: P.pole.shir, vys: P.pole.vys }, 1.5, { renderer: h.renderer, scene: h.scene, kam: h.cam, poryadok: K.poryadok, razmer: h.razmer, naEkran: h.naEkran, vPole: h.vPole });
+    kadr(S, P, dt, vidy, voinI, staroe, otzyv) { const K = P.svob.vid.brosok; if (!V) V = sozdat(null, { shir: P.pole.shir, vys: P.pole.vys }, 1.5, { renderer: h.renderer, scene: h.scene, kam: h.cam, poryadok: K.poryadok, razmer: h.razmer, naEkran: h.naEkran, vPole: h.vPole });
       if (!bylo) { V.vidno(true); bylo = true; } if (S !== Sb || D.length !== S.doma.length) novoePole(S, P, K); spryatano = [];
       for (const q of D) { if (!q) continue; const d = q.d, v = vidy[q.i]; if (d.vlad !== q.vlad) { q.byl = q.vlad; q.vlad = d.vlad || 0; q.zal = 0; q.zug = q.udUg; } /* новый цвет заливает планету от места удара */
-        q.x = d.x; q.y = d.y; q.R = h.radius(d) * K.telo; q.en += (Math.min(1, d.n / (q.tip ? K.polno[1] : K.polno[0])) - q.en) * Math.min(1, dt * 6); q.ud = Math.max(0, q.ud - dt * 3); q.zal = Math.min(1, q.zal + dt * K.zaliv); q.svetit = Math.max(0, q.svetit - dt * 2.4);
+        q.x = d.x; q.y = d.y; q.R = h.radius(d) * K.telo; q.en += (Math.min(1, d.n / (q.tip ? K.polno[1] : K.polno[0])) - q.en) * Math.min(1, dt * 6); q.ud = Math.max(0, q.ud - dt * 3); q.zal = Math.min(1, q.zal + dt * K.zaliv); q.svetit = Math.max(0, q.svetit - dt * 2.4); q.son = q.vlad ? 0 : K.nichya_son; /* ничьи тише: свои и чужие горят ярче */
+        const oz = otzyv && otzyv[d.id]; if (oz) { const C = K.cel, r = q.R * C.r; V.svet(q.x, q.y, 0, r, r, CVET[oz[1]] || CVET[1], C.yarko * Math.min(1, oz[0]), 1); q.svetit = Math.max(q.svetit, C.svetit); } /* цель под прицелом отвечает толстым кольцом цвета стрелка, как выбранная цель в «Броске»: прежний отклик жил в теле и ореоле, которых в кадре нет */
         if (v) for (const k of K.pryatat) pryach(v[k]); }
-      const nov = new Map(), I = K.iskra; for (const w of S.voiny) { const p = mesta.get(w.id); let a, sk = 0; if (p && (p[0] !== w.x || p[1] !== w.y)) { a = Math.atan2(w.y - p[1], w.x - p[0]); sk = dt > 0 ? Math.hypot(w.x - p[0], w.y - p[1]) / dt : 0; nov.set(w.id, [w.x, w.y, a, sk]); } else { a = p ? p[2] : Math.atan2(w.uy || 0, w.ux || 0); sk = p ? p[3] : 0; nov.set(w.id, [w.x, w.y, a, sk]); }
-        V.svet(w.x, w.y, a, I.dlina[0] + Math.min(I.skor_max, sk) * I.dlina[1], I.shir, CVET[w.vlad] || CVET[0], I.yarko); } mesta = nov;
+      const nov = new Map(), I = K.iskra; for (const w of S.voiny) { const bk = ((w.id * 0.6180339) % 1 - 0.5) * 2 * I.razbros; /* залп роем, а не слитной «сосулькой»: каждая искра рисуется чуть сбоку от своего пути; место удара и счёт те же */ const p = mesta.get(w.id); let a, sk = 0; if (p && (p[0] !== w.x || p[1] !== w.y)) { a = Math.atan2(w.y - p[1], w.x - p[0]); sk = dt > 0 ? Math.hypot(w.x - p[0], w.y - p[1]) / dt : 0; nov.set(w.id, [w.x, w.y, a, sk]); } else { a = p ? p[2] : Math.atan2(w.uy || 0, w.ux || 0); sk = p ? p[3] : 0; nov.set(w.id, [w.x, w.y, a, sk]); }
+        V.svet(w.x - Math.sin(a) * bk, w.y + Math.cos(a) * bk, a, I.dlina[0] + Math.min(I.skor_max, sk) * I.dlina[1], I.shir, CVET[w.vlad] || CVET[0], I.yarko); } mesta = nov;
       pryach(voinI); for (const o of staroe) pryach(o); V.kadr(dt, D.filter(Boolean)); },
     // событие боя: удар запоминает, откуда пришла искра; захват даёт брызги цвета захватчика; зеркало отвечает там, где оно уже есть по правилам
     sob(e, P) { if (!V || !bylo) return; const K = P.svob.vid.brosok, q = e.dom != null ? poId.get(e.dom) : null;
       if (e.tip === 'udar' && q) { q.udUg = Math.atan2(q.y - e.y, q.x - e.x); if (e.vlad !== q.vlad) q.ud = Math.min(K.udar[1], q.ud + K.udar[0]); else q.svetit = Math.min(1, q.svetit + K.svoj); }
-      else if (e.tip === 'zahvat' && q) { const b = q.tip ? K.bryzgi.yadro : K.bryzgi.planeta; V.bryzgi(q.x, q.y, b[0], b[1], e.vlad || 0); }
+      else if (e.tip === 'zahvat' && q) { const b = q.tip ? K.bryzgi.yadro : K.bryzgi.planeta; V.bryzgi(q.x, q.y, b[0], b[1], e.vlad || 0); if (q.tip) V.vsp = Math.max(V.vsp, K.vspyshka); /* взято Ядро — фон вспыхивает */ }
       else if (e.tip === 'zerkalo') { V.bryzgi(e.x, e.y, K.stena[0], K.stena[1], e.vlad, e.x > 0 ? Math.PI : 0, 1); V.svet(e.x, e.y, 0, K.stena[2], K.stena[2], CVET[e.vlad], K.stena[3], 2); } },
     razmer() { if (V) V.razmer(); },
     // бой рисуется по-старому (галочку сняли, другой экран): вид гостя гаснет, спрятанное возвращается
