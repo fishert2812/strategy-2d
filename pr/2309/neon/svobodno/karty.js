@@ -2,8 +2,8 @@
 // Случай выбирает не места, а роли: середина, подступ к Ядру, край. Каждую роль играет деталь с замыслом, закон приходит туда, где ему есть работа.
 // Модуль без экрана, сети, часов и Math.random: iPhone и Android по одному зерну получают одно поле. Числа — karty.json.
 // Задаётся нижняя половина поля (y < 0), вторую строят sim.js и svAvtor поворотом (x, y) → (−x, −y): стороны равны по построению.
-import { ZAMYSLY } from './zamysel.js?b=ebfae5e';
-import { rng } from './sim.js?b=ebfae5e';
+import { ZAMYSLY } from './zamysel.js?b=5059da3';
+import { rng } from './sim.js?b=5059da3';
 
 // «Ясное поле» (sv_yasno): случайный бой берёт поля, которые роботы приняли без законов, и без «Лифта» (первый залп через портал сразу бил в чужое Ядро); законы этих полей снимает sluchaj.js. Список и секунды к нему — karty.json → yasno.
 // Поля с замыслом (sv_zamysel): свой список зёрен, у каждого поля есть ключи — места, откуда достают чужое Ядро
@@ -91,9 +91,9 @@ export function sozdat(KJ) {
         const lico = { s, b, f, z: [] }; lico.z = zakony(r, lico); return { lico, imya: S.glavnaya || !(KJ.kraj[f].imya || KJ.podstup[b].imya) ? S.imya : KJ.kraj[f].imya || KJ.podstup[b].imya, m }; } }
     return null; }
   // Карта с замыслом (zamysel.js): зёрна от Z.ot. Место победного удара выбрано раньше, чем стены
-  function smysl(zerno) { const Z = KJ.zamysel, r = rng((zerno ^ 0x5bd1e995) >>> 0); r(); r(); const s = vybor(r, Z.vidy);
-    for (let p = 0; p < 200; p++) { const yx = r() < Z.yadra ? okr((r() < 0.5 ? -1 : 1) * r() * Z.sdvig) : 0, m = master(r, false, yx); m.sv.kamni = []; ZAMYSLY[s](m, Z); if (m.brak() || !godno(m, m.sv.kamni.map(k => k.cx || k.cy ? 'stena' : 'seredina'))) continue;
-      return { lico: { s, b: m.doma.length + (m.sv.zerkala.length ? 'z' : ''), f: 'net', z: [] }, imya: Z.vidy[s].imya, m }; }
+  function smysl(zerno) { const Z = KJ.zamysel, r = rng((zerno ^ 0x5bd1e995) >>> 0), L = Object.keys(Z.vidy), s = L[zerno % L.length], V = Z.vidy[s]; r(); r();
+    for (let p = 0; p < 200; p++) { const yx = r() < V.sdvig[0] ? okr((r() < 0.5 ? -1 : 1) * (0.4 + 0.6 * r()) * V.sdvig[1]) : 0, m = master(r, false, yx); ZAMYSLY[s](m, Z); if (m.brak() || !godno(m, m.sv.kamni.map(k => k.cx || k.cy ? 'stena' : 'seredina'))) continue;
+      return { lico: { s, b: V.rod, f: 'net', z: [] }, imya: V.imya, m }; }
     return null; }
   function karta(zerno, rezhim = 'boj') { zerno = zerno >>> 0; const K = KJ.zamysel && zerno >= KJ.zamysel.ot ? smysl(zerno) : boj(zerno); if (!K) return null; let doma = K.m.doma.map(d => d.slice());
     if (K.lico.z.includes('syurpriz')) { const i = doma.map((d, j) => d[4] && !d[5] ? j : -1).filter(j => j >= 0).pop(); if (i != null) doma.push(...doma.splice(i, 1)); } // подарок игра кладёт на две последние планеты списка: последней обязана быть зеркальная ничья пара
@@ -102,11 +102,18 @@ export function sozdat(KJ) {
   // Рисунок поля — где стоят планеты. Далеко ли один рисунок от другого: до ближайшей планеты в среднем, в клетках; зеркальное поле — то же поле.
   const tochki = k => [[k.yadro, -YADRO], [-k.yadro, YADRO], ...k.doma.flatMap(d => d[4] ? [[d[0], d[1]], [-d[0], -d[1]]] : [[d[0], d[1]]])], odnost = (p, q) => p.reduce((s, x) => s + Math.min(...q.map(y => dal(x[0], x[1], y[0], y[1]))), 0) / p.length;
   const daleko = (a, b) => { const p = tochki(a), q = tochki(b), z = q.map(([x, y]) => [-x, y]); return Math.min(odnost(p, q) + odnost(q, p), odnost(p, z) + odnost(z, p)) / 2; };
+  // Силуэт — что видит глаз: стены и глыбы, то, что ходит, борта с норами, планеты; всё размыто по клеткам. pohozhVid: 1 — та же картина, 0 — ни одного общего пятна; зеркальное поле — то же поле.
+  const vidy = new Map(), SH = 10, VY = 17, siluet = k => { if (vidy.has(k.zerno)) return vidy.get(k.zerno); const W = KJ.zamysel.vid, A = [0, 1, 2, 3].map(() => new Float32Array(SH * VY)), v = { A, B: null };
+    const pyatno = (c, x, y, m) => { for (let j = 0; j < VY; j++) for (let i = 0; i < SH; i++) { const d = dal(x, y, (i - (SH - 1) / 2) * W.kletka, (j - (VY - 1) / 2) * W.kletka); if (d < W.razmyv * 3) A[c][j * SH + i] = Math.max(A[c][j * SH + i], m * Math.exp(-d * d / (2 * W.razmyv ** 2))); } }, oba = (c, x, y, m) => { pyatno(c, x, y, m); pyatno(c, -x, -y, m); };
+    for (const q of k.sv.kamni) { const R = q.R || 0; if (R && q.w) for (let i = 0; i < 12; i++) oba(1, q.cx + R * Math.cos(i * PI / 6), q.cy + R * Math.sin(i * PI / 6), W.hod); else oba(0, q.cx + R * Math.cos(q.f || 0), q.cy + R * Math.sin(q.f || 0), W.stena); }
+    for (const p of k.sv.portaly) for (const q of [p.a, p.b]) oba(2, ...q, W.nora); for (const q of k.sv.zerkala) for (let y = q.y0; y <= q.y1; y += W.kletka) oba(2, q.s * 4.2, y, W.bort); for (const [x, y] of tochki(k)) pyatno(3, x, y, W.planeta);
+    v.B = A.map(L => L.map((_, i) => L[i - i % SH + SH - 1 - i % SH])); vidy.set(k.zerno, v); return v; };
+  const pohozhVid = (a, b) => { const p = siluet(a), q = siluet(b), mera = Q => { let ob = 0, vs = 0; p.A.forEach((L, c) => L.forEach((x, i) => { ob += Math.min(x, Q[c][i]); vs += Math.max(x, Q[c][i]); })); return ob / vs; }; return Math.max(mera(q.A), mera(q.B)); };
   // Следующее зерно из запаса: из 24 случайных берём самое непохожее на прошлые карты; чем карта ближе в истории, тем важнее на неё не походить.
-  function sleduyushchaya(istoriya = [], rezhim = 'boj', sluchaj = 0, { bezZakonov = false, mozhno = null } = {}) { const Z = KJ.zapas[rezhim] || [], r = rng(sluchaj >>> 0); if (!Z.length) return null; const H = istoriya.slice(-KJ.dalshe).reverse().map(z => karta(z, rezhim)).filter(Boolean); let best = null, bz = 1e9;
-    for (let i = 0, n = 0; i < 200 && n < 24; i++) { const z = Z[Math.floor(r() * Z.length)]; if (istoriya.includes(z) && Z.length > KJ.dalshe) continue; const k = karta(z, rezhim); if (!k || bezZakonov && k.zakony.length || mozhno && !mozhno(k)) continue; n++; const c = H.reduce((s, l, j) => s + (pohozhe(k.lico, l.lico) ** 2 + V.risunok * Math.max(0, 1 - daleko(k, l) / V.risunok_kl) ** 2) / (1 + j), 0); if (c < bz) { bz = c; best = z; } }
+  function sleduyushchaya(istoriya = [], rezhim = 'boj', sluchaj = 0, { bezZakonov = false, mozhno = null } = {}) { const Z = KJ.zapas[rezhim] || [], r = rng(sluchaj >>> 0); if (!Z.length) return null; const H = istoriya.slice(-KJ.dalshe).reverse().map(z => karta(z, rezhim)).filter(Boolean); let best = null, bz = 1e9; const Zm = KJ.zamysel, sm = Zm && Z[0] >= Zm.ot, L = sm ? Z.filter(z => { const l = karta(z).lico; return !H.some((h, j) => h.lico.s === l.s && j < Zm.povtor || h.lico.b === l.b && j < (Zm.redko[l.b] || 1)); }) : Z; /* карты с замыслом: ни тот же замысел среди последних, ни тот же род подряд */
+    for (let i = 0, n = 0; i < 200 && n < 24; i++) { const z = L[Math.floor(r() * L.length)]; if (istoriya.includes(z) && Z.length > KJ.dalshe) continue; const k = karta(z, rezhim); if (!k || bezZakonov && k.zakony.length || mozhno && !mozhno(k)) continue; n++; const c = H.reduce((s, l, j) => s + (sm ? pohozhVid(k, l) ** 2 : pohozhe(k.lico, l.lico) ** 2 + V.risunok * Math.max(0, 1 - daleko(k, l) / V.risunok_kl) ** 2) / (1 + j), 0); if (c < bz) { bz = c; best = z; } }
     return best; }
   const otpechatok = (rezhim = 'boj') => { let h = 2166136261; for (const z of KJ.zapas[rezhim] || []) { const s = JSON.stringify(karta(z, rezhim)); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); } return h >>> 0; }; // сверка запаса: любая правка деталей меняет число
-  return { karta, sleduyushchaya, pohozhe, daleko, otpechatok };
+  return { karta, sleduyushchaya, pohozhe, pohozhVid, daleko, otpechatok };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['ebfae5e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5059da3'] = 1;
