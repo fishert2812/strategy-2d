@@ -50,6 +50,7 @@ export function novayaPartiya(D, seed, uroven = 0) {
   if (D.cel && D.cel.tip === 'derzhis') doma[1].n = Math.round(doma[1].n * D.cel.k); // «Продержись»: у соперника в Ядре в k раз больше
   const sv = D.svob ? svobPole(D, seed, doma) : null; // свободный выстрел: камни и портал ставит свой счётчик случая, планеты те же, что без пробы
   const S = { ...(sv || {}), t: 0, doma, voiny: [], sob: [], itog: 0, botT: D.urok && D.urok.son_s != null ? D.urok.son_s : Math.max(D.bot.pervyj_hod_s, D.svob && D.svob.bot ? D.svob.bot.start_s : 0), uroven: Math.max(0, Math.min(D.bot.dumaet_s.length - 1, uroven)), r, sled: 1, poslano: 0, bezRad: -(D.rezh ? D.rezh.razgon_s : 0), podarokT: -99, kombo: 0, komboT: -99, rezhim: '', poslT: -99, zevokDo: -1, zevokSled: 0, volny: [], uzly: [] };
+  if (VT.vkl(D)) VT.polozhit(VT.vkl(D), S, d => rPop(D, d));
   STR.postavit(S, D); ZP.start(S, D);
   if (sn(D)) sn(D).postavit(S, D); // «Сверхновая»: Звезда в середине
   return S;
