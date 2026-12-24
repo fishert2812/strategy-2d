@@ -6,7 +6,8 @@ export function sozdat({ sluchaj = Math.random } = {}) { let Sb = null, zhdat = 
   const mishen = (S, P, d, L) => { const c = L.w && L.w.vert != null && L.dom >= 0 ? S.doma[L.dom] : null; return !c || c.vlad !== 1 ? 0 : c.tip === 'hq' ? 2 : zalp(P, d) * L.w.vsl > c.n + 1 ? 1 : 0; };
   return {
     plan: () => plan,
-    shag(S, P, dt) { const V = vkl(P), B = V && V.bot; if (S !== Sb) { Sb = S; plan = null; zhdat = 0; } if (!B || S.itog || !S.poslano || S.t < B.s) { plan = null; return; }
+    shag(S, P, dt, pohod = false) { const V = vkl(P), B = V && (!pohod || V.bot.pohod) ? V.bot : null; // бой похода подобран без него: там портал — оружие игрока
+      if (S !== Sb) { Sb = S; plan = null; zhdat = 0; } if (!B || S.itog || !S.poslano || S.t < B.s) { plan = null; return; }
       if (plan) { const { d, q } = plan; if (d.vlad !== 2 || zaryad(V, q, S.t) < B.zaryad * 0.5) { plan = null; zhdat = B.pauza_s; return; } // планету отняли или портал разрядили: выстрела не будет
         plan.L = luch(S, P, d, q.x, q.y); if (S.t < plan.at) return; if (mishen(S, P, d, plan.L) || plan.L.dom < 0) poslat(S, P, d.id, -1, false, { x: q.x, y: q.y, cel: -1, rb: B.rb }); plan = null; zhdat = B.pauza_s; return; }
       if ((zhdat -= dt) > 0) return; zhdat = B.shag_s; let best = null;
