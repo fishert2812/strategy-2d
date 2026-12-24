@@ -1,17 +1,16 @@
 // Проба меню «вся сеть»: поход — карта из одной живой вселенной, «Вдвоём» и «Игры» — другие места той же сети.
-import { sozdatSet } from './set.js';
-import { RAZMETKA } from './razmetka.js';
 const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElement(t); if (k) e.className = k; e.innerHTML = h; return e; };
 
 // sozdatMenyu(гнездо, { koren, sost, na }) — меню ничего не знает про бой: зовёт хозяина и ждёт ответа.
-//   sost — { n: взято боёв (после похода 81, 82…), zvuk, prodolzhit: ждёт недоигранный бой, druzya: [{ imya, kod, vSeti, schet: [мои, его] }] }.
+//   yaz — 'ru' или 'en'. sost — { n: взято боёв (после похода 81, 82…), zvuk, prodolzhit: ждёт недоигранный бой, druzya: [{ imya, kod, vSeti, schet: [мои, его] }] }.
 //   na — что зовёт меню: igrat(бой с нуля, повтор), vyzvat(друг, поле), otmena(), duel(друг, поле), pozvat(), igra(ключ), nastrojki().
 //   Ответы хозяина: M.vernulsya({ pobeda }) после боя похода, M.otvetil() когда друг принял зов, M.vernulsyaVdvoem({ pobeda }),
+//   M.sbros() если вместо боя открыт другой экран, M.igrat() — нажать главную кнопку,
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
-export async function sozdatMenyu(gnezdo, { sost, na = {} }) {
+export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ] = await Promise.all(['menyu.json', 'uzly.json'].map(f => fetch(adres(f)).then(r => r.json())));
-const S = K.slova.ru, P = K.put, KM = K.kamera;
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json', 'uzly.json'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
 if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
@@ -85,7 +84,7 @@ const podpisi = () => {
   else { b.textContent = sost.prodolzhit ? S.prodolzhit : S.igrat; const q = boi[sost.n], ds = P.strazhi.find(k => k > sost.n) - 1 - sost.n; i.textContent = sost.n === P.boev - 1 ? S.serdce : q.strazh ? `${S.boj} ${sost.n + 1} · ${S.strazh}` : `${S.boj} ${sost.n + 1} · ${S.do_strazha} ${ds}`; }
   const d = druzya[drug], [vb, vi] = $('.vyzvat').children;
   $('.zag_v').innerHTML = S.vdvoem + (d ? `<div class="sch2"><i>${S.ty}</i><b>${d.schet[0]} : ${d.schet[1]}</b><i></i></div>` : ''); if (d) $('.zag_v .sch2').lastChild.textContent = d.imya;
-  vb.textContent = zhdu ? S.zhdem : d && d.seti ? S.vyzvat : S.ssylkoj; vi.textContent = zhdu ? S.otmena : d && d.seti ? S.polya[pole] : '';
+  mn.classList.toggle('vseti', druzya.some(q => q.seti)); vb.textContent = zhdu ? S.zhdem : d && d.seti ? S.vyzvat : S.ssylkoj; vi.textContent = zhdu ? S.otmena : d && d.seti ? S.polya[pole] : '';
   $('.vyzvat').classList.toggle('zhdu', !!zhdu);
 };
 $('.nachalo').textContent = S.nachalo; let imena = [];
@@ -154,7 +153,7 @@ gl.onclick = () => {
 
 // ——— кадр
 let tp = performance.now();
-let vidno = true;
+let vidno = true, gasnet = 0;
 const kadr = tn => {
   if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } const dt = Math.min(0.05, (tn - tp) / 1000); tp = tn; T0 += dt;
   if (hod) { hod.t += dt; const u = Math.min(1, hod.t / hod.dl), e = plav(u); cam.x = hod.ot.x + (hod.k.x - hod.ot.x) * e; cam.y = hod.ot.y + (hod.k.y - hod.ot.y) * e; cam.s = hod.ot.s * (hod.k.s / hod.ot.s) ** e; hod.f(u); if (u >= 1) { const h = hod; hod = null; Object.assign(cel, h.k); h.konec(); } }
@@ -171,7 +170,9 @@ const poRazmeru = () => { if (vidno) razmer(); }; addEventListener('resize', poR
 mn.classList.add('gotovo'); requestAnimationFrame(kadr);
 return {
   koren: mn, K, boi, cam, cel, get sost() { return sost; }, get druzya() { return druzya; }, smenitTab,
-  pokazat(da = true) { vidno = da; mn.style.display = da ? '' : 'none'; if (da) razmer(); }, skryt() { this.pokazat(false); },
+  // скрыться — плавно: бой проступает сквозь тёплую вспышку нырка, а не встаёт стыком
+  pokazat(da = true) { clearTimeout(gasnet); const st = mn.style; if (da) { vidno = true; st.display = ''; st.transition = 'none'; st.opacity = 1; st.pointerEvents = ''; razmer(); return; } if (!vidno) return; st.transition = `opacity ${K.gasnet_s}s`; st.opacity = 0; st.pointerEvents = 'none'; gasnet = setTimeout(() => { vidno = false; st.display = 'none'; }, K.gasnet_s * 1000); },
+  skryt() { this.pokazat(false); },
   ubrat() { zhiv = false; removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
   obnovit(nov) { Object.assign(sost, nov); sost.n = Math.max(0, sost.n | 0); boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); svetGryaz = true; vybran = null; rasstavit(); podpisatDruzej(); chipy(); podpisi(); if (!zanyat) kamTaba(); },
   // бой похода кончился: победа в новом бою будит сеть вокруг узла
@@ -180,7 +181,11 @@ return {
     if (novaya) sost.n = nomer ?? sost.n + 1; if (rost) c.rost = 0; if (pobeda) { c.vsp = 1; zvPobeda(c.strazh); A.volna(c.x, c.y, 2, 0.5, 2); } else nota(-7, 0.7, 0.06, 0, 'triangle');
     podpisi(); if (novaya) { bN.classList.remove('pryg'); void bN.offsetWidth; bN.classList.add('pryg'); } vynyrnut();
   },
+  // хозяин увёл игрока в свой экран вместо боя: меню встаёт как было, без возврата с итогом
+  sbros() { vBoyu = null; zhdu = false; hod = null; vsp.style.opacity = 0; zanyato(false); vybran = null; kamTaba(); Object.assign(cam, cel); podpisi(); },
+  igrat() { gl.click(); },
   otvetil() { const d = druzya[drug]; if (!zhdu || !d) return; zhdu = false; zanyato(true); podpisi(); nota(24, 0.8, 0.06); A.volna(d.x, d.y, 1.4, 0.3, 1.4); nyrnut(d, () => { na.duel && na.duel(d.kod ?? drug, pole); }); },
-  vernulsyaVdvoem({ pobeda }) { const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
+  // pobeda: true, false или null — бой не состоялся: счёт и свет не меняются
+  vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
