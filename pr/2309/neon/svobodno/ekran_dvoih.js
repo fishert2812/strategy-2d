@@ -7,9 +7,9 @@
 //   в Д9: odin — кнопка «Пока сыграть одному», napisat — под ней «Написать: я тут», znachok — строка с кодом для игры со значка; в П2: predlozhit — «Предложить поле» }
 // касания: 'nazad', 'imya', 'glav' (главная кнопка), 'otmena', 'pole' (другое поле), 'vybor' + номер, 'igra' + 'boj' | 'grozd', 'zalp' — палец дёрнул от своей клетки, 'moe_imya', 'odin', 'napisat', 'predlozhit'
 // zalp('ya' | 'drug') — искры этой стороны бьют в чужую клетку и возвращаются (до боя раз в 3 с, после боя один раз за паузу); свой залп экран показывает сам, залп друга зовёт хозяин
-import { holst } from './holst_ekranov.js?b=16cb843';
-import { berechKasanie } from './kasanie.js?b=16cb843';
-if (!document.querySelector('link[data-dvoih], link[href*="ekran_dvoih.css?b=16cb843"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css?b=16cb843' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=614e3d6';
+import { berechKasanie } from './kasanie.js?b=614e3d6';
+if (!document.querySelector('link[data-dvoih], link[href*="ekran_dvoih.css?b=614e3d6"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css?b=614e3d6' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const STROKA = { D1: 'po_ssylke', D2: 'ne_v_seti', D3: 'v_seti', D4: 'zovem', D5: 'zhdem_ssylku', D6: 'na_meste', D7: 'na_meste', D8: 'zhdet_tebya', P1: 'pobeda_zdes', P2: 'vybiraet', B1: 'ne_zdes', B2: 'svyaz', B6: 'net_inet', D9: 'vernetsya' };
 const KNOPKA = { D1: 'otpravit', D2: 'otpravit', D3: 'igrat', D4: 'otmenit', D5: 'eshche', D6: 'igrat', D8: 'igrat', D9: 'odin', B1: 'snova', B6: 'igrat' };
@@ -74,4 +74,4 @@ export function sozdat(c) {
     zalp(kto) { zal[kto] = chas(); },
     zakryt() { kor.hidden = true; st = null; taga = null; vhodT = 0; bylo = ''; tela = []; cancelAnimationFrame(kadrT); kadrT = 0; document.body.classList.remove('dvoih'); } };
   return E; }
-;(globalThis.__sb || (globalThis.__sb = {}))['16cb843'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;

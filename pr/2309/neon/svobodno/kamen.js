@@ -4,9 +4,9 @@
 // а вокруг камня густеет тень тем глубже, чем больше он проглотил; потом медленно остывает.
 // Меши камня перекрашиваются на месте, тень — общая пачка теней поля. Удар камня о камень (tolchok) сюда не идёт.
 // Числа — svob.vid.kamen_est.
-export function sozdat(GS, K) { // GS: THREE; K: S(), P(), kamni() (svVid.kamni: { k, m: [тело, обод, свет], dr }), kamenXY, CV, blik(x, y, hex, r, a), teni (пачка bliki.js)
+export function sozdat(GS, K) { // GS: THREE; K: svoj() — свои числа поля (случайные карты: глыба от удара не темнеет, она цела), S(), P(), kamni() (svVid.kamni: { k, m: [тело, обод, свет], dr }), kamenXY, CV, blik(x, y, hex, r, a), teni (пачка bliki.js)
   const cv = new GS.THREE.Color(), pepel = new GS.THREE.Color(), vt = [];
-  const V = () => { const P = K.P(); return P && P.svob && P.svob.vid && P.svob.vid.kamen_est; };
+  const V = () => { const P = K.P(); const Z = P && P.svob && P.svob.vid && P.svob.vid.kamen_est, z = K.svoj && K.svoj(); return Z && z ? { ...Z, ...z } : Z; };
   const zapomnit = q => { if (!q.c0) { q.c0 = q.m[0].material.color.clone(); q.a1 = q.m[1].material.opacity; q.sjel = 0; q.vsp = 0; } };
   return {
     est: () => !!V(),
@@ -29,4 +29,4 @@ export function sozdat(GS, K) { // GS: THREE; K: S(), P(), kamni() (svVid.kamni:
     vid: () => { const kam = K.kamni() || []; return { vt: vt.length, sjel: kam.map(q => +(q.sjel || 0).toFixed(2)) }; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['16cb843'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;

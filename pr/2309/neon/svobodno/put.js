@@ -22,4 +22,4 @@ export const vsegoZvezd = (zvezdy, blk) => { const z = { ...(zvezdy || {}) }; if
 export const vzyato = (blk, zvezdy) => Object.keys(sost(blk, zvezdy || {}).gorit).filter(k => /^(\d+\.\d|с\d)$/.test(k)).length;
 // Звёзд в блоке: тот же счёт, что у звезды блока в галактике и в строке итога «В блоке N из 15 ★». Пройденный уровень без записи звёзд — 1 ★ (победа), как в sost.
 export const zvBloka = (blk, zvezdy, blok) => { const g = sost(blk, zvezdy || {}).gorit; let q = 0; for (let u = 0; u < 5; u++) q += g[klyuch(blok, u)] || 0; return q; };
-;(globalThis.__sb || (globalThis.__sb = {}))['16cb843'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;

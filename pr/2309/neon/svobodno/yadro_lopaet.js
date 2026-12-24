@@ -15,4 +15,4 @@ export function sozdat(K) {
     cvet(d, chas) { if (!L || L.id !== d.id || L.lop) return null; const t = chas - L.t0; return t < K.vzdut_s ? { c: L.cvet, bel: K.bel * (t / K.vzdut_s) } : null; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['16cb843'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;

@@ -6,7 +6,7 @@
 // Тот же образ, что настоящий захват (zaliv.js): новый цвет идёт от точки входа, только до выстрела и бледно.
 // Обещание — «если соперник не ответит»: его ход и встречные искры прогноз не знает. Правил боя не трогает.
 // Числа — neon.json → svob.vid.bronya.pricel; без ключа у Ядра всё как раньше. Сторож — test_svob_pricel_yadra.mjs.
-import { bronya, porogNol, vesVoina, dogon, szhatie, rPop, gotova, perezaryadVkl, zasadaVkl, zalpS, vesPromaha, vesFinala } from './sim.js?b=16cb843';
+import { bronya, porogNol, vesVoina, dogon, szhatie, rPop, gotova, perezaryadVkl, zasadaVkl, zalpS, vesPromaha, vesFinala } from './sim.js?b=614e3d6';
 
 // Планету q уже берут: чужих искр, что летят в неё и ждут в очередях, больше её гарнизона с бронёй.
 const padet = (S, P, q) => { let u = 0; for (const w of S.voiny) if (!w.ubit && w.vlad !== q.vlad && (w.cel ?? w.v) === q.id) u += vesVoina(P, w, q); for (const d of S.doma) if (d.vlad && d.vlad !== q.vlad) for (const o of d.ochered || []) if (o.v === q.id) u += o.ost; return u > Math.max(0, q.n) * bronya(S, P, q); };
@@ -14,7 +14,7 @@ const padet = (S, P, q) => { let u = 0; for (const w of S.voiny) if (!w.ubit && 
 // Залп одной планеты d по лучу прицела L (sim.js → luch) в планету c: k искр из залпа войдёт в цель, rb — ширина веера залпа.
 // Вернёт { k — сколько войдёт (меньше, если у пути стоит планета), vsego — сколько уйдёт с планеты, t — секунд до первой искры, shag — между искрами, ves — вес искры, x, y — точка входа, pushki: [[id Пушки, с какой секунды, до какой залп в её круге]] }.
 export function zalpPo(S, P, d, c, L, k, rb = 0, G = {}) { const C = P.svob, Tt = C.tetiva, Kr = C.koridor, vsego = Math.max(k, zalpS(S, P, d)), zp = vesPromaha(P, d, vsego) * vesFinala(S, P, d), ob = L.usil || 1, put = L.w.put || 0;
-  const us = zp > 1 ? (ob > 1 ? Math.min(C.usil.max, zp * ob) : zp) : ob, hq = c.tip === 'hq' && us > 1 && !(zp > 1) && C.usil.hq || 1, v0 = vesVoina(P, { ...L.w, usil: us, kor: -1 }, c) * hq, vK = vesVoina(P, { ...L.w, usil: us }, c) * hq; // обход, «Снежный ком», коридор — как sim.js → prishel
+  const us = zp > 1 ? (ob > 1 ? Math.min(C.usil.max, zp * ob) : zp) : ob, hq = c.tip === 'hq' && us > 1 && !(zp > 1) && L.w.vert == null && C.usil.hq || 1, v0 = vesVoina(P, { ...L.w, usil: us, kor: -1 }, c) * hq, vK = vesVoina(P, { ...L.w, usil: us }, c) * hq; // обход, «Снежный ком», коридор — как sim.js → prishel
   const vKor = vK > v0 && c.kor ? Math.min(1, (Kr.pole + (c.kor.rb || 0) * (rPop(P, c) + Kr.pole)) / (rb * put + C.razbros)) * (G.koridor ?? 1) : 0, ves = v0 + (vK - v0) * vKor; // вес коридора — только доле веера, что уместится в клин у стрелка
   const zhdat = perezaryadVkl(P) && !gotova(S, P, d) && !(Tt && Tt.vkl) ? Math.max(0, (d.zar || 0) - (S.t - d.vystT)) : 0, e = L.tochki[L.tochki.length - 1]; // планета в перезарядке выстрелит, когда зарядится
   const e0 = L.tochki[L.tochki.length - 2] || d, le = Math.hypot(e.x - e0.x, e.y - e0.y) || 1; // с какой стороны залп войдёт в цель — для «Клещей»
@@ -52,7 +52,7 @@ export function prognoz(S, P, c, zalpy, G = {}) { const C = P.svob, T = P.doma[c
   for (const id in pu) { const r = pu[id].sort((a, b) => a[0] - b[0]); let dl = 0, kon = -1e9; for (const [a, b] of r) { dl += Math.max(0, b - Math.max(a, kon)); kon = Math.max(kon, b); } const n = 1 + Math.floor(dl / Tk.pauza); for (let i = 0; i < n; i++) { const z = r[i % r.length][2]; sbito.set(z, (sbito.get(z) || 0) + z.k / z.vsego); } } // Пушка одна на все залпы жеста; сбитая искра попала бы с долей k / vsego
   for (const z of zalpy) { ushlo += z.vsego; const p = z.k / Math.max(1, z.vsego), kE = Math.max(0, z.k - (sbito.get(z) || 0) - (G.sigma || 0) * Math.sqrt(z.vsego * p * (1 - p))) * (G.mnozh ?? 1); for (let i = 0, n = Math.ceil(z.k); i < n; i++) { const t = z.t + (i + 0.5) * z.vsego / n * z.shag; /* вошедшие искры — равномерно по всему залпу */ sob.push({ t, v: z.ves * kE / n, moj: 1, z }); tK = Math.max(tK, t); } }
   if (!sob.length) return { dolya: 0, hvatit: false, minus: 0, t: 0 };
-  const let_ = (w, t0) => t0 + Math.max(0, Math.hypot(w.x - c.x, w.y - c.y) - R) / ((w.sk || P.voin.skorost) * (w.kor >= 0 && C.koridor ? C.koridor.skor : 1)), vP = G.v_polete || 0, chuzh = w => vesVoina(P, w, c) * (hq && (w.usil || 1) > 1 && !w.zp && C.usil && C.usil.hq || 1);
+  const let_ = (w, t0) => t0 + Math.max(0, Math.hypot(w.x - c.x, w.y - c.y) - R) / ((w.sk || P.voin.skorost) * (w.kor >= 0 && C.koridor ? C.koridor.skor : 1)), vP = G.v_polete || 0, chuzh = w => vesVoina(P, w, c) * (hq && (w.usil || 1) > 1 && !w.zp && w.vert == null && C.usil && C.usil.hq || 1);
   const mimo = w => { if (!w.sv || w.ux == null) return false; const al = (c.x - w.x) * w.ux + (c.y - w.y) * w.uy, ta = al / (w.sk || 1); if (al < 0 || Math.hypot(w.x + w.ux * al + (w.vet || 0) * ta - c.x, w.y + w.uy * al - c.y) > R) return true; // свободная искра летит по прямой: край веера пройдёт мимо
     for (const q of S.doma) { if (q === c) continue; const s = (q.x - w.x) * w.ux + (q.y - w.y) * w.uy, bok = Math.abs((q.x - w.x) * w.uy - (q.y - w.y) * w.ux), pushka = q.tip === 'katushka' && q.vlad && q.vlad !== w.vlad && P.doma.katushka; if (s > -1 && s < al && (pushka ? bok < pushka.radius : bok < rPop(P, q) && s > 0 && !(C.svoi_propuskayut && q.vlad === w.vlad) && q.id !== w.izId)) return true; } return false; }; // на прямой стоит планета или круг чужой Пушки — в счёт не идёт
   for (const w of S.voiny) if (!w.ubit && (w.cel ?? w.v) === c.id) { if (w.vlad === c.vlad) sob.push({ t: let_(w, 0), v: 0 }); else if (vP && !mimo(w)) sob.push({ t: let_(w, 0), v: chuzh(w) * vP, z: w.sv && w.ux != null ? { iz: w.izId, ux: w.ux, uy: w.uy, ves: chuzh(w) } : null }); } // уже летят: свои Ядру — подмога (v 0), чужие — удар
@@ -131,4 +131,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1),
     vid: () => ({ vidna: !!(m && m.visible), a, f, dolya: pr && cel ? pr.dolya : 0, hvatit: !!(pr && cel && pr.hvatit), minus: el && el.style.display !== 'none' ? el.textContent : '', storona: [ux, uy] }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['16cb843'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['614e3d6'] = 1;
