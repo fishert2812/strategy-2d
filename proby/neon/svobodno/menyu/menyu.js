@@ -210,7 +210,7 @@ const kadr = tn => { if (vIgre && vidno && mn.style.pointerEvents !== 'none') { 
   const gas = fon ? K.fon.gas : tab === 'igry' ? 0.62 : 0; A.gas += (gas - A.gas) * (1 - Math.exp(-dt * 4));
   A.ris(cam, T0, dt);
   if (tab === 'vdvoem') [...druzya, ya].forEach((q, i) => { const [x, y] = naEkran(q.x, q.y); imena[i].style.transform = `translate(${Math.min(x + 22, W - imena[i].offsetWidth - 10)}px,${y - 30}px)`; imena[i].style.opacity = i === drug || q === ya ? 1 : 0.8; });
-  if (mtUzel) { if (T0 > mtDo || zanyat || tab !== 'pohod') metka(null); else { const [x, y] = naEkran(mtUzel.x, mtUzel.y); mt.style.transform = `translate(${Math.round(Math.min(W - mt.offsetWidth - 10, Math.max(10, x + (mtUzel === boi[vybran] ? 54 : 58))))}px,${Math.round(y - (mtUzel === boi[vybran] ? 64 : 62))}px)`; } }
+  if (mtUzel) { if (T0 > mtDo || zanyat || tab !== 'pohod') metka(null); else { const [x, y] = naEkran(mtUzel.x, mtUzel.y); mt.style.transform = `translate(${Math.round(Math.min(W - mt.offsetWidth - 10, Math.max(10, x - mt.offsetWidth / 2)))}px,${Math.round(y - mt.offsetHeight - (mtUzel === boi[vybran] ? 30 : 22))}px)` /* подпись стоит прямо над своим узлом, а не у соседа */; } }
   if (tab === 'pohod' && sost.n < P.boev) { const [x, y] = naEkran(boi[sost.n].x, boi[sost.n].y); $('.nazad').classList.toggle('vid', !zanyat && vybran == null && (x < -20 || x > W + 20 || y < 60 || y > H - 200 || cam.s > KM.dom * 1.5)); }
 };
 podpisatDruzej(); chipy(); podpisi(); kamTaba(); $('.taby button').setAttribute('aria-current', true);
