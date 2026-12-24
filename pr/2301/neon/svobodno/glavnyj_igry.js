@@ -2,9 +2,9 @@
 // Прежнее меню живёт под ним без вида: его кнопки уже умеют начать бой, открыть настройки и «Вдвоём», поэтому второй раз правила входа здесь не пишем.
 // o: { K — ekran_glavnyj.json, yaz, hran, menu — #menu, vid() — какое окно открыто, karta() — открыты ли пройденные бои, idet(), otl() — отложенный бой, S(), znak(тип), vzyato(), konec() — поход пройден,
 //   sluchajnyj() → Promise<да|нет> — поставить новое случайное поле, slabyj() — запасной бой без сети, projdennye(), KI — ekran_igry.json, nachat(игра, вернуть) → Promise<да|нет>, zvon(нота, сила) }
-import { sozdat } from './ekran_glavnyj.js?b=1402091';
-import { holst } from './holst_ekranov.js?b=1402091';
-import { sozdat as sozdatIgry } from './ekran_igry.js?b=1402091';
+import { sozdat } from './ekran_glavnyj.js?b=f9b0748';
+import { holst } from './holst_ekranov.js?b=f9b0748';
+import { sozdat as sozdatIgry } from './ekran_igry.js?b=f9b0748';
 // Сколько боёв похода взято по порядку: 15 блоков по 5 боёв, после каждого третьего — страж. b — запись места в походе (blok.js)
 export const dalnih = hran => Object.keys((hran('neon_dalshe') || {}).L || {}).length; // взятые дальние поля после похода: номер боя растёт 81, 82, … и переживает перезапуск
 export const ogonkiIgr = (poryadok, pobed, zerno) => poryadok.map((_, m) => pobed(poryadok[((m - (zerno | 0) % poryadok.length) % poryadok.length + poryadok.length) % poryadok.length])); // победы игр по местам огоньков: номер игрока сдвигает игры по кругу, при остатке 1 первая игра уходит на второе место
@@ -25,8 +25,8 @@ export function sozdatGlavnyj(o) {
   function sostoyanie() { const n = o.vzyato(), m = o.hran('neon_glavnyj') || { n, s: sluchajnyh() }, s = sluchajnyh(); return { vzyato: n, dalnih: dalnih(o.hran), nov: tiho ? 0 : Math.max(0, n - m.n), /* пришёл домой с поражения (bezNagrady): свет прежних побед не приходит как награда, номер боя сразу верный */ volna: s > m.s, zhdet: o.idet() || !!o.otl() || o.slZhdet(), nomer: !o.slZhdet() && o.zhdetNomer ? o.zhdetNomer() : 0, zerno: o.zerno(), vdvoem: vdvoem(), igry: strokaIgr(n), ogonki: !(o.ogonki && o.ogonki()) ? null : ogonkiIgr(o.KI.poryadok, k => ((chit('neon_rezhimy') || {})[k] || {}).pobed | 0, o.zerno()) }; }
   const pole = () => ({ doma: o.S().doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) });
   // «Играть»: поле собирается вокруг двух клеток, потом тот же бой открывает прежняя кнопка
-  async function igrat() { if (zanyat) return; zanyat = true; try { if (o.finalZhdet && o.finalZhdet()) { let da = false; try { da = await o.final(); } catch (_) {} if (da) { E.zakryt(); zanyat = false; return; } } /* конец похода закрыли посреди сцены: она доигрывается, потом сама ставит бой 81 */ const zhdet = o.idet() || o.otl(); if (!o.slZhdet() && (zhdet || !o.konec())) { /* ждёт случайный бой — «Играть» возвращает в него, поход на своём месте */ E.vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
-    const da = await o.sluchajnyj(); if (o.vid() !== 'dom') { zanyat = false; return; } if (!da) { zanyat = false; o.slabyj(); return; } E.vhod(pole(), () => { zanyat = false; o.vBoj(); }); } catch (e) { zanyat = false; throw e; } }
+  async function igrat(bezVhoda) { if (zanyat) return; zanyat = true; const vhod = (p, f) => bezVhoda === true ? (E.zakryt(), f()) : E.vhod(p, f); /* новое меню (sv_menyu) уже нырнуло в узел само: сбор поля вокруг двух клеток не показываем */ try { if (o.finalZhdet && o.finalZhdet()) { let da = false; try { da = await o.final(); } catch (_) {} if (da) { E.zakryt(); zanyat = false; return; } } /* конец похода закрыли посреди сцены: она доигрывается, потом сама ставит бой 81 */ const zhdet = o.idet() || o.otl(); if (!o.slZhdet() && (zhdet || !o.konec())) { /* ждёт случайный бой — «Играть» возвращает в него, поход на своём месте */ vhod(pole(), () => { zanyat = false; klik(o.otl() && !o.idet() ? 'otlozh' : 'dalshe'); }); return; }
+    const da = await o.sluchajnyj(); if (o.vid() !== 'dom') { zanyat = false; return; } if (!da) { zanyat = false; o.slabyj(); return; } vhod(pole(), () => { zanyat = false; o.vBoj(); }); } catch (e) { zanyat = false; throw e; } }
   const DELA = { glav: igrat, projdennye: () => { const r = o.projdennye(); if (r && r.then) r.then(da => { if (da) E.zakryt(); }); }, nastrojki: () => { if (!o.nastrojki) return klik('nastr'); o.nastrojki().then(() => E.zakryt()); }, vdvoem: () => { klik('drug'); if (chuzhoj()) E.zakryt(); }, igry };
   // «Другие игры» (раздел 09): четыре живых окна; окно вырастает в бой, из боя возвращаемся в то же окно
   let I = null; const rekord = k => ((chit('neon_rezhimy') || {})[k] || {}).luchshee;
@@ -40,6 +40,6 @@ export function sozdatGlavnyj(o) {
   E = sozdat({ K: o.K, yaz: o.yaz, kasanie: k => { o.zvukVkl(); const f = DELA[k]; if (f) f(); }, ton: n => o.zvon(n) });
   setInterval(() => { if (E.otkryt() && !zanyat && o.vid() === 'dom') pokazat(); }, 1500); // друг вошёл в сеть, связь пропала
   for (const q of ['online', 'offline']) addEventListener(q, () => { if (!zanyat) pokazat(); }); /* сеть вернулась в миг «Играть»: вход в бой не перерисовываем, кнопка не пропадает */
-  return { menu: () => pokazat(true), igryVon: () => { if (I && I.otkryt()) I.zakryt(); }, bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
+  return { menu: () => pokazat(true), zakryt: () => E.zakryt(), delo: k => { const f = DELA[k]; if (f) f(); }, igra: k => { E.zakryt(); const vernut = () => pokazat(true); o.nachat(k, vernut).then(da => { if (!da) vernut(); }); }, /* три входа для нового меню (menyu_v_igre.js) */ igryVon: () => { if (I && I.otkryt()) I.zakryt(); }, bezNagrady: () => { tiho = true; }, igrat, igry, sost: () => ({ otkryt: E.otkryt(), zanyat, ...sostoyanie() }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;

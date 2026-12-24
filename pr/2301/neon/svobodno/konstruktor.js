@@ -51,4 +51,4 @@ export function postroit(zag, blk, N) { if (!zag.doma) return zag; const B = byu
 // Весь файл urovni_k.json из urovni.json.
 export function sobratVse(U, N) { return { ...U, _: U._ + ' ЭТОТ ФАЙЛ пишет конструктор (node proby/neon/konstruktor.mjs, числа neon.json → konstruktor): у уровня вместо doma / doma2 — varianty { myagkij, rovnyj, tugoj } и pasport ровного варианта (cel — бюджет по формуле, byudzhet — сумма ничьих искр, planet, pushek, min_mezhdu, kraj). Руками не править.',
   bloki: U.bloki.map((b, i) => ({ ...b, urovni: b.urovni.map((u, j) => postroit(u, { blok: i + 1, uroven: j, boss: 0 }, N)) })), strazhi: U.strazhi.map((s, q) => postroit(s, { blok: 3 * q + 4, uroven: 0, boss: q + 1 }, N)) }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['1402091'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['f9b0748'] = 1;
