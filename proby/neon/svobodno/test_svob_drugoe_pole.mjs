@@ -12,7 +12,7 @@ async function otkryt(adres, slom) { const c = await b.newContext({ viewport: { 
   p.derzhi = async (q, ms) => { const r = await p.zhdi(q); if (!r) return false; await p.mouse.move(r[0], r[1]); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); return true; };
   p.zerno = () => p.evaluate(() => window.__karty && window.__karty.zerno ? window.__karty.zerno() : null);
   p.boj = (bylo) => p.waitForFunction(z => window.__neon && window.__neon.S && !window.__neon.S.itog && window.__karty && window.__karty.zerno && window.__karty.zerno() != null && window.__karty.zerno() !== z && !document.querySelector('.gv:not([hidden])'), bylo ?? -1, { timeout: 15000 }).then(() => true, () => false);
-  p.pauza = async () => { await p.touchscreen.tap(30, 22); const r = await p.zhdi('[data-m=dom]'); await p.waitForTimeout(450); /* новая пауза выезжает ~0,3 с и в это время касаний не берёт (защита от пальца, открывшего паузу) */ return r; };
+  p.pauza = async () => { await p.waitForTimeout(1300); /* в первую секунду боя угол паузы ещё не отвечает: поле входит */ await p.touchscreen.tap(30, 22); const r = await p.zhdi('[data-m=dom]'); await p.waitForTimeout(450); /* новая пауза выезжает ~0,3 с и в это время касаний не берёт (защита от пальца, открывшего паузу) */ return r; };
   return { c, p }; }
 async function progon(slom) { const bylo = plohih; let { c, p } = await otkryt('?test=1&posylka=net&karty=1', slom);
   nado(await p.boj(), 'случайное поле открылось адресом'); const z = [await p.zerno()];
