@@ -14,7 +14,8 @@ const LOMKI = {
   pereigrat: ['o.boj(i + 1);', 'I.boj(i + 1);'],
   igry: ['G.igra(k); tik(); }', 'void k; tik(); }'],
   nastrojki: ["nastrojki() { G.delo('nastrojki'); }", 'nastrojki() {}'],
-  novichok: ['s.vzyato >= K.s_boya', 's.vzyato >= 99'] };
+  novichok: ['s.vzyato >= K.s_boya', 's.vzyato >= 99'],
+  dalshe: ['dalshe: sled && n > v.n', 'dalshe: false'] };
 const VZYATO = 5; // игрок середины первого сектора: блок 2, уровень 0 — пять взятых боёв
 async function otkryt({ lomka = '', novichok = false } = {}) {
   const c = await b.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
@@ -59,6 +60,11 @@ const novichok = async lomka => { const p = await otkryt({ lomka, novichok: true
   if (!(await p.evaluate(() => { const S = window.__neon.S; return !document.querySelector('#menu.on, .dv:not([hidden])') && !S.itog; }))) { /* игра открыла новичку не бой, а экран с «Играть»: меню или прежний главный */ if (await p.menyu(4000)) await p.kas('.mn .gl.igrat'); else await p.kas('.dv.gv:not([hidden]) [data-k=glav]'); }
   r.boj = await p.boj(20000); r.itog = await p.pobeda(); await p.domoj(); r.menyu = await p.menyu(lomka ? 7000 : 15000); r.n = r.menyu ? await p.n() : -1; r.osh = p.osh.join(' | '); await zakryt(p); return r; };
 
+// 7) с итога в следующий бой: меню показывает вылет из взятой звезды в сеть и само ныряет в следующую; бой идёт уже следующий
+const dalshe = async lomka => { const p = await otkryt({ lomka }), r = {}; await p.menyu(); await p.kas('.mn .gl.igrat'); r.boj = await p.boj(); r.itog = await p.pobeda(); const q = '.dv.it:not([hidden]) .gl';
+  await p.zhdat(s => { const e = document.querySelector(s); if (!e) return false; const g = e.getBoundingClientRect(), t = document.elementFromPoint(g.x + g.width / 2, g.y + g.height / 2); return g.height > 0 && !!t && (t === e || e.contains(t)); }, q, 20000); await p.waitForTimeout(500);
+  await p.evaluate(() => { window.__videli = 0; const h = setInterval(() => { const m = document.querySelector('.mn'), w = window.__menyu; if (m && w && w.sost().vidno && getComputedStyle(m).display !== 'none' && +getComputedStyle(m).opacity > 0.9) window.__videli++; }, 50); setTimeout(() => clearInterval(h), 9000); });
+  await p.kas(q); r.sled = await p.boj(lomka ? 7000 : 15000); r.set = await p.evaluate(() => window.__videli); r.n = await p.n(); r.osh = p.osh.join(' | '); await zakryt(p); return r; };
 // 6) сбой загрузки переходника: игра пробует меню снова сама; старый экран не залипает до закрытия вкладки (критика 24.12, находка 1)
 // obryvov — сколько первых запросов menyu_v_igre.js оборвать; lomka 'zalip' возвращает прежнее правило «один сбой — и до конца вкладки прежний главный»
 const sboj = async (obryvov, lomka) => { const p = await otkryt(), c = p.context(), r = {}; let n = 0; await p.zhdat(() => !!window.__menyu, null, 20000);
@@ -72,10 +78,11 @@ const sboj = async (obryvov, lomka) => { const p = await otkryt(), c = p.context
 
 const upal = im => e => { ok(false, `${im}: сценарий упал: ${String(e.message || e).slice(0, 200)}`); return null; };
 const posled = async zadachi => { const o = []; for (let i = 0; i < zadachi.length; i += 3) o.push(...await Promise.all(zadachi.slice(i, i + 3).map(f => f()))); return o; }; // по три окна разом: больше — занятая машина путает ожидания
-const [a, pr, ig, ns, nv, la, lv, lp, li, ln, lnv, s1, s3, sl] = await posled([
+const [a, pr, ig, ns, nv, la, lv, lp, li, ln, lnv, s1, s3, sl, dl, ldl] = await posled([
   () => igratIVozvrat().catch(upal('играть')), () => pereigrat().catch(upal('переиграть')), () => igry().catch(upal('игры')), () => nastrojki().catch(upal('настройки')), () => novichok().catch(upal('новичок')),
   () => igratIVozvrat('igrat').catch(upal('поломка играть')), () => igratIVozvrat('vozvrat').catch(upal('поломка возврата')), () => pereigrat('pereigrat').catch(upal('поломка переиграть')), () => igry('igry').catch(upal('поломка игр')), () => nastrojki('nastrojki').catch(upal('поломка настроек')), () => novichok('novichok').catch(upal('поломка новичка')),
-  () => sboj(1).catch(upal('сбой загрузки')), () => sboj(3).catch(upal('три сбоя подряд')), () => sboj(1, 'zalip').catch(upal('поломка сбоя'))]);
+  () => sboj(1).catch(upal('сбой загрузки')), () => sboj(3).catch(upal('три сбоя подряд')), () => sboj(1, 'zalip').catch(upal('поломка сбоя')),
+  () => dalshe().catch(upal('дальше через сеть')), () => dalshe('dalshe').catch(upal('поломка дальше'))]);
 if (a) { ok(a.vstrecha, `игрока с ${VZYATO} взятыми боями на входе встречает меню, на кнопке «${a.kn}»`); ok(a.igrat, '«Играть» касанием: меню ушло, бой идёт'); ok(a.itog === 1 && a.vozvrat, `победа и «Домой»: меню вернулось, взято ${a.n} (ждали ${VZYATO + 1})`); ok(!a.osh, 'ошибок страницы нет ' + a.osh); }
 if (pr) { ok(pr.uzlov > 0 && pr.vybran, `касание взятого узла (бой ${pr.nomer}): на кнопке «Переиграть» (узлов на экране ${pr.uzlov})`); ok(pr.boj && pr.chisto, '«Переиграть» открывает бой без ошибок страницы ' + (pr.osh || '')); }
 if (ig) { ok(ig.okon, '«Игры»: четыре окна'); ok(ig.igra, 'касание окна: игра началась, меню ушло'); ok(ig.nazad && !ig.osh, 'из игры назад: меню снова на экране ' + (ig.osh || '')); }
@@ -90,6 +97,8 @@ if (lnv) ok(!lnv.menyu && lnv.n !== 1, 'самопроверка: меню жд�
 if (s1) ok(s1.menyu && s1.metka == null, `переходник не дошёл один раз: игра открылась заново сама, меню на экране, метки сбоя нет (${s1.metka})`);
 if (s3) { ok(s3.staryj && s3.stoit && s3.zapuskov === 4, `три сбоя подряд: игра не крутится в перезапусках, четвёртый запуск открыл прежний главный и стоит (запусков ${s3.zapuskov})`); ok(s3.metka == null && s3.menyu, 'связь вернулась: следующий запуск снова с меню, старый экран не залип'); }
 if (sl) ok(!sl.menyu, 'самопроверка: прежнее правило «один сбой — прежний главный» — меню нет, красное');
-await b.close(); const plohih = R.filter(x => !x).length, ZHDALI = 25;
-console.log(`ПАСПОРТ: заказано 5 путей касанием, 2 сбоя загрузки и 7 поломок, экран 430×932; вышло проверок ${R.length}; ${Math.round((Date.now() - t00) / 1000)} с`);
+if (dl) { ok(dl.boj && dl.itog === 1 && dl.sled && dl.n === VZYATO + 1, `с итога «Бой ${VZYATO + 2}»: идёт следующий бой, взято ${dl.n}`); ok(dl.set >= 10, `между боями игрок видел сеть, а не пустоту: ${(dl.set * 0.05).toFixed(1)} с`); ok(!dl.osh, 'ошибок страницы нет ' + dl.osh); }
+if (ldl) ok(ldl.itog === 1 && !ldl.sled, 'самопроверка: переходник не просит нырок — следующий бой сам не начался, красное');
+await b.close(); const plohih = R.filter(x => !x).length, ZHDALI = 29;
+console.log(`ПАСПОРТ: заказано 6 путей касанием, 2 сбоя загрузки и 8 поломок, экран 430×932; вышло проверок ${R.length}; ${Math.round((Date.now() - t00) / 1000)} с`);
 console.log(plohih || R.length !== ZHDALI ? `svob_menyu_v_igre: ПРОВАЛОВ ${plohih} из ${R.length}, ждали ${ZHDALI} проверок` : 'svob_menyu_v_igre: ок'); process.exit(plohih || R.length !== ZHDALI ? 1 : 0);

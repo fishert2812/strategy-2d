@@ -9,6 +9,7 @@
 .mn .ten.v{top:0;height:150px;background:linear-gradient(#04030bcc,#04030b00)}
 .mn .ten.n{bottom:0;height:330px;background:linear-gradient(#04030b00,#04030be0 62%,#04030b)}
 .mn .vspyshka{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff6dc,#ffb98a 45%,#ff7a4d00 80%);opacity:0;pointer-events:none}
+.mn .vspyshka.vrag{background:radial-gradient(circle at 50% 24%,#ffe6ec,#ff5c7e 38%,#ff3d5a00 72%)}
 
 .mn .verh{position:absolute;top:calc(var(--verh) + 10px);left:22px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
 .mn .schet{display:flex;align-items:baseline;gap:8px;transition:opacity .4s}
