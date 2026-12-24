@@ -20,7 +20,7 @@ async function zhest(b, dx, dy, staryj) {
   await p.goto(URL0 + 'index.html'); await w(5000);
   const dom = () => p.evaluate(() => { const S = __neon.S; S.botT = 1e9; return { t: S.t, d: S.doma.map((d, i) => ({ i, id: d.id, tip: d.tip, v: d.vlad, n: d.n, px: __neon.vPx(d.x, d.y).map(Math.round) })) }; });
   const pole = q => { const niz = q.d.filter(d => d.tip !== 'hq' && d.px[1] > 400); return niz.length >= 2 && niz.some(d => d.v === 1) && Math.max(...niz.map(d => d.px[0])) - Math.min(...niz.map(d => d.px[0])) > 100; };
-  let q = null; for (let i = 0; i < 4; i++) { await p.touchscreen.tap(196, 618); await w(4500); q = await dom(); if (pole(q)) break; } /* холодный запуск: первое касание «Играть» может прийти раньше экрана */
+  let q = null; for (let i = 0; i < 4; i++) { const mn = await p.evaluate(() => { const e = document.querySelector('.mn:not(.zanyat):not([style*="display: none"]) .gl.igrat'), r = e && e.getBoundingClientRect(); return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }); /* меню «вся сеть»: «Играть» стоит ниже, касаемся её самой */ await p.touchscreen.tap(...(mn || [196, 618])); await w(mn ? 6500 : 4500); q = await dom(); if (pole(q)) break; } /* холодный запуск: первое касание «Играть» может прийти раньше экрана */
   const Y = q.d.find(d => d.tip === 'hq' && d.v === 1), V = q.d.find(d => d.tip === 'hq' && d.v === 2), niz = q.d.filter(d => d.tip !== 'hq' && d.px[1] > 400);
   const L = niz.filter(d => d.v === 1).sort((a, c) => a.px[0] - c.px[0])[0], R = niz.slice().sort((a, c) => c.px[0] - a.px[0])[0];
   if (!Y || !V || !L || !R || L === R) { await p.context().close(); return { net: 'поле боя 1.3 не то: ' + JSON.stringify(q.d.map(d => [d.tip, d.v, d.px])) }; }
