@@ -30,4 +30,4 @@ export function sozdat(GS, K) { // GS: THREE; K: blik(x, y, hex, r, a), teni (п
     vid: () => ({ zh: zh.length, dush: dushi.length }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['8a21a50'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['ed0c63e'] = 1;
