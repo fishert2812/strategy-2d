@@ -4,9 +4,11 @@
 // 2) В браузере. Приложение — поддельный window.Capacitor с Plugins.AdMob; ответ neon.json подменён (ssylki.veb = адрес-метка, файл не трогаем):
 //    ссылки «Позвать», «Добавить друга», «Побей моё время» начинаются с метки — адрес взят из данных; без Capacitor — с адреса страницы.
 //    По ссылке ?pobej=…<текст> приложение показывает имя из набора по числу im или слово «Друг», чужой текст не выходит; браузер — текст, как раньше.
-//    «Вдвоём» без сети: плашка #mgplashka «Нет связи. Проверь интернет» ru/en, окно открыто; с сетью плашки нет.
+//    «Вдвоём» без сети: экран открыт, под именем строка «нет интернета» ru/en, главная кнопка заперта; с сетью строки нет.
 //    Строка «Настройки рекламы»: браузер — нет; приложение без памяти — нет; с памятью sv_neon_rekl_nastr — есть, касание зовёт окно Google один раз;
 //    окно упало — плашка, кнопка снова живая.
+// Новый экран настроек (.dv.ns, body.glvk): строк ровно восемь (описание, 11_nastrojki, таблица 3а; коммиты a879baa93 и 65c8b6e43), строки рекламы среди них нет, потому что в версии 3.5 нет самих роликов и покупок (описание, 00_perechen, «Чего в готовой игре НЕТ»).
+//    Проверяем взамен: восемь строк во всех трёх случаях, рекламы нет и на итоге поражения, Google за всё это время не спрошен, память о согласии цела. Вернётся ролик на итог — тест покраснеет и потребует строку.
 // Самопроверка: судьи бракуют старую osnova (адрес страницы в приложении), osnova «всегда сайт» (ломает пробы), исходник с location.origin,
 // чужой текст в приложении, плашку с сетью и строку в браузере. Кадры: out/svob_net_svyazi.png, out/svob_rekl_nastr.png (402×874, ×2).
 // Запуск: node proby/neon/svobodno/test_svob_ssylki_set.mjs [адрес /neon/svobodno/]; без адреса — только часть 1. PW — путь к playwright, CHROME — свой браузер.
@@ -15,6 +17,7 @@ const TUT = new URL('./', import.meta.url), chit = f => readFileSync(new URL(f, 
 const D = JSON.parse(chit('neon.json')), EN = JSON.parse(chit('en.json'));
 const SS = await import('./ssylki.js'), IM = await import('./imena.js');
 const VEB = D.ssylki && D.ssylki.veb, METKA = 'https://metka.example/igra/';
+const EKR = JSON.parse(chit('ekran_dvoih.json')), VNET_RU = EKR.ru.net_inet, VNET_EN = EKR.en.net_inet; // строка «нет интернета» на экране «Вдвоём»
 const NET_RU = D.tekst.vdvoem.net_svyazi, NET_EN = EN.tekst.vdvoem.net_svyazi, STR_RU = D.tekst.dengi.rekl_nastr, STR_EN = EN.tekst.dengi.rekl_nastr, DRUG = D.tekst.vdvoem.drug;
 const plokho = [], oshibki = []; let zamerov = 0;
 const nado = (ok, t) => { zamerov++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
@@ -37,7 +40,7 @@ const sudIshodnik = (imya, tekst) => /location\.(origin|host\b|hostname \+|href 
 const sudImya = (app, im, chuzhoe, vidno) => { const z = []; if (app && vidno.includes(chuzhoe)) z.push(`чужой текст «${chuzhoe}» на экране приложения`);
   if (app && im != null && !vidno.includes(IM.imya(D.imena, im))) z.push(`нет имени по числу ${im} («${IM.imya(D.imena, im)}»): «${vidno}»`);
   if (app && im == null && !vidno.includes(DRUG)) z.push(`без числа нет слова «${DRUG}»: «${vidno}»`); if (!app && !vidno.includes(chuzhoe)) z.push(`в браузере имя из ссылки пропало: «${vidno}»`); return z; };
-const sudPlashka = (bezSeti, r, tekst) => { const z = []; if (!r.okno) z.push('окно «Вдвоём» не открылось'); if (bezSeti && r.pl !== tekst) z.push(`без сети плашка «${r.pl}», а надо «${tekst}»`); if (!bezSeti && r.pl) z.push(`с сетью плашка «${r.pl}»`); return z; };
+const sudPlashka = (bezSeti, r, tekst) => { const z = []; if (!r.okno) z.push('окно «Вдвоём» не открылось'); if (bezSeti && !r.zaperta) z.push('без сети главная кнопка берёт касания'); if (bezSeti && r.pl !== tekst) z.push(`без сети плашка «${r.pl}», а надо «${tekst}»`); if (!bezSeti && r.pl) z.push(`с сетью плашка «${r.pl}»`); return z; };
 const sudStroka = (app, pamyat, st) => { const z = []; if (!app && st.est) z.push(`строка «${st.t}» в браузере`); if (app && pamyat && !st.est) z.push('память есть, а строки нет'); if (app && !pamyat && st.est) z.push(`строка «${st.t}» без памяти`); return z; };
 
 console.log('1) без браузера');
@@ -60,8 +63,8 @@ console.log('1) без браузера');
   nado(/^https:\/\/metka\.example\/igra\/\?kopiya=[a-z0-9]{12}$/.test(kop) && kopBr.startsWith('https://x.example/pr/7/neon/svobodno/?kopiya='), `kopiya.js → ssylka: приложение «${kop}», проба «${kopBr}»`);
   const fajly = readdirSync(TUT).filter(f => /\.js$/.test(f) && !/^test_/.test(f) && f !== 'ssylki.js' && f !== 'sw.js'), z2 = fajly.flatMap(f => sudIshodnik(f, chit(f)));
   nado(fajly.length > 50 && !z2.length, `храповик: в ${fajly.length} файлах копии адрес из location не собирают${z2.length ? ' — ' + z2.join('; ') : ''}`);
-  const mj = chit('main.js'), zovy = ['SS.pobejAdres(D.ssylki', 'SS.pobejImya(D, Q', 'u: SS.osnova(D.ssylki)', 'netSvyazi(TX(\'vdvoem.net_svyazi\')', 'DN.strokiReklamy(TX(\'dengi.rekl_nastr\'))', 'DN.nastrKasanie(b'].filter(s => !mj.includes(s));
-  nado(!zovy.length, `main.js зовёт ворота: ссылка и имя «Побей моё время», «Поделиться» вызовом дня, плашка, строка и касание рекламы${zovy.length ? ' — нет: ' + zovy.join(', ') : ''}`);
+  const mj = chit('main.js'), zovy = ['SS.pobejAdres(D.ssylki', 'SS.pobejImya(D, Q', 'u: SS.osnova(D.ssylki)', 'DN.strokiReklamy(TX(\'dengi.rekl_nastr\'))', 'DN.nastrKasanie(b'].filter(s => !mj.includes(s));
+  nado(!zovy.length, `main.js зовёт ворота: ссылка и имя «Побей моё время», «Поделиться» вызовом дня, строка и касание рекламы${zovy.length ? ' — нет: ' + zovy.join(', ') : ''}`);
   nado(STR_RU && STR_EN && STR_RU !== STR_EN, `тексты строки: «${STR_RU}» / «${STR_EN}»`);
   // самопроверка судей на сломанных примерах
   const staraya = (S, w) => `${w.location.origin}${w.location.pathname}`, vsegdaSajt = S => (S && S.veb) || '', bezPlagina = (S, w) => (w.Capacitor && S && S.veb ? S.veb : staraya(S, w));
@@ -79,7 +82,7 @@ const B4 = { blok: 4, uroven: 0, proigr: 0, vBloke: 0, boss: 0 };
 // Окно игры. o: { app: 1 — поддельный Capacitor с AdMob, pam: '1' — память neon_rekl_nastr (копия кладёт её под sv_), forma: 'pada', metka: 1 — подмена ssylki.veb,
 // yazyk, q — хвост адреса, bezKarty — не ждать главный экран, dsf }
 async function otkryt(o) {
-  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: o.dsf || 1, serviceWorkers: 'block' /* иначе neon.json идёт через sw.js, и Playwright 1.56 (он в CI) подмену не видит */ }), p = await ctx.newPage(); p.osh = []; p.ctx = ctx;
+  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: o.dsf || 1, hasTouch: NOV, serviceWorkers: 'block' /* иначе neon.json идёт через sw.js, и Playwright 1.56 (он в CI) подмену не видит */ }), p = await ctx.newPage(); p.osh = []; p.ctx = ctx;
   p.on('pageerror', e => { p.osh.push(e.message); oshibki.push(e.message); });
   if (o.metka) await ctx.route(/\/svobodno\/neon\.json/, async r => { const resp = await r.fetch(), j = await resp.json(); j.ssylki.veb = 'https://metka.example/igra/'; await r.fulfill({ response: resp, json: j }); });
   await p.addInitScript(o => {
@@ -96,30 +99,38 @@ async function otkryt(o) {
 }
 const zhdatKartu = async p => { await p.waitForFunction(() => window.__neon && window.__onlajn && document.querySelector('#menu.on [data-m="dalshe"], #menu.on [data-m="lyubaya"]'), null, { timeout: 20000 }); await p.waitForTimeout(800); };
 const plashkaT = p => p.evaluate(() => { const e = document.querySelector('#mgplashka.on'); return e ? e.textContent : ''; });
-const vdvoem = async (p, bezSeti) => { if (bezSeti) { await p.waitForSelector('#menu canvas', { timeout: 15000 }).catch(() => {}); await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); /* карта-галактика догружается лениво: в тесте service worker выключен, и без сети её взять негде */ await p.ctx.setOffline(true); } await p.click('#menu [data-m="drug"]'); await p.waitForTimeout(500);
-  return p.evaluate(() => ({ pl: (document.querySelector('#mgplashka.on') || {}).textContent || '', okno: !!document.querySelector('#menu.on [data-m="d_pozvat"]'), onLine: navigator.onLine })); };
+const { vdvoem: otkrVdv } = await import('./most_ruka.mjs'); // «Вдвоём» настоящим касанием: и с нового главного экрана, и с прежнего дома
+const vdvoem = async (p, bezSeti) => { if (bezSeti) { await p.waitForSelector('#menu canvas', { timeout: 15000 }).catch(() => {}); await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(1200); /* экран «Вдвоём» берёт тексты через 1,5 с после запуска; карта-галактика догружается лениво: в тесте service worker выключен, и без сети её взять негде */ await p.ctx.setOffline(true); } await otkrVdv(p); await p.waitForTimeout(500);
+  return p.evaluate(() => ({ pl: (t => 'B6' === (window.__onlajn.LB.sost().vid || {}).s ? t : '')((document.querySelector('.dv:not(.gv):not([hidden]) .im span') || {}).textContent || ''), okno: !!document.querySelector('.dv:not(.gv):not(.sk):not([hidden]) [data-k="glav"]'), zaperta: !!document.querySelector('.dv:not(.gv):not([hidden]) [data-k="glav"]:disabled'), onLine: navigator.onLine })); };
+// «Отправить ссылку» на экране «Вдвоём» (dvoih.js) → окно «Поделиться» телефона
+const soSsylkoj = async p => { await p.click('.dv:not(.gv):not(.sk):not([hidden]) [data-k="glav"]'); await p.waitForFunction(() => window.__del.length && window.__onlajn.ssylka, null, { timeout: 15000 }); return p.evaluate(() => window.__onlajn.ssylka || ''); };
 async function nastr(p) { await p.click('#menu [data-m="nastr"]'); await p.waitForSelector('#menu [data-m="yazyk"]', { timeout: 10000 }); await p.waitForTimeout(500);
   return p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); if (!e) return { est: false, t: '' }; const q = e.getBoundingClientRect();
     return { est: true, t: e.innerText.split('\n')[0].trim(), h: q.height, vOkne: q.top >= -0.5 && q.left >= -0.5 && q.bottom <= innerHeight + 0.5 && q.right <= innerWidth + 0.5 }; }); }
+// Новые настройки: по знаку с главного. Строки по порядку, все ли на экране или в списке, что листается, и что ещё можно нажать
+const D_ = await import('./dom_ruka.mjs'), STROKI = 'zvuk,drozh,yazyk,kak,napisat,konf,versiya,sbros';
+const nastrN = async p => { await D_.zhat(p, await p.evaluate(() => !!document.querySelector('.mn:not([style*="display: none"]) .shest')) ? '.mn .shest' /* меню «вся сеть»: настройки за шестерёнкой */ : D_.GV + ' [data-k="nastrojki"]'); await D_.vidno(p, D_.NS + ' .sr'); await p.waitForTimeout(500); return p.evaluate(q => { const L = [...document.querySelectorAll(q + ' .sr')]; return { k: L.map(e => e.dataset.k).join(), t: document.querySelector(q).innerText, h: Math.min(...L.map(e => e.getBoundingClientRect().height)), pravo: Math.max(...L.map(e => e.getBoundingClientRect().right)) }; }, D_.NS); };
+const sudNastr = (st, t) => { const z = []; if (st.k !== STROKI) z.push('строки ' + st.k); if (st.t.includes(t)) z.push(`строка «${t}» на экране`); if (!(st.h >= 44)) z.push('строка ниже 44'); if (st.pravo > 402) z.push('строка за краем'); return z; };
+const NOV = await D_.novyj(b, ADRES);
 const STR = ADRES.split('?')[0]; // адрес страницы без вопроса: с него ссылки в браузере
 const pasp = {};
 
 console.log('2) приложение: ссылки начинаются с адреса из данных');
-{ const p = await otkryt({ app: 1, metka: 1 }); const dr = await p.evaluate(() => window.__onlajn.DR.ssylka()), r = await vdvoem(p, false), z = sudPlashka(false, r, NET_RU);
+{ const p = await otkryt({ app: 1, metka: 1 }); const dr = await p.evaluate(() => window.__onlajn.DR.ssylka()), r = await vdvoem(p, false), z = sudPlashka(false, r, VNET_RU);
   nado(dr.startsWith(METKA + '?drug_id=') && /&im=\d+/.test(dr), `«Добавить друга»: ${dr.slice(0, 70)}…`);
   nado(!z.length, `с сетью (navigator.onLine ${r.onLine}): окно «Вдвоём» открыто, плашки нет${z.length ? ' — ' + z.join(', ') : ''}`);
-  await p.click('#menu [data-m="d_pozvat"]'); await p.waitForSelector('#menu [data-m="d_slat"]', { timeout: 10000 }); const vOkne = await p.evaluate(() => [...document.querySelectorAll('#menu p.tih')].map(e => e.textContent).find(t => t.includes('?drug=')) || '');
-  await p.click('#menu [data-m="d_slat"]'); await p.waitForTimeout(300); const del = await p.evaluate(() => window.__del[0] || {});
-  nado(new RegExp('^' + METKA.replace(/[.]/g, '\\.') + '\\?drug=\\d{5}(&b=\\d)?$').test(vOkne) && del.url === vOkne && String(del.text).includes(vOkne) && !/capacitor:|127\.0\.0\.1/.test(vOkne + del.text), `«Позвать»: в окне «${vOkne}», в письме другу «${del.text}»`);
+  const vOkne = await soSsylkoj(p);
+  const del = await p.evaluate(() => window.__del[0] || {});
+  nado(new RegExp('^' + METKA.replace(/[.]/g, '\\.') + '\\?drug=\\d{5}(&b=\\d)?&i=[a-z0-9]+$').test(vOkne) && del.url === vOkne && String(del.text).includes(vOkne) && !/capacitor:|127\.0\.0\.1/.test(vOkne + del.text), `«Отправить ссылку» на «Вдвоём»: ссылка «${vOkne}», в письме другу «${del.text}»`);
   pasp.pozvat = vOkne; nado(!p.osh.length, `ошибок нет${p.osh.length ? ': ' + p.osh.join(' | ') : ''}`); await p.zakryt(); }
-{ const p = await otkryt({ app: 1, metka: 1 }); await p.click('#menu [data-m="dalshe"]'); await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.4, null, { timeout: 15000 });
-  await p.evaluate(() => window.__neon.konec(1, 2)); await p.waitForSelector('[data-m="pobej"]', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500); await p.click('[data-m="pobej"]').catch(() => {}); await p.waitForTimeout(300);
-  const u = await p.evaluate(() => window.__neon.pobej || ''), del = await p.evaluate(() => window.__del[0] || {}), im = +(new URL(u || METKA).searchParams.get('im') || -1);
-  nado(u.startsWith(METKA + '?pobej=4.0.') && IM.godno(im) && del.url === u, `«Побей моё время» после победы: ${u.slice(0, 60)}… число имени ${im}, в окно «Поделиться» ушла она же`); await p.zakryt(); }
+{ const p = await otkryt({ app: 1, metka: 1 }); await p.click(await p.evaluate(() => document.body.classList.contains('glvk') ? '.dv.gv:not([hidden]) [data-k="glav"], .mn:not(.zanyat):not([style*="display: none"]) .gl.igrat' : '#menu [data-m="dalshe"]')); /* «Играть»: на новом главном экране своя кнопка, она же зовёт прежнюю */ await p.waitForFunction(() => !document.querySelector('#menu.on') && window.__neon.S && !window.__neon.S.itog && window.__neon.S.t > 0.4, null, { timeout: 15000 });
+  await p.evaluate(() => window.__neon.konec(1, 2)); const KNI = NOV ? D_.IT + ' button' : '#menu.itog button, #konec.on button'; await p.waitForSelector(KNI, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500);
+  const r = await p.evaluate(q => ({ knopok: document.querySelectorAll(q).length, drugu: document.querySelectorAll('[data-m="pobej"]').length + [...document.querySelectorAll(q)].filter(e => /друг(у|ом)/i.test(e.textContent)).length }), KNI);
+  nado(r.knopok > 0 && r.drugu === 0, `после победы кнопок ${r.knopok}, «Отправить уровень другу» нет (описание игры, 06_itog): ${r.drugu}`); await p.zakryt(); }
 
 console.log('3) браузер: ссылки с адреса страницы, даже когда в данных есть ssylki.veb');
 { const p = await otkryt({ metka: 1, pam: '1' }); const cap = await p.evaluate(() => !!window.Capacitor), dr = await p.evaluate(() => window.__onlajn.DR.ssylka()); await vdvoem(p, false);
-  await p.click('#menu [data-m="d_pozvat"]'); await p.waitForSelector('#menu [data-m="d_slat"]', { timeout: 10000 }); const vOkne = await p.evaluate(() => [...document.querySelectorAll('#menu p.tih')].map(e => e.textContent).find(t => t.includes('?drug=')) || '');
+  const vOkne = await soSsylkoj(p);
   nado(!cap && dr.startsWith(STR + '?drug_id=') && vOkne.startsWith(STR + '?drug=') && !(dr + vOkne).includes('metka'), `браузер: «Добавить друга» ${dr.slice(0, 60)}…, «Позвать» ${vOkne}`); pasp.brauzer = vOkne; await p.zakryt(); }
 
 console.log('4) ссылка «Побей моё время» с чужим текстом');
@@ -130,12 +141,18 @@ for (const [app, im, chto] of [[1, 5, 'приложение, число 5'], [1,
 
 console.log('5) «Вдвоём» без сети');
 let RV = null;
-for (const [app, yaz, tekst, kadr] of [[1, 'ru', NET_RU, 'svob_net_svyazi.png'], [0, 'en', NET_EN, '']]) {
+for (const [app, yaz, tekst, kadr] of [[1, 'ru', VNET_RU, 'svob_net_svyazi.png'], [0, 'en', VNET_EN, '']]) {
   const p = await otkryt({ app, yazyk: yaz, dsf: kadr ? 2 : 1 }); const r = await vdvoem(p, true); if (kadr) await p.screenshot({ path: OUT + kadr }); const z = sudPlashka(true, r, tekst); if (kadr) RV = r;
   nado(!z.length && !p.osh.length, `${app ? 'приложение' : 'браузер'}, ${yaz}, без сети (navigator.onLine ${r.onLine}): окно «Вдвоём» открыто (${r.okno}), плашка «${r.pl}»${kadr ? ' → out/' + kadr : ''}${z.concat(p.osh).length ? ' — ' + z.concat(p.osh).join(', ') : ''}`);
   if (yaz === 'en') pasp.enNet = r.pl; await p.zakryt(); }
 
 console.log('6) строка «Настройки рекламы»');
+if (NOV) { for (const [app, pam, yaz, t] of [[0, '1', 'ru', STR_RU], [1, '', 'ru', STR_RU], [1, '1', 'ru', STR_RU], [1, '1', 'en', STR_EN]]) { const im = `${app ? 'приложение' : 'браузер'} ${pam ? 'с памятью' : 'без памяти'}, ${yaz}`, p = await otkryt({ app, pam, yazyk: yaz, dsf: app && pam && yaz === 'ru' ? 2 : 1 }); await D_.glavnyj(p); const st = await nastrN(p), z = sudNastr(st, t); if (app && pam && yaz === 'ru') { await p.screenshot({ path: OUT + 'svob_rekl_nastr.png' }); const dr = await p.evaluate(() => window.__onlajn.DR.ssylka()); nado(dr.startsWith(VEB + '?drug_id='), `настоящие данные: ссылка из приложения начинается с ${VEB}`); }
+    nado(!z.length, `${im}: в настройках восемь строк, строки рекламы нет${z.length ? ' — ' + z.join(', ') : ''}`); if (!app) { await p.zakryt(); continue; }
+    await D_.zhat(p, D_.NS + ' .nz'); await D_.glavnyj(p); await D_.zhat(p, D_.GL); const igra = await D_.vBoyu(p); let kn = []; for (let i = 0; i < 3; i++) { if (i) { await D_.zhat(p, D_.IT + ' .gl'); await D_.vBoyu(p); } await D_.konec(p, 2); await p.waitForTimeout(400); kn.push(await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(), t = r.width && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)); }).map(e => e.dataset.k || e.dataset.m || e.id).sort().join())); }
+    const rk = await p.evaluate(() => [window.__rk.slice(), localStorage.getItem('neon_rekl_nastr')]); nado(igra && kn.join('|') === 'domoj,eshche|domoj,eshche|domoj,drugoe,eshche' && !rk[0].length && rk[1] === (pam || null) && !p.osh.length, `${im}: три поражения подряд — ролика на итоге нет (${kn.join(' | ')}), Google не спрошен (${rk[0].join(',') || 'вызовов нет'}), память о согласии ${rk[1]}${p.osh.length ? ' — ' + p.osh.join(' | ') : ''}`); if (yaz === 'ru' && pam) pasp.put = 'рекламы в новых экранах нет'; await p.zakryt(); }
+  const o = { k: STROKI, t: 'Звук', h: 54, pravo: 402 }; nado(!sudNastr(o, STR_RU).length && sudNastr({ ...o, k: STROKI + ',rekl_nastr', t: STR_RU }, STR_RU).length === 2 && sudNastr({ ...o, h: 30 }, STR_RU).length === 1, 'самопроверка: судья восьми строк бракует лишнюю строку, строку рекламы и низкую строку'); }
+else {
 { const p = await otkryt({ pam: '1' }); const st = await nastr(p), z = sudStroka(false, '1', st); nado(!z.length, `браузер с памятью: строки нет${z.length ? ' — ' + z.join(', ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1 }); const zv = await p.evaluate(() => window.__rk.slice()), st = await nastr(p), z = sudStroka(true, '', st); nado(!z.length && !zv.length, `приложение без памяти: строки нет, Google при запуске не спрошен (${zv.join(',') || 'вызовов нет'})${z.length ? ' — ' + z.join(', ') : ''}`); await p.zakryt(); }
 { const p = await otkryt({ app: 1, pam: '1', dsf: 2 }); const kl = await p.evaluate(() => Object.keys(localStorage).filter(k => k.includes('rekl_nastr')).join(',')), dr = await p.evaluate(() => window.__onlajn.DR.ssylka()), st = await nastr(p), z = sudStroka(true, '1', st);
@@ -150,10 +167,11 @@ console.log('6) строка «Настройки рекламы»');
   const zanyat = await p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); return !!e && e.disabled; }); await p.waitForFunction(() => document.querySelector('#mgplashka.on'), null, { timeout: 8000 }).catch(() => {});
   const pl = await plashkaT(p), zhiv = await p.evaluate(() => { const e = document.querySelector('#menu [data-m="rekl_nastr"]'); return !!e && !e.disabled; });
   nado(st.t === STR_EN && zanyat && pl === NET_EN && zhiv && !p.osh.length, `en, окно Google падает: строка «${st.t}», пока ждём кнопка заперта (${zanyat}), плашка «${pl}», кнопка снова живая (${zhiv})`); await p.zakryt(); }
+}
 
 console.log('7) самопроверка судей экрана');
-{ const r = RV || { okno: true, pl: NET_RU }, a = sudPlashka(true, { ...r, pl: '' }, NET_RU), c = sudPlashka(false, r, NET_RU), d = sudPlashka(true, { ...r, okno: false }, NET_RU), e = sudStroka(false, '1', { est: true, t: STR_RU }), f = sudStroka(true, '', { est: true, t: STR_RU }), g = sudStroka(true, '1', { est: false });
-  nado(a.length && c.length && d.length && e.length && f.length && g.length && !sudPlashka(true, r, NET_RU).length, `судьи бракуют: нет плашки без сети («${a[0]}»), плашку с сетью, закрытое окно, строку в браузере («${e[0]}»), строку без памяти, нет строки при памяти; хорошее пропускают`); }
+{ const r = RV || { okno: true, zaperta: true, pl: VNET_RU }, a = sudPlashka(true, { ...r, pl: '' }, VNET_RU), c = sudPlashka(false, r, VNET_RU), d = sudPlashka(true, { ...r, okno: false }, VNET_RU), e = sudStroka(false, '1', { est: true, t: STR_RU }), f = sudStroka(true, '', { est: true, t: STR_RU }), g = sudStroka(true, '1', { est: false });
+  nado(a.length && c.length && d.length && e.length && f.length && g.length && !sudPlashka(true, r, VNET_RU).length, `судьи бракуют: нет плашки без сети («${a[0]}»), плашку с сетью, закрытое окно, строку в браузере («${e[0]}»), строку без памяти, нет строки при памяти; хорошее пропускают`); }
 nado(!oshibki.length, `ошибок скрипта на страницах нет${oshibki.length ? ': ' + [...new Set(oshibki)].join(' | ') : ''}`);
 await b.close();
 console.log(`ПАСПОРТ экрана: «Позвать» из приложения «${pasp.pozvat}», из браузера «${pasp.brauzer}»; имя по ссылке «${pasp.imya}»; en без сети «${pasp.enNet}»; путь окна Google ${pasp.put}`);

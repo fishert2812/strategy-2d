@@ -11,5 +11,6 @@
   "Домой|Home": ["nebo_dom.domoj", "menu.v_menu", "sozv.fin_dom"],
   "Вдвоём|2 Players": ["ramka.vdvoem", "vdvoem.zagolovok", "vdvoem.s_drugom"]
  },
- "pary": ["svob.uroki_slova"]
+ "pary": ["svob.uroki_slova"],
+ "bez_roda": ["itog.razbit", "itog.ustoyal", "menu.razbit", "menu.ustoyal"]
 }

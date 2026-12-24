@@ -48,8 +48,8 @@ nado(pisma.length === 0 && PS.vyhody().length === 1, `шесть сворачи�
 svernut(); ekr = 'pauza'; for (const f of slush.pagehide || []) f();
 const z3 = PS.vyhody()[0];
 nado(z3.ekran === 'boj' && z3.boj_s === 13 && z3.itog === 0 && z3.posle_s === -1, `закрыли посреди боя: после сворачивания пришло закрытие, экран остался «boj» (${z3.ekran})`);
-mem.set('neon_zahodov', '2'); razvernut(); svernut(); mem.set('neon_zahodov', '3'); razvernut(); svernut(); mem.set('neon_zahodov', '4'); razvernut(); svernut(); mem.set('neon_zahodov', '5'); razvernut(); svernut();
-nado(PS.vyhody().length === K.vyhod_max && PS.vyhody().at(-1).n === 5, `записей разных заходов не больше vyhod_max (${PS.vyhody().length})`);
+for (let n = 2; n <= K.vyhod_max + 2; n++) { mem.set('neon_zahodov', String(n)); razvernut(); svernut(); } // заходов на два больше, чем мест в коробке
+nado(PS.vyhody().length === K.vyhod_max && PS.vyhody().at(-1).n === K.vyhod_max + 2 && PS.vyhody()[0].n === 3, `записей разных заходов не больше vyhod_max (${PS.vyhody().length})`);
 const zap0 = PS.zapas().length; PS.partiya({ n: 1, ur: '1.1', itog: 1, dlit: 20, kasaniy: 3 }, null); razvernut(); svernut(); await zhdat(150);
 nado(vyh().length === K.vyhod_max && PS.zapas().length === zap0 + 1, `связь открылась из-за партии — уехали все записи «выход» (${vyh().length})`);
 nado(vyhodPismo({ ekran: 'x'.repeat(99), knopka: 'y'.repeat(99), ur: 'z'.repeat(99) }).ekran.length === 12 && vyhodPismo({ dvoe: 1 }).dvoe === true && !('dvoe' in vyhodPismo({})), 'длинные строки обрезаны; метка «вдвоём» только когда она есть');
