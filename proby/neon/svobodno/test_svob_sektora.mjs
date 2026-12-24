@@ -6,6 +6,8 @@
 // node proby/neon/svobodno/test_svob_sektora.mjs — без браузера, ≈15 с (идёт из test_svob_teleg.mjs, у шага 275 предел времени).
 import { igra, MESTA, klyuch } from '../../../design/neon_svobodno/pervye_boi_1812/vypusknik.mjs';
 import { pervyj, UJ } from '../../../design/neon_svobodno/sektora_1812/pervyj.mjs';
+import { propustit } from './test_pom_galki.mjs';
+propustit('«Первый залп берёт» и раннее сжатие полей крошек (правка 18.12)', { zamena: ['sv_pravila17'] }); // галочка возвращает поля, броню Ядра 1,5 и общее сжатие 17 декабря
 let oshibok = 0, shagov = 0; const ok = (u, t) => { shagov++; if (!u) { oshibok++; console.log('  ПРОВАЛ: ' + t); } };
 const plohie = []; for (let M = 0; M < 80; M++) { const q = pervyj(M); if (!q.ok) plohie.push(`${klyuch(MESTA[M])} (залп ${q.z}, нужно ${q.nado})`); }
 ok(!plohie.length, `первый залп Ядра не берёт ни одной видимой ничьей планеты: ${plohie.join(', ')} — игрок размягчает планету для соперника; поставь ближней планете гарнизон меньше залпа`);
