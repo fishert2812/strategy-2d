@@ -21,6 +21,7 @@ export const vid = o => { const { glav, prochie = [], zvuk, bag, pod = '' } = o;
   const sdacha = !prochie.some(k => k.m === 'novaya'), l = [...prochie.filter(k => k.m !== 'inaya'), ...(zvuk ? [zvuk] : [])] /* «Другая игра» живёт на главном экране, туда ведёт дом: в паузе её нет */.sort((a, b) => PORYADOK.indexOf(a.m) - PORYADOK.indexOf(b.m)), srazu = !!document.querySelector('.pzy'); // звук перерисовал меню: второй раз оно не вылетает
   return `<div class="pzy${srazu ? ' srazu' : ''}"><div class="pzyp">${pod}</div><i class="pzyk"></i><button class="pzyg" data-m="${glav.m}" aria-label="${chisto(glav.t)}">${zn('play')}</button>`
     + l.map((k, i) => `<button class="pzyl${k.m === 'zvukp' ? ' zv' : ''}${k.m === 'zvukp' && tiho() ? ' net' : ''}" style="--i:${i}" data-m="${k.m}"${k.teryaet ? ' data-derzhi="1"' : ''} aria-label="${chisto(k.t)}">${zn(k.m === 'zvukp' ? (tiho() ? 'speaker-slash' : 'speaker-high') : k.m === 'dom' && sdacha && k.teryaet ? 'flag' : ZNAK[k.m])}${k.cena ? '<small hidden></small>' : ''}</button>`).join('')
+    + `<button class="pzyv" data-m="${glav.m}" aria-label="${chisto(glav.t)}">${zn('play')}</button>` /* там, где была ⏸, теперь ▶: пауза снимается и тем же местом, которым ставилась */
     + (bag ? `<button class="pzyu" data-m="${bag.m}" aria-label="${chisto(bag.t)}">${zn('bug')}</button>` : '') + '</div>'; };
 
 // Места: ▶ стоит на своём Ядре, значки веером со стороны середины экрана. В других играх своего Ядра у нас нет: ▶ внизу посередине.
