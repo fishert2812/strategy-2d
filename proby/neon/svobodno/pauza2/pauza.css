@@ -25,7 +25,7 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 .pzyl:active { scale: .94; filter: brightness(1.25); }
 .pzy [data-derzhi]::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#ff5b93 var(--pzq), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); transition: --pzq .18s ease-out; pointer-events: none; }
 .pzy [data-derzhi].zh::before { --pzq: 360deg; transition: --pzq .6s linear; } .pzy [data-derzhi].zh { background: rgba(255, 91, 147, .3) !important; transition: background .6s linear; }
-.pzy [data-derzhi].malo { animation: pzynet .32s; }
+.pzy [data-derzhi].malo { animation: pzyderzhi 1.5s ease-in-out; } @keyframes pzyderzhi { 12%, 68% { scale: .86; background: rgba(255, 91, 147, .3); } 100% { scale: 1; } }
 @keyframes pzynet { 30% { translate: calc(-50% - 5px) -50%; } 70% { translate: calc(-50% + 5px) -50%; } }
 #menu#menu .pzy .pzyu, .pzy .pzyu { right: 6px; left: auto; top: calc(env(safe-area-inset-top) + 4px); translate: none; width: 44px; height: 44px; background: none; box-shadow: none; color: rgba(200, 212, 232, .42); } .pzyu .pzyz { width: 21px; height: 21px; }
 .pzy.srazu, .pzy.srazu .pzyl, .pzy.srazu .pzyk { animation: none !important; } .pzy.srazu .pzyg { animation: pzydysh 2.4s ease-in-out infinite alternate; }
@@ -42,7 +42,7 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 #menu#menu .pzy .pzyl.zv, .pzy .pzyl.zv { background: radial-gradient(closest-side, #17263d 72%, rgba(190, 220, 255, .22) 73% 76%, transparent 77%); box-shadow: none; } .pzyl.zv .pzyz { width: 23px; height: 23px; }
 /* удержание: тонкая дорожка кольца видна сразу; короткое касание — кольцо пробегает треть и откатывается */
 .pzy [data-derzhi]::before { background: conic-gradient(#ff5b93 var(--pzq), rgba(255, 91, 147, .3) 0); }
-.pzy [data-derzhi].malo::before { animation: pzyproba .7s ease-in-out; } @keyframes pzyproba { 45% { --pzq: 125deg; } }
+.pzy [data-derzhi].malo::before { animation: pzyproba 1.5s ease-in-out; } @keyframes pzyproba { 12% { --pzq: 0deg; } 62% { --pzq: 360deg; } 74% { --pzq: 360deg; opacity: 1; } 100% { --pzq: 360deg; opacity: 0; } }
 
 /* Круг 3 (Роман 24.12: «не до конца понятно. Где снять паузу»): в Ядре яркий диск с тёмным ▶, привычная кнопка «играть»; оболочка и щиты Ядра вокруг остаются. На месте ⏸ стоит такой же ▶. */
 #menu#menu .pzy.yadro .pzyg, .pzy.yadro .pzyg { color: #06202b; }
