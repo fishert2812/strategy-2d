@@ -20,7 +20,8 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   simulyator:
-    runs-on: macos-latest
+    strategy: { fail-fast: false, matrix: { mash: [macos-latest, macos-15, macos-26], raz: [1, 2] } }
+    runs-on: ${{ matrix.mash }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +76,7 @@ jobs:
           echo "Release собран: $(du -sh $P/Release-iphoneos/App.app | cut -f1), кода пробы нет"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: proba, path: /tmp/neon_proba, if-no-files-found: warn }
+        with: { name: 'proba-${{ matrix.mash }}-${{ matrix.raz }}', path: /tmp/neon_proba, if-no-files-found: warn }
 
 # ---------- Задел: подпись и TestFlight. Включить, когда у Романа будет Apple Developer. ----------
 # Секреты репозитория (Settings → Secrets and variables → Actions), подробно — app/README.md:
