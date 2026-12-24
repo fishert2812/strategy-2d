@@ -81,7 +81,7 @@ boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); A.dom = [boi[0].x, boi[
 const vsp = $('.vspyshka');
 const plav = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
 let hod = null; // { t, dl, ot, k, f, konec }: камера едет сама
-let pobIdet = false, pobBystro = false; /* касание во время возврата с победой: показ доигрывает быстро */ let iskra = -1, zovT = 9; const zovK = () => { const u = Math.min(1, zovT / K.pobeda.zov_s); return u <= 0 ? 0 : 1 + 0.45 * Math.sin(u * Math.PI) * (1 - u) + (u - 1) * (1 - u); }; /* следующий бой просыпается после победы: вырастает с перелётом и встаёт */
+let zamokT = 0, pobIdet = false, pobBystro = false; /* касание во время возврата с победой: показ доигрывает быстро */ let iskra = -1, zovT = 9; const zovK = () => { const u = Math.min(1, zovT / K.pobeda.zov_s); return u <= 0 ? 0 : 1 + 0.45 * Math.sin(u * Math.PI) * (1 - u) + (u - 1) * (1 - u); }; /* следующий бой просыпается после победы: вырастает с перелётом и встаёт */
 const ehat = (k, dl, f, konec) => { hod = { t: 0, dl, ot: { ...cam }, k, f, konec }; };
 // ——— слова и кнопки
 const bN = $('b.n'), gl = $('.igrat');
@@ -199,11 +199,12 @@ const rodShag = dt => { if (!rod || rod.t < 0) return; const q = rod.k, u = q ? 
   if (k > VZ.front[2]) { rod = null; pyl = []; A.rod = [0, 0, -1]; A.vsp = [0, 0, 0]; } };
 const rodK = q => !rod ? 1 : rod.t < 0 ? 0 : plav(Math.min(1, Math.max(0, (A.rod[2] - hyp(q.x - A.rod[0], q.y - A.rod[1])) / 0.07))); // узел встаёт, когда до него дошёл фронт
 const kadr = tn => { if (vIgre && vidno && mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин вернул касания: игра кончилась или не загрузилась */
-  if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } const dt = Math.max(0, Math.min(0.05, (tn - tp) / 1000)); tp = tn; T0 += dt; /* первый кадр после показа: метка времени кадра бывает раньше прежней, назад время не идёт */
-  if (hod) { hod.t += dt; const u = Math.min(1, hod.t / hod.dl), e = plav(u); cam.x = hod.ot.x + (hod.k.x - hod.ot.x) * e; cam.y = hod.ot.y + (hod.k.y - hod.ot.y) * e; cam.s = hod.ot.s * (hod.k.s / hod.ot.s) ** e; hod.f(u); if (u >= 1) { const h = hod; hod = null; Object.assign(cel, h.k); h.konec(); } }
+  if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } const nast = Math.max(0, (tn - tp) / 1000), dt = Math.min(0.05, nast), dtZ = Math.min(K.zamok.shag_s, nast) /* показы, что запирают касания, идут по настоящим часам: на медленной машине запуск не растягивается на минуту */; tp = tn; T0 += dt;
+  if (zanyat && !hod && !rod && !vIgre) { /* пока грузится другая игра, касания держит хозяин, срок у него свой */ if ((zamokT += nast) > K.zamok.srok_s) { zamokT = 0; vBoyu = null; pobIdet = false; vsp.style.opacity = 0; zanyato(false); kamTaba(); podpisi(); } } else zamokT = 0; /* у замка есть срок: хозяин не увёл в бой и не вернул — меню снова принимает касания */ /* первый кадр после показа: метка времени кадра бывает раньше прежней, назад время не идёт */
+  if (hod) { hod.t += dtZ; const u = Math.min(1, hod.t / hod.dl), e = plav(u); cam.x = hod.ot.x + (hod.k.x - hod.ot.x) * e; cam.y = hod.ot.y + (hod.k.y - hod.ot.y) * e; cam.s = hod.ot.s * (hod.k.s / hod.ot.s) ** e; hod.f(u); if (u >= 1) { const h = hod; hod = null; Object.assign(cel, h.k); h.konec(); } }
   else { const a = 1 - Math.exp(-dt * KM.myagko); cam.x += (cel.x - cam.x) * a; cam.y += (cel.y - cam.y) * a; cam.s *= (cel.s / cam.s) ** a; }
   boi.forEach((q, i) => { if (i < sost.n && q.rost < 1 && !(rod && rod.k && !q.gorit)) { q.rost = Math.min(1, q.rost + dt / (rod && rod.k ? rod.k.rost_s : K.svet.rost_s)); svetGryaz = true; } if (q.vsp > 0) q.vsp = Math.max(0, q.vsp - dt * 0.9); }); druzya.forEach(d => { d.vsp = Math.max(0, d.vsp - dt * 0.9); });
-  if (zovT >= 0 && zovT < 9) zovT += dt; rodShag(dt); if (svetGryaz) sobratSvet(); sobratTochki();
+  if (zovT >= 0 && zovT < 9) zovT += dt; rodShag(dtZ); if (svetGryaz) sobratSvet(); sobratTochki();
   const gas = fon ? K.fon.gas : tab === 'igry' ? 0.62 : 0; A.gas += (gas - A.gas) * (1 - Math.exp(-dt * 4));
   A.ris(cam, T0, dt);
   if (tab === 'vdvoem') [...druzya, ya].forEach((q, i) => { const [x, y] = naEkran(q.x, q.y); imena[i].style.transform = `translate(${Math.min(x + 22, W - imena[i].offsetWidth - 10)}px,${y - 30}px)`; imena[i].style.opacity = i === drug || q === ya ? 1 : 0.8; });
