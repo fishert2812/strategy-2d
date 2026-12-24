@@ -1,12 +1,13 @@
 // Экран «Пройденные бои» (ekran_projdennye.js): всё на высотах описания (07_pohod, раздел 7), места от 44 точек, стрелки и смахивание листают, удержание листает быстро, край списка касаний не берёт, вход в бой растит поле.
 // PW=…/playwright/index.mjs node test_svob_ekran_projdennye.mjs http://127.0.0.1:PORT/neon/svobodno/ [папка для кадров]
+const { shriftIgry } = await import('./test_pom_shrift.mjs');
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2], KADRY = process.argv[3]; let plokho = 0, vsego = 0, tiho = false, upalo = 0;
 const ok = (t, v, q = '') => { if (tiho) { if (!v) upalo++; return; } vsego++; if (!v) plokho++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v || q === '' ? '' : ' — ' + JSON.stringify(q)}`); };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const VYS = { 956: { nazad: [62, 106], sk: [114, 134], ram: [160, 650], str: [383, 427], bj: [664, 690], glav: [840, 902], ram_sh: 284 }, 667: { nazad: [20, 64], sk: [70, 90], ram: [104, 486], str: [273, 317], bj: [490, 516], glav: [565, 627], ram_sh: 222 } };
 async function progon(w, h, slom) { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), p = await c.newPage(), osh = [], R = `${w}×${h}`; p.on('pageerror', e => osh.push(e.message));
   if (slom) await c.route(q => q.pathname.endsWith('/ekran_projdennye.js'), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(slom[0])) throw Error('слом: нет строки ' + slom[0]); await r.fulfill({ response: o, body: t.replace(slom[0], slom[1]) }); });
-  await p.goto(new URL('privacy.html', U).href); await p.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0">');
+  await p.goto(new URL('privacy.html', U).href); await p.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0">'); await shriftIgry(p, U);
   await p.evaluate(async U => { const { sozdat } = await import(U + 'ekran_projdennye.js'), K = await (await fetch(U + 'ekran_projdennye.json')).json(); window.log = []; window.T = 100;
     const pole = z => { const d = [{ x: 0, y: -6.6, r: .95, vlad: 1 }, { x: 0, y: 6.6, r: .95, vlad: 2 }]; for (let i = 0; i < 5; i++) { const x = ((z * 7 + i * 13) % 9 - 4) * .9 || 1.8, y = 1 + (z * 5 + i * 3) % 5; d.push({ x, y: -y, r: .62, vlad: i < 1 ? 1 : 0 }, { x: -x, y, r: .62, vlad: i < 1 ? 2 : 0 }); } return { doma: d }; };
     window.V = n => ({ sektor: 3, vzyato: 1, iz: 16, boj: n, luchshee: n < 34 ? '0:41' : '', pole: pole(n), pervyj: n === 1, posl: n === 34 });
