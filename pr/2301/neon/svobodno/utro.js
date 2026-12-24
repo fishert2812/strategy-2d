@@ -65,4 +65,4 @@ export function sozdat(K) {
 }
 // Накал перелома: чем позже он случился и чем слабее был победитель, тем острее бой
 export const nakal = (L, t) => L.m.t / Math.max(1, t) + (0.5 - L.p);
-;(globalThis.__sb || (globalThis.__sb = {}))['7c446eb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['66bef53'] = 1;

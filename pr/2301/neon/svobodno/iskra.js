@@ -36,4 +36,4 @@ export function sozdat(c) {
     sost: () => ({ kl, zhdet: !!h && !broshena, broshena, pam: pam()[kl] || null })
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7c446eb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['66bef53'] = 1;
