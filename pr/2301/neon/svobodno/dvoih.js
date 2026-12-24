@@ -2,15 +2,15 @@
 // Вид — ekran_dvoih.js и ekran_s_kem.js, память пары — schet.js, связь и бой — onlajn.js. Состояние каждый раз считается заново из фактов (sostoyanie), поэтому «забыть» снять его нельзя.
 // Встреча: хозяин раз в povtor_ms шлёт договор «lb» { nom, pole, tri, v — чей выбор (0 оба, 1 хозяин, 2 гость), got, kto — кто сменил поле, pa — память пары до сверки }, гость отвечает «lg» { nom, g, vy, sm, pa }. Правда о договоре у хозяина, повтор закрывает потерю письма.
 // c: { K — onlajn.dvoih, yaz, SCH, DR, polya — { novoe(sygrannye, ne), troe(sygrannye), najti(ключ) }, rol, kod, idet, skryt — страница не видна, shli(письмо), nachat(ключ), pozvat(код, ящик), voiti(код, ящик, сразу), razojtis(), dom(), slat() → 'da' | 'net', svyaz — { est, net, mayak, versiya }, zovi(id, слово), solo(), storozh(зов | null), zvon(имя), zapis(…), znak(вид) }
-import { sozdat as sozdatEkran } from './ekran_dvoih.js?b=49b79d7';
-import { sozdat as sozdatSpisok, plashka } from './ekran_s_kem.js?b=49b79d7';
+import { sozdat as sozdatEkran } from './ekran_dvoih.js?b=b4c35de';
+import { sozdat as sozdatSpisok, plashka } from './ekran_s_kem.js?b=b4c35de';
 export function sozdat(c) {
   const K = c.K, T = () => performance.now() / 1000, S = c.SCH, D = c.DR; let E = null, N = null, PL = null, gruzT = null;
   let ekr = '', drug = '', byloVid = '', slovo = null; // ekr: '' | 'dv' — «Вдвоём» | 'sk' — «С кем играть»; slovo — строка на время { k, do_ }
   let V = null, zov = null, moePole = '', smN = 0, zakrT = 0; // V — встреча, zov — мой зов { id, t0, otv, vidno, ssylka }
   let kodIshu = 0, kodSt = '', imyaSrazu = false, pokazT = 0, ssyl = null; // ssyl — я пришёл по ссылке или коду: { id }
   let zv = null, stuk = null; const otkaz = {}, otkazov = {}, otmT = {}; /* otkazov[id] — «Не сейчас» подряд; otmT[id] — до какого мига я не зову снова после «Отменить» */ let zvTiho = null; // zv — зовут меня { m, t — последнее письмо, vidno }; stuk — друг пришёл по моей ссылке, а я не на экране { imya, t }; otkaz[id] — до какого мига его зовы не показываем
-  const gruz = () => gruzT || (gruzT = Promise.all(['ekran_dvoih.json?b=49b79d7', 'ekran_s_kem.json?b=49b79d7'].map(f => fetch(f).then(r => r.json()))).then(([a, b]) => { E = sozdatEkran({ K: a, yaz: c.yaz, kasanie: kasDv, sorval: i => c.zvon([['sryv' + i, 880 * Math.pow(2, -i / 6), 660 * Math.pow(2, -i / 6), .16, .07]]) }); N = sozdatSpisok({ K: b, yaz: c.yaz, kasanie: kasSk }); PL = plashka({ K: b, yaz: c.yaz, kasanie: kasPl }); }).catch(e => { gruzT = null; throw e; }));
+  const gruz = () => gruzT || (gruzT = Promise.all(['ekran_dvoih.json?b=b4c35de', 'ekran_s_kem.json?b=b4c35de'].map(f => fetch(f).then(r => r.json()))).then(([a, b]) => { E = sozdatEkran({ K: a, yaz: c.yaz, kasanie: kasDv, sorval: i => c.zvon([['sryv' + i, 880 * Math.pow(2, -i / 6), 660 * Math.pow(2, -i / 6), .16, .07]]) }); N = sozdatSpisok({ K: b, yaz: c.yaz, kasanie: kasSk }); PL = plashka({ K: b, yaz: c.yaz, kasanie: kasPl }); }).catch(e => { gruzT = null; throw e; }));
   const imyaDr = id => (D.spisok().find(d => d.id === id) || {}).imya || '', skazatSlovo = (k, s) => { slovo = { k, do_: T() + s }; }, moyo = v => v ? (c.rol() === 'h' ? v : 3 - v) : 0, hozyain = () => c.rol() === 'h';
   const naMeste = () => !!V && V.byl && !V.ushel && T() - V.zhiv < K.tiho_s, pamyat = () => S.segodnya(drug);
   // поле для экрана: своё Ядро внизу у обоих — поле само на себя повёрнуто
@@ -120,4 +120,4 @@ export function sozdat(c) {
       if (zv && zv.id !== id) { c.pismom(zv.m); zv = null; if (PL) PL.snyat(); } zv = zv ? { ...zv, m, t: T(), ...(String(zv.m.kod) !== String(m.kod) ? { skazal: '' } : {}) } : { id, m, imya: m.ot.imya, t: T(), vidno: 0 }; vhodyashchij(T()); },
   }; return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['49b79d7'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b4c35de'] = 1;
