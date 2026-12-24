@@ -1,8 +1,8 @@
 // «Заговор» — режим-стратегия без экрана. Искры зажгли планету — она отдаёт всё туда, куда смотрит. Время между ходами стоит.
 // Ход: повернуть взгляд своей планеты ИЛИ зажечь её. Волна собирает свои планеты, у чужих отнимает и берёт их; за одну волну планета горит один раз.
 // Ядро не стреляет и не растёт, урон в нём остаётся. Числа — rezhimy.json → zagovor. Разбор — design/rezhimy_2212/ariz_zagovor_2212.md
-import { rng, mezh, dal } from './boj.js?b=6b140bb';
-import * as SV from './zagovor_svod.js?b=6b140bb'; // свод правил 23.12: гарнизон, рост, живое Ядро; без него — прежние правила
+import { rng, mezh, dal } from './boj.js?b=5f0ee0f';
+import * as SV from './zagovor_svod.js?b=5f0ee0f'; // свод правил 23.12: гарнизон, рост, живое Ядро; без него — прежние правила
 
 export function novyj(K, seed, sila = 0.3) {
   const Z = K.zagovor, P = Z.pole, r = rng(seed);
@@ -65,4 +65,4 @@ export function um(S, sila = S.sila, dalshe = false) { if (S.K.zagovor.um.upor) 
   return W.dal && !dalshe && bo < 1e5 && S.r() < (sila - W.dal[0]) / (W.dal[1] - W.dal[0]) ? dalnij(S, kto, sila, spis, b) : b; }
 // Дальний ум: шесть лучших ходов доигрывает ещё на два — ответ соперника и свой следующий ход. Чем сильнее соперник, тем чаще он так смотрит (um.dal — от какой силы и до какой): скачка трудности нет.
 function dalnij(S, kto, sila, spis, b) { const W = S.K.zagovor.um; let bo = -1e9; for (const [o, h] of spis.sort((p, q) => q[0] - p[0]).slice(0, W.dal_hodov)) { if (o <= -9e3) continue; const T = kopiya(S); T.r = () => 0.5; hoditi(T, h); for (let i = 0; i < 2 && !T.itog; i++) { const q = um(T, sila, true); if (!q) break; hoditi(T, q); } const v = (T.itog ? (T.itog === kto ? 1e4 : -1e4) : ocenka(T, kto, 99)) * 0.7 + o * 0.3; if (v > bo) { bo = v; b = h; } } return b; }
-;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5f0ee0f'] = 1;

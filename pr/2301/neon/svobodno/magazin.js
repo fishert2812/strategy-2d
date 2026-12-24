@@ -28,4 +28,4 @@ export function otkrytPokupku(gde, o) {
     else if (k === 'vosst') { zhdat(b, TX('dengi.zhdem')); const da = await DN.vosstanovitPokupki(); zhdet = false; if (gde.dataset.mgokno) ris(da ? '' : TX('dengi.vosst_net')); /* нашлась — окно само станет «Куплено» */ } };
   ris(''); return { zhdet: () => zhdet };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['6b140bb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5f0ee0f'] = 1;
