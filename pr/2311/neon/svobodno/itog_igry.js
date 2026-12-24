@@ -2,9 +2,9 @@
 // Что показать, решает по фактам игры; касания превращает в действия. Там, где итога нет (бои 1–5, первое поле стража, конец похода), поле само уходит и приходит следующее.
 // o: { K — ekran_itog.json, yaz, hran, BL — blok.js, luch, vPx, radius, znak(тип), metka(id), znaki(да), ton, shoroh, drozh, S(), P(), partiya(), vzyato(), chto() — чем кончился бой похода, prichina() — слова конца, если Ядро не взято (бой на время), 
 //   luchshee(b|null) — прежнее лучшее время, pohod() — первый не взятый бой, blok(b) — взятый бой ещё раз, eshchePole() — то же случайное поле, novoePole() → Promise<да|нет>, domoj(), stoj(да) — бой стоит, gotovo() }
-import { sozdat } from './ekran_itog.js?b=5264115';
-import { sozdatLiniyu, snimok } from './posled_liniya.js?b=5264115';
-import { vzyatoBoev } from './glavnyj_igry.js?b=5264115';
+import { sozdat } from './ekran_itog.js?b=03e7fe6';
+import { sozdatLiniyu, snimok } from './posled_liniya.js?b=03e7fe6';
+import { vzyatoBoev } from './glavnyj_igry.js?b=03e7fe6';
 // Бой похода по номеру 1–80: тем же шагом, каким поход идёт сам
 export function bojPoNomeru(BL, n) { let b = { blok: 1, uroven: 0, proigr: 0, vBloke: 0, boss: 0 }; for (let i = 1; i < n; i++) { b = BL.posle(b, true).sost; if (b.faza) b = BL.posle(b, true).sost; } return b; }
 const SCHET = 'neon_itog_schet', zhdat = s => new Promise(f => setTimeout(f, s * 1000)), telo = document.body.classList;
@@ -42,4 +42,4 @@ export function sozdatItog(o) {
     else domoj(); }
   return { konec, snyat, pokazat, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5264115'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['03e7fe6'] = 1;

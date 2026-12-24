@@ -1,4 +1,4 @@
-import { sozdat as sozdatDom, opcii as domOpcii } from './dom.js?b=5264115'; export { domOpcii };
+import { sozdat as sozdatDom, opcii as domOpcii } from './dom.js?b=03e7fe6'; export { domOpcii };
 // Круг 5: низ переключателя режима на главном экране (#strat и строка под ним) — подписи карты под ним не прячутся и не налезают на строку.
 const stratNiz = () => { const e = globalThis.document && document.querySelector('#strat.on'); if (!e) return 0; const r = (e.querySelector('small') || e).getBoundingClientRect(); return r.bottom + 14; };
 // Карта-галактика (Роман 11.12 12:10 и 12:11 UTC+8): блок — одна звезда-система, внутри неё уровни — звёзды поменьше;
@@ -527,4 +527,4 @@ export function sozdat(G) {
       const a = dan(A); let svet = 0; for (let i = 0; i < a.length; i += 4) if (a[i] + a[i + 1] + a[i + 2] > 12) svet++; return { svet, tochek: a.length / 4, svezhij: razn(a, dan(B)), staryj: razn(a, dan(St)), vozrast: zavK.t }; }, /* сколько раз перерисована запасная картинка завитков (сторож нагрева) */ kartin: () => nGal, uhod: () => uhod && V.uhod ? Math.max(0, Math.min(1, (performance.now() - uhod.t0) / V.uhod.ms)) : -1, oblast: () => oblast(),
     mesto: () => { const v = verhPx; verhNov(); if (v !== verhPx) { if (!perehod) kam = vid === 'gal' ? kamGal() : vid === 'sek' ? kamSek(sek) : kamSis(sis); if (!idet && cv.isConnected) { idet = true; shagT = 0; requestAnimationFrame(kadr); } } } /* верх занят по-новому (вышла плашка «Вышел Неон N»): заголовок и карта встают под неё */ };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5264115'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['03e7fe6'] = 1;
