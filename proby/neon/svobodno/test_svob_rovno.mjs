@@ -8,6 +8,7 @@
 // на итоге картинка есть, 240×170, не одноцветная и близка к снятой прежним способом в тот же миг (средняя разница ≤ 3 из 255 вне чисел).
 // Самопроверки: прежний снимок в кадре боя, прежняя запись без памяти, испорченная карта, счёт без зазора между порогами и решение посреди боя обязаны быть красными.
 // Запуск: PW=<playwright> node proby/neon/svobodno/test_svob_rovno.mjs <адрес /neon/svobodno/>
+import { kodMain } from './kod_main.mjs';
 import fs from 'node:fs';
 import { sozdatKartu } from './rezhimy/karta_seti.js';
 import { sozdatMedlenno } from './medlenno.js';
@@ -77,7 +78,7 @@ const vid = h => h.map(x => `${x.k}${x.v ? '*' : ''}`).join(' → ');
   nado(d.k === M && d.v === 1, `шаг вернулся к 17 мс посреди боя: чёткость та же (${d.k})`); nado(e.k === P && e.v === 0 && e.ser <= KM.vykl_ms, `новый бой при шаге 17 мс: режим выключен, чёткость ${e.k} (норма ${P}), середина ${e.ser} мс`); nado(!r.osh.length, `ошибок страницы ${r.osh.length}${r.osh.length ? ': ' + r.osh[0] : ''}; чёткость по шагам: ${vid(r.h)}`);
   const rb = await rezhim(''); nado(rb.h.every(x => x.k === P && !x.v), `робот проверки без ?medlenno=1: режим не включается (${vid(rb.h)})`);
   const s = await rezhim('&medlenno=1', ['main.js', [['MEDL.kadr(now, d, k1 - k0);', 'MEDL.kadr(now, d, k1 - k0); if (vBoyu) chetkNachalo();']]]); nado(s.podmena && s.h[1].k !== P, `самопроверка: решение посреди боя — ${s.podmena ? s.h[1].k !== P ? 'красное' : 'НЕ покраснело' : 'строка не найдена'} (${vid(s.h)})`);
-  nado(/medl: \{ \.\.\.MEDL\.pometka\(\), ch: chetk\(\) \} \}\)/.test(fs.readFileSync(new URL('main.js', tut), 'utf8')), 'письмо партии (sostTel → sost.medl) несёт пометку режима и чёткость'); }
+  nado(/medl: \{ \.\.\.MEDL\.pometka\(\), ch: chetk\(\) \} \}\)/.test(kodMain()), 'письмо партии (sostTel → sost.medl) несёт пометку режима и чёткость'); }
 // (4) Снимок «лучшего залпа»: бой с ботом и закраской; новый лучший залп → в кадре боя кадр с холста не читается; поражение → итог показывает картинку.
 // Прежний способ (main.js до 24.12, слово в слово) подставляется рядом с новым в тот же кадр: по нему самопроверка счётчиков и сверка картинки.
 const STARYJ = `const cv = renderer.domElement, k = cv.width / (cv.clientWidth || innerWidth), [px, py] = vPx(m.d.x, m.d.y), w = 240, h = 170, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const cw = cv.width / k, ch = cv.height / k, sx = Math.max(0, Math.min(cw - w, px - w / 2)), sy = Math.max(0, Math.min(ch - h, py - h / 2)); g.drawImage(cv, sx * k, sy * k, w * k, h * k, 0, 0, w, h); g.font = '800 17px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 4; const gde = []; for (const q of S.doma) { const [x, y] = vPx(q.x, q.y), X = x - sx, Y = y - sy; if (X > -10 && X < w + 10 && Y > -10 && Y < h + 10) { g.fillText(Math.floor(q.n), X, Y + 4); gde.push([X, Y + 4]); } } return { img: c.toDataURL('image/jpeg', 0.82), gde };`;
