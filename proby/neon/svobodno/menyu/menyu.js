@@ -217,6 +217,7 @@ return {
   // скрыться — плавно: бой проступает сквозь тёплую вспышку нырка, а не встаёт стыком
   pokazat(da = true) { clearTimeout(gasnet); const st = mn.style; if (da) { vidno = true; st.display = ''; st.transition = 'none'; st.opacity = 1; st.pointerEvents = ''; razmer(); return; } if (!vidno) return; st.transition = `opacity ${K.gasnet_s}s`; st.opacity = 0; st.pointerEvents = 'none'; gasnet = setTimeout(() => { vidno = false; st.display = 'none'; }, K.gasnet_s * 1000); },
   skryt() { this.pokazat(false); },
+  kas() { zvTab(); }, /* нота касания для экранов хозяина поверх сети (строки настроек): та же, что у вкладок */
   fon(da = true) { if (da === fon) return; fon = da; mn.classList.toggle('fon', da); if (da) { this.pokazat(); fonKam = { ...cel }; navesti(cel.x, Math.min(cel.y + K.fon.vyshe, 1.9), cel.s * K.fon.dalshe); } else if (fonKam) { navesti(fonKam.x, fonKam.y, fonKam.s); fonKam = null; } }, /* экран хозяина (настройки) открыт поверх: сеть остаётся за ним тихим фоном, кнопок и касаний нет */
   ubrat() { zhiv = false; clearInterval(chRazmer); removeEventListener('resize', poRazmeru); A.ubrat(); mn.remove(); if (ac) ac.close().catch(() => {}); },
   obnovit(nov) { Object.assign(sost, nov); sost.n = Math.max(0, sost.n | 0); boi.forEach((q, i) => { q.rost = i < sost.n ? 1 : 0; }); svetGryaz = true; vybran = null; rasstavit(); podpisatDruzej(); chipy(); podpisi(); if (!zanyat) kamTaba(); },
