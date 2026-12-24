@@ -694,6 +694,10 @@ znaki.js
 znaki_nabor.js
 zvuk_vspyshki.js
 zvuki.js
+urovni_17.json
+vid_broska.js
+glavnyj_igry.js
+rezhimy/vhod.js
 `;
 const B = `
 ../../zaplyv/three.module.min.js
@@ -748,6 +752,17 @@ urovni.js
 utro.js
 vhody.js
 zakony_polya.js
+vertushka.js
+vertushka_polya.js
+kasanie.js
+znaki_nabor.js
+rezhimy/vid.js
+rezhimy/tkan_rezhima.js
+tkan_polya.js
+pauza2/staraya/pauza.js
+pauza2/staraya/cena_palca.js
+pauza.js
+cena_palca.js
 `;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
