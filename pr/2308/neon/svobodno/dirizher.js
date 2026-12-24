@@ -3,9 +3,9 @@
 // 2) обратная связь — натяг x идёт за долей сил игрока по ходу партии: сначала давит до испуга, потом ведёт к развязке;
 // 3) рывок «на волоске» — раз за партию бот бросается на Ядро игрока и не добивает: броня Ядра съедает у него вдвое больше, чем у игрока.
 // Партия сама меряет игрока: где x нашёл равновесие — там мера для следующей партии (posle). Ходы делает natyag.shag.
-import * as NT from './natyag.js?b=4be7a49';
-import * as MK from './merka.js?b=4be7a49';
-import { poslat, sila, vesVoina, botZhest, bronya } from './sim.js?b=4be7a49';
+import * as NT from './natyag.js?b=30b18db';
+import * as MK from './merka.js?b=30b18db';
+import { poslat, sila, vesVoina, botZhest, bronya } from './sim.js?b=30b18db';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Выключатель: dirizher.json → chasy_vkl. 1 — «Часы соперника» и всё, что с ними пришло (волны, память поражений, защита Ядра в начале, широкий ход «Зеркала»); 0 — подстройка как до 22.12 (ariz_chasy_2212.md).
 const PREZHNIE = new WeakMap();
@@ -16,6 +16,7 @@ export function nachalo(J, M, T, S, D, o) { J = chisla(J);
   const u = o.uroven === 'boss' ? J.cel.length - 1 : cl(+o.uroven || 0, 0, J.cel.length - 2);
   const pg = Math.min(J.neudachi ? J.neudachi.max : 0, o.proigr || 0); // сколько поражений подряд на этом бою берём в счёт
   T.dz = { pg, rano: (o.blok || 99) <= (J.chasy?.rano?.do_bloka || 0), yadro_s: J.yadro_rano && (o.blok || 99) <= J.yadro_rano.do_bloka ? J.yadro_rano.s : J.yadro_s, volny: J.volny && (o.blok || 99) >= (J.volny.s_bloka || 0) ? ((o.blok || 99) < J.volny.raz_s_bloka ? { ...J.volny, raz: 0 } : J.volny) : null, th: o.th || 0, cel: MK.vLestnice(J.lestnica, J.cel[u], o.blok), dRazv: J.dRazv[u], x: o.x, x0: o.x, ot: Math.max(M.xMin, o.x - vn), do: Math.min(M.xMax, o.x + J.vverh), tp: cl(o.temp || J.temp.start_s, J.temp.ot, J.temp.do), n: 0, posl: S.poslano, poslT: S.t, faza: 'davit', urok: !!D.urok, vol: 0, sx: 0, st: 0, bystree: 0, zk: zerkVkl(J, o.zerk) ? { p: o.zerk.p, acc: o.zerk.acc, a: pg ? -J.neudachi.kopiya * pg : 0 } : null }; /* zk — «Зеркало»: бот играет почерком игрока p с точностью acc */
+  { const O = D.svob && D.svob.oblegch, n = O ? Math.min(O.max, o.proigr || 0) : 0; if (n && !J.chasy) S.hod2 = 1 - O.k * n; } // облегчение после поражений (галочка sv_oblegch, ariz_oblegch_2412.md): искры соперника растут медленнее всю партию; победа обнуляет proigr
   return T.dz;
 }
 const temp = (J, Z, S, dob) => cl(dob ? Math.min(Z.tp, J.temp.start_s) : Math.max(Z.tp, S.t - Z.poslT), J.temp.ot, J.temp.do); // живой темп: молчит — растёт сразу; бросил бой (NT.molchit) — темп прежний, даже если игрок впереди: копировать тишину незачем
@@ -102,4 +103,4 @@ export function posle(J, M, sost, p, S, T) {
   let sdvig = K * (y - Z.cel + R.pomoshch * (Math.min(0, sr - Z.x0 + R.svoboda) + Math.max(0, sr - Z.x0 - R.svobodaVverh)) + (R.var_k || 0) * (p.bVar || 0)); /* bVar — поправка варианта поля от Режиссёра (rezhisser.js): на тугом поле мера растёт смелее, на мягком — осторожнее */ if (sdvig < 0) sdvig *= R.vnizK;
   return { ...sost, n: sost.n + 1, th: cl(sost.th + cl(sdvig, -R.D, Z.urok ? 0 : R.Dvverh), M.xMin, M.xMax), temp: Z.n >= 3 ? cl(0.5 * sost.temp + 0.5 * Z.tp, J.temp.ot, J.temp.do) : sost.temp };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['4be7a49'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['30b18db'] = 1;
