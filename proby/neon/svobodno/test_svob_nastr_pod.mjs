@@ -32,12 +32,18 @@ async function yazyk(slom) { // игра перезагружена из нас�
     try { sessionStorage.setItem('neon_v_nastr2', '1'); } catch (_) {} window.__pokaz = 0; const f = () => { const m = document.querySelector('.mn'); if (m && m.classList.contains('tmaK') && getComputedStyle(m).display !== 'none') window.__pokaz++; requestAnimationFrame(f); }; requestAnimationFrame(f); }, [BL, UR]);
   const p = await c.newPage(), r = {}; await p.goto(U + '?posylka=net'); // без test=1: обычный запуск показ начинает
   r.menyu = await p.waitForFunction(() => { const m = document.querySelector('.mn'); return m && !document.querySelector('#zagruzka') && getComputedStyle(m).display !== 'none'; }, null, { timeout: 60000 }).then(() => true, () => false); await p.waitForTimeout(1500);
-  r.pokaz = await p.evaluate(() => window.__pokaz); await c.close(); return r;
+  r.nastr = await p.waitForFunction(() => { const e = document.querySelector('.dv.ns'); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; }, null, { timeout: 8000 }).then(() => true, () => false); // игрок возвращается в настройки
+  r.metka = await p.evaluate(() => sessionStorage.getItem('neon_v_nastr2')); r.pokaz = await p.evaluate(() => window.__pokaz);
+  if (!slom && r.nastr) { // настоящая смена языка: касание другого языка перезагружает игру, настройки открыты снова, показа нет; следующая перезагрузка показ даёт
+    r.knopkaEn = await p.evaluate(() => { window.__staraya = 1; const q = document.querySelector('.dv.ns [data-k="yazyk"][data-n="en"]:not([disabled])'); if (q) q.click(); return !!q; });
+    r.zanovo = await p.waitForFunction(() => !window.__staraya, null, { timeout: 15000 }).then(() => true, () => false);
+    r.nastr2 = r.zanovo && await p.waitForFunction(() => { const e = document.querySelector('.dv.ns'); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; }, null, { timeout: 30000 }).then(() => true, () => false); r.metka2 = await p.evaluate(() => sessionStorage.getItem('neon_v_nastr2')); }
+  await c.close(); return r;
 }
 const LOM3 = ["zapusk: () => !snovaNastr && ", "zapusk: () => "];
 let plohih = 0; const stroka = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plohih++; };
 for (const [pz, md] of [[120, 0], [40, 0], [300, 1500]]) { const r = await proba(pz, false, md); stroka(r.nastr && !r.bojPod && r.bojPosle && !r.osh, `шестерёнка и через ${pz} мс «Играть»${md ? `, файлы настроек идут ${md} мс` : ''}: настройки ${r.nastr ? 'открыты' : 'НЕ открыты'}, бой под ними ${r.bojPod ? 'НАЧАЛСЯ' : 'не начался'}, после «Назад» «Играть» ${r.bojPosle ? 'открыла бой' : 'бой НЕ открыла'}${r.osh ? ', ошибки: ' + r.osh : ''}`); }
-{ const r = await yazyk(false); stroka(r.menyu && r.pokaz === 0, `перезагрузка из настроек (смена языка): меню ${r.menyu ? 'встало' : 'НЕ встало'}, кадров показа запуска ${r.pokaz}`); }
+{ const r = await yazyk(false); stroka(r.menyu && r.pokaz === 0 && r.nastr && r.metka == null && r.zanovo && r.nastr2 && r.metka2 == null, `перезагрузка из настроек: меню ${r.menyu ? 'встало' : 'НЕ встало'}, кадров показа запуска ${r.pokaz}, настройки ${r.nastr ? 'открыты снова' : 'НЕ открыты'}, метка ${r.metka == null ? 'снята' : 'ОСТАЛАСЬ'}; касание другого языка: игра ${r.zanovo ? 'открылась заново' : 'НЕ перезагрузилась'}, настройки ${r.nastr2 ? 'открыты' : 'НЕ открыты'}, метка ${r.metka2 == null ? 'снята' : 'ОСТАЛАСЬ'}`); }
 if (!process.env.BEZ_SAMO) { const r = await yazyk(true); stroka(r.pokaz > 0, `самопроверка: без строки показ запуска после смены языка ${r.pokaz > 0 ? 'снова идёт, красное есть' : 'НЕ идёт — сторож слепой'}`); }
 if (!process.env.BEZ_SAMO) { const r = await proba(300, true, 1500); stroka(r.bojPod, `самопроверка: без замка бой под настройками ${r.bojPod ? 'начался, красное есть' : 'НЕ начался — сторож слепой'}`); }
 await b.close(); console.log(plohih ? `svob_nastr_pod: ПРОВАЛ (${plohih})` : 'svob_nastr_pod: ок'); process.exit(plohih ? 1 : 0);
