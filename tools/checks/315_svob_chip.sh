@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # svob_chip (test_svob_chip): телефон отнял видеочип при запуске или в бою — ошибок нет, бой играется, звёзды целы (chip.js, 22.12).
 # Самопроверка внутри теста: с журналом шейдеров ошибка возвращается, без chip.js поле остаётся погасшим.
-# вес: 40
+# вес: 105
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — видеочип проверить нечем"; exit 1; }

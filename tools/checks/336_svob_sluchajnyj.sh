@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_sluchajnyj (test_svob_sluchajnyj): точка «Случайный бой» — игра, поле, стихия и дорога дом → бой → дом.
-# вес: 25
+# вес: 85
 # Самопроверка внутри теста: точка без памяти о прошлых обязана повторять игру подряд.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

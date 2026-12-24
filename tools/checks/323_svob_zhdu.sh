@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_zhdu (test_svob_zhdu): файл дома задержан — игрок видит свой мир и живую «Играть», а не пустой экран; касание до прихода дома начинает бой.
-# вес: 30
+# вес: 74
 # Самопроверка внутри теста: без ожидания обязано дать красное. АРИЗ: design/neon_dom/ariz_pustoj_vhod_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

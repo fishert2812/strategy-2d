@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # svob_chuzhoj_tekst (test_svob_chuzhoj_tekst): имя и счёт с разметкой от друга показываются как текст, код из них не запускается (АРИЗ design/neon_svobodno/chuzhoj_tekst_2312/ariz_chuzhoj_tekst.md).
 # Самопроверка внутри теста: без чистки код друга обязан сработать.
-# вес: 40
+# вес: 220
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — чужой текст проверить нечем"; exit 1; }
