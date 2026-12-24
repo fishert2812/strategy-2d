@@ -6,7 +6,7 @@
 // Самопроверка: тот же жест на прежнем счёте доли (подмена строки main.js на лету) обязан дать красное.
 const URL0 = process.argv[2], pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const DOP = 3, SDVIGI = [[0, 0], [30, 10]], w = ms => new Promise(r => setTimeout(r, ms));
-const NOV = 'const kDo = popal && L.dom !== c0 ? Math.round(zalpS(S, P, d) * svDol(drag, d, Ch.tq, w, L.dom)) : Ch.kDo;', STAR = 'const kDo = Ch.kDo;';
+const NOV = 'const kDo = popal && L.dom !== c0 ? Math.round(zalpS(S, P, d) * svDol(drag, d, Ch.tq, w, L.dom, true)) : Ch.kDo;', STAR = 'const kDo = Ch.kDo;';
 const GAL = ['sv_pravila17', 'sv_yasno_vid', 'sv_znaki', 'sv_glavnyj', 'sv_nachalo'];
 let plohih = 0, proverok = 0; const ok = (u, s) => { proverok++; if (!u) { plohih++; console.log('  ПРОВАЛ: ' + s); } };
 

@@ -1,11 +1,12 @@
 // test_svob_dalshe: поход пройден — «Играть» ведёт на случайное поле, победа растит сеть дальше восьмидесяти, цель боя — своё же время (dalshe.js).
 // Самопроверка: дом без случайных полей обязан остаться на старом бою — проверка это видит.
 // Дорога в игре идёт дважды. Прежний дом (сеть, счёт «★ N», полоска и слова цели) — со снятыми галочками нового главного и правил 17 декабря. Новый главный и новый итог — как у игрока:
-// вместо «★ 81» номер боя «Бой 82», вместо цели лучшее время поля, вместо «Эта же карта» «Ещё раз». Полоску цели по правилам 17 декабря сняли нарочно (ad6b119bb, sluchaj.js → poloska), счёт звёзд — вместе с прежним домом (галочка sv_glavnyj).
+// вместо «★ 81» строка «Поход твой · бой 82», вместо цели лучшее время поля, вместо «Эта же карта» «Ещё раз». Полоску цели по правилам 17 декабря сняли нарочно (ad6b119bb, sluchaj.js → poloska), счёт звёзд — вместе с прежним домом (галочка sv_glavnyj).
 // Запуск: node test_svob_dalshe.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
 import { readFileSync } from 'node:fs';
 import { sozdat } from './dalshe.js';
 import { GL, ITOGO, V_BOYU, doma, igratNov, itogNov, kakoj, kosnis } from './itog_ruka.mjs';
+import { posle } from './test_pom_galki.mjs';
 import { sozdat as sozdatKarty } from './karty.js';
 const t0 = Date.now(), KJ = JSON.parse(readFileSync(new URL('karty.json', import.meta.url))), R = [], nado = (ok, t) => { R.push(!!ok); console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); };
 // ── Правила без браузера
@@ -28,7 +29,7 @@ const konec = async (p, k, t) => { await p.evaluate(([k, t]) => { const S = wind
 if (await kakoj(b, process.argv[2])) {
   const telNov = async (eshche = {}, bez = false, karty = null) => { const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }); await ctx.addInitScript(z => { if (localStorage.getItem('sv___z')) return; localStorage.setItem('sv___z', '1'); for (const k in z) localStorage.setItem('sv_' + k, JSON.stringify(z[k])); }, { ...PAM, ...eshche });
     if (karty) await ctx.route('**/karty.json*', karty); if (bez) await ctx.route('**/dalshe.js*', r => r.abort()); const p = await ctx.newPage(); if (!bez) p.on('pageerror', e => osh.push(e.message)); await p.goto(process.argv[2] + '?posylka=test'); if (!await doma(p)) throw Error('новый главный не открылся'); await p.waitForTimeout(900); return p; };
-  const pamN = p => p.evaluate(() => ({ d: JSON.parse(localStorage.getItem('neon_dalshe') || 'null'), n: (JSON.parse(localStorage.getItem('neon_set_boi') || '{"L":[]}')).L.length, boj: +((document.querySelector('.dv.gv:not([hidden])') || { innerText: '' }).innerText.match(/Бой (\d+)/) || [])[1] || 0, zv: /★/.test((document.querySelector('.dv.gv') || {}).textContent), pole: window.__karty ? window.__karty.zerno() : null, polosa: !!document.getElementById('celb') && document.getElementById('celb').style.display !== 'none' }));
+  const pamN = p => p.evaluate(im => ({ d: JSON.parse(localStorage.getItem('neon_dalshe') || 'null'), n: (JSON.parse(localStorage.getItem('neon_set_boi') || '{"L":[]}')).L.length, boj: +((document.querySelector('.dv.gv:not([hidden])') || { innerText: '' }).innerText.match(new RegExp(im + '(\\d+)')) || [])[1] || 0, zv: /★/.test((document.querySelector('.dv.gv') || {}).textContent), pole: window.__karty ? window.__karty.zerno() : null, polosa: !!document.getElementById('celb') && document.getElementById('celb').style.display !== 'none' }), posle('')); // номер — в строке «Поход твой · бой N»
   const konecN = async (p, k, t) => { await p.evaluate(([k, t]) => { const S = window.__neon.S; S.zhdet && S.zhdet(); S.poslano = 1; S.t = t; S.itog = k; S.sob.push({ tip: 'konec', kto: k }); }, [k, t]); return itogNov(p); }, domoj = async p => { await ITOGO(p, 'domoj'); await p.waitForSelector(GL, { timeout: 20000 }); await p.waitForTimeout(1200); }, tx = i => [i.titul, i.prichina, i.vyr, i.gl].filter(Boolean).join(' · ');
   // строки 80 боёв похода в neon_set_boi задним числом дописывает прежний дом (dom_seti.js), новый сеть не рисует: здесь считаем прибавку
   const doroga = async () => {
