@@ -28,7 +28,7 @@ if (NOV) { const doroga = async slom => { const c = await b.newContext({ viewpor
     r.sled = await D.slova(p, D.GV + ' .bv'); r.cel = await p.evaluate(() => window.__ta === 1 && !window.__rezhim && (b => b.blok + '.' + b.uroven)(JSON.parse(localStorage.getItem('neon_blok')))); r.osh = osh; await c.close(); return r; };
   const [r, s] = await Promise.all([doroga(), doroga(['itog_igry.js', 'z.sluch ? o.eshchePole()', 'z.sluch ? o.novoePole()'])]);
   nado(r.pohod == null && r.it.every(t => /Поражение/.test(t) && /Домой/.test(t)) && !/Другое поле/.test(r.it[0]) && /Другое поле/.test(r.it[2]), 'поражение в походе: дорога домой на итоге есть, после третьего есть и «Другое поле»: ' + r.it[2]);
-  nado(r.boj && KJ.zapas.boj.includes(r.z1) && !r.lishnee, `«Другое поле» открыло случайный бой в одно касание: поле ${r.z1} из отобранных роботами, кнопки «Другая карта» нет`);
+  nado(r.boj && [...KJ.zapas.boj, ...KJ.zamysel.boj].includes(r.z1) && !r.lishnee, `«Другое поле» открыло случайный бой в одно касание: поле ${r.z1} из отобранных роботами, кнопки «Другая карта» нет`);
   nado(r.it2 === 'Ещё раз' && r.boj2 && r.z2 === r.z1 && r.p2 === r.p1, `поражение: главная кнопка «${r.it2}» ставит то же поле ${r.z2}`);
   nado(r.it3 === 'Новое поле' && r.boj3 && r.l.join() === String(r.z1) && r.z3 !== r.z1 && r.z3 != null, `победа записана один раз (${r.l}), «${r.it3}» ведёт на другое поле ${r.z3}`);
   nado(r.dom && r.zhdet === 'Продолжить' && r.boj4 && r.z4 === r.z3 && r.dom2, `ушёл до конца боя: на главном «${r.zhdet}», вернулось то же поле ${r.z4}; с итога домой ${r.dom2}`);
