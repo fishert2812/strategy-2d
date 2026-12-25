@@ -1,19 +1,19 @@
 // Режим на весь экран: nachat(k, { konec }) → партия, «Ещё раз» внутри, выход зовёт konec({ k, vzyal, mera, luchshee, rekord, partij }) и убирает всё за собой.
-import * as B from './boj.js?b=7891a22';
-import * as G from './zagovor.js?b=7891a22';
-import { primenit } from './zagovor_svod.js?b=7891a22';
-import * as GR0 from './grozd.js?b=7891a22';
-import * as LO from './loza.js?b=7891a22';
-import { sozdat as drugHod, zerkalo } from './drug_hod.js?b=7891a22';
-import { sozdat, CVET } from './vid.js?b=7891a22';
-import { Z, sozdatZvuk, zavesti, usypit, tiho, vyhod, zamenit } from './zvuk.js?b=7891a22';
-import * as SOCH from './sochno_igr.js?b=7891a22';
-import { sozdat as zhurnal } from './zhurnal.js?b=7891a22';
-import { sozdat as ruka } from './zhest.js?b=7891a22';
-import { vystrely, proba, svesti } from './ishod_zalpa.js?b=7891a22';
-import { pauza as kakayaPauza } from '../pauza2/vybor.js?b=7891a22';
-import * as ITOG from '../itog_yasnyj.js?b=7891a22';
-import * as ZHDET from './zhdet.js?b=7891a22';
+import * as B from './boj.js?b=bcb361e';
+import * as G from './zagovor.js?b=bcb361e';
+import { primenit } from './zagovor_svod.js?b=bcb361e';
+import * as GR0 from './grozd.js?b=bcb361e';
+import * as LO from './loza.js?b=bcb361e';
+import { sozdat as drugHod, zerkalo } from './drug_hod.js?b=bcb361e';
+import { sozdat, CVET } from './vid.js?b=bcb361e';
+import { Z, sozdatZvuk, zavesti, usypit, tiho, vyhod, zamenit } from './zvuk.js?b=bcb361e';
+import * as SOCH from './sochno_igr.js?b=bcb361e';
+import { sozdat as zhurnal } from './zhurnal.js?b=bcb361e';
+import { sozdat as ruka } from './zhest.js?b=bcb361e';
+import { vystrely, proba, svesti } from './ishod_zalpa.js?b=bcb361e';
+import { pauza as kakayaPauza } from '../pauza2/vybor.js?b=bcb361e';
+import * as ITOG from '../itog_yasnyj.js?b=bcb361e';
+import * as ZHDET from './zhdet.js?b=bcb361e';
 
 const kluch = 'neon_rezhimy', chitat = () => { try { return JSON.parse(localStorage.getItem(kluch)) || {}; } catch { return {}; } }, pisat = o => { try { localStorage.setItem(kluch, JSON.stringify(o)); } catch {} };
 const json = u => fetch(new URL(u, import.meta.url)).then(r => r.json()), el = (t, k, p) => { const e = document.createElement(t); if (k) e.className = k; p.append(e); return e; };
@@ -22,8 +22,8 @@ const SLOVA = { ru: { prich: { grozd: 'Соперник достал до тво
 let stil = null; const noviOkna = () => ({ 1: { x: 0, y: 0, h: 0, z: 0 }, [-1]: { x: 0, y: 0, h: 0, z: 0 } });
 
 export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru', set = null } = {}) {
-  const [K, sp, zerna, NJ, EJ, sochC] = await Promise.all([json('rezhimy.json?b=7891a22'), json('spisok.json?b=7891a22'), json('zerna.json?b=7891a22').catch(() => ({})), json('../neon.json?b=7891a22'), yaz === 'en' ? json('../en.json?b=7891a22') : null, SOCH.vklyuchen() ? json('sochno_igr.json?b=7891a22').catch(() => null) : null]), R = sp.rezhimy.find(q => q.k === k); if (!R) throw new Error('нет режима ' + k); const { vid: vidPauzy, vernut } = await kakayaPauza(NJ.opyty, new URL(import.meta.url).search); /* пауза та же, что в походе */ const en = yaz === 'en', X = en ? R.en : R, F = SLOVA[en ? 'en' : 'ru'], SLOVAR = EJ ? { ...NJ, tekst: EJ.tekst } : NJ;
-  if (!stil) { stil = document.querySelector('link[data-rz]'); } if (!stil) { stil = document.createElement('link'); stil.dataset.rz = '1'; stil.rel = 'stylesheet'; stil.href = new URL('rezhim.css?b=7891a22', import.meta.url); await new Promise(o => { stil.onload = stil.onerror = o; document.head.append(stil); }); }
+  const [K, sp, zerna, NJ, EJ, sochC] = await Promise.all([json('rezhimy.json?b=bcb361e'), json('spisok.json?b=bcb361e'), json('zerna.json?b=bcb361e').catch(() => ({})), json('../neon.json?b=bcb361e'), yaz === 'en' ? json('../en.json?b=bcb361e') : null, SOCH.vklyuchen() ? json('sochno_igr.json?b=bcb361e').catch(() => null) : null]), R = sp.rezhimy.find(q => q.k === k); if (!R) throw new Error('нет режима ' + k); const { vid: vidPauzy, vernut } = await kakayaPauza(NJ.opyty, new URL(import.meta.url).search); /* пауза та же, что в походе */ const en = yaz === 'en', X = en ? R.en : R, F = SLOVA[en ? 'en' : 'ru'], SLOVAR = EJ ? { ...NJ, tekst: EJ.tekst } : NJ;
+  if (!stil) { stil = document.querySelector('link[data-rz]'); } if (!stil) { stil = document.createElement('link'); stil.dataset.rz = '1'; stil.rel = 'stylesheet'; stil.href = new URL('rezhim.css?b=bcb361e', import.meta.url); await new Promise(o => { stil.onload = stil.onerror = o; document.head.append(stil); }); }
   const kor = el('div', 'rz', document.body), P = K.pole, V = sozdat(kor, P, K.vid.chetkost), cisla = el('div', 'rz-cisla', kor), verh = el('div', 'rz-verh', kor), shag = el('div', 'rz-shag', kor), knP = el('button', 'rz-pz', kor), fin = el('div', 'rz-fin', kor); el('i', '', verh); knP.setAttribute('aria-label', F.pz);
   const hodami = k === 'zagovor', grozd = k === 'grozd', vers = new URLSearchParams(location.search).get('v') || K.loza.vers, loza = grozd && vers !== 'prezhnee', GR = loza ? LO : GR0, pricel = grozd || k === 'obychnyj' || k === 'sverhnovaya', svod = hodami && primenit(K, vers === 'prezhnee' ? null : K.zagovor.svody[vers] ? vers : K.zagovor.svod).zagovor.svodImya, zap = () => { const o = chitat(); const z = o[k] || { sila: K.podstrojka.start_r[k] ?? K.podstrojka.start, partij: 0, luchshee: null }; if (svod && z.svod !== svod) { z.svod = svod; z.sila = Math.max(z.sila, poPohodu()); } return z; };
   // Кто прошёл поход, не начинает с учебной силы: старт растёт с блоком похода (zagovor.start_pohod — у прошедшего весь). Один раз на новый свод правил, дальше сила идёт по победам.
@@ -223,4 +223,4 @@ export async function nachat(k, { konec = () => {}, seed = 0, yaz = 'ru', set = 
   sozdatZvuk(); nachalo(); if (DR) { set.prinyat(DR.pismo); DR.nachalo(); } raf = requestAnimationFrame(t => { pred = t; kadr(t); });
   const ya = { zakryt, get S() { return S; }, get D() { return D; }, get prognoz() { return prognoz; }, get rezh() { return sudba ? 'konec' : rezh; }, get itog() { return itog; }, get stoit() { return stoit; }, pauza, V, sdelat, get ZH() { return ZH; }, takt, get RU() { return RU; }, SO, stop: () => { cancelAnimationFrame(raf); raf = 0; }, partiya, G, B }; window.rz = ya; return ya; /* режим объявляет себя сам, откуда бы его ни открыли: зов друга ждёт его итога и закрывает его (onlajn.js) */
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7891a22'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bcb361e'] = 1;

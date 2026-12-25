@@ -43,4 +43,4 @@ export function sozdatPole(cv, { risunok, vid = {} } = {}) {
       g.useProgram(prog); g.uniform2f(U.E, W, H); g.uniform1f(U.t, t); g.uniform1f(U.D, D); g.uniform1f(U.K, V.ryad); g.uniform1i(U.S, 1); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, dan.subarray(0, i * 12), g.DYNAMIC_DRAW); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, i); g.bindVertexArray(null); g.activeTexture(g.TEXTURE0); } }; return api;
   function belo() { const c = document.createElement('canvas'); c.width = c.height = at.width; const q = c.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, c.width, c.height); q.drawImage(at, 0, 0); return c; } // красный канал = покрытие знака
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['7891a22'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bcb361e'] = 1;
