@@ -17,12 +17,22 @@ export function sozdat(SIM) {
     const ost = Math.max(0, kc.n), ves = G.ves_nuzhen && n > 0 ? ((vzyato ? kontrol() + ost : kontrol() - ost)) / n : null; /* ves — сколько единиц цели сняла одна вошедшая искра: больше 1 — удар усилен (открытый след) */
     return { n, m, vzyato, ost, ves, poslano, let_s: K.t - t0 };
   }
-  const huzhe = (a, b) => a.vzyato !== b.vzyato ? (a.vzyato ? b : a) : a.vzyato ? (a.ost <= b.ost ? a : b) : (a.n <= b.n ? a : b);
+  let ms1 = 0, tPosl = -1e9; const odna = (S, P, hody, c, G, i) => { const a = performance.now(); let o = null; try { o = proba(S, P, hody, c, i ? { ...G, zerno: G.zerno + i } : G); } catch (e) { oshibok++; } tPosl = performance.now(); ms1 = tPosl - a; vremya += ms1; prob++; return o; };
+  const vybor = vse => { const ne = vse.filter(o => !o.vzyato).sort((a, b) => a.n - b.n); return ne.length ? ne[(ne.length - 1) >> 1] : vse.reduce((a, b) => a.ost <= b.ost ? a : b); }; // расклады веера: хоть один не взял — «не хватит» со средним числом вошедших (худший расклад с нулём прятал бы число); все взяли — с меньшим остатком
   return {
     // hody: [[id планеты, точка прицела]] — ровно то, что уйдёт в poslat при отпускании; c — цель; ответ хранится 1 / v_s секунд боя и пока жест тот же
-    schet(S, P, hody, c, G) { if (!G || !hody.length) return null; const klyuch = (G.ves_nuzhen ? 'v' : '') + c.id + '|' + hody.map(([id, tq]) => id + ':' + Math.round(tq.x * 40) + ':' + Math.round(tq.y * 40) + ':' + (tq.rb == null ? '' : Math.round(tq.rb * 100))).join(';'), tik = Math.floor(S.t * G.v_s);
-      const k0 = kesh.get(c.id); if (k0 && k0.S === S && k0.klyuch === klyuch && k0.tik === tik) return k0.otvet; if (kesh.size > 6) kesh.clear(); let otvet = null; const a = performance.now(); try { otvet = proba(S, P, hody, c, G); if (otvet && otvet.vzyato && otvet.ost < (G.zapas_ost ?? 0)) { const o2 = proba(S, P, hody, c, { ...G, zerno: G.zerno + 1 }); if (o2 && !o2.vzyato) otvet = o2; } if (otvet && G.veer_prob > 1 && hody.some(([, tq]) => tq.rb > G.veer_rb)) for (let i = 2; i <= G.veer_prob; i++) { const o = proba(S, P, hody, c, { ...G, zerno: G.zerno + i }); if (o) otvet = huzhe(otvet, o); } /* широкий веер: разброс решает случай — пробуем несколько раскладов и говорим худший: число не обещает больше, чем войдёт */ /* взято на волоске — вторая проба с другим разбросом веера: «хватит» говорим, только если берут обе */ } catch (e) { otvet = null; oshibok++; } vremya += performance.now() - a; prob++; kesh.set(c.id, { S, klyuch, tik, otvet }); return otvet; },
-    proba, zamer: () => ({ prob, oshibok, ms: prob ? vremya / prob : 0 }),
+    // Цена: проба занимает не больше доли dolya времени — между пробами проходит «цена пробы / dolya» (слабый телефон считает реже, кадр не рвётся); тот же жест обновляется не чаще v_s раз в секунду.
+    // Палец ведёт — до срока отдаём прежний ответ. Широкий веер или взятие на волоске просят несколько раскладов: они идут по одной пробе за срок, число уточняется к худшему.
+    schet(S, P, hody, c, G) { if (!G || !hody.length) return null; const klyuch = (G.ves_nuzhen ? 'v' : '') + c.id + '|' + hody.map(([id, tq]) => id + ':' + Math.round(tq.x * 40) + ':' + Math.round(tq.y * 40) + ':' + (tq.rb == null ? '' : Math.round(tq.rb * 50))).join(';'), t = performance.now(), cena = ms1 / (G.dolya || 1), srok = Math.max(1000 / G.v_s, cena);
+      let k = kesh.get(c.id); if (k && k.S !== S) k = null; const mozhno = t - tPosl >= srok, novMozhno = !k || !k.otvet || t - tPosl >= cena; /* новый жест ждёт только «цену» (на обычном телефоне — ни кадра), тот же жест обновляется не чаще v_s */
+      if (!k || k.klyuch !== klyuch || k.gotov && mozhno) { if (!(k && k.klyuch === klyuch ? mozhno : novMozhno)) return k.otvet; /* жест сменился раньше срока: прежнее число ещё на поле */ if (kesh.size > 6) kesh.clear();
+        const tiho = !!(k && k.klyuch === klyuch && k.otvet), /* тот же жест, поле ушло вперёд: прежнее число стоит, пока новый круг не досчитан, — число не скачет между раскладами */ o = odna(S, P, hody, c, G, 0), shir = G.veer_prob > 1 && hody.some(([, tq]) => tq.rb > G.veer_rb);
+        k = { S, klyuch, tiho, otvet: tiho ? k.otvet : o, nov: o, vse: o ? [o] : [], sdelano: 1, nuzhno: o ? Math.max(shir ? G.veer_prob : 1, o.vzyato && o.ost < (G.zapas_ost ?? 0) ? 2 : 1) : 1, gotov: false, svezh: true }; kesh.set(c.id, k); } else k.svezh = false;
+      while (!k.gotov && k.sdelano < k.nuzhno && k.nov && ms1 * (k.nuzhno - k.sdelano) <= (G.srazu_ms || 0)) { const o = odna(S, P, hody, c, G, k.sdelano); if (o) { k.vse.push(o); k.nov = vybor(k.vse); } k.sdelano++; } /* быстрый телефон: все расклады в этот же кадр — пока веер сужается, жест меняется каждые 0,1 с, и по одному они не успели бы */
+      if (!k.svezh && !k.gotov && k.sdelano < k.nuzhno && novMozhno) { const o = odna(S, P, hody, c, G, k.sdelano); if (o) { k.vse.push(o); k.nov = vybor(k.vse); } k.sdelano++; }
+      if (!k.gotov) { if (!k.tiho) k.otvet = k.nov; if (k.sdelano >= k.nuzhno) { k.gotov = true; k.otvet = k.nov; } }
+      return k.otvet; },
+    proba, zamer: () => ({ prob, oshibok, posl: [...kesh].map(([id, k]) => ({ id, poslano: k.nov ? k.nov.poslano : 0, n: k.otvet && k.otvet.n, vz: k.otvet && k.otvet.vzyato, vse: k.vse.map(o => o.n), nuzhno: k.nuzhno })), ms: prob ? vremya / prob : 0 }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['1112097'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a67bb76'] = 1;

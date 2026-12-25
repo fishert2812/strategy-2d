@@ -131,4 +131,4 @@ export function botRoj(S, kto, dt, ved, drozh = null) { const K = S.K.roj, B = S
   if (m.chto === 'idet') { const c = m.cel, L = dal(m, c), d0 = c.r + K.kus_r + 1.4; const tuda = L <= d0 || idti(c.x + (m.x - c.x) / L * d0, c.y + (m.y - c.y) / L * d0); if (tuda || S.t - m.t1 > 1.6) { const a = Math.atan2(c.y - m.y, c.x - m.x) + shum(S) * (drozh ?? mezh(...B.drozh, S.sila)) * 1.6; derzhi(S, kto, m.x, m.y); pusti(S, kto, Math.cos(a) * 24, Math.sin(a) * 24); m.chto = 'zhdet'; m.t = S.t + mezh(...B.pauza, S.sila) * (0.45 + S.r() * 0.5) * (1 - B.vedet * ved); return; } }
   derzhi(S, kto, m.x, m.y); }
 export { bot };
-;(globalThis.__sb || (globalThis.__sb = {}))['1112097'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a67bb76'] = 1;
