@@ -7,8 +7,10 @@ const TAU = Math.PI * 2;
 // Начинать ли с темноты: побед нет, адрес чужого не просит (друг, вызов, проба поля), партии с другом нет. ?test=1 открывает дом, как раньше.
 export function pora({ N, vkl, Q, hash, pobed, setevaya }) {
   const p = Q.get('nachalo'); if (!N || p === '0' || !(vkl || p === '1')) return false;
-  return !pobed && !hash && !setevaya && (p === '1' || [...Q.keys()].every(k => N.adres_ok.includes(k)));
+  return !pobed && !hash && !setevaya && (p === '1' || [...Q.keys()].every(k => metka(N, k)));
 }
+// Слово адреса — чужая метка (реклама, соцсеть), а не просьба к игре: есть в списке или начинается и кончается как метка (neon.json → nachalo)
+export const metka = (N, k) => N.adres_ok.includes(k) || (N.adres_ok_eshche || []).includes(k) || (N.adres_nach || []).some(p => k.startsWith(p)) || (N.adres_kon || []).some(p => k.endsWith(p));
 
 // c: N, S(), vPx, hran, pobed(), mt — удары и звон игры, tiho(), zvuk() — модуль звуков вспышки или null, NEM — «меньше движения»
 export function sozdat(c) {
