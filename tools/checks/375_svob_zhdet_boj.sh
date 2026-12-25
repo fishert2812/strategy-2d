@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# вес: 209
+# вес: 330
 # svob_zhdet_boj (test_svob_zhdet_boj): начатый бой похода цел после урока и переигровки, «Продолжить» называет бой, который откроет, при первом входе в другую игру прежний дом не мелькает.
-# Самопроверка внутри теста: четыре поломки, возвращённые в файлы игры, обязаны дать красное.
+# Самопроверка внутри теста: семь поломок, возвращённых в файлы игры, обязаны дать красное.
 # АРИЗ: design/menyu_2412/ariz_menyu_vsya_set.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -21,4 +21,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 420 node proby/neon/svobodno/test_svob_zhdet_boj.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 780 node proby/neon/svobodno/test_svob_zhdet_boj.mjs "http://127.0.0.1:$port/neon/svobodno/"

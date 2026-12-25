@@ -12,7 +12,7 @@ export function sozdatNastrojki(o) {
   let E = null, okno = '', pismo = '', vers = '', tekst = '', zhdem = 0;
   const chas = o.chas || (() => Date.now());
   const kopiya = () => { const k = chit(KOP); if (k && !dnejVernut(k, chas())) { localStorage.removeItem(KOP); return null; } return k; }; // срок вышел — старое стёрто
-  const sost = () => { const k = kopiya(); return { zvuk: !o.tiho(), drozh: !o.drozhNet(), yazyk: o.yaz === 'ru' ? 'Русский' : 'English', versiya: o.versiya, vers: vers || 'obnovit', sbros: k ? 'vernut' : o.vzyato() > 0 ? 'mozhno' : 'pusto', dnej: k ? dnejVernut(k, chas()) : 0, vzyato: o.vzyato(), zerno: o.zerno(), predupr: null, okno, pismo, tekst, uroki: o.uroki().slice(0, 5).map((t, i) => ({ k: i + 1, t })) }; };
+  const sost = () => { const k = kopiya(); return { zvuk: !o.tiho(), drozh: !o.drozhNet(), yazyk: o.yaz === 'ru' ? 'Русский' : 'English', versiya: o.versiya, sha: o.sha ? o.sha() : '', vers: vers || 'obnovit', sbros: k ? 'vernut' : o.vzyato() > 0 ? 'mozhno' : 'pusto', dnej: k ? dnejVernut(k, chas()) : 0, vzyato: o.vzyato(), zerno: o.zerno(), predupr: null, okno, pismo, tekst, uroki: o.uroki().slice(0, 5).map((t, i) => ({ k: i + 1, t })) }; };
   const vid = () => { if (E && E.otkryt()) E.vid(sost()); };
   const zakryt = () => { okno = pismo = ''; clearTimeout(zhdem); if (E) E.zakryt(); o.domoj(); };
   const pravila = async () => { try { const d = new DOMParser().parseFromString(await (await fetch('privacy.html')).text(), 'text/html'), q = d.getElementById(o.yaz) || d.body; for (const e of q.querySelectorAll('nav, h1, script, style')) e.remove(); /* шапка и заголовок у экрана свои */ tekst = q.innerHTML; } catch (_) { tekst = ''; } if (okno === 'konf') vid(); };
@@ -28,8 +28,8 @@ export function sozdatNastrojki(o) {
     else if (chto === 'kak' || chto === 'napisat') { okno = chto; pismo = ''; vid(); } else if (chto === 'konf') { okno = 'konf'; vid(); if (!tekst) pravila(); }
     else if (chto === 'urok') { okno = ''; if (E) E.zakryt(); o.urok(+n); }
     else if (chto === 'otpravit') otpravit(n || ''); else if (chto === 'skopirovat') skopirovat();
-    else if (chto === 'versiya') { if (vers === 'obnovlyaem') return; if (navigator.onLine === false) { vers = 'net_inet'; vid(); return; } vers = 'obnovlyaem'; vid(); o.obnovit(); }
+    else if (chto === 'versiya') { if (vers === 'obnovlyaem' || vers === 'proveryaem') return; if (navigator.onLine === false) { vers = 'net_inet'; vid(); return; } if (!o.novee) { vers = 'obnovlyaem'; vid(); o.obnovit(); return; } vers = 'proveryaem'; vid(); /* сначала спрашиваем сервер: игра перезагружается, только если новая версия есть — раньше одно касание перезагружало её всегда и без вопроса */ o.novee().then(da => { if (vers !== 'proveryaem') return; if (da) { vers = 'obnovlyaem'; vid(); o.obnovit(); } else { vers = 'svezhaya'; vid(); } }, () => { if (vers === 'proveryaem') { vers = 'net_inet'; vid(); } }); }
     else if (chto === 'sbros') sbros(); else if (chto === 'vernut') vernut();
   }
-  return { otkryt() { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = ''; vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
+  return { otkryt(srazu) { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = ''; if (srazu === 'kak') okno = 'kak'; /* с итога урока: сразу список уроков */ vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
 }

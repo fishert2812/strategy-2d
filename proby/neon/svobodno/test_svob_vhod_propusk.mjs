@@ -1,5 +1,6 @@
 // test_svob_vhod_propusk: показ запуска в меню «вся сеть» не держит игрока. Касание в любой миг показа отдаёт свободное меню не позже чем через 0,3 с
 // игрового времени (menyu.json → vzryv.korotko.propusk_s), и «Играть» после этого открывает бой. Вход повторён несколько раз: застрявшего запертым меню нет.
+// Долгое касание на месте будущей «Играть» (палец лежит 0,9 с) показ пропускает, а бой не начинает: click этого пальца проглочен.
 // Самопроверка: касание в первые доли секунды снова теряется (строка из menyu/menyu.js убрана) — обязано быть красное.
 // Запуск: node test_svob_vhod_propusk.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
 import { vkl } from './test_pom_galki.mjs'; import { readFileSync } from 'node:fs';
@@ -24,9 +25,25 @@ async function vhod(mig, slom) {
     if (k) { await p.touchscreen.tap(k[0], k[1]); r.boj = await p.waitForFunction(() => { const S = window.__neon && window.__neon.S; return !!S && !S.itog && S.t > 0.3 && getComputedStyle(document.querySelector('.mn')).display === 'none'; }, null, { timeout: 30000 }).then(() => true, () => false); } }
   r.osh = osh.join(' | '); await c.close(); return r;
 }
+async function dolgoe(slom) { // палец ложится во время показа туда, где встанет «Играть», и лежит 0,9 с
+  const c = await b.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
+  if (slom) await c.route(q => q.pathname.endsWith('/menyu/menyu.js'), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM2[0])) throw Error(`в menyu.js нет строки «${LOM2[0]}» — самопроверку надо обновить`); await r.fulfill({ response: o, body: t.replace(LOM2[0], LOM2[1]) }); });
+  await c.addInitScript(([bl, ur]) => { if (localStorage.getItem('uzhe')) return; const zv = {}; for (let i = 1; i <= bl; i++) for (let j = 1; j <= (i < bl ? 5 : ur); j++) zv[i + '.' + j] = 2; const z = { uzhe: 1, sv__gotovo: '1', sv_neon_zahodov: 30, sv_neon_partij: 30, sv_neon_prolet: 1, sv_neon_blok: { blok: bl, uroven: ur, boss: 0 }, sv_neon_zv_urovni: zv }; for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, [BL, UR]);
+  const p = await c.newPage(), r = {}; await p.goto(U + '?posylka=net');
+  // где встанет кнопка: спрашиваем готовое меню в первом заходе, потом заходим заново и кладём палец туда во время показа
+  await p.waitForFunction(() => { const m = document.querySelector('.mn'); return m && !m.classList.contains('zanyat') && !document.querySelector('#zagruzka') && getComputedStyle(m).display !== 'none'; }, null, { timeout: 60000 }); await p.waitForTimeout(800);
+  const k = await p.evaluate(() => { const g = document.querySelector('.mn .igrat').getBoundingClientRect(); return [g.x + g.width / 2, g.y + g.height / 2]; }); await p.reload();
+  r.pokaz = await p.waitForFunction(() => { const m = document.querySelector('.mn'); return m && m.classList.contains('tmaK') && getComputedStyle(m).display !== 'none' && !document.querySelector('#zagruzka'); }, null, { timeout: 60000, polling: 30 }).then(() => true, () => false);
+  if (r.pokaz) { await p.waitForTimeout(350); const s = await c.newCDPSession(p); await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: k[0], y: k[1] }] }); await p.waitForTimeout(900); await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    r.svob = await p.waitForFunction(() => !document.querySelector('.mn').classList.contains('zanyat') || getComputedStyle(document.querySelector('.mn')).display === 'none', null, { timeout: 15000 }).then(() => true, () => false); await p.waitForTimeout(2500);
+    r.vMenyu = await p.evaluate(() => { const m = document.querySelector('.mn'), S = window.__neon && window.__neon.S; return getComputedStyle(m).display !== 'none' && !m.classList.contains('zanyat') && !!window.__menyu.sost().vidno; }); }
+  await c.close(); return r;
+}
+const LOM2 = ['glotok = vnizu.size ? Infinity : performance.now() + 450;', 'glotok = performance.now() + 450;'];
 let proverok = 0, provalov = 0; const nado = (da, t) => { proverok++; if (!da) provalov++; console.log((da ? '  ok  ' : '  ПРОВАЛ  ') + t); }, upal = e => ({ upal: String(e.message || e).slice(0, 200) });
 for (const mig of MIGI) { const r = await vhod(mig).catch(upal); nado(r.pokaz && r.bystro && r.knopka && r.vdvoem && r.boj && !r.osh, `касание на ${r.kasNa} с показа запуска: меню свободно через ${r.zhdal} с (${r.kadrov} кадр.), «Играть» и «Вдвоём» на месте, «Играть» открыла бой: ${r.boj} ${r.osh || r.upal || ''}`); }
-if (!process.env.BEZ_SAMO) { const r = await vhod(0.03, true).catch(upal); nado(r.pokaz && r.svob && !r.bystro, `самопроверка: раннее касание теряется — меню свободно только через ${r.zhdal} с (${r.kadrov} кадр.), красное ${r.upal || ''}`); }
-const zhdali = MIGI.length + (process.env.BEZ_SAMO ? 0 : 1); if (proverok !== zhdali) provalov++;
-console.log(`ПАСПОРТ: заказано ${MIGI.length} входов с касанием и 1 поломка, экран 430×932, игрок с 23 взятыми боями, срок ${PR} с; проверок ${zhdali}, вышло ${proverok}; ${Math.round((Date.now() - t00) / 1000)} с`); console.log(provalov ? `svob_vhod_propusk: ПРОВАЛОВ ${provalov}` : 'svob_vhod_propusk: ок');
+{ const r = await dolgoe().catch(upal); nado(r.pokaz && r.svob && r.vMenyu, `палец лёг на место «Играть» во время показа и лежал 0,9 с: показ пропущен, бой не начат, меню ждёт ${r.upal || ''}`); }
+if (!process.env.BEZ_SAMO) { const d = await dolgoe(true).catch(upal); nado(d.pokaz && !d.vMenyu, `самопроверка: click долгого пальца не проглочен — бой начался сам, красное ${d.upal || ''}`); const r = await vhod(0.03, true).catch(upal); nado(r.pokaz && r.svob && !r.bystro, `самопроверка: раннее касание теряется — меню свободно только через ${r.zhdal} с (${r.kadrov} кадр.), красное ${r.upal || ''}`); }
+const zhdali = MIGI.length + 1 + (process.env.BEZ_SAMO ? 0 : 2); if (proverok !== zhdali) provalov++;
+console.log(`ПАСПОРТ: заказано ${MIGI.length} входов с касанием, 1 долгое касание и 2 поломки, экран 430×932, игрок с 23 взятыми боями, срок ${PR} с; проверок ${zhdali}, вышло ${proverok}; ${Math.round((Date.now() - t00) / 1000)} с`); console.log(provalov ? `svob_vhod_propusk: ПРОВАЛОВ ${provalov}` : 'svob_vhod_propusk: ок');
 await b.close(); process.exit(provalov ? 1 : 0);

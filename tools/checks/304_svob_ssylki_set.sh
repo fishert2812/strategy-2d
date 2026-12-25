@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 189
+# вес: 155
 # svob_ssylki_set: ссылки другу и требования Apple в «Свободном выстреле» (proby/neon/svobodno/ — эту игру собирает приложение; доска, строка 23;
 # АРИЗ design/obertka/ariz_ssylki_set.md). test_svob_ssylki_set:
 # 1) без браузера: ssylki.js → osnova — в приложении (window.Capacitor или адрес не http) основа ссылки из neon.json → ssylki.veb, в браузере и на пробе /pr/N/

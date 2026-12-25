@@ -15,7 +15,7 @@ export function sozdatItog(o) {
   const EI = sozdat({ K, yaz: o.yaz, kasanie, vPx: o.vPx, ton: o.ton, shoroh: o.shoroh, drozh: o.drozh, metka: o.metka, znaki: o.znaki, lopaet: o.lopaet, pokoj: b => o.pokoj && o.pokoj(b), zahvat: id => { const d = o.S().doma[id]; if (d) d.vlad = 1; } });
   const nashe = () => { const p = o.partiya(); return !!p && !p.onlajn && !p.vyzov && !p.pobej && !p.zavtra; }; // ответ другу и бой вдвоём кончаются на своих экранах
   // Миг взятия Ядра: до того, как игра записала исход, запоминаем, что было
-  function konec(b) { if (!nashe()) return false; const p = o.partiya(), sluch = p.karta != null, u = p.urBlk || b; if (!sluch && !u) return false; Z = { sluch, b: u && { blok: u.blok, uroven: u.uroven, boss: u.boss || 0, faza: 0, proigr: 0, vBloke: 0 }, pere: !!p.urBlk, prezhde: o.luchshee(sluch ? null : u), klyuch: sluch ? 'k' + p.karta : `${u.blok}.${u.uroven}.${u.boss || 0}` }; return true; }
+  function konec(b) { if (!nashe()) return false; const p = o.partiya(), sluch = p.karta != null, u = p.urBlk || b; if (!sluch && !u) return false; Z = { sluch, b: u && { blok: u.blok, uroven: u.uroven, boss: u.boss || 0, faza: 0, proigr: 0, vBloke: 0 }, pere: !!p.urBlk, urok: !!p.urok, prezhde: o.luchshee(sluch ? null : u), klyuch: sluch ? 'k' + p.karta : `${u.blok}.${u.uroven}.${u.boss || 0}` }; return true; }
   // Тот же миг, исход записан, события шага ещё целы
   function snyat() { if (!Z || Z.pole) return; const S = o.S(); try { Z.liniya = LN.itog(S, o.P()); } catch (e) { Z.liniya = { puti: [] }; o.sboj && o.sboj(e); } /* путь залпа не посчитался: итог выходит без линии, игрок не остаётся на поле */ Z.pole = snimok(S, o.radius); gasit(S); }
   function gasit(S) { const n = Math.ceil(S.voiny.length / 6), shag = () => { if (S !== o.S() || !S.voiny.length) return; S.voiny.splice(0, n); setTimeout(shag, 50); }; shag(); } // искры в полёте гаснут за 0,3 с
@@ -23,7 +23,7 @@ export function sozdatItog(o) {
     const podryad = bylo.p + (pobeda ? 0 : 1), b = L.blizhe; /* у победы — сколько поражений было перед ней */ o.hran(SCHET, pobeda ? 0 : { k: z.klyuch, p: podryad, b: b == null ? bylo.b : bylo.b == null ? b : Math.min(b, bylo.b) });
     const vzyato = o.vzyato(), nomer = z.sluch ? undefined : vzyatoBoev(z.b, false) + 1, dalshe = !z.sluch && !z.pere && pobeda && o.chto() === 'faza'; tek = { ...z, pobeda, nomer };
     if (!dalshe && pobeda && !z.sluch && o.final && nuzhenFinal(o.hran, nomer, K.pohod, pobeda)) { zanyat = true; o.final().then(da => { zanyat = false; if (!da) pokazatItog(); /* поля для сцены не пришли: обычный итог, сцена в следующий раз с главного */ }, () => { zanyat = false; pokazatItog(); }); return; } // последний бой похода взят: вместо итога конец похода, один раз; не загрузился — обычный итог
-    const pokazatItog = () => EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, nomer, vzyato, dalnee: K.pohod + dalnih(o.hran) + 1 /* после повтора боя 80 кнопка зовёт в тот же бой, что и главный: 81 плюс взятые дальние поля */, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, pochemu: pobeda || !o.pochemu ? '' : o.pochemu(), prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' });
+    const pokazatItog = () => EI.vid({ pobeda, strazh: !!(z.b && z.b.boss) && !z.sluch, sluchajnoe: z.sluch, projdennyj: z.pere, urok: z.urok, nomer, vzyato, dalnee: K.pohod + dalnih(o.hran) + 1 /* после повтора боя 80 кнопка зовёт в тот же бой, что и главный: 81 плюс взятые дальние поля */, vremya: S.t, prezhde: z.prezhde, pole: z.pole, liniya: L, blizhe: b, blizheProshl: bylo.b, ostalos: L.ostalos, podryad, pochemu: pobeda || !o.pochemu ? '' : o.pochemu(), prichina: L.yadro < 0 ? o.prichina().replace(/!$/, '').toLowerCase().replace(/^./, q => q.toUpperCase()) : '' });
     if (!dalshe && pokazatItog()) return;
     otlet(pobeda, pobeda && !dalshe && nomer >= K.pohod, dalshe); } // экрана нет только у последнего боя похода (домой, к финалу) и у стража, отступившего на второе поле: оно встаёт само
   let tek = null;
@@ -40,10 +40,11 @@ export function sozdatItog(o) {
     EI.vhod({ doma: S.doma.filter(d => d.tip !== 'hq').map(d => ({ x: d.x, y: d.y, r: d.r, vlad: d.vlad, znak: o.znak(d.tip), chislo: Math.floor(d.n) })) }, () => { chisto(); EI.zakryt(); o.stoj(false); o.gotovo(); }); } finally { zanyat = false; } }
   function domoj() { EI.zakryt(); chisto(); o.domoj(); }
   function kasanie(chto, n) { if (zanyat || !tek) return; const z = tek, vz = o.vzyato();
-    if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b) : o.pohod());
+    if (chto === 'eshche') vBoj(() => z.sluch ? o.eshchePole() : z.pere || z.pobeda ? o.blok(z.b, z.urok) : o.pohod());
     else if (chto === 'novoe' || chto === 'drugoe' || chto === 'glav' && n > K.pohod) vBoj(o.novoePole); // «Другое поле» после трёх поражений: случайное поле, бой похода ждёт
     else if (chto === 'glav' && n > vz && o.cherezSet && o.cherezSet()) domoj(); /* меню «вся сеть»: в следующий бой ведёт оно — вылет из взятой звезды в сеть и нырок в следующую */
     else if (chto === 'glav') vBoj(() => n > vz ? o.pohod() : o.blok(bojPoNomeru(o.BL, n)));
+    else if (chto === 'uroki') { domoj(); if (o.uroki) o.uroki(); } // после урока: обратно в список уроков
     else if (chto === 'projdennye' && o.projdennye) { domoj(); o.projdennye(z.nomer); } // «Пройденные бои» открываются на бою, с которого пришли
     else domoj(); }
   return { konec, snyat, pokazat, ujti: () => { if (EI.otkryt()) { EI.zakryt(); chisto(); } }, shag: () => { if (nashe()) LN.shag(o.S(), o.P()); }, zhdet: () => !!Z, idet: () => EI.otkryt() || zanyat, EI };

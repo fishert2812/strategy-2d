@@ -43,7 +43,7 @@
 .mn .taby button[aria-current=true]{color:var(--tepl)}
 .mn .taby button[aria-current=true] svg{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 8px #ff9a5a)}
 .mn .taby .dot{fill:currentColor;stroke:none}
-.mn .zel{position:relative}.mn.vseti .zel::after{content:"";position:absolute;right:-7px;top:-2px;width:8px;height:8px;border-radius:50%;background:#49e39a;box-shadow:0 0 8px #49e39a}
+.mn .zel{position:relative;display:flex}.mn.vseti .zel::after{content:"";position:absolute;right:-7px;top:-2px;width:8px;height:8px;border-radius:50%;background:#49e39a;box-shadow:0 0 8px #49e39a}
 
 .mn .nazad{position:absolute;right:18px;bottom:calc(var(--niz) + 162px);width:48px;height:48px;border-radius:50%;background:#150f2ccc;border:1px solid #fff2;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .mn .nazad.vid{opacity:1;pointer-events:auto}
@@ -55,7 +55,7 @@
 .mn .sch2 b{font-size:40px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mn .sch2 i{font-style:normal;font-size:15px;font-weight:600;color:var(--tih)}
 .mn .sch2 i:first-child{color:#a5eefb}.mn .sch2 i:last-child{color:#ffb3cf}.mn .imya.ya{color:#a5eefb}
-.mn .nachalo{display:none;font-size:19px;font-weight:600;line-height:1.3;max-width:270px;letter-spacing:-.01em;margin-top:6px;text-shadow:0 0 18px #04030b}
+.mn .nachalo{display:none;font-size:19px;font-weight:600;line-height:1.3;max-width:300px;text-wrap:balance;letter-spacing:-.01em;margin-top:6px;text-shadow:0 0 18px #04030b}
 .mn.nol[data-tab=pohod] .schet{display:none}
 .mn.nol[data-tab=pohod] .nachalo{display:block}
 .mn.nol .taby [data-t=igry]{display:none}
@@ -70,7 +70,7 @@
 .mn .setka{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mn .kart{height:max(214px,calc((100vh - var(--verh) - var(--niz) - 236px)/2));border-radius:22px;padding:14px;opacity:.94;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;border:1px solid #fff2;background-size:280%;transition:transform .12s}
 .mn .kart:active{transform:scale(.96)}
-.mn .kart::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,#08061a 96px,#08061a00 168px)}
+.mn .kart::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,#08061a 96px,#08061a00 168px),linear-gradient(to bottom,#08061a00 98cqw,#08061a 127cqw)}.mn .kart{container-type:inline-size}
 .mn .kart b,.mn .kart span{position:relative}
 .mn .kart b{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .mn .kart span{font-size:12.5px;line-height:1.3;color:#f6f0ffb8;margin-top:3px;font-weight:500}
@@ -84,7 +84,7 @@
 
 .mn .ten{transition:opacity 1.6s}
 .mn.tma .ten{opacity:0}
-.mn .tma_s{position:absolute;left:20px;right:20px;bottom:calc(var(--niz) + 118px);text-align:center;font-size:17px;font-weight:700;color:#fff;opacity:0;transition:opacity .5s;pointer-events:none}
+.mn .tma_s{position:absolute;left:20px;right:20px;bottom:calc(var(--niz) + 118px);text-align:center;font-size:17px;font-weight:700;color:#fff;opacity:0;transition:opacity .12s;pointer-events:none}
 .mn.tma .tma_s{opacity:1;transition:opacity 1.2s .8s}
 .mn.tma .niz,.mn.tma .verh,.mn.tmaK .niz,.mn.tmaK .verh{opacity:0;transition:none}
 .mn .metka{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:14px;background:#120d28d9;border:1px solid #fff1;white-space:nowrap}

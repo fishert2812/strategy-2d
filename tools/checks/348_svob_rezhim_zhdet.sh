@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_rezhim_zhdet (test_svob_rezhim_zhdet): начатый бой режима ждёт: ушёл домой или закрыл игру — вернулся в то же поле, поражения нет.
-# вес: 45
+# вес: 76
 # Самопроверка внутри теста: запись без искр и пауза, которая бой не пишет, обязаны дать красное. АРИЗ: design/neon_dom/ariz_rezhim_zhdet_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

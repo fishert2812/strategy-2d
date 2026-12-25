@@ -10,6 +10,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== KESH).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.cache === 'no-store') return; // вопрос «есть ли версия новее» (main.js): нужен ответ сервера, а не своя копия — иначе при плохой связи настройки говорили «у тебя последняя»
   const stranica = e.request.mode === 'navigate', k = stranica && !/\/(rezhimy|lor|proba3)\//.test(e.request.url) ? new URL('./', self.location).href : klyuch(e.request.url); // rezhimy/, lor/ и proba3/ — свои страницы: копию главной не подменяют
   e.respondWith(fetch(e.request, stranica ? { cache: 'no-cache' } : {}).then(r => {
     if (r.ok) { const c = r.clone(); caches.open(KESH).then(x => x.put(k, c)); }

@@ -5,7 +5,7 @@
 // Требуем: пока палец держится, у чужого Ядра стоит «N✦ из M», и N отличается от вошедшего не больше допуска.
 // Самопроверка: тот же жест на прежнем счёте доли (подмена строки main.js на лету) обязан дать красное.
 const URL0 = process.argv[2], pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
-const DOP = 3, SDVIGI = [[0, 0], [30, 10]], w = ms => new Promise(r => setTimeout(r, ms));
+const DOP = 5, /* планета растёт и за время полёта: вошло на 1–3 больше обещанного в миг отпускания; прежняя поломка давала 2 против 31 */ SDVIGI = [[0, 0], [30, 10]], w = ms => new Promise(r => setTimeout(r, ms));
 const NOV = 'const kDo = popal && L.dom !== c0 ? Math.round(zalpS(S, P, d) * svDol(drag, d, Ch.tq, w, L.dom, true)) : Ch.kDo;', STAR = 'const kDo = Ch.kDo;';
 const HOD = 'export function shag(J, M, NJ, T, S, D, dt) {';
 const GAL = ['sv_pravila17', 'sv_yasno_vid', 'sv_znaki', 'sv_glavnyj', 'sv_nachalo'];
@@ -36,8 +36,9 @@ async function odin(b, dx, dy, staryj) {
   if (q.d[R.i].v !== 1) { await p.context().close(); return { net: 'правая планета не взята' }; }
   if (q.d[L.i].v !== 1) { await p.context().close(); return { net: 'соперник взял левую планету раньше жеста', esche: 1 }; } /* жест с чужой планеты другой: поле заново */
   await vesti([R.px, Y.px, L.px, [V.px[0] + dx, V.px[1] + dy]]); await w(1300);
-  const met = await p.evaluate(() => [...document.querySelectorAll('.kormetka')].filter(e => getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05).map(e => e.textContent));
-  await p.evaluate(() => { globalThis.__vosh = []; }); await t('touchEnd'); const tz = (await dom()).t; for (let k = Date.now() + 60000; Date.now() < k && (await dom()).t < tz + 7.5;) await w(150); /* залп долетел: 7,5 с игры */
+  /* подпись живая: пока палец держится, планеты растут и число растёт с ними. Читаем её в самом касании отпускания, а не заранее: на медленной машине между чтением и отпусканием проходили секунды игры («обещано 31, вошло 35») */
+  await p.evaluate(() => addEventListener('touchend', () => { globalThis.__vosh = []; globalThis.__met = [...document.querySelectorAll('.kormetka')].filter(e => getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05).map(e => e.textContent); }, { capture: true, once: true }));
+  await t('touchEnd'); const met = await p.evaluate(() => globalThis.__met || []); const tz = (await dom()).t; for (let k = Date.now() + 60000; Date.now() < k && (await dom()).t < tz + 7.5;) await w(150); /* залп долетел: 7,5 с игры */
   const vosh = await p.evaluate(id => (globalThis.__vosh || []).filter(v => v[0] === 1 && v[1] === id).length, V.id);
   await p.context().close(); const m = met.map(s => s.match(/^(\d+)✦ из (\d+)/)).find(Boolean);
   return { met, obeshano: m ? +m[1] : null, nuzhno: m ? +m[2] : null, vosh, vstal, podmena, stoit, osh };

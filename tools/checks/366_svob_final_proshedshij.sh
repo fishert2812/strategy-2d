@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_final_proshedshij (test_svob_final_proshedshij): прошедший поход до версии с концом похода видит сцену на первом «Играть», один раз.
-# вес: 60
+# вес: 95
 # Самопроверка внутри теста: с меткой «сцена показана» сцены нет. АРИЗ: design/neon_dom/ariz_ekran_dvoih_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

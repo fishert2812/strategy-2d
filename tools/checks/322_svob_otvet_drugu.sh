@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 60
+# вес: 95
 # svob_otvet_drugu: побил время друга по ссылке — главная кнопка итога отвечает ему (АРИЗ design/neon_svobodno/otvet_drugu_2312/ariz_otvet_drugu.md). Самопроверка внутри теста.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
