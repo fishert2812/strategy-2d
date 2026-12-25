@@ -30,4 +30,4 @@ export function sozdat(o) {
   setInterval(() => { if (!o.itog()) { t0 = 0; zakryt = false; ubrat(); return; } if (!t0) t0 = performance.now(); if (P || L || zakryt || performance.now() - t0 < K.cherez_s * 1000) return; zakryt = true; /* один раз на итог */ if (nado(K, pam(), o.boev())) polosa(); }, 200);
   return { otkryt: () => !!P || !!L };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['2ec8b2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8fac3a1'] = 1;

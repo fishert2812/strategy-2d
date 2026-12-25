@@ -72,4 +72,4 @@ export function sozdat(GS, K) {
     tek: () => tek, sostDuel: () => KD && KD.sost(), // для тестов: закон этого боя и карта дуэли в колоде телефона
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['2ec8b2c'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8fac3a1'] = 1;
