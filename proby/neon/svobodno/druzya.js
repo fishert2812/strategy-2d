@@ -25,7 +25,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   const svoe = () => !!ya.svoe || !/^\D*\d{4}$/.test(ya.imya); /* блок 5, 5.7: имя «Игрок 1234» игрок не выбирал — в поле зовём «Твоё имя», друг видит прежнее */
   const zapiska = () => { if (!gotov) return; sv.poslat({ v: vidno ? 1 : 0, im: ya.im, imya: moe(), t: Date.now() }, tr(ya.id, 's'), true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
-    if (sv) sv.zakryt(); gotov = false; if (c.Q.get('bot')) return;
+    if (sv) sv.zakryt(); sv = null; gotov = false; if (c.Q.get('bot') || !druzya.length && !chitat('neon_zhdu_drug' + sfx, 0)) return; // друзей нет и ссылки «Добавь меня» не давал: слушать некого. Каждый зритель роликов иначе занимал бы место на общем сервере (АРИЗ design/otkrytyj_test/ariz_otzyv.md)
     sv = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[0], [tr(ya.id, 'zov'), ...druzya.map(d => tr(d.id, 's')), ...druzya.map(d => tr(d.id, 'vyzov')), ...druzya.map(d => tr(d.id, 'rek'))], tr(ya.id, 's'), pismo, s => { gotov = s === 'svyaz'; zapiska(); vyzSlat(); rekSlat(); }, { t: tr(ya.id, 's'), m: { v: 0, im: ya.im, imya: moe(), t: 0 } });
   }
   const vyzSlat = () => { if (vyzMoj && gotov && sv.poslat(vyzMoj, tr(ya.id, 'vyzov'), true)) vyzMoj = null; }; // с хранением: друг увидит время, когда откроет карту
@@ -59,6 +59,6 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     rekDruzej() { const r = {}; for (const d of druzya) { const m = rek[d.id] || {}; for (const k in m) if (!r[k] || m[k] < r[k].t) r[k] = { imya: pokaz(d), t: m[k] }; } return r; }, // по каждому уровню: лучшее время среди друзей и чьё оно
     rekZhdat(fn) { naRek = fn; }, // fn — из ящика пришли рекорды друга (null — больше не ждём)
     vyzovZhdat(fn) { naVyz = fn; }, // fn — из ящика пришло время друга (null — больше не ждём)
-    ssylka: () => `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`,
+    ssylka: () => { pisat('neon_zhdu_drug' + sfx, 1); if (!sv) podkl(); return `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`; },
   };
 }

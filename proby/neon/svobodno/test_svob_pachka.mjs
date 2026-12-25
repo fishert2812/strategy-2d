@@ -12,7 +12,7 @@ const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: 
 const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); }, samo = (krasno, t) => { console.log((krasno ? '  ok  ' : '  ПРОВАЛ  ') + 'самопроверка: ' + t); if (!krasno) plokho.push('самопроверка: ' + t); };
 // Подставной ящик MQTT: отвечает «связь есть» и «подписан», письма складывает в localStorage test_pisma (переживает перезагрузку страницы).
 // localStorage test_net — «сети нет»: связь не открывается.
-const yashchik = () => { try { if (!localStorage.getItem('neon_hod1')) localStorage.setItem('neon_hod1', '1'); } catch (_) {} /* письмо «первый ход» — не про пачку */
+const yashchik = () => { try { if (!localStorage.getItem('neon_hod1')) localStorage.setItem('neon_hod1', '1'); if (!localStorage.getItem('neon_doigral')) localStorage.setItem('neon_doigral', '9'); /* письма «сыграл 1, 2, 5 боёв» — тоже один раз на телефон */ } catch (_) {} /* письмо «первый ход» — не про пачку */
   const zap = (k, f) => { const a = JSON.parse(localStorage.getItem(k) || '[]'); f(a); localStorage.setItem(k, JSON.stringify(a)); };
   window.WebSocket = class { constructor() { this.readyState = 0; zap('test_svyazej', a => a.push(Date.now())); const net = !!localStorage.getItem('test_net'); setTimeout(() => { if (net) { this.readyState = 3; this.onclose && this.onclose({}); } else if (this.readyState === 0) { this.readyState = 1; this.onopen && this.onopen({}); } }, 30); }
     otvet(...bajty) { setTimeout(() => this.readyState === 1 && this.onmessage && this.onmessage({ data: new Uint8Array(bajty).buffer }), 10); }
