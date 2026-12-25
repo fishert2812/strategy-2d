@@ -2,6 +2,7 @@
 // Что показать, решает по фактам игры; касания превращает в действия игры. Сам правил игры не знает: всё делает через o.
 // o: { K — ekran_nastrojki.json, yaz, versiya, tiho(), drozhNet(), zvuk(), drozh(), yazyk(), obnovit(), vzyato(), zerno(), uroki() → [строка],
 //   urok(n) — бой-урок номер n, otchet(текст) → Promise<true | 'pozzhe' | false>, tekstOtcheta(), sbrosit(копия) — стирает и кладёт прежние значения в копию, zanovo() — открыть игру заново,
+//   perenos — { vkl(), slova: {…}, ssylka(), vzyat(текст) → Promise<'ok' | 'net' | 'ploho' | 'polna'> } — перенос прогресса ссылкой (perenos.js); нет или выключен — строки нет,
 //   domoj() — показать главный, chas() — миллисекунды по часам телефона }
 import { sozdat } from './ekran_nastrojki.js';
 const SUTKI = 864e5, DNEJ = 7, KOP = 'neon_sbros_kopiya', SNOVA = 'neon_v_nastr2';
@@ -9,10 +10,14 @@ const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_
 // Сколько суток ещё можно вернуть сброшенное: начатые сутки считаем целыми; 0 — возвращать нечего или срок вышел
 export const dnejVernut = (kop, seychas) => kop && kop.t && seychas - kop.t < DNEJ * SUTKI && seychas >= kop.t ? Math.ceil((DNEJ * SUTKI - (seychas - kop.t)) / SUTKI) : 0;
 export function sozdatNastrojki(o) {
-  let E = null, okno = '', pismo = '', vers = '', tekst = '', zhdem = 0;
-  const chas = o.chas || (() => Date.now());
+  let E = null, okno = '', pismo = '', vers = '', tekst = '', zhdem = 0, per = '', perPole = '';
+  const chas = o.chas || (() => Date.now()), PN = o.perenos && o.perenos.vkl() ? o.perenos : null;
+  // Перенос: ссылку отдаём окном «Поделиться»; его нет или не вышло — в буфер; и буфер закрыт — ссылка встаёт в поле, её можно выделить. Забрал — игра открывается заново уже с прогрессом
+  const perSkop = u => navigator.clipboard.writeText(u).then(() => { per = 'skopirovana'; }, () => { per = ''; perPole = u; }).then(vid);
+  const perSsylka = () => { let u = ''; try { u = PN.ssylka(); } catch (_) { return; } if (navigator.share) navigator.share({ url: u }).catch(e => { if (!e || e.name !== 'AbortError') perSkop(u); }); else perSkop(u); };
+  const perVzyat = async t => { if (per === 'beru') return; per = 'beru'; perPole = ''; let r = 'ploho'; try { r = await PN.vzyat(t); } catch (_) {} if (r === 'ok') { o.zanovo(); return; } per = r === 'net' ? '' : r; vid(); };
   const kopiya = () => { const k = chit(KOP); if (k && !dnejVernut(k, chas())) { localStorage.removeItem(KOP); return null; } return k; }; // срок вышел — старое стёрто
-  const sost = () => { const k = kopiya(); return { zvuk: !o.tiho(), drozh: !o.drozhNet(), yazyk: o.yaz === 'ru' ? 'Русский' : 'English', versiya: o.versiya, sha: o.sha ? o.sha() : '', vers: vers || 'obnovit', sbros: k ? 'vernut' : o.vzyato() > 0 ? 'mozhno' : 'pusto', dnej: k ? dnejVernut(k, chas()) : 0, vzyato: o.vzyato(), zerno: o.zerno(), predupr: typeof window !== 'undefined' && window.__bezPamyati ? 'pamyat' : null /* память сайта запрещена или полна (proba.js): строка «Прогресс не сохраняется» стоит над пультом, пока это так */, okno, pismo, tekst, uroki: o.uroki().slice(0, 5).map((t, i) => ({ k: i + 1, t })) }; };
+  const sost = () => { const k = kopiya(); return { zvuk: !o.tiho(), drozh: !o.drozhNet(), yazyk: o.yaz === 'ru' ? 'Русский' : 'English', versiya: o.versiya, sha: o.sha ? o.sha() : '', vers: vers || 'obnovit', sbros: k ? 'vernut' : o.vzyato() > 0 ? 'mozhno' : 'pusto', dnej: k ? dnejVernut(k, chas()) : 0, vzyato: o.vzyato(), zerno: o.zerno(), predupr: typeof window !== 'undefined' && window.__bezPamyati ? 'pamyat' : null /* память сайта запрещена или полна (proba.js): строка «Прогресс не сохраняется» стоит над пультом, пока это так */, okno, pismo, tekst, perenos: PN ? { t: PN.slova, sost: per, pole: perPole } : null, uroki: o.uroki().slice(0, 5).map((t, i) => ({ k: i + 1, t })) }; };
   const vid = () => { if (E && E.otkryt()) E.vid(sost()); };
   const zakryt = () => { okno = pismo = ''; clearTimeout(zhdem); if (E) E.zakryt(); o.domoj(); };
   const pravila = async () => { try { const d = new DOMParser().parseFromString(await (await fetch('privacy.html')).text(), 'text/html'), q = d.getElementById(o.yaz) || d.body; for (const e of q.querySelectorAll('nav, h1, script, style')) e.remove(); /* шапка и заголовок у экрана свои */ tekst = q.innerHTML; } catch (_) { tekst = ''; } if (okno === 'konf') vid(); };
@@ -22,7 +27,7 @@ export function sozdatNastrojki(o) {
   // Вернуть: прежние значения встают на место, если новый поход короче прежнего; иначе остаётся новый. Память игры в этот миг старая, поэтому игра открывается заново
   function vernut() { const k = kopiya(); if (!k) return; const novoe = o.vzyato(); localStorage.removeItem(KOP); if (!(novoe > (k.bylo || 0))) for (const q in k.k) { if (k.k[q] == null) localStorage.removeItem(q); else localStorage.setItem(q, k.k[q]); } try { sessionStorage.setItem(SNOVA, '1'); } catch (_) {} o.zanovo(); }
   function kasanie(chto, n) {
-    if (chto === 'nazad') { if (okno) { okno = pismo = ''; clearTimeout(zhdem); vid(); } else zakryt(); return; }
+    if (chto === 'nazad') { if (okno) { okno = pismo = per = perPole = ''; clearTimeout(zhdem); vid(); } else zakryt(); return; }
     if (chto === 'zvuk') { o.zvuk(); vid(); } else if (chto === 'drozh') { o.drozh(); vid(); }
     else if (chto === 'yazyk') { try { sessionStorage.setItem(SNOVA, '1'); } catch (_) {} o.yazyk(); }
     else if (chto === 'kak' || chto === 'napisat') { okno = chto; pismo = ''; vid(); } else if (chto === 'konf') { okno = 'konf'; vid(); if (!tekst) pravila(); }
@@ -30,6 +35,7 @@ export function sozdatNastrojki(o) {
     else if (chto === 'otpravit') otpravit(n || ''); else if (chto === 'skopirovat') skopirovat();
     else if (chto === 'versiya') { if (vers === 'obnovlyaem' || vers === 'proveryaem') return; if (navigator.onLine === false) { vers = 'net_inet'; vid(); return; } if (!o.novee) { vers = 'obnovlyaem'; vid(); o.obnovit(); return; } vers = 'proveryaem'; vid(); /* сначала спрашиваем сервер: игра перезагружается, только если новая версия есть — раньше одно касание перезагружало её всегда и без вопроса */ o.novee().then(da => { if (vers !== 'proveryaem') return; if (da) { vers = 'obnovlyaem'; vid(); o.obnovit(); } else { vers = 'svezhaya'; vid(); } }, () => { if (vers === 'proveryaem') { vers = 'net_inet'; vid(); } }); }
     else if (chto === 'sbros') sbros(); else if (chto === 'vernut') vernut();
+    else if (PN && chto === 'perenos') { okno = 'perenos'; per = perPole = ''; vid(); } else if (PN && chto === 'per_ssylka') perSsylka(); else if (PN && chto === 'per_vzyat') perVzyat(n || '');
   }
-  return { otkryt(srazu) { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = ''; if (srazu === 'kak') okno = 'kak'; /* с итога урока: сразу список уроков */ vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
+  return { otkryt(srazu) { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); okno = pismo = per = perPole = ''; if (srazu === 'kak') okno = 'kak'; /* с итога урока: сразу список уроков */ vers = ''; E.vid(sost()); }, idet: () => !!E && E.otkryt(), zakryt, snova() { let s = null; try { s = sessionStorage.getItem(SNOVA); sessionStorage.removeItem(SNOVA); } catch (_) {} return !!s; }, sost };
 }

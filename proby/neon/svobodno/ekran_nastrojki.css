@@ -58,3 +58,9 @@
 .ns .nn .sb { margin-top: 14px; }
 @media (max-height: 700px) { .ns .nn .sb { margin-top: 4px; } }
 .ns .ur { transition: box-shadow .3s; } .ns .ur.zhiv { box-shadow: 0 0 0 2px #8fe6f7, 0 0 18px rgba(110, 225, 250, .5); }
+/* Перенос прогресса: два стекла — отдать ссылку и забрать по ссылке (проверка 25.12, В1) */
+.ns .prn .nc { padding: 18px 18px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; } .ns .prn p { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: #f3f1ff; } .ns .prn small { font-size: 14px; color: #aab0d0; }
+.ns .prn textarea.pp { height: 76px; padding: 12px 14px; font-size: 16px; word-break: break-all; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dv.ns .vt { height: 54px; border-radius: 27px; font-size: 17px; font-weight: 600; color: #f3f1ff; background: rgba(24, 26, 50, .8); box-shadow: inset 0 0 0 1px rgba(196, 200, 255, .3); } .dv.ns .vt:disabled { opacity: .5; }
+.ns .prn .ot { color: #ff8fb0; } .ns .prn .ot:empty { display: none; }
+@media (max-height: 700px) { .ns .tri .sr.glav { min-height: 54px; padding-top: 4px; padding-bottom: 4px; } .ns .tri .sr.glav b small { margin-top: 0; } .ns .nst.tri { gap: 10px; padding-top: 6px; } .ns .tri .nv { gap: 10px; } } /* три строки на низком экране: всё по-прежнему без прокрутки */
