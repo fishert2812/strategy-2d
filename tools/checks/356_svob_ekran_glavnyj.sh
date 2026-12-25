@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_ekran_glavnyj (test_svob_ekran_glavnyj): главный экран, «С кем играть» и плашка зова — слова, касания, места от 44 точек, огонёк за каждый взятый бой.
-# вес: 70
+# вес: 95
 # Самопроверка внутри теста: чужой счёт боёв, ранний бой, ранний код и немое удержание обязаны дать красное. АРИЗ: design/neon_dom/ariz_ekran_dvoih_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

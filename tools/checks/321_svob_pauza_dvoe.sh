@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 60
+# вес: 89
 # svob_pauza_dvoe: партия вдвоём кончилась под открытой паузой — шторка ушла, «Реванш» под пальцем (АРИЗ design/neon_svobodno/pauza_dueli_2312/ariz_pauza_dueli.md). Самопроверка внутри теста.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
