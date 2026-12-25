@@ -32,7 +32,7 @@ const ya = boi[0], mesta = []; for (const q of vse.filter(q => !boi.includes(q) 
 sost = { n: 0, zvuk: true, prodolzhit: false, druzya: [], ...sost }; sost.n = Math.max(0, sost.n | 0);
 let vIgre = false, fon = false, fonKam = null, tab = 'pohod', vybran = null, zanyat = false, svetGryaz = true, T0 = 0;
 let druzya = [], drug = 0, pole = 0, zhdu = false;
-const rasstavit = () => { const kto = sost.vybrat || druzya[drug] && druzya[drug].kod; /* sost.vybrat — друг, с которым только что сыграли (его мог позвать и не игрок): после боя выбран он */ /* выбранного друга помним по его коду: хозяин после боя ставит последнего соперника первым, и номер в списке указывал на другого */ druzya = sost.druzya.slice(0, mesta.length).map((d, i) => ({ ...d, seti: !!(d.vSeti ?? d.seti), schet: [...(d.schet || [0, 0])], x: mesta[i].x, y: mesta[i].y, vsp: 0 })); const gde = kto ? druzya.findIndex(d => d.kod === kto) : -1; drug = gde >= 0 ? gde : Math.min(drug, Math.max(0, druzya.length - 1)); };
+const rasstavit = () => { const kto = sost.vybrat || druzya[drug] && druzya[drug].kod; delete sost.vybrat; /* выбор после боя — на один раз: дальше решает рука игрока */ /* sost.vybrat — друг, с которым только что сыграли (его мог позвать и не игрок): после боя выбран он */ /* выбранного друга помним по его коду: хозяин после боя ставит последнего соперника первым, и номер в списке указывал на другого */ druzya = sost.druzya.slice(0, mesta.length).map((d, i) => ({ ...d, seti: !!(d.vSeti ?? d.seti), schet: [...(d.schet || [0, 0])], x: mesta[i].x, y: mesta[i].y, vsp: 0 })); const gde = kto ? druzya.findIndex(d => d.kod === kto) : -1; drug = gde >= 0 ? gde : Math.min(drug, Math.max(0, druzya.length - 1)); };
 rasstavit();
 
 // ——— звук: короткие щипки, без музыки
