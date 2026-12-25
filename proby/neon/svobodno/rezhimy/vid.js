@@ -17,7 +17,7 @@ const PLAN_V = `attribute vec4 a,b,c;attribute vec4 d;varying vec2 p;varying flo
 const PLAN_F = `precision highp float;varying vec2 p;varying float son;varying vec4 B,C,D;uniform float t,zh;uniform sampler2D kraj;${SHUM}
 vec3 cv(float v){return v<.5?vec3(.56,.54,.74):v<1.5?vec3(.1,.89,1.):vec3(1.,.24,.5);}
 void main(){float vz=B.x,kl=B.y,ug=B.z,ud=B.w,tip=C.x,se=C.y,en=C.z,zal=C.w,r=length(p),q=atan(p.y,p.x),dq=atan(sin(q-ug),cos(q-ug));
-float vs=D.w<0.?0.:fract(D.w+1e-4),kr=1.+.018*sin(q*3.+t*zh*1.1+se)+.014*sin(q*5.-t*zh*1.7+se*2.)+ud*.05*sin(q*7.+t*30.)+kl*.62*exp(-pow(abs(dq)/.3,1.5))+(D.w<0.?0.:texture2D(kraj,vec2(q/6.28319+.5/48.,(floor(D.w+1e-4)+.5)/48.)).r-.50196),e=r/kr;
+float vs=D.w<0.?0.:fract(D.w+1e-4),kr=1.+.018*sin(q*3.+t*zh*1.1+se)+.014*sin(q*5.-t*zh*1.7+se*2.)+ud*.05*sin(q*7.+t*30.)+kl*.62*exp(-pow(abs(dq)/(kl<0.?.19:.3),1.5))+(D.w<0.?0.:texture2D(kraj,vec2(q/6.28319+.5/48.,(floor(D.w+1e-4)+.5)/48.)).r-.50196),e=r/kr;
 float f=.5;if(e<1.||zal<1.){float s=sin(se+t*.07),k=cos(se+t*.07);vec2 w=mat2(k,-s,s,k)*p;f=fbm(w*1.7+se*3.+fbm(w*2.+t*.05)*1.1);} // узор считаем только там, где есть тело планеты: за краем он не виден, а стоил больше половины кадра
 
 float gr=smoothstep(-.12,.12,zal*3.2-1.6-dot(p,vec2(cos(D.x),sin(D.x)))+(f-.5)*.7);vec3 kol=mix(cv(D.y),cv(vz),gr);

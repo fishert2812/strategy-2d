@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# вес: 740
-# svob_obryv_dvoih (test_svob_obryv_dvoih): обрывы и возврат вдвоём — друг свернул, закрыл, перезагрузил, связь пропала у одного и у обоих, возврат раньше и позже 10 минут, «Забрать победу», победу забрали оба; новый запуск хозяина с живой ссылкой, его возврат в бой и выход из гостей (с новым запуском и без), «Отменить» ссылку. Самопроверка внутри теста.
+# вес: 435
+# svob_obryv_dvoih (test_svob_obryv_dvoih): обрывы и возврат вдвоём — друг свернул, закрыл, перезагрузил, связь пропала у одного и у обоих, возврат раньше и позже 10 минут, «Забрать победу», победу забрали оба; новый запуск хозяина с живой ссылкой. Самопроверка внутри теста.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — обрывы в двух вкладках проверить нечем"; exit 1; }
@@ -19,4 +19,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 1100 node proby/neon/svobodno/test_svob_obryv_dvoih.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 900 node proby/neon/svobodno/test_svob_obryv_dvoih.mjs "http://127.0.0.1:$port/neon/svobodno/"
