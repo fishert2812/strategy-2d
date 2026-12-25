@@ -7,4 +7,4 @@ export async function zakryt(n, tekst) { const C = globalThis.crypto && crypto.s
   return [await C.encrypt(RSA, R, await C.exportKey('raw', a)), iv, await C.encrypt({ name: 'AES-GCM', iv }, a, new TextEncoder().encode(tekst))].map(b64).join('.'); }
 export async function otkryt(jwk, s) { const C = crypto.subtle, [k, iv, t] = String(s).split('.').map(iz64), R = await C.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, d: jwk.d, p: jwk.p, q: jwk.q, dp: jwk.dp, dq: jwk.dq, qi: jwk.qi }, RSA, false, ['decrypt']);
   const a = await C.importKey('raw', await C.decrypt(RSA, R, k), 'AES-GCM', false, ['decrypt']); return new TextDecoder().decode(await C.decrypt({ name: 'AES-GCM', iv }, a, t)); }
-;(globalThis.__sb || (globalThis.__sb = {}))['a67bb76'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['fd2d474'] = 1;
