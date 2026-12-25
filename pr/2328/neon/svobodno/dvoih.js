@@ -2,15 +2,15 @@
 // Вид — ekran_dvoih.js и ekran_s_kem.js, память пары — schet.js, связь и бой — onlajn.js. Состояние каждый раз считается заново из фактов (sostoyanie), поэтому «забыть» снять его нельзя.
 // Встреча: хозяин раз в povtor_ms шлёт договор «lb» { nom, pole, tri, v — чей выбор (0 оба, 1 хозяин, 2 гость), got, kto — кто сменил поле, pa — память пары до сверки }, гость отвечает «lg» { nom, g, vy, sm, pa }. Правда о договоре у хозяина, повтор закрывает потерю письма.
 // c: { K — onlajn.dvoih, yaz, SCH, DR, polya — { novoe(sygrannye, ne), troe(sygrannye), najti(ключ) }, rol, kod, idet, skryt — страница не видна, shli(письмо), nachat(ключ), pozvat(код, ящик), voiti(код, ящик, сразу), razojtis(), dom(), slat() → 'da' | 'net', svyaz — { est, net, mayak, versiya }, zovi(id, слово), solo(), storozh(зов | null), zvon(имя), zapis(…), znak(вид) }
-import { sozdat as sozdatEkran } from './ekran_dvoih.js?b=bcb361e';
-import { sozdat as sozdatSpisok, plashka } from './ekran_s_kem.js?b=bcb361e';
+import { sozdat as sozdatEkran } from './ekran_dvoih.js?b=8083b65';
+import { sozdat as sozdatSpisok, plashka } from './ekran_s_kem.js?b=8083b65';
 export function sozdat(c) {
   const K = c.K, T = () => performance.now() / 1000, S = c.SCH, D = c.DR; let E = null, N = null, PL = null, gruzT = null;
   let ekr = '', drug = '', byloVid = '', slovo = null; // ekr: '' | 'dv' — «Вдвоём» | 'sk' — «С кем играть»; slovo — строка на время { k, do_ }
   let V = null, zov = null, moePole = '', smN = 0, zakrT = 0; // V — встреча, zov — мой зов { id, t0, otv, vidno, ssylka }
   let kodIshu = 0, kodSt = '', imyaSrazu = false, pokazT = 0, ssyl = null; // ssyl — я пришёл по ссылке или коду: { id }
   let zv = null, stuk = null; const otkaz = {}, otkazov = {}, otmT = {}; /* otkazov[id] — «Не сейчас» подряд; otmT[id] — до какого мига я не зову снова после «Отменить» */ let zvTiho = null; // zv — зовут меня { m, t — последнее письмо, vidno }; stuk — друг пришёл по моей ссылке, а я не на экране { imya, t }; otkaz[id] — до какого мига его зовы не показываем
-  const gruz = () => gruzT || (gruzT = Promise.all(['ekran_dvoih.json?b=bcb361e', 'ekran_s_kem.json?b=bcb361e'].map(f => fetch(f).then(r => r.json()))).then(([a, b]) => { E = sozdatEkran({ K: a, yaz: c.yaz, kasanie: kasDv, sorval: i => c.zvon([['sryv' + i, 880 * Math.pow(2, -i / 6), 660 * Math.pow(2, -i / 6), .16, .07]]) }); N = sozdatSpisok({ K: b, yaz: c.yaz, kasanie: kasSk }); PL = plashka({ K: b, yaz: c.yaz, kasanie: kasPl }); }).catch(e => { gruzT = null; throw e; }));
+  const gruz = () => gruzT || (gruzT = Promise.all(['ekran_dvoih.json?b=8083b65', 'ekran_s_kem.json?b=8083b65'].map(f => fetch(f).then(r => r.json()))).then(([a, b]) => { E = sozdatEkran({ K: a, yaz: c.yaz, kasanie: kasDv, sorval: i => c.zvon([['sryv' + i, 880 * Math.pow(2, -i / 6), 660 * Math.pow(2, -i / 6), .16, .07]]) }); N = sozdatSpisok({ K: b, yaz: c.yaz, kasanie: kasSk }); PL = plashka({ K: b, yaz: c.yaz, kasanie: kasPl }); }).catch(e => { gruzT = null; throw e; }));
   const imyaDr = id => (D.spisok().find(d => d.id === id) || {}).imya || '', skazatSlovo = (k, s) => { slovo = { k, do_: T() + s }; }, moyo = v => v ? (c.rol() === 'h' ? v : 3 - v) : 0, hozyain = () => c.rol() === 'h';
   const naMeste = () => !!V && V.byl && !V.ushel && T() - V.zhiv < K.tiho_s, pamyat = () => S.segodnya(drug);
   // поле для экрана: своё Ядро внизу у обоих — поле само на себя повёрнуто
@@ -25,7 +25,7 @@ export function sozdat(c) {
     if (V && V.byl) { if (V.ushel || T() - V.zhiv > K.pozvat_s) return st('B1', { oboim: false, ...sl }); if (!est) return st('B2', { oboim: false });
       if (p.v) { const mol = T() - V.vyT > K.dumaet_s, tri = V.L && V.L.tri; return st(p.v === 1 ? 'P1' : 'P2', { polya: (tri || []).map(pole).filter(Boolean), zamok: T() < V.zamok, zovet: p.v === 1 && mol && T() - V.vyT < K.dumaet_s + 1.5, vyberi: V.prosba, ...(p.v === 1 && V.prosba ? { stroka: 'na_meste' } : p.v === 2 && mol ? { knopka: 'predlozhit' } : {}), ...sl }); }
       const g = V.got; return st(g.ya ? 'D7' : g.drug ? 'D8' : 'D6', sl); }
-    if (ssyl) return sv.mayak === -3 ? st('D1', { stroka: 'zanyato', knopka: 'svoego', oboim: false }) : st('D9', { oboim: false, imya: im, ...(sv.mayak === 1 ? {} : { stroka: sv.svyaziNet ? 'net_svyazi' : 'ishchem' }) });
+    if (ssyl) return sv.mayak === -3 ? st('D1', { stroka: 'zanyato', knopka: 'svoego', oboim: false }) : st('D9', { oboim: false, imya: im, ...(sv.mayak === 1 ? { odin: T() - (ssyl.t0 || (ssyl.t0 = T())) > K.odin_s } : { stroka: sv.svyaziNet ? 'net_svyazi' : 'ishchem' }) }); /* ссылка жива, хозяина нет (он в мессенджере или закрыл игру): через odin_s у друга кнопка «Пока сыграть одному» — ждать вечно он не обязан */
     if (zov) { const t = T() - zov.t0; if (sv.svyaziNet) return st('D4', { stroka: 'net_svyazi' });
       if (!zov.id || zov.pismo) return st('D5'); if (zov.otv === 'boj') return st('D4', { stroka: 'doigryvaet' }); if (zov.otv === 'zanyat') return st('D4', { stroka: 'igraet' });
       if (zov.otv === 'net') return st('D4', { stroka: 'ne_mozhet', knopka: 'otpravit' }); return t > K.otveta_s ? st('D4', { stroka: 'ne_otvechaet', knopka: zov.ssylka ? 'eshche' : 'otpravit', otmena: true }) : st('D4'); }
@@ -63,7 +63,7 @@ export function sozdat(c) {
   // ——— касания ———
   function smena() { const k = novoe(V && V.L ? V.L.pole : moePole); moePole = k; c.zvon('shchelchok'); if (!V || !V.byl) return pokazat(); if (hozyain()) dogovor({ pole: k, kto: 1 }); else { smN++; V.got = { ya: 0, drug: 0 }; skazat(); } pokazat(); }
   function kasDv(k, n) { if (k === 'predlozhit') k = 'glav'; const s = sostoyanie().s, sv = c.svyaz();
-    if (k === 'nazad') return domoj();
+    if (k === 'nazad' || k === 'odin') return domoj();
     if (k === 'imya') { if (V && V.byl && !naMeste() || !V || !V.byl) { if (zov && !zov.pismo) otmenit(); ekr = 'sk'; kodSt = ''; pokazat(); } return; }
     if (k === 'pole' && !pamyat().v) return smena(); if (k === 'moe_imya') { imyaSrazu = true; ekr = 'sk'; kodSt = ''; pokazat(); const q = N.kor.querySelector('.mim'); if (q) q.focus(); return; }
     if (k === 'otmena') return otmenit(); if (k === 'zalp') { if (naMeste()) c.shli({ t: 'zalp' }); c.zapis('залп', S.iskry(drug)[0]); return; } 
@@ -120,4 +120,4 @@ export function sozdat(c) {
       if (zv && zv.id !== id) { c.pismom(zv.m); zv = null; if (PL) PL.snyat(); } zv = zv ? { ...zv, m, t: T(), ...(String(zv.m.kod) !== String(m.kod) ? { skazal: '' } : {}) } : { id, m, imya: m.ot.imya, t: T(), vidno: 0 }; vhodyashchij(T()); },
   }; return A;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['bcb361e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8083b65'] = 1;

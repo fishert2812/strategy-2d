@@ -7,9 +7,9 @@
 //   в Д9: odin — кнопка «Пока сыграть одному», napisat — под ней «Написать: я тут», znachok — строка с кодом для игры со значка; в П2: predlozhit — «Предложить поле» }
 // касания: 'nazad', 'imya', 'glav' (главная кнопка), 'otmena', 'pole' (другое поле), 'vybor' + номер, 'igra' + 'boj' | 'grozd', 'zalp' — палец дёрнул от своей клетки, 'moe_imya', 'odin', 'napisat', 'predlozhit'
 // zalp('ya' | 'drug') — искры этой стороны бьют в чужую клетку и возвращаются (до боя раз в 3 с, после боя один раз за паузу); свой залп экран показывает сам, залп друга зовёт хозяин
-import { holst } from './holst_ekranov.js?b=bcb361e';
-import { berechKasanie } from './kasanie.js?b=bcb361e';
-if (!document.querySelector('link[data-dvoih], link[href*="ekran_dvoih.css?b=bcb361e"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css?b=bcb361e' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
+import { holst } from './holst_ekranov.js?b=8083b65';
+import { berechKasanie } from './kasanie.js?b=8083b65';
+if (!document.querySelector('link[data-dvoih], link[href*="ekran_dvoih.css?b=8083b65"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.dvoih = '1'; l.href = new URL('ekran_dvoih.css?b=8083b65' + new URL(import.meta.url).search, import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]), pl = v => (v = Math.max(0, Math.min(1, v)), v * v * (3 - 2 * v)), mz = (a, b, q) => a + (b - a) * q;
 const STROKA = { D1: 'po_ssylke', D2: 'ne_v_seti', D3: 'v_seti', D4: 'zovem', D5: 'zhdem_ssylku', D6: 'na_meste', D7: 'na_meste', D8: 'zhdet_tebya', P1: 'pobeda_zdes', P2: 'vybiraet', B1: 'ne_zdes', B2: 'svyaz', B6: 'net_inet', D9: 'vernetsya' };
 const KNOPKA = { D1: 'otpravit', D2: 'otpravit', D3: 'igrat', D4: 'otmenit', D5: 'eshche', D6: 'igrat', D8: 'igrat', D9: 'odin', B1: 'snova', B6: 'igrat' };
@@ -41,7 +41,7 @@ export function sozdat(c) {
     const w = m2(M.vybor_shir), x0 = (W - 3 * w - 2 * M.vybor_mezh) / 2, vh = m2(M.vybor_vys), teg = s === 'P1' ? 'button' : 'div', ram = (n, x, sh) => `<${teg}${s === 'P1' ? ` data-k="vybor" data-n="${n}" aria-label="${T('vyberi')} ${n + 1}"` : ''} class="pl${s === 'P2' ? ' tus' : ''}${st.zovet ? ' zvd' : ''}" style="left:${x}px;top:${m2(M.vybor_y) - vh / 2}px;width:${sh}px;height:${vh}px"></${teg}>`;
     const pol = !po ? '' : st.igra === 'grozd' ? ram(0, (W - w * 1.6) / 2, w * 1.6) : st.polya ? st.polya.slice(0, 3).map((_, i) => ram(i, x0 + i * (w + M.vybor_mezh), w)).join('') : '';
     const niz = st.oboim && /^D[23678]$/.test(s), per = st.igra && (niz || s === 'P1') ? `<div class="pr">${['boj', 'grozd'].map(q => `<button data-k="igra" data-n="${q}"${st.igra === q ? ' class="on"' : ''}>${q === 'grozd' ? sharik : ''}${T(q)}</button>`).join('')}</div>` : '', dp = niz && st.igra !== 'grozd' ? `<button class="dp" data-k="pole">${smena}${T('drugoe')}</button>` : '';
-    const zhd = s === 'D7' || s === 'D9' && !st.odin ? T('zhdem', { imya: esc(kor12) }) : '';
+    const zhd = s === 'D7' || s === 'D9' && !st.odin ? (kor12 ? T('zhdem', { imya: esc(kor12) }) : T('zhdem_druga')) : ''; /* по ссылке впервые: имени хозяина ещё нет */
     const h = `<button class="nz" data-k="nazad" aria-label="${T('nazad')}"><svg width="13" height="22" fill="none" stroke="#c3d0e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg></button>`
       + `<button class="im${stoit ? ' st' : ''}"${stoit ? ' disabled' : ' data-k="imya"'}><b>${esc(kor12)}${strel}</b><span class="${st.stroka ? '' : s === 'D3' ? 'v' : s === 'D8' ? 'zvd' : ''}">${T(st.stroka || STROKA[s])}</span></button>`
       + (sch ? [['ego', dy, sch[1]], ['ya', iy, sch[0]]].map(([q, y, n]) => `<div class="cf ${q}" style="top:${y}px">${n}</div><div class="sg" style="top:${y + 24}px">${T('segodnya')}</div>`).join('') : '') + (s === 'P1' ? `<div class="vo" style="top:${m2(M.vopros)}px">${st.vyberi ? T('vyberi') : (kon > 1 ? T('na_konu', { n: kon }) + ' ' : '') + T('otygr')}</div>` : '') + pol
@@ -74,4 +74,4 @@ export function sozdat(c) {
     zalp(kto) { zal[kto] = chas(); },
     zakryt() { kor.hidden = true; st = null; taga = null; vhodT = 0; bylo = ''; tela = []; cancelAnimationFrame(kadrT); kadrT = 0; document.body.classList.remove('dvoih'); } };
   return E; }
-;(globalThis.__sb || (globalThis.__sb = {}))['bcb361e'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8083b65'] = 1;
