@@ -25,7 +25,7 @@ export function sozdat(c) {
     if (V && V.byl) { if (V.ushel || T() - V.zhiv > K.pozvat_s) return st('B1', { oboim: false, ...sl }); if (!est) return st('B2', { oboim: false });
       if (p.v) { const mol = T() - V.vyT > K.dumaet_s, tri = V.L && V.L.tri; return st(p.v === 1 ? 'P1' : 'P2', { polya: (tri || []).map(pole).filter(Boolean), zamok: T() < V.zamok, zovet: p.v === 1 && mol && T() - V.vyT < K.dumaet_s + 1.5, vyberi: V.prosba, ...(p.v === 1 && V.prosba ? { stroka: 'na_meste' } : p.v === 2 && mol ? { knopka: 'predlozhit' } : {}), ...sl }); }
       const g = V.got; return st(g.ya ? 'D7' : g.drug ? 'D8' : 'D6', sl); }
-    if (ssyl) return sv.mayak === -3 ? st('D1', { stroka: 'zanyato', knopka: 'svoego', oboim: false }) : st('D9', { oboim: false, imya: im, ...(sv.mayak === 1 ? {} : { stroka: sv.svyaziNet ? 'net_svyazi' : 'ishchem' }) });
+    if (ssyl) return sv.mayak === -3 ? st('D1', { stroka: 'zanyato', knopka: 'svoego', oboim: false }) : st('D9', { oboim: false, imya: im, ...(sv.mayak === 1 ? { odin: T() - (ssyl.t0 || (ssyl.t0 = T())) > K.odin_s } : { stroka: sv.svyaziNet ? 'net_svyazi' : 'ishchem' }) }); /* ссылка жива, хозяина нет (он в мессенджере или закрыл игру): через odin_s у друга кнопка «Пока сыграть одному» — ждать вечно он не обязан */
     if (zov) { const t = T() - zov.t0; if (sv.svyaziNet) return st('D4', { stroka: 'net_svyazi' });
       if (!zov.id || zov.pismo) return st('D5'); if (zov.otv === 'boj') return st('D4', { stroka: 'doigryvaet' }); if (zov.otv === 'zanyat') return st('D4', { stroka: 'igraet' });
       if (zov.otv === 'net') return st('D4', { stroka: 'ne_mozhet', knopka: 'otpravit' }); return t > K.otveta_s ? st('D4', { stroka: 'ne_otvechaet', knopka: zov.ssylka ? 'eshche' : 'otpravit', otmena: true }) : st('D4'); }
@@ -63,7 +63,7 @@ export function sozdat(c) {
   // ——— касания ———
   function smena() { const k = novoe(V && V.L ? V.L.pole : moePole); moePole = k; c.zvon('shchelchok'); if (!V || !V.byl) return pokazat(); if (hozyain()) dogovor({ pole: k, kto: 1 }); else { smN++; V.got = { ya: 0, drug: 0 }; skazat(); } pokazat(); }
   function kasDv(k, n) { if (k === 'predlozhit') k = 'glav'; const s = sostoyanie().s, sv = c.svyaz();
-    if (k === 'nazad') return domoj();
+    if (k === 'nazad' || k === 'odin') return domoj();
     if (k === 'imya') { if (V && V.byl && !naMeste() || !V || !V.byl) { if (zov && !zov.pismo) otmenit(); ekr = 'sk'; kodSt = ''; pokazat(); } return; }
     if (k === 'pole' && !pamyat().v) return smena(); if (k === 'moe_imya') { imyaSrazu = true; ekr = 'sk'; kodSt = ''; pokazat(); const q = N.kor.querySelector('.mim'); if (q) q.focus(); return; }
     if (k === 'otmena') return otmenit(); if (k === 'zalp') { if (naMeste()) c.shli({ t: 'zalp' }); c.zapis('залп', S.iskry(drug)[0]); return; } 
