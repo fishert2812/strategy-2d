@@ -11,7 +11,7 @@ export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru', skryt = [
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
 const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json', 'uzly.json'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) for (let i = 0; ; i++) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css'); l.dataset.mn = 1; document.head.append(l); if (await new Promise(r => { l.onload = () => r(true); l.onerror = () => r(false); })) break; l.remove(); if (i >= 2) throw new Error('нет menyu.css'); await new Promise(r => setTimeout(r, 400 * (i + 1))); } /* вид меню не пришёл: просим ещё, до трёх раз; раньше ошибка сходила за успех, и до перезагрузки стоял прежний главный (проверка 25.12, А7). Не пришёл совсем — хозяин откроет игру заново (main.js, neon_menyu_slom) */
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -37,7 +37,7 @@ rasstavit();
 
 // ——— звук: короткие щипки, без музыки
 let ac = null; const NOTY = [0, 3, 5, 7, 10, 12, 15, 17];
-const nota = (pol, dl = 0.5, gr = 0.07, kogda = 0, tip = 'sine') => { if (!sost.zvuk || na.tiho && na.tiho()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + kogda, o = ac.createOscillator(), g = ac.createGain(); o.type = tip; o.frequency.value = 196 * 2 ** (pol / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gr, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dl); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dl + 0.05); } catch (e) { /* без звука */ } };
+const nota = (pol, dl = 0.5, gr = 0.07, kogda = 0, tip = 'sine') => { if (!sost.zvuk || na.tiho && na.tiho()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running' && ac.state !== 'closed') ac.resume(); /* iPhone после сворачивания ставит ещё и 'interrupted' (как в main.js → zvukiVkl): будим из любого сна. Проверка 25.12, А11 — догадка, на телефоне не повторена */ const t = ac.currentTime + kogda, o = ac.createOscillator(), g = ac.createGain(); o.type = tip; o.frequency.value = 196 * 2 ** (pol / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gr, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dl); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dl + 0.05); } catch (e) { /* без звука */ } };
 const zvKas = i => nota(NOTY[i % NOTY.length] + 12, 0.45, 0.06), zvTab = () => nota(19, 0.18, 0.04);
 const zvNyrok = () => { for (let i = 0; i < 6; i++) nota(NOTY[i] + 5, 0.5, 0.05, i * 0.13, 'triangle'); };
 const zvPobeda = st => { [0, 7, 12, 16, 19].forEach((p, i) => nota(p + 12, 1.4, 0.06, i * 0.07)); if (st) nota(-12, 2, 0.09, 0, 'triangle'); };
