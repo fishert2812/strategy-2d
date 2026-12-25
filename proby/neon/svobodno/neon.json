@@ -50,6 +50,7 @@
  "sud_min_s":20,
  "dolya30":0.9
 },
+"otzyv":{"_":"Отзыв с итога боя (otzyv.js, АРИЗ design/otkrytyj_test/ariz_otzyv.md): posle_boev — с какого доигранного боя показывать полоску; pokazov — сколько раз, потом больше не спрашиваем; cherez_s — через сколько секунд после итога; znakov — длина слов; boi — после каких по счёту боёв телефона уходит письмо «сыграл» (второй бой — главная мерка); klyuch — открытый ключ, которым закрыты слова игрока: письма лежат в открытом репозитории, закрытый ключ только у нас (сводка: node proby/neon/otzyvy.mjs)","vkl":true,"posle_boev":3,"pokazov":3,"cherez_s":2.6,"znakov":300,"boi":[1,2,5],"klyuch":"u4Rg5jswIUGlFs6EblJc0BOQ4pjpaJO7YshQYvieFGvMp6AmhmfbE6GMxIMJkFEg4jIQ-Q7E_Nzz9AP4umvkbWQNS9M_UjRpVsnASI9nHWs4_1B3DUdZoStmYUmxBpunSFtTg2RaJ5CZo5IZwQhcVGHTbZc7aAyIXoOZXeSy-69U8Jtk4Zl-gvHH0jnIZ0qWNMpoDpX28g3o5Mo_WABqKU4W6pEvd2FXB_nEUcxw3lyOr-jTX7NI_bHJrhlinLUkOAq8brNPwMX4kDon6DepQntpU_OVg98tgX8vxPxO02U4Eqb8qYpw9iOzn4Of1U5-3JEWYuR-iyFcTwMiaA3m-w","ru":{"vopros":"Как тебе игра?","napisat":"Написать","malo":"Что испортило игру?","mnogo":"Что понравилось, а что поправить?","pole":"Пара слов, если хочется","otpravit":"Отправить","dalshe":"Пропустить","spasibo":"Спасибо, прочитаем"},"en":{"napisat":"Write","vopros":"How do you like it?","malo":"What spoiled the game?","mnogo":"What did you like, what should we fix?","pole":"A few words, if you like","otpravit":"Send","dalshe":"Skip","spasibo":"Thanks, we will read it"}},
 "posylka":{
  "zapusk":true,
  "zapusk_s":2,
@@ -879,7 +880,7 @@
  "son_yarkost":0.35,
  "prosyp_ms":400,
  "podskazki_partij":10,
- "adres_ok":["novichok","nebo","v","seed","test","posylka","skorost"],
+ "adres_ok":["ot","fbclid","igsh","igshid","ttclid","gclid","yclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term","novichok","nebo","v","seed","test","posylka","skorost"],
  "urok1_fermy":true,
  "zov_s":2,
  "zov_iskr":7,
@@ -1697,7 +1698,7 @@
  "palec_sbor":1,
  "palec_sbor_shag":0.25,
  "palec_sbor_zhdet":0.05,
- "menyu":{"_":"Меню «вся сеть» в игре (menyu_v_igre.js, галочка sv_menyu). zastavka_s — сколько секунд заставка запуска ждёт файлы главного экрана (плохая связь: дальше прежний дом с живой кнопкой); sborka_s — сколько ждёт, пока меню собирается из пришедших файлов, чтобы прежний главный не мелькал первым кадром; boev — боёв в походе, после них счёт растёт дальними полями; s_boya — с какого числа взятых боёв меню заменяет главный (0 — всегда: новичок всё равно сначала попадает прямо в первый бой, это ведёт «Первый вход»); sloj — слой меню, как у экранов вокруг боя; tik_ms — как часто меню сверяется с главным; zhdu_boj_s — если бой за столько секунд не начался, меню выныривает обратно. popytok — сколько раз подряд игра пробует собрать меню после сбоя загрузки; потом один запуск идёт с прежним главным, следующий пробует снова.","boev":80,"s_boya":0,"sloj":71,"tik_ms":120,"zhdu_boj_s":4,"zhdu_igru_s":15,"zhdu_nastr_s":8,"zhdu_vstrechu_s":6,"zastavka_s":5,"sborka_s":25,"popytok":3},
+ "menyu":{"_":"Меню «вся сеть» в игре (menyu_v_igre.js, галочка sv_menyu). zastavka_s — сколько секунд заставка запуска ждёт файлы главного экрана (плохая связь: дальше прежний дом с живой кнопкой); sborka_s — сколько ждёт, пока меню собирается из пришедших файлов, чтобы прежний главный не мелькал первым кадром; boev — боёв в походе, после них счёт растёт дальними полями; s_boya — с какого числа взятых боёв меню заменяет главный (0 — всегда: новичок всё равно сначала попадает прямо в первый бой, это ведёт «Первый вход»); sloj — слой меню, как у экранов вокруг боя; tik_ms — как часто меню сверяется с главным; zhdu_boj_s — если бой за столько секунд не начался, меню выныривает обратно. skryt — какие игры спрятать: brosok, grozd, sverhnovaya, zagovor исчезают из «Игр», pushka выключает портал-пушку на всех полях. popytok — сколько раз подряд игра пробует собрать меню после сбоя загрузки; потом один запуск идёт с прежним главным, следующий пробует снова.","skryt":[],"boev":80,"s_boya":0,"sloj":71,"tik_ms":120,"zhdu_boj_s":4,"zhdu_igru_s":15,"zhdu_nastr_s":8,"zhdu_vstrechu_s":6,"zastavka_s":5,"sborka_s":25,"popytok":3},
  "uroki":{"_":"«Как играть» в настройках: пять первых боёв. Подпись равна строке, которую бой показывает над полем (urovni_17.json → slova; бой 1: uzly.1.slovo; у боя 5 строки нет, подпись по его замыслу). Поменял строку боя — поменяй и здесь","ru":["Тяни к планете. Держи дольше — точнее","Путь закрыт планетой — стреляй с другой","Бей из Ядра сквозь свою планету — пропустит","Серый камень гасит искры. Бей в светлый край","Отбей планету у своих ворот"],"en":["Drag to a planet. Hold longer for a tighter shot","A planet blocks the way — shoot from another","Shoot from the Core through your planet — it lets sparks pass","Grey stones eat sparks. Bounce off the bright edge","Win back the planet at your gate"]},
  "kak_igrat":["Твои планеты голубые. Тяни от своей и отпусти: искры полетят по прямой, куда показал палец.","Серые планеты ничьи, розовые чужие. Привёл больше искр, чем внутри, и планета твоя. Ядро крепче в 1,6 раза.","Держи палец дольше, и луч станет у́же и точнее. Искры входят в первую планету на пути.","Возьми розовое Ядро, и уровень твой. Потеряешь своё Ядро, и бой проигран.","Ферма быстрее растит искры. Из Турбо они быстрее летят. Пушка бьёт чужие искры рядом.","Червоточин всегда две: искры из одной мигом прыгают в другую."],
  "kak_znak":["↗","●","◈","★","✦⚡⊙","◎"],
@@ -1883,5 +1884,28 @@
  }
 },
 "vhody":{"_":"входы в режимы на доме (vhody.js, АРИЗ design/neon_dom/ariz_vhody_2312.md; ?vhod=0 — прежние миры с кольцами). По очереди один вход проживает свой миг: krug_s — раз в столько секунд, nachalo_s — первая после открытия дома; vozvrat_s — за сколько вход отходит к началу своего мига, dejstvie_s — миг, ostatok_s — мягкий возврат в покой. Касание: kas_gasnet_s — гаснут слова, kas_naezd_s — сценка выходит в середину и растёт в kas_rost раз, kas_dejstvie_s — доигрывает миг, kas_vhod_s — когда зовём режим, kas_pole_s — за сколько проступает поле. ryady — высота рядов между соперником (0) и миром игрока (1); ot_kraya — середина входа от края экрана; razmer — размер сценки; plotnost — потолок плотности картинок; lico_ms — сколько мс за кадр готовить лица; lica — номер мира, сектор лица; sledov — больше следов побед вход не показывает","krug_s":3.3,"nachalo_s":0.3,"vozvrat_s":0.45,"dejstvie_s":1.7,"ostatok_s":0.8,"kas_gasnet_s":0.1,"kas_naezd_s":0.4,"kas_rost":3.1,"kas_dejstvie_s":0.7,"kas_vhod_s":0.28,"kas_pole_s":0.28,"ryady":[0.46,0.7,0.93],"ot_kraya":54,"razmer":1.12,"plotnost":2,"lico_ms":5,"lica":{"mir":[34,2],"zvezda":[9,4]},"sledov":{"grozd":3,"sverhnovaya":3,"zagovor":2,"brosok":5,"roj":4}},
-"nachalo":{"_":"первые пять минут новичка (nachalo.js, АРИЗ design/neon_nachalo/ariz_nachalo_2312.md). adres_ok — слова адреса, с которыми темнота открывается; zastavka_y — высота искры на заставке (index.html), доля экрана; serdce_s — период ударов искры, tlen — радиус ткани, видной вокруг искры: в покое и прибавка на ударе; tkan — точки своей и красной клетки на nachalo.webp, в долях; palec_s — через сколько секунд без касания палец показывает касание; hvat — ближе скольких точек экрана к искре палец сразу держит своё Ядро. Вспышка: volna_s — волна открывает поле, ruka_s — сколько секунд знак пальца один раз показывает путь выстрела, когда пришло слово боя; otezd — во сколько раз крупнее рождается поле (отъезд от моего Ядра за то же время, 1 — без отъезда), tayat_s — после неё тает свет, kraj — мягкий край волны, pyl — сколько пылинок, grom — громкость; plotnost — точек холста на точку экрана. boev — в первых стольких победах слово боя ждёт slova_s секунд без выстрела; itogov — у стольких первых побед итог без лишних кнопок и слов","adres_ok":["v","s_nulya","proba","skorost"],"zastavka_y":0.87,"serdce_s":1.7,"tlen":[80,110],"tkan":{"ya":[0.5001,0.725],"vrag":[0.5194,0.2317]},"palec_s":2.5,"vsp":{"sinij":0.34,"belyj":0.85},"hvat":70,"ruka_s":2.8,"volna_s":1.7,"otezd":1.12,"chislo_px":[30,40],"tayat_s":1.1,"kraj":130,"pyl":130,"cveta":["#4a8cff","#7a5cff","#25b8ff","#b45cff"],"grom":1,"plotnost":2,"boev":4,"slova_s":7,"itogov":4}
+"nachalo":{
+ "_":"первые пять минут новичка (nachalo.js, АРИЗ design/neon_nachalo/ariz_nachalo_2312.md). adres_ok — слова адреса, с которыми темнота открывается; zastavka_y — высота искры на заставке (index.html), доля экрана; serdce_s — период ударов искры, tlen — радиус ткани, видной вокруг искры: в покое и прибавка на ударе; tkan — точки своей и красной клетки на nachalo.webp, в долях; palec_s — через сколько секунд без касания палец показывает касание; hvat — ближе скольких точек экрана к искре палец сразу держит своё Ядро. Вспышка: volna_s — волна открывает поле, ruka_s — сколько секунд знак пальца один раз показывает путь выстрела, когда пришло слово боя; otezd — во сколько раз крупнее рождается поле (отъезд от моего Ядра за то же время, 1 — без отъезда), tayat_s — после неё тает свет, kraj — мягкий край волны, pyl — сколько пылинок, grom — громкость; plotnost — точек холста на точку экрана. boev — в первых стольких победах слово боя ждёт slova_s секунд без выстрела; itogov — у стольких первых побед итог без лишних кнопок и слов",
+ "adres_ok":["ot","fbclid","igsh","igshid","ttclid","gclid","yclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term","v","s_nulya","proba","skorost"],
+ "zastavka_y":0.87,
+ "serdce_s":1.7,
+ "tlen":[80,110],
+ "tkan":{"ya":[0.5001,0.725],"vrag":[0.5194,0.2317]},
+ "palec_s":2.5,
+ "vsp":{"sinij":0.34,"belyj":0.85},
+ "hvat":70,
+ "ruka_s":2.8,
+ "volna_s":1.7,
+ "otezd":1.12,
+ "chislo_px":[30,40],
+ "tayat_s":1.1,
+ "kraj":130,
+ "pyl":130,
+ "cveta":["#4a8cff","#7a5cff","#25b8ff","#b45cff"],
+ "grom":1,
+ "plotnost":2,
+ "boev":4,
+ "slova_s":7,
+ "itogov":4
+}
 }
