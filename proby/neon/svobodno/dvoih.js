@@ -80,7 +80,7 @@ export function sozdat(c) {
   function domoj() { const z = zov, zhdet = z && (z.ssylka || z.pismo) && !(V && V.byl) ? { kod: c.kod(), b: c.yashik() } : null; if (z && z.id && !z.pismo) { c.zovi(z.id, 'snyat'); otmT[z.id] = T() + K.snova_s; } skryt(); V = zov = ssyl = null; slovo = null; c.razojtis(!!zhdet); if (zhdet) c.storozh(zhdet); c.dom(); } // ссылка ещё у друга: сторож ждёт его и на главном
 
   // ——— зовут меня ———
-  function vhodyashchij(t) { if (!PL) { if (zv || stuk) gruz().catch(() => {}); return; } const zanyat = !!(c.rol() && (c.idet() || V && V.byl)) || ekr === 'dv' && !!zv && !!drug && drug !== zv.id;
+  function vhodyashchij(t) { if (!PL) { if (zv || stuk) gruz().catch(() => {}); return; } const zanyat = !!(c.rol() && (c.idet() || V && V.byl && !V.ushel)) /* друг ушёл со встречи: я свободен, его повторный зов должен дойти (было: «занят» до конца, плашки нет) */ || ekr === 'dv' && !!zv && !!drug && drug !== zv.id;
     if (stuk && t - stuk.t > K.zov_zhiv_s) { stuk = null; if (PL.est() && plVid === 'zhdet') PL.snyat(); } if (stuk && !stuk.vidno && !(stuk.ne > t) && !c.solo() && !c.idet() && ekr !== 'dv') { stuk.vidno = 1; plVid = 'zhdet'; PL.vid('zhdet', stuk.imya); c.zvon('zov'); }
     if (zvTiho && !zv && !zanyat && !c.solo() && !PL.est()) { plVid = 'zval'; zval = zvTiho; zvTiho = null; PL.vid('zval', zval.imya); }
     if (!zv) return; const zhiv = t - zv.t < K.zov_zhiv_s && !zv.snyat;
