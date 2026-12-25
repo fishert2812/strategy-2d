@@ -54,6 +54,8 @@ def sdelat(d, sha):
     # список B бывает двух видов: в одну строку в '…' и по имени на строке в `…` (страница сама делит его по пробелам и строкам)
     s, k = re.subn(r"(const B = )(['`])([^'`]+)\2", lambda m: m[1] + m[2] + ("\n" if m[2] == "`" else " ").join(x if "three.module" in x else x + b for x in m[3].split()) + m[2], s, count=1)
     assert k == 1, "svob_zapas: в index.html нет списка B"
+    s, k = re.subn(r"(get\('v'\) \|\| )Date\.now\(\)", lambda m: f"{m[1]}'{sha}'", s, count=1)  # номер один на выкладку: второй запуск берёт файлы из запаса, а не качает их заново
+    assert k == 1, "svob_zapas: в index.html нет номера ?v="
     s, k = re.subn(r'<script src="proba\.js"', f'<script src="proba.js{b}"', s, count=1)
     assert k == 1, "svob_zapas: в index.html нет proba.js"
     s, k = re.subn(r'<script type="module">', lambda m: STOROZH + m[0], s, count=1)
