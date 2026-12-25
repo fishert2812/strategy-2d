@@ -34,4 +34,4 @@ export function sozdat({ K, KJ, hran, zapisat, sluchaj = Math.random }) {
   const pro = (k, yaz, mmss, slovo) => { const q = st(), z = zerno(k), t = q.L[z]; return { imya: imya(z, yaz), pod: !t ? '' : q.g[z] ? mmss(t) + '  ' + slovo('cel', { t: mmss(q.g[z]) }) : '★  ' + mmss(t) }; };
   return { sled, drugoe, cel, itog, dom, pro, moj, zerno, luchshee: z => st().L[z] ?? null, skolko: () => Object.keys(st().L).length, pobil: () => st().b };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['8d10ee8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a0def5a'] = 1;

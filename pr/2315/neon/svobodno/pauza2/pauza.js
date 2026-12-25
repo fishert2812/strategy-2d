@@ -1,10 +1,10 @@
 // pauza.js, проба «Ядро — дверь обратно» (АРИЗ design/pauza_2412/ariz_pauza_yadro.md). Договор прежний: vid(), vernut(), polozhit().
 // Поле не уезжает: оно гаснет на месте. Меню лежит отдельным слоем над полем: ▶ в середине экрана и на месте ⏸, под ним значки. Слов нет.
 // Бой с другом и незнакомый набор кнопок идут в прежний вид (staraya/): там нужны вопросы словами.
-import * as ST from './staraya/pauza.js?b=8d10ee8';
-import { nachat, otpustit } from './staraya/cena_palca.js?b=8d10ee8';
+import * as ST from './staraya/pauza.js?b=a0def5a';
+import { nachat, otpustit } from './staraya/cena_palca.js?b=a0def5a';
 const V = new URL(import.meta.url).search; // номер версии модуля — тот же у стилей и значков: телефон не возьмёт старые из запаса
-if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=8d10ee8' + V, import.meta.url).href; document.head.append(l); }
+if (!document.querySelector('link[data-pauza2]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pauza2 = '1'; l.href = new URL('pauza.css?b=a0def5a' + V, import.meta.url).href; document.head.append(l); }
 const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PREZHNYAYA = new URLSearchParams(location.search).get('pz') === '1'; // ?pz=1 — прежняя пауза на той же сборке, для сравнения
 const DERZHAT = 600, ZNAK = { novaya: 'arrow-counter-clockwise', inoe: 'shuffle', inaya: 'squares-four', dom: 'house' }, PORYADOK = ['novaya', 'inoe', 'zvukp', 'inaya', 'dom'];
@@ -45,4 +45,4 @@ addEventListener('pointerup', () => { const b = zh && zh.b; brosit(); if (b && b
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pzy [data-derzhi]'); if (b && !b.dataset.gotov && e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // короткое касание бой не стирает; показ удержания идёт с отпускания пальца (click на телефоне может не прийти) // с клавиатуры и из VoiceOver (detail 0) — сразу
 // Касание мимо кнопок паузу не снимает (критики 24.12: промах между кнопками запускал бой). Дальше — только ▶.
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['8d10ee8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a0def5a'] = 1;

@@ -51,4 +51,4 @@ export function volokna({ p, N, M, h }, T, zerno) {
   const r1 = 1, r2 = Math.round(W * T.svech[1]), b1 = mylo(D, W, H, r1), b2 = mylo(D, W, H, r2), o1 = mylo(O_, W, H, 2), d1 = mylo(D, W, H, 2), O = new Uint8Array(W * H * 4), L = 255 / Math.log1p(T.yarko * T.predel), k = v => Math.min(255, Math.log1p(v * T.yarko) * L); for (let q = 0; q < W * H; q++) { O[q * 4] = k(D[q]); O[q * 4 + 1] = k(b1[q]); O[q * 4 + 2] = k(b2[q]); O[q * 4 + 3] = d1[q] > 1e-4 ? 255 * o1[q] / d1[q] : 128; }
   return { O, W, H }; }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const t = performance.now(), { n, vid, nabrosok, kl, sv, zerno, T } = e.data, S = stech(kl, sv, zerno, T), o = (vid === 'dom' && vernut(S, kl.slice(-2), 0.1), volokna(S, T, zerno)); self.postMessage({ n, vid, nabrosok, ms: performance.now() - t, ...o }, [o.O.buffer]); };
-;(globalThis.__sb || (globalThis.__sb = {}))['8d10ee8'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['a0def5a'] = 1;
