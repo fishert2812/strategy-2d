@@ -5,9 +5,9 @@
 //   защита — своя планета падёт: подмога должна прийти раньше;   перехват — игрок берёт ничью: бот приходит следом и берёт её ослабшей;
 //   удар в пустую — игрок услал искры с планеты: она дешёвая;     увод — планету не удержать: её искры уходят в дело, а не гибнут.
 // Сила ума — T.um (0..1): доля ходов, в которые бот смотрит прогноз. В остальные он ходит по-старому (natyag.hody). Правил игры модуль не меняет.
-import { svesti } from './zakony_polya.js?b=b9e8028'; // «Двойник»: летит в один конец — летит в оба
-import * as ST from './stavka.js?b=b9e8028';
-import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, porogNol, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js?b=b9e8028';
+import { svesti } from './zakony_polya.js?b=1112097'; // «Двойник»: летит в один конец — летит в оба
+import * as ST from './stavka.js?b=1112097';
+import { poslat, blizhVidnye, korOtkryt, vKoridore, vidno, gotova, bronya, porogNol, zasadaVkl, porohCel, pricel, sn, botFokus, botZhest } from './sim.js?b=1112097';
 const mezhdu = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const skor = (D, d) => { const T = D.doma[d.tip]; return D.voin.skorost * (D.sop && d.vlad === 2 ? Math.max(T.skorost || 1, D.sop.skorost) * Math.min(1, D.sop.skorost) : T.skorost || 1); };
 const put = (D, d, c) => (d.tip === 'chervo' && d.para === c.id && D.chervo ? D.chervo.vyhod : Math.max(0, mezhdu(d, c) - D.voin.doshel)) / skor(D, d); // секунд лёта от d до c
@@ -93,4 +93,4 @@ export function botTeleg(S, D, kto) { const F = D.svob && D.svob.fokus; if (!F) 
   const q = ist[0].plan, ost = q.pora - S.t, rb = Math.min(F.veer, q.rb + ost * (F.veer - F.igla) / F.s);
   return { ist: ist.filter(d => d.plan.x === q.x && d.plan.y === q.y).map(d => d.id), cel: q.cel == null ? -1 : q.cel, x: q.x, y: q.y, rb, s: F.s * (F.veer - rb) / (F.veer - F.igla) }; }
 export const zvezda = (S, D, kto) => sn(D) && sn(D).hod(S, D, kto); // «Сверхновая»: ход через Звезду (natyag.js зовёт в каждый ход)
-;(globalThis.__sb || (globalThis.__sb = {}))['b9e8028'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1112097'] = 1;

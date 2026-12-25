@@ -1,7 +1,7 @@
 // Экран режимов: фон, планеты и свет (искры, лучи, кольца). Правил здесь нет. Три вызова рисования на кадр: фон, планеты, свет.
 import * as THREE from '../../../zaplyv/three.module.min.js';
-import { sozdatTkanRezhima } from './tkan_rezhima.js?b=b9e8028';
-import { sozdatKartu } from './karta_seti.js?b=b9e8028';
+import { sozdatTkanRezhima } from './tkan_rezhima.js?b=1112097';
+import { sozdatKartu } from './karta_seti.js?b=1112097';
 
 export const CVET = [[0.56, 0.54, 0.74], [0.1, 0.89, 1.0], [1.0, 0.24, 0.5]];
 const SHUM = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -77,4 +77,4 @@ export function sozdat(koren, P, chetkost = 1.5, hoz = null) {
   V.fonFormy = () => { const i = tkT && tkT.image; return i ? i.width / i.height : null; }; /* для проверки: какой формы картина на экране; null — запасной фон */
   V.vidno = v => { pl.m.visible = sv.m.visible = fon.visible = v; }; /* гость: хозяин прячет вид, когда бой рисуется по-старому */
   V.razmer(); return V; }
-;(globalThis.__sb || (globalThis.__sb = {}))['b9e8028'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['1112097'] = 1;
