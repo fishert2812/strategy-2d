@@ -29,6 +29,11 @@ class NeonViewController: CAPBridgeViewController {
         guard let stranica = webView?.configuration.userContentController else { return }
         stranica.add(zapas, name: "zapas")
         if let s = zapas.scenarij() { stranica.addUserScript(s) }
+#if DEBUG && targetEnvironment(simulator)
+        // Симулятор — не игрок: номер телефона в журнале у него «robot» и три знака, сводки такие номера не считают (proby/neon/robot_zhurnala.mjs).
+        // Сценарий идёт после запаса прогресса: номер, вернувшийся из запаса, остаётся, а новый сам уходит в запас.
+        stranica.addUserScript(WKUserScript(source: "(function () { var L = localStorage, k = 'sv_neon_igrok'; if (!L.getItem(k)) L.setItem(k, 'robot' + (100 + Math.floor(Math.random() * 900))); })()", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+#endif
 #if DEBUG
         // Проба в симуляторе (app/proba/): сценарий из окружения читает состояние игры и пишет его в файл для теста.
         // В сборке Release этого кода нет.

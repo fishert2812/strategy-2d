@@ -101,6 +101,25 @@ console.log('Л7: счёт новичков — открыл, первый хо�
   const RZ = await import('./logi_razbor.mjs'), zz = RZ.prochitatZapuski(tmp), pp = RZ.prochitat(tmp), tx = RZ.novichki(pp, zz, T + DEN + 2000);
   nado(zz.length === 3 && pp.length === 6 && /Открыли игру впервые: 1 · сделали первый ход: 1 \(100 %\)/.test(tx) && /вернулись в другой день: 1 из 1/.test(tx) && /первое поражение: 1\.1, партия 6/.test(tx), 'разбор папки: письма «запуск» не путаются с партиями; раздел «Новички» печатает воронку и первое поражение');
   rmSync(tmp, { recursive: true, force: true }); }
+console.log('Л8: роботы проверок — не игроки (симулятор iPhone из ios.yml)');
+{ const RZ = await import('./logi_razbor.mjs'), OZ = await import('./otzyvy.mjs'), { robot } = await import('./robot_zhurnala.mjs'), T = 1798200000000, tmp = mkdtempSync(join(tmpdir(), 'rob')), staryj = JSON.parse(readFileSync(new URL('../../tools/logi_roboty.json', import.meta.url), 'utf8')).nomera;
+  const polozhit = id => { mkdirSync(join(tmp, id)); const w = (f, m) => writeFileSync(join(tmp, id, f), JSON.stringify(m)); w(`${T}_zapusk.json`, { vid: 'zapusk', n: 1, partij: 0 }); w(`${T + 5}.json`, { ur: '1.1', itog: 1, v: 1000 }); w(`${T + 6}_boj.json`, { vid: 'boj', n: 2 }); w(`${T + 7}_vyhod.json`, { vid: 'vyhod', n: 1, ekran: 'dom' }); };
+  const schet = () => [RZ.prochitat(tmp).length, RZ.prochitatZapuski(tmp).length, RZ.prochitatUhody(tmp).length, OZ.sobrat(tmp).length].join();
+  for (const id of ['aaaaaaaa', 'robot123', staryj[0]]) polozhit(id);
+  nado(schet() === '1,1,1,1' && OZ.sobrat(tmp)[0].id === 'aaaaaaaa', `из трёх телефонов (игрок, robot123, старый робот ${staryj[0]}) в счёте один игрок: ${schet()}`);
+  nado(RZ.prochitat(tmp, 'robot123').length === 1 && RZ.prochitat(tmp, 'aaaaaaaa').length === 1, 'письма робота можно посмотреть по его номеру');
+  { const f = p => { writeFileSync(join(tmp, 'aaaaaaaa', `${T}_zapusk.json`), JSON.stringify({ vid: 'zapusk', partij: 0, proba: p })); return OZ.sobrat(tmp)[0].nov; }; nado(f('svobodno') === 1 && f('svobodno_pr2') === 0, 'сводка теста: новый с основной ссылки — зритель, с пробы PR — нет'); }
+  polozhit('bbbbbbbb'); nado(schet() === '2,2,2,2', 'самопроверка: тот же набор писем под обычным номером счёт увеличивает');
+  const svoi = Object.values(JSON.parse(readFileSync(new URL('../../tools/logi_svoi.json', import.meta.url), 'utf8'))).flat(); nado(staryj.length > 100 && staryj.every(x => /^[a-z0-9]{8}$/.test(x)) && !svoi.some(robot), `в списке старых роботов ${staryj.length} номеров, своих телефонов среди них нет`);
+  nado(/'abcdefghjkmnpqrstuvwxyz23456789'/.test(readFileSync(new URL('./svobodno/posylka.js', import.meta.url), 'utf8')), 'в номере игрока нет букв o и l: номером «robot…» он стать не может');
+  nado(/'robot' \+/.test(readFileSync(new URL('../../app/ios/App/App/CapacitorView.swift', import.meta.url), 'utf8').split('#if DEBUG && targetEnvironment(simulator)')[1]?.split('#endif')[0] || ''), 'проба iPhone ставит себе номер «robot…» только в сборке Debug и только в симуляторе');
+  rmSync(tmp, { recursive: true, force: true }); }
+console.log('Л9: ошибка без текста — в журнале видна причина');
+{ const { tekstOsh, tekstOtkaza } = await import('./svobodno/otlov.js'), e = new TypeError('нет поля');
+  nado(tekstOsh({ message: 'вход отменён', code: 2 }) === 'вход отменён · код 2' && tekstOsh({ code: 'X' }) === 'код X', 'отказ приложения: текст и код');
+  nado(tekstOsh({ imya: 'тайна' }) === 'объект без текста: imya' && tekstOsh('строка') === 'строка' && tekstOsh(null) === 'null', 'неизвестный объект — только имена полей, без значений; строка прежняя');
+  nado(tekstOsh(e) === 'TypeError: нет поля' && tekstOtkaza(e).startsWith('TypeError: нет поля | at ') && tekstOtkaza({ message: 'сеть', stack: 'f@main.js:1' }) === 'сеть | f@main.js:1' && tekstOtkaza(undefined) === 'undefined', `ошибка с местом: ${tekstOtkaza(e).slice(0, 60)}`);
+  nado(![{ message: 'a' }, { code: 1 }, { q: 1 }, {}].some(x => tekstOsh(x).includes('[object Object]') && Object.keys(x).length), 'самопроверка: String() того же объекта даёт ' + String({ q: 1 })); }
 console.log(`ПАСПОРТ: заказано — лог каждой партии, запас до ответа сборщика, сборщик, разбор; вышло — партий с самописцем ${partij}, посылов в логах ${vsegoHodov}, самый длинный лог ${maxZn} знаков, замеров ${zamerov}, провалов ${plokho.length}`);
 if (!partij || !vsegoHodov || plokho.length) { console.log('ИТОГ: КРАСНЫЙ'); process.exit(1); }
 console.log('ИТОГ: ЗЕЛЁНЫЙ');

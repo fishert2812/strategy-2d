@@ -8,6 +8,15 @@ const KL = 'neon_otlov';
 const vr = ms => { const d = new Date(ms), n = (v, k = 2) => String(v).padStart(k, '0'); return `${n(d.getHours())}:${n(d.getMinutes())}:${n(d.getSeconds())}.${n(d.getMilliseconds(), 3)}`; };
 
 import { tx } from './teksty.js';
+// Текст ошибки: у объекта без текста (отказ родного плагина приложения: { message, code }) String() даёт «[object Object]», причины не видно.
+// Неизвестный объект называем только именами полей: журнал открыт, значения в него не пишем.
+export function tekstOsh(x) {
+  if (x === null || typeof x !== 'object') return String(x);
+  const s = x instanceof Error ? String(x) : [x.name, x.message].filter(Boolean).join(': '), kod = x.code != null && x.code !== '' ? `код ${x.code}` : '';
+  return [s, kod].filter(Boolean).join(' · ') || `объект без текста: ${Object.keys(x).slice(0, 8).join(', ') || String(x)}`;
+}
+// Отказ обещания: в Safari stack идёт без текста ошибки, поэтому текст впереди.
+export const tekstOtkaza = r => { const t = tekstOsh(r), st = r && typeof r === 'object' && r.stack ? String(r.stack).split('\n').map(s => s.trim()).filter(s => s && !t.includes(s)) : []; return [t.split('\n')[0], ...st.slice(0, 1)].join(' | '); };
 export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: слова окна отчёта
   let L = [], oshibok = 0, sohrT = 0;
   let proshlyj = null; // события прошлого запуска: если он оборвался недавно — скорее всего это и есть вылет
@@ -17,8 +26,8 @@ export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: 
     L.push([Date.now(), vid, d.filter(x => x != null && x !== '').join(' ')]); if (L.length > O.zapisej) L.splice(0, L.length - O.zapisej);
     if (vid === 'ОШИБКА') { oshibok++; sohr(); } else if (Date.now() - sohrT > 3000) { sohrT = Date.now(); sohr(); } }
   window.addEventListener('error', e => z('ОШИБКА', e.message, e.filename ? e.filename.split('/').pop().split('?')[0] + ':' + e.lineno : ''));
-  window.addEventListener('unhandledrejection', e => z('ОШИБКА', String(e.reason && (e.reason.stack || e.reason.message) || e.reason).split('\n').slice(0, 2).join(' | ')));
-  const ce = console.error; console.error = (...a) => { z('ОШИБКА', 'console:', a.map(String).join(' ').slice(0, 200)); ce.apply(console, a); };
+  window.addEventListener('unhandledrejection', e => z('ОШИБКА', tekstOtkaza(e.reason)));
+  const ce = console.error; console.error = (...a) => { z('ОШИБКА', 'console:', a.map(tekstOsh).join(' ').slice(0, 200)); ce.apply(console, a); };
   window.addEventListener('pagehide', () => { z('закрыта'); sohr(); });
   let kadrT = 0, dolgih = 0; // время прошлого кадра; после «вернулся» отсчёт заново — свёрнутая игра не тормоз (журнал 09.12: «тормоз 6900 мс» сразу после возврата)
   document.addEventListener('visibilitychange', () => { kadrT = 0; z(document.hidden ? 'свернул' : 'вернулся'); });
