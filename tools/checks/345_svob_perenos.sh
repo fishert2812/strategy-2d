@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# svob_perenos (test_svob_kopiya): перенос прогресса по ссылке берёт из копии только данные, место в походе — только числами в границах (АРИЗ design/neon_svobodno/chuzhoj_tekst_2312/ariz_chuzhoj_tekst.md).
-# Самопроверка внутри теста: со старым возвратом копии код обязан сработать.
-# вес: 40
+# svob_perenos (test_svob_perenos): прогресс переезжает на другой телефон внутри ссылки, имён и друзей в ней нет, в сеть он не уходит, подделка не берётся.
+# Самопроверка внутри теста: без сверки границ подделка обязана записаться. АРИЗ design/obertka/ariz_perenos_2312.md
+# вес: 45
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
 command -v node >/dev/null || { echo "  нет node — перенос проверить нечем"; exit 1; }
@@ -20,4 +20,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 400 node proby/neon/svobodno/test_svob_kopiya.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 280 node proby/neon/svobodno/test_svob_perenos.mjs "http://127.0.0.1:$port/neon/svobodno/"
