@@ -25,7 +25,7 @@ export function sozdat(o) {
     if (pervyj) { P.firstChild.remove(); const w = document.createElement('button'); w.className = 'nap'; w.textContent = T.napisat; w.onclick = list; P.prepend(w); } }
   function list() { ubrat(); L = el('div', 'otl', document.body); const f = el('div', '', L); el('b', '', f, ocenka <= 3 ? T.malo : T.mnogo); const t = el('textarea', '', f); t.maxLength = K.znakov; t.placeholder = T.pole;
     const g = el('button', 'gl', f, T.otpravit), z = el('button', 'bez', f, T.dalshe); g.disabled = true; t.oninput = () => { g.disabled = !t.value.trim(); }; z.onclick = konec; L.onclick = e => { if (e.target === L && !t.value.trim()) konec(); };
-    g.onclick = () => { o.poslat({ ocenka, slova: t.value.trim() }); f.replaceChildren(); el('b', '', f, T.spasibo); f.style.justifyContent = 'center'; L.onclick = konec; setTimeout(konec, 1400); }; }
+    g.onclick = e => { e.stopPropagation(); /* иначе это же касание дойдёт до листа и закроет «Спасибо» */ o.poslat({ ocenka, slova: t.value.trim() }); f.replaceChildren(); el('b', '', f, T.spasibo); f.style.justifyContent = 'center'; L.onclick = konec; setTimeout(konec, 1400); }; }
   addEventListener('resize', () => { if (P) mesto(); });
   setInterval(() => { if (!o.itog()) { t0 = 0; zakryt = false; ubrat(); konec(); /* итог ушёл (друг позвал, начался бой) — лист уходит с ним, иначе он ловит касания поля */ return; } if (!t0) t0 = performance.now(); if (P || L || zakryt || performance.now() - t0 < K.cherez_s * 1000) return; zakryt = true; /* один раз на итог */ if (nado(K, pam(), o.boev())) polosa(); }, 200);
   return { otkryt: () => !!P || !!L };
