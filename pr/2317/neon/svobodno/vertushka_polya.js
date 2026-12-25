@@ -12,4 +12,4 @@ export function portalnye(K, J, vkl) { if (!K || !J) return K; const karta = K.k
 export function vZapas(KJ, J, vkl) { if (J && vkl) for (const [z, s] of [[KJ.zapas.boj, KJ.sek.boj], ...(KJ.yasno ? [[KJ.yasno.boj, KJ.yasno.sek]] : [])]) J.spisok.forEach((p, i) => { z.push(OT + 1 + i); s.push(p.sek); }); return KJ; }
 // Адрес ?portal=1 сразу открывает бой на поле с порталами, «другая карта» даёт следующее по кругу. Прогресс похода эти бои не трогают.
 export function proba(SL, J) { const n0 = J.spisok.length; let n = -1; SL.K.sleduyushchaya = () => OT + 1 + (n = (n + 1) % n0); return k => SL.nachat(OT + (n = Math.max(0, Math.min(n0, k) - 1)) + 1); }
-;(globalThis.__sb || (globalThis.__sb = {}))['503d386'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['d569210'] = 1;
