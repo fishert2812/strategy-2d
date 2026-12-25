@@ -7,11 +7,11 @@ const hyp = Math.hypot, el = (t, k, h = '') => { const e = document.createElemen
 //   Ответы хозяина: M.vernulsya({ pobeda }) после боя похода, M.otvetil() когда друг принял зов, M.vernulsyaVdvoem({ pobeda }),
 //   M.sbros() если вместо боя открыт другой экран, M.igrat() — нажать главную кнопку,
 //   M.obnovit(sost) когда данные сменились, M.pokazat() и M.skryt() — рисовать или спать, M.ubrat() — освободить холст и слушателей.
-export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru' }) {
+export async function sozdatMenyu(gnezdo, { sost, na = {}, yaz = 'ru', skryt = [] }) {
 const adres = f => new URL(f + new URL(import.meta.url).search, import.meta.url).href; // файлы меню идут с номером версии модуля
-const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=d569210', 'uzly.json?b=d569210'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
+const [K, UZ, { sozdatSet }, { RAZMETKA }] = await Promise.all([...['menyu.json?b=cc11e1f', 'uzly.json?b=cc11e1f'].map(f => fetch(adres(f)).then(r => r.json())), import(adres('set.js')), import(adres('razmetka.js'))]);
 const S = K.slova[yaz] || K.slova.ru, P = K.put, KM = K.kamera;
-if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=d569210'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
+if (!document.querySelector('link[data-mn]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = adres('menyu.css?b=cc11e1f'); l.dataset.mn = 1; document.head.append(l); await new Promise(r => { l.onload = l.onerror = r; }); }
 const mn = el('div', 'mn', RAZMETKA); mn.dataset.tab = 'pohod'; gnezdo.append(mn);
 const $ = q => mn.querySelector(q);
 
@@ -114,7 +114,7 @@ const chipy = () => {
 // окна игр: куски той же сети, каждый в своём свете
 const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.42], ['#ff4d8a', '#ffe9a8', 0.78, 0.7], ['#8f7dff', '#f3ecff', 0.3, 0.86]];
 { const im = new Image(); im.src = adres('set.webp'); await im.decode(); const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  S.igry_spisok.forEach((g, i) => { const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
+  S.igry_spisok.forEach((g, i) => { if (skryt.includes(g.k)) return; /* игра спрятана: neon.json → svob.menyu.skryt */ const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
     for (let j = 0; j < d.data.length; j += 4) { const q = Math.min(1, Math.max(0, (d.data[j] / 255 - 0.05) / 0.5)), e = q ** 0.7 * 1.15, m = q * q; for (let k = 0; k < 3; k++) d.data[j + k] = Math.min(255, (a[k] * (1 - m) + b[k] * m) * e + 6); }
     x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundSize = '100% auto'; k.style.setProperty('--akc', (K.igry_cvet || {})[g.k] || '#fff'); k.style.backgroundRepeat = 'no-repeat'; k.style.backgroundPosition = '50% 0%'; k.style.backgroundColor = '#08061a'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); zanyato(true); vIgre = true; /* нырок в игру идёт: ни настройки, ни вкладки, ни вторая плитка не нажимаются */ na.igra && na.igra(g.k); if (mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин без своей блокировки (проба меню): не запираем */ }; $('.igry').append(k); }); }
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
@@ -246,4 +246,4 @@ return {
   vernulsyaVdvoem({ pobeda }) { if (pobeda == null) { zhdu = false; podpisi(); return vynyrnut(); } const d = druzya[drug]; if (d) { d.schet[pobeda ? 0 : 1]++; sost.druzya[drug].schet = [...d.schet]; d.vsp = pobeda ? 0 : 1; } if (pobeda) { zvPobeda(false); A.volna(ya.x, ya.y, 2, 0.5, 2); } else if (d) A.volna(d.x, d.y, 2, 0.5, 2); podpisi(); vynyrnut(); },
 };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d569210'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cc11e1f'] = 1;

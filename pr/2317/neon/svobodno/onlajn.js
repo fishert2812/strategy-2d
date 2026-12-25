@@ -5,18 +5,18 @@
 // которого оба уже сказали все свои ходы. Хозяин (позвал) главный: раз в snimok_tikov тактов шлёт снимок, и если у
 // друга поле разошлось, друг берёт снимок хозяина. Конец партии объявляет хозяин.
 // Друг видит поле повёрнутым: его Ядро внизу и голубое, как в одиночной игре. Бота, лестницы и аномалий нет.
-import { sozdat as sozdatDvoih } from './dvoih.js?b=d569210';
-import { sozdat as sozdatPolya } from './polya_dvoih.js?b=d569210';
-import { portalnye } from './vertushka_polya.js?b=d569210';
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=d569210';
-import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=d569210';
-import { pryamo } from './pryamo.js?b=d569210';
-import { sozdatDruzej } from './druzya.js?b=d569210';
-import { tx } from './teksty.js?b=d569210';
-import { sozdat as sozdatSchet } from './schet.js?b=d569210';
-import { sozdat as sozdatPochtu } from './pochta.js?b=d569210';
-import { sozdat as sverka } from './sverka.js?b=d569210';
-import { osnova } from './ssylki.js?b=d569210';
+import { sozdat as sozdatDvoih } from './dvoih.js?b=cc11e1f';
+import { sozdat as sozdatPolya } from './polya_dvoih.js?b=cc11e1f';
+import { portalnye } from './vertushka_polya.js?b=cc11e1f';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=cc11e1f';
+import { sozdat as sozdatKarty, yasnyj } from './karty.js?b=cc11e1f';
+import { pryamo } from './pryamo.js?b=cc11e1f';
+import { sozdatDruzej } from './druzya.js?b=cc11e1f';
+import { tx } from './teksty.js?b=cc11e1f';
+import { sozdat as sozdatSchet } from './schet.js?b=cc11e1f';
+import { sozdat as sozdatPochtu } from './pochta.js?b=cc11e1f';
+import { sozdat as sverka } from './sverka.js?b=cc11e1f';
+import { osnova } from './ssylki.js?b=cc11e1f';
 
 export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(), OT (отлов ошибок), otchet() — что даёт main.js
   const OT = c.OT, D = c.D, MZ = c.D.otlov.metki, TX = (k, v) => tx(D.tekst, 'vdvoem.' + k, v), O = D.onlajn, $ = c.$, DT = O.takt_s, OKNO = Math.round(O.zhdat_s / DT), sw = v => v === 1 ? 2 : v === 2 ? 1 : v;
@@ -314,4 +314,4 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   window.__onlajn = { ON, DR, LB, MN, OT, sost: () => ({ stoit: MN.stoit(), z, schet: schet(), rol, kod, moj, vozvrat, sv, prinyato, put, putN, pr, igra, tik, tc, kh: chuzhK, rtt, itog, K: Kc, Ks: K, V, sled, otkatov }) };
   return ON;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['d569210'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cc11e1f'] = 1;

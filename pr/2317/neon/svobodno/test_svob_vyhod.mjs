@@ -18,7 +18,7 @@ globalThis.document = { get hidden() { return skryt; }, addEventListener: (k, f)
 const svernut = () => { skryt = true; for (const f of slush.visibilitychange || []) f(); }, razvernut = () => { skryt = false; for (const f of slush.visibilitychange || []) f(); }, zhdat = ms => new Promise(r => setTimeout(r, ms));
 const { sozdatPosylku, vyhodPismo, TRUBKA } = await import('./posylka.js'), { estVPapke } = await import('../logi_sbor.mjs'), { uhody, prochitatUhody } = await import('../logi_razbor.mjs');
 const yashchik = new BroadcastChannel('s2d-neon'), pisma = []; yashchik.onmessage = e => pisma.push([e.data.t, e.data.m]);
-const telefon = (posylka, zahod) => { mem.clear(); mem.set('neon_zahodov', String(zahod)); for (const k of Object.keys(slush)) delete slush[k]; skryt = false; pisma.length = 0;
+const telefon = (posylka, zahod) => { mem.clear(); mem.set('neon_zahodov', String(zahod)); mem.set('neon_doigral', '9'); /* письма «сыграл 1, 2, 5 боёв» проверяет test_svob_otzyv */ for (const k of Object.keys(slush)) delete slush[k]; skryt = false; pisma.length = 0;
   return sozdatPosylku({ D: { ...D, versiya: 999, posylka }, Q: new Map([['posylka', 'test'], ['svyaz', 'vkladki']]), OT: { spisok: () => [], oshibok: () => 0 } }); };
 const K = { ...D.posylka, zhdat_s: 0.3, start_s: 99 }, vyh = () => pisma.filter(([t]) => t.endsWith('/vyhod'));
 

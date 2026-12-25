@@ -13,4 +13,4 @@ export function sozdatMedlenno(K, mozhno = true) {
     reshit() { if (!K || !mozhno || okno.length < K.okno) return vkl; const s = ser(okno); if (!vkl && s >= K.vkl_ms && ser(nash) < K.nash_ms) vkl = true; else if (vkl && s <= K.vykl_ms) vkl = false; pom = { v: vkl ? 1 : 0, ser: Math.round(s) }; return vkl; },
     vkl: () => vkl, chetkost: () => vkl ? K.chetkost : 0, pometka: () => pom /* в письмо партии: был ли режим и середина интервалов на миг решения */
   }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['d569210'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['cc11e1f'] = 1;
