@@ -1,0 +1,15 @@
+{
+  "o": "Телефоны наших проверок, писавшие в журнал до 25.12.2026 под обычным номером: симулятор iPhone из ios.yml. Отобраны по журналу: приложение (в ua нет Safari), письма внутри прогона ios.yml или девять запусков за 3 минуты; 2xdfvs6e — Safari на английском с невыложенной версией 195. Новые роботы сюда не вписываются: их номер начинается с robot.",
+  "nomera": [
+    "232ct48a", "2xdfvs6e", "246uqxwd", "46qawe37", "4txe5g96", "4zytz3ch", "54fe8ezy", "552m6zge", "599h2w5q", "59ff9p9a", "5fu9dwjj", "5je63mzh", "5w2xtq3q",
+    "6jgeddk3", "7ar3jzq7", "7fkft85p", "7req76cx", "8k68r4yg", "8rsfcmht", "8rvwhf6n", "8vqxdbee", "987damvx", "9gfq7f8b", "9gnea6px", "9vpakm33",
+    "a5tg6nyt", "a8xh927e", "aragzbdf", "bgt3qg67", "bmek8zxg", "bnh2tcmu", "cakkjjf6", "cbc9gwfd", "crdh3ynx", "czmd9ge7", "dgy38k6v", "dhkmdkp5",
+    "drvhn7ep", "dwwfdk5k", "e3gvcggg", "e4mvj5an", "e7zggwtm", "ea3mwbha", "erwmwtjp", "ew6n9axd", "ez33wde6", "f7t5ttzz", "fjpbh9x3", "fys757ug",
+    "fyvsedkr", "g775v8r5", "g7evm9p4", "ggc6ndaj", "gv4dcdrt", "hhu58f2h", "j27pmggm", "j33zptdj", "janfujw8", "jcz9hpta", "jpz3tkm4", "k2gakdzt",
+    "kcbnxwxz", "ket7petx", "kgnbeu3e", "khnudm7u", "kjan6tpw", "kqwqy6ew", "mj8wbee6", "nnj2qh4u", "nvsvuf4g", "nyrnmu6t", "p4p979vg", "pat737hz",
+    "q4qxcxfw", "q4y4g8hv", "qcky75cg", "qg4wupke", "qmfmv3g9", "qt53fduc", "qtbshu3v", "qxha4cs5", "r5uvk2m5", "rkbrauq7", "sbhu4u3c", "shagd7a2",
+    "sk4sczme", "symv5tfa", "sz9qhb79", "t6seks2v", "t7jtf8zw", "teh4f4zr", "tz69m2zj", "udppyca4", "ugca8nng", "vcmmk3kt", "vsfugzpm", "vucaffgk",
+    "vujppf2c", "w4gn7ntk", "w6zpqdk9", "w77a5pav", "wbdkv84h", "whxx66ck", "wxr6ddfr", "wzh3rmph", "x9ne9a7c", "xaex97tc", "xcj74rh6", "xparc56m",
+    "xth87vg8", "yfec9fb6", "yksz7s58", "yktffnc6", "ym9p56nn", "ymh5qpj3", "yyrdrnxd", "zcdfjbyg", "zujnffs6", "zutbn53n"
+  ]
+}

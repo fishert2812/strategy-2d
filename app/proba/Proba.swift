@@ -8,6 +8,7 @@ final class Proba: XCTestCase {
     let app = XCUIApplication()
     static var bylo = 0        // сколько взятых боёв главный экран показал в прошлый раз
     static var zapusk = 0      // общий на оба теста: у каждого запуска приложения свой файл состояния
+    static var nomer = ""  // номер телефона в журнале: robot и три знака, один на все запуски
     var masshtab: CGFloat = 1  // точек экрана на CSS-пиксель страницы
     var fajl: String { "\(papka)/sost\(Proba.zapusk).json" }
     func tekst(_ imya: String) -> String { (try? String(contentsOfFile: "\(papka)/\(imya)", encoding: .utf8)) ?? "" }
@@ -58,6 +59,11 @@ final class Proba: XCTestCase {
             s = zhdat("меню после вспышки, запуск \(Proba.zapusk)", 90) { dozhdalis($0, "dom") }
         }
         pishi("запуск \(Proba.zapusk): \((s["seti"] as? Bool) == true ? "меню «вся сеть»" : "прежний главный экран") через \(Int(Date().timeIntervalSince(nachalo))) с, кадров \(Int(chislo(s["kadrov"]))), самый долгий кадр \(Int(chislo(s["dolgij"]))) мс, странице \(Int(chislo(s["stranice"]))) мс\(chislo(s["mig"]) > 0 ? "; до меню \(Int(chislo(s["mig"]))) мс был виден прежний главный" : "")")
+        // письма робота не должны считаться письмами игрока (proby/neon/robot_zhurnala.mjs)
+        let nomer = s["igrok"] as? String ?? ""
+        if !nomer.hasPrefix("robot") { proval("номер телефона пробы «\(nomer)», а должен начинаться с robot: сводка примет пробу за игрока") }
+        if !Proba.nomer.isEmpty && nomer != Proba.nomer { proval("номер телефона пробы сменился: был \(Proba.nomer), стал \(nomer)") }
+        Proba.nomer = nomer
         sleep(2)  // заставка гаснет, карта дорисовывается: ждём 40 кадров страницы и ещё 2 с
         if let o = sost()["oshibka"] as? String, !o.isEmpty { proval("игра показала ошибку на главном экране, запуск \(Proba.zapusk): \(o)") }
         return s

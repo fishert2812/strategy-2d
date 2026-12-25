@@ -7,6 +7,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { razobrat } from './logi.js';
 import { voronka } from './posylka.js';
+import { robot } from './robot_zhurnala.mjs';
 const okr = (x, n = 1) => x == null || !isFinite(x) ? null : Math.round(x * 10 ** n) / 10 ** n, sr = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null, pc = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
 const vr = ms => new Date(ms + 8 * 36e5).toISOString().replace('T', ' ').slice(5, 16); // время Романа, UTC+8
 const telefon = ua => /iPhone|iPad/.test(ua || '') ? 'iPhone' : /Android/.test(ua || '') ? 'Android' : 'другое';
@@ -15,9 +16,9 @@ const telefon = ua => /iPhone|iPad/.test(ua || '') ? 'iPhone' : /Android/.test(u
 export function urDo(u) { const m = /^(\d+)\.(\d+)$/.exec(u), c = /^с(\d)$/.exec(u); if (c) return (3 * c[1]) + '.5'; if (!m) return u; const b = +m[1], n = +m[2];
   return n > 1 ? `${b}.${n - 1}` : b > 1 && (b - 1) % 3 === 0 ? 'с' + (b - 1) / 3 : b > 1 ? `${b - 1}.5` : u; }
 // Все письма партий папки: [{ id, t, m, r }] по времени; r — разбор подробного лога или null.
-export function prochitat(papka) {
+export function prochitat(papka, igrok = null) { // igrok — только он, хоть бы и робот; без него роботов нет
   const vse = []; if (!fs.existsSync(papka)) return vse;
-  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (!fs.statSync(d).isDirectory()) continue;
+  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if ((igrok ? id !== igrok : robot(id)) || !fs.statSync(d).isDirectory()) continue;
     for (const f of fs.readdirSync(d)) { if (!/^\d{13}\.json$/.test(f)) continue; let m; try { m = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); } catch (_) { continue; }
       if (m.ur === 'ошибка') continue; m.ur = m.log && m.log.meta && m.log.meta.ur || (m.itog === 1 && !m.brosil ? urDo(String(m.ur)) : m.ur); let r = null; try { r = m.log ? razobrat(m.log) : null; } catch (_) {} vse.push({ id, t: +f.slice(0, 13), m, r }); } }
   return vse.sort((a, b) => a.t - b.t);
@@ -25,14 +26,14 @@ export function prochitat(papka) {
 // Письма счёта новичков: «запуск» и «первый ход» [{ id, t, m }].
 export function prochitatZapuski(papka) {
   const vse = []; if (!fs.existsSync(papka)) return vse;
-  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (!fs.statSync(d).isDirectory()) continue;
+  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (robot(id) || !fs.statSync(d).isDirectory()) continue;
     for (const f of fs.readdirSync(d)) { if (!/^\d{13}_(zapusk|hod1)\.json$/.test(f)) continue; try { vse.push({ id, t: +f.slice(0, 13), m: JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }); } catch (_) {} } }
   return vse.sort((a, b) => a.t - b.t);
 }
 // Письма «выход» (Свободный выстрел, posylka.js → vyhodPismo): [{ id, t, m }].
 export function prochitatUhody(papka) {
   const vse = []; if (!fs.existsSync(papka)) return vse;
-  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (!fs.statSync(d).isDirectory()) continue;
+  for (const id of fs.readdirSync(papka)) { const d = path.join(papka, id); if (robot(id) || !fs.statSync(d).isDirectory()) continue;
     for (const f of fs.readdirSync(d)) { if (!/^\d{13}_vyhod\.json$/.test(f)) continue; try { vse.push({ id, t: +f.slice(0, 13), m: JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }); } catch (_) {} } }
   return vse.sort((a, b) => a.t - b.t);
 }
@@ -113,7 +114,7 @@ export function csv(vse) {
 if (import.meta.url === 'file://' + process.argv[1]) {
   const a = process.argv.slice(2), papka = a[0], op = k => { const i = a.indexOf(k); return i > 0 ? a[i + 1] : null; };
   if (!papka) { console.log('Как звать: node proby/neon/logi_razbor.mjs <папка> [--igrok id] [--partiya id/время] [--csv файл]'); process.exit(2); }
-  let vse = prochitat(papka); if (op('--igrok')) vse = vse.filter(p => p.id === op('--igrok'));
+  const vse = prochitat(papka, op('--igrok') || (op('--partiya') || '').split('/')[0] || null);
   if (op('--partiya')) { const [id, t] = op('--partiya').split('/'), p = vse.find(x => x.id === id && String(x.t) === t); console.log(p ? hod(p) : 'Нет такой партии в папке: ' + op('--partiya')); process.exit(p ? 0 : 1); }
   console.log(svodka(vse)); if (!op('--igrok')) { console.log(novichki(vse, prochitatZapuski(papka))); console.log(uhody(prochitatUhody(papka), vse)); } if (op('--csv')) { fs.writeFileSync(op('--csv'), csv(vse)); console.log(`Таблица: ${op('--csv')}, строк ${vse.length}`); }
 }

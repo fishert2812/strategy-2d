@@ -15,7 +15,7 @@ const STIL = `.otz{box-sizing:content-box;padding-bottom:env(safe-area-inset-bot
 export function sozdat(o) {
   const K = o.K, T = K[o.yaz] || K.ru, pam = () => o.hran(KL) || {}; let P = null, L = null, t0 = 0, zakryt = false, ocenka = 0;
   { const s = document.createElement('style'); s.textContent = STIL; document.head.append(s); }
-  const ubrat = () => { if (P) P.remove(); P = null; };
+  const ubrat = () => { if (P) P.remove(); P = null; }, konec = () => { if (L) L.remove(); L = null; };
   // Полоска стоит в пустоте под последней кнопкой итога; панель Safari меняет высоту окна — ставим заново. Нет места — не показываем: на кнопки не ложимся
   function mesto() { const kn = [...document.querySelectorAll('.dv.it .sl .kn')].pop(), niz = kn ? kn.getBoundingClientRect().bottom : 1e9, m = innerHeight - niz; if (P) { P.style.visibility = m < 46 ? 'hidden' : ''; P.style.top = niz + Math.max(1, Math.min(12, (m - (parseFloat(getComputedStyle(P).paddingBottom) || 0) - 44) / 2)) + 'px'; } return m >= 46; }
   function polosa() { if (!mesto()) return; ocenka = 0; P = el('div', 'otz', document.body); el('span', '', P, T.vopros); const r = el('div', 'is zov', P);
@@ -23,10 +23,10 @@ export function sozdat(o) {
     mesto(); void P.offsetWidth; P.classList.add('on'); o.hran(KL, { n: (pam().n | 0) + 1 }); }
   function ocenit(n) { if (n === ocenka) return; const pervyj = !ocenka; ocenka = n; o.hran(KL, { ...pam(), o: n }); o.poslat({ ocenka, slova: '' }); o.ton(n); P.lastChild.className = 'is'; [...P.lastChild.children].forEach((b, i) => b.classList.toggle('on', i < n));
     if (pervyj) { P.firstChild.remove(); const w = document.createElement('button'); w.className = 'nap'; w.textContent = T.napisat; w.onclick = list; P.prepend(w); } }
-  function list() { ubrat(); L = el('div', 'otl', document.body); const f = el('div', '', L), konec = () => { if (L) L.remove(); L = null; }; el('b', '', f, ocenka <= 3 ? T.malo : T.mnogo); const t = el('textarea', '', f); t.maxLength = K.znakov; t.placeholder = T.pole;
+  function list() { ubrat(); L = el('div', 'otl', document.body); const f = el('div', '', L); el('b', '', f, ocenka <= 3 ? T.malo : T.mnogo); const t = el('textarea', '', f); t.maxLength = K.znakov; t.placeholder = T.pole;
     const g = el('button', 'gl', f, T.otpravit), z = el('button', 'bez', f, T.dalshe); g.disabled = true; t.oninput = () => { g.disabled = !t.value.trim(); }; z.onclick = konec; L.onclick = e => { if (e.target === L && !t.value.trim()) konec(); };
     g.onclick = () => { o.poslat({ ocenka, slova: t.value.trim() }); f.replaceChildren(); el('b', '', f, T.spasibo); f.style.justifyContent = 'center'; L.onclick = konec; setTimeout(konec, 1400); }; }
   addEventListener('resize', () => { if (P) mesto(); });
-  setInterval(() => { if (!o.itog()) { t0 = 0; zakryt = false; ubrat(); return; } if (!t0) t0 = performance.now(); if (P || L || zakryt || performance.now() - t0 < K.cherez_s * 1000) return; zakryt = true; /* один раз на итог */ if (nado(K, pam(), o.boev())) polosa(); }, 200);
+  setInterval(() => { if (!o.itog()) { t0 = 0; zakryt = false; ubrat(); konec(); /* итог ушёл (друг позвал, начался бой) — лист уходит с ним, иначе он ловит касания поля */ return; } if (!t0) t0 = performance.now(); if (P || L || zakryt || performance.now() - t0 < K.cherez_s * 1000) return; zakryt = true; /* один раз на итог */ if (nado(K, pam(), o.boev())) polosa(); }, 200);
   return { otkryt: () => !!P || !!L };
 }

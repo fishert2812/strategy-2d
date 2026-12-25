@@ -28,7 +28,7 @@
     var ob = document.querySelector('.dv.it:not([hidden]) [data-k=eshche]'), or = ob && ob.getBoundingClientRect(); if (S && S.itog === 2 && or && or.width) kn.eshche = [or.left + or.width / 2, or.top + or.height / 2]; // поражение: «Ещё раз»
     var vid = seti ? mn : vidno ? m : null, schet = seti ? mn.querySelector('.schet .n') : null; // счёт взятых боёв, как его видит игрок
     window.webkit.messageHandlers.proba.postMessage(JSON.stringify({
-      igra: (window.__proba || {}).imya || 'neon', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null, shir0: shir0, kadrov: kadrov, dolgij: Math.round(dolgij), stranice: Math.round(performance.now()), oshibka: (document.querySelector('#oshibka') || {}).textContent || '',
+      igra: (window.__proba || {}).imya || 'neon', igrok: localStorage.getItem('neon_igrok') || '', versiya: N ? N.D.versiya : 0, shir: innerWidth, vys: innerHeight, zapas: window.__zapas || null, shir0: shir0, kadrov: kadrov, dolgij: Math.round(dolgij), stranice: Math.round(performance.now()), oshibka: (document.querySelector('#oshibka') || {}).textContent || '',
       menu: !gotovo ? '' : tma ? 'tma' : ig ? 'dom' : '', seti: seti, mig: mig * 100, kn: kn, tekst: vid ? vid.innerText.replace(/\s+/g, ' ').slice(0, 200) : '', schet: schet ? +schet.textContent || 0 : -1,
       sob: sob.join(' '), okno: okno.join(' '), blok: chitat('neon_blok'), zvezdy: zv, t_zv: tZv, itog: S ? S.itog : 0, t: S ? S.t : 0,
       letit: boj ? S.voiny.filter(function (w) { return w.vlad === 1; }).length : 0, boj: boj,
