@@ -90,6 +90,7 @@ export function schetchikKadrov(razryv_ms) {
 // Рывки из-за видеочипа после этого уходят; рывки не из-за него остаются — письмо несёт счёт долгих кадров до и после (sost.chetk).
 export function volnaReshit(okno, V) { if (!V || okno.length < V.okno) return false; let n = 0; for (const [d, nash] of okno) if (d > DOLGIJ_MS && nash <= NASH_MS) n++; return n >= V.dolgih;
 }
+export const NAPISAL = 'Написал: ';
 export function sozdatPosylku(c) { // c: { D, Q, OT }
   const K = c.D.posylka, q = c.Q.get('posylka'), mozhno = !!(K && K.vkl && q !== 'net' && (q === 'test' || (!c.Q.get('bot') && !navigator.webdriver))); // роботы проверки и ?bot не пишут; ?posylka=test — в учебную трубку (и робот тоже: сторож пачки)
   const id = igrok(), ochered = [], kadry = []; let s = null, gotov = false, zakrytT = 0, oshibokPoslano = 0, pachkaT = 0, ushli = [];
@@ -124,8 +125,10 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   }
   // «Сообщить об ошибке»: отчёт чёрного ящика уходит тем же путём отдельным письмом (…/<время>/otchet). Длинный отчёт: начало и хвост в пределах otchet_max знаков.
   // Обещание: true — письмо ушло в ящик; false — слать нельзя или связи нет zhdat_s секунд (тогда игроку остаётся «Скопировать отчёт»).
-  function otchet(tekst) {
-    if (!mozhno) return Promise.resolve(false); const t = Date.now(), n = K.otchet_max, g = Math.round(n / 5), tx = tekst.length > n ? tekst.slice(0, g) + '\n…\n' + tekst.slice(g - n) : tekst;
+  // slova — что игрок написал сам («Написать нам»): в отчёте они стоят строкой «Написал: …», уходят под замком (zamok.js): отчёты лежат в открытом репозитории. Замок не закрылся — не шлём, игроку остаётся «Скопировать».
+  async function otchet(tekst, slova = '') {
+    if (!mozhno) return false; if (slova) { const z = await zakryt(c.D.otzyv && c.D.otzyv.klyuch, slova).catch(() => null); if (!z || !tekst.includes(NAPISAL + slova)) return false; tekst = tekst.replace(NAPISAL + slova, () => NAPISAL + z); }
+    const t = Date.now(), n = K.otchet_max, g = Math.round(n / 5), tx = tekst.length > n ? tekst.slice(0, g) + '\n…\n' + tekst.slice(g - n) : tekst;
     return new Promise(ok => { ochered.push([tr(t, 'otchet'), { v: c.D.versiya, id, t, otchet: tx }, () => ok(true)]); setTimeout(() => ok(false), K.zhdat_s * 1000); vse(); }); // отчёт игрока — сразу; письма партий из запаса уходят той же связью
   }
   // Запуск игры: письма, на которые сборщик не ответил дольше povtor_min минут, уходят снова (сначала слушаем ответ, он лежит в ящике с хранением).
