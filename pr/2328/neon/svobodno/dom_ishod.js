@@ -46,4 +46,4 @@ export function sozdat({ N, X, svet }) {
     kometa(C, f, a = 1) { if (f <= 0 || f >= 1.12) return; const l = lomanaya(C), h = N.hvost / l.dlina; for (let i = 0; i < 30; i++) { const s = f - i * h / 30; if (s < 0 || s > 1) continue; const p = l.v(s), q = 1 - i / 30; svet(p[0], p[1], 5 + 17 * q, i ? '#8fdcff' : '#ffffff', a * q * (i ? 0.42 : 1)); } svet(...l.v(Math.min(1, f)), 34, '#25c8ff', 0.6 * a * lim((1.12 - f) * 8)); },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5e80320'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['6a2e4bd'] = 1;
