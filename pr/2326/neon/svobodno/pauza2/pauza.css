@@ -1,0 +1,54 @@
+/* Пауза «Ядро — дверь обратно» (pauza.js). Поле гаснет на месте, числа боя спрятаны: пауза не даёт времени на расчёт. */
+@property --pzq { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+body:has(:is(#menu.on, .pzf) .pzy) #pole#pole, body:has(:is(#menu.on, .pzf) .pzy) .rz > canvas { filter: none !important; opacity: 1 !important; } /* поле стоит резким, как стоп-кадр: гасит его слой меню, без фильтров на холсте (телефон не греется) */
+body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya, #podskazka, #slovo, #slava, #ruka, #smajly) { visibility: hidden !important; } body:has(:is(#menu.on, .pzf) .pzy) .rz > :not(canvas):not(.pzf) { visibility: hidden; }
+#menu#menu:has(.pzy) { background: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } #menu#menu:has(.pzy)::before { display: none; }
+.pzy { position: absolute; inset: 0; overflow: hidden; touch-action: none; visibility: hidden; background: radial-gradient(circle at var(--cx) var(--cy), rgba(16, 70, 100, .82), rgba(5, 10, 22, .9) 150px, rgba(5, 10, 22, .86) 230px, rgba(5, 10, 22, .72)); -webkit-user-select: none; user-select: none; }
+.pzy.gotovo { visibility: visible; animation: pzysvet .3s ease-out; } @keyframes pzysvet { from { opacity: 0; } }
+.pzyp { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.pzy button { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 50%; min-width: 0; min-height: 0; max-width: none; display: grid; place-items: center; translate: -50% -50%; text-shadow: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; cursor: pointer; }
+.pzyz { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--z) center / contain no-repeat; mask: var(--z) center / contain no-repeat; pointer-events: none; }
+/* ▶ на своём Ядре: единственное яркое на экране, дышит и зовёт */
+#menu#menu .pzy .pzyg, .pzy .pzyg { left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); background: radial-gradient(circle at 50% 38%, #f2feff, #9aeaf8 42%, #35bdd9 78%, #1f9dbd); color: #06202b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 26px rgba(120, 232, 255, .8), 0 0 44px rgba(46, 200, 255, .5); animation: pzyvhod .36s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh 2.4s ease-in-out .36s infinite alternate; }
+.pzyg .pzyz { width: 40%; height: 40%; translate: 7% 0; }
+.pzyg::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(160, 240, 255, .7); pointer-events: none; animation: pzyzov 2.4s ease-out .5s infinite; opacity: 0; }
+@keyframes pzyvhod { from { scale: .72; opacity: 0; } } @keyframes pzydysh { to { scale: 1.05; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 34px rgba(150, 240, 255, .95), 0 0 52px rgba(46, 200, 255, .65); } }
+@keyframes pzyzov { from { scale: 1; opacity: .7; } 70%, to { scale: 1.7; opacity: 0; } }
+.pzyg:active { filter: brightness(.88); }
+/* кольцо света сходится к Ядру: бой вдохнул и замер */
+.pzyk { position: absolute; left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%; border: 2px solid #bff6ff; box-shadow: 0 0 22px rgba(46, 200, 255, .8); pointer-events: none; opacity: 0; animation: pzyvdoh .42s ease-in; }
+@keyframes pzyvdoh { from { scale: 5; opacity: 0; } 60% { opacity: .7; } to { scale: 1; opacity: 0; } }
+/* значки вокруг Ядра */
+#menu#menu .pzy .pzyl, .pzy .pzyl { width: 62px; height: 62px; background: rgba(150, 185, 230, .17); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16) inset, 0 6px 22px rgba(0, 0, 0, .35); color: #e9f1fb; overflow: visible; animation: pzylist .34s cubic-bezier(.2, 1.35, .4, 1) calc(90ms + var(--i) * 45ms) backwards; }
+.pzyl .pzyz { width: 27px; height: 27px; } .pzyl.net { color: #8794ad; }
+@keyframes pzylist { from { translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); scale: .3; opacity: 0; } }
+.pzyl:active { scale: .94; filter: brightness(1.25); }
+.pzy [data-derzhi]::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#ff5b93 var(--pzq), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); transition: --pzq .18s ease-out; pointer-events: none; }
+.pzy [data-derzhi].zh::before { --pzq: 360deg; transition: --pzq .6s linear; } .pzy [data-derzhi].zh { background: rgba(255, 91, 147, .3) !important; transition: background .6s linear; }
+.pzy [data-derzhi].malo { animation: pzyderzhi 1.5s ease-in-out; } @keyframes pzyderzhi { 12%, 68% { scale: .86; background: rgba(255, 91, 147, .3); } 100% { scale: 1; } }
+@keyframes pzynet { 30% { translate: calc(-50% - 5px) -50%; } 70% { translate: calc(-50% + 5px) -50%; } }
+#menu#menu .pzy .pzyu, .pzy .pzyu { right: 6px; left: auto; top: calc(env(safe-area-inset-top) + 4px); translate: none; width: 44px; height: 44px; background: none; box-shadow: none; color: rgba(200, 212, 232, .42); } .pzyu .pzyz { width: 21px; height: 21px; }
+.pzy.srazu, .pzy.srazu .pzyl, .pzy.srazu .pzyk { animation: none !important; } .pzy.srazu .pzyg { animation: pzydysh 2.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .pzy, .pzy * { animation: none !important; } }
+
+/* Своё Ядро на месте: в тёмном слое окно, сквозь него видно настоящее Ядро с короной и щитами. Знак ▶ стоит там, где было его число. Круг-кнопка прозрачный. */
+.pzy.yadro { background: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--d) / 2 - 4px), rgba(5, 10, 22, .985) calc(var(--d) / 2 + 22px), rgba(5, 10, 22, .97) 215px, rgba(5, 10, 22, .55) 420px, rgba(5, 10, 22, .45)); }
+#menu#menu .pzy.yadro .pzyg, .pzy.yadro .pzyg { background: none; color: #f4feff; box-shadow: 0 0 0 2px rgba(170, 240, 255, .55), 0 0 30px rgba(46, 200, 255, .5), inset 0 0 26px rgba(46, 200, 255, .25); animation: pzyvhod .36s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh2 2.4s ease-in-out .36s infinite alternate; }
+.pzy.yadro .pzyg .pzyz { width: calc(var(--r) * .7); height: calc(var(--r) * .7); translate: 7% calc(var(--r) * .2); filter: drop-shadow(0 0 8px rgba(120, 232, 255, .95)); }
+@keyframes pzydysh2 { to { scale: 1.06; box-shadow: 0 0 0 2px rgba(200, 248, 255, .9), 0 0 46px rgba(46, 200, 255, .8), inset 0 0 30px rgba(46, 200, 255, .35); } }
+.pzy.srazu.yadro .pzyg { animation: pzydysh2 2.4s ease-in-out infinite alternate; }
+/* значки плотные: сквозь них поле не видно. Звук легче остальных на вид, место касания то же */
+#menu#menu .pzy .pzyl, .pzy .pzyl { background: #17263d; box-shadow: 0 0 0 1px rgba(190, 220, 255, .22) inset, 0 6px 22px rgba(0, 0, 0, .5); }
+#menu#menu .pzy .pzyl.zv, .pzy .pzyl.zv { background: radial-gradient(closest-side, #17263d 72%, rgba(190, 220, 255, .22) 73% 76%, transparent 77%); box-shadow: none; } .pzyl.zv .pzyz { width: 23px; height: 23px; }
+/* удержание: тонкая дорожка кольца видна сразу; короткое касание — кольцо пробегает треть и откатывается */
+.pzy [data-derzhi]::before { background: conic-gradient(#ff5b93 var(--pzq), rgba(255, 91, 147, .3) 0); }
+.pzy [data-derzhi].malo::before { animation: pzyproba 1.5s ease-in-out; } @keyframes pzyproba { 12% { --pzq: 0deg; } 62% { --pzq: 360deg; } 74% { --pzq: 360deg; opacity: 1; } 100% { --pzq: 360deg; opacity: 0; } }
+
+/* Круг 3 (Роман 24.12: «не до конца понятно. Где снять паузу»): в Ядре яркий диск с тёмным ▶, привычная кнопка «играть»; оболочка и щиты Ядра вокруг остаются. На месте ⏸ стоит такой же ▶. */
+#menu#menu .pzy.yadro .pzyg, .pzy.yadro .pzyg { color: #06202b; }
+.pzy.yadro .pzyg::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 1.5); height: calc(var(--r) * 1.5); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 50% 36%, #f6feff, #a6eefa 45%, #3cc3de 82%); box-shadow: 0 0 22px rgba(140, 236, 255, .9), 0 0 0 1px rgba(255, 255, 255, .6) inset; }
+.pzy.yadro .pzyg .pzyz { position: relative; width: calc(var(--r) * .72); height: calc(var(--r) * .72); translate: 8% 0; filter: none; }
+#menu#menu .pzy .pzyv, .pzy .pzyv { left: 8px; top: calc(env(safe-area-inset-top) + 0px); translate: none; width: 44px; height: 44px; border-radius: 14px; background: #a6eefa; color: #06202b; box-shadow: 0 0 16px rgba(120, 232, 255, .6); } .pzyv .pzyz { width: 20px; height: 20px; translate: 6% 0; }
+/* значки-клетки: тот же мягкий свет и объём, что у ничьих планет поля, но плотные */
+#menu#menu .pzy .pzyl, .pzy .pzyl { background: radial-gradient(circle at 42% 32%, #56608c, #2b3355 55%, #1a2040); box-shadow: 0 0 0 1.5px rgba(196, 200, 255, .5) inset, 0 0 16px rgba(150, 160, 255, .28), 0 6px 20px rgba(0, 0, 0, .5); color: #f1f3ff; }
+#menu#menu .pzy .pzyl.zv, .pzy .pzyl.zv { background: radial-gradient(closest-side, #3a4470 0, #222a4c 70%, rgba(196, 200, 255, .5) 72% 76%, transparent 78%); box-shadow: none; }
