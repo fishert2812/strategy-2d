@@ -15,4 +15,4 @@ export async function pokazat(o) {
 }
 export const idet = () => !!F;
 export const sost = () => F ? F.sost() : null;
-;(globalThis.__sb || (globalThis.__sb = {}))['6a2e4bd'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['7891a22'] = 1;
