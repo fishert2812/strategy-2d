@@ -1,7 +1,7 @@
 // zhdet.js — начатый бой режима ждёт: ушёл домой, свернул или закрыл игру — вернулся в тот же миг боя (АРИЗ design/neon_dom/ariz_rezhim_zhdet_2312.md).
 // Пишет пауза, стирает конец боя и «Заново». На каждый режим один бой; бой по готовому полю (seed, случайный бой) — рядом, отдельно.
 // Правила и числа (K, Z) в запись не идут: берутся свежие. Они изменились — старый бой не открываем, он был по другим правилам.
-import { rng } from './boj.js?b=fd2d474';
+import { rng } from './boj.js?b=5cd0183';
 
 const kluch = 'neon_rezhimy_boj', NE = ['K', 'Z', 'r', 'sob'];
 const vse = () => { try { return JSON.parse(localStorage.getItem(kluch)) || {}; } catch { return {}; } }, slozhit = o => { try { localStorage.setItem(kluch, JSON.stringify(o)); return true; } catch { return false; } };
@@ -19,4 +19,4 @@ export function raspakovat(S, t) {
 export const zapisat = (k, seed, z) => slozhit({ ...vse(), [mesto(k, seed)]: { ...z, seed } });
 export const steret = (k, seed) => { const o = vse(); if (o[mesto(k, seed)]) { delete o[mesto(k, seed)]; slozhit(o); } };
 export const dostat = (k, seed, p) => { const z = vse()[mesto(k, seed)]; return z && z.p === p && z.seed === seed && typeof z.S === 'string' ? z : null; };
-;(globalThis.__sb || (globalThis.__sb = {}))['fd2d474'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5cd0183'] = 1;

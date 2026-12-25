@@ -3,9 +3,9 @@
 // s2d-neon/zh/<игрок>/<время>. В письме: версия, уровень, итог, время, касания, закон и события чёрного ящика этой партии.
 // При поражении и при ошибке скрипта — ещё маленький снимок поля отдельным письмом (…/<время>/kadr), чтобы большой снимок не сорвал текст.
 // Забираем мы: node proby/neon/zabrat_zhurnaly.mjs <папка>. Числа — neon.json → posylka. Игроку ничего нажимать не надо.
-import { svyaz, vkladki } from './svyaz.js?b=fd2d474';
-import { zakryt } from './zamok.js?b=fd2d474';
-import { klyuch } from './urovni.js?b=fd2d474';
+import { svyaz, vkladki } from './svyaz.js?b=5cd0183';
+import { zakryt } from './zamok.js?b=5cd0183';
+import { klyuch } from './urovni.js?b=5cd0183';
 // Имя уровня в письме: «5.3», «5.1 переигровка», «с2» (страж), «вызов дня», «вдвоём», «узел 31».
 export const urImya = (ub, p, sop) => p && p.zavtra ? 'звезда ' + p.zavtra.k.slice(1) : ub ? klyuch(ub) + (p && p.pere ? ' переигровка' : '') : p && p.vyzov ? 'вызов дня' : p && p.onlajn ? 'вдвоём' : 'узел ' + (sop ? sop.st : '—');
 
@@ -164,4 +164,4 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
   return { partiya, oshibka, otchet, otzyv, doigral: () => +ls.getItem('neon_doigral') || 0, tik, nash, hvost: SK.hvost, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1, vyhod, vyhodKto, vyhody: () => vyhZ() };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['fd2d474'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5cd0183'] = 1;

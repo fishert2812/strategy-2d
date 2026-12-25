@@ -4,7 +4,7 @@
 // 3. Полная планета, которую не тратят, пускает рядом новую: гроздь растёт сама. Частая пальба по пустякам этого лишает и роботу-терпению проигрывает.
 // Прежние правила (зрелость, хватка, корка) — ключ ?v=spelye.
 // Числа — rezhimy.json → loza. АРИЗ: design/rezhimy_2212/ariz_grozd_pravilo_2312.md
-import { rng, mezh, dal, zazhat } from './boj.js?b=fd2d474';
+import { rng, mezh, dal, zazhat } from './boj.js?b=5cd0183';
 const Q = S => S.Z;
 
 export function novyj(K, seed, sila = 0.3, vers = null) { const Z = { ...K.loza, ...(vers && K.loza.versii[vers] || {}) }, P = K.pole, r = rng(seed), S = { K, Z, R: 'grozd', r, t: 0, sila, pl: [], iskry: [], sob: [], itog: 0, takt: 0, nomer: 1, botT: { 1: 1, 2: Z.start_s }, zam: { 1: null, 2: null } };
@@ -100,4 +100,4 @@ export const silaBoya = (S, sila) => { const u = Q(S).um; return u ? Math.min(1,
 export function bot(S, kto, ub = S.sila) { const Z = Q(S), q = S.zam[kto], sila = silaBoya(S, ub); if (q && S.t >= q.t) { S.zam[kto] = null; const a = S.pl[q.a]; if (a.vlad === kto && spela(S, a)) { const u = Math.atan2(q.c.y - a.y, q.c.x - a.x) + (S.r() + S.r() + S.r() - 1.5) * mezh(...Z.drozh, sila); zalp(S, q.a, Math.cos(u), Math.sin(u), q.s.filter(i => S.pl[i].vlad === kto)); } }
   const um = Z.um, M = S.mysl && S.mysl[kto]; if (M) { if (M.i < M.h.length) { const h = M.h[M.i], o = vUme(S, kto, h, um) + (S.r() - 0.5) * mezh(...um.shum, sila); S.mysl = { ...S.mysl, [kto]: { h: M.h, i: M.i + 1, ...(o > M.o ? { o, b: h } : { o: M.o, b: M.b }) } }; return; } S.mysl = { ...S.mysl, [kto]: null }; const h = M.b; if (h && S.pl[h.a]?.vlad === kto && S.pl[h.c] && S.pl[h.c].vlad !== kto) { const p = mezh(...Z.pokaz, sila), s = h.s.filter(i => S.pl[i].vlad === kto); for (const i of [h.a, ...s]) S.pl[i].zamah = p; S.zam[kto] = { a: h.a, c: S.pl[h.c], s, t: S.t + p, p }; } return; }
   if (S.t < S.botT[kto] || S.zam[kto]) return; S.botT[kto] = S.t + mezh(...Z.pauza, sila) * (0.7 + S.r() * 0.6); if (um && Z.prosto && !S.vUme && S.r() < zazhat((sila - um.ot) / (um.polno - um.ot))) { S.mysl = { ...S.mysl, [kto]: { h: kandidaty(S, kto), i: 0, b: null, o: -Infinity } }; return; } const h = hod(S, kto, sila, { cena: mezh(...Z.terpit, sila), shchedr: mezh(...Z.shchedr, sila) }); if (h) { const p = mezh(...Z.pokaz, sila); h.a.zamah = p; for (const i of h.s) S.pl[i].zamah = p; S.zam[kto] = { a: h.a.id, c: h.c, s: h.s, t: S.t + p, p }; } /* замах виден: успеешь ударить по замахнувшейся — залпа не будет */ }
-;(globalThis.__sb || (globalThis.__sb = {}))['fd2d474'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5cd0183'] = 1;

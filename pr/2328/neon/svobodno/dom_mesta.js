@@ -1,7 +1,7 @@
 // dom_mesta.js — где на сети живут режимы (дом «Сеть», числа neon.json → dom_set.mesta). Роман 23.12: «в ранжомный местах разные режимы - тогда будет стимул играть в них для того чтобы зажигать карту».
 // У каждого режима одно тёмное место на боковой ветви. Победил в нём — место зажглось побегом сети, а режим переехал на другое тёмное. Все открытые режимы всегда видны разом: искать не надо.
 // Места случайные, но свои и постоянные: телефон помнит зерно и дорогу каждого режима (neon_set_mesta). Режимы появляются понемногу, вместе с сетью.
-import { sluchaj } from './dom_rost.js?b=fd2d474';
+import { sluchaj } from './dom_rost.js?b=5cd0183';
 const K = 'neon_set_mesta', chit = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } };
 export function sozdat(N) {
   let zap = chit(K); if (!zap.z) zap = { z: 1 + Math.floor(Math.random() * 1e6), r: {} };
@@ -15,4 +15,4 @@ export function sozdat(N) {
     try { localStorage.setItem(K, JSON.stringify(zap)); } catch (_) {} return nov; }
   return { otkryt, sverit, mesto: k => zap.r[k] ? zap.r[k].s : 0, zazhgli: () => Object.entries(zap.r).flatMap(([k, q]) => q.h.map((s, i) => [k, s, i + (q.b || 0)])), zerno: () => zap.z, vse: () => zap };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['fd2d474'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5cd0183'] = 1;
