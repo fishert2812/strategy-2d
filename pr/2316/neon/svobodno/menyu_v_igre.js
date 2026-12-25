@@ -35,4 +35,4 @@ export async function sozdatMenyuVIgre(o) {
   const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik(); window.__zhduMenyu = 0; /* меню встало (или решило не вставать: идёт встреча вдвоём) — заставка запуска может уйти, прежний главный игрок не увидит */
   return { M, tik, dalshe: () => { if (!vBoyu || vBoyu.povtor) return false; sled = true; return true; }, sost: () => ({ vidno, vBoyu: !!vBoyu, ...sost() })  };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7f32fb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b3a3569'] = 1;

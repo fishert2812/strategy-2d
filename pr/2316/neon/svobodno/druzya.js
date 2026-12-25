@@ -6,18 +6,18 @@
 // Друзья появляются сами — кто сыграл с тобой вдвоём; второй путь — ссылка «Добавь меня» (?drug_id=).
 // «В сети»: открытый телефон кладёт в ящик записку «я тут» (с хранением) в трубку s2d-neon/u/<номер>/s, а ящику
 // оставлено «завещание» — пропал без слов, ящик сам кладёт «не в сети». «Позвать» — письмо в трубку друга …/zov.
-import { svyaz, vkladki, KOREN } from './svyaz.js?b=f7f32fb';
+import { svyaz, vkladki, KOREN } from './svyaz.js?b=b3a3569';
 
-import { tx } from './teksty.js?b=f7f32fb';
-import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=f7f32fb';
-import { osnova } from './ssylki.js?b=f7f32fb';
+import { tx } from './teksty.js?b=b3a3569';
+import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js?b=b3a3569';
+import { osnova } from './ssylki.js?b=b3a3569';
 export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса), zovut(z) — друг зовёт в партию, obnovit() — список поменялся
-  const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx; // profil — для проверки двумя окнами
+  const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx, KN = 'neon_novyj' + sfx; // profil — для проверки двумя окнами
   const chitat = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } }, pisat = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const nabor = !!window.Capacitor || c.Q.get('imena') === 'nabor', nm = q => imyaIz(c.D.imena, chislo(q.im, q.id)); // nabor — режим приложения: имена только из набора слов
   const chisto = s => String(s).replace(/[<>"']/g, ch => ({ '<': '‹', '>': '›', '"': '”', "'": '’' })[ch]); // имя друга — чужой текст: разметкой на экране не станет, даже если лежит в памяти с прежних версий
   const pokaz = q => nabor ? nm(q) : chisto(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24); // имя игрока q { id, im, imya } на экране: в приложении чужой текст не показываем
-  let ya = chitat(KY, null); if (!ya) { const r = crypto.getRandomValues(new Uint32Array(2)); ya = { id: r[0].toString(36) + r[1].toString(36), imya: tx(c.D.tekst, 'vdvoem.igrok', { n: 1000 + r[0] % 9000 }) }; pisat(KY, ya); }
+  let ya = chitat(KY, null); if (!ya) { const r = crypto.getRandomValues(new Uint32Array(2)); ya = { id: r[0].toString(36) + r[1].toString(36), imya: tx(c.D.tekst, 'vdvoem.igrok', { n: 1000 + r[0] % 9000 }) }; pisat(KY, ya); pisat(KN, 1); }
   if (!godno(ya.im)) { ya.im = nabor ? sluchajnoe() : chislo(null, ya.id); pisat(KY, ya); } const moe = () => nabor ? nm(ya) : ya.imya; // своё имя, как его видят другие в этом режиме
   let druzya = chitat(KD, []), sv = null, gotov = false, vidno = !document.hidden; const sost = {}; // sost[id] — последняя записка друга
   const rek = {}; let rekMoj = null, naRek = null; /* рекорды уровней: rek[id] — { ключ уровня: секунды } из трубки друга …/rek; rekMoj — своё письмо, ждёт связи */ const vyz = {}; let vyzMoj = null, naVyz = null; // вызов дня: vyz[id] — письмо друга { den, t, imya } из его трубки …/vyzov; vyzMoj — своё письмо, ждёт связи
@@ -25,7 +25,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   const svoe = () => !!ya.svoe || !/^\D*\d{4}$/.test(ya.imya); /* блок 5, 5.7: имя «Игрок 1234» игрок не выбирал — в поле зовём «Твоё имя», друг видит прежнее */
   const zapiska = () => { if (!gotov) return; sv.poslat({ v: vidno ? 1 : 0, im: ya.im, imya: moe(), t: Date.now() }, tr(ya.id, 's'), true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
-    if (sv) sv.zakryt(); sv = null; gotov = false; if (c.Q.get('bot') || !druzya.length && !chitat('neon_zhdu_drug' + sfx, 0)) return; // друзей нет и ссылки «Добавь меня» не давал: слушать некого. Каждый зритель роликов иначе занимал бы место на общем сервере (АРИЗ design/otkrytyj_test/ariz_otzyv.md)
+    if (sv) sv.zakryt(); sv = null; gotov = false; if (c.Q.get('bot') || !druzya.length && chitat(KN, 0)) return; // новый телефон (имя создано этой версией), друзей нет, ссылки «Добавь меня» не давал: слушать некого. Кто играл раньше, слушает, как прежде: его ссылка могла уже уйти другу. Каждый зритель роликов иначе занимал бы место на общем сервере (АРИЗ design/otkrytyj_test/ariz_otzyv.md)
     sv = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[0], [tr(ya.id, 'zov'), ...druzya.map(d => tr(d.id, 's')), ...druzya.map(d => tr(d.id, 'vyzov')), ...druzya.map(d => tr(d.id, 'rek'))], tr(ya.id, 's'), pismo, s => { gotov = s === 'svyaz'; zapiska(); vyzSlat(); rekSlat(); }, { t: tr(ya.id, 's'), m: { v: 0, im: ya.im, imya: moe(), t: 0 } });
   }
   const vyzSlat = () => { if (vyzMoj && gotov && sv.poslat(vyzMoj, tr(ya.id, 'vyzov'), true)) vyzMoj = null; }; // с хранением: друг увидит время, когда откроет карту
@@ -59,7 +59,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     rekDruzej() { const r = {}; for (const d of druzya) { const m = rek[d.id] || {}; for (const k in m) if (!r[k] || m[k] < r[k].t) r[k] = { imya: pokaz(d), t: m[k] }; } return r; }, // по каждому уровню: лучшее время среди друзей и чьё оно
     rekZhdat(fn) { naRek = fn; }, // fn — из ящика пришли рекорды друга (null — больше не ждём)
     vyzovZhdat(fn) { naVyz = fn; }, // fn — из ящика пришло время друга (null — больше не ждём)
-    ssylka: () => { pisat('neon_zhdu_drug' + sfx, 1); if (!sv) podkl(); return `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`; },
+    ssylka: () => { pisat(KN, 0); if (!sv) podkl(); return `${osnova(c.D.ssylki)}?drug_id=${ya.id}&im=${ya.im}&imya=${encodeURIComponent(moe())}`; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7f32fb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b3a3569'] = 1;

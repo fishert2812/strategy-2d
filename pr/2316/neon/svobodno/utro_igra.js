@@ -1,6 +1,6 @@
 // utro_igra.js — «Утро» в игре: наблюдает обычные бои, запускает спор, поворачивает поле на глазах, держит временную дверь на доме (АРИЗ design/neon_svobodno/utro_2312/ariz_utro_2312.md).
 // Правило и память — utro.js. На доме «Сеть» дверь стоит на своём месте сети (o.mesto → dom_seti.js utro), на прежнем доме — вверху справа.
-import * as U from './utro.js?b=f7f32fb';
+import * as U from './utro.js?b=b3a3569';
 const mix = (a, b, t) => a + (b - a) * t, gl = t => (t = Math.min(1, Math.max(0, t)), t * t * (3 - 2 * t));
 // o: V, hran, chas, sposob, vkl, ZH, TEN, Zh, D, S, P, partiya, start(z), klyuch(b), dom() → дом на экране, imya(k), tx, blesk, metki, zvuk
 export function sozdat(o) {
@@ -34,4 +34,4 @@ export function sozdat(o) {
   function risSet(t, chas, nov) { const s = 192, k = 9.4; X.clearRect(0, 0, s, s); X.save(); X.translate(s / 2, s / 2); X.globalAlpha = nov ? 1 : 0.55; for (const [x, y, tip, v, n] of t.m.d) { const hq = tip === 'hq', q = hq ? 12 * (v === 1 ? 1 + 0.1 * Math.sin(chas * 3) : 1) : 7 + Math.min(3, n / 12), c = v === 1 ? ['#8ff0ff', '#0b6f8c'] : v === 2 ? ['#ff9bb4', '#a01746'] : ['#d6dcf0', '#30364e']; X.beginPath(); X.arc(x * k, -y * k, q, 0, Math.PI * 2); X.fillStyle = c[1]; X.fill(); X.lineWidth = 3; X.strokeStyle = c[0]; X.stroke(); } X.restore(); }
   function ris(t, chas, nov) { const s = 192, r = s / 2, k = 13.5; X.clearRect(0, 0, s, s); X.save(); X.translate(r, r); X.globalCompositeOperation = 'lighter'; for (const [x, y, tip, v, n] of t.m.d) { const q = (tip === 'hq' ? 15 : 8 + Math.min(6, n / 5)) * (1 + 0.06 * Math.sin(chas * 2 + x)), c = v === 1 ? '90,200,255' : v === 2 ? '255,80,150' : '120,125,160', g = X.createRadialGradient(x * k * 0.9, -y * k, 0, x * k * 0.9, -y * k, q * 1.9); g.addColorStop(0, `rgba(${c},${nov ? 1 : 0.5})`); g.addColorStop(0.45, `rgba(${c},${nov ? 0.75 : 0.3})`); g.addColorStop(1, `rgba(${c},0)`); X.fillStyle = g; X.fillRect(x * k * 0.9 - q * 2, -y * k - q * 2, q * 4, q * 4); } X.restore(); }
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7f32fb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b3a3569'] = 1;

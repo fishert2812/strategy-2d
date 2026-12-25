@@ -212,7 +212,7 @@ if (URL0) {
     await p.context().close(); return r; }
   async function robot(vkl) { // робот играет партию: письмо партии несёт порцию
     const p = await okno('?bot=1&seed=5&skorost=8&posylka=test', vkl); await p.waitForFunction(k => window.__neon.S.itog && document.querySelector(k) && window.__posylka.zapas().length, KN, { timeout: 60000 });
-    const r = await p.evaluate(() => ({ pismo: window.__posylka.zapas().at(-1)[1], dalshe: window.__zamer.vzglyad() })); r.osh = p.osh; await p.context().close(); return r; }
+    const r = await p.evaluate(() => ({ pismo: window.__posylka.zapas().filter(x => !x[1].vid).at(-1)[1], dalshe: window.__zamer.vzglyad() })); r.osh = p.osh; await p.context().close(); return r; }
   async function palecIPerezagruzka() { // палец на холсте дома; потом «выход», перезагрузка страницы в том же заходе и снова «выход»
     const p = await okno('?posylka=test&seed=5'), r = { osh: p.osh }, skryt = da => p.evaluate(da => { Object.defineProperty(document, 'hidden', { get: () => da, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, da), vyh = () => p.evaluate(() => window.__posylka.vyhody());
     await p.waitForTimeout(2600); r.do = await vz(p); await p.mouse.move(195, 200); await p.mouse.down(); for (let i = 0; i < 20; i++) { await p.mouse.move(195 + i * 3, 200 + i); await p.waitForTimeout(30); } r.palec = await vz(p); await p.mouse.up(); await p.waitForTimeout(300); r.ekran = await p.evaluate(() => window.__zamer.ekran());

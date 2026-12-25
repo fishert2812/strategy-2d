@@ -12,4 +12,4 @@ export function klass(e, c) { if (e.className === c) return false; e.className =
 export const sbros = e => { pam(e).r = null; }; /* узел поменяли мимо помощников (classList, вложенная разметка): размер перечитать */
 export function razm(e) { if (!e.nodeType) return [e.offsetWidth, e.offsetHeight]; /* не узел, а готовый размер («+1» с запасом на подъём) */ const p = pam(e); if (p.s.display === 'none' || !e.isConnected) return [0, 0]; if (p.r && p.r[2] === pokolenie) return p.r; const w = e.offsetWidth, h = e.offsetHeight; if (w > 0 && h > 0) p.r = [w, h, pokolenie]; return [w, h]; }
 if (typeof document !== 'undefined') { if (document.fonts) { document.fonts.ready.then(zabytRazmery); document.fonts.addEventListener('loadingdone', zabytRazmery); } for (const s of ['resize', 'orientationchange']) addEventListener(s, zabytRazmery); }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7f32fb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b3a3569'] = 1;

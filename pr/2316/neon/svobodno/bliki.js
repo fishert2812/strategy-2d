@@ -26,4 +26,4 @@ export function sozdat(GS, K) { // GS: THREE, scene, geom (квадрат 1×1),
     vid: () => ({ n, mest: I ? I.instanceMatrix.count : 0, rosla, vidna: !!I && I.visible, dinam: !!I && I.instanceMatrix.usage === T.DynamicDrawUsage && I.instanceColor.usage === T.DynamicDrawUsage }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['f7f32fb'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b3a3569'] = 1;
