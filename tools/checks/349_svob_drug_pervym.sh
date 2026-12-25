@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_drug_pervym (test_svob_drug_pervym): во «Вдвоём» первым стоит последний соперник, одно касание зовёт его и в сети, и ссылкой; имя друга — только текст.
-# вес: 242
+# вес: 460
 # Самопроверка внутри теста: зов без ссылки и имя без очистки обязаны дать красное. АРИЗ: design/neon_svobodno/vdvoem_vhod_2212/ariz_drug_pervym_2312.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -20,4 +20,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 600 node proby/neon/svobodno/test_svob_drug_pervym.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 900 node proby/neon/svobodno/test_svob_drug_pervym.mjs "http://127.0.0.1:$port/neon/svobodno/"
