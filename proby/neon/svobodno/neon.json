@@ -1341,7 +1341,7 @@
  "_propal_s":"после письма «пропал» (друг свернул игру) столько секунд письма такта паузу не снимают: они ушли раньше и пришли позже",
  "iskat_s":25,
  "net_igry_s":5,
- "mayak":{"zhdu_s":2.5,"zhiv_min":30,"obnov_s":120, "pogasit_s": 4},
+ "mayak":{"zhdu_s":2.5,"zhiv_min":30,"obnov_s":120,"pogasit_s":4},
  "vernut_min":10,
  "zapis_ms":2000,
  "tiho_s":1,
