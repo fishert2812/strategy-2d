@@ -1,7 +1,8 @@
 // Ссылка другу переживает уход хозяина в мессенджер (АРИЗ design/vdvoem_2612/ariz_ssylka_fon.md; находка proverka_2512/vdvoem/otchet.md, раздел 1).
 // 1. Хозяин послал ссылку, его трубка оборвалась (телефон закрыл её в фоне; ящик настоящий, местный: test_yashik.mjs), друг открыл ссылку: «ссылка устарела» не показана, оба на месте.
 // 2. Хозяин закрыл игру насовсем: у друга «сейчас вернётся» и «Ждём друга» (имени ещё нет), через odin_s — кнопка «Пока сыграть одному», она ведёт домой.
-// Самопроверка: с прежним «завещанием» хозяина случай 1 обязан дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_ssylka_fon.mjs <адрес игры>
+// 3. Хозяин снял ссылку, пока трубка была без связи (вернулся из мессенджера и сразу выбрал другого): связь вернулась — ссылка гаснет, друг по ней видит «ссылка устарела».
+// Самопроверка: с прежним «завещанием» хозяина случай 1 обязан дать красное; без гашения отдельной трубкой — случай 3. Запуск: PW=…/playwright/index.mjs node test_svob_ssylka_fon.mjs <адрес игры>
 import fs from 'node:fs'; import { EK, VDV } from './most_ruka.mjs'; import { yashik } from './test_yashik.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?test=1&pryamo=0', PORT = 9000 + Math.floor(Math.random() * 900), Y = yashik(PORT); let upalo = [], tiho = false, vsego = 0;
 const ok = (t, v, q = '') => { if (!v) upalo.push(t); if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); } };
@@ -15,10 +16,11 @@ const pozvat = async p => { await p.waitForFunction(() => window.__onlajn && doc
   await p.waitForFunction(() => { const v = window.__onlajn.LB.sost().vid; return v && 'D1 D2 D5'.includes(v.s); }, null, { timeout: 15000 }); await p.waitForTimeout(400); await p.click(EK + ' [data-k="glav"]'); await p.waitForFunction(() => window.__slal && window.__onlajn.sost().kod, null, { timeout: 15000 }); return new URL(await p.evaluate(() => window.__slal.url)).search.slice(1); };
 // что видел друг: страница сама пишет каждое новое состояние экрана и его строки
 const sled = p => p.addInitScript(() => { window.__sled = []; setInterval(() => { const O = window.__onlajn, v = O && O.LB.sost().vid; if (!v) return; const e = document.querySelector('.dv:not(.gv):not(.sk):not([hidden])'), t = v.s + ' | ' + (e ? e.innerText.replace(/\s+/g, ' ').trim() : ''); if (window.__sled[window.__sled.length - 1] !== t) window.__sled.push(t); }, 100); });
+const GAS = "if (rol === 'h' && O.mayak && !sv.gotov()) pogasit({ kod, b: brI }, O.mayak.pogasit_bez_s);", GASN = 'if (0) ;';
 async function tel(im, slom) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }); // свой телефон, своя трубка в местный ящик; наружу ничего
   await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); if (c.routeWebSocket) await c.routeWebSocket(u => u.hostname !== '127.0.0.1', () => {});
   await c.route(q => q.pathname.endsWith('/svobodno/neon.json'), async r => { const o = await r.fetch(), j = await o.json(); j.onlajn.brokery = [{ url: `ws://127.0.0.1:${PORT}/?im=${im}` }]; await r.fulfill({ response: o, body: JSON.stringify(j) }); });
-  if (slom) await c.route(q => q.pathname.endsWith('/onlajn.js'), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(NOVOE)) throw Error('слом: нет строки'); await r.fulfill({ response: o, body: t.replace(NOVOE, STAROE) }); });
+  if (slom) await c.route(q => q.pathname.endsWith('/onlajn.js'), async r => { const o = await r.fetch(), t = await o.text(), [a, n] = slom === 'gas' ? [GAS, GASN] : [NOVOE, STAROE]; if (!t.includes(a)) throw Error('слом: нет строки'); await r.fulfill({ response: o, body: t.replace(a, n) }); });
   const p = await c.newPage(); p.osh = []; p.on('pageerror', e => p.osh.push(e.message)); return p; }
 async function okna(slom) { Y.hran.clear(); Y.rubit('a', false); const A = await tel('a', slom), B = await tel('b', slom); await sled(B); await A.goto(U); const hvost = await pozvat(A); await A.waitForTimeout(1200); return { A, B, hvost, zakryt: async () => { for (const p of [A, B]) await p.context().close().catch(() => {}); } }; }
 const naMeste = p => zhdi(p, () => window.__onlajn && window.__onlajn.LB.naMeste(), null, 30000);
@@ -31,6 +33,12 @@ async function nasovsem() { const { A, B, hvost, zakryt } = await okna(); // 2
   const kn = await zhdi(B, ek => { const e = document.querySelector(ek + ' [data-k="odin"]'); if (!e) return false; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t === e || e.contains(t); }, EK, (ODIN_S + 6) * 1000);
   ok(`через ${ODIN_S} с кнопка «${SL.odin}» под пальцем`, kn && (await B.evaluate(ek => document.querySelector(ek + ' [data-k="odin"]').textContent.trim(), EK)) === SL.odin, await B.evaluate(() => window.__sled));
   if (kn) { await B.waitForTimeout(500); await B.tap(EK + ' [data-k="odin"]'); } const doma = await zhdi(B, () => !window.__onlajn.LB.otkryt() && !window.__onlajn.sost().rol, null, 10000); ok('кнопка ведёт домой, встреча снята', doma, await B.evaluate(() => window.__sled)); ok('ошибок на страницах нет', !B.osh.length, B.osh); await zakryt(); }
-await oborvalas(); await nasovsem();
-if (!process.env.BEZ_SAMO) { const bylo = upalo.length; tiho = true; await oborvalas(true); tiho = false; const krasn = upalo.length > bylo; upalo.length = bylo; ok('самопроверка: с завещанием хозяина случай 1 красный', krasn); }
+async function snyal(slom) { const { A, B, hvost, zakryt } = await okna(slom); // 3
+  Y.rubit('a'); await A.waitForTimeout(600); await A.tap(EK + ' [data-k="imya"]'); await A.waitForSelector('.dv.sk:not([hidden]) [data-k="novyj"]', { timeout: 8000 }); await A.waitForTimeout(500); await A.tap('.dv.sk:not([hidden]) [data-k="novyj"]'); await A.waitForTimeout(800);
+  const snyata = await A.evaluate(() => !window.__onlajn.sost().rol); Y.rubit('a', false); await A.waitForTimeout(5000); await B.goto(U + '&' + hvost);
+  const ust = await zhdi(B, t => (window.__sled || []).some(q => q.includes(t)), SL.ustarela, 15000), sl = await B.evaluate(() => window.__sled);
+  ok('хозяин снял ссылку без связи', snyata); ok('связь вернулась, друг по снятой ссылке видит «' + SL.ustarela + '»', ust, sl); ok('ошибок на страницах нет', !A.osh.length && !B.osh.length, [A.osh, B.osh]); await zakryt(); }
+await oborvalas(); await nasovsem(); await snyal();
+if (!process.env.BEZ_SAMO) { const bylo = upalo.length; tiho = true; await oborvalas(true); tiho = false; const krasn = upalo.length > bylo; upalo.length = bylo; ok('самопроверка: с завещанием хозяина случай 1 красный', krasn);
+  tiho = true; await snyal('gas'); tiho = false; const kr3 = upalo.length > bylo; upalo.length = bylo; ok('самопроверка: без гашения отдельной трубкой случай 3 красный', kr3); }
 await b.close(); Y.stop(); console.log(upalo.length ? `svob_ssylka_fon: ПРОВАЛОВ ${upalo.length} из ${vsego}` : `svob_ssylka_fon: ок, проверок ${vsego}`); process.exit(upalo.length ? 1 : 0);
