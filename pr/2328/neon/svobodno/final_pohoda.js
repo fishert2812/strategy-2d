@@ -1,8 +1,8 @@
 // final_pohoda.js — финал похода (АРИЗ design/neon_dom/ariz_final_pohoda_2212.md). Весь путь игрока в одном кадре: пять рукавов
 // вспыхивают бой за боем, наматываются на дыру, дыра опускается к игроку и проходит сквозь экран. За ней — «Ты прошёл поход» и дело с именем.
 // Числа — neon.json → sozv.final_pohod. Холст свой, поверх меню; кончился — убрал себя. Правил игры не меняет.
-import { dyra, DK } from './nebo_dyra.js?b=5cd0183';
-import { tumannost, zvezdy, galaktika, mesto, pyatno, rnd, CVS } from './nebo_igroka.js?b=5cd0183';
+import { dyra, DK } from './nebo_dyra.js?b=5e80320';
+import { tumannost, zvezdy, galaktika, mesto, pyatno, rnd, CVS } from './nebo_igroka.js?b=5e80320';
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, gl = t => (t = lim(t, 0, 1), t * t * (3 - 2 * t)), mezh = (t, a, b) => gl((t - a) / (b - a));
 const tyazh = t => { const s = 1 - Math.pow(1 - t, 1.55); return s * s * s * (s * (6 * s - 15) + 10); }; // тяжёлый разгон, долгая посадка
 export function moment(F) { const V = F.vhod_s + 5 * F.rukav_s + 0.15; return { V, sk: V + F.zakrutka_s, son: V + F.zakrutka_s + 0.1, kon: V + F.zakrutka_s + 0.1 + F.vyhod_s }; } // чистая функция: когда что начинается
@@ -48,4 +48,4 @@ export function pokazat(o) {
   $('.fpp').addEventListener('click', () => { t = Math.max(t, M.son + 0.7); gor = 79; }); $('.fpg').addEventListener('click', () => ubrat(o.igrat)); $('.fpd').addEventListener('click', () => ubrat(o.domoj)); setTimeout(gotovit, 30);
   return { okno, t: () => t, ubrat, pryg: s => { t = s; } };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['5cd0183'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['5e80320'] = 1;
