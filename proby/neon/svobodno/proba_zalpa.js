@@ -13,7 +13,7 @@ export function sozdat(SIM) {
       shag(K, P, dt); for (const e of K.sob) if (e.dom === c.id && e.vlad === 1 && VOSHLA[e.tip]) n++; /* вошла — значит, бой сам сказал «удар», «захват» или «подмога» в эту цель: сбитые у Пушки и севшие в соседа не в счёте */ K.sob.length = 0; if (visit) { for (const w of K.voiny) moi.delete(w.id); for (const w of moi.values()) if (Math.hypot(w.x - kc.x, w.y - kc.y) < R) n++; } }
     const vzyato = kc.vlad === 1 || K.itog === 1; let m = null, bez = null; const kontrol = () => { if (bez == null) { const A = kopiya(S, G.zerno), ac = A.doma[c.id]; while (A.t < K.t && !A.itog) { shag(A, P, dt); A.sob.length = 0; } bez = ac.n; } return bez; };
     if (vzyato) m = Math.max(1, n - Math.floor(Math.max(0, kc.vlad === 1 ? kc.n : 0))); // лишние искры после взятия садятся в Ядро по одной
-    else if (n > 0) { const e = (kontrol() - kc.n) / n; /* сколько снимает одна искра этого залпа: броня, вес по следу, рост в полёте — как вышло в бою */ if (e > 0.02) m = Math.max(n + 1, Math.floor(Math.max(0, bez - porogNol(P)) / e) + 1); }
+    // залп не взял: M проба не оценивает — по двум-пяти вошедшим искрам «сколько снимает одна» шумит (щит, рост в полёте), число прыгало; M даёт расчёт pricel_yadra
     const ost = Math.max(0, kc.n), ves = G.ves_nuzhen && n > 0 ? ((vzyato ? kontrol() + ost : kontrol() - ost)) / n : null; /* ves — сколько единиц цели сняла одна вошедшая искра: больше 1 — удар усилен (открытый след) */
     return { n, m, vzyato, ost, ves, poslano, let_s: K.t - t0 };
   }

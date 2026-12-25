@@ -2,6 +2,7 @@
 // Настоящее касание, соперник стоит (число обещает «если он не ответит»). В трёх боях случайные жесты в чужое Ядро с одной–трёх планет,
 // точно и со сдвигом. Требуем: N расходится с числом вошедших искр не больше DOP; «хватит» (N ≥ M) сбылось и «не хватит» сбылось
 // не реже DOLYA; одна проба в среднем не дороже MS мс. Замер до правки (455 жестов): N врал на 1+ искру в 2 жестах из 5.
+// Палец стоит на чужом Ядре — «из M» стоит тоже: за 1,6 с разброс M не больше M_DOP (приёмка 26.12, бой 4.2: «из 64, 92, 49, 30» при 25).
 // Самопроверка: проба, которая не считает вошедшие искры (подмена proba_zalpa.js на лету), обязана дать красное: числа нет, а искры вошли.
 const URL0 = process.argv[2], pw = await import(process.env.PW || 'playwright').then(m => m.default || m);
 const DOP = 2, KRAJ = 0.25, DOLYA = 0.9, MS = 8, BOI = [[5, 3, 7], [4, 1, 7], [2, 4, 9], [1, 5, 9], [3, 3, 8]], w = ms => new Promise(r => setTimeout(r, ms));
@@ -31,6 +32,23 @@ async function boj(b, bl, ur, NZ, lozh) {
   await c.close(); return { R, osh, vst };
 }
 
+// Палец пришёл на чужое Ядро и стоит: страница сама читает число раз в 100 мс. lozh — M нарочно скачет (подмена main.js): обязано дать красное
+const M_DOP = 5, M_STR = 'Math.max(nadoF, n + 1)';
+async function stoit(b, bl, ur, lozh) {
+  const c = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await c.newPage(); let vst = 0;
+  await p.route(q => q.pathname.endsWith('/svobodno/dirizher.js'), async r => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace(HOD, HOD + ' return;') }); });
+  await p.route(q => q.pathname.endsWith('/svobodno/main.js'), async r => { const x = await r.fetch(); let T = await x.text(); vst = T.split(M_STR).length - 1; if (lozh) T = T.replace(M_STR, M_STR + ' + (Math.floor(performance.now() / 200) % 4) * 9'); await r.fulfill({ response: x, body: T }); });
+  await p.addInitScript(([bl, ur]) => { if (sessionStorage.q) return; sessionStorage.q = 1; localStorage.clear(); const zv = {}; for (let b = 1; b <= 5; b++) for (let u = 1; u <= 5; u++) if (b < bl || (b === bl && u < ur)) zv[b + '.' + u] = 1; const z = { sv__gotovo: '1', sv_neon_zahodov: 30, sv_neon_partij: 30, sv_neon_prolet: 1, sv_neon_blok: { blok: bl, uroven: ur, boss: 0 }, sv_neon_zv_urovni: zv }; for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, [bl, ur]);
+  await p.goto(URL0 + 'index.html?test=1&posylka=net'); await p.waitForFunction(() => { const m = document.querySelector('.mn'); return m && !m.classList.contains('zanyat') && getComputedStyle(m).display !== 'none'; }, null, { timeout: 60000 }); await w(800); await p.click('.mn .igrat');
+  await p.waitForFunction(() => { const S = window.__neon && window.__neon.S; return S && !S.itog && S.t > 3 && !document.querySelector('.dv:not([hidden])'); }, null, { timeout: 60000 });
+  const cdp = await c.newCDPSession(p), t = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: q[0], y: q[1] }] }), ryady = [];
+  for (const zapas of [16, 9]) { const st = await p.evaluate(zapas => { const N = window.__neon, S = N.S; if (S.itog) return null; S.botT = 1e9; S.voiny.length = 0; const hq = S.doma.find(d => d.tip === 'hq' && d.vlad === 2), a = S.doma.filter(d => d.vlad === 1).sort((x, y) => y.n - x.n)[0]; if (!hq || !a) return null; hq.n = zapas; a.n = 14; a.vystT = null; return { a: N.vPx(a.x, a.y), hq: N.vPx(hq.x, hq.y) }; }, zapas); if (!st) break;
+    await t('touchStart', st.a); await w(60); for (let j = 1; j <= 8; j++) { await t('touchMove', [st.a[0] + (st.hq[0] - st.a[0]) * j / 8, st.a[1] + (st.hq[1] - st.a[1]) * j / 8]); await w(25); }
+    const ryad = await p.evaluate(() => new Promise(k => { const r = [], i = setInterval(() => { const e = [...document.querySelectorAll('.kormetka')].find(e => getComputedStyle(e).display !== 'none' && e.textContent.includes('из')); r.push(e ? e.textContent.match(/[\d.]+/g).map(Number) : null); if (r.length >= 16) { clearInterval(i); k(r); } }, 100); })); await t('touchEnd'); await w(3500); ryady.push(ryad); }
+  await c.close(); return { ryady, vst };
+}
+const razbros = r => { const m = r.filter(Boolean).map(q => q[1]); return m.length ? Math.max(...m) - Math.min(...m) : -1; };
+
 const b = await pw.chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
 const schet = V => { const s = { zhestov: 0, schislom: 0, tochno: 0, verno: 0, bezChisla: 0, molchaVoshlo: 0, ms: 0 }; for (const r of V) { s.zhestov++; if (r.pr) { s.ms = Math.max(s.ms, r.pr.ms); s.osh = Math.max(s.osh || 0, r.pr.oshibok || 0); }; if (r.N == null) { s.bezChisla++; if (r.vosh > Math.max(DOP, KRAJ * (r.posl || 0))) { if (r.bystro) s.molchaBystro = (s.molchaBystro || 0) + 1; else s.molchaVoshlo++; } /* быстрый жест (палец у цели 0,15 с): число, если оно есть, обязано быть верным, а его отсутствие не враньё — прочесть его игрок не успел бы; на занятой машине GitHub такой жест молчал 2 раза из 10 */ /* выстрел по касательной: войдёт ли малая доля залпа, решает случай разброса — враньём считаем молчание, когда вошло больше KRAJ залпа */ continue; } s.schislom++; if (r.vz || Math.abs(r.N - r.vosh) <= DOP) s.tochno++; /* Ядро взято — бой кончился, хвост залпа не досчитан */ if ((r.N >= r.M) === r.vz) s.verno++; } return s; };
 const vse = [], osh = []; let vst = null; for (const [bl, ur, n] of BOI) { const q = await boj(b, bl, ur, n, false); vse.push(...q.R); osh.push(...q.osh); vst = q.vst; }
@@ -38,6 +56,9 @@ const s = schet(vse); console.log(`  паспорт: боёв ${BOI.length}, ж�
 ok(!osh.length, 'ошибки страницы: ' + osh.join('; ').slice(0, 200)); ok(vst && vst.sim === 1 && vst.dir === 1 && vst.pr === 1, 'подмены не встали: ' + JSON.stringify(vst));
 ok(!s.osh, 'проба падала (уступила старой формуле): ' + s.osh); ok(s.schislom >= 4, 'мало жестов с числом: ' + s.schislom); ok(s.tochno >= s.schislom * DOLYA, `N врёт: сошлось ${s.tochno} из ${s.schislom}`); ok(s.verno >= Math.min(s.schislom - 1, s.schislom * DOLYA), `приговор врёт: сбылся ${s.verno} из ${s.schislom}`); /* разброс веера случаен: на самом пороге один жест из малой выборки может не сбыться */
 ok(s.molchaVoshlo === 0, `числа нет, а искры вошли: ${s.molchaVoshlo} жестов`); ok(s.ms > 0 && s.ms <= MS, `проба дорогая или не шла: ${s.ms.toFixed(2)} мс`);
+{ const q = await stoit(b, 4, 2, false), sc = q.ryady.map(r => r.filter(Boolean).length); console.log(`  палец стоит на Ядре, бой 4.2: ${q.ryady.map(r => r.map(z => z ? z.join('/') : '-').join(' ')).join(' | ')}`);
+  ok(q.vst === 1, 'подмена main.js не встала: ' + q.vst); ok(q.ryady.length === 2 && sc.every(n => n >= 8), 'палец стоит, а числа нет: замеров с числом ' + sc); ok(q.ryady.every(r => razbros(r) >= 0 && razbros(r) <= M_DOP), `«из M» скачет при стоящем пальце: разброс ${q.ryady.map(razbros)} при допуске ${M_DOP}`);
+  const l = await stoit(b, 4, 2, true); ok(l.ryady.some(r => razbros(r) > M_DOP), 'самопроверка: скачущее M не дало красного: разброс ' + l.ryady.map(razbros)); }
 const lz = []; for (const [bl, ur, n] of BOI.slice(0, 2)) lz.push(...(await boj(b, bl, ur, n, true)).R); await b.close(); const l = schet(lz);
 console.log(`  самопроверка: проба без счёта — жестов ${l.zhestov}, с числом ${l.schislom}, без числа при вошедших искрах ${l.molchaVoshlo + (l.molchaBystro || 0)}`); ok(l.molchaVoshlo + (l.molchaBystro || 0) > 0 && l.schislom === 0, 'самопроверка: проба без счёта не дала красного'); /* сломанная проба молчит на всех жестах: считаем и быстрые, и ни одного числа быть не должно */
 console.log(plohih ? `svob_proba_zalpa: КРАСНО, провалов ${plohih} из ${proverok}` : `svob_proba_zalpa: ок, проверок ${proverok}`); process.exit(plohih ? 1 : 0);
