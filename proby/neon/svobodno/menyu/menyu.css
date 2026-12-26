@@ -102,3 +102,10 @@
 .mn.fin .tma_s{opacity:1;transition:opacity .5s;color:var(--tepl);font-size:32px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 24px #ff9a4a99;padding:44px 0;background:radial-gradient(closest-side,#04030be6,#04030b00)}
 
 .mn.zanyat .shest{pointer-events:none}
+
+/* Низкое окно (телефон на боку, раскладной, Safari с увеличением страницы): карточки «Игр» не ниже 214 точек закрывали заголовок и шестерёнку, касание по ней начинало игру (проверка 26.12, Ж2). Ниже 600 точек карточки ниже; на боку — четыре в ряд; шестерёнка всегда поверх списка */
+.mn .verh{z-index:2}
+@media (max-height:600px){.mn .kart{height:max(112px,calc((100vh - var(--verh) - var(--niz) - 160px)/2));padding:10px 12px}}
+@media (max-height:600px) and (min-aspect-ratio:1/1){.mn .setka{grid-template-columns:repeat(4,1fr)}.mn .kart{height:min(260px,calc(100vh - var(--verh) - var(--niz) - 160px))}}
+/* Узкий экран (раскладной 280): «Сверхновая» не помещалась в карточку и срезалась (Ж3). Имя ужимается по ширине карточки, с 347 точек оно прежнее */
+.mn .kart b{font-size:min(19px,16cqw)}
