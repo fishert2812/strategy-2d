@@ -64,3 +64,8 @@
 .dv.ns .vt { height: 54px; border-radius: 27px; font-size: 17px; font-weight: 600; color: #f3f1ff; background: rgba(24, 26, 50, .8); box-shadow: inset 0 0 0 1px rgba(196, 200, 255, .3); } .dv.ns .vt:disabled { opacity: .5; }
 .ns .prn .ot { color: #ff8fb0; } .ns .prn .ot:empty { display: none; }
 @media (max-height: 700px) { .ns .tri .sr.glav { min-height: 54px; padding-top: 4px; padding-bottom: 4px; } .ns .tri .sr.glav b small { margin-top: 0; } .ns .nst.tri { gap: 10px; padding-top: 6px; } .ns .tri .nv { gap: 10px; } } /* три строки на низком экране: всё по-прежнему без прокрутки */
+
+/* Авторы значков (CC BY 3.0, проверка 26.12, К3): тихая строка под сбросом, касаний не берёт */
+.ns .avt { margin: 6px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; color: #8d93b4; text-align: center; text-shadow: 0 1px 6px #04030b; pointer-events: none; }
+@media (max-height: 700px) { .ns .avt { margin-top: 2px; font-size: 11px; line-height: 14px; } }
+@media (max-height: 600px) { .ns .avt { margin-top: 0; } .ns .nst, .ns .nst.tri { gap: 6px; padding-top: 2px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); } } /* iPhone SE (568 точек): строка авторов встала без прокрутки */
