@@ -171,7 +171,7 @@ body.ui2 #podskazka.cel2 b.slova { font-size: 16px; white-space: nowrap; } @medi
 @keyframes repl { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 18% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 #esche.boj { font-size: 18px; padding: 0 20px; max-width: 92vw; }
 #slovo { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 54px); z-index: 4; display: none; transform: translateX(-50%); max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; /* название планеты под пальцем — сверху, в строке подсказки: не закрывает планеты на пути пальца (проверка по блокам 05.12) */ font-size: 15px; font-weight: 900; white-space: nowrap; padding: 5px 10px; border-radius: 12px; background: rgba(5, 4, 20, 0.82); pointer-events: none; }
-body:has(#slovo[style*="block"]) #podskazka { visibility: hidden; } #slovo.v0 { color: #e6e3ff; box-shadow: 0 0 10px rgba(160, 150, 220, 0.8); } #slovo.v1 { color: #aef4ff; box-shadow: 0 0 10px #19e3ff; } #slovo.v2 { color: #ffc2d6; box-shadow: 0 0 10px #ff3d7f; }
+body:has(#slovo.vidno) #podskazka { visibility: hidden; } /* класс, не [style*=…]: с условием на style любая правка style на странице заставляла пересчитать стиль body, каждый кадр боя */ #slovo.v0 { color: #e6e3ff; box-shadow: 0 0 10px rgba(160, 150, 220, 0.8); } #slovo.v1 { color: #aef4ff; box-shadow: 0 0 10px #19e3ff; } #slovo.v2 { color: #ffc2d6; box-shadow: 0 0 10px #ff3d7f; }
 .plus { position: absolute; transform: translate(-50%, -50%); font-size: 19px; font-weight: 900; animation: plus 0.7s ease-out forwards; }
 .plus.v1 { color: #e6fbff; text-shadow: 0 0 6px #19e3ff, 0 0 12px #19e3ff, 0 1px 2px #000; } .plus.v2 { color: #ffb3cb; text-shadow: 0 0 6px #ff3d7f; }
 @keyframes plus { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
@@ -703,6 +703,13 @@ urovni_17.json
 vid_broska.js
 glavnyj_igry.js
 rezhimy/vhod.js
+menyu_v_igre.js
+itog_igry.js
+yadro_lopaet.js
+menyu/menyu.js
+menyu/set.js
+menyu/razmetka.js
+menyu/set.webp
 `;
 const B = `
 ../../zaplyv/three.module.min.js
@@ -774,7 +781,7 @@ cena_palca.js
 `;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
-  const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
+  const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else if (/\.webp\?/.test(f)) { l.rel = 'preload'; l.as = 'image'; } else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
 // Не дошёл файл самой игры: открываем заново сами, до двух раз; потом зовём коснуться. Без этого заставка висела вечно.
 const N = 'neon_zagr', n = () => +(sessionStorage.getItem(N) || 0), zanovo = () => location.reload();
 import('./main.js?v=' + v).then(() => sessionStorage.removeItem(N), e => { document.getElementById('oshibka').textContent += (e && e.message || e) + '\n'; const z = document.getElementById('zagruzka'); if (!z || window.__neon) return; const k = n(); sessionStorage.setItem(N, k + 1);

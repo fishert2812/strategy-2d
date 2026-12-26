@@ -13,4 +13,5 @@ for f, obr, stalo in (('neon.json', r'("versiya":\s*)\d+', r'\g<1>' + n), ('inde
     assert k == 1, f'svob_versiya: в {f} нет номера версии'
     open(f'{d}/{f}', 'w', encoding='utf-8').write(s)
 PY
+echo "$N" > "$D/versiya.txt"  # номер отдельным маленьким файлом: игра спрашивает его мимо запаса (main.js → proverkaVersii) и не кладёт новый neon.json к старым файлам
 echo "svob_versiya: версия $N в $D"

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # svob_zapas (test_svob_zapas, test_L173): сразу после выкладки телефон не смешивает новые файлы игры со старыми из запаса.
-# вес: 45
+# вес: 130
+# Проверка 25.12 (Б1–Б3, АРИЗ design/vypusk_2612/ariz_zagruzka.md): второй запуск берёт игру из запаса, сжатие не ломает игру и не роняет выкладку без esbuild,
+# картина меню едет раньше картины боя, правило стиля не смотрит на style. У каждой — своя самопроверка.
+# Приёмка 26.12 (находки 1 и 2): старый сосед, которого новый файл ЗОВЁТ при запуске, лечится свежими файлами со второй попытки; вопрос о номере версии
+# не кладёт новый neon.json в запас воркера к старым файлам. У обеих — самопроверка с прежней строкой.
 # Самопроверка внутри теста: без tools/web/svob_zapas.py та же выкладка обязана дать смесь.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -18,4 +22,13 @@ if [ -z "${CHROME:-}" ] && ! ls -d /opt/pw-browsers/chromium* ~/.cache/ms-playwr
 fi
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 grep -q 'svob_zapas.py out/site/neon/svobodno' .github/workflows/web.yml && grep -q 'svob_zapas.py' tools/web/pr_sborka.sh || { echo "svob_zapas ПРОВАЛ: выкладка не ставит печати"; exit 1; }
-PW=$PW CHROME=${CHROME:-} timeout 240 node proby/neon/svobodno/test_svob_zapas.mjs "$T"
+grep -q 'svob_legche.py out/site/neon/svobodno' .github/workflows/web.yml && grep -q 'svob_legche.py' tools/web/pr_sborka.sh || { echo "svob_zapas ПРОВАЛ: выкладка не сжимает игру"; exit 1; }
+python3 - <<'P' || exit 1
+import re, sys
+plokho = lambda t: bool(re.search(r':has\([^{]*\[style', t))  # условие на style внутри :has — пересчёт стиля всей страницы в каждом кадре боя (Б3)
+s = open('proby/neon/svobodno/index.html', encoding='utf-8').read(); m = open('proby/neon/svobodno/main.js', encoding='utf-8').read()
+if plokho(s) or '#slovo.vidno' not in s or "'vidno v'" not in m: sys.exit('svob_zapas ПРОВАЛ: правило стиля подписи планеты снова смотрит на style (Б3)')
+if not plokho('body:has(#slovo[style*="block"]) #podskazka { visibility: hidden; }'): sys.exit('svob_zapas ПРОВАЛ: самопроверка — прежнее правило стиля не поймано')
+print('  ок правило стиля подписи: класс .vidno; прежнее правило красное')
+P
+PW=$PW CHROME=${CHROME:-} timeout 400 node proby/neon/svobodno/test_svob_zapas.mjs "$T"
