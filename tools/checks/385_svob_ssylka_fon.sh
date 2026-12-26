@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 200
+# вес: 150
 # svob_ssylka_fon: ссылка другу переживает уход хозяина в мессенджер; хозяин не вернулся — у друга выход (АРИЗ design/vdvoem_2612/ariz_ssylka_fon.md). Самопроверка внутри теста.
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
