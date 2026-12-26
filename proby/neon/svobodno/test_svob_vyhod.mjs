@@ -36,9 +36,9 @@ nado(pisma.some(([t]) => /\/\d{13}$/.test(t)), 'той же связью ушл�
 // 2. Своя коробка и ответ сборщика
 nado(PS.vyhody().length === 1 && !PS.zapas().some(z => z[1].vid === 'vyhod'), 'запись «выход» лежит в своей коробке, в запасе партий её нет');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vyh-')), dir = path.join(tmp, m1.id); fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, `${m1.t}_vyhod.json`), JSON.stringify(m1)); fs.writeFileSync(path.join(dir, `${p.t}.json`), JSON.stringify(p)); fs.writeFileSync(path.join(dir, `${m1.t + 5}_zapusk.json`), '{}');
+fs.writeFileSync(path.join(dir, `${m1.t}_vyhod.json`), JSON.stringify(m1)); fs.writeFileSync(path.join(dir, `${p.t}.json`), JSON.stringify(p)); fs.writeFileSync(path.join(dir, `${m1.t + 5}_hod1.json`), '{}');
 const est = estVPapke(dir);
-nado(est.includes(m1.t) && est.includes(p.t) && !est.includes(m1.t + 5), `сборщик называет полученными партию и «выход», «запуск» — нет (${est.length})`);
+nado(est.includes(m1.t) && est.includes(p.t) && !est.includes(m1.t + 5), `сборщик называет полученными партию и «выход», «первый ход» — нет: он в запасе не лежит (${est.length})`);
 razvernut(); PS.partiya({ n: 6, ur: '1.3', itog: 2, dlit: 30, kasaniy: 5 }, null); yashchik.postMessage({ t: `${TRUBKA}_ok_test/${m1.id}`, m: { est } }); svernut(); await zhdat(200);
 nado(PS.vyhody().length === 1 && PS.vyhody()[0].t !== m1.t, 'после ответа «получил» первая запись ушла из коробки, осталась новая того же захода');
 // 3. Сворачивания без партий связь не открывают; один заход — одна запись; закрытие (два события) пишет один раз
