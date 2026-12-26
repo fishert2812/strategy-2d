@@ -1,0 +1,3 @@
+export function sozdatMedlenno(K,mozhno=true){const okno=[],nash=[];let vkl=false,t0=null,pom={v:0,ser:0};const ser=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];return{kadr(now,d,n){if(!K)return;if(t0==null)t0=now;if(now-t0<K.zagruzka_s*1e3||!(d>0)||d>K.propusk_ms)return;okno.push(d);nash.push(n);if(okno.
+length>K.okno){okno.shift();nash.shift()}},sbros(){okno.length=0;nash.length=0},reshit(){if(!K||!mozhno||okno.length<K.okno)return vkl;const s=ser(okno);if(!vkl&&s>=K.vkl_ms&&ser(nash)<K.nash_ms)vkl=true;else if(vkl&&s<=K.vykl_ms)vkl=false;pom={v:vkl?1:0,ser:Math.round(s)};return vkl},vkl:()=>vkl,chetkost:()=>vkl?
+K.chetkost:0,pometka:()=>pom}};(globalThis.__sb||(globalThis.__sb={}))["b975e22"]=1;
