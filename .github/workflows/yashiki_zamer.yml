@@ -1,0 +1,24 @@
+name: yashiki_zamer
+# Замер бесплатных почтовых серверов «Вдвоём» с машины GitHub (координатор, 26.12). Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
+on:
+  push:
+    branches: [claude/project-thread-48miiv]
+    paths: ['zamer/**']
+permissions:
+  contents: read
+concurrency:
+  group: yashiki-zamer
+  cancel-in-progress: true
+jobs:
+  zamer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: zamer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node zamer/yashiki_chas.mjs 1 1 # проба: круг сразу
+      - run: node zamer/yashiki_chas.mjs 13 300
