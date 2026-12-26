@@ -17,4 +17,5 @@ sed -i "s/var P = 'sv_'/var P = 'sv_pr${N}_'/; s/imya: 'svobodno'/imya: 'svobodn
 grep -q "var P = 'sv_pr${N}_'" "$P" || { echo "приставка сохранений не заменена в proba.js"; exit 1; }
 grep -q "imya: 'svobodno_pr${N}'" "$P" || { echo "метка пробы не заменена в proba.js"; exit 1; }
 python3 tools/web/svob_zapas.py "$D/neon/svobodno" "${SHA:0:7}"
+python3 tools/web/svob_legche.py "$D/neon/svobodno"
 echo "PR $N ${SHA:0:7} -> $D/neon/svobodno/"
