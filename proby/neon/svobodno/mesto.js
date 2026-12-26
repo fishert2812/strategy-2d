@@ -5,9 +5,10 @@
 export const STORONY = [[0, -1], [1, 0], [-1, 0], [0, 1], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]];
 export function blizheSvoej(l, t, w, h, px, py, planety) { const cx = l + w / 2, cy = t + h / 2, dd = Math.hypot(cx - px, cy - py); for (const q of planety) if (!q.svoya && Math.hypot(cx - q.x, cy - q.y) < dd) return false; return true; }
 export function mesto(o) {
-  const { w, h, px, py, r, W, H, M = 4, T0 = 60, planety = [], zanyato = [], palec = null } = o; let best = null;
+  const { w, h, px, py, r, W, H, M = 4, T0 = 60, planety = [], zanyato = [], palec = null, znaki = [] } = o; let best = null;
   const probuj = (ax, ay, k) => { let l = px + ax * r * k - w / 2 + ax * w / 2, t = py + ay * r * k - h / 2 + ay * h / 2; let pen = 3 * (Math.max(0, M - l) + Math.max(0, l + w + M - W) + Math.max(0, T0 - t) + Math.max(0, t + h + M - H)); l = Math.max(M, Math.min(W - M - w, l)); t = Math.max(T0, Math.min(H - M - h, t));
     for (const q of planety) { const ov = q.r * 1.05 - Math.hypot(Math.max(l, Math.min(l + w, q.x)) - q.x, Math.max(t, Math.min(t + h, q.y)) - q.y); if (ov > 0) pen += 10 + ov * (q.svoya ? 4 : 2); }
+    for (const q of znaki) { const ov = q.r - Math.hypot(Math.max(l, Math.min(l + w, q.x)) - q.x, Math.max(t, Math.min(t + h, q.y)) - q.y); if (ov > 0) pen += 60 + ov * 2; } /* знак щита под подписью хуже, чем подпись под пальцем: оба знака решают удар */
     if (!blizheSvoej(l, t, w, h, px, py, planety)) pen += 1000;
     if (palec) { const ox = Math.min(l + w, palec[2]) - Math.max(l, palec[0]), oy = Math.min(t + h, palec[3]) - Math.max(t, palec[1]); if (ox > 0 && oy > 0) pen += 30 + Math.min(ox, oy); }
     for (const z of zanyato) { const ox = Math.min(l + w, z[0] + z[2]) - Math.max(l, z[0]), oy = Math.min(t + h, z[1] + z[3]) - Math.max(t, z[1]); if (ox > 0 && oy > 0) pen += 10 + Math.min(ox, oy); }
