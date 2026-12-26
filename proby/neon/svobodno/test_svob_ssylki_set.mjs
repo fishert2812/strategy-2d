@@ -60,7 +60,7 @@ console.log('1) без браузера');
     const PE = await import('./perenos.js'); for (const [cap, href] of [[1, 'capacitor://localhost/'], [0, 'https://x.example/pr/7/neon/svobodno/']]) { globalThis.window = okno(href, cap); globalThis.location = globalThis.window.location;
       const s = PE.sozdat({ D: { ...D, ssylki: { veb: METKA } }, vkl: () => true }).ssylka(); if (cap) kop = s; else kopBr = s; }
   } catch (e) { kop = 'ошибка: ' + e.message; } finally { globalThis.window = byl.w; globalThis.localStorage = byl.l; globalThis.location = byl.loc; }
-  nado(/^https:\/\/metka\.example\/igra\/#perenos=1\./.test(kop) && kopBr.startsWith('https://x.example/pr/7/neon/svobodno/#perenos=1.'), `perenos.js → ssylka: приложение «${kop.slice(0, 50)}», проба «${kopBr.slice(0, 60)}»`);
+  nado(/^https:\/\/metka\.example\/igra\/\?perenos=1#perenos=1\./.test(kop) && kopBr.startsWith('https://x.example/pr/7/neon/svobodno/?perenos=1#perenos=1.'), `perenos.js → ssylka: приложение «${kop.slice(0, 50)}», проба «${kopBr.slice(0, 60)}»`);
   const fajly = readdirSync(TUT).filter(f => /\.js$/.test(f) && !/^test_/.test(f) && f !== 'ssylki.js' && f !== 'sw.js'), z2 = fajly.flatMap(f => sudIshodnik(f, chit(f)));
   nado(fajly.length > 50 && !z2.length, `храповик: в ${fajly.length} файлах копии адрес из location не собирают${z2.length ? ' — ' + z2.join('; ') : ''}`);
   const mj = chit('main.js'), zovy = ['SS.pobejAdres(D.ssylki', 'SS.pobejImya(D, Q', 'u: SS.osnova(D.ssylki)', 'DN.strokiReklamy(TX(\'dengi.rekl_nastr\'))', 'DN.nastrKasanie(b'].filter(s => !mj.includes(s));
