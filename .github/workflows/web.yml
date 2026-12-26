@@ -30,6 +30,7 @@ jobs:
       - run: bash tools/web/build.sh out/site
       - run: bash tools/web/build.sh out/site/ruchi res://proby/streams.tscn  # проба «Ручьи» (Godot) подадресом /ruchi/
       - run: cp -r proby/zaplyv out/site/zaplyv  # проба «Заплыв» (Three.js) подадресом /zaplyv/
+      - run: bash tools/web/sajt_bez_chuzhogo.sh out/site  # чужие снимки «Заплыва» (один CC BY-NC, часть без записи о правах) на сайт не едут
       - run: cp -r proby/bashni out/site/bashni  # «Башни на столе» (Three.js) подадресом /bashni/, three берёт из ../zaplyv/
       - run: cp -r proby/neon out/site/neon  # «Башни · неон» (Three.js), форк «Башен» подадресом /neon/, three берёт из ../zaplyv/
       - run: bash tools/web/arhiv_bez_seti.sh out/site/neon  # старые копии игры играют без сети; живая — svobodno/
