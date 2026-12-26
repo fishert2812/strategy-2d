@@ -84,7 +84,15 @@ export function svesti(ls, o) {
   return r;
 }
 export const pusto = ls => !Object.keys(chitat(ls, 'neon_zv_urovni') || {}).length;
-export const izSsylki = t => { const s = String(t || ''), i = s.indexOf(METKA), q = (i < 0 ? s : s.slice(i + METKA.length)).trim().slice(0, DLINA + 100), m = /^1(?:\.[\w-]*){5}\.[0-9a-z]{7}/.exec(q); return m ? m[0] : q; }; // вставить можно и письмо со ссылкой: лишнее до и после отрезаем
+// Ссылка из версии игры новее этой: первое число больше нашего. Разобрать её нечем, а совет «скопируй целиком» был бы неправдой — зовём обновить игру.
+export const novee = t => { const m = /^(\d{1,6})\./.exec(izSsylki(t)); return !!m && +m[1] > +VERS; };
+// Начатый свой бой похода (neon_sohr — стоит на паузе, neon_otlozh — отложен перед уроком или переигровкой) помнит место, с которого начат (partiya.ub), а продолжает его игра
+// по месту из neon_blok. Перенос сдвинул место — бой 8 открывался под кнопкой «бой 41», и победа записывала бой 41 (приёмка 26.12, находка 3).
+// nachatye(ls, m) — какие начатые бои не с места m. Такой бой за чужой не засчитываем и молча не стираем: вопрос говорит о нём до согласия, а взяв прогресс, убираем.
+// Место не сдвинулось (ссылка позади или с того же места) — m нет, бой остаётся. Переигровка, вызов и случайная карта места не двигают: их не трогаем.
+export const NACHATYE = ['neon_sohr', 'neon_otlozh'];
+export const nachatye = (ls, m) => !m ? [] : NACHATYE.filter(k => { const p = (chitat(ls, k) || {}).partiya, u = p && !p.pere && !p.vyzov && p.karta == null && p.ub; return !!u && (u.blok !== m.blok || u.uroven !== m.uroven || (u.boss || 0) !== (m.boss || 0)); });
+export const izSsylki = t => { const s = String(t || '').replace(/%23perenos=/i, METKA) /* мессенджер заменил «#» на «%23» */, i = s.indexOf(METKA), q = (i < 0 ? s : s.slice(i + METKA.length)).trim().slice(0, DLINA + 100), m = /^1(?:\.[\w-]*){5}\.[0-9a-z]{7}/.exec(q); return m ? m[0] : q; }; // вставить можно и письмо со ссылкой: лишнее до и после отрезаем
 // Записать всё или ничего: память телефона кончилась — прежний прогресс возвращается целым.
 export function zapisat(ls, o) { const n = Object.entries(svesti(ls, o)), b = n.map(([k]) => [k, ls.getItem(k)]);
   try { for (const [k, v] of n) ls.setItem(k, JSON.stringify(v)); if (typeof window !== 'undefined' && window.__neLeglo && n.some(([k]) => window.__neLeglo(k))) throw Error('память полна'); /* proba.js при полной памяти держит запись до закрытия вкладки и не бросает: такой перенос пропал бы молча (проверка 25.12) */ return true; } catch (_) { for (const [k] of b) ls.removeItem(k); for (const [k, v] of b) if (v != null) ls.setItem(k, v); return false; } }
@@ -92,19 +100,23 @@ export function zapisat(ls, o) { const n = Object.entries(svesti(ls, o)), b = n.
 export function sozdat({ D, vkl }) { // D — neon.json; vkl() — включена ли галочка sv_perenos
   const ls = localStorage, T = k => tx(D.tekst, 'perenos.' + k);
   const chto = o => { const z = Object.keys((o ? o.neon_zv_urovni : chitat(ls, 'neon_zv_urovni')) || {}).length; return tx(D.tekst, 'perenos.boev', { n: z, iz: KLYUCHI.length }); };
-  const ssylka = () => osnova(D.ssylki) + METKA + sobrat(ls);
-  const okno = (stroki, knopki) => new Promise(r => { const e = document.createElement('div'); e.id = 'perenos'; const v = e.appendChild(document.createElement('div')), el = (t, s) => { const q = v.appendChild(document.createElement(t)); q.textContent = s; return q; }; stroki.forEach(s => el('p', s)); knopki.forEach(([k, t]) => { const q = el('button', t); q.dataset.p = k; if (k === 'da') q.className = 'gl'; }); e.addEventListener('click', q => { const b = q.target.closest('[data-p]'); if (b) { e.remove(); r(b.dataset.p); } }); document.body.appendChild(e); });
-  async function vzyat(t) { // 'ok' | 'net' — передумал | 'ploho' — не прочлась | 'polna' — в памяти телефона нет места
-    const o = razobrat(izSsylki(t)); if (!o) return 'ploho';
-    if (!pusto(ls) && await okno([`${T('v_ssylke')} ${chto(o)}`, `${T('zdes')} ${chto()}`, T('luchshee')], [['da', T('vzyat')], ['net', T('net')]]) !== 'da') return 'net';
-    return zapisat(ls, o) ? 'ok' : 'polna';
+  const ssylka = () => osnova(D.ssylki) + '?perenos=1' + METKA + sobrat(ls); // «?perenos=1» перед «#»: мессенджер заменит «#» на «%23» — адрес всё равно ведёт на игру (без «?» он вёл бы на страницу «не найдено»), и prinyat достанет прогресс из адреса
+  const okno = (stroki, knopki) => new Promise(r => { const e = document.createElement('div'); e.id = 'perenos'; const v = e.appendChild(document.createElement('div')), el = (t, s) => { const q = v.appendChild(document.createElement(t)); q.textContent = s; return q; }; stroki.forEach(s => { if (Array.isArray(s)) el('p', s[0]).className = s[1]; else el('p', s); }); /* [слова, класс]: tih — пояснение, vazh — о чём игрок должен знать до согласия */ knopki.forEach(([k, t]) => { const q = el('button', t); q.dataset.p = k; if (k === 'da') q.className = 'gl'; }); e.addEventListener('click', q => { const b = q.target.closest('[data-p]'); if (b) { e.remove(); r(b.dataset.p); } }); document.body.appendChild(e); });
+  async function vzyat(t) { // 'ok' | 'net' — передумал | 'ploho' — не прочлась | 'novee' — ссылка из версии новее | 'polna' — в памяти телефона нет места
+    const o = razobrat(izSsylki(t)); if (!o) return novee(t) ? 'novee' : 'ploho';
+    const nach = nachatye(ls, svesti(ls, o).neon_blok); // место в походе сдвинется, а здесь начат бой с прежнего места: спрашиваем и на телефоне без побед
+    if ((!pusto(ls) || nach.length) && await okno([`${T('v_ssylke')} ${chto(o)}`, `${T('zdes')} ${chto()}`, [T('luchshee'), 'tih'], ...(nach.length ? [[T('nachatyj'), 'vazh']] : [])], [['da', T('vzyat')], ['net', T('net')]]) !== 'da') return 'net';
+    if (!zapisat(ls, o)) return 'polna'; for (const k of nach) ls.removeItem(k); api.vzyato = true; /* main.js: уходя со страницы, начатый бой обратно не пишем */ return 'ok';
   }
-  return { vkl, sobrat: () => sobrat(ls), ssylka, vzyat,
+  const api = { vkl, sobrat: () => sobrat(ls), ssylka, vzyat, vzyato: false,
     async prinyat() { // при запуске, до первого чтения прогресса; ссылка из строки адреса убирается сразу
       addEventListener('hashchange', () => { if (vkl() && location.hash.startsWith(METKA)) location.reload(); });
-      const q = new URLSearchParams(location.search); if (q.has('kopiya')) { q.delete('kopiya'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash); await okno([T('ustarel'), ...(vkl() ? [T('ustarel_kak')] : [])], [['da', T('ponyatno')]]); } // ссылка с кодом из старой игры: копий под кодом больше нет, говорим об этом
-      if (!vkl() || !location.hash.startsWith(METKA)) return '';
-      const t = location.hash; history.replaceState(null, '', location.pathname + location.search); const r = await vzyat(t); if (r === 'ploho' || r === 'polna') await okno([T(r)], [['da', T('ponyatno')]]); return r;
+      const adres = (q, hash = '') => { const s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + hash); }; // q.size есть не в каждом Safari
+      const q = new URLSearchParams(location.search); if (q.has('kopiya')) { q.delete('kopiya'); adres(q, location.hash); await okno([T('ustarel'), ...(vkl() ? [T('ustarel_kak')] : [])], [['da', T('ponyatno')]]); } // ссылка с кодом из старой игры: копий под кодом больше нет, говорим об этом
+      const kod = /%23perenos=([^&#]*)/i.exec(location.search); // мессенджер заменил «#» на «%23»: прогресс приехал в самом адресе и с каждой загрузкой уходил бы на сайт — из адреса убираем его всегда
+      if (kod) adres(new URLSearchParams(location.search.replace(/%23perenos=[^&#]*/i, '')), location.hash);
+      const t = location.hash.startsWith(METKA) ? location.hash : kod ? METKA + kod[1] : ''; if (!vkl() || !t) return '';
+      { const q = new URLSearchParams(location.search); q.delete('perenos'); adres(q); } const r = await vzyat(t); if (r === 'ploho' || r === 'novee' || r === 'polna') await okno([T(r)], [['da', T('ponyatno')]]); return r;
     },
     okno: kn => `<h1>${T('zagolovok')}</h1><div class="kblok"><p>${T('kak')}</p>` + kn('per_ssylka', T('otpravit'), true) + `<p class="tih">${T('bez_imen')}</p></div><div class="kblok"><p>${T('est')}</p><input id="perpole" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('vstav')}">` + kn('per_vzyat', T('zabrat')) + '<p id="persost"></p></div>' + kn('kop_nazad', T('nazad')),
     nazhal(k, b) { // кнопки окна; true — наша
@@ -112,5 +124,5 @@ export function sozdat({ D, vkl }) { // D — neon.json; vkl() — включе�
       if (k === 'per_ssylka') { const u = ssylka(); if (navigator.share) navigator.share({ url: u }).catch(e => { if (e.name !== 'AbortError') skop(u); }); else skop(u); }
       else if (k === 'per_vzyat') vzyat(document.getElementById('perpole').value).then(r => { if (r === 'ok') location.reload(); else if (r !== 'net') document.getElementById('persost').textContent = T(r); });
       else return false; return true;
-    } };
+    } }; return api;
 }
