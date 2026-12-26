@@ -15,7 +15,7 @@ const ID = /^[a-z0-9]{8}$/, MAX = 300000, zhdat = ms => new Promise(ok => setTim
 // Письмо годно: игрок и время как у игры, размер в пределе. Чужое и битое в ящике общего пользования не берём.
 export const godno = (id, t, m, dlina) => ID.test(id) && /^\d{13}$/.test(t) && !!m && typeof m === 'object' && dlina <= MAX;
 // Времена писем игрока в папке (последние n) — это и есть ответ «получил».
-export const estVPapke = (dir, n = 200) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{13}(_vyhod|_otzyv|_boj)?\.json$/.test(f)) /* и письма «выход»: они тоже лежат в запасе телефона и ждут ответа «получил» */.map(f => +f.slice(0, 13)).sort((a, b) => a - b).slice(-n) : [];
+export const estVPapke = (dir, n = 200) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{13}(_vyhod|_otzyv|_boj|_zapusk)?\.json$/.test(f)) /* и письма «выход», «запуск», отзыв и «сыграл»: они тоже лежат в запасе телефона и ждут ответа «получил» */.map(f => +f.slice(0, 13)).sort((a, b) => a - b).slice(-n) : [];
 
 async function sobrat() {
   const pis = new Map(); let svyazBylo = false;

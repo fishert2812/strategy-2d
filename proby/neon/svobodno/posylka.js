@@ -138,7 +138,7 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   function zapusk(o) { // o: { partij, urovnej, yazyk, proba }
     if (!mozhno || !K.zapusk) return null; let n = 1;
     try { if (sessionStorage.getItem('neon_zapusk')) return null; sessionStorage.setItem('neon_zapusk', '1'); n = (+ls.getItem('neon_zahodov') || 0) + 1; ls.setItem('neon_zahodov', String(n)); } catch (_) {}
-    const t = Date.now(), m = { ...zapuskPismo({ ...o, v: c.D.versiya, id, t, n, ua: navigator.userAgent.slice(0, 140) }), ...metka }; setTimeout(() => { ochered.push([tr(t, 'zapusk'), m]); vse(); }, K.zapusk_s * 1000); return m;
+    const t = Date.now(), m = { ...zapuskPismo({ ...o, v: c.D.versiya, id, t, n, ua: navigator.userAgent.slice(0, 140) }), ...metka }; if (K.hranit) zapasV(zapasDobavit(zapas(), K, tr(t, 'zapusk'), m, 0)); /* сразу в запас телефона: перезагрузил или закрыл игру раньше zapusk_s — письмо уйдёт при следующем открытии, зритель не выпадет из счёта */ setTimeout(() => { if (!K.hranit) ochered.push([tr(t, 'zapusk'), m]); vse(); }, K.zapusk_s * 1000); return m;
   }
   function hod1(o) { // o: { sek, proba } — первый посыл самой первой партии
     if (!mozhno || !K.zapusk) return null; try { if (ls.getItem('neon_hod1')) return null; ls.setItem('neon_hod1', '1'); } catch (_) {}
