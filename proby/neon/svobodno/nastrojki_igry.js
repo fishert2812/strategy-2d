@@ -10,6 +10,7 @@ const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_
 // Сколько суток ещё можно вернуть сброшенное: начатые сутки считаем целыми; 0 — возвращать нечего или срок вышел
 // Часы телефона ушли назад (поправили время, сменили пояс): сброс «в будущем» считаем сделанным только что — срок полный. Раньше срок был 0, и копия стиралась при первом взгляде на настройки (проверка 26.12, З1)
 export const dnejVernut = (kop, seychas) => !kop || !kop.t ? 0 : seychas < kop.t ? DNEJ : seychas - kop.t < DNEJ * SUTKI ? Math.ceil((DNEJ * SUTKI - (seychas - kop.t)) / SUTKI) : 0;
+export const srokKopii = (kop, seychas) => Math.min(kop.t, seychas); // сброс «в будущем» переписываем на сейчас: семь дней идут отсюда, вечной копия не станет
 export function sozdatNastrojki(o) {
   let E = null, okno = '', pismo = '', vers = '', tekst = '', zhdem = 0, per = '', perPole = '';
   const chas = o.chas || (() => Date.now()), PN = o.perenos && o.perenos.vkl() ? o.perenos : null;
@@ -17,7 +18,7 @@ export function sozdatNastrojki(o) {
   const perSkop = u => navigator.clipboard.writeText(u).then(() => { per = 'skopirovana'; }, () => { per = ''; perPole = u; }).then(vid);
   const perSsylka = () => { let u = ''; try { u = PN.ssylka(); } catch (_) { return; } if (navigator.share) navigator.share({ url: u }).catch(e => { if (!e || e.name !== 'AbortError') perSkop(u); }); else perSkop(u); };
   const perVzyat = async t => { if (per === 'beru') return; per = 'beru'; perPole = ''; let r = 'ploho'; try { r = await PN.vzyat(t); } catch (_) {} if (r === 'ok') { o.zanovo(); return; } per = r === 'net' ? '' : r; vid(); };
-  const kopiya = () => { const k = chit(KOP); if (k && !dnejVernut(k, chas())) { localStorage.removeItem(KOP); return null; } return k; }; // срок вышел — старое стёрто
+  const kopiya = () => { const k = chit(KOP); if (k && !dnejVernut(k, chas())) { localStorage.removeItem(KOP); return null; } const t = k && srokKopii(k, chas()); if (k && t !== k.t) { k.t = t; try { localStorage.setItem(KOP, JSON.stringify(k)); } catch (_) {} } return k; }; // срок вышел — старое стёрто
   const sost = () => { const k = kopiya(); return { zvuk: !o.tiho(), drozh: !o.drozhNet(), yazyk: o.yaz === 'ru' ? 'Русский' : 'English', versiya: o.versiya, avtory: o.avtory || '', sha: o.sha ? o.sha() : '', vers: vers || 'obnovit', sbros: k ? 'vernut' : o.vzyato() > 0 ? 'mozhno' : 'pusto', dnej: k ? dnejVernut(k, chas()) : 0, vzyato: o.vzyato(), zerno: o.zerno(), predupr: typeof window !== 'undefined' && window.__bezPamyati ? 'pamyat' : null /* память сайта запрещена или полна (proba.js): строка «Прогресс не сохраняется» стоит над пультом, пока это так */, okno, pismo, tekst, perenos: PN ? { t: PN.slova, sost: per, pole: perPole } : null, uroki: o.uroki().slice(0, 5).map((t, i) => ({ k: i + 1, t })) }; };
   const vid = () => { if (E && E.otkryt()) E.vid(sost()); };
   const zakryt = () => { okno = pismo = ''; clearTimeout(zhdem); if (E) E.zakryt(); o.domoj(); };
