@@ -53,7 +53,8 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   return {
     ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), nabor, dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })),
     zovi(id, kod, b, sl = '') { return sv && sv.poslat({ ot: { id: ya.id, im: ya.im, imya: moe() }, kod, b, t: Date.now(), ...(sl ? { sl } : {}) }, tr(id, 'zov')); }, // sl — слово о зове: '' зову, 'snyat' передумал; ответы: 'vidno', 'boj', 'zanyat', 'net'
-    prosit: () => gost && pokaz(gost), otvet(da) { const q = gost; gost = null; if (!q) return; izAdresa(); if (da) dobavit(q, true); }, // prosit — имя того, чья ссылка «Добавь меня» ждёт ответа
+    prosit: () => { if (gost && druzya.some(d => d.id === gost.id)) { gost = null; izAdresa(); } return gost && pokaz(gost); }, // подружились, пока вопрос ждал (он позвал сам): спрашивать не о чем
+    otvet(da) { const q = gost; gost = null; if (!q) return; izAdresa(); if (da) dobavit(q, true); }, // prosit — имя того, чья ссылка «Добавь меня» ждёт ответа
     ubrat(id) { druzya = druzya.filter(d => d.id !== id); pisat(KD, druzya); podkl(); },
     drugoeImya() { ya.im = sluchajnoe(); pisat(KY, ya); zapiska(); return moe(); }, // приложение, кнопка у имени: другое имя из набора
     imya(s) { if (nabor) return; s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; ya.svoe = 1; pisat(KY, ya); zapiska(); },
