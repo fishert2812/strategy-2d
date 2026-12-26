@@ -171,7 +171,7 @@ body.ui2 #podskazka.cel2 b.slova { font-size: 16px; white-space: nowrap; } @medi
 @keyframes repl { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 18% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 #esche.boj { font-size: 18px; padding: 0 20px; max-width: 92vw; }
 #slovo { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 54px); z-index: 4; display: none; transform: translateX(-50%); max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; /* название планеты под пальцем — сверху, в строке подсказки: не закрывает планеты на пути пальца (проверка по блокам 05.12) */ font-size: 15px; font-weight: 900; white-space: nowrap; padding: 5px 10px; border-radius: 12px; background: rgba(5, 4, 20, 0.82); pointer-events: none; }
-body:has(#slovo[style*="block"]) #podskazka { visibility: hidden; } #slovo.v0 { color: #e6e3ff; box-shadow: 0 0 10px rgba(160, 150, 220, 0.8); } #slovo.v1 { color: #aef4ff; box-shadow: 0 0 10px #19e3ff; } #slovo.v2 { color: #ffc2d6; box-shadow: 0 0 10px #ff3d7f; }
+body:has(#slovo.vidno) #podskazka { visibility: hidden; } /* класс, не [style*=…]: с условием на style любая правка style на странице заставляла пересчитать стиль body, каждый кадр боя */ #slovo.v0 { color: #e6e3ff; box-shadow: 0 0 10px rgba(160, 150, 220, 0.8); } #slovo.v1 { color: #aef4ff; box-shadow: 0 0 10px #19e3ff; } #slovo.v2 { color: #ffc2d6; box-shadow: 0 0 10px #ff3d7f; }
 .plus { position: absolute; transform: translate(-50%, -50%); font-size: 19px; font-weight: 900; animation: plus 0.7s ease-out forwards; }
 .plus.v1 { color: #e6fbff; text-shadow: 0 0 6px #19e3ff, 0 0 12px #19e3ff, 0 1px 2px #000; } .plus.v2 { color: #ffb3cb; text-shadow: 0 0 6px #ff3d7f; }
 @keyframes plus { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); } }
@@ -556,7 +556,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(.sil, .svzn) { visibility: hidden; } /* полоса сил в первом бою видна (описание, раздел 10, 5) */
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i></i></div>
-<script src="proba.js?b=682ad16"></script><script>try { if (localStorage.getItem('neon_zast_tiho') !== '0') document.documentElement.classList.add('tiho'); /* меню «вся сеть» включено всем: тихая заставка и на первом запуске после обновления; '0' ставит игра, если меню на этом телефоне выключено */ } catch (_) {} try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
+<script src="proba.js?b=3472361"></script><script>try { if (localStorage.getItem('neon_zast_tiho') !== '0') document.documentElement.classList.add('tiho'); /* меню «вся сеть» включено всем: тихая заставка и на первом запуске после обновления; '0' ставит игра, если меню на этом телефоне выключено */ } catch (_) {} try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- телефон без побед: заставка тёмная, дальше темнота (nachalo.js) --><!-- проба блока: свой прогресс по адресу ?etalon=1 -->
 <script>try { const v = (localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); if (v === 'en' || v !== 'ru' && !/^ru/i.test(navigator.language)) document.querySelector('#zagruzka b').textContent = 'NEON'; } catch (_) {}</script><!-- заставка до загрузки строк: английскому игроку сразу латиницей (yazyk.js) -->
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); // установка на Android и игра без сети
@@ -572,6 +572,8 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 </script>
 <script>
 // Печати выкладок (tools/web/svob_zapas.py): две разные — файлы пришли из разных выкладок. Берём все файлы мимо запаса и открываем заново, до трёх раз. Бой не прерываем: только с дома.
+// Ошибка запуска «нет сети»: файл не дошёл. Всё остальное при запуске может быть несвежим соседом из запаса (новый файл зовёт то, чего в старом нет) — лечится только свежими файлами.
+window.__netSeti = function (e) { return navigator.onLine === false || !(e instanceof SyntaxError) && /module|fetch|load failed|network/i.test(String(e && e.message || e)); };
 window.__svezho = function () { var u = performance.getEntriesByType('resource').map(function (r) { return r.name; }).filter(function (x) { return x.indexOf(location.origin) === 0 && /\.(js|json|css)(\?|$)/.test(x) && !/three\.module/.test(x); });
   var gotovo = function () { location.reload(); }; setTimeout(gotovo, 15000);
   return Promise.all([location.href].concat(u).map(function (x) { return fetch(x, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {}); })).then(gotovo, gotovo); };
@@ -582,7 +584,7 @@ window.__svezho = function () { var u = performance.getEntriesByType('resource')
     clearInterval(T); try { sessionStorage.setItem(K, n + 1); } catch (_) { return; } setTimeout(window.__svezho, 1000 + 2000 * n); }, 500); })();
 </script>
 <script type="module">
-const v = new URLSearchParams(location.search).get('v') || Date.now();
+const v = new URLSearchParams(location.search).get('v') || '3472361';
 // Все файлы игры просим сразу, а не по одному: main.js зовёт их цепочкой, и каждый ждал предыдущего (70 раз туда и обратно — на задержке 150 мс 13 с заставки).
 // Нового файла нет в списке — игра работает, только открывается дольше; список сверяет шаг svob_zaranee. S — с ?v=, B — без. Одно имя на строке, по алфавиту: два новых файла из разных веток не сталкиваются.
 const slova = t => t.trim().split(/\s+/);
@@ -714,80 +716,87 @@ urovni_17.json
 vid_broska.js
 glavnyj_igry.js
 rezhimy/vhod.js
+menyu_v_igre.js
+itog_igry.js
+yadro_lopaet.js
+menyu/menyu.js
+menyu/set.js
+menyu/razmetka.js
+menyu/set.webp
 `;
 const B = `../../zaplyv/three.module.min.js
-blok.js?b=682ad16
-dom.js?b=682ad16
-dom_neba_dannye.js?b=682ad16
-druzya.js?b=682ad16
-imena.js?b=682ad16
-ishod.js?b=682ad16
-karty.js?b=682ad16
-koloda.js?b=682ad16
-ekran_glavnyj.js?b=682ad16
-glavnyj_igry.js?b=682ad16
-menyu_v_igre.js?b=682ad16
-nastrojki_igry.js?b=682ad16
-projdennye_igry.js?b=682ad16
-ekran_projdennye.js?b=682ad16
-ekran_nastrojki.js?b=682ad16
-itog_igry.js?b=682ad16
-otzyv.js?b=682ad16
-zamok.js?b=682ad16
-final_igry.js?b=682ad16
-final_zalp80.js?b=682ad16
-ekran_itog.js?b=682ad16
-yadro_lopaet.js?b=682ad16
-posled_liniya.js?b=682ad16
-ekran_igry.js?b=682ad16
-ekran_igry_sceny.js?b=682ad16
-dvoih.js?b=682ad16
-polya_dvoih.js?b=682ad16
-ekran_dvoih.js?b=682ad16
-ekran_s_kem.js?b=682ad16
-holst_ekranov.js?b=682ad16
-kletka.js?b=682ad16
-pole.js?b=682ad16
-merka.js?b=682ad16
-natyag.js?b=682ad16
-nebo_dyra.js?b=682ad16
-nebo_igroka.js?b=682ad16
-nebo_mir.js?b=682ad16
-pochta.js?b=682ad16
-pryamo.js?b=682ad16
-schet.js?b=682ad16
-sim.js?b=682ad16
-ssylki.js?b=682ad16
-stavka.js?b=682ad16
-strazhi.js?b=682ad16
-sverhnovaya.js?b=682ad16
-sverka.js?b=682ad16
-svyaz.js?b=682ad16
-teksty.js?b=682ad16
-um.js?b=682ad16
-urovni.js?b=682ad16
-utro.js?b=682ad16
-vhody.js?b=682ad16
-zakony_polya.js?b=682ad16
-vertushka.js?b=682ad16
-vertushka_polya.js?b=682ad16
-kasanie.js?b=682ad16
-znaki_nabor.js?b=682ad16
-rezhimy/vid.js?b=682ad16
-rezhimy/karta_seti.js?b=682ad16
-rezhimy/tkan_rezhima.js?b=682ad16
-tkan_polya.js?b=682ad16
-pauza2/staraya/pauza.js?b=682ad16
-pauza2/staraya/cena_palca.js?b=682ad16
-pauza.js?b=682ad16
-cena_palca.js?b=682ad16`;
+blok.js?b=3472361
+dom.js?b=3472361
+dom_neba_dannye.js?b=3472361
+druzya.js?b=3472361
+imena.js?b=3472361
+ishod.js?b=3472361
+karty.js?b=3472361
+koloda.js?b=3472361
+ekran_glavnyj.js?b=3472361
+glavnyj_igry.js?b=3472361
+menyu_v_igre.js?b=3472361
+nastrojki_igry.js?b=3472361
+projdennye_igry.js?b=3472361
+ekran_projdennye.js?b=3472361
+ekran_nastrojki.js?b=3472361
+itog_igry.js?b=3472361
+otzyv.js?b=3472361
+zamok.js?b=3472361
+final_igry.js?b=3472361
+final_zalp80.js?b=3472361
+ekran_itog.js?b=3472361
+yadro_lopaet.js?b=3472361
+posled_liniya.js?b=3472361
+ekran_igry.js?b=3472361
+ekran_igry_sceny.js?b=3472361
+dvoih.js?b=3472361
+polya_dvoih.js?b=3472361
+ekran_dvoih.js?b=3472361
+ekran_s_kem.js?b=3472361
+holst_ekranov.js?b=3472361
+kletka.js?b=3472361
+pole.js?b=3472361
+merka.js?b=3472361
+natyag.js?b=3472361
+nebo_dyra.js?b=3472361
+nebo_igroka.js?b=3472361
+nebo_mir.js?b=3472361
+pochta.js?b=3472361
+pryamo.js?b=3472361
+schet.js?b=3472361
+sim.js?b=3472361
+ssylki.js?b=3472361
+stavka.js?b=3472361
+strazhi.js?b=3472361
+sverhnovaya.js?b=3472361
+sverka.js?b=3472361
+svyaz.js?b=3472361
+teksty.js?b=3472361
+um.js?b=3472361
+urovni.js?b=3472361
+utro.js?b=3472361
+vhody.js?b=3472361
+zakony_polya.js?b=3472361
+vertushka.js?b=3472361
+vertushka_polya.js?b=3472361
+kasanie.js?b=3472361
+znaki_nabor.js?b=3472361
+rezhimy/vid.js?b=3472361
+rezhimy/karta_seti.js?b=3472361
+rezhimy/tkan_rezhima.js?b=3472361
+tkan_polya.js?b=3472361
+pauza2/staraya/pauza.js?b=3472361
+pauza2/staraya/cena_palca.js?b=3472361
+pauza.js?b=3472361
+cena_palca.js?b=3472361`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 for (const f of ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => x + '?v=' + v)]) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}); continue; }
-  const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
+  const l = document.createElement('link'); if (js) l.rel = 'modulepreload'; else if (/\.webp\?/.test(f)) { l.rel = 'preload'; l.as = 'image'; } else { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = f; document.head.appendChild(l); }
 // Не дошёл файл самой игры: открываем заново сами, до двух раз; потом зовём коснуться. Без этого заставка висела вечно.
 const N = 'neon_zagr', n = () => +(sessionStorage.getItem(N) || 0), zanovo = () => location.reload();
 import('./main.js?v=' + v).then(() => sessionStorage.removeItem(N), e => { document.getElementById('oshibka').textContent += (e && e.message || e) + '\n'; const z = document.getElementById('zagruzka'); if (!z || window.__neon) return; const k = n(); sessionStorage.setItem(N, k + 1);
-  if (k < 2) { setTimeout(e instanceof SyntaxError ? window.__svezho : zanovo, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', zanovo, { once: true }); });
+  if (k < 2) { setTimeout(window.__netSeti(e) ? zanovo : window.__svezho, 1000 + 1500 * k); return; } sessionStorage.removeItem(N); const p = document.createElement('p'); p.textContent = z.querySelector('b').textContent === 'NEON' ? 'No connection. Tap to try again' : 'Нет связи. Коснись, чтобы попробовать ещё раз'; z.classList.add('sboj'); z.appendChild(p); z.addEventListener('click', window.__netSeti(e) ? zanovo : window.__svezho, { once: true }); });
 </script>
 </body>
 </html>

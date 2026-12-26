@@ -1,8 +1,5 @@
-// Вид сети меню: одна картина вселенной (set.webp), свет моих побед поверх и узлы-бои точками.
-// Телефону легко: один проход по экрану, три чтения картины, свет лежит на маленькой карте.
-const VS = `#version 300 es
-in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
-const FS = `#version 300 es
+const VS=`#version 300 es
+in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;const FS=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;
 uniform sampler2D T,L;uniform vec4 cam;uniform float t,gas,shir;uniform vec3 dom,rod,vsp;uniform vec4 w[6],sv,put;uniform vec2 sv2;
 uniform vec3 c0,c1,c2,c3,s1,s2,s3,dr,vr,zov;
@@ -45,7 +42,8 @@ void main(){
     if(tv<.9){vec2 nd=normalize(p-rod.xy+1e-5);float k1=textureLod(T,vec2(.5,.45)+nd*(.1+px*.0011-tv*.22)+vec2(-nd.y,nd.x)*px*.0004,2.3).r,kl=(.2+1.5*k1*(.5+1.9*k1))*(.72+1.7*m); // первые доли секунды: сплошные рваные клубы и струи от центра, ячеек сети ещё нет
     gz=mix(kl,gz,smoothstep(.18,.9,tv));}
     vec3 ob=mix(mix(vec3(1.,.886,.66),vec3(1.,.54,.235),smoothstep(.12,.62,a1)),vec3(.48,.17,.84),smoothstep(.55,1.25,a1)); // облако: тёплая сердцевина, рыжее тело, лиловый край
-    c+=vsp.x*(mix(ob,zl,smoothstep(.7,1.7,tv))*v*1.15*exp(-a1*a1*2.2)*(.16+gz*2.3)*(1.+1.6*exp(-pow((a1-.55)/.22,2.))*gz)+vec3(1.)*exp(-tv*5.)*1.6*exp(-a2*a2*3.)+vec3(1.,.55,.26)*exp(-tv*9.)*.8*exp(-px*px/(260.*260.))+vec3(1.,.9,.7)*exp(-tv*2.6)*.6*exp(-px*px/(60.*60.+tv*7e4))*(.55+1.6*m2)+vec3(.48,.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
+    c+=vsp.x*(mix(ob,zl,smoothstep(.7,1.7,tv))*v*1.15*exp(-a1*a1*2.2)*(.16+gz*2.3)*(1.+1.6*exp(-pow((a1-.55)/.22,2.))*gz)+vec3(1.)*exp(-tv*5.)*1.6*exp(-a2*a2*3.)+vec3(1.,.55,.26)*exp(-tv*9.)*.8*exp(-px*px/(260.*260.))+vec3(1.,.9,.7)*exp(-tv*2.6)*.6*exp(-px*px/(60.*60.+tv*7e4))*(.55+1.6*m2)+vec3(.48,\
+.36,1.)*.5*smoothstep(.1,.8,tv)*exp(-a3*a3*5.)*(.12+x*1.6));
     float R=(30.+560.*(1.-exp(-tv*1.25)))*(1.+.12*ng);                 // ударная волна: кольцо уходит за край экрана, за ним второе; от ядра лучи
     float ko=exp(-pow((px-R)/(7.+R*.05),2.)),lu=gz*2.4*exp(-px/(50.+520.*(1.-exp(-tv*1.5))))*smoothstep(1.5,.8,a1); // вместо прямых лучей светятся сами нити сети
     c+=vsp.x*step(.015,tv)*(zl*ko*.45*(.35+gz*2.2)*exp(-tv*1.05)+mix(vec3(1.,.9,.72),zl,.6)*lu*.9*exp(-tv*1.5));
@@ -54,13 +52,11 @@ void main(){
   c*=1.-gas*.75;
   float vin=1.-.32*dot(v-.5,v-.5)*2.;
   o=vec4(c*vin,1.);
-}`;
-const VP = `#version 300 es
+}`;const VP=`#version 300 es
 in vec4 a;in vec3 b;uniform vec4 cam;uniform vec2 ek;uniform float t;out vec3 q;out float fa;
 void main(){vec2 s=(a.xy-cam.xy)/cam.z;gl_Position=vec4(s.x*2.,-s.y*2./cam.w,0.,1.);
   fa=fract(sin(dot(a.xy,vec2(12.9898,78.233)))*43758.5453)*6.283;
-  float k=b.x>1.5&&b.x<2.5?1.+.08*sin(t*2.2):1.+.05*sin(t*.9+fa);gl_PointSize=a.z*ek.x/cam.z*a.w*k;q=b;}`;
-const FP = `#version 300 es
+  float k=b.x>1.5&&b.x<2.5?1.+.08*sin(t*2.2):1.+.05*sin(t*.9+fa);gl_PointSize=a.z*ek.x/cam.z*a.w*k;q=b;}`;const FP=`#version 300 es
 precision highp float;in vec3 q;in float fa;out vec4 o;uniform float t,gas;uniform vec3 c2,c3,s2,s3,vr,dr,ya;
 void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.8+fa);vec3 c;
   float luch=pow(abs(cos(atan(d.y,d.x)*3.+fa)),14.)*exp(-r*5.)*.5;                                   // узел не шарик: от ядра идут лучи
@@ -73,70 +69,20 @@ void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),a=0.,dy=.88+.12*sin(t*.
   else if(q.x>5.5){float hb=pow(.5+.5*sin(t*1.5),4.);c=mix(mix(vr,s2,.45),s3,exp(-r*r*40.));a=exp(-r*r*34.)*.9+exp(-r*r*5.)*(.18+.25*hb)+exp(-pow((r-.5-.12*hb)/.05,2.))*(.22+.3*hb);} // ближний страж спит, но у него бьётся сердце
   else if(q.x>4.5){c=mix(vec3(.55,.45,1.),vec3(.9,.88,1.),exp(-r*r*8.));a=exp(-r*r*9.)*q.y;}                // пыль взрыва
   else{c=mix(vr,vec3(1.,.9,.84),exp(-r*r*70.));a=exp(-r*r*50.)*1.25+exp(-r*r*7.)*(.46+.14*sin(t*2.2))+luch;}  // зовёт
-  a*=smoothstep(1.,.75,r)*(1.-gas*.8);o=vec4(c*a,a);}`;
-
-const prog = (g, vs, fs) => { const p = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(k); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return p; };
-const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
-
-export async function sozdatSet(holst, K, kartina) {
-  const g = holst.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-  if (!g) throw new Error('нет webgl2');
-  const U = (p, n) => g.getUniformLocation(p, n), img = new Image(); img.src = kartina; await img.decode();
-  // карта света: красный — мой свет, зелёный — свет друга
-  const LW = K.svet.karta, kh = document.createElement('canvas'); kh.width = LW; kh.height = LW * 2; const kx = kh.getContext('2d');
-  // Всё, что живёт в видеочипе. iPhone может забрать чип (игра в фоне, мало памяти): вернул — собираем заново, иначе сеть осталась бы чёрной до перезапуска
-  let P, Q, kv, tb, T, L, pyatnaByli = [], tochkiByli = [];
-  const sobrat = () => {
-    P = prog(g, VS, FS); Q = prog(g, VP, FP); tb = g.createBuffer();
-    kv = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, kv); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
-    T = g.createTexture(); g.bindTexture(g.TEXTURE_2D, T);
-    g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
-    L = g.createTexture(); g.bindTexture(g.TEXTURE_2D, L);
-    for (const n of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, n, g.CLAMP_TO_EDGE);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
-  };
-  sobrat(); let ubrano = false;
-  holst.addEventListener('webglcontextlost', e => { if (!ubrano) e.preventDefault(); }); // preventDefault: чип можно вернуть; убранному меню он не нужен
-  holst.addEventListener('webglcontextrestored', () => { if (ubrano) return; sobrat(); A.svet(pyatnaByli); A.tochki(tochkiByli); });
-  const A = { volny: [], gas: 0, dom: [0.5, 1.5], zov: [0, 0, 0], W: 1, H: 1, rod: [0, 0, -1] /* место взрыва и радиус фронта; меньше нуля — сеть открыта вся */, vsp: [0, 0, 0] /* вспышка, искра в темноте, секунд от касания */ };
-  A.razmer = (w, h, dpr) => { holst.width = Math.round(w * dpr); holst.height = Math.round(h * dpr); A.W = w; A.H = h; A.dpr = dpr; };
-  // pyatna: [x, y, радиус, канал 0|1, сила]
-  A.svet = pyatna => {
-    pyatnaByli = pyatna;
-    kx.globalCompositeOperation = 'source-over'; kx.fillStyle = '#000'; kx.fillRect(0, 0, LW, LW * 2); kx.globalCompositeOperation = 'lighter';
-    for (const [x, y, r, k, s] of pyatna) { if (r <= 0) continue; const X = x * LW, Y = y * LW, R = r * LW, gr = kx.createRadialGradient(X, Y, 0, X, Y, R), c = k ? '0,255,0' : '255,0,0'; gr.addColorStop(0, `rgba(${c},${0.6 * s})`); gr.addColorStop(0.5, `rgba(${c},${0.3 * s})`); gr.addColorStop(1, `rgba(${c},0)`); kx.fillStyle = gr; kx.fillRect(X - R, Y - R, R * 2, R * 2); }
-    g.bindTexture(g.TEXTURE_2D, L); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, kh);
-  };
-  // tochki: [x, y, размер в мире, рост 0…1, вид 0 спит | 1 мой | 2 зовёт | 3 друг | 4 я, страж 0|1, вспышка 0…1]
-  let nt = 0; A.tochki = t => { tochkiByli = t; nt = t.length; g.bindBuffer(g.ARRAY_BUFFER, tb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(t.flat()), g.DYNAMIC_DRAW); };
-  A.volna = (x, y, sila = 1, skor = K.volna.skor, zhizn = K.volna.zhizn) => { A.volny.push({ x, y, r: 0.0001, sila, skor, zhizn, t: 0 }); if (A.volny.length > 5) A.volny.shift(); };
-  A.palec = null; // [x, y] в мире: свет под пальцем
-  const C = K.cvet, cv = n => rgb(C[n]);
-  A.ris = (cam, t, dt) => {
-    if (g.isContextLost()) return;
-    g.viewport(0, 0, holst.width, holst.height); g.disable(g.BLEND); g.useProgram(P);
-    g.bindBuffer(g.ARRAY_BUFFER, kv); const la = g.getAttribLocation(P, 'a'); g.enableVertexAttribArray(la); g.vertexAttribPointer(la, 2, g.FLOAT, false, 0, 0);
-    g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, T); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, L);
-    g.uniform1i(U(P, 'T'), 0); g.uniform1i(U(P, 'L'), 1);
-    const c4 = [cam.x, cam.y, cam.s, A.H / A.W];
-    g.uniform4fv(U(P, 'cam'), c4); g.uniform1f(U(P, 't'), t); g.uniform1f(U(P, 'gas'), A.gas); g.uniform3f(U(P, 'dom'), A.dom[0], A.dom[1], 0);
-    for (const n of ['c0', 'c1', 'c2', 'c3', 's1', 's2', 's3', 'dr', 'vr']) g.uniform3fv(U(P, n), cv(n));
-    g.uniform3fv(U(P, 'zov'), A.zov); g.uniform4fv(U(P, 'put'), A.put || [0, 0, 0, 0]); g.uniform3fv(U(P, 'rod'), A.rod); g.uniform3fv(U(P, 'vsp'), A.vsp); g.uniform1f(U(P, 'shir'), A.W); g.uniform4f(U(P, 'sv'), K.svet.nit[0], K.svet.nit[1], K.svet.dymka, K.svet.kraj); g.uniform2f(U(P, 'sv2'), K.svet.son, 0);
-    const w = new Float32Array(24); let i = 0;
-    A.volny = A.volny.filter(q => (q.t += dt) < q.zhizn);
-    for (const q of A.volny) { q.r += q.skor * dt; w.set([q.x, q.y, q.r, q.sila * (1 - q.t / q.zhizn) ** 1.5], i++ * 4); }
-    if (A.palec && i < 6) w.set([A.palec[0], A.palec[1], 0, K.volna.palec], i * 4);
-    g.uniform4fv(U(P, 'w'), w); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
-    if (!nt) return;
-    g.useProgram(Q); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-    g.bindBuffer(g.ARRAY_BUFFER, tb); const pa = g.getAttribLocation(Q, 'a'), pb = g.getAttribLocation(Q, 'b');
-    g.enableVertexAttribArray(pa); g.vertexAttribPointer(pa, 4, g.FLOAT, false, 28, 0); g.enableVertexAttribArray(pb); g.vertexAttribPointer(pb, 3, g.FLOAT, false, 28, 16);
-    g.uniform4fv(U(Q, 'cam'), c4); g.uniform2f(U(Q, 'ek'), holst.width, holst.height); g.uniform1f(U(Q, 't'), t); g.uniform1f(U(Q, 'gas'), A.gas);
-    for (const n of ['c2', 'c3', 's2', 's3', 'vr', 'dr', 'ya']) g.uniform3fv(U(Q, n), cv(n));
-    g.drawArrays(g.POINTS, 0, nt); g.disableVertexAttribArray(pb);
-  };
-  A.ubrat = () => { ubrano = true; const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); };
-  return A;
-}
-;(globalThis.__sb || (globalThis.__sb = {}))['682ad16'] = 1;
+  a*=smoothstep(1.,.75,r)*(1.-gas*.8);o=vec4(c*a,a);}`;const prog=(g,vs,fs)=>{const p=g.createProgram();for(const[k,s]of[[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const h=g.createShader(k);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(
+h));g.attachShader(p,h)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));return p};const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);export async function sozdatSet(holst,K,kartina){const g=holst.getContext("webgl2",{antialias:false,alpha:false,
+powerPreference:"high-performance"});if(!g)throw new Error("нет webgl2");const U=(p,n)=>g.getUniformLocation(p,n),img=new Image;img.src=kartina;await img.decode();const LW=K.svet.karta,kh=document.createElement("canvas");kh.width=LW;kh.height=LW*2;const kx=kh.getContext("2d");let P,Q,kv,tb,T,L,pyatnaByli=[],
+tochkiByli=[];const sobrat=()=>{P=prog(g,VS,FS);Q=prog(g,VP,FP);tb=g.createBuffer();kv=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,kv);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);T=g.createTexture();g.bindTexture(g.TEXTURE_2D,T);g.texImage2D(g.TEXTURE_2D,0,g.R8,
+g.RED,g.UNSIGNED_BYTE,img);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);L=g.createTexture();g.bindTexture(g.TEXTURE_2D,L);for(const n of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,n,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,
+g.TEXTURE_MIN_FILTER,g.LINEAR)};sobrat();let ubrano=false;holst.addEventListener("webglcontextlost",e=>{if(!ubrano)e.preventDefault()});holst.addEventListener("webglcontextrestored",()=>{if(ubrano)return;sobrat();A.svet(pyatnaByli);A.tochki(tochkiByli)});const A={volny:[],gas:0,dom:[.5,1.5],zov:[0,0,
+0],W:1,H:1,rod:[0,0,-1],vsp:[0,0,0]};A.razmer=(w,h,dpr)=>{holst.width=Math.round(w*dpr);holst.height=Math.round(h*dpr);A.W=w;A.H=h;A.dpr=dpr};A.svet=pyatna=>{pyatnaByli=pyatna;kx.globalCompositeOperation="source-over";kx.fillStyle="#000";kx.fillRect(0,0,LW,LW*2);kx.globalCompositeOperation="lighter";
+for(const[x,y,r,k,s]of pyatna){if(r<=0)continue;const X=x*LW,Y=y*LW,R=r*LW,gr=kx.createRadialGradient(X,Y,0,X,Y,R),c=k?"0,255,0":"255,0,0";gr.addColorStop(0,`rgba(${c},${.6*s})`);gr.addColorStop(.5,`rgba(${c},${.3*s})`);gr.addColorStop(1,`rgba(${c},0)`);kx.fillStyle=gr;kx.fillRect(X-R,Y-R,R*2,R*2)}g.
+bindTexture(g.TEXTURE_2D,L);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,kh)};let nt=0;A.tochki=t=>{tochkiByli=t;nt=t.length;g.bindBuffer(g.ARRAY_BUFFER,tb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(t.flat()),g.DYNAMIC_DRAW)};A.volna=(x,y,sila=1,skor=K.volna.skor,zhizn=K.volna.zhizn)=>{
+A.volny.push({x,y,r:1e-4,sila,skor,zhizn,t:0});if(A.volny.length>5)A.volny.shift()};A.palec=null;const C=K.cvet,cv=n=>rgb(C[n]);A.ris=(cam,t,dt)=>{if(g.isContextLost())return;g.viewport(0,0,holst.width,holst.height);g.disable(g.BLEND);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,kv);const la=g.getAttribLocation(
+P,"a");g.enableVertexAttribArray(la);g.vertexAttribPointer(la,2,g.FLOAT,false,0,0);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,T);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,L);g.uniform1i(U(P,"T"),0);g.uniform1i(U(P,"L"),1);const c4=[cam.x,cam.y,cam.s,A.H/A.W];g.uniform4fv(U(P,
+"cam"),c4);g.uniform1f(U(P,"t"),t);g.uniform1f(U(P,"gas"),A.gas);g.uniform3f(U(P,"dom"),A.dom[0],A.dom[1],0);for(const n of["c0","c1","c2","c3","s1","s2","s3","dr","vr"])g.uniform3fv(U(P,n),cv(n));g.uniform3fv(U(P,"zov"),A.zov);g.uniform4fv(U(P,"put"),A.put||[0,0,0,0]);g.uniform3fv(U(P,"rod"),A.rod);
+g.uniform3fv(U(P,"vsp"),A.vsp);g.uniform1f(U(P,"shir"),A.W);g.uniform4f(U(P,"sv"),K.svet.nit[0],K.svet.nit[1],K.svet.dymka,K.svet.kraj);g.uniform2f(U(P,"sv2"),K.svet.son,0);const w=new Float32Array(24);let i=0;A.volny=A.volny.filter(q=>(q.t+=dt)<q.zhizn);for(const q of A.volny){q.r+=q.skor*dt;w.set(
+[q.x,q.y,q.r,q.sila*(1-q.t/q.zhizn)**1.5],i++*4)}if(A.palec&&i<6)w.set([A.palec[0],A.palec[1],0,K.volna.palec],i*4);g.uniform4fv(U(P,"w"),w);g.drawArrays(g.TRIANGLE_STRIP,0,4);if(!nt)return;g.useProgram(Q);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindBuffer(g.ARRAY_BUFFER,tb);const pa=g.
+getAttribLocation(Q,"a"),pb=g.getAttribLocation(Q,"b");g.enableVertexAttribArray(pa);g.vertexAttribPointer(pa,4,g.FLOAT,false,28,0);g.enableVertexAttribArray(pb);g.vertexAttribPointer(pb,3,g.FLOAT,false,28,16);g.uniform4fv(U(Q,"cam"),c4);g.uniform2f(U(Q,"ek"),holst.width,holst.height);g.uniform1f(U(
+Q,"t"),t);g.uniform1f(U(Q,"gas"),A.gas);for(const n of["c2","c3","s2","s3","vr","dr","ya"])g.uniform3fv(U(Q,n),cv(n));g.drawArrays(g.POINTS,0,nt);g.disableVertexAttribArray(pb)};A.ubrat=()=>{ubrano=true;const e=g.getExtension("WEBGL_lose_context");if(e)e.loseContext()};return A};(globalThis.__sb||(globalThis.
+__sb={}))["3472361"]=1;
