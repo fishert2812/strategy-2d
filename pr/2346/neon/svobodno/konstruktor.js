@@ -16,4 +16,4 @@ baza,blk),{doma,doma2,...ost}=zag,polya={doma,...doma2?{doma2}:{}},rov={},var_={
 p,B*N.K.varianty.myagkij,ser*N.K.varianty.myagkij);var_.tugoj[k]=razdatS(p,B*N.K.varianty.tugoj,ser*N.K.varianty.tugoj)}return{...ost,varianty:var_,pasport:{cel:+B.toFixed(1),...pasport(rov.doma,N.hq_y),prep:{nado:np,...pasportPrep(rov.doma,N)},...rov.doma2?{doma2:{...pasport(rov.doma2,N.hq_y),prep:{
 nado:np,...pasportPrep(rov.doma2,N)}}}:{}}}}export function sobratVse(U,N){return{...U,_:U._+" ЭТОТ ФАЙЛ пишет конструктор (node proby/neon/konstruktor.mjs, числа neon.json → konstruktor): у уровня вместо doma / doma2 — varianty { myagkij, rovnyj, tugoj } и pasport ровного варианта (cel — бюджет по \
 формуле, byudzhet — сумма ничьих искр, planet, pushek, min_mezhdu, kraj). Руками не править.",bloki:U.bloki.map((b,i)=>({...b,urovni:b.urovni.map((u,j)=>postroit(u,{blok:i+1,uroven:j,boss:0},N))})),strazhi:U.strazhi.map((s,q)=>postroit(s,{blok:3*q+4,uroven:0,boss:q+
-1},N))}};(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+1},N))}};(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

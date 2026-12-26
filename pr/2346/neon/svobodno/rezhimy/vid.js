@@ -1,4 +1,4 @@
-import*as THREE from"../../../zaplyv/three.module.min.js";import{sozdatTkanRezhima}from"./tkan_rezhima.js?b=3ec76f1";import{sozdatKartu}from"./karta_seti.js?b=3ec76f1";export const CVET=[[.56,.54,.74],[.1,.89,1],[1,.24,.5]];const SHUM=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.3\
+import*as THREE from"../../../zaplyv/three.module.min.js";import{sozdatTkanRezhima}from"./tkan_rezhima.js?b=5e9c823";import{sozdatKartu}from"./karta_seti.js?b=5e9c823";export const CVET=[[.56,.54,.74],[.1,.89,1],[1,.24,.5]];const SHUM=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.3\
 2);return fract(p.x*p.y);}
 float shum(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return shum(p)*.55+shum(p*2.1+7.)*.3+shum(p*4.3+3.)*.15;}`;const FON=`precision highp float;varying vec2 u;uniform vec2 razm;${SHUM}
@@ -54,4 +54,4 @@ length;sv.g.instanceCount=V.n;for(const o of[pl,sv])for(const k in o.A)o.A[k].ne
 set(tx,ty,0);kop.uniforms.sd.value.set(hoz?0:tx*.004,hoz?0:ty*.004);if(pole&&(tkT||pole.staryj))yarko=Math.min(1,(performance.now()-tkS)/1e3/poyav);kop.uniforms.v.value=(pole?yarko*yarko*(3-2*yarko):1)*(1+V.vsp*1.6)*(1-(V.noch||0))-1;V.noch=0;if(hoz){V.n=0;return}r.render(sc,kam);{const nx=-tx*V.m,ny=ty*
 V.m,dx=nx-V.sdvig[0],dy=ny-V.sdvig[1],z=Math.abs(dx)+Math.abs(dy)<.3?"":`${dx.toFixed(1)}px ${dy.toFixed(1)}px`;if(V.cisla&&V.cisla.style.translate!==z)V.cisla.style.translate=z;V.sdvig=[nx,ny]}V.n=0};V.ubrat=()=>{tkan.stop();if(setM)setM.dispose();if(tkT)tkT.dispose();pl.g.dispose();sv.g.dispose();
 cel.dispose();krai.value.dispose();kv.dispose();for(const m of[pl.m.material,sv.m.material,fonM,kop])m.dispose();if(hoz){for(const o of[pl.m,sv.m,fon])sc.remove(o);return}r.dispose();r.forceContextLoss();r.domElement.remove()};V.fonFormy=()=>{const i=tkT&&tkT.image;return i?i.width/i.height:null};V.
-vidno=v=>{pl.m.visible=sv.m.visible=fon.visible=v};V.razmer();return V};(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+vidno=v=>{pl.m.visible=sv.m.visible=fon.visible=v};V.razmer();return V};(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

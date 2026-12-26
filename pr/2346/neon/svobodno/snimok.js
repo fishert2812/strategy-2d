@@ -8,4 +8,4 @@ m||!tex||gl.isContextLost())return"";try{const buf=new Uint8Array(s.pw*s.ph*4),f
 if(cel)gl.readPixels(0,0,s.pw,s.ph,gl.RGBA,gl.UNSIGNED_BYTE,buf);st.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);let svet=0;for(let i=0;i<buf.length;i+=4*53)svet|=buf[i]|buf[i+1]|buf[i+2];if(!cel||!svet)return"";const t=document.createElement("canvas"),c=document.createElement("canv\
 as"),id=new ImageData(s.pw,s.ph),ryad=s.pw*4;t.width=s.pw;t.height=s.ph;c.width=W;c.height=H;for(let y=0;y<s.ph;y++)id.data.set(buf.subarray((s.ph-1-y)*ryad,(s.ph-y)*ryad),y*ryad);t.getContext("2d").putImageData(id,0,0);const g=c.getContext("2d");g.drawImage(t,s.fx,s.fy,W*s.k,H*s.k,0,0,W,H);g.font="\
 800 17px Inter, system-ui, sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.shadowColor="#000";g.shadowBlur=4;for(const[X,Y,n]of s.chisla)g.fillText(n,X,Y);return m.img=c.toDataURL("image/jpeg",.82)}catch(_){return""}}return{snyat,kartinka}};(globalThis.__sb||(globalThis.
-__sb={}))["3ec76f1"]=1;
+__sb={}))["5e9c823"]=1;

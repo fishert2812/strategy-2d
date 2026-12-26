@@ -85,4 +85,4 @@ g.uniform3fv(U(P,"vsp"),A.vsp);g.uniform1f(U(P,"shir"),A.W);g.uniform4f(U(P,"sv"
 [q.x,q.y,q.r,q.sila*(1-q.t/q.zhizn)**1.5],i++*4)}if(A.palec&&i<6)w.set([A.palec[0],A.palec[1],0,K.volna.palec],i*4);g.uniform4fv(U(P,"w"),w);g.drawArrays(g.TRIANGLE_STRIP,0,4);if(!nt)return;g.useProgram(Q);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindBuffer(g.ARRAY_BUFFER,tb);const pa=g.
 getAttribLocation(Q,"a"),pb=g.getAttribLocation(Q,"b");g.enableVertexAttribArray(pa);g.vertexAttribPointer(pa,4,g.FLOAT,false,28,0);g.enableVertexAttribArray(pb);g.vertexAttribPointer(pb,3,g.FLOAT,false,28,16);g.uniform4fv(U(Q,"cam"),c4);g.uniform2f(U(Q,"ek"),holst.width,holst.height);g.uniform1f(U(
 Q,"t"),t);g.uniform1f(U(Q,"gas"),A.gas);for(const n of["c2","c3","s2","s3","vr","dr","ya"])g.uniform3fv(U(Q,n),cv(n));g.drawArrays(g.POINTS,0,nt);g.disableVertexAttribArray(pb)};A.ubrat=()=>{ubrano=true;const e=g.getExtension("WEBGL_lose_context");if(e)e.loseContext()};return A};(globalThis.__sb||(globalThis.
-__sb={}))["3ec76f1"]=1;
+__sb={}))["5e9c823"]=1;

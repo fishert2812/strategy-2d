@@ -23,4 +23,4 @@ pad=null;return bum},hod:(kod,s)=>KD&&KD.hod(kod,s),prinyat:(kod,vz)=>KD&&KD.pri
 `<small class="vchi" style="color:${z.z[1]}">${K.ik({z:z.z})} ${K.tx(z.t)}${ost!=null?" · "+K.tx(ost>0?"vecher.esche":"vecher.poslednij",{n:ost}):""}</small>`:"",sob(e){if(e.tip==="kamen"&&kam.size){udary.push(e);if(udary.length>8)udary.shift()}if(e.tip==="kleshchi")(F[e.dom]||(F[e.dom]={})).kn={a:Math.
 atan2(e.uy-e.ey,e.ux-e.ex),g:e.g};if(e.tip==="mest"&&e.chto==="kamen"){const hq=GS.yadro&&GS.yadro(e.vlad),o=e.vlad===1&&ruka&&ruka.m.visible?ruka.m.position:hq;pad={x:e.x,y:e.y,x0:o?o.x:null,y0:o?o.y:null};if(e.vlad===1)vRuke(null)}if(!tek||!el||e.tip!==tek.ev)return;srab++;const C=V().vid||{};el.style.
 opacity=1;el.dataset.gorit=srab;el.animate([{filter:`drop-shadow(0 0 16px ${tek.z[1]}) brightness(2)`,scale:C.vspyshka_k||1.3},{filter:`drop-shadow(0 0 6px ${tek.z[1]}) brightness(1.15)`,scale:1}],{duration:(C.vspyshka_s||.6)*1e3,easing:"ease-out"})},konec:()=>tek?[tek.k,srab]:null,tek:()=>tek,sostDuel:()=>KD&&
-KD.sost()}};(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+KD.sost()}};(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

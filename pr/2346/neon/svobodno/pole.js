@@ -24,4 +24,4 @@ b,t);if(q.al<.004)continue;const zh=api.zhizn?api.zhizn(q,t):null;const cv2=zh?z
 g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.R8,g.RED,g.UNSIGNED_BYTE,belo());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.generateMipmap(
 g.TEXTURE_2D);svezhij=false}g.useProgram(prog);g.uniform2f(U.E,W,H);g.uniform1f(U.t,t);g.uniform1f(U.D,D);g.uniform1f(U.K,V.ryad);g.uniform1i(U.S,1);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,dan.subarray(
 0,i*12),g.DYNAMIC_DRAW);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,i);g.bindVertexArray(null);g.activeTexture(g.TEXTURE0)}};return api;function belo(){const c=document.createElement("canvas");c.width=c.height=at.width;const q=c.getContext("2d");q.fillStyle="#000";q.fillRect(0,0,c.width,c.height);q.drawImage(
-at,0,0);return c}};(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+at,0,0);return c}};(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

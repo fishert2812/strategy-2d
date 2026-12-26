@@ -7,4 +7,4 @@ Math.abs(y/r));ro=1.2+t;an=Math.atan2(y,x)}}const s=y/.15,rr=Math.hypot(x,s);if(
 (DK-Math.hypot(x0,y0))*2.4));if(I+M<.006&&ten<=0)continue;if(!kraj)continue;a.push(j*D+i,I*kraj,M*kraj,ro*42,an/(Math.PI*2)*NS+NS*4,ten*(g>0&&y>0?1:1),.9/Math.pow(Math.max(1,ro),1.4),0)}return kd[D]=new Float32Array(a)}export function dyra(o,D){if(!nsh){nsh=new Float32Array(NS*NS);for(let j=0;j<NS;j++)
 for(let i=0;i<NS;i++){const u=i/NS*Math.PI*2;nsh[j*NS+i]=Math.pow(fbm(Math.cos(u)*1.5+9,Math.sin(u)*1.5+4,j/5.5,4)*1.55,2.4)+.12}}const h=holsty(o,D),d=h.im.data,K=kartaD(D),t=o.t||0,my=o.moya||0,ya=o.yark||1;for(let n=0;n<K.length;n+=8){const p=K[n]*4,a=K[n+4]-t*K[n+6]*26&NS-1,c=nsh[(K[n+3]&NS-1)*NS+
 a],v=(K[n+1]+K[n+2]*c*1.25)*ya,kh=my*Math.min(1,Math.max(0,(K[n+3]-62)/50));const r=v*(275-215*kh),g=v*v*95+v*(128+60*kh),b=v*v*v*105+v*(48+190*kh);d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=Math.max(K[n+5]*255,Math.min(255,v*330))}h.x.putImageData(h.im,0,0);return h.c};(globalThis.__sb||(globalThis.__sb={}))["\
-3ec76f1"]=1;
+5e9c823"]=1;

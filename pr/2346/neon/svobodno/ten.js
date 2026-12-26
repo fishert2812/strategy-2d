@@ -14,4 +14,4 @@ min(a.length-1,Math.floor(p*a.length))],dol=f=>zh.filter(f).length/zh.length,okr
 Math.max(0,sxy/Math.sqrt(sxx*syy||1))),ruki:[1,2,3].map(n=>okr(dol(g=>n<3?g[1]===n:g[1]>=3))),vid:Object.fromEntries(VID.slice(0,4).map((k,i)=>[k,okr(dol(g=>g[2]===i)/(1-mimo||1))])),mimo:okr(mimo),povtor:pov.length?okr(pov.filter(g=>g[3]===1).length/pov.length):obr.povtor,otvet:pam.otv[0]>=Z.poter_min?
 okr(pam.otv[1]/pam.otv[0]):obr.otvet,otvet_s:pam.otvT.length?kv(pam.otvT.slice().sort((a,b)=>a-b),.5):obr.otvet_s,iz_yadra:okr(dol(g=>g[4]===1)),raschet:obr.raschet}}export const dolya=(pam,Z)=>{const C=Z.sila,n=pam&&pam.ps||0;return n>=C.partij_min?Math.max(C.dolya_ot,Math.min(C.dolya_do,1-(pam.pob||
 0)/n)):C.dolya};export const fora=(pam,Z,kl="fora")=>pam&&pam[kl]!=null?pam[kl]:Z.sila.nachalo;export const sila=(pam,pobedil,Z,kl="fora")=>{const C=Z.sila,p=dolya(pam,Z);return+Math.max(C.ot,Math.min(C.do,fora(pam,Z,kl)+C.shag*(pobedil?1-p:-p))).toFixed(3)};;(globalThis.__sb||(globalThis.__sb={}))["\
-3ec76f1"]=1;
+5e9c823"]=1;

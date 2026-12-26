@@ -9,4 +9,4 @@ q.g[z]=c;q.L[z]=nov?t:Math.min(t,q.L[z]);q.t=[...q.t,t/(sek.get(z)||obychno)].sl
 c-t)),nov}}const imya=(z,yaz)=>{const i=K.karta(z).imya;return i[yaz]||i.ru};function dom(d,{zanyat,tiho,yaz,slovo,mmss,mirov}){const L=Object.keys(st().L),n=d.n+L.length,r={...d,n,gorit:{...d.gorit},mirov:mirov(n+d.orb.length)};for(const z2 of L)r.gorit[klyuch(z2)]=1;if(zanyat){r.kl+="+"+L.length;return r}
 const{zerno:z,cel:c}=sled(),k=klyuch(z);return{...r,kl:[k,n,(d.zavtra||[]).join("+")].join(),pole:K.karta(z).doma.flatMap(([x,y,,,par,v])=>[{x,y,v:v||0,r:.76},...par?[{x:-x,y:-y,v:v?3-v:0,r:.76}]:[]]),boj:{k,sek:z%5,strazh:false,imya:tiho?"":imya(z,yaz),pod:tiho?"":slovo("cel",{t:mmss(c)}),dolya:0}}}
 const pro=(k,yaz,mmss,slovo)=>{const q=st(),z=zerno(k),t=q.L[z];return{imya:imya(z,yaz),pod:!t?"":q.g[z]?mmss(t)+"  "+slovo("cel",{t:mmss(q.g[z])}):"★  "+mmss(t)}};return{sled,drugoe,cel,itog,dom,pro,moj,zerno,luchshee:z=>st().L[z]??null,skolko:()=>Object.keys(st().L).length,pobil:()=>st().b}};(globalThis.
-__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+__sb||(globalThis.__sb={}))["5e9c823"]=1;

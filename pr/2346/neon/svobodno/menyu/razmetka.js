@@ -31,4 +31,4 @@ pan></button>
 </div>
 
 <div class="list"><div><h2></h2></div></div>
-`;;(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+`;;(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

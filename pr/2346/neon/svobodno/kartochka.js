@@ -1,2 +1,2 @@
 export function sozdat(GS,K){const chist=s=>String(s==null?"":s).replace(/[<>&"]/g,"");return{html(d,kn){const n=Math.max(0,Math.min(3,d.zvezd|0));return`<h1>${chist(d.imya)}</h1><p class="tih">${chist(d.boj)}</p><div class="dkart">${[0,1,2].map(i=>`<span><i class="${i<n?"da":""}">★</i><b>${chist(
-d.usl[i])}</b></span>`).join("")}</div>`+(d.rek||"")+kn("dalshe",K.T.igrat,true)}}};(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+d.usl[i])}</b></span>`).join("")}</div>`+(d.rek||"")+kn("dalshe",K.T.igrat,true)}}};(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

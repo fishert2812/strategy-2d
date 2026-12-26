@@ -10,4 +10,4 @@ max(0,Math.min(1,(F-.92)/.08));if(pf){const Lp=R*(K.konec+K.konec_otst*Math.min(
 R*(.9+1.1*Math.min(1,otst/.35)),K.zoloto,.75*pf)}}if(s&&F>0&&F<1){for(let j=0;j<K.iskra_hvost;j++){const u=F-j*.012;if(u<0)break;const ug=u*TAU,rr=R*K.iskra_r;svet(x,cx+Math.sin(ug)*rr,cy-Math.cos(ug)*rr,R*K.iskra_px*(1-j/K.iskra_hvost),j?K.zoloto:bel,1-j/K.iskra_hvost)}}svet(x,cx,cy,R*K.yadro_c,smes(
 c,K.zoloto,K.teplo*F),1);svet(x,cx,cy,R*K.yadro,bel,1);if(y){const ug=K.disk_ug,sdv=R*(K.disk_sdvig+(1-F)*1.6),dx=Math.cos(ug)*sdv,dyy=Math.sin(ug)*sdv,rd=R*K.disk;x.globalCompositeOperation="source-over";const g=x.createRadialGradient(cx+dx,cy+dyy,rd*.82,cx+dx,cy+dyy,rd);g.addColorStop(0,ca(K.tma,.985));
 g.addColorStop(1,ca(K.tma,0));x.fillStyle=g;x.beginPath();x.arc(cx+dx,cy+dyy,rd,0,TAU);x.fill();x.globalCompositeOperation="lighter";const k=Math.min(1,y/K.yama_poln)*F,ax=cx+dx-Math.cos(ug)*rd,ay=cy+dyy-Math.sin(ug)*rd;svet(x,ax,ay,R*(.35+.5*k),bel,F*F);svet(x,ax,ay,R*(.18+.2*k),bel,F*F)}x.restore()}
-;(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+;(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

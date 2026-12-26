@@ -11,4 +11,4 @@ sektorDalshe(D.sektora,s.st,uch||{})),zk=sk?sk.zakon:s.st>=D.stol.s?s.zakon:null
 return h||""}export function vyzov(V,den){const r=rnd(den*7+13);return{den,stupen:V.ot+Math.floor(r()*(V.do-V.ot+1)),semya:V.semya+den}}export function urokUzla(P,st){const u=P.uroki&&P.uroki.uzly[st];if(u)P.urok=u;else delete P.urok;return!!u}export function chervoUzla(P,st){if(P.chervo&&st<P.chervo.
 s_uzla)delete P.chervo;return!!P.chervo}export function zvezdy(Z,sek,t,poteryano){const norma=Z.norma_s[Math.max(0,(sek||1)-1)]??Z.norma_s[0],bez_poter=!poteryano,bystro=t<=norma;return{n:1+(bez_poter?1:0)+(bystro?1:0),bez_poter,bystro,norma}}export const zvStroka=n=>"★".repeat(n)+"☆".repeat(3-n);
 export function celUzla(P,Sk,st){const s=Sk&&Sk.spisok[Math.floor((st-1)/Sk.po)],mesto=(st-1)%(Sk?Sk.po:1)+1;delete P.cel;if(!s)return null;for(const tip of["uspej","derzhis"]){if(!P[tip]||!s[tip]||!s[tip].mesta.includes(mesto))continue;const{mesta,...u}=s[tip],{_,...o}=P[tip];return P.cel={tip,...o,
-...u}}return null};(globalThis.__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+...u}}return null};(globalThis.__sb||(globalThis.__sb={}))["5e9c823"]=1;

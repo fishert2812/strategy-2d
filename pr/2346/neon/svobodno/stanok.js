@@ -6,4 +6,4 @@ doma,...u.chervo?{chervo:u.chervo}:{},...u.dop?{dop:u.dop}:{},cel:u.cel||null}}e
 gx*gy).fill(0),kl=(x,y)=>{v[Math.min(gy-1,Math.max(0,Math.floor((y+vys/2)/vys*gy)))*gx+Math.min(gx-1,Math.max(0,Math.floor((x+shir/2)/shir*gx)))]++};for(const u of blok.urovni.slice(1))for(const d of u.doma||[]){kl(d[0],d[1]);if(d[4])kl(-d[0],-d[1])}return v}export function shodstvo(a,b){let s=0,na=0,
 nb=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]}return na&&nb?s/Math.sqrt(na*nb):0}export function sitoLica(U,R,P,shir,vys){const n=[],sil=U.bloki.map(b=>siluet(b,shir,vys)),fg=R.sistemy.map(s=>s.figura);fg.forEach((f,i)=>{if(fg.indexOf(f)!==i)n.push(`системы ${fg.indexOf(
 f)+1} и ${i+1}: одна фигура ${f}`)});for(let i=0;i<sil.length;i++)for(let j=i+1;j<sil.length;j++){const s=shodstvo(sil[i],sil[j]);if(s>(j===i+1?P.sosedi:P.lyubye))n.push(`системы ${i+1} и ${j+1}: силуэты похожи на ${Math.round(s*100)} %`)}return{n,sil}};(globalThis.
-__sb||(globalThis.__sb={}))["3ec76f1"]=1;
+__sb||(globalThis.__sb={}))["5e9c823"]=1;

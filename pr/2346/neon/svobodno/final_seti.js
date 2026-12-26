@@ -33,4 +33,4 @@ d/2,V.cy-d/2,d,n2)}catch(_){return}const g=x.createRadialGradient(n2/2,n2/2,n2*.
 cv;y.fillRect(0,0,n2,n2);y.globalCompositeOperation="destination-in";y.fillStyle=g;y.fillRect(0,0,n2,n2);return k})}const ubrat=f=>{if(konec)return;konec=true;if(!skazal)o.vidno();dok.body.classList.remove("finset");okno.classList.remove("est");SE.finalKonec();setTimeout(()=>okno.remove(),300);f&&f()};
 okno.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))kasnulsya()});$(".fpp").addEventListener("click",()=>{if(t<M.szh){t=M.szh-.01;while(gor<n)SE.finalZazhech(++gor)}});$(".fpg").addEventListener("click",()=>ubrat(o.igrat));$(".fpd").addEventListener("click",()=>ubrat(o.domoj));SE.
 finalNachat();requestAnimationFrame(()=>okno.classList.add("est"));return{okno,kadr,ubrat,t:()=>t,zhiv:()=>!konec&&!(tb>9),kasnulsya,pryg:s=>{t=s},sost:()=>({t,tb,gor,n,faza:tb>=0?"vzryv":t>=M.tochka?"tochka":t>=M.tih?"tiho":t>=M.szh?"szhat":t>=M.vse?"vse":"polet"})}};(globalThis.__sb||(globalThis.__sb=
-{}))["3ec76f1"]=1;
+{}))["5e9c823"]=1;
