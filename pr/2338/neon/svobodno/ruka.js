@@ -9,4 +9,4 @@ const O=Z&&Z.sobran;if(!O||e.vlad!==1||e.iz==null||e.isk==null)return null;let g
 return null;g.dano[e.dom]=true;return{noty:O.noty.map((n,i)=>({imya:"sobran"+(i||""),f0:n[0],f1:n[1],dl:n[2],gr:n[3],vid:"triangle",cherez:n[4]||0})),vibro:O.vibro,tryaska:O.tryaska}}const portT={};export function portal(e,t,Z){const O=Z&&Z.portal;if(!O)return null;const moj=e.vlad===1,s=moj?1:2;if(t-
 (portT[s]??-1e9)<O.pauza_s&&t>=portT[s])return null;portT[s]=t;const gr=O.gr*(moj?1:O.chuzhoj_k);return{noty:[{imya:"portal_vhod",f0:O.vhod[0],f1:O.vhod[1],dl:O.vhod[2],gr,vid:"sine"},{imya:"portal_vyhod",f0:O.vyhod[0],f1:O.vyhod[1],dl:O.vyhod[2],gr,vid:"sine",cherez:O.cherez}],kolco:O.kolco,vibro:moj?
 O.vibro:0}}export function pushka(e,Z){const G=Z&&Z.gasit;return G&&e.vlad===1&&e.kto===2?{imya:"gasit",f0:G.ton[0],f1:G.ton[1],dl:G.dl,gr:G.gr,vid:"triangle"}:null}export function zveno(nP,Z){const O=Z&&Z.proshivka;return O?{tryaska:Math.min(O.tryaska_max,O.tryaska*(1+nP)),vibro:O.vibro}:{tryaska:0,
-vibro:0}};(globalThis.__sb||(globalThis.__sb={}))["b975e22"]=1;
+vibro:0}};(globalThis.__sb||(globalThis.__sb={}))["0dd8693"]=1;

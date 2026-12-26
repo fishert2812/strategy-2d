@@ -13,4 +13,4 @@ w*q*w;X.beginPath();v.t.forEach((e,j)=>X[j?"lineTo":"moveTo"](p[0]+(tx*e.v-ty*e.
 for(const q of P){const[p,tx,ty]=kas(L,q.i),g=gl(u*1.15),x=p[0]+(tx*q.v-ty*q.o)*g,y=p[1]+(ty*q.v+tx*q.o)*g,r=q.r*mix(.3,1,g),h=a*gl((u-.35)*2.2);svet(x,y,r*1.2,chuzhoj&&q.kto!==1?"#ff2f66":"#25c8ff",.6*h);svet(x,y,r*.35,"#ffffff",.6*h)}X.restore();return L[k]},vzryv(x,y,s,k=1,c="#cfeeff"){if(s<0||s>
 2.4)return;svet(x,y,(60+900*(1-Math.exp(-5*s)))*k,c,.95*Math.exp(-2.1*s));svet(x,y,(30+300*(1-Math.exp(-6*s)))*k,"#ffffff",Math.exp(-4.5*s));if(k>=1&&s<1.1){X.save();X.globalCompositeOperation="lighter";X.globalAlpha=.55*(1-s/1.1);X.strokeStyle=c;X.lineWidth=3*(1-s/1.1)+.5;X.beginPath();X.arc(x,y,620*
 k*(1-Math.exp(-3*s)),0,7);X.stroke();X.restore()}},kometa(C,f,a=1){if(f<=0||f>=1.12)return;const l=lomanaya(C),h=N.hvost/l.dlina;for(let i=0;i<30;i++){const s=f-i*h/30;if(s<0||s>1)continue;const p=l.v(s),q=1-i/30;svet(p[0],p[1],5+17*q,i?"#8fdcff":"#ffffff",a*q*(i?.42:1))}svet(...l.v(Math.min(1,f)),34,
-"#25c8ff",.6*a*lim((1.12-f)*8))}}};(globalThis.__sb||(globalThis.__sb={}))["b975e22"]=1;
+"#25c8ff",.6*a*lim((1.12-f)*8))}}};(globalThis.__sb||(globalThis.__sb={}))["0dd8693"]=1;

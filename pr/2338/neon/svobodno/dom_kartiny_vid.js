@@ -1,4 +1,4 @@
-import{F3,sozdatPobedu}from"./dom_kartiny_pobeda.js?b=b975e22";const V=`#version 300 es
+import{F3,sozdatPobedu}from"./dom_kartiny_pobeda.js?b=0dd8693";const V=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;const F=`#version 300 es
 precision highp float;out vec4 o;uniform sampler2D dal,dom,p0,p1;uniform vec4 cam,ek,fr,ug,ya,vr,cv,box;uniform vec2 nk[2];uniform sampler2D kr;uniform float mx,per,okno,vzyat,flip,zhil,melko,krup;uniform vec3 lod;uniform vec4 boj,sk[3],dm,ru[4],zo[4];uniform float mut,doma,pole;uniform vec2 tih;uni\
 form vec2 zhar;
@@ -127,4 +127,4 @@ E.moya,void 0,c));zhdet=net.length>1||!p.gotov}}let A=null,B=null,Z=null,dolya=0
 min(1,f/.55);dolya*=dolya*(3-2*dolya);rovno=Math.max(0,f*40-39)}}else if(!stoit)A=puti.find(p=>p.gotov)||null}const tochno=A&&dolya===0&&odin(A.k,k);if(tochno)Z=null;let a=A&&A.o;const b=B&&B.o;if(!A||pokoj>6&&!tochno){a=zapas;Z=null;dolya=0;const chetko=klyuch===kl;if(!chetko||zapas.mel<1&&pokoj>1){
 if(!stoit){sr+=(dt-sr)*.15;if(sr>.021)hod=Math.max(K.dvizhenie[1],hod-.02)}else sr=.0166;klyuch=kl;tkan(zapas,k,para,nomer,per,okno,sily,polno,stoit?1:hod,E.moya)}}const z=Z?Z.o:a;vtoroj(p2,k,[z,a,b||a],para,okno,[sily[0],sily[1]*(1-E.moya)],imp,t);g.uniform1f(U2("est0"),Z?1:0);g.uniform1f(U2("dolya"),
 dolya);g.uniform1f(U2("rovno"),rovno);g.uniform1f(U2("do_"),E.zazhzheno);g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,kt);g.uniform1i(U2("kr"),3);g.drawArrays(g.TRIANGLES,0,SX*SY*6);E.snimkov=puti.filter(p=>p.gotov).length;E.vsego=puti.length;return zhdet||smes<1};E.gl=g;return E};(globalThis.
-__sb||(globalThis.__sb={}))["b975e22"]=1;
+__sb||(globalThis.__sb={}))["0dd8693"]=1;

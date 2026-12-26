@@ -14,4 +14,4 @@ sobytie(e,d,v){if(e.tip==="sverhnovaya"){const C=GS.CV[e.vlad];if(v)v.snVlad=e.v
 t[i],u=(Math.random()*2-1)*Sl.ugol,sk=Sl.skor[0]+Math.random()*(Sl.skor[1]-Sl.skor[0]),cs=Math.cos(u),sn=Math.sin(u);o.x0=o.x;o.y0=o.y;o.vx=(e.ux*cs-e.uy*sn)*sk;o.vy=(e.uy*cs+e.ux*sn)*sk;o.ug=Math.atan2(o.vy,o.vx);o.f=Sl.forma;o.s0=o.s*Sl.razmer;o.zh=Sl.zhizn*(.6+Math.random()*.8);o.c.setHex(C).lerp(
 tmp.setHex(GS.BELYJ),Math.random()<.25?.6:Sl.bel).multiplyScalar(Sl.svet)}roj.let=roj.n;GS.tryaska(V.tryaska);GS.zvuk("sn_vzryv",V.zvuk.vzryv[0],V.zvuk.vzryv[1],V.zvuk.vzryv[2],V.zvuk.vzryv[3],"triangle");return true}if(e.tip==="sn_iskra"){if(v)v.tolchok=Math.max(v.tolchok,V.tolchok);if(d&&d.m>=zapal)
 zvuk("sn_gul",V.zvuk.gul,V.zvuk.gul[4]);return true}if(e.tip==="sn_spela"){zvuk("sn_gul",V.zvuk.spela);return true}if(e.tip==="sn_zazhglas"){if(d)GS.kolco(d.x,d.y,GS.BELYJ,V.zazh_kolco[0],V.zazh_kolco[1]);zvuk("sn_zazh",V.zvuk.zazh);return true}return false}}};(globalThis.__sb||(globalThis.__sb={}))["\
-b975e22"]=1;
+0dd8693"]=1;

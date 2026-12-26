@@ -15,4 +15,4 @@ g,C[0],C[1],26,`rgba(${ZOLS},${.72+.28*sch})`,2.2+1.6*sch);gorst(S,u,J,[79,68],.
 Math.atan2(P[3][1]-P[2][1],P[3][0]-P[2][0]),.9];telo(S,...YA,16.5,1,80);telo(S,...ON,16.5,2,80);P.forEach(([x,y],i)=>{const moya=i===0||u>t[i]&&naz<.5,vl=moya?1:i===1?0:2;telo(S,x,y,14.5+3*Math.max(0,1-Math.abs(u-(i?t[i]:2.05))/.16),vl,i===0&&u>2.05?1:9);const a=ug[i];g.strokeStyle=vl===1?"#8cecff":
 vl?"#ff86a8":"#c9c6ea";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(x+Math.cos(a)*17,y+Math.sin(a)*17);g.lineTo(x+Math.cos(a)*25,y+Math.sin(a)*25);g.stroke()});const f=pl(d(u,.9,1.2))-pl(d(u,1.55,1.85))+pl(d(u,3.05,3.35))-pl(d(u,3.7,4)),mx=mz(YA[0],ON[0],f),my=mz(YA[1]-25,ON[1]+25,f),h=1+.12*
 Math.sin(u*19);svet(g,mx,my,15,"255,244,214",.75);g.fillStyle="#fff";g.beginPath();g.moveTo(mx,my-9*h);g.quadraticCurveTo(mx+7,my,mx,my+5);g.quadraticCurveTo(mx-7,my,mx,my-9*h);g.fill();for(let i=0;i<3;i++)gorst(S,u,P[i],P[i+1],i?t[i]:2.05,t[i+1]+.06,6,GOL)}};;(globalThis.__sb||(globalThis.__sb={}))["\
-b975e22"]=1;
+0dd8693"]=1;

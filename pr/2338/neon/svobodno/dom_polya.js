@@ -6,4 +6,4 @@ a}return O}export function sozdatPolya(N){const tela={};let kart=null,zhdem=fals
 x.imageSmoothingQuality="high";x.drawImage(i,0,0,w,h);const p=x.getImageData(0,0,w,h).data,D=new Uint8Array(w*h);for(let q=0;q<D.length;q++)D[q]=p[q*4];kart=(u2,v)=>{u2=(u2%1+1)%1*w;v=(v%2+2)%2*w;const a=Math.floor(u2),b=Math.floor(v),f=u2-a,g=v-b,a1=(a+1)%w,y0=b%h*w,y1=(b+1)%h*w;return((D[y0+a]*(1-
 f)+D[y0+a1]*f)*(1-g)+(D[y1+a]*(1-f)+D[y1+a1]*f)*g)/255}};i.onerror=()=>setTimeout(()=>{zhdem=false},5e3);i.src=performance.getEntriesByType("resource").map(r=>r.name).find(a=>a.split("?")[0]===u)||u};let poslT=0;return{telo(k,r){if(tela[k])return tela[k];if(!N.polya[k])return null;if(!kart){if(!zhdem)
 zagruz();return null}const t=performance.now();if(t-poslT<60)return null;const n=Math.ceil(r*N.vynos*2*N.dpr),c=document.createElement("canvas");c.width=c.height=n;c.getContext("2d").putImageData(new ImageData(risunok(N.polya[k],N,n,kart),n,n),0,0);poslT=performance.now();return tela[k]=c}}};(globalThis.
-__sb||(globalThis.__sb={}))["b975e22"]=1;
+__sb||(globalThis.__sb={}))["0dd8693"]=1;

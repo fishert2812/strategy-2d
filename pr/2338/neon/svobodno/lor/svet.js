@@ -1,4 +1,4 @@
-import{rnd}from"../nebo_igroka.js?b=b975e22";const SH=`float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+import{rnd}from"../nebo_igroka.js?b=0dd8693";const SH=`float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float s3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return s3(p)*.5+s3(p*2.1+3.)*.27+s3(p*4.3+7.)*.15+s3(p*8.7)*.08;}`;const PV=`attribute vec4 a;attribute vec4 b;uniform vec2 ek;uniform vec4 c;uniform vec4 v;uniform float szh,dp,mal;varying vec3 K;varying float Y;
 void main(){float e=1.-pow(1.-clamp(v.x*1.25-b.w*.25,0.,1.),2.6),w=c.w+(1.-e)*(2.2+b.w*2.);vec2 u=a.xy*e+vec2(cos(b.w*40.),sin(b.w*40.))*sin(3.14*e)*.42*fract(b.w*91.);u=vec2(u.x*cos(w)-u.y*sin(w),(u.x*sin(w)+u.y*cos(w))*szh);
@@ -41,4 +41,4 @@ P.u("c"),o.px,o.py,o.mas,o.pov);g.uniform4f(P.u("v"),o.vz,o.gt,o.vid,0);g.unifor
 rel);g.drawArrays(g.TRIANGLE_STRIP,0,4)}const pl=o.pole*(1-Math.min(1,Math.max(0,o.hod*6+(o.ras>0?1:0))));if(pl>.01){vzyat(Q,bq,2,["k",2]);const q=boj.q;for(let i=0;i<q.length;i+=4){const n=LAT(q[i],q[i+1],K),s=o.shar,yd=q[i+3],x=o.x+(q[i]/10*o.kletka*(1-s)+n[0]*o.r*s),y=o.y-(q[i+1]/10*o.kletka*(1-s)+
 n[1]*o.r*s),R=(yd?.92:.7)*o.kletka*(1-s)+(yd?8:5)*s*k,vz=yd&&q[i+1]>0?1:0;g.uniform4f(Q.u("c"),x,y,R,2.2);g.uniform4f(Q.u("v"),o.t,i*1.7,pl,Math.min(1,o.udar*(vz?1:.25)));g.uniform1f(Q.u("vl"),q[i+2]);g.uniform1f(Q.u("yd"),yd);g.uniform1f(Q.u("tay"),Math.min(1,s*2.2));g.drawArrays(g.TRIANGLE_STRIP,0,
 4)}}if(o.hod>0&&nk){vzyat(O,bk,7,["n",3],["a",4]);g.uniform3f(O.u("c"),o.x,o.y,o.r);g.uniform4f(O.u("v"),o.hod+(o.hod>=1?1:0),o.posle,o.tish,0);g.uniform4f(O.u("w"),...posl,K.volna_s/3);g.uniform1f(O.u("sp"),o.spin);g.uniform1f(O.u("dp"),D);g.uniform1f(O.u("hs"),K.hod_s);g.uniform1f(O.u("gu"),Math.max(
-.35,Math.min(1,K.sledov/(boj.h.length/7))));g.drawArrays(g.POINTS,0,nk)}};return E};(globalThis.__sb||(globalThis.__sb={}))["b975e22"]=1;
+.35,Math.min(1,K.sledov/(boj.h.length/7))));g.drawArrays(g.POINTS,0,nk)}};return E};(globalThis.__sb||(globalThis.__sb={}))["0dd8693"]=1;

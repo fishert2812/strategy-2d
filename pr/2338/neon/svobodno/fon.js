@@ -46,4 +46,4 @@ kluch,w,h,hw,hh,cy,radius,put);else{if(tkan)tkan.stop();pozzhe=null;yarT=null;sv
 boj&&yarT===1&&impuls(dt);const d=1+Math.sin(chas*V.dyhanie.skorost)*V.dyhanie.razmah;mesto={hw,hh,cy,d};prosto();return prishel},zarevo(renderer,listy,kam){if(!mesto||!listy||!profil){if(mesto)prosto();return false}const u=(zm||(zm=sozdatZm())).uniforms;vid.material=zm;vid.position.set(kam.x,kam.y,
 0);vid.scale.set(mesto.hw*2,mesto.hh*2,1);u.kart.value.set(0,mesto.cy,mesto.hw*2*mesto.d,mesto.hh*2*mesto.d);renderer.getClearColor(u.pusto.value).convertLinearToSRGB();listy.forEach((m,i)=>{u.pyatno.value[i].set(m.position.x,m.position.y,m.scale.x/2,m.scale.y/2);u.cvet.value[i].copy(m.material.color).
 convertLinearToSRGB().multiplyScalar(m.material.opacity)});return true},svet(t,W,H){if(!zm||vid.material!==zm)return false;if(!!zm.defines.SVET!==!!t){if(t)zm.defines.SVET=1;else delete zm.defines.SVET;zm.needsUpdate=true}zm.uniforms.svet.value=t||null;if(t)zm.uniforms.svetK.value.set(1/W,1/H);return!!t}}}
-;(globalThis.__sb||(globalThis.__sb={}))["b975e22"]=1;
+;(globalThis.__sb||(globalThis.__sb={}))["0dd8693"]=1;

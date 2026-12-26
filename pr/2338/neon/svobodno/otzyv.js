@@ -15,4 +15,4 @@ n|0)+1})}function ocenit(n){if(n===ocenka)return;const pervyj=!ocenka;ocenka=n;o
 "button");w.className="nap";w.textContent=T.napisat;w.onclick=list;P.prepend(w)}}function list(){ubrat();L=el("div","otl",document.body);const f=el("div","",L);el("b","",f,ocenka<=3?T.malo:T.mnogo);const t=el("textarea","",f);t.maxLength=K.znakov;t.placeholder=T.pole;const g=el("button","gl",f,T.otpravit),
 z=el("button","bez",f,T.dalshe);g.disabled=true;t.oninput=()=>{g.disabled=!t.value.trim()};z.onclick=konec;L.onclick=e=>{if(e.target===L&&!t.value.trim())konec()};g.onclick=e=>{e.stopPropagation();o.poslat({ocenka,slova:t.value.trim()});f.replaceChildren();el("b","",f,T.spasibo);f.style.justifyContent=
 "center";L.onclick=konec;setTimeout(konec,1400)}}addEventListener("resize",()=>{if(P)mesto()});setInterval(()=>{if(!o.itog()){t0=0;zakryt=false;ubrat();konec();return}if(!t0)t0=performance.now();if(P||L||zakryt||performance.now()-t0<K.cherez_s*1e3)return;zakryt=true;if(nado(K,pam(),o.boev()))polosa()},
-200);return{otkryt:()=>!!P||!!L}};(globalThis.__sb||(globalThis.__sb={}))["b975e22"]=1;
+200);return{otkryt:()=>!!P||!!L}};(globalThis.__sb||(globalThis.__sb={}))["0dd8693"]=1;
