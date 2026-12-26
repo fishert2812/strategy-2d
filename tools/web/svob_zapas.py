@@ -17,6 +17,8 @@ DANNYE = re.compile(r"""(['"])((?:\.\./)?[\w-]+\.(?:json|css))\1""")
 SPISOK = re.compile(r"""(['"])((?:\.\./)?[\w-]+\.js)\1""")
 STOROZH = """<script>
 // Печати выкладок (tools/web/svob_zapas.py): две разные — файлы пришли из разных выкладок. Берём все файлы мимо запаса и открываем заново, до трёх раз. Бой не прерываем: только с дома.
+// Ошибка запуска «нет сети»: файл не дошёл. Всё остальное при запуске может быть несвежим соседом из запаса (новый файл зовёт то, чего в старом нет) — лечится только свежими файлами.
+window.__netSeti = function (e) { return navigator.onLine === false || !(e instanceof SyntaxError) && /module|fetch|load failed|network/i.test(String(e && e.message || e)); };
 window.__svezho = function () { var u = performance.getEntriesByType('resource').map(function (r) { return r.name; }).filter(function (x) { return x.indexOf(location.origin) === 0 && /\\.(js|json|css)(\\?|$)/.test(x) && !/three\\.module/.test(x); });
   var gotovo = function () { location.reload(); }; setTimeout(gotovo, 15000);
   return Promise.all([location.href].concat(u).map(function (x) { return fetch(x, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {}); })).then(gotovo, gotovo); };
@@ -60,8 +62,13 @@ def sdelat(d, sha):
     assert k == 1, "svob_zapas: в index.html нет proba.js"
     s, k = re.subn(r'<script type="module">', lambda m: STOROZH + m[0], s, count=1)
     assert k == 1, "svob_zapas: в index.html нет входа в игру"
-    s, k = re.subn(r"setTimeout\(zanovo,", "setTimeout(e instanceof SyntaxError ? window.__svezho : zanovo,", s, count=1)  # новый файл просит у старого соседа то, чего там нет: игра не встаёт, тоже берём свежее
+    # Новый файл просит у старого соседа то, чего там нет: игра не встаёт. Номер ?v= у выкладки один, и простая перезагрузка берёт тот же плохой файл из запаса,
+    # поэтому при любой ошибке запуска, кроме «нет сети», берём все файлы мимо запаса: и в двух своих попытках, и по касанию игрока (приёмка 26.12, находка 1).
+    # Круга нет: попытки считает сама страница (neon_zagr), после двух ждёт касания.
+    s, k = re.subn(r"setTimeout\(zanovo,", "setTimeout(window.__netSeti(e) ? zanovo : window.__svezho,", s, count=1)
     assert k == 1, "svob_zapas: в index.html нет повтора загрузки"
+    s, k = re.subn(r"addEventListener\('click', zanovo,", "addEventListener('click', window.__netSeti(e) ? zanovo : window.__svezho,", s, count=1)
+    assert k == 1, "svob_zapas: в index.html нет повтора по касанию"
     p.write_text(s, encoding="utf-8")
     ostalos = [f"{f.relative_to(d)}: {m[3]}" for f in d.rglob("*.js") if f.relative_to(d).parts[0] not in BEZ and not f.name.startswith("test_")
                for m in VNUTRI.finditer(f.read_text(encoding="utf-8")) if "three.module" not in m[3]]
