@@ -1,4 +1,8 @@
 // Разметка меню «вся сеть»: слова сюда ставит menyu.js из menyu.json.
+// Две кнопки без слов подписаны для чтения вслух (VoiceOver) на языке игры: язык выбирает yazyk.js, как в main.js.
+const VSLUH = { ru: ['Настройки', 'К моему бою'], en: ['Settings', 'To my battle'] };
+let yaz = 'ru'; try { yaz = (await import(new URL('../yazyk.js' + new URL(import.meta.url).search, import.meta.url).href)).yazyk(localStorage, navigator.language); } catch (_) {} // память закрыта или файла нет — подписи русские, меню живо
+const [NASTROJKI, K_BOYU] = VSLUH[yaz] || VSLUH.ru;
 export const RAZMETKA = `
 <canvas class="set"></canvas>
 <div class="ten v"></div><div class="ten n"></div>
@@ -9,10 +13,10 @@ export const RAZMETKA = `
     <div class="schet"><b class="n"></b><span class="iz"></span></div><div class="nachalo"></div>
     <div class="zag zag_v"></div><div class="zag zag_i"></div>
   </div>
-  <button class="shest" aria-label="Настройки"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M19 8h3M4 18h3M12 18h10"/><circle cx="16.5" cy="8" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg></button>
+  <button class="shest" aria-label="${NASTROJKI}"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M19 8h3M4 18h3M12 18h10"/><circle cx="16.5" cy="8" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg></button>
 </div>
 
-<button class="nazad" aria-label="К моему бою"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffd9a0" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="3"/><path d="M11 2v4M11 16v4M2 11h4M16 11h4"/></svg></button>
+<button class="nazad" aria-label="${K_BOYU}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffd9a0" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="3"/><path d="M11 2v4M11 16v4M2 11h4M16 11h4"/></svg></button>
 
 <div class="niz">
   <div class="pan p_pohod"><button class="gl igrat"><b></b><i></i></button></div>

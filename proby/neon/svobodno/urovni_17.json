@@ -209,12 +209,14 @@
   "_":"уровень-урок говорит своё правило одной строкой над полем (ключ блок.уровень), только первые novichku.podsk_partij партий; гаснет с первым выстрелом",
   "1.2":"Путь закрыт планетой — стреляй с другой",
   "1.3":"Бей из Ядра сквозь свою планету — пропустит",
-  "1.4":"Серый камень гасит искры. Бей в светлый край"
+  "1.4":"Камень гасит искры. Бей в светлый край — отскочат",
+  "1.5":"Сначала отбей розовую планету у своего Ядра"
  },
  "slova_en":{
   "1.2":"A planet blocks the way — shoot from another",
   "1.3":"Shoot from the Core through your planet — it lets sparks pass",
-  "1.4":"Grey stones eat sparks. Bounce off the bright edge"
+  "1.4":"Grey stones eat sparks. Bounce off the bright edge",
+  "1.5":"First win back the pink planet by your Core"
  },
  "slova_do":{
   "_":"до какого события держится строка урока (main.js → urDo): otskok — до первой искры, что от края дошла до чужой планеты; нет ключа — гаснет с первым выстрелом",
