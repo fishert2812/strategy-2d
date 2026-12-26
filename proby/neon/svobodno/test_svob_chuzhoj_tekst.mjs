@@ -15,7 +15,7 @@ import { vkl } from './test_pom_galki.mjs';
 // Без галочки sv_glavnyj стоит прежний дом: дверь во «Вдвоём» — кнопка, имя друга на ней — подпись aria-label.
 const MENYU = vkl('sv_menyu'), DOM = !vkl('sv_glavnyj'), GLAV = DOM ? '#menu [data-m="drug"]' : VDV, MN = '.mn.gotovo:not(.zanyat):not([style*="display: none"])', VMN = [['имя в списке друзей', '.mn .druzya'], ['имя у счёта', '.mn .zag_v'], ['имя у клетки', '.mn .imya:not(.ya)']];
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U0 = process.argv[2] + '?svyaz=vkladki&test=1';
-const ZLO = '<img src=x onerror=v=1>', ZID = 'zz"><img src=x onerror=v=1>'; let provalov = 0, vsego = 0;
+const ZLO = '<img src=x onerror=v=1>', ZID = 'zz"><img src=x onerror=v=1>', DID = 'zlo1'; let provalov = 0, vsego = 0;
 const ok = (t, v, q = '') => { vsego++; if (!v) provalov++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); };
 
 { const S = await import('./svyaz.js'), P = await import('./pryamo.js'), pismo = { imya: ZLO, sch: [ZLO, 2], g: { h: [ZLO] }, n: -1.5, est: true, net: null }, chisto = m => m && !/[<>]/.test(JSON.stringify(m)) && m.imya.includes('img src=x') && m.sch[1] === 2 && m.n === -1.5 && m.est === true && m.net === null;
@@ -54,9 +54,9 @@ const pozvat = async p => { await vdvoem(p); await vid(p, 'D1 D2 D5', 15000); aw
 
 // 2 и 3. Память, ссылка и сами экраны: одна вкладка, друга за ней нет.
 async function pamyat(lom) { const c = await novyj(), V = await c.newPage(), osh = [], M = {}; V.on('pageerror', e => osh.push(e.message)); await slomat(V, lom);
-  await V.addInitScript(([zlo, zid]) => { if (localStorage.getItem('neon_druzyav')) return; for (const k of ['neon_druzyav', 'neon_druzya']) localStorage.setItem(k, JSON.stringify([{ id: zid, im: 1, imya: zlo }])); /* второй ключ — для прежнего дома: он читает друзей без ?profil */ localStorage.setItem('s2d-hran:s2d-neon/u/' + zid + '/s', JSON.stringify({ v: 1, t: Date.now() })); }, [ZLO, ZID]);
-  await V.goto(U0 + '&profil=v&drug_id=dobav1&imya=' + encodeURIComponent(ZLO)); await glavnyj(V, 60000);
-  await V.evaluate(zid => new BroadcastChannel('s2d-neon').postMessage({ t: 's2d-neon/u/' + zid + '/s', m: { v: 1, t: Date.now() } }), ZID); // записка «я тут» без имени: имя остаётся тем, что лежит в памяти
+  await V.addInitScript(([zlo, zid, did]) => { if (localStorage.getItem('neon_druzyav')) return; for (const k of ['neon_druzyav', 'neon_druzya']) localStorage.setItem(k, JSON.stringify([{ id: zid, im: 1, imya: zlo }, { id: did, im: 1, imya: zlo }])); /* номер с разметкой игра обязана выбросить при запуске; второй ключ — для прежнего дома: он читает друзей без ?profil */ for (const q of [zid, did]) localStorage.setItem('s2d-hran:s2d-neon/u/' + q + '/s', JSON.stringify({ v: 1, t: Date.now() })); }, [ZLO, ZID, DID]);
+  await V.goto(U0 + '&profil=v&drug_id=dobav1&imya=' + encodeURIComponent(ZLO)); await glavnyj(V, 60000); await mesto(V, M, 'ссылка «Добавь меня»: вопрос игроку', '.pzv'); await V.tap('.pzv [data-k="igrat"]');
+  await V.evaluate(q => { for (const id of q) new BroadcastChannel('s2d-neon').postMessage({ t: 's2d-neon/u/' + id + '/s', m: { v: 1, t: Date.now() } }); }, [ZID, DID]); // записка «я тут» без имени: имя остаётся тем, что лежит в памяти
   if (MENYU) await mestaMenyu(V, M, 'память: '); else if (DOM) { M.podpis = await zhdi(V, s => /img src=x/.test(document.querySelector(s).getAttribute('aria-label') || ''), GLAV, 10000); await mesto(V, M, 'память: прежний дом', '#menu', { net: true }); } else await mesto(V, M, 'память: главный экран, «… в сети»', VDV, { est: 'в сети' }); M.imena = await V.evaluate(() => window.__onlajn.DR.spisok().map(d => d.imya));
   await vdvoem(V); await vid(V, 'D3 D2 D4'); /* D4 — меню зовёт друга в сети сразу */ await mesto(V, M, 'память: «Вдвоём», имя друга', EK + ' .im');
   await V.tap(EK + ' [data-k="imya"]'); await V.waitForSelector(SK + ' .dr[data-k="drug"]'); await mesto(V, M, 'память и ссылка: «С кем играть», список', SK + ' .sp'); M.nomera = await V.evaluate(s => [...document.querySelectorAll(s + ' .dr[data-k="drug"]')].map(q => q.dataset.n), SK);
@@ -115,9 +115,9 @@ async function vdvoyom(lom) { const c = await novyj(); await c.addInitScript(HRA
 const mesta = M => Object.entries(M).filter(([, q]) => q && typeof q === 'object' && 'img' in q && 'est' in q), cel = x => Number.isInteger(x) && x >= 0, chislaLi = z => Object.entries(z).every(([k, q]) => k === 'posl' || (k === 'p' ? Object.values(q).every(p => p.s.every(cel) && p.b.every(e => e.every(Number.isInteger))) : Array.isArray(q) && q.every(cel)));
 const chestno = (r, chto) => { for (const [im, q] of mesta(r.M)) ok(`${im}: текстом, без картинок и кода`, q.est && !q.img && !q.v, q); ok(`${chto}: во всём документе чужих картинок и обработчиков нет, код не запускался`, r.M.vsego && !r.M.vsego.img && !r.M.vsego.v, r.M.vsego); ok(`${chto}: ошибок страницы нет`, !r.osh.length, r.osh); };
 
-const p = await pamyat(null); chestno(p, 'память и экраны'); ok('проверено мест показа в памяти и экранах', mesta(p.M).length === (MENYU ? 20 : 14), mesta(p.M).map(q => q[0]));
+const p = await pamyat(null); chestno(p, 'память и экраны'); ok('проверено мест показа в памяти и экранах', mesta(p.M).length === (MENYU ? 21 : 15), mesta(p.M).map(q => q[0]));
 ok('список друзей отдаёт имена без угловых скобок и кавычек', p.M.imena.length === 2 && p.M.imena.every(s => !/[<>"']/.test(s) && /img src=x/.test(s)), p.M.imena);
-ok('номер друга с разметкой цел в атрибуте, наружу не вышел', p.M.nomera.includes(ZID) && p.M.ubrat === ZID && p.M.nomerSam === ZID, [p.M.nomera, p.M.ubrat, p.M.nomerSam]);
+ok('номер с разметкой из памяти выброшен, на экране, который получил его прямо, он цел в атрибуте', p.M.nomera.sort().join() === 'dobav1,' + DID && p.M.nomera.includes(p.M.ubrat) && p.M.nomerSam === ZID, [p.M.nomera, p.M.ubrat, p.M.nomerSam]);
 ok('своё имя с кавычкой осталось значением поля', !!p.M.moe && p.M.moe.znach.includes(ZLO + '"') && !p.M.moe.lishnih, p.M.moe);
 
 const r = await vdvoyom(null); chestno(r, 'игра вдвоём'); ok('проверено мест показа в игре вдвоём', mesta(r.M).length === (MENYU ? 16 : 13), mesta(r.M).map(q => q[0]));
@@ -132,10 +132,10 @@ if (MENYU) { ok('меню показало друга в сети — и из п
   const s = await schetPamyat(); ok('память: меню, счёт пары с разметкой в записи — целые числа, кода и картинок нет', s.t.includes('Давид') && s.cifry === '0 : 2' && !s.img && !s.v, s); }
 
 if (!process.env.BEZ_SAMO) {
-  const sp = await pamyat(LOM_EKR).catch(e => ({ upal: e.message, M: {} })), REZ = /D3|D7|D9: «Ждём|меню само: имя у/, sami = M => mesta(M).filter(([im]) => /^(экран|плашка|меню само)/.test(im)); // три места меню рисуются разом, сработавший код засчитан первому из них; имя на «Вдвоём» режется до 12 знаков: картинка встаёт, код в неё не влезает
+  const sp = await pamyat({ ...LOM_EKR, 'druzya.js': [['/^[a-z0-9]{1,24}$/', '/./']] }).catch(e => ({ upal: e.message, M: {} })), REZ = /D3|D7|D9: «Ждём|меню само: имя у/, sami = M => mesta(M).filter(([im]) => /^(экран|плашка|меню само)/.test(im)); // три места меню рисуются разом, сработавший код засчитан первому из них; имя на «Вдвоём» режется до 12 знаков: картинка встаёт, код в неё не влезает
   const slepyeP = sami(sp.M).filter(([im, q]) => !(q.img > 0 && (REZ.test(im) || q.v === 1))).map(q => q[0]);
   ok('самопроверка А: без чистки экранов каждый экран сам пропускает разметку, а где текст не режется — и код', !sp.upal && sami(sp.M).length === (MENYU ? 13 : 10) && !slepyeP.length, sp.upal || [slepyeP, sp.M]);
-  ok('самопроверка А: без чистки экранов номер друга из памяти выходит из атрибута', !sp.upal && sp.M['память и ссылка: «С кем играть», список'].img > 0 && sp.M['память: «С кем играть», строка «Убрать»'].img > 0, sp.upal || sp.M);
+  ok('самопроверка А: без чистки экранов и без проверки номера номер друга из памяти выходит из атрибута', !sp.upal && sp.M['память и ссылка: «С кем играть», список'].img > 0 && sp.M['память: «С кем играть», строка «Убрать»'].img > 0, sp.upal || sp.M);
   const sv = await vdvoyom(LOM_VSE).catch(e => ({ upal: e.message, M: {} })), NET = /поле и три поля|открыл я|со счётом|меню целиком|прежний дом/, REZ2 = /«Вдвоём»|меню в бою|меню, имя у/, pis = M => mesta(M).filter(([im]) => !NET.test(im));
   const slepye = pis(sv.M).filter(([im, q]) => !(q.img > 0 && (REZ2.test(im) || q.v === 1))).map(q => q[0]);
   ok('самопроверка Б: без чистки в каждом месте встаёт картинка друга, а где имя не режется — срабатывает его код', !sv.upal && pis(sv.M).length === (MENYU ? 12 : DOM ? 9 : 10) && !slepye.length, sv.upal || [slepye, sv.M]);
