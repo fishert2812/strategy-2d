@@ -39,7 +39,7 @@ export function sozdat(c) {
   let kinoT = 0, kinoN = 0; // одна живая плитка: запись настоящего боя (прицел, залп, планета взята), потом кадр взятия, потом следующая
   const adres = (n, zhiv) => new URL(PAPKA + 'urok_' + n + (zhiv ? '_zhiv' : '') + '.webp' + V, import.meta.url).href;
   const kino = () => { clearTimeout(kinoT); if (TIHO_VID) return; let i = 0;
-    const shag = () => { const L = [...sl.querySelectorAll('.ur')]; if (!L.length || kor.hidden) return; const e = L[i % L.length]; const n = +e.dataset.u; L.forEach(q => { if (q !== e && q.classList.contains('zhiv')) { q.classList.remove('zhiv'); q.src = adres(+q.dataset.u); } }); e.classList.add('zhiv'); e.src = adres(n, 1) + '#' + (++kinoN); /* метка заставляет запись начаться с первого кадра */
+    const shag = () => { const L = [...sl.querySelectorAll('.ur')]; if (!L.length || kor.hidden) return; const e = L[i % L.length]; const n = +e.dataset.u; L.forEach(q => { if (q !== e && q.classList.contains('zhiv')) { q.classList.remove('zhiv'); q.src = adres(+q.dataset.u); } }); e.classList.add('zhiv'); e.onerror = () => { e.onerror = null; e.classList.remove('zhiv'); e.src = adres(n); }; /* запись не пришла (нет сети): плитка остаётся кадром, а не битой картинкой (проверка 25.12, А5) */ e.src = adres(n, 1) + '#' + (++kinoN); /* метка заставляет запись начаться с первого кадра */
       kinoT = setTimeout(() => { e.classList.remove('zhiv'); if (e.isConnected) e.src = adres(n); i++; kinoT = setTimeout(shag, K.s.kino_pauza * 1000); }, (K.s.kino[n - 1] || K.s.kino[0]) * 1000); };
     kinoT = setTimeout(shag, K.s.kino_pauza * 1000); };
   const brosit = () => { if (!zh) return; clearTimeout(zh.t); zh.b.classList.remove('nszh'); zh = null; kor.classList.remove('gasnet'); };
