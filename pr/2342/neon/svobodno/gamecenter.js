@@ -33,4 +33,4 @@ export async function pokazat() {
 }
 // Строки настроек для main.js: «Таблица игроков» есть, только когда игрок вошёл. t — подпись на языке игрока.
 export const stroki = t => voshel() ? [{ k: 'tablica', t }] : [];
-;(globalThis.__sb || (globalThis.__sb = {}))['a6be508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;

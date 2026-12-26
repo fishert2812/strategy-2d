@@ -6,4 +6,4 @@ export function shlyapa(spisok, galki, golosa, nomer, Z, r) {
   let x = r() * k.reduce((s, q) => s + q.ves, 0); for (const q of k) { x -= q.ves; if (x < 0) return q.k; } return null;
 }
 export const razgon = (R, t) => Math.min(R.max, Math.pow(R.k, Math.floor(t / R.kazhdye_s))); // множитель времени партии
-;(globalThis.__sb || (globalThis.__sb = {}))['a6be508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;

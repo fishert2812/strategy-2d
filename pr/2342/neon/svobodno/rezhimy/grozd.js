@@ -1,7 +1,7 @@
 // «Гроздь» — правила без экрана. Пересилил планету — она летит к тебе и прирастает; отрезал чужую ветку от Ядра — вся ветка отваливается.
 // Залп собирает долю искр со всей дороги от Ядра до планеты, из которой бросаешь, и летит не дальше dal. Одна перезарядка на всё тело: решает место, а не скорость пальца.
 // Числа — rezhimy.json → grozd. Разбор — design/rezhimy_2212/ariz_grozd_2212.md
-import { rng, mezh, dal, zazhat } from './boj.js?b=a6be508';
+import { rng, mezh, dal, zazhat } from './boj.js?b=bb2c7c1';
 const Q = S => S.K.grozd;
 
 export function novyj(K, seed, sila = 0.3) { const Z = K.grozd, P = K.pole, r = rng(seed), S = { K, R: 'grozd', r, t: 0, sila, pl: [], iskry: [], sob: [], itog: 0, takt: 0, nomer: 1, zar: { 1: 0, 2: 0 }, botT: { 1: 1, 2: Z.start_s }, zamah: null, rodT: Z.novaya_s };
@@ -55,4 +55,4 @@ export function otpadet(S, c) { if (!c.vlad || !c.doma || c.tip === 'hq') return
 export function estCel(S, d, ux, uy) { const u = Math.atan2(uy, ux), D = dalnost(S); return S.pl.some(q => { if (q.vlad === d.vlad || q.letit) return false; const L = dal(d, q), e = Math.atan2(q.y - d.y, q.x - d.x) - u; return L - q.r < D && Math.abs(Math.atan2(Math.sin(e), Math.cos(e))) < 0.08 + q.r / L; }); }
 export function bot(S, kto, sila = S.sila) { const Z = Q(S); if (S['zam' + kto] && S.t >= S['zam' + kto].t) { const q = S['zam' + kto], a = S.pl[q.a]; S['zam' + kto] = null; if (a.vlad === kto && a.doma) { const u = Math.atan2(q.c.y - a.y, q.c.x - a.x) + (S.r() + S.r() + S.r() - 1.5) * mezh(...Z.drozh, sila); zalp(S, q.a, Math.cos(u), Math.sin(u)); } }
   if (S.t < S.botT[kto] || S['zam' + kto] || !gotova(S, kto)) return; const h = hod(S, kto, sila); S.botT[kto] = S.t + mezh(...Z.pauza, sila) * (0.7 + S.r() * 0.6); if (h) { h.a.zamah = 0.4; S['zam' + kto] = { a: h.a.id, c: h.c, t: S.t + 0.4 }; } }
-;(globalThis.__sb || (globalThis.__sb = {}))['a6be508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;

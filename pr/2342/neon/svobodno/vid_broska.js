@@ -2,7 +2,7 @@
 // Только вид. Правил, жеста и скорости здесь нет: читаем S.doma, S.voiny и события боя. Старые тело, обод и ореол планеты, старые искры и старый фон
 // в кадр не идут; усы прицела, знаки, числа, щит и кольца награды рисует прежний код поверх. Числа — neon.json → svob.vid.brosok (галочка sv_vid_broska).
 // АРИЗ: design/neon_svobodno/ariz_vid_broska_2412.md. Роман 24.12: «Основная игра как была со старым кодом графики… оставить только вид».
-import { sozdat, CVET } from './rezhimy/vid.js?b=a6be508';
+import { sozdat, CVET } from './rezhimy/vid.js?b=bb2c7c1';
 
 export function sozdatVidBroska(h) { // h: { renderer, scene, cam, razmer() → { W, H, m }, naEkran(x, y) → { x, y }, vPole(x, y), radius(d) }
   let V = null, Sb = null, D = [], poId = new Map(), mesta = new Map(), spryatano = [], bylo = false;
@@ -36,4 +36,4 @@ export function sozdatVidBroska(h) { // h: { renderer, scene, cam, razmer() → 
     sost() { return V ? { vidno: bylo, planet: D.filter(Boolean).length, iskr: mesta.size, fon: V.fonFormy() } : null; },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['a6be508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;

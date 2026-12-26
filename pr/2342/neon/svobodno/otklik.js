@@ -14,4 +14,4 @@ export function otklik(O, sobytie, vykl, uzor) {
   try { if (H) { const r = H.impact({ style: sila }); if (r && r.catch) r.catch(() => {}); } else nav.vibrate(ms); } catch (_) { return false; }
   return true;
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['a6be508'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
