@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: yashiki-zamer
+  group: yashiki-zamer-2
   cancel-in-progress: true
 jobs:
   zamer:
@@ -21,7 +21,12 @@ jobs:
         with:
           node-version: 22
       - run: cd /tmp && npm init -y >/dev/null && npm i playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      # живая игра двумя окнами, список серверов подменён (сайт не меняется): встреча, бой до итога, зов, второй бой
-      - run: node zamer/igra_dvoe.mjs https://fishert2812.github.io/strategy-2d/neon/svobodno/ 20 '[{"url":"wss://broker.hivemq.com:8884/mqtt"},{"url":"wss://public.cloud.shiftr.io","user":"public","pass":"public"}]'
+      # проба PR 2346 (hivemq первым): оба новые; хозяин на старой странице, друг на новой; наоборот
+      - run: |
+          P=https://fishert2812.github.io/strategy-2d/pr/2346/neon/svobodno/; S=https://fishert2812.github.io/strategy-2d/neon/svobodno/
+          curl -s "${P}neon.json" | grep -o '"brokery":\[{[^]]*\]'
+          echo "== оба на пробе"; node zamer/igra_dvoe.mjs $P 6
+          echo "== хозяин старый, друг новый"; U2=$P node zamer/igra_dvoe.mjs $S 3
+          echo "== хозяин новый, друг старый"; U2=$S node zamer/igra_dvoe.mjs $P 3
         env:
           PW: /tmp/node_modules/playwright/index.mjs
