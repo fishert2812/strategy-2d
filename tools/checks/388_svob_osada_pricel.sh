@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# вес: 75
+# вес: 150
 # svob_osada_pricel (test_svob_osada_pricel): пока палец целит, обод своего Ядра показывает меру осады после этого залпа; три планеты в залпе — дуга почти сомкнута, отпустил — осада идёт (касанием).
-# Самопроверка внутри теста: прогноз, не вычитающий уходящие искры, обязан дать красное.
+# Второй залп подряд: обещано столько искр, сколько уходит. Три самопроверки внутри теста, каждая обязана дать красное.
 # АРИЗ: design/skrytye_pravila_2512/ariz_osada_pricel.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -21,4 +21,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 420 node proby/neon/svobodno/test_svob_osada_pricel.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 560 node proby/neon/svobodno/test_svob_osada_pricel.mjs "http://127.0.0.1:$port/neon/svobodno/"
