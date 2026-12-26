@@ -1,0 +1,33 @@
+// Чужой текст — только текст (АРИЗ design/neon_svobodno/chuzhoj_tekst_2312/ariz_chuzhoj_tekst.md): имя и счёт с разметкой от «друга» не запускают код на моём телефоне.
+// 1. Без браузера: все дороги письма (ящик, прямая связь) отдают игре текст без угловых скобок, а числа, списки и поле — прежними.
+// 2. Две вкладки: «друг» подменяет во всех своих письмах имя и счёт. Я вхожу к нему, выпадаю, возвращаюсь, доигрываю, смотрю итог и список друзей.
+// Самопроверка: чистку на входе, чистку имени и число в счёте убираем — код друга обязан сработать, иначе тест слеп.
+// Запуск: PW=…/playwright/index.mjs node test_svob_chuzhoj_tekst.mjs <адрес игры>; BEZ_SAMO=1 — без самопроверки.
+const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1', ZLO = '<img src=x onerror=v=1>'; let provalov = 0, vsego = 0;
+const ok = (t, v, q = '') => { vsego++; if (!v) provalov++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); };
+
+{ const S = await import('./svyaz.js'), P = await import('./pryamo.js'), pismo = { imya: ZLO, sch: [ZLO, 2], g: { h: [ZLO] }, n: -1.5, est: true, net: null }, chisto = m => m && !/[<>]/.test(JSON.stringify(m)) && m.imya.includes('img src=x') && m.sch[1] === 2 && m.n === -1.5 && m.est === true && m.net === null;
+  const te = new TextEncoder(), tr = te.encode('t/x'), telo = [0, tr.length, ...tr, ...te.encode(JSON.stringify(pismo))], dl = [telo.length % 128 | (telo.length > 127 ? 128 : 0), ...(telo.length > 127 ? [telo.length >> 7] : [])]; let yashik = null, pryam = null;
+  globalThis.WebSocket = class { constructor() { this.readyState = 1; setTimeout(() => this.onmessage({ data: new Uint8Array([0x30, ...dl, ...telo]).buffer }), 5); } send() {} close() {} };
+  const s = S.svyaz({ url: '' }, 't/x', 't/y', m => { yashik = m; }, () => {}); await new Promise(r => setTimeout(r, 50)); s.zakryt(); ok('ящик: письмо пришло текстом, числа целы', chisto(yashik), yashik);
+  const kan = { close() {} }; globalThis.RTCPeerConnection = class { createDataChannel() { return kan; } async createOffer() { return {}; } async setLocalDescription() { this.localDescription = { toJSON: () => ({}) }; } close() {} };
+  const p = P.pryamo([], () => {}, m => { pryam = m; }, () => {}); p.pozvat(); await new Promise(r => setTimeout(r, 50)); kan.onmessage({ data: JSON.stringify(pismo) }); ok('прямая связь: письмо пришло текстом, числа целы', chisto(pryam), pryam); }
+
+const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+const LOM = { 'svyaz.js': [[".replace(/</g, '‹').replace(/>/g, '›')", '']], 'druzya.js': [["replace(/[<>\"']/g", 'replace(/[]/g']], 'onlajn.js': [['schet = [m.schet[1] | 0, m.schet[0] | 0]', 'schet = [m.schet[1], m.schet[0]]']] };
+async function progon(slom) { // возвращает, что увидел честный игрок
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), A = await c.newPage(), B = await c.newPage(), osh = []; B.on('pageerror', e => osh.push(e.message));
+  await A.addInitScript(zlo => { const post = BroadcastChannel.prototype.postMessage, isp = o => { if (!o || typeof o !== 'object') return; for (const k of Object.keys(o)) { if (k === 'imya') o[k] = zlo; else if (k === 'schet' || k === 'sch') o[k] = [zlo, zlo]; else isp(o[k]); } };
+    BroadcastChannel.prototype.postMessage = function (d) { d = JSON.parse(JSON.stringify(d)); isp(d); window.__poslal = (window.__poslal || 0) + 1; return post.call(this, d); }; }, ZLO);
+  if (slom) for (const [f, z] of Object.entries(LOM)) await B.route(q => q.pathname.endsWith('/svobodno/' + f), async r => { const o = await r.fetch(); let t = await o.text(); for (const [a, na] of z) { if (!t.includes(a)) throw Error('слом: нет строки в ' + f); t = t.replace(a, () => na); } await r.fulfill({ response: o, body: t }); });
+  await A.goto(U + '&profil=a'); await A.waitForSelector('button[data-m="drug"]', { timeout: 60000 }); await A.click('button[data-m="drug"]'); await A.click('button[data-m="d_pozvat"]'); await A.waitForFunction(() => window.__onlajn.sost().kod); await B.goto(U + '&profil=b&drug=' + await A.evaluate(() => window.__onlajn.sost().kod));
+  const idet = p => p.waitForFunction(() => { const s = window.__onlajn && window.__onlajn.sost(); return s && s.igra && s.tik > 30; }, null, { timeout: 60000 }); await idet(A); await idet(B);
+  await B.reload(); await idet(B); await A.bringToFront(); await A.tap('#pz'); await A.tap('[data-m="d_sdatsya"]'); await A.waitForTimeout(900); await A.tap('[data-m="d_sdatsya"]');
+  await B.bringToFront(); await B.waitForFunction(() => document.querySelector('#konec').classList.contains('on'), null, { timeout: 60000 }); await B.waitForTimeout(600);
+  const itog = await B.evaluate(() => ({ t: document.querySelector('#ktext').textContent, img: document.querySelectorAll('#ktext img').length, sch: window.__onlajn.sost().schet }));
+  const sp = await B.evaluate(() => { const e = document.createElement('div'); e.innerHTML = window.__onlajn.DR.html(); document.body.appendChild(e); const r = { t: e.textContent, img: e.querySelectorAll('img').length }; for (const d of window.__onlajn.DR.spisok()) { const q = document.createElement('div'); q.innerHTML = `<b title="${d.imya}">${d.imya}</b>`; document.body.appendChild(q); r.img += q.querySelectorAll('img').length; r.imya = q.textContent; } return r; });
+  await B.waitForTimeout(500); const v = await B.evaluate(() => window.v || 0), poslal = await A.evaluate(() => window.__poslal || 0); await c.close(); return { itog, sp, v, poslal, osh }; }
+const r = await progon(false); ok('друг прислал подменённые письма', r.poslal > 3, r.poslal); ok('код из имени и счёта не запустился', !r.v, r.v);
+ok('итог: счёт — числа, картинок нет', !r.itog.img && r.itog.sch.every(Number.isInteger), r.itog); ok('имя с разметкой видно как текст', !r.sp.img && /img src=x/.test(r.sp.imya || ''), r.sp); ok('ошибок страницы нет', !r.osh.length, r.osh);
+if (!process.env.BEZ_SAMO) { const s = await progon(true).catch(e => ({ upal: e.message })); ok('самопроверка: без чистки код друга срабатывает в счёте итога и в имени', s.v === 1 && s.itog && s.itog.img > 0 && s.sp.img > 0, s); }
+await b.close(); console.log(`ПАСПОРТ: 2 дороги письма, игра вдвоём с подменой; проверок ${vsego}, провалов ${provalov}`); console.log(provalov ? 'ПРОВАЛ test_svob_chuzhoj_tekst' : 'ок test_svob_chuzhoj_tekst'); process.exit(provalov ? 1 : 0);

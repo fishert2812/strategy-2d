@@ -1,0 +1,6 @@
+/* Главный экран (ekran_glavnyj.js): общий вид кнопок и холста — в ekran_dvoih.css, здесь только свои места. */
+.gv .bv { position: absolute; left: 32px; height: 44px; top: max(var(--v), env(safe-area-inset-top)); color: #c3d0e2; font-size: 17px; font-weight: 600; }
+.gv .ns { position: absolute; right: 21px; width: 44px; height: 44px; top: max(var(--v), env(safe-area-inset-top)); display: grid; place-items: center; }
+.gv .st { position: absolute; left: 32px; right: 32px; height: 62px; display: flex; align-items: center; justify-content: space-between; font-size: 19px; font-weight: 600; } .gv .st + .st { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.gv .st small { font-size: 16px; font-weight: 500; color: #93a0b8; } .gv .st small.v { color: #8fd0a8; }
+.gv .gl { background: radial-gradient(75% 160% at 50% 45%, #d6f8fd, #7fdff1 55%, #2fb6d2); box-shadow: 0 0 28px rgba(53, 199, 224, .38), inset 0 0 14px #eaffff; }

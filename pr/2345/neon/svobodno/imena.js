@@ -1,0 +1,3 @@
+export const hesh=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};export const godno=im=>Number.isInteger(im)&&im>=0&&im<=4294967295;export const chislo=(im,id)=>godno(im)?im:hesh(id);export const sluchajnoe=()=>crypto.getRandomValues(new Uint32Array(
+1))[0];export function imya(I,im){const A=I.pervoe,B=I.vtoroe,n=I.chislo_do-I.chislo_ot+1;return`${A[im%A.length]} ${B[Math.floor(im/A.length)%B.length]} ${I.chislo_ot+Math.floor(im/(A.length*B.length))%n}`}export const vNabore=Q=>typeof window!=="undefined"&&!!window.Capacitor||Q.get("imena")==="na\
+bor";;(globalThis.__sb||(globalThis.__sb={}))["ee761f9"]=1;

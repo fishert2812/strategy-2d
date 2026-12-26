@@ -1,0 +1,9 @@
+/* «Другие игры» (ekran_igry.js); общий вид — в ekran_dvoih.css. */
+.ig h1 { position: absolute; left: 66px; right: 66px; top: max(var(--v), env(safe-area-inset-top)); margin: 0; text-align: center; font: 650 28px/44px Inter, system-ui, sans-serif; letter-spacing: 0; color: #e9edf7; }
+.ig .ok { position: absolute; text-align: left; transition: opacity .15s; } .ig .ok:active { filter: none !important; }
+.ig .ok i { display: block; border-radius: 24px; background: rgba(86, 170, 255, .11); /* поверх тёмного фона выходит #0d1828, а тела под ним не гаснут */ } .ig .ok:active i { background: rgba(86, 170, 255, .17); }
+.ig .ok b { display: block; font-size: 19px; line-height: 24px; font-weight: 650; } .ig .ok span, .ig .ok small { display: block; height: 20px; font-size: 16px; line-height: 20px; color: #93a0b8; white-space: nowrap; } .ig .ok small { color: #c3d0e2; } .ig .ok .zh { color: #8fd0a8; position: static; height: auto; font-size: 16px; font-weight: 500; }
+.ig .ok.net i { opacity: .4; } .ig .ok small.nov { animation: ignov 1s ease-out; } @keyframes ignov { 30%, 70% { color: #e9edf7; } }
+.ig .ok.drozh { animation: igdr .2s; } @keyframes igdr { 25% { translate: -4px; } 75% { translate: 4px; } }
+.ig > .r2 { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ig.vhod .ok i { background: none; } .ig.vhod .ok b, .ig.vhod .ok span, .ig.vhod .ok small, .ig.vhod h1, .ig.vhod .nz { opacity: 0; transition: opacity .12s; } /* на входе слова гаснут раньше, чем окно дорастёт до них */

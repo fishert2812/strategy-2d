@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070818">
+<title>Neon — Privacy Policy · Политика конфиденциальности</title>
+<style>
+  html { background: #070818; color: #e9f1ff; font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { margin: 0 auto; max-width: 640px; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 48px); }
+  h1 { font-size: 26px; line-height: 1.2; margin: 28px 0 6px; color: #fff; }
+  h2 { font-size: 18px; margin: 26px 0 6px; color: #7fe9ff; }
+  p, li { margin: 0 0 10px; color: #cfd9ee; } ul { padding-left: 22px; margin: 0 0 10px; }
+  a { color: #5fe9ff; } .data { color: #93a0bd; font-size: 15px; }
+  body { padding-top: 0; }
+  nav { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; margin: 0 -20px; padding: calc(env(safe-area-inset-top) + 10px) 20px 10px; background: #070818; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12); }
+  nav a, a.nazad { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #161a36; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); color: #e9f1ff; text-decoration: none; font-weight: 600; }
+  nav a:first-child { background: #0a8fb0; box-shadow: none; color: #fff; }
+  a.nazad { display: flex; min-height: 52px; margin: 30px 0 0; background: #0a8fb0; box-shadow: none; color: #fff; }
+  hr { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 40px 0 0; }
+  /* язык выбран (адрес #ru / #en, выбор в игре или язык телефона): видна одна часть; без скрипта видны обе */
+  html.y-ru #en, html.y-en #ru, html.y-ru hr, html.y-en hr { display: none; }
+</style>
+<script>
+  // Какой язык показать: адрес #ru / #en (так открывает игра), иначе выбор в игре, иначе язык телефона.
+  (function () {
+    function yazyk() { var h = location.hash.slice(1), v = ''; if (h === 'ru' || h === 'en') return h;
+      try { v = String(localStorage.getItem('neon_yazyk') || '').replace(/"/g, ''); } catch (e) {} return v === 'ru' || v === 'en' ? v : /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; }
+    function pokazat() { var y = yazyk(), e = document.getElementById(y), z; document.documentElement.className = 'y-' + y; document.documentElement.lang = y; z = e && e.querySelector('h1'); if (z) document.title = z.textContent; window.scrollTo(0, 0); }
+    pokazat(); window.addEventListener('hashchange', pokazat); document.addEventListener('DOMContentLoaded', pokazat);
+  })();
+</script>
+</head>
+<body>
+<section id="en" lang="en">
+<nav><a href="./#nastr">‹ Back</a><a href="#ru">Русский</a></nav>
+<h1>Neon — Privacy Policy</h1>
+<p class="data">Effective 10 December 2026</p>
+<p>Neon is a single-player strategy game with an optional two-player mode. It has no accounts and no sign-up. We do not ask for your name, email, phone number, contacts, photos or location, and we do not track you across other companies' apps and websites.</p>
+
+<h2>What the game sends</h2>
+<ul>
+<li><b>Match log.</b> After each match the game sends a short technical log so we can improve the game: game version, level, result (win or loss), match length, number of touches, in-game events, frame smoothness and script errors. After a loss or an error the log may include a small picture of the game board. The log carries a random code created by the game on your device; it is not linked to your name or to any account.</li>
+<li><b>Progress backup.</b> The game keeps a copy of your progress (levels and stars) under a random transfer code, so you can move progress to another device with “Transfer progress”.</li>
+<li><b>Bug report.</b> When you tap “Report a bug” in Settings, the game sends us a technical report: game version, device and browser type, screen size and the recent in-game events (in a match with a friend, of both players). It carries the same random code and no name.</li>
+<li><b>Playing with a friend.</b> When you use this mode, the game relays the room code, the moves of the match, a nickname (by default “Player” and a number; you may change it) and an “online” mark to the friends you have played with.</li>
+</ul>
+<p>This data is sent via a third-party message relay server. Do not put personal information in your nickname. We do not sell this data and do not use it for advertising.</p>
+
+<h2>Advertising (App Store version only)</h2>
+<p>The app shows a video ad only when you choose it yourself to receive a reward. There are no banners and no ads between levels. Ads are provided by <b>Google AdMob</b> and are requested as non-personalized: we do not ask for permission to track you and do not use the advertising identifier. To deliver and measure ads Google processes technical data such as IP address, device and app information and ad interactions; see <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from apps that use its services</a>. The web version of the game has no ads.</p>
+
+<h2>Purchases (App Store version only)</h2>
+<p>The optional “Level skips” purchase is handled by <b>Apple</b>. We never see your payment details. The game stores only the fact that the purchase is active.</p>
+
+<h2>What stays on your device</h2>
+<p>Progress, settings and the list of recent matches are stored on your device. “Reset progress” in Settings erases progress on the device; deleting the app or the website data erases everything.</p>
+
+<h2>Children</h2>
+<p>The game does not knowingly collect personal information from children, and it does not ask anyone for personal information.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new text will appear on this page with a new date.</p>
+
+<h2>Developer and contact</h2>
+<p>Roman (the developer of the game).<br>Contact: through the game's page on the App Store.</p>
+<a class="nazad" href="./#nastr">‹ Back</a>
+</section>
+
+<hr>
+
+<section id="ru" lang="ru">
+<nav><a href="./#nastr">‹ Назад</a><a href="#en">English</a></nav>
+<h1>«Неон» — политика конфиденциальности</h1>
+<p class="data">Действует с 10 декабря 2026 года</p>
+<p>«Неон» — стратегия для одного игрока с игрой вдвоём по желанию. В игре нет аккаунтов и регистрации. Мы не спрашиваем имя, почту, телефон, контакты, фото и место, и не отслеживаем вас в чужих приложениях и на чужих сайтах.</p>
+
+<h2>Что отправляет игра</h2>
+<ul>
+<li><b>Журнал партии.</b> После каждой партии игра отправляет короткий технический журнал, чтобы мы улучшали игру: версия игры, уровень, итог (победа или поражение), длина партии, число касаний, события партии, плавность кадров и ошибки скрипта. После поражения или ошибки в журнале может быть маленький снимок игрового поля. В журнале стоит случайный код, который игра создала на вашем устройстве; он не связан с вашим именем и с каким-либо аккаунтом.</li>
+<li><b>Копия прогресса.</b> Игра хранит копию прогресса (уровни и звёзды) под случайным кодом переноса, чтобы прогресс можно было забрать на другом устройстве через «Перенос прогресса».</li>
+<li><b>Отчёт об ошибке.</b> Когда вы нажимаете «Сообщить об ошибке» в настройках, игра отправляет нам технический отчёт: версия игры, тип устройства и браузера, размер экрана и последние события игры (в партии с другом — обоих игроков). В отчёте тот же случайный код и нет имени.</li>
+<li><b>Игра вдвоём.</b> В этом режиме игра передаёт код комнаты, ходы партии, прозвище (сначала «Игрок» и число; его можно изменить) и отметку «в сети» друзьям, с которыми вы играли.</li>
+</ul>
+<p>Эти данные идут через сторонний сервер пересылки сообщений. Не пишите в прозвище личные сведения. Мы не продаём эти данные и не используем их для рекламы.</p>
+
+<h2>Реклама (только версия из App Store)</h2>
+<p>Приложение показывает видеорекламу, только когда вы сами выбрали её ради награды. Баннеров и рекламы между уровнями нет. Рекламу даёт <b>Google AdMob</b>, мы запрашиваем её неперсонализированной: не просим разрешения на отслеживание и не используем рекламный идентификатор. Чтобы показать и посчитать рекламу, Google обрабатывает технические данные: IP-адрес, сведения об устройстве и приложении, действия с рекламой; подробнее — <a href="https://policies.google.com/technologies/partner-sites?hl=ru">как Google использует информацию из приложений с её сервисами</a>. В версии игры на сайте рекламы нет.</p>
+
+<h2>Покупки (только версия из App Store)</h2>
+<p>Покупку «Пропуск уровней» проводит <b>Apple</b>. Мы не видим ваши платёжные данные. Игра хранит только то, что покупка действует.</p>
+
+<h2>Что остаётся на устройстве</h2>
+<p>Прогресс, настройки и список последних партий хранятся на вашем устройстве. «Сбросить прогресс» в настройках стирает прогресс на устройстве; удаление приложения или данных сайта стирает всё.</p>
+
+<h2>Дети</h2>
+<p>Игра сознательно не собирает личные сведения детей и ни у кого не спрашивает личные сведения.</p>
+
+<h2>Изменения</h2>
+<p>Если политика изменится, новый текст появится на этой странице с новой датой.</p>
+
+<h2>Разработчик и связь</h2>
+<p>Роман (разработчик игры).<br>Связь: через страницу игры в App Store.</p>
+<a class="nazad" href="./#nastr">‹ Назад</a>
+</section>
+</body>
+</html>
