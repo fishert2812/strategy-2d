@@ -1,0 +1,3 @@
+export function sozdat(K){let L=null;return{nachat(d,chas,vzryv,cvet){L={id:d.id,t0:chas,vzryv,cvet,lop:false}},idet:d=>!!L&&(!d||L.id===d.id),r(d,chas){if(!L||L.id!==d.id)return 1;const t=chas-L.t0;if(t<0){L=null;return 1}if(t<K.vzdut_s)return 1+K.vzdut*(t/K.vzdut_s)**2;if(!L.lop){L.lop=true;L.vzryv(
+d.x,d.y,L.cvet,K.iskr,K.sila)}const v=(t-K.vzdut_s)/K.rost_s;if(v>=1){L=null;return 1}return Math.max(.02,1-(1-v)**3+K.perelet*Math.sin(Math.PI*v))},cvet(d,chas){if(!L||L.id!==d.id||L.lop)return null;const t=chas-L.t0;return t<K.vzdut_s?{c:L.cvet,bel:K.bel*(t/K.vzdut_s)}:null}}};(globalThis.__sb||(globalThis.
+__sb={}))["b8b86a0"]=1;
