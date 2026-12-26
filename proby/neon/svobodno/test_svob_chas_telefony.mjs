@@ -11,7 +11,7 @@ const spat = ms => new Promise(r => setTimeout(r, ms)), LEG = new Set(); let plo
 const ok = (t, v, q = '') => { vsego++; if (!v) plokho++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q).slice(0, 500)}${process.env.SEK ? ' [' + Math.round((Date.now() - t00) / 1000) + ' с]' : ''}`); };
 const PAM = { neon_zahodov: 30, neon_partij: 30, neon_prolet: 1, neon_blok: { blok: 2, uroven: 3, boss: 0 }, neon_zv_urovni: { '1.1': 1, '1.2': 1, '1.3': 1, '1.4': 1, '1.5': 1, '2.1': 1, '2.2': 1, '2.3': 1 } };
 // Прежние строки на местах починок
-const LOM = [['main.js', "window.__nazad = (await import('./nazad.js?v=' + VER)).sozdatNazad();", ''], ['main.js', 'razmerKadr = true; /* чип вернулся', '/* чип вернулся'],
+const LOM = [['main.js', "import('./nazad.js?v=' + VER).then(q => { window.__nazad = q.sozdatNazad(); }).catch(() => {});", ''], ['main.js', 'razmerKadr = true; /* чип вернулся', '/* чип вернулся'],
   ['menyu/menyu.css', '.mn .verh{z-index:2}', ''], ['menyu/menyu.css', '@media (max-height:600px)', '@media (max-height:6px)'], ['menyu/menyu.css', 'font-size:min(19px,16cqw)', 'font-size:19px'],
   ['menyu/menyu.js', 'acDo = Math.max(acDo, t + dl); acZhdat();', '']];
 const init = () => { window.__zv = []; for (const im of ['AudioContext', 'webkitAudioContext']) { const A = window[im]; if (!A) continue; window[im] = function (...a) { const x = new A(...a); try { x.__kto = new Error().stack; } catch (_) {} window.__zv.push(x); return x; }; window[im].prototype = A.prototype; }
