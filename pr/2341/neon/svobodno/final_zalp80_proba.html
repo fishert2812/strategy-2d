@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Проба: залп из восьмидесяти</title>
+<link rel="stylesheet" href="./final_zalp80.css">
+<style>html, body { margin: 0; height: 100%; background: #04060c; overflow: hidden; }</style></head>
+<body>
+<script type="module">
+// Страница-проба: final_zalp80.js на тёмном фоне с настоящими 80 полями похода. ?srazu=1 — все 80 уже в Ядре.
+import { sozdat } from './final_zalp80.js';
+const Q = new URLSearchParams(location.search), K = await (await fetch('./final_zalp80.json')).json(), polya = await (await fetch('./final_polya80.json')).json(), sob = window.__sob = [];
+let A = null; const ton = (f, d, z = 0) => { try { A = A || new (window.AudioContext || window.webkitAudioContext)(); const o = A.createOscillator(), v = A.createGain(), t = A.currentTime + z; o.frequency.value = f; v.gain.setValueAtTime(.1, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(A.destination); o.start(t); o.stop(t + d); } catch (_) {} };
+const F = window.__final = sozdat({ K, ton: (f, d, z) => { sob.push(['ton', Math.round(f), Math.round(performance.now())]); ton(f, d, z); }, drozh: p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} },
+  zalp: sila => sob.push(['zalp', sila, Math.round(performance.now())]), konec: (k, gde) => { sob.push(['konec', k, Math.round(performance.now()), gde || null]); document.body.dataset.konec = k; }, ves: window.__ves = { n: 0, ms: 0 },
+  // поле боя 81 в игре даст хозяин; здесь условное: поле 2, отражённое
+  pole: n => n <= 80 ? polya[n - 1] : { doma: polya[1].doma.map(p => ({ ...p, x: -p.x })) } });
+F.pokazat({ voshlo: Q.get('srazu') ? 80 : 0 });
+window.__gotovo = true;
+</script>
+</body></html>
