@@ -20,5 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node zamer/yashiki_chas.mjs 1 1 # проба: круг сразу
-      - run: node zamer/yashiki_chas.mjs 13 300
+      - run: cd /tmp && npm init -y >/dev/null && npm i playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      # живая игра двумя окнами, список серверов подменён (сайт не меняется): встреча, бой до итога, зов, второй бой
+      - run: node zamer/igra_dvoe.mjs https://fishert2812.github.io/strategy-2d/neon/svobodno/ 20 '[{"url":"wss://broker.hivemq.com:8884/mqtt"},{"url":"wss://public.cloud.shiftr.io","user":"public","pass":"public"}]'
+        env:
+          PW: /tmp/node_modules/playwright/index.mjs
