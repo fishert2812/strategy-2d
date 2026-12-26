@@ -91,7 +91,8 @@ export const novee = t => { const m = /^(\d{1,6})\./.exec(izSsylki(t)); return !
 // nachatye(ls, m) — какие начатые бои не с места m. Такой бой за чужой не засчитываем и молча не стираем: вопрос говорит о нём до согласия, а взяв прогресс, убираем.
 // Место не сдвинулось (ссылка позади или с того же места) — m нет, бой остаётся. Переигровка, вызов и случайная карта места не двигают: их не трогаем.
 export const NACHATYE = ['neon_sohr', 'neon_otlozh'];
-export const nachatye = (ls, m) => !m ? [] : NACHATYE.filter(k => { const p = (chitat(ls, k) || {}).partiya, u = p && !p.pere && !p.vyzov && p.karta == null && p.ub; return !!u && (u.blok !== m.blok || u.uroven !== m.uroven || (u.boss || 0) !== (m.boss || 0)); });
+export const neTam = (p, m) => { const u = p && !p.pere && !p.vyzov && p.karta == null && p.ub; return !!m && !!u && (u.blok !== m.blok || u.uroven !== m.uroven || (u.boss || 0) !== (m.boss || 0)); }; // бой похода p начат не с места m
+export const nachatye = (ls, m) => NACHATYE.filter(k => neTam((chitat(ls, k) || {}).partiya, m));
 export const izSsylki = t => { const s = String(t || '').replace(/%23perenos=/i, METKA) /* мессенджер заменил «#» на «%23» */, i = s.indexOf(METKA), q = (i < 0 ? s : s.slice(i + METKA.length)).trim().slice(0, DLINA + 100), m = /^1(?:\.[\w-]*){5}\.[0-9a-z]{7}/.exec(q); return m ? m[0] : q; }; // вставить можно и письмо со ссылкой: лишнее до и после отрезаем
 // Записать всё или ничего: память телефона кончилась — прежний прогресс возвращается целым.
 export function zapisat(ls, o) { const n = Object.entries(svesti(ls, o)), b = n.map(([k]) => [k, ls.getItem(k)]);

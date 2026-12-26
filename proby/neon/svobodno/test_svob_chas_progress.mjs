@@ -27,6 +27,7 @@ const POBED8 = { neon_zahodov: 30, neon_partij: 30, neon_prolet: 1, neon_blok: {
 const LOM1 = [['index.html', 'window.__adres.svoj = svoj; if (svoj) return;', 'window.__adres.svoj = svoj; return;'], ['index.html', ' #novver { z-index: 72; }', ' #novver { z-index: 50; }'],
   ['main.js', "if (!kl.endsWith('neon_blok') || vdvoem", "if (kl !== 'neon_blok' || vdvoem"], ['nastrojki_igry.js', '!kop || !kop.t ? 0 : seychas < kop.t ? DNEJ : seychas - kop.t', '!kop || !kop.t || seychas < kop.t ? 0 : seychas - kop.t'],
   ['main.js', "avtory: D.tekst.znachki && D.tekst.znachki.avtory || ''", "avtory: ''"], ['main.js', "for (const k of PER.nachatye(localStorage, hran('neon_blok'))) localStorage.removeItem(k);", '']];
+const LOM3 = [['main.js', "&& !PER.neTam(partiya, hran('neon_blok'))) return;", ') return;'], ['main.js', "idet() && PER.neTam(partiya, hran('neon_blok'))) { localStorage", 'false) { localStorage']];
 const LOM2 = [['nastrojki_igry.js', 'if (o.slit && !o.slit(k.k)) return;', '']];
 async function telefon(lom = [], pam = POBED8) { const c = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }); c.osh = [];
   await c.route(u => u.hostname !== '127.0.0.1' && u.hostname !== 'neon.test', r => r.abort()); await c.route(/versiya\.txt/, r => r.fulfill({ contentType: 'text/plain', body: '999' }));
@@ -50,6 +51,12 @@ async function adres(lom, osnova, pam) { const c = await telefon(lom, pam), p = 
 const SAJT = URL0.replace('127.0.0.1', 'neon.test'), PR = SAJT.replace('/neon/svobodno/', '/pr/7/neon/svobodno/');
 
 // ——— путь игрока
+// другая вкладка доиграла тот же бой и стёрла его запись: a — здесь дома, б — здесь стоит на паузе и потом «Домой». Кнопка зовёт в бой 10, и начинается он с нуля
+const VZYALA = pauza => async lom => { const c = await telefon(lom), p = await okno(c); try { await p.goto(URL0 + '?posylka=net', { waitUntil: 'commit' }); if (!await doma(p)) return { net: 'меню не встало' }; await spat(400);
+  const domoj = async () => { await p.evaluate(() => { const e = document.querySelector('.pzy [data-m="dom"]'); if (e) e.click(); }); await doma(p); await spat(500); };
+  await tk(p, '.mn .igrat'); await zhdi(p, () => window.__neon && window.__neon.S.t > 6 && !document.getElementById('menu').classList.contains('on'), null, 45000); await kas(p, 195, 420); await spat(400); await tk(p, '#pz'); await spat(900); if (!pauza) await domoj();
+  const v = await c.newPage(); await v.goto(new URL('privacy.html', URL0).href); await v.evaluate(async () => { localStorage.removeItem('sv_neon_sohr'); /* игра стирает запись раньше, чем двигает место */ await new Promise(o => setTimeout(o, 300)); localStorage.setItem('sv_neon_blok', JSON.stringify({ blok: 2, uroven: 4, proigr: 0, vBloke: 0, boss: 0 })); const z = JSON.parse(localStorage.getItem('sv_neon_zv_urovni')); z['2.4'] = 2; localStorage.setItem('sv_neon_zv_urovni', JSON.stringify(z)); }); await v.close(); await spat(1500);
+  if (pauza) await domoj(); const kn = await knopka(p); return { kn, t: await p.evaluate(() => window.__neon.S.t), osh: c.osh }; } finally { await c.close(); } };
 async function prohod(lom, korotko = false) { const c = await telefon(lom), p = await okno(c), r = {}; try { await p.goto(URL0 + '?posylka=net', { waitUntil: 'commit' }); if (!await doma(p)) return { net: 'меню не встало' };
   // начатый бой похода: бой 9, ушёл домой с паузы
   if (!korotko) { await spat(400); await tk(p, '.mn .igrat'); await zhdi(p, () => window.__neon && window.__neon.S.t > 6 && !document.getElementById('menu').classList.contains('on'), null, 45000); await kas(p, 195, 420); await spat(400);
@@ -81,7 +88,10 @@ ok('З4: после перезагрузки бой с прежнего мест
 ok('З1: сброс «в будущем» (часы ушли назад) — «Вернуть прогресс» на месте, срок полный', /Вернуть прогресс/.test(r.vernut) && /7/.test(r.vernut), r.vernut);
 ok('К3: в настройках названы авторы значков', /game-icons\.net/.test(r.avtory) && /CC BY/.test(r.avtory), r.avtory);
 ok('З2: «Вернуть» при большем счёте сводит: прежние три звезды и новые бои вместе, копии больше нет', !!r.zv && r.zv['1.1'] === 3 && r.zv['1.5'] === 3 && r.zv['2.3'] === 1 && r.zv['2.4'] === 2 && r.kopiya === false && /бой 10/.test(r.posleVozvrata), r);
-ok('самопроверка: все прежние строки нашлись в файлах игры', [...LOM1, ...LOM2].every(q => LEG.has(q[1])), [...LOM1, ...LOM2].filter(q => !LEG.has(q[1])).map(q => q[1]));
+const zv10 = q => /Играть/.test(q.kn || '') && /бой 10/.test(q.kn) && q.t < 0.5 && !(q.osh || []).length, [d, z] = await Promise.all([VZYALA(false)([]), VZYALA(true)([])]), [dl, zl] = await Promise.all([VZYALA(false)(LOM3), VZYALA(true)(LOM3)]);
+ok('З3: другая вкладка доиграла бой и стёрла запись, здесь дома — «Играть бой 10» с начала', zv10(d), d); ok('З3: то же, а здесь бой стоял на паузе, потом «Домой»', zv10(z), z);
+ok('самопроверка: без сверки места кнопка зовёт в прежний бой — красное, оба пути', !zv10(dl) && !zv10(zl) && /Продолжить/.test(dl.kn || '') && /Продолжить/.test(zl.kn || ''), [dl, zl]);
+ok('самопроверка: все прежние строки нашлись в файлах игры', [...LOM1, ...LOM2, ...LOM3].every(q => LEG.has(q[1])), [...LOM1, ...LOM2, ...LOM3].filter(q => !LEG.has(q[1])).map(q => q[1]));
 ok('самопроверка: плашка под меню — красное', s.plashka === false, s);
 ok('самопроверка: слушатель без приставки молчит, под новым номером ждёт прежний бой — красное', !/Играть/.test(s.posleVkladki || ''), s.posleVkladki);
 ok('самопроверка: прежний срок — «Вернуть прогресс» пропал — красное', !/Вернуть/.test(s.vernut || ''), s.vernut);
