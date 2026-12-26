@@ -1,14 +1,15 @@
 // nastrojki_igry.js — хозяин экрана «Настройки» (вид и касания — ekran_nastrojki.js; описание игры, раздел 11_nastrojki, первый выпуск: таблица 3а).
 // Что показать, решает по фактам игры; касания превращает в действия игры. Сам правил игры не знает: всё делает через o.
 // o: { K — ekran_nastrojki.json, yaz, versiya, tiho(), drozhNet(), zvuk(), drozh(), yazyk(), obnovit(), vzyato(), zerno(), uroki() → [строка],
-//   urok(n) — бой-урок номер n, otchet(текст) → Promise<true | 'pozzhe' | false>, tekstOtcheta(), sbrosit(копия) — стирает и кладёт прежние значения в копию, zanovo() — открыть игру заново,
+//   urok(n) — бой-урок номер n, otchet(текст) → Promise<true | 'pozzhe' | false>, tekstOtcheta(), sbrosit(копия) — стирает и кладёт прежние значения в копию, slit(копия.k) → true — свести прежние значения с нынешними по лучшему, zanovo() — открыть игру заново,
 //   perenos — { vkl(), slova: {…}, ssylka(), vzyat(текст) → Promise<'ok' | 'net' | 'ploho' | 'polna'> } — перенос прогресса ссылкой (perenos.js); нет или выключен — строки нет,
 //   domoj() — показать главный, chas() — миллисекунды по часам телефона }
 import { sozdat } from './ekran_nastrojki.js';
 const SUTKI = 864e5, DNEJ = 7, KOP = 'neon_sbros_kopiya', SNOVA = 'neon_v_nastr2';
 const chit = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
 // Сколько суток ещё можно вернуть сброшенное: начатые сутки считаем целыми; 0 — возвращать нечего или срок вышел
-export const dnejVernut = (kop, seychas) => kop && kop.t && seychas - kop.t < DNEJ * SUTKI && seychas >= kop.t ? Math.ceil((DNEJ * SUTKI - (seychas - kop.t)) / SUTKI) : 0;
+// Часы телефона ушли назад (поправили время, сменили пояс): сброс «в будущем» считаем сделанным только что — срок полный. Раньше срок был 0, и копия стиралась при первом взгляде на настройки (проверка 26.12, З1)
+export const dnejVernut = (kop, seychas) => !kop || !kop.t ? 0 : seychas < kop.t ? DNEJ : seychas - kop.t < DNEJ * SUTKI ? Math.ceil((DNEJ * SUTKI - (seychas - kop.t)) / SUTKI) : 0;
 export function sozdatNastrojki(o) {
   let E = null, okno = '', pismo = '', vers = '', tekst = '', zhdem = 0, per = '', perPole = '';
   const chas = o.chas || (() => Date.now()), PN = o.perenos && o.perenos.vkl() ? o.perenos : null;
@@ -25,7 +26,8 @@ export function sozdatNastrojki(o) {
   const skopirovat = async () => { try { await navigator.clipboard.writeText(o.tekstOtcheta() || ''); } catch (_) {} };
   function sbros() { if (kopiya() || !(o.vzyato() > 0)) return; const k = {}, bylo = o.vzyato(); o.sbrosit(k); try { localStorage.setItem(KOP, JSON.stringify({ t: chas(), bylo, k })); } catch (_) {} vid(); } // пока есть что вернуть, второго сброса нет
   // Вернуть: прежние значения встают на место, если новый поход короче прежнего; иначе остаётся новый. Память игры в этот миг старая, поэтому игра открывается заново
-  function vernut() { const k = kopiya(); if (!k) return; const novoe = o.vzyato(); localStorage.removeItem(KOP); if (!(novoe > (k.bylo || 0))) for (const q in k.k) { if (k.k[q] == null) localStorage.removeItem(q); else localStorage.setItem(q, k.k[q]); } try { sessionStorage.setItem(SNOVA, '1'); } catch (_) {} o.zanovo(); }
+  // После сброса набрано больше прежнего (вторая вкладка доиграла бой со старого места): прежнее не выбрасываем, а сводим — по каждому бою остаётся лучшее (o.slit, как перенос прогресса). Копия уходит, только когда сведение записано (проверка 26.12, З2)
+  function vernut() { const k = kopiya(); if (!k) return; const novoe = o.vzyato(); if (novoe > (k.bylo || 0)) { if (o.slit && !o.slit(k.k)) return; localStorage.removeItem(KOP); } else { localStorage.removeItem(KOP); for (const q in k.k) { if (k.k[q] == null) localStorage.removeItem(q); else localStorage.setItem(q, k.k[q]); } } try { sessionStorage.setItem(SNOVA, '1'); } catch (_) {} o.zanovo(); }
   function kasanie(chto, n) {
     if (chto === 'nazad') { if (okno) { okno = pismo = per = perPole = ''; clearTimeout(zhdem); vid(); } else zakryt(); return; }
     if (chto === 'zvuk') { o.zvuk(); vid(); } else if (chto === 'drozh') { o.drozh(); vid(); }
