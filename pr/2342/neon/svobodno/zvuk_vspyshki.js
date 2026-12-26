@@ -8,4 +8,4 @@ export const Z = {
   mir: (i, p) => { const f = 1100 + Math.random() * 1500; shum(f, f * 0.5, 0.16 + p * 0.03, 0.22 + p * 0.04, 3); if (p > 2) ton(110, 38, 0.7, 0.5); },
   udar: () => { ton(170, 45, 0.4, 0.7); shum(1800, 300, 0.25, 0.4); }, svorot: s => shum(180, 1500, s, 0.16, 2, s * 0.8), tish: () => {},
   vzryv: s => { ton(90, 26, 1.8, 0.95 * s); ton(58, 30, 1.2, 0.6 * s); shum(2600, 90, 2, 0.55 * s, 0.5); } };
-;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8341624'] = 1;

@@ -43,4 +43,4 @@ export const dolya = (pam, Z) => { const C = Z.sila, n = pam && pam.ps || 0; ret
 export const fora = (pam, Z, kl = 'fora') => pam && pam[kl] != null ? pam[kl] : Z.sila.nachalo;
 // Лестница: игрок победил тень — фора растёт на shag × (1 − доля), проиграл — падает на shag × доля. Встаёт там, где игрок берёт свою долю.
 export const sila = (pam, pobedil, Z, kl = 'fora') => { const C = Z.sila, p = dolya(pam, Z); return +Math.max(C.ot, Math.min(C.do, fora(pam, Z, kl) + C.shag * (pobedil ? 1 - p : -p))).toFixed(3); };
-;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8341624'] = 1;

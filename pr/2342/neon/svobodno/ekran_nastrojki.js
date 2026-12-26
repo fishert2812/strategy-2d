@@ -5,9 +5,9 @@
 //   sbros: 'mozhno' | 'pusto' (побед нет: тусклая) | 'vernut', dnej — сколько суток ещё можно вернуть,
 //   predupr: 'pamyat' | 'safari' | null — строка над пультом, okno: '' | 'napisat' | 'konf' | 'kak', pismo: '' | 'otpravlyaem' | 'otpravleno' | 'pozzhe' | 'ne_ushlo', tekst — разметка privacy.html, uroki: [{ k, t }] }
 // касания: 'nazad', 'zvuk', 'drozh', 'yazyk' + 'ru' | 'en' (только другой язык), 'kak', 'napisat', 'konf', 'versiya', 'sbros' — удержал до конца, 'vernut', 'predupr', 'otpravit' + текст, 'skopirovat', 'urok' + k
-import { berechKasanie } from './kasanie.js?b=bb2c7c1';
+import { berechKasanie } from './kasanie.js?b=8341624';
 const V = new URL(import.meta.url).search; // номер версии модуля — тот же у стилей и значков: телефон не возьмёт старые из запаса
-for (const f of ['ekran_dvoih.css?b=bb2c7c1', 'ekran_nastrojki.css?b=bb2c7c1']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + V, import.meta.url).href; document.head.append(l); }
+for (const f of ['ekran_dvoih.css?b=8341624', 'ekran_nastrojki.css?b=8341624']) if (!document.querySelector(`link[data-ekr="${f}"], link[href*="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ekr = f; l.href = new URL(f + V, import.meta.url).href; document.head.append(l); }
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]);
 const PAPKA = 'nastr_' + 'ik/', zn = (i, kl = '') => `<i class="nzn${kl ? ' ' + kl : ''}" style="--z:url(${new URL(PAPKA + i + '.svg' + V, import.meta.url).href})"></i>`;
 for (const i of ['speaker-high', 'speaker-slash', 'vibrate', 'caret-left', 'caret-right', 'envelope-simple', 'play']) new Image().src = new URL(PAPKA + i + '.svg' + V, import.meta.url).href; // значки готовы до первого показа
@@ -54,4 +54,4 @@ export function sozdat(c) {
   return { kor, otkryt: () => !kor.hidden, sost: () => ({ gasnet: kor.classList.contains('gasnet'), zapret: chas() < zapretDo }),
     vid(n) { const srazu = kor.hidden; st = n; kor.hidden = false; if (srazu) { zapretDo = 0; kor.classList.remove('nsvh'); void kor.offsetWidth; kor.classList.add('nsvh'); } slova(); },
     zakryt() { brosit(); clearTimeout(kinoT); kor.classList.remove('rassvet', 'gasnet'); kor.hidden = true; st = null; bylo = ''; } }; }
-;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8341624'] = 1;

@@ -2,7 +2,7 @@
 // Листаются бои похода от 1 до того, куда ведёт «Играть». Взятый бой стоит взятым: все планеты мои. Повтор взятого боя поход не трогает.
 // o: { K — ekran_projdennye.json, yaz, vzyato() — сколько боёв похода взято, konec() — поход пройден, pole(n) → { doma: [{ x, y, r, vlad }] } — поле боя n в миг начала,
 //   luchshee(n) → секунды | 0, zhdet() — недоигранный бой похода ждёт, igrat() — то же, что «Играть» на главном, otkryt(k?) — k: номер боя, с итога которого пришли, boj(n) — повтор взятого боя n, domoj(), zvon() — тихий щелчок }
-import { sozdat } from './ekran_projdennye.js?b=bb2c7c1';
+import { sozdat } from './ekran_projdennye.js?b=8341624';
 export const V_SEKTORE = 16, BOEV = 80;
 // Номер боя → сектор, страж ли это, сколько взято в его секторе
 export const mestoBoya = (n, vzyato) => { const s = Math.ceil(n / V_SEKTORE); return { sektor: s, strazh: n % V_SEKTORE === 0, vzyato: Math.max(0, Math.min(V_SEKTORE, vzyato - (s - 1) * V_SEKTORE)), iz: V_SEKTORE }; };
@@ -21,4 +21,4 @@ export function sozdatProjdennye(o) {
     if (chto === 'glav') { zanyat = true; const k = n; E.vhod(() => { zanyat = false; E.zakryt(); if (k === sled()) o.igrat(); else o.boj(k); }); } }
   return { otkryt(k) { if (!E) E = sozdat({ K: o.K, yaz: o.yaz, kasanie }); zanyat = false; n = nachalo(k, sled(), posl()); vid(); }, idet: () => !!E && E.otkryt(), zakryt() { if (E) E.zakryt(); }, sost: () => ({ n, ...sost() }) };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8341624'] = 1;

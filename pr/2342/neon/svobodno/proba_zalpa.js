@@ -37,4 +37,4 @@ export function sozdat(SIM) {
     proba, zamer: () => ({ prob, oshibok, ms_vsego: vremya, posl: [...kesh].map(([id, k]) => ({ id, poslano: k.nov ? k.nov.poslano : 0, n: k.otvet && k.otvet.n, vz: k.otvet && k.otvet.vzyato, vse: k.vse.map(o => o.n), nuzhno: k.nuzhno })), ms: prob ? vremya / prob : 0 }),
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8341624'] = 1;

@@ -75,4 +75,4 @@ export function sozdat({ N, log, W, H, vPx, rPx, pyatno, svet, zvon, cvet = '#2f
       if (po < 1) svet(q.x, q.y + q.r * (1 - 2 * po), q.r * 1.1, '#fff1cf', 1 - po); svet(q.x, q.y, q.r * 1.7, '#cfeeff', v * v * 0.6); },
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['bb2c7c1'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['8341624'] = 1;
