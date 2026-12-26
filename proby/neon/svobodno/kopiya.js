@@ -36,12 +36,12 @@ export function sozdatKopiyu(c) { // c: D, Q
   const zhdat = K ? K.zhdat_s * 1000 : 6000;
   function sohranit() { // копия в ящик с хранением: новый слушатель трубки получит последнюю
     if (!K || c.Q.get('bot')) return; let s = null; const pis = { t: Date.now(), v: c.D.versiya, d: snimok(ls, K.klyuchi) };
-    s = svz(c.D.onlajn.brokery[0], tr(kod) + '/x', tr(kod), () => {}, st => { if (st === 'svyaz' && s) { s.poslat(pis, tr(kod), true); setTimeout(() => s.zakryt(), 1500); } });
+    s = svz(c.D.onlajn.brokery[K.broker || 0], tr(kod) + '/x', tr(kod), () => {}, st => { if (st === 'svyaz' && s) { s.poslat(pis, tr(kod), true); setTimeout(() => s.zakryt(), 1500); } });
     setTimeout(() => s.zakryt(), zhdat);
   }
   function zabrat(vvod, gotovo) { // gotovo('ok' | 'kod' — код не тот | 'net' — копии нет или нет сети)
     const k = chistyj(vvod); if (k.length !== 12) return gotovo('kod'); let bylo = false, s = null;
-    s = svz(c.D.onlajn.brokery[0], tr(k), tr(k), m => { if (bylo || !m || !m.d) return; bylo = true; s.zakryt(); vernut(ls, K.klyuchi, m.d); kod = k; ls.setItem('neon_kopiya', k); gotovo('ok'); }, () => {});
+    s = svz(c.D.onlajn.brokery[K.broker || 0], tr(k), tr(k), m => { if (bylo || !m || !m.d) return; bylo = true; s.zakryt(); vernut(ls, K.klyuchi, m.d); kod = k; ls.setItem('neon_kopiya', k); gotovo('ok'); }, () => {});
     setTimeout(() => { if (!bylo) { bylo = true; s.zakryt(); gotovo('net'); } }, zhdat);
   }
   const naEkrane = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
