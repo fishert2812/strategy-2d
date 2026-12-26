@@ -7,7 +7,7 @@
 // Самопроверка: index.html без повторов обязан дать красное.
 // Запуск: node proby/neon/svobodno/test_svob_zagruzka.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер; BEZ_SAMO=1 — без самопроверки.
 const t00 = Date.now(), URL0 = process.argv[2], pw = await import(process.env.PW).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
-const adr = f => new RegExp('/' + f.replace('.', '\\.') + '(\\?|$)'), LOM = [['i >= zhdu.length', 'true'], ['if (k < 2)', 'if (false)']];
+const adr = f => new RegExp('/' + f.replace('.', '\\.') + '(\\?|$)'), LOM = [['i >= zhdu.length', 'true'], ['if (k < 2 && vid', 'if (false && vid']];
 let NOV = false; // какой главный экран у этой сборки
 async function odin(f, sboev, { q = '', slomat = false, srok = 40000 } = {}) { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), z = { n: 0, set: false }; await ctx.route(adr(f), r => !z.set && z.n++ < sboev ? r.abort() : r.continue());
   if (slomat) await ctx.route(/\/neon\/svobodno\/(\?|$)/, async r => { const o = await r.fetch(); let t = await o.text(); for (const [a, k] of LOM) { if (!t.includes(a)) throw new Error(`в index.html нет строки «${a}» — самопроверку надо обновить`); t = t.replace(a, k); } await r.fulfill({ response: o, body: t }); });
