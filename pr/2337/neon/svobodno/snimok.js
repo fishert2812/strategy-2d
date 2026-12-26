@@ -31,4 +31,4 @@ export function sozdatSnimok(renderer) {
       for (const [X, Y, n] of s.chisla) g.fillText(n, X, Y); return m.img = c.toDataURL('image/jpeg', 0.82); } catch (_) { return ''; } }
   return { snyat, kartinka };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cc13fe9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b85ba24'] = 1;

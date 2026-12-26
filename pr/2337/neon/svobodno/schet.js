@@ -35,4 +35,4 @@ export function sozdat(GS, K) {
     ubrat(id) { const z = chit(); delete z[id]; if (z.p) delete z.p[id]; if (z.posl === id) z.posl = ''; pis(z); }, // друга стёрли: счёт с ним — только в этом телефоне
   };
 }
-;(globalThis.__sb || (globalThis.__sb = {}))['cc13fe9'] = 1;
+;(globalThis.__sb || (globalThis.__sb = {}))['b85ba24'] = 1;
