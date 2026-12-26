@@ -1,0 +1,14 @@
+/* Главный экран (ekran_glavnyj.js): общий вид кнопок и холста — в ekran_dvoih.css, здесь только свои места. */
+.gv .bv { position: absolute; left: 32px; height: 44px; top: max(var(--v), env(safe-area-inset-top)); color: #c3d0e2; font-size: 17px; font-weight: 600; }
+.gv .ns { position: absolute; right: 21px; width: 44px; height: 44px; top: max(var(--v), env(safe-area-inset-top)); display: grid; place-items: center; }
+.gv .st { position: absolute; left: 32px; right: 32px; height: 62px; display: flex; align-items: center; justify-content: space-between; font-size: 19px; font-weight: 600; } .gv .st + .st { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.gv .st small { font-size: 16px; font-weight: 500; color: #93a0b8; } .gv .st small.v { color: #8fd0a8; }
+.gv .gl { background: radial-gradient(75% 160% at 50% 45%, #d6f8fd, #7fdff1 55%, #2fb6d2); box-shadow: 0 0 28px rgba(53, 199, 224, .38), inset 0 0 14px #eaffff; }
+/* Огоньки других игр: тихие знаки у клетки, касаний не ловят (их считает экран), сиреневого #c8b6ff нет больше нигде */
+.gv .og { position: absolute; inset: 0; pointer-events: none; transition: opacity .2s; } .gv.vhod .og { opacity: 0; }
+.gv .og line { stroke: #93a0b8; stroke-width: 1; opacity: .15; } .gv .og .gorit line { stroke: #c8b6ff; opacity: .35; }
+.gv .og .kol { fill: none; stroke: #93a0b8; stroke-width: 1.5; opacity: .6; } .gv .og .gorit .kol { opacity: .3; }
+.gv .og .duga { fill: none; stroke: #c8b6ff; stroke-width: 1.5; stroke-linecap: round; } .gv .og .toch { fill: #c8b6ff; }
+.gv .og .polnyj .toch { animation: ogdysh 4s ease-in-out infinite; } @keyframes ogdysh { 50% { opacity: .45; } }
+.gv .og .vsp .kol, .gv .og .vsp .duga { stroke: #fff; opacity: 1; transition: none; } .gv .st.svet { color: #fff; } .gv .st.svet small { color: #e9edf7; }
+@media (prefers-reduced-motion: reduce) { .gv .og .polnyj .toch { animation: none; } }
