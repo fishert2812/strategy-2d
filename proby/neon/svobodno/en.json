@@ -17,7 +17,7 @@
   "pobeda": {"vzyat":"Level {n} taken","zvanie":"New rank: {z}","esche":"↻ Play again for ★","naekran":"Add the game to your Home Screen","kak":"How?"},
   "start":{"uzel":"Level {n}","blok":"Block {n} · Level {u}","uspej_t":"Race","uspej":"{n} planets in {t}s","derzhis_t":"Hold out","derzhis":"Guard your ★ Core {t}s","boj_t":"Fight","boj":"Take the rival's ★ Core","boss_t":"Guardian","boss_ts":"{s} Guardian","boss":"Take the Guardian's ★ Core","kasanie":"Start","yadro_ego":"★ Rival Core","yadro_tvoe":"★ Your Core","ty":"★ You"},
   "nastr":{"zagolovok":"Settings", "nemoe": "No words","zvuk":"Sound","drozh":"Screen shake","kak":"How to play","perenos":"Transfer progress","bag":"Report a bug","sbros":"Reset progress","sbros_vopros":"Levels and stars start from zero","otmena":"Cancel","gotovo":"Done","obnovit":"Update game","yazyk":"Language","tablica":"Leaderboard","politika":"Privacy Policy"},
-  "pamyat": {"zakryta":"Your browser blocks saving. Close the tab and progress is lost","polna":"Storage is full, the game can\u2019t save. Close the tab and progress is lost"},
+  "pamyat": {"zakryta":"Your browser blocks saving. Close the tab and progress is lost","polna":"Storage is full, the game can\u2019t save. Close the tab and progress is lost","yazyk":"Can\u2019t switch language now: the game isn\u2019t saving, and switching would erase your wins"},
   "obnov": {"est":"Neon {n} is out","knopka":"Update"},
   "znachki": {"avtory":"Icons: game-icons.net, CC BY 3.0"},
   "sovet": {"rano":"Don't empty your Core at once: leave it some defense","obshchie":["Take neutral planets nearby first: they grow your forces","Drag from several planets at once: the squads merge into one strike","Strike where your rival just moved a squad out"]},
