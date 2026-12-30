@@ -1,1 +1,1 @@
-export*from"../../cena_palca.js?b=4bf886a";;(globalThis.__sb||(globalThis.__sb={}))["4bf886a"]=1;
+export*from"../../cena_palca.js?b=969de93";;(globalThis.__sb||(globalThis.__sb={}))["969de93"]=1;
