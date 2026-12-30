@@ -43,8 +43,6 @@ jobs:
           python3 -m http.server 8099 --bind 127.0.0.1 --directory star/proby >/dev/null 2>&1 &
           python3 -m http.server 8098 --bind 127.0.0.1 --directory nov/proby >/dev/null 2>&1 &
           sleep 2
-          for i in 1 2 3 4 5; do for x in "STAR 8099" "NOV 8098"; do set -- $x
-            timeout 120 node zamer/messendzher.mjs http://localhost:$2/neon/svobodno/ 20 1 2>&1 | sed "s/^/$1 /" || true
-          done; done
+          timeout 780 node zamer/ssylka_zhiva.mjs 20 STAR=http://localhost:8099/neon/svobodno/ NOV=http://localhost:8098/neon/svobodno/
         env:
           PW: /tmp/node_modules/playwright/index.mjs
