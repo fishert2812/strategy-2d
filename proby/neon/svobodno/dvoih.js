@@ -81,14 +81,14 @@ export function sozdat(c) {
 
   // ——— зовут меня ———
   function vhodyashchij(t) { if (!PL) { if (zv || stuk) gruz().catch(() => {}); return; } const zanyat = !!(c.rol() && (c.idet() || V && V.byl && !V.ushel)) /* друг ушёл со встречи: я свободен, его повторный зов должен дойти (было: «занят» до конца, плашки нет) */ || ekr === 'dv' && !!zv && !!drug && drug !== zv.id;
-    { const mesto = !ekr && !zv && !stuk && !c.rol() && !c.solo() && !c.idet(), moya = PL.est() && plVid === 'druzhba', im = D.prosit && D.prosit(); if (moya && !mesto) { plVid = ''; PL.snyat(); } else if (im && mesto && !PL.est()) { plVid = 'druzhba'; PL.vid('druzhba', im); } } // ссылка «Добавь меня»: спросить, когда игрок свободен. Зов друга важнее, вопрос подождёт
+    { const im = D.prosit && D.prosit(), mesto = !!im && !ekr && !zv && !stuk && !c.rol() && c.glavnyj(), moya = PL.est() && plVid === 'druzhba'; if (!mesto) drT = 0; if (moya && (!mesto || t - drT > K.druzhba_s)) { plVid = ''; PL.snyat(); } else if (mesto && !drT && !PL.est()) { drT = t; plVid = 'druzhba'; PL.vid('druzhba', im); } } // ссылка «Добавь меня»: спросить на главном, druzhba_s секунд; не ответил — спросить, когда вернётся на главный. Зов друга важнее, вопрос подождёт
     if (stuk && t - stuk.t > K.zov_zhiv_s) { stuk = null; if (PL.est() && plVid === 'zhdet') PL.snyat(); } if (stuk && !stuk.vidno && !(stuk.ne > t) && !c.solo() && !c.idet() && ekr !== 'dv') { stuk.vidno = 1; plVid = 'zhdet'; PL.vid('zhdet', stuk.imya); c.zvon('zov'); }
     if (zvTiho && !zv && !zanyat && !c.solo() && !PL.est()) { plVid = 'zval'; zval = zvTiho; zvTiho = null; PL.vid('zval', zval.imya); }
     if (!zv) return; const zhiv = t - zv.t < K.zov_zhiv_s && !zv.snyat;
     if (!zhiv) { if (PL.est() && plVid === 'zovet') PL.snyat(); if (zv.doigryval && !zanyat && !c.solo()) { plVid = 'zval'; PL.vid('zval', zv.imya); zv.bylo = zv.id; zval = zv; zv = null; return; } if (!zv.doigryval || zanyat) { c.pismom(zv.m); zv = null; } return; }
     if (zanyat) { if (plVid === 'zovet') { plVid = ''; zv.vidno = 0; PL.snyat(); } /* плашка другого друга поверх боя не остаётся */ otvet(t, 'zanyat'); return; } if (c.solo()) { zv.doigryval = 1; otvet(t, 'boj'); return; } otvet(t, 'vidno');
     if (!zv.vidno) { zv.vidno = t; plVid = 'zovet'; PL.vid('zovet', zv.imya); c.zvon('zov'); } }
-  let plVid = '', zval = null; const otvet = (t, s) => { if (zv.skazal === s && t - zv.skazT < 4) return; zv.skazal = s; zv.skazT = t; c.zovi(zv.id, s, zv.m.kod); };
+  let plVid = '', zval = null, drT = 0; const otvet = (t, s) => { if (zv.skazal === s && t - zv.skazT < 4) return; zv.skazal = s; zv.skazT = t; c.zovi(zv.id, s, zv.m.kod); };
   function kasPl(k) { const vid = plVid; plVid = ''; if (vid === 'druzhba') { D.otvet(k === 'igrat'); return; } if (vid === 'zhdet') { const s = stuk; stuk = null; if (k === 'igrat') { otkrytPoSsylke(); } else if (s) stuk = { ...s, vidno: 0, ne: T() + K.otkaz_s }; return; }
     if (vid === 'zval') { const z = zval; zval = null; if (k === 'igrat' && z) { c.izBoya(); ekr = 'dv'; drug = z.id; S.obnovit(drug); pozvat(); } else if (z) c.pismom(z.m); return; }
     const z = zv; zv = null; if (!z) return; if (k !== 'igrat') { otkazov[z.id] = (otkazov[z.id] || 0) + 1; otkaz[z.id] = T() + (otkazov[z.id] > 1 ? K.tishina_s : K.otkaz_s); c.zovi(z.id, 'net', z.m.kod); c.pismom(z.m); return; }
