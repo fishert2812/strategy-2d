@@ -95,7 +95,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (!svoe) MN.kolco(); OT.z('вдвоём', svoe ? 'бой поднят из памяти' : 'вернулся в партию', 'т' + tc, 'друг на т' + m.k);
   }
   function zaderzhatNazad() { // Андроид: жест «назад» с края экрана не закрывает партию, а открывает паузу (запись в истории ставится по касанию)
-    if (nazadT || !rol) return; try { history.pushState({ neon: 1 }, ''); nazadT = 1; } catch (_) {} }
+    if (nazadT || !rol || window.__nazad) return; /* общий «назад» (nazad.js) ставит паузу и в бою с другом: двух записей в истории не кладём */ try { history.pushState({ neon: 1 }, ''); nazadT = 1; } catch (_) {} }
   function vid(sob) { // что видит игрок: поле «сейчас»; у друга повёрнуто на пол-оборота, свои и чужие поменялись цветами
     const g = rol === 'g', f = g ? sw : v => v, m = g ? -1 : 1;
     for (const k in K) if (!['doma', 'voiny', 'uzly', 'sob', 'r', 'rs', 'itog', 'poslano', 'poslT', 'kasaniy', 'zahvatov', 'kamni', 'portaly', 'zerkala', 'veter'].includes(k)) V[k] = K[k];

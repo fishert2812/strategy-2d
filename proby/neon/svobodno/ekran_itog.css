@@ -12,3 +12,4 @@ body.itg.itm #metki .metka:not(.itya), body.itg.itm #metki > :not(.metka) { opac
 body.itg :is(#verh, #pz, #silA, #silB, #seriya, #podskazka, #slovo, #slava, #ruka, #smajly, .sv, .vsplyv, .plus, .kormetka) { visibility: hidden !important; }
 html:has(body.itg) { background: #04060c; } body.itg { background: none; } body.itg::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(#04060c, #060915 50%, #080d1b); } body.itg.itpor::before { background: linear-gradient(#04060c, #06070d 55%, #0a0d16); } /* свет и волна — на холсте .ln поверх поля, обычной прозрачностью */
 @media (prefers-reduced-motion: reduce) { .it .ity::before { animation: none; } }
+@media (orientation: landscape) and (max-height: 520px) { .dv.it { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; } } /* телефон на боку: кнопки итога стоят ниже экрана, до них можно дотянуться прокруткой (проверка 25.12, А9) */
