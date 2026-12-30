@@ -4,24 +4,24 @@ body:has(:is(#menu.on, .pzf) .pzy) #pole#pole, body:has(:is(#menu.on, .pzf) .pzy
 body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya, #podskazka, #slovo, #slava, #ruka, #smajly) { visibility: hidden !important; } body:has(:is(#menu.on, .pzf) .pzy) .rz > :not(canvas):not(.pzf) { visibility: hidden; }
 #menu#menu:has(.pzy) { background: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } #menu#menu:has(.pzy)::before { display: none; }
 .pzy { position: absolute; inset: 0; overflow: hidden; touch-action: none; visibility: hidden; background: radial-gradient(circle at var(--cx) var(--cy), rgba(16, 70, 100, .82), rgba(5, 10, 22, .9) 150px, rgba(5, 10, 22, .86) 230px, rgba(5, 10, 22, .72)); -webkit-user-select: none; user-select: none; }
-.pzy.gotovo { visibility: visible; animation: pzysvet .3s ease-out; } @keyframes pzysvet { from { opacity: 0; } }
+.pzy.gotovo { visibility: visible; animation: pzysvet .1s ease-out; } /* пауза стоит сразу (Роман 30.12: «экраны паузы прогружались без задержки»): слой за 0,1 с, кнопки на месте за 0,2 с */ @keyframes pzysvet { from { opacity: 0; } }
 .pzyp { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 .pzy button { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 50%; min-width: 0; min-height: 0; max-width: none; display: grid; place-items: center; translate: -50% -50%; text-shadow: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; cursor: pointer; }
 .pzyz { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--z) center / contain no-repeat; mask: var(--z) center / contain no-repeat; pointer-events: none; }
 /* ▶ на своём Ядре: единственное яркое на экране, дышит и зовёт */
-#menu#menu .pzy .pzyg, .pzy .pzyg { left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); background: radial-gradient(circle at 50% 38%, #f2feff, #9aeaf8 42%, #35bdd9 78%, #1f9dbd); color: #06202b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 26px rgba(120, 232, 255, .8), 0 0 44px rgba(46, 200, 255, .5); animation: pzyvhod .36s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh 2.4s ease-in-out .36s infinite alternate; }
+#menu#menu .pzy .pzyg, .pzy .pzyg { left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); background: radial-gradient(circle at 50% 38%, #f2feff, #9aeaf8 42%, #35bdd9 78%, #1f9dbd); color: #06202b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 26px rgba(120, 232, 255, .8), 0 0 44px rgba(46, 200, 255, .5); animation: pzyvhod .16s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh 2.4s ease-in-out .16s infinite alternate; }
 .pzyg .pzyz { width: 40%; height: 40%; translate: 7% 0; }
 .pzyg::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(160, 240, 255, .7); pointer-events: none; animation: pzyzov 2.4s ease-out .5s infinite; opacity: 0; }
-@keyframes pzyvhod { from { scale: .72; opacity: 0; } } @keyframes pzydysh { to { scale: 1.05; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 34px rgba(150, 240, 255, .95), 0 0 52px rgba(46, 200, 255, .65); } }
+@keyframes pzyvhod { from { scale: .8; opacity: .3; } } @keyframes pzydysh { to { scale: 1.05; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 0 34px rgba(150, 240, 255, .95), 0 0 52px rgba(46, 200, 255, .65); } }
 @keyframes pzyzov { from { scale: 1; opacity: .7; } 70%, to { scale: 1.7; opacity: 0; } }
 .pzyg:active { filter: brightness(.88); }
 /* кольцо света сходится к Ядру: бой вдохнул и замер */
-.pzyk { position: absolute; left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%; border: 2px solid #bff6ff; box-shadow: 0 0 22px rgba(46, 200, 255, .8); pointer-events: none; opacity: 0; animation: pzyvdoh .42s ease-in; }
-@keyframes pzyvdoh { from { scale: 5; opacity: 0; } 60% { opacity: .7; } to { scale: 1; opacity: 0; } }
+.pzyk { position: absolute; left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%; border: 2px solid #bff6ff; box-shadow: 0 0 22px rgba(46, 200, 255, .8); pointer-events: none; opacity: 0; animation: pzyvdoh .24s ease-in; }
+@keyframes pzyvdoh { from { scale: 5; opacity: 0; } 60% { opacity: .45; } to { scale: 1; opacity: 0; } }
 /* значки вокруг Ядра */
-#menu#menu .pzy .pzyl, .pzy .pzyl { width: 62px; height: 62px; background: rgba(150, 185, 230, .17); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16) inset, 0 6px 22px rgba(0, 0, 0, .35); color: #e9f1fb; overflow: visible; animation: pzylist .34s cubic-bezier(.2, 1.35, .4, 1) calc(90ms + var(--i) * 45ms) backwards; }
+#menu#menu .pzy .pzyl, .pzy .pzyl { width: 62px; height: 62px; background: rgba(150, 185, 230, .17); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16) inset, 0 6px 22px rgba(0, 0, 0, .35); color: #e9f1fb; overflow: visible; animation: pzylist .16s cubic-bezier(.2, 1.35, .4, 1) calc(var(--i) * 15ms) backwards; }
 .pzyl .pzyz { width: 27px; height: 27px; } .pzyl.net { color: #8794ad; }
-@keyframes pzylist { from { translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); scale: .3; opacity: 0; } }
+@keyframes pzylist { from { translate: calc(-50% + var(--dx) * .25) calc(-50% + var(--dy) * .25); scale: .6; opacity: .3; } }
 .pzyl:active { scale: .94; filter: brightness(1.25); }
 .pzy [data-derzhi]::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#ff5b93 var(--pzq), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); transition: --pzq .18s ease-out; pointer-events: none; }
 .pzy [data-derzhi].zh::before { --pzq: 360deg; transition: --pzq .6s linear; } .pzy [data-derzhi].zh { background: rgba(255, 91, 147, .3) !important; transition: background .6s linear; }
@@ -33,7 +33,7 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 
 /* Своё Ядро на месте: в тёмном слое окно, сквозь него видно настоящее Ядро с короной и щитами. Знак ▶ стоит там, где было его число. Круг-кнопка прозрачный. */
 .pzy.yadro { background: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--d) / 2 - 4px), rgba(5, 10, 22, .985) calc(var(--d) / 2 + 22px), rgba(5, 10, 22, .97) 215px, rgba(5, 10, 22, .55) 420px, rgba(5, 10, 22, .45)); }
-#menu#menu .pzy.yadro .pzyg, .pzy.yadro .pzyg { background: none; color: #f4feff; box-shadow: 0 0 0 2px rgba(170, 240, 255, .55), 0 0 30px rgba(46, 200, 255, .5), inset 0 0 26px rgba(46, 200, 255, .25); animation: pzyvhod .36s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh2 2.4s ease-in-out .36s infinite alternate; }
+#menu#menu .pzy.yadro .pzyg, .pzy.yadro .pzyg { background: none; color: #f4feff; box-shadow: 0 0 0 2px rgba(170, 240, 255, .55), 0 0 30px rgba(46, 200, 255, .5), inset 0 0 26px rgba(46, 200, 255, .25); animation: pzyvhod .16s cubic-bezier(.2, 1.5, .4, 1) backwards, pzydysh2 2.4s ease-in-out .16s infinite alternate; }
 .pzy.yadro .pzyg .pzyz { width: calc(var(--r) * .7); height: calc(var(--r) * .7); translate: 7% calc(var(--r) * .2); filter: drop-shadow(0 0 8px rgba(120, 232, 255, .95)); }
 @keyframes pzydysh2 { to { scale: 1.06; box-shadow: 0 0 0 2px rgba(200, 248, 255, .9), 0 0 46px rgba(46, 200, 255, .8), inset 0 0 30px rgba(46, 200, 255, .35); } }
 .pzy.srazu.yadro .pzyg { animation: pzydysh2 2.4s ease-in-out infinite alternate; }

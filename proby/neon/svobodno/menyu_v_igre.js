@@ -32,6 +32,6 @@ export async function sozdatMenyuVIgre(o) {
     if (nado === vidno) { if (vidno && !vBoyu && !M.koren.classList.contains('zanyat')) { const a = sost(), k = JSON.stringify(a); if (k !== tik.byl) { tik.byl = k; M.obnovit(a); } } return; }
     vidno = nado; if (nado) { const a = sost(); tik.byl = JSON.stringify(a); pokazat(); M.obnovit(a); } else M.skryt();
   }
-  const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik(); window.__zhduMenyu = 0; /* меню встало (или решило не вставать: идёт встреча вдвоём) — заставка запуска может уйти, прежний главный игрок не увидит */
+  const menu0 = G.menu; G.menu = () => { menu0(); tik(); }; setInterval(tik, K.tik_ms); tik(); { const ochered = [() => M.zaranee(), ...(o.zaranee || [])], tishina = () => { if (!ochered.length) return; if (!vidno || zhduIgru || fonNs || M.koren.classList.contains('zanyat') || M.rozhdenie != null) { setTimeout(tishina, 400); return; } Promise.resolve().then(ochered.shift()).catch(() => {}).then(() => setTimeout(tishina, 400)); }; setTimeout(tishina, 800); } /* показ кончился, меню стоит и ждёт игрока: по одному готовим то, что он откроет. В бою и в полёте камеры — ни файла */ window.__zhduMenyu = 0; /* меню встало (или решило не вставать: идёт встреча вдвоём) — заставка запуска может уйти, прежний главный игрок не увидит */
   return { M, tik, dalshe: () => { if (!vBoyu || vBoyu.povtor) return false; sled = true; return true; }, sost: () => ({ vidno, vBoyu: !!vBoyu, ...sost() })  };
 }

@@ -9,8 +9,8 @@ const chisto = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt
 const PREZHNYAYA = new URLSearchParams(location.search).get('pz') === '1'; // ?pz=1 — прежняя пауза на той же сборке, для сравнения
 const DERZHAT = 600, ZNAK = { novaya: 'arrow-counter-clockwise', inoe: 'shuffle', inaya: 'squares-four', dom: 'house' }, PORYADOK = ['novaya', 'inoe', 'zvukp', 'inaya', 'dom'];
 // <small> в кнопке — знак игре, что цена показана до касания: второго вопроса «Точно?» она не задаёт.
-const zn = imya => `<i class="pzyz" style="--z:url(${new URL('pauza_ik/' + imya + '.svg' + V, import.meta.url).href})"></i>`;
-for (const i of ['play', 'house', 'arrow-counter-clockwise', 'speaker-high', 'speaker-slash']) new Image().src = new URL('pauza_ik/' + i + '.svg' + V, import.meta.url).href; // значки готовы до первой паузы
+const ZN = {}, adrZn = i => new URL('pauza_ik/' + i + '.svg' + V, import.meta.url).href, zn = imya => `<i class="pzyz" style="--z:url(${ZN[imya] || adrZn(imya)})"></i>`;
+for (const i of ['play', 'house', 'arrow-counter-clockwise', 'speaker-high', 'speaker-slash', 'flag', 'shuffle', 'bug']) fetch(adrZn(i)).then(r => r.ok ? r.text() : '').then(t => { if (t) ZN[i] = `data:image/svg+xml,${encodeURIComponent(t).replace(/[()']/g, c => '%' + c.charCodeAt(0).toString(16))}`; }).catch(() => {}); // значки лежат в самой странице до первой паузы: маска CSS просит файл заново, своим запросом, и на первой паузе кнопки стояли пустыми
 const tiho = () => { try { return !!JSON.parse(localStorage.getItem('neon_tiho')); } catch (_) { return false; } };
 
 export const polozhit = f => ST.polozhit(f); // поле нужно только показу цены при удержании (cena_palca)
