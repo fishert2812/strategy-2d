@@ -21,10 +21,10 @@ jobs:
         with:
           node-version: 22
       - run: cd /tmp && npm init -y >/dev/null && npm i playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      # склейка, проба PR 2345: 5 полных игр, потом друг открывает ссылку, пока хозяин в мессенджере
+      # основная ссылка после склейки: 3 полных игр, потом друг открывает ссылку, пока хозяин в мессенджере
       - run: |
-          P=https://fishert2812.github.io/strategy-2d/pr/2345/neon/svobodno/
-          timeout 900 node zamer/igra_dvoe.mjs $P 5
+          P=https://fishert2812.github.io/strategy-2d/neon/svobodno/
+          timeout 900 node zamer/igra_dvoe.mjs $P 3
           timeout 300 node zamer/messendzher.mjs $P 20 2
         env:
           PW: /tmp/node_modules/playwright/index.mjs
