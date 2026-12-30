@@ -32,3 +32,4 @@ for (let i = 1; i <= +N; i++) { let A, B, shag = 'вход'; it.krugov++; const 
 await b.close(); const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1].toFixed(1) + ' / ' + Math.max(...a).toFixed(1) : '-';
 console.log(`ITOG IGRA: кругов ${it.krugov}; встретились ${it.vstrecha}; бой пошёл ${it.boj}; дошёл до итога ${it.itog}, счёт зеркальный ${it.schet}; зов дошёл ${it.zov}, бой по зову ${it.boj2}; кругов с ошибками страниц ${it.oshibki}; встреча середина/худшая ${med(vremya.vstrecha)} с, зов ${med(vremya.zov)} с; серверы ${[...WS].join(', ')}`);
 // 2026-12-30T08:51:41Z основная ссылка
+// прогон на main 1456998d, 30.12
