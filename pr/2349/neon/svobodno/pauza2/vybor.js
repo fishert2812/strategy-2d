@@ -1,0 +1,1 @@
+import{galki}from"../opyty.js?b=82e0323";export const pauza=(opyty,v="")=>{let r={};try{r=JSON.parse(localStorage.getItem("neon_opyty"))||{}}catch(_){}return import((galki(opyty,r).sv_pauza2?"./pauza.js":"../pauza.js")+v)};;(globalThis.__sb||(globalThis.__sb={}))["82e0323"]=1;
