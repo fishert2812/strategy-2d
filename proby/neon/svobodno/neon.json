@@ -1898,7 +1898,9 @@
 "nachalo":{
  "_":"первые пять минут новичка (nachalo.js, АРИЗ design/neon_nachalo/ariz_nachalo_2312.md). adres_ok — слова адреса, с которыми темнота открывается; adres_nach и adres_kon — начала и концы слов-меток рекламы и соцсетей, adres_ok_eshche — ещё метки: незнакомая метка ссылки вступлению не мешает (проверка 25.12, А8); zastavka_y — высота искры на заставке (index.html), доля экрана; serdce_s — период ударов искры, tlen — радиус ткани, видной вокруг искры: в покое и прибавка на ударе; tkan — точки своей и красной клетки на nachalo.webp, в долях; palec_s — через сколько секунд без касания палец показывает касание; hvat — ближе скольких точек экрана к искре палец сразу держит своё Ядро. Вспышка: volna_s — волна открывает поле, ruka_s — сколько секунд знак пальца один раз показывает путь выстрела, когда пришло слово боя; otezd — во сколько раз крупнее рождается поле (отъезд от моего Ядра за то же время, 1 — без отъезда), tayat_s — после неё тает свет, kraj — мягкий край волны, pyl — сколько пылинок, grom — громкость; plotnost — точек холста на точку экрана. boev — в первых стольких победах слово боя ждёт slova_s секунд без выстрела; itogov — у стольких первых побед итог без лишних кнопок и слов",
  "adres_ok":["ot", "perenos","fbclid","igsh","igshid","ttclid","gclid","yclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term","v","s_nulya","proba","skorost"],
- "adres_nach":["utm_","gad_","_"],"adres_kon":["clid","clkid","braid"],"adres_ok_eshche":["mibextid","si","ref"],
+ "adres_nach":["utm_","gad_","_"],
+ "adres_kon":["clid","clkid","braid"],
+ "adres_ok_eshche":["mibextid","si","ref"],
  "zastavka_y":0.87,
  "serdce_s":1.7,
  "tlen":[80,110],
