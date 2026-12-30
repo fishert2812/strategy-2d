@@ -1,5 +1,5 @@
 name: yashiki_zamer
-# «Вдвоём» прежней и новой версии игры в одну и ту же минуту (31.12, после PR 2350). Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
+# Замер бесплатных почтовых серверов «Вдвоём» с машины GitHub (координатор, 26.12). Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
 on:
   push:
     branches: [claude/project-thread-48miiv]
@@ -12,37 +12,19 @@ concurrency:
 jobs:
   zamer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        n: [1, 2, 3, 4]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: zamer
-      - uses: actions/checkout@v4
-        with:
-          ref: 1456998d188988da3295eb9b8805cd751ca7ac1a
-          path: star
-          sparse-checkout: |
-            proby/neon
-            proby/zaplyv
-      - uses: actions/checkout@v4
-        with:
-          ref: b9ce26627957a3e42eefda351f2b3f050216c3cf
-          path: nov
-          sparse-checkout: |
-            proby/neon
-            proby/zaplyv
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: cd /tmp && npm init -y >/dev/null && npm i playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      # основная ссылка после склейки: 3 полных игр, потом друг открывает ссылку, пока хозяин в мессенджере
       - run: |
-          python3 -m http.server 8099 --bind 127.0.0.1 --directory star/proby >/dev/null 2>&1 &
-          python3 -m http.server 8098 --bind 127.0.0.1 --directory nov/proby >/dev/null 2>&1 &
-          sleep 2
-          timeout 780 node zamer/ssylka_zhiva.mjs 20 STAR=http://localhost:8099/neon/svobodno/ NOV=http://localhost:8098/neon/svobodno/
+          P=https://fishert2812.github.io/strategy-2d/neon/svobodno/
+          timeout 900 node zamer/igra_dvoe.mjs $P 3
+          timeout 300 node zamer/messendzher.mjs $P 20 2
         env:
           PW: /tmp/node_modules/playwright/index.mjs
