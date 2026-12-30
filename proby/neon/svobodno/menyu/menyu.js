@@ -19,10 +19,11 @@ const $ = q => mn.querySelector(q);
 const vse = UZ.uzly.map(([x, y, w]) => ({ x, y: y * 2, w })).filter(q => q.x > 0.07 && q.x < 0.93 && q.y > 0.14 && q.y < 1.86);
 const blizh = (q, sp) => sp.reduce((m, o) => Math.min(m, hyp(o.x - q.x, o.y - q.y)), 9);
 const boi = [vse.filter(q => q.w > 9).sort((a, b) => hyp(a.x - P.start[0], a.y - P.start[1]) - hyp(b.x - P.start[0], b.y - P.start[1]))[0]];
+const db = new Map(vse.map(q => [q, 9])), vzyat = b => { for (const q of vse) db.set(q, Math.min(db.get(q), hyp(b.x - q.x, b.y - q.y))); }; vzyat(boi[0]); // до ближайшего выбранного боя: пересчитываем только от нового, а не от всех заново
 while (boi.length < P.boev) {
   const i = boi.length, st = P.strazhi.includes(i + 1); let l = null, lc = 9;
-  for (const krup of [st ? 11 : 0, 0]) { if (l) break; for (const q of vse) { if (boi.includes(q) || q.w < krup) continue; const d = blizh(q, boi); if (d < P.shag) continue; const c = d + P.vverh * (q.y - boi[0].y) + 0.07 * Math.abs(q.x - 0.5) - P.ves * (st ? 5 : 1) * Math.log(q.w); if (c < lc) { lc = c; l = q; } } }
-  boi.push(l);
+  for (const krup of [st ? 11 : 0, 0]) { if (l) break; for (const q of vse) { if (q.w < krup) continue; const d = db.get(q); if (d < P.shag) continue; const c = d + P.vverh * (q.y - boi[0].y) + 0.07 * Math.abs(q.x - 0.5) - P.ves * (st ? 5 : 1) * Math.log(q.w); if (c < lc) { lc = c; l = q; } } }
+  boi.push(l); vzyat(l);
 }
 boi.forEach((q, i) => { q.strazh = P.strazhi.includes(i + 1); q.rost = 0; q.vsp = 0; });
 // друзья живут в той же сети: их клетки стоят у моего первого узла
@@ -47,7 +48,7 @@ const zvPobeda = st => { [0, 7, 12, 16, 19].forEach((p, i) => nota(p + 12, 1.4, 
 
 // ——— вид
 const holst = $('.set'), A = await sozdatSet(holst, K, adres('set.webp'));
-let W = 1, H = 1; let bezRazmera = false; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; if (!W || !H) { W = H = 1; bezRazmera = true; } /* окно открылось без размера: деление на ноль навсегда увело бы камеру в NaN, сеть осталась бы чёрной */ A.razmer(W, H, Math.min(devicePixelRatio || 1, 2)); };
+let W = 1, H = 1; let bezRazmera = false; const razmer = () => { W = mn.clientWidth || innerWidth; H = mn.clientHeight || innerHeight; if (!W || !H) { W = H = 1; bezRazmera = true; } /* окно открылось без размера: деление на ноль навсегда увело бы камеру в NaN, сеть осталась бы чёрной */ A.razmer(W, H, Math.min(devicePixelRatio || 1, K.pokoj.chetkost)); };
 razmer();
 const asp = () => H / W, cam = { x: 0.5, y: 1, s: 1.6 }, cel = { x: 0.5, y: 1, s: 1 };
 const vMir = (px, py) => [cam.x + (px / W - 0.5) * cam.s, cam.y + (py / H - 0.5) * cam.s * asp()];
@@ -116,10 +117,10 @@ const chipy = () => {
 };
 // окна игр: куски той же сети, каждый в своём свете
 const TONA = [['#ff7f5e', '#fff1c4', 0.18, 0.2], ['#2fd0c8', '#eafffb', 0.6, 0.42], ['#ff4d8a', '#ffe9a8', 0.78, 0.7], ['#8f7dff', '#f3ecff', 0.3, 0.86]];
-{ const im = new Image(); im.src = adres('set.webp'); await im.decode(); const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  S.igry_spisok.forEach((g, i) => { if (skryt.includes(g.k)) return; /* игра спрятана: neon.json → svob.menyu.skryt */ const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
+{ const im = new Image(), krasit = S.igry_spisok.some(g => !skryt.includes(g.k) && !K.igry_kadry.includes(g.k)); if (krasit) { im.src = adres('set.webp'); await im.decode(); } /* картину читаем, только если у игры нет своего кадра: раньше красили все четыре окна и тут же заменяли кадрами — впустую на каждом запуске */ const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  S.igry_spisok.forEach((g, i) => { if (skryt.includes(g.k)) return; /* игра спрятана: neon.json → svob.menyu.skryt */ const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); if (!K.igry_kadry.includes(g.k)) { const [ca, cb, u, v] = TONA[i], R = 360, h = document.createElement('canvas'); h.width = h.height = R; const x = h.getContext('2d'); x.drawImage(im, u * im.width - R / 2, v * im.height - R / 2, R, R, 0, 0, R, R); const d = x.getImageData(0, 0, R, R), a = hx(ca), b = hx(cb);
     for (let j = 0; j < d.data.length; j += 4) { const q = Math.min(1, Math.max(0, (d.data[j] / 255 - 0.05) / 0.5)), e = q ** 0.7 * 1.15, m = q * q; for (let k = 0; k < 3; k++) d.data[j + k] = Math.min(255, (a[k] * (1 - m) + b[k] * m) * e + 6); }
-    x.putImageData(d, 0, 0); const k = el('button', 'kart', `<b>${g.imya}</b><span>${g.sut}</span>`); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; if (K.igry_kadry.includes(g.k)) { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundSize = '100% auto'; k.style.setProperty('--akc', (K.igry_cvet || {})[g.k] || '#fff'); k.style.backgroundRepeat = 'no-repeat'; k.style.backgroundPosition = '50% 0%'; k.style.backgroundColor = '#08061a'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); zanyato(true); vIgre = true; /* нырок в игру идёт: ни настройки, ни вкладки, ни вторая плитка не нажимаются */ na.igra && na.igra(g.k); if (mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин без своей блокировки (проба меню): не запираем */ }; $('.igry').append(k); }); }
+    x.putImageData(d, 0, 0); k.style.backgroundImage = `url(${h.toDataURL('image/jpeg', 0.85)})`; k.style.backgroundSize = 'cover'; } else { k.style.backgroundImage = `url(${adres(`igry/${g.k}.webp`)})`; k.style.backgroundSize = '100% auto'; k.style.setProperty('--akc', (K.igry_cvet || {})[g.k] || '#fff'); k.style.backgroundRepeat = 'no-repeat'; k.style.backgroundPosition = '50% 0%'; k.style.backgroundColor = '#08061a'; } /* на окне игры её настоящий кадр */ k.dataset.k = g.k; k.onclick = () => { if (zanyat) return; zvNyrok(); const [wx, wy] = vMir(W / 2, H / 2); A.volna(wx, wy, 1.2); zanyato(true); vIgre = true; /* нырок в игру идёт: ни настройки, ни вкладки, ни вторая плитка не нажимаются */ na.igra && na.igra(g.k); if (mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин без своей блокировки (проба меню): не запираем */ }; $('.igry').append(k); }); }
 // зов друга: меню показывает ожидание, отвечает хозяин (M.otvetil)
 const zanyato = da => { zanyat = da; mn.classList.toggle('zanyat', da); };
 const nyrnut = (c, potom, dl = K.nyrok_s) => ehat({ x: c.x, y: c.y + (vsp.classList.contains('vrag') ? 0.25 * K.nyrok_do * asp() : 0) /* чужая звезда встаёт туда, где в бою будет Ядро соперника: вспышка выходит из неё */, s: K.nyrok_do }, dl, u => { vsp.style.opacity = Math.max(0, (u - 0.55) / 0.45) ** 2 * 0.88; }, potom);
@@ -203,8 +204,10 @@ const rodShag = dt => { if (!rod || rod.t < 0) return; if (rod.pr && rod.k && !r
   if (rod.t >= (q ? Math.max(q.slova_s, rod.konec + q.kamera_s * 0.6) : VZ.slova_s) && !rod.otkryt) { rod.otkryt = true; mn.classList.remove('tmaK', 'schetVid', 'fin'); podpisi(); zanyato(false); na.vzryv && na.vzryv(); }
   if (k > VZ.front[2]) { rod = null; pyl = []; A.rod = [0, 0, -1]; A.vsp = [0, 0, 0]; } };
 const rodK = q => !rod ? 1 : rod.t < 0 ? 0 : plav(Math.min(1, Math.max(0, (A.rod[2] - hyp(q.x - A.rod[0], q.y - A.rod[1])) / 0.07))); // узел встаёт, когда до него дошёл фронт
+// Сеть стоит: камера доехала, пальца нет, волн, вспышек и показов нет. Тогда рисуем реже (menyu.json → pokoj): меню — самый тяжёлый экран в покое
+const stoit = () => !hod && !rod && !zanyat && !svetGryaz && !vnizu.size && !A.volny.length && Math.abs(cel.x - cam.x) + Math.abs(cel.y - cam.y) + Math.abs(cel.s - cam.s) < 0.002 && Math.abs((fon ? K.fon.gas : tab === 'igry' ? 0.62 : 0) - A.gas) < 0.01 && !boi.some(q => q.vsp > 0) && !druzya.some(d => d.vsp > 0);
 const kadr = tn => { if (vIgre && vidno && mn.style.pointerEvents !== 'none') { vIgre = false; zanyato(false); } /* хозяин вернул касания: игра кончилась или не загрузилась */
-  if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } const nast = Math.max(0, (tn - tp) / 1000), dt = Math.min(0.05, nast), dtZ = Math.min(K.zamok.shag_s, nast) /* показы, что запирают касания, идут по настоящим часам: на медленной машине запуск не растягивается на минуту */; tp = tn; T0 += dt;
+  if (!zhiv) return; requestAnimationFrame(kadr); if (!vidno) { tp = tn; return; } if (stoit() && tn - tp < K.pokoj.kadr_ms[fon ? 1 : 0] - 5) return; /* сеть только дышит: рисуем реже, часы идут дальше */ const nast = Math.max(0, (tn - tp) / 1000), dt = Math.min(0.05, nast), dtZ = Math.min(K.zamok.shag_s, nast) /* показы, что запирают касания, идут по настоящим часам: на медленной машине запуск не растягивается на минуту */; tp = tn; T0 += dt;
   if (zanyat && !hod && !rod && !vIgre) { /* пока грузится другая игра, касания держит хозяин, срок у него свой */ if ((zamokT += nast) > K.zamok.srok_s) { zamokT = 0; vBoyu = null; pobIdet = false; vsp.style.opacity = 0; zanyato(false); kamTaba(); podpisi(); } } else zamokT = 0; /* у замка есть срок: хозяин не увёл в бой и не вернул — меню снова принимает касания */ /* первый кадр после показа: метка времени кадра бывает раньше прежней, назад время не идёт */
   if (hod) { hod.t += dtZ; const u = Math.min(1, hod.t / hod.dl), e = plav(u); cam.x = hod.ot.x + (hod.k.x - hod.ot.x) * e; cam.y = hod.ot.y + (hod.k.y - hod.ot.y) * e; cam.s = hod.ot.s * (hod.k.s / hod.ot.s) ** e; hod.f(u); if (u >= 1) { const h = hod; hod = null; Object.assign(cel, h.k); h.konec(); } }
   else { const a = 1 - Math.exp(-dt * KM.myagko); cam.x += (cel.x - cam.x) * a; cam.y += (cel.y - cam.y) * a; cam.s *= (cel.s / cam.s) ** a; }
@@ -243,6 +246,7 @@ return {
   // хозяин увёл игрока в свой экран вместо боя: меню встаёт как было, без возврата с итогом
   sbros() { vBoyu = null; zhdu = false; hod = null; vsp.style.opacity = 0; zanyato(false); vybran = null; kamTaba(); Object.assign(cam, cel); podpisi(); },
   igrat() { gl.click(); },
+  zaranee() { for (const g of S.igry_spisok) if (K.igry_kadry.includes(g.k) && !skryt.includes(g.k)) new Image().src = adres(`igry/${g.k}.webp`); }, // кадры окон «Игр»: хозяин зовёт, когда меню стоит
   vzryv(korotko) { tma(!!korotko); }, get rozhdenie() { return rod ? rod.t : null; }, // снова с темноты; секунд от касания, -1 в темноте, null — сеть открыта
   otvetil() { const d = druzya[drug]; if (!zhdu || !d) return; zhdu = false; zanyato(true); podpisi(); nota(24, 0.8, 0.06); A.volna(d.x, d.y, 1.4, 0.3, 1.4); nyrnut(d, () => { na.duel && na.duel(d.kod ?? drug, pole); }); },
   // pobeda: true, false или null — бой не состоялся: счёт и свет не меняются

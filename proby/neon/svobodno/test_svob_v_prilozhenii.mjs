@@ -50,9 +50,9 @@ const A = await obhod([], 'vse'); ok(!A.net.length, `галочки как в д
 ok(A.r.zapusk && A.r.boj && A.r.itog && A.r.boj2 && A.r.pauza && A.r.igr === 4, `путь пройден: запуск, бой, итог, пауза, другие игры — ${JSON.stringify(A.r)}`);
 const B = await obhod(ZHDUT, 'boj'); ok(!B.net.length && B.r.zapusk, `включены и выключенные галочки (${ZHDUT.length}): запуск ${B.r.zapusk ? 'есть' : 'НЕТ'}, файлов ${B.prosili.size}${B.net.length ? ', в приложении НЕТ: ' + spisok(B.net) : ', все в приложении'}`);
 // Самопроверка. Без найденной поломки: с ней красное и так есть
-if (!provalov) { const pozzhe = [...A.prosili].find(([f, e]) => e.startsWith('игра') && f.endsWith('.js')), rano = [...A.prosili].find(([f, e]) => e === 'запуск' && f.startsWith('pauza') && f.endsWith('.js'));
+if (!provalov) { const pozzhe = [...A.prosili].find(([f]) => f === 'rezhimy/rezhim.js') /* ядро других игр: меню просит его заранее, в тишине (30.12), нужен он только им */, rano = [...A.prosili].find(([f, e]) => e === 'запуск' && f.startsWith('pauza') && f.endsWith('.js'));
   ok(!!pozzhe && !!rano, `самопроверке есть что убрать: ${rano && rano[0]}, ${pozzhe && pozzhe[0]}`);
   if (rano) { const q = await obhod([], 'boj', rano[0]); ok(q.net.some(([f]) => f === rano[0]), `самопроверка: без ${rano[0]} — красное`); }
-  if (pozzhe) { const q = await obhod([], 'igra', pozzhe[0]); ok(q.net.some(([f]) => f === pozzhe[0]) && !q.r.igr, `самопроверка: без ${pozzhe[0]}, который просит только другая игра, — красное`); } }
+  if (pozzhe) { const q = await obhod([], 'igra', pozzhe[0]); ok(q.net.some(([f]) => f === pozzhe[0]) && !q.r.igr, `самопроверка: без ${pozzhe[0]}, который нужен только другим играм, — красное`); } }
 await b.close(); srv.close(); console.log(`ПАСПОРТ: сборка ${WWW}, файлов попросили ${new Set([...A.prosili.keys(), ...B.prosili.keys()]).size}, ${Math.round((Date.now() - t0) / 1000)} с, провалов ${provalov}`);
 console.log(provalov ? 'ПРОВАЛ svob_v_prilozhenii' : 'svob_v_prilozhenii: ок'); process.exit(provalov ? 1 : 0);
