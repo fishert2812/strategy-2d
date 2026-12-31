@@ -44,15 +44,11 @@ jobs:
           python3 -m http.server 8098 --bind 127.0.0.1 --directory nov/proby >/dev/null 2>&1 &
           sleep 2; S=http://localhost:8099/neon/svobodno/; N=http://localhost:8098/neon/svobodno/
           if [ "${{ matrix.n }}" = boj ]; then
-            timeout 1500 node zamer/igra_dvoe.mjs $N 8 '[{"url":"wss://public.cloud.shiftr.io","user":"public","pass":"public","vtoraya_ms":1500,"snova_ms":5000}]' 2>&1 | sed 's/^/SHIFTR /' || true
+            timeout 900 node zamer/igra_dvoe.mjs $N 5 2>&1 | sed 's/^/NOV_IGRA /' || true
           elif [ "${{ matrix.n }}" = boj2 ]; then
-            timeout 850 node zamer/igra_dvoe.mjs $N 6 2>&1 | sed 's/^/NOV_IGRA /' || true
-            U2=$S timeout 650 node zamer/igra_dvoe.mjs $N 4 2>&1 | sed 's/^/NOV_I_STAR /' || true
+            timeout 900 node zamer/igra_dvoe.mjs $S 5 2>&1 | sed 's/^/STAR_IGRA /' || true
           else
-            timeout 600 node zamer/ssylka_zhiva.mjs 10 STAR=$S NOV=$N || true
-            for i in 1 2 3 4 5 6 7 8 9 10; do for x in "STAR $S" "NOV $N"; do set -- $x
-              timeout 120 node zamer/messendzher.mjs $2 20 1 2>&1 | sed "s/^/$1 /" || true
-            done; done
+            for i in 1 2 3 4 5 6 7 8 9 10; do ZH=1 timeout 120 node zamer/messendzher.mjs $N 20 1 2>&1 | sed "s/^/NOV /" || true; done
           fi
         env:
           PW: /tmp/node_modules/playwright/index.mjs
