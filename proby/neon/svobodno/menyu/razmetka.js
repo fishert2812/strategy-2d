@@ -19,7 +19,7 @@ export const RAZMETKA = `
 <button class="nazad" aria-label="${K_BOYU}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffd9a0" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="3"/><path d="M11 2v4M11 16v4M2 11h4M16 11h4"/></svg></button>
 
 <div class="niz">
-  <div class="pan p_pohod"><button class="gl igrat"><b></b><i></i></button></div>
+  <div class="pan p_pohod"><div class="dvarez" role="group"><button data-r="0"></button><button data-r="1"></button></div><button class="gl igrat"><b></b><i></i></button></div>
   <div class="pan p_vdvoem">
     <div class="ryad druzya"></div>
     <div class="ryad polya"></div>
