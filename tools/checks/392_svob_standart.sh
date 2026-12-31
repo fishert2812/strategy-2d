@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_standart (test_svob_standart): негодная запись не закрывает игру, двойное «Домой» не промахивается, из финала есть «Домой», картина едет один раз.
-# вес: 75
+# вес: 100
 # Самопроверка внутри теста: без сверки записей место в походе теряется. АРИЗ: design/standart_3112/ariz_standart.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0

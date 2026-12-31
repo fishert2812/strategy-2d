@@ -6,7 +6,7 @@ import { rng } from './boj.js';
 const kluch = 'neon_rezhimy_boj', NE = ['K', 'Z', 'r', 'sob'];
 const vse = () => { try { return JSON.parse(localStorage.getItem(kluch)) || {}; } catch { return {}; } }, slozhit = o => { try { localStorage.setItem(kluch, JSON.stringify(o)); return true; } catch { return false; } };
 const mesto = (k, seed) => seed ? k + '#' : k;
-export const podpis = (...chto) => { let h = 2166136261; for (const c of JSON.stringify(chto)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
+export const podpis = (...chto) => { let h = 2166136261; for (const c of JSON.stringify(chto, (k, v) => k === 'napomnit' ? undefined : v) /* «napomnit» — только слова: с ним подпись стала бы новой, и начатая партия прежней версии пропала бы (проверка 31.12) */) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
 
 // Партия → строка. Внутри боя бывают ссылки на планету («рука соперника идёт к этой»): пишем номер, чтобы после чтения это была та же планета, а не её копия.
 export const upakovat = S => JSON.stringify(S, function (i, v) { if (this === S && NE.includes(i)) return undefined; return v && typeof v === 'object' && this !== S.pl && S.pl.includes(v) ? { planeta: v.id } : v; });
