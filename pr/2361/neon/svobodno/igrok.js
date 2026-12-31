@@ -1,2 +1,2 @@
-import{tx}from"./teksty.js?b=b296025";export function oknoIgroka(tiho,sbrosDa=false,kopiya=false,T={},yaz="",dengi=[]){return[{k:"zvuk",t:tx(T,tiho?"igrok.zvuk_vykl":"igrok.zvuk_vkl")},{k:"kak",t:tx(T,"nastr.kak")},{k:"sbros",t:tx(T,sbrosDa?"igrok.tochno":"nastr.sbros")},...kopiya?[{k:"kopiya",t:tx(
-T,"igrok.perenos")}]:[],...yaz?[{k:"yazyk",t:tx(T,"nastr.yazyk")+": "+yaz}]:[],...dengi,{k:"zakr",t:tx(T,"igrok.zakryt"),gl:true}]};(globalThis.__sb||(globalThis.__sb={}))["b296025"]=1;
+import{tx}from"./teksty.js?b=32be42f";export function oknoIgroka(tiho,sbrosDa=false,kopiya=false,T={},yaz="",dengi=[]){return[{k:"zvuk",t:tx(T,tiho?"igrok.zvuk_vykl":"igrok.zvuk_vkl")},{k:"kak",t:tx(T,"nastr.kak")},{k:"sbros",t:tx(T,sbrosDa?"igrok.tochno":"nastr.sbros")},...kopiya?[{k:"kopiya",t:tx(
+T,"igrok.perenos")}]:[],...yaz?[{k:"yazyk",t:tx(T,"nastr.yazyk")+": "+yaz}]:[],...dengi,{k:"zakr",t:tx(T,"igrok.zakryt"),gl:true}]};(globalThis.__sb||(globalThis.__sb={}))["32be42f"]=1;
