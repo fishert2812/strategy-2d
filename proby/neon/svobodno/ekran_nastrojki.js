@@ -11,6 +11,7 @@ for (const f of ['ekran_dvoih.css', 'ekran_nastrojki.css']) if (!document.queryS
 const esc = s => String(s).replace(/[&<>"]/g, q => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[q]);
 const PAPKA = 'nastr_' + 'ik/', zn = (i, kl = '') => `<i class="nzn${kl ? ' ' + kl : ''}" style="--z:url(${new URL(PAPKA + i + '.svg' + V, import.meta.url).href})"></i>`;
 for (const i of ['speaker-high', 'speaker-slash', 'vibrate', 'caret-left', 'caret-right', 'envelope-simple', 'play', 'device-mobile']) new Image().src = new URL(PAPKA + i + '.svg' + V, import.meta.url).href; // значки готовы до первого показа
+const VIBRO = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' || !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics); // в Safari на iPhone вибрации нет: там эта клетка честно зовётся тем, что она делает, — тряской экрана
 const nota = () => { try { const M = window.__menyu && window.__menyu.M; if (M && M.kas) M.kas(); } catch (_) {} }; // нота вкладки меню; при выключенном звуке молчит сама
 
 // c: { K — ekran_nastrojki.json, yaz, kasanie(что, значение), chas() — секунды (для проверок) }
@@ -31,7 +32,7 @@ export function sozdat(c) {
     else { const pr = st.predupr, sb = st.sbros, saf = T('safari'), en = st.yazyk === 'English';
       h = shapka(t1('zag')) + `<div class="sp"><div class="nst${st.perenos ? ' tri' : ''}">`
         + (pr === 'pamyat' ? `<button class="pr roz" data-k="predupr"><b>${t1('pamyat')}</b></button>` : pr === 'safari' ? `<button class="pr" data-k="predupr"><b>${saf[0]}</b><small>${saf[1]}</small></button>` : '')
-        + `<div class="nv"><div class="nk">${kletka('zvuk', st.zvuk ? 'speaker-high' : 'speaker-slash', t1('zvuk'), st.zvuk)}${kletka('drozh', 'vibrate', t1('drozh'), st.drozh)}</div>`
+        + `<div class="nv"><div class="nk">${kletka('zvuk', st.zvuk ? 'speaker-high' : 'speaker-slash', t1('zvuk'), st.zvuk)}${kletka('drozh', 'vibrate', t1(VIBRO ? 'drozh' : 'tryaska'), st.drozh)}</div>`
         + `<div class="nya" role="group" aria-label="${t1('yazyk')}"><button class="${en ? '' : 'on'}" data-k="yazyk" data-n="ru" lang="ru">Русский</button><button class="${en ? 'on' : ''}" data-k="yazyk" data-n="en" lang="en">English</button></div></div>`
         + `<div class="nc">${stroka('kak', `<i class="igr">${zn('play')}</i>`, t1('kak'), { pod: t1('kak_pod'), kl: 'glav' })}${stroka('napisat', `<i class="igr tih">${zn('envelope-simple')}</i>`, t1('napisat'), { kl: 'glav' })}${st.perenos ? stroka('perenos', `<i class="igr tih">${zn('device-mobile')}</i>`, esc(st.perenos.t.zagolovok), { kl: 'glav' }) : ''}</div>`
         + `<div class="nn"><div class="nl"><button class="vs" data-k="konf">${t1('konf')}</button><button class="vs" data-k="versiya"${st.vers !== 'obnovit' ? ' disabled' : ''}>${t1('versiya', { n: st.versiya })}${st.sha ? ' · ' + st.sha : ''}${st.vers ? `<small>${t1(st.vers)}</small>` : ''}</button></div>`

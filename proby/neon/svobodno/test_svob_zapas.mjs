@@ -45,10 +45,10 @@ const A = sobrat('a', false, 'aaaaaaa'), B = sobrat('b', true, 'bbbbbbb'), A0 = 
   ok(!smes(s) && !s.osh.length && fs.statSync(path.join(N, 'neon/svobodno/main.js')).size > 1.3 * fs.statSync(path.join(B, 'neon/svobodno/main.js')).size && fs.statSync(path.join(N, 'neon/svobodno/neon.json')).size === fs.statSync(path.join(B, 'neon/svobodno/neon.json')).size, `без esbuild: игра встала, печать ${s.pechati}, ошибок ${s.osh.length}, main.js несжат, neon.json сжат`); }
 // Вернуть прежний вопрос о версии: вместо маленького versiya.txt — neon.json по адресу и с запасом chem (сжатый и несжатый main.js; сжатие рвёт строку в любом месте, поэтому пробелы — где угодно)
 const vopros = chem => d => { const f = path.join(d, 'main.js'), t = fs.readFileSync(f, 'utf8'), n = t.replace(/fetch\(\s*(['"])versiya\.txt\?t=\1\s*\+\s*Date\s*\.now\(\s*\)\s*,\s*\{\s*cache:\s*(['"])no-store\2\s*\}\s*\)/, `fetch(${chem}).then(q=>q.json()).then(j=>({ok:true,text:async()=>String(j.versiya)}))`); if (n === t) throw Error('самопроверка: в main.js нет вопроса о версии'); fs.writeFileSync(f, n); };
-{ // Б2: картина меню едет раньше картины боя, а номер версии спрашиваем маленьким файлом: neon.json второй раз не качаем
-  const raz = () => { const i = f => poryadok.findIndex(x => x.includes(f)), nj = new Set(poryadok.filter(x => /svobodno\/neon\.json\?[vt]=/.test(x))); return { menyu: i('menyu/set.webp'), boj: i('kartiny/dal.webp'), nj: nj.size }; };
+{ // Б2: у меню и боя одна картина (31.12: menyu/set.webp была её двойником), она едет один раз, а номер версии спрашиваем маленьким файлом: neon.json второй раз не качаем
+  const raz = () => { const i = f => poryadok.findIndex(x => x.includes(f)), nj = new Set(poryadok.filter(x => /svobodno\/neon\.json\?[vt]=/.test(x))); return { kart: poryadok.filter(x => x.includes('kartiny/dal.webp')).length, dvojnik: i('menyu/set.webp'), nj: nj.size }; };
   const c = await telefon(); papka = B; await zahod(c, { posle: 6000 }); const r = raz(); await c.close();
-  ok(r.menyu >= 0 && (r.boj < 0 || r.menyu < r.boj) && r.nj === 1, `порядок загрузки: картина меню ${r.menyu}-я, картина боя ${r.boj}-я, адресов neon.json ${r.nj}`);
+  ok(r.kart === 1 && r.dvojnik < 0 && r.nj === 1, `загрузка: общая картина меню и боя приехала ${r.kart} раз, двойник ${r.dvojnik < 0 ? 'не едет' : 'едет'}, адресов neon.json ${r.nj}`);
   const X = sobrat('x', true, 'ddddddd', true, vopros('"neon.json?t="+Date.now(),{cache:"no-store"}'));
   const cx = await telefon(); papka = X; await zahod(cx, { posle: 6000 }); const rx = raz(); await cx.close();
   ok(rx.nj === 2, `самопроверка: прежний вопрос о версии качает neon.json ещё раз, адресов ${rx.nj}`); }

@@ -2,7 +2,7 @@
 
 Живая проба: `index.html` (?n=0…80 — взято боёв). Замысел и почему так: `design/menyu_2412/ariz_menyu_vsya_set.md`.
 
-Файлы: `menyu.js` — логика, `set.js` — вид сети, `razmetka.js` и `menyu.css` — разметка и стиль (всё под корнем `.mn`), `menyu.json` — числа и слова, `set.webp` и `uzly.json` — картина сети и её узлы. `proba.js` и `index.html` — только проба, в игру не нужны.
+Файлы: `menyu.js` — логика, `set.js` — вид сети, `razmetka.js` и `menyu.css` — разметка и стиль (всё под корнем `.mn`), `menyu.json` — числа и слова, `../kartiny/dal.webp` (общая с фоном боя) и `uzly.json` — картина сети и её узлы. `proba.js` и `index.html` — только проба, в игру не нужны.
 
 ## Как взять в игру
 

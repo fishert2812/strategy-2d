@@ -41,11 +41,11 @@ export const STIL = `.ity-est>:not(.ity){display:none!important}
 .ity-verh h1{margin:0;font-family:var(--u-zag,inherit);font-size:34px;font-weight:800;letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .ity-por h1{color:#ffc4dc}.ity-sd{margin:10px 0 0;font-size:17px;font-weight:600;color:#ffe08a;text-shadow:0 1px 10px rgba(0,0,0,.9)}.ity-por .ity-sd{color:#d5dcf5}
 .ity button{pointer-events:auto;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ity-sred{position:absolute;left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 48px));bottom:calc(var(--ity-bz) + var(--ity-kn-niz) + (var(--ity-kl) - var(--ity-kn)) / 2);display:flex;flex-direction:column;align-items:center}
+.ity-sred{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 64px));bottom:calc(var(--ity-bz) + var(--ity-kn-niz) + (var(--ity-kl) - var(--ity-kn)) / 2);display:flex;flex-direction:column;align-items:center}
 .ity-vyr{margin:0 0 calc((var(--ity-kl) - var(--ity-kn)) / 2 + 14px);padding:6px 14px;border-radius:16px;background:rgba(4,6,16,.62);font-size:18px;font-weight:700;color:#fff}
-.ity-gl{width:100%;height:var(--ity-kn);border:0;border-radius:calc(var(--ity-kn) / 2);background:#22d7f5;color:#04121c;font-size:20px;font-weight:800;box-shadow:0 0 30px rgba(34,215,245,.6)}
-.ity-niz{position:absolute;left:24px;right:24px;bottom:calc(var(--ity-bz) + 10px);height:calc(var(--ity-mal) * 2 + 4px);display:flex;flex-direction:column;align-items:center;gap:4px}
-.ity-vtor{display:flex;gap:10px;width:100%;max-width:300px}.ity-m{flex:1;height:var(--ity-mal);border:1px solid rgba(255,255,255,.22);border-radius:calc(var(--ity-mal) / 2);background:rgba(6,10,26,.6);color:#e6ebff;font-size:15px;font-weight:600}
+.ity-gl{width:100%;height:var(--ity-kn);border:0;border-radius:calc(var(--ity-kn) / 2);background:radial-gradient(75% 160% at 50% 45%,#d6f8fd,#7fdff1 55%,#2fb6d2);color:#07131c;font-size:21px;font-weight:700;box-shadow:0 0 30px rgba(53,199,224,.4),inset 0 0 14px #eaffff}
+.ity-niz{position:absolute;left:32px;right:32px;top:calc(100% - var(--ity-bz) - var(--ity-kn-niz) - (var(--ity-kl) - var(--ity-kn)) / 2 + 14px);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ity-vtor{display:flex;gap:10px;width:100%;max-width:420px}.ity-m{flex:1;height:var(--ity-mal);border:0;border-radius:calc(var(--ity-mal) / 2);background:rgba(150,180,220,.14);color:#e9edf7;font-size:17px;font-weight:600}
 .ity-drug{height:var(--ity-mal);border:0;background:none;color:#aebbe2;font-size:14px;text-decoration:underline;text-underline-offset:3px}`;
 // Поставить итог в kuda после движения сети: o — как у itogYasnyj, P — neon.json целиком, naKnopku(k) — что нажали: 'dalshe', 'novaya', 'esche', 'domoj', 'drug'.
 // Вернёт то, что показано. ubrat(kuda) — снять слой. Пока слой стоит, остальное содержимое kuda скрыто (класс ity-est): прежние кнопки живы, их можно нажимать кодом.
