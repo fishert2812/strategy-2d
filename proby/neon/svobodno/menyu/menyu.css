@@ -99,8 +99,8 @@
 
 .mn .ten{transition:opacity 1.6s}
 .mn.tma .ten{opacity:0}
-.mn .tma_s{position:absolute;left:20px;right:20px;bottom:calc(var(--niz) + 118px);text-align:center;font-size:17px;font-weight:700;color:#fff;opacity:0;transition:opacity .12s;pointer-events:none}
-.mn.tma .tma_s{opacity:1;transition:opacity 1.2s .8s}
+.mn .tma_s{position:absolute;left:20px;right:20px;bottom:calc(var(--niz) + 118px);text-align:center;font-size:17px;font-weight:700;color:#fff;opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s;pointer-events:none}
+.mn.tma .tma_s{opacity:1;visibility:visible;transition:opacity 1.2s .8s}
 .mn.tma .niz,.mn.tma .verh,.mn.tmaK .niz,.mn.tmaK .verh{opacity:0;transition:none}
 .mn .metka{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:14px;background:#120d28d9;border:1px solid #fff1;white-space:nowrap}
 .mn .metka.vid{opacity:1}
@@ -114,7 +114,7 @@
 .mn .ryad{-webkit-mask-image:linear-gradient(90deg,#000 86%,#0000);mask-image:linear-gradient(90deg,#000 86%,#0000);padding-right:44px}
 .mn .kart{border-color:color-mix(in srgb,var(--akc,#fff) 38%,transparent);box-shadow:inset 0 -70px 60px -50px color-mix(in srgb,var(--akc,#fff) 22%,transparent)}.mn .kart b{color:var(--akc,#fff)}
 .mn.vsyo .schet .iz{color:var(--tepl);opacity:.95}
-.mn.fin .tma_s{opacity:1;transition:opacity .5s;color:var(--tepl);font-size:32px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 24px #ff9a4a99;padding:44px 0;background:radial-gradient(closest-side,#04030be6,#04030b00)}
+.mn.fin .tma_s{opacity:1;visibility:visible;transition:opacity .5s;color:var(--tepl);font-size:32px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 24px #ff9a4a99;padding:44px 0;background:radial-gradient(closest-side,#04030be6,#04030b00)}
 
 .mn.zanyat .shest{pointer-events:none}
 
