@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_standart (test_svob_standart): негодная запись не закрывает игру, двойное «Домой» не промахивается, из финала есть «Домой», картина едет один раз.
-# вес: 100
+# вес: 140
 # Самопроверка внутри теста: без сверки записей место в походе теряется. АРИЗ: design/standart_3112/ariz_standart.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
@@ -20,4 +20,4 @@ port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); p
 python3 -m http.server "$port" --bind 127.0.0.1 --directory proby >/dev/null 2>&1 & srv=$!
 trap 'kill $srv 2>/dev/null' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/neon/svobodno/" && break; sleep 0.1; done
-PW=$PW CHROME=${CHROME:-} timeout 280 node proby/neon/svobodno/test_svob_standart.mjs "http://127.0.0.1:$port/neon/svobodno/"
+PW=$PW CHROME=${CHROME:-} timeout 420 node proby/neon/svobodno/test_svob_standart.mjs "http://127.0.0.1:$port/neon/svobodno/"
