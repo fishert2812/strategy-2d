@@ -1,5 +1,5 @@
 name: yashiki_zamer
-# Замер бесплатных почтовых серверов «Вдвоём» с машины GitHub (координатор, 26.12). Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
+# «Вдвоём»: починка PR 2352 против main, по очереди на одной машине (31.12, Роман: «Чинить конечно»). Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
 on:
   push:
     branches: [claude/project-thread-48miiv]
@@ -13,18 +13,54 @@ jobs:
   zamer:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, mesto1, boj]
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: zamer
+      - uses: actions/checkout@v4
+        with:
+          ref: b9ce26627957a3e42eefda351f2b3f050216c3cf
+          path: star
+          sparse-checkout: |
+            proby/neon
+            proby/zaplyv
+      - uses: actions/checkout@v4
+        with:
+          ref: 193d950f2717c84c15e0ee1b1b298b214a5f2269
+          path: nov
+          sparse-checkout: |
+            proby/neon
+            proby/zaplyv
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: cd /tmp && npm init -y >/dev/null && npm i playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      # основная ссылка после склейки: 3 полных игр, потом друг открывает ссылку, пока хозяин в мессенджере
       - run: |
-          P=https://fishert2812.github.io/strategy-2d/neon/svobodno/
-          timeout 900 node zamer/igra_dvoe.mjs $P 3
-          timeout 300 node zamer/messendzher.mjs $P 20 2
+          python3 -m http.server 8099 --bind 127.0.0.1 --directory star/proby >/dev/null 2>&1 &
+          python3 -m http.server 8098 --bind 127.0.0.1 --directory nov/proby >/dev/null 2>&1 &
+          sleep 2; S=http://localhost:8099/neon/svobodno/; N=http://localhost:8098/neon/svobodno/
+          case "${{ matrix.n }}" in
+          boj)
+            timeout 700 node zamer/igra_dvoe.mjs $N 5 2>&1 | sed 's/^/NOV_IGRA /' || true
+            timeout 700 node zamer/igra_dvoe.mjs $N 5 '[{"url":"wss://public.cloud.shiftr.io","user":"public","pass":"public","vtoraya_ms":1500}]' 2>&1 | sed 's/^/SHIFTR /' || true ;;
+          para)
+            for i in 1 2 3 4 5 6 7 8; do
+              VSTR=1 ZH=1 U2=$S timeout 100 node zamer/igra_dvoe.mjs $N 1 2>&1 | sed "s/^/NOV_I_STAR /" || true
+              VSTR=1 ZH=1 U2=$N timeout 100 node zamer/igra_dvoe.mjs $S 1 2>&1 | sed "s/^/STAR_I_NOV /" || true
+            done ;;
+          mesto*)
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do for x in "STAR $S" "NOV $N"; do set -- $x
+              VSTR=1 ZH=1 timeout 100 node zamer/igra_dvoe.mjs $2 1 2>&1 | sed "s/^/$1_MESTO /" || true
+            done; done ;;
+          *)
+            timeout 400 node zamer/ssylka_zhiva.mjs 5 STAR=$S NOV=$N || true
+            for i in 1 2 3 4 5 6 7 8 9 10; do for x in "STAR $S" "NOV $N"; do set -- $x
+              ZH=1 timeout 120 node zamer/messendzher.mjs $2 20 1 2>&1 | sed "s/^/$1 /" || true
+            done; done ;;
+          esac
         env:
           PW: /tmp/node_modules/playwright/index.mjs
