@@ -1,1 +1,1 @@
-import{galki}from"../opyty.js?b=e0f134a";export const pauza=(opyty,v="")=>{let r={};try{r=JSON.parse(localStorage.getItem("neon_opyty"))||{}}catch(_){}return import((galki(opyty,r).sv_pauza2?"./pauza.js":"../pauza.js")+v)};;(globalThis.__sb||(globalThis.__sb={}))["e0f134a"]=1;
+import{galki}from"../opyty.js?b=d05ff94";export const pauza=(opyty,v="")=>{let r={};try{r=JSON.parse(localStorage.getItem("neon_opyty"))||{}}catch(_){}return import((galki(opyty,r).sv_pauza2?"./pauza.js":"../pauza.js")+v)};;(globalThis.__sb||(globalThis.__sb={}))["d05ff94"]=1;
