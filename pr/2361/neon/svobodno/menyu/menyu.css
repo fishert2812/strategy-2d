@@ -46,8 +46,8 @@
 .mn .taby .dot{fill:currentColor;stroke:none}
 .mn .zel{position:relative;display:flex}.mn.vseti .zel::after{content:"";position:absolute;right:-7px;top:-2px;width:8px;height:8px;border-radius:50%;background:#49e39a;box-shadow:0 0 8px #49e39a}
 
-.mn .nazad{position:absolute;right:18px;bottom:calc(var(--niz) + 162px);width:48px;height:48px;border-radius:50%;background:#150f2ccc;border:1px solid #fff2;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.mn .nazad.vid{opacity:1;pointer-events:auto}
+.mn .nazad{position:absolute;right:18px;bottom:calc(var(--niz) + 162px);width:48px;height:48px;border-radius:50%;background:#150f2ccc;border:1px solid #fff2;display:grid;place-items:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mn .nazad.vid{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
 .mn:not([data-tab=pohod]) .nazad{display:none}
 .mn:not(.nol) .nazad{bottom:calc(var(--niz) + 222px)} /* над переключателем режимов (48 + 12): под ним кнопку не видно, а касание меняло режим (31.12) */
 
