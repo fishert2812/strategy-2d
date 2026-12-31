@@ -32,3 +32,5 @@
 body.vhlet .rz { opacity: 0; } /* вход с дома: поле проступает поверх сценки, прозрачность ведёт dom_neba.js */
 /* «Заговор»: ходит соперник — мои числа пригасли */
 .rz.zhdu .rz-cisla b.v1:not(.hq) { opacity: .45; }
+/* «Без прицела»: знак планеты над числом */
+.bz-zn { position: absolute; left: 0; top: 0; color: #fff; opacity: .92; } .bz-zn svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 3px rgba(3, 4, 20, .8)); } .bz-zn.v0 { opacity: .7; }
