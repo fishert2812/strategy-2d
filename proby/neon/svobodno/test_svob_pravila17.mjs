@@ -1,11 +1,11 @@
 // test_svob_pravila17: Роман 23.12 «Нужно вернуть старые правила !!!», образец — копия /neon/svobodno_1712/ («Да это она ага»).
 // Одинаковые поля и команды идут через движок копии и через нынешний с галочками sv_pravila17 и sv_yasno_vid. Число в число.
-// Нарочно новое, на время сверки снято: svob.svoya (подмога не теряется) и rozhd.ot_kamnya (планета не рождается на камне).
+// Нарочно новое, на время сверки снято: svob.svoya (подмога не теряется) rozhd.ot_kamnya и ot_portala (планета не рождается на камне и на портале).
 // Порталы Роман попросил изменить 24.12 («сделать из этого портала… инструмент для перелома»): sv_vertushka снята, а отдельная сверка D держит, что с ней другими стали только поля с порталами.
 import fs from 'fs';
 const tut = new URL('.', import.meta.url), nado = (da, t) => { console.log(`  ${da ? 'ok ' : 'ПРОВАЛ'}  ${t}`); if (!da) plohih++; }; let plohih = 0;
 const vzyat = async (put, ruchnye, sver = P => P) => { const D = JSON.parse(fs.readFileSync(new URL(put + 'neon.json', tut))), O = await import(new URL(put + 'opyty.js', tut)), M = await import(new URL(put + 'sim.js', tut)); return { M, P: sver(O.primenit(D, O.vybrat(D.opyty, ruchnye))) }; };
-const bezNovogo = P => { P.svob.svoya = undefined; P.rozhd = { ...P.rozhd, ot_kamnya: -99 }; return P; }, NASHI = { sv_pravila17: 'vkl', sv_yasno_vid: 'vkl', sv_vecher: 'vykl', sv_vertushka: 'vykl' };
+const bezNovogo = P => { P.svob.svoya = undefined; P.rozhd = { ...P.rozhd, ot_kamnya: -99, ot_portala: -99 }; return P; }, NASHI = { sv_pravila17: 'vkl', sv_yasno_vid: 'vkl', sv_vecher: 'vykl', sv_vertushka: 'vykl' };
 const A = await vzyat('../svobodno_1712/', {}), D = await vzyat('./', { ...NASHI, sv_vertushka: 'vkl' }, bezNovogo), B = await vzyat('./', NASHI, bezNovogo), C = await vzyat('./', NASHI, P => { bezNovogo(P); P.doma.hq.bronya = 1; return P; });
 const sluch = s => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 function boj({ M, P }, seed, bot) { const S = M.novayaPartiya(P, seed, 0), r = sluch(seed * 7 + 1), z = [S.doma.map(d => [d.x, d.y, d.tip, d.vlad, d.n].join()).join(';')]; if (!bot) S.botT = 1e9;

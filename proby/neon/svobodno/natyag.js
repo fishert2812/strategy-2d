@@ -99,8 +99,9 @@ function zhadnichat(S, D, V) {
 // Продолженная партия (снимок) отсчитывает тишину с возвращения. Кто ещё ни разу не выстрелил, рассматривает поле: ему molchit_start_s, а на уроках (блок 1, D.uchenik) его не торопят вовсе. Кто впереди, того не трогает.
 export function molchit(S, T, D, d) {
   const Db = D.svob && D.svob.bot && D.svob.bot.dobit; if (T.nachT == null) T.nachT = S.t; if (S.teleg && S.teleg[1]) T.pricelT = S.t;
+  if (Db && Db.bez_planet && S.doma.some(q => q.vlad === 1 && q.tip !== 'hq')) { T.nachT = S.t; return false; } // тишина считается от потери последней планеты; «Правила 17 декабря»: добивает только того, кто остался с одним Ядром (Роман 01.01: «Поправить все три»)
   const zhdem = !Db || !Db.molchit_s ? 0 : S.poslano ? Db.molchit_s : D.uchenik != null || D.urok ? 0 : Db.molchit_start_s;
-  return !!(zhdem && d < Db.molchit_dolya && S.t - Math.max(T.nachT, S.poslT ?? -99, S.kasPosl ?? -99, S.strazhT ?? -99, T.pricelT ?? -99) >= zhdem);
+  return !!(zhdem && d < Db.molchit_dolya && S.t - Math.max(T.nachT, S.poslT ?? -99, Db.bez_planet && S.doma.every(q => q.vlad !== 1 || q.n < 2) ? -99 /* стрелять нечем: касания хода не дадут */ : S.kasPosl ?? -99, S.strazhT ?? -99, T.pricelT ?? -99) >= zhdem);
 }
 // Явный перевес: yav_s секунд подряд у соперника не меньше yav_iskr искр, а у игрока не больше доли yav_dolya. Стоять с такой горой искр — поддаваться на виду, поэтому соперник добивает (ariz_molchit_2312.md).
 // Игрок вырвался выше yav_otboj — отсчёт сначала. На уроках блока 1 правила нет.
