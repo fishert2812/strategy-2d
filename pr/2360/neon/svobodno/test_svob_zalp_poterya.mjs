@@ -1,18 +1,19 @@
 // test_svob_zalp_poterya: залп с нескольких планет, жест настоящим касанием (АРИЗ design/neon_svobodno/zalp_2312/ariz_zalp_poterya.md).
 // 1. Чужая планета вплотную к собранной своей, палец в круге чужой: стреляют обе, перелива в свою нет.
 //    Вплотную — зазор меньше запаса под палец (svob.palec_zapas, 0,35 клетки): только там запас своей планеты достаёт в чужую. На поле 7.4 такая пара есть. По правилам 17 декабря (sv_pravila17,
-//    поля urovni_17.json) планеты 7.4 разнесены на клетку, а вплотную, даже внахлёст, стоят на 1.4: сцены идут там. Поле выбирает сама страница: первое из списка, где такая пара есть.
+//    поля urovni_17.json) планеты 7.4 разнесены на клетку, а вплотную, даже внахлёст, стояли на 1.4; с 01.01 их раздвинули (Роман: «Поправить все три»), а вплотную планеты могут встать и сами, поэтому 1.4 здесь получает прежние места: сцены идут там. Поле выбирает сама страница: первое из списка, где такая пара есть.
 // 2. Первую планету жеста отняли, палец ведут в неё: остальные стреляют в палец, отмены нет.
 // 3. Отнятая планета уходит из жеста сразу, а выбранная касанием — из выбора.
 // 4. Не сломано: палец на первой планете — отмена, палец чуть за краем собранной своей в пустоте — перелив.
 // Самопроверка: main.js с прежним жестом (запас своей планеты достаёт в чужую, потерянная не уходит) обязан дать красное на 1, 2 и 3.
 // Запуск: node proby/neon/svobodno/test_svob_zalp_poterya.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
 const URL0 = process.argv[2], pw = await import(process.env.PW).then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
-import { doma, igratNov } from './itog_ruka.mjs';
+import { doma, igratNov } from './itog_ruka.mjs'; import { staroe14 } from './test_pom_c_17.mjs';
 const POLYA = [[7, 3], [1, 3]], VPLOTNUYU = 0.35, LOM = [['ZL.nad(S.doma, drag.ist, x, y, radius, P.svob.palec_vyhod || 1.05, zp_)', '[...drag.ist].map(id => S.doma[id]).filter(q => Math.hypot(q.x - x, q.y - y) < radius(q) + (q.id === id0_ ? 0 : zp_)).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y))[0]'],
   ['ZL.poteri(S.doma, g.ist)', 'false'], ['for (const id of [...vybran]) if (S.doma[id].vlad !== 1) vybran.delete(id);', ';']];
 async function proba(slomat, nomer = 0) { const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = [];
   await ctx.addInitScript(([blok, uroven]) => { for (const [k, v] of [['sv_neon_blok', { blok, uroven, boss: 0 }], ['sv_neon_prolet', 1], ['sv_neon_partij', 60], ['sv_neon_zahodov', 20]]) localStorage.setItem(k, JSON.stringify(v)); }, POLYA[nomer]);
+  await ctx.route(/\/urovni_17\.json/, async r => { const o = await r.fetch(); await r.fulfill({ response: o, body: JSON.stringify(staroe14(await o.json())) }); });
   if (slomat) await ctx.route(/\/svobodno\/main\.js/, async r => { const o = await r.fetch(); let t = await o.text(); for (const [a, c] of LOM) { if (!t.includes(a)) throw new Error('в main.js нет строки «' + a.slice(0, 50) + '» — самопроверку надо обновить'); t = t.replace(a, c); } await r.fulfill({ response: o, body: t }); });
   const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p); p.on('pageerror', e => osh.push(e.message)); await p.goto(URL0 + '?posylka=test&test=1&seed=7');
   if (await doma(p)) await igratNov(p); else { await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('#menu.on [data-m="dalshe"]').click()); }
