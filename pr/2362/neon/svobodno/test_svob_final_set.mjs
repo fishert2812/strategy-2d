@@ -1,0 +1,22 @@
+// test_svob_final_set: конец похода показывает живую сеть меню и Ядро боя (АРИЗ design/final_0101/ariz_final_set.md).
+// 1. В игре: «Играть» доигрывает сцену, сеть и планета стоят, жест боя рвёт край, света на экране становится вдвое больше, зовущая звезда ведёт в бой.
+// 2. Новый вид не загрузился — сцена идёт с прежним рисунком до того же боя. Самопроверка: сеть не отдана сцене — обязано быть красное.
+// Запуск: node test_svob_final_set.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
+const { chromium } = await import(process.env.PW), U = process.argv[2], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+let n = 0, ploho = 0; const nado = (da, t, q) => { n++; if (!da) ploho++; console.log(`  ${da ? 'ok ' : 'ПРОВАЛ'}  ${t}${q === undefined ? '' : ' — ' + JSON.stringify(q)}`); };
+const zv = {}; for (let q = 1; q <= 15; q++) for (let w = 1; w <= 5; w++) zv[q + '.' + w] = 1; for (let q = 1; q <= 5; q++) zv['с' + q] = 1;
+async function projti(podmena) { const c = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = []; let podmen = 0; if (podmena) await c.route(podmena.gde, async r => { podmen++; if (!podmena.chto) return r.abort(); const o = await r.fetch(), t = await o.text(); if (!t.includes(podmena.chto)) throw new Error('нет строки для самопроверки'); await r.fulfill({ response: o, body: t.replace(podmena.chto, podmena.na) }); });
+  await c.addInitScript(z => { if (localStorage.getItem('sv__gotovo')) return; for (const k in z) localStorage.setItem(k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, { sv__gotovo: '1', sv_neon_zahodov: 30, sv_neon_partij: 90, sv_neon_prolet: 1, sv_neon_blok: { blok: 16, uroven: 0, boss: 0 }, sv_neon_zv_urovni: zv, sv_neon_final: 1, sv_neon_final_idet: 1 });
+  const p = await c.newPage(); p.on('pageerror', e => osh.push(String(e).slice(0, 160))); await p.goto(U); const zhdi = (f, ms = 40000) => p.waitForFunction(f, null, { timeout: ms, polling: 100 }).then(() => true, () => false), so = () => p.evaluate(() => window.__neon.final.sost());
+  const IGR = '.mn:not(.zanyat):not([style*="display: none"]) .gl.igrat'; await p.waitForSelector(IGR, { timeout: 40000 }); await p.waitForTimeout(1500); await p.tap(IGR);
+  const zhdyot = await zhdi(() => window.__neon.final && (window.__neon.final.sost() || {}).faza === 'zhdyot'), q = zhdyot ? await so() : {}; if (!zhdyot) { await c.close(); return { podmen, osh, zhdyot }; }
+  // доля светлых точек там, где до залпа спит сеть, а после — моя
+  const svet = () => p.evaluate(() => { const k = document.querySelector('.fin2 canvas'), m = document.createElement('canvas'); m.width = 100; m.height = 200; const x = m.getContext('2d'); x.drawImage(k, 0, 0, 100, 200); const d = x.getImageData(0, 0, 100, 34).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i]; return +(s / (d.length / 4)).toFixed(1); }); /* красный канал: спящая сеть синяя, моя тёплая */
+  const do_ = await svet(); await p.mouse.move(q.yadro.x, q.yadro.y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(q.yadro.x, q.yadro.y + i * 14); await p.mouse.up();
+  const zovyot = await zhdi(() => window.__neon.final.sost().faza === 'zovyot'), posle = await svet(), z = await so(); await p.waitForTimeout(500); await p.touchscreen.tap(z.zov.x, z.zov.y); const boj = await zhdi(() => !document.querySelector('.fin2') && window.__neon.S && window.__neon.S.doma.length && !window.__neon.S.itog, 15000); await c.close(); return { podmen, osh, zhdyot, zovyot, set: q.set, planeta: q.planeta, do_, posle, boj }; }
+const horosho = r => r.zhdyot && r.zovyot && r.set && r.planeta && r.posle > r.do_ * 2 && r.boj && !r.osh.length;
+const [igra, zapas] = await Promise.all([projti(), projti({ gde: /final_vid\.js/ })]);
+nado(horosho(igra), 'сеть меню и Ядро боя, залп зажигает верх экрана, звезда ведёт в бой', igra);
+nado(zapas.podmen && zapas.zovyot && !zapas.set && zapas.boj && !zapas.osh.length, 'вид не загрузился: прежний рисунок, сцена доходит до боя', zapas);
+const lom = await projti({ gde: /final_igry\.js/, chto: 'vid: V,', na: '' }); nado(lom.podmen && !horosho(lom), 'самопроверка: сеть не отдана сцене — поймано', { set: lom.set, do_: lom.do_, posle: lom.posle });
+await b.close(); console.log(`ПАСПОРТ: заказано 3 прохода сцены 393×852; вышло проверок ${n}, провалов ${ploho}`); console.log(ploho ? 'svob_final_set: ПРОВАЛ' : 'svob_final_set: ок'); process.exit(ploho ? 1 : 0);
