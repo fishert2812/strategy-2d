@@ -1,1 +1,1 @@
-export const imyaZvuka=imya=>String(imya).replace(/\d+$/,"").replace(/^m\d+$/,"m");export function gromkost(Z,imya){if(!Z)return 1;const k=Z.gromkost[imyaZvuka(imya)];return k==null?Z.prochee:k};(globalThis.__sb||(globalThis.__sb={}))["dd69ac7"]=1;
+export const imyaZvuka=imya=>String(imya).replace(/\d+$/,"").replace(/^m\d+$/,"m");export function gromkost(Z,imya){if(!Z)return 1;const k=Z.gromkost[imyaZvuka(imya)];return k==null?Z.prochee:k};(globalThis.__sb||(globalThis.__sb={}))["a79d6ea"]=1;
