@@ -1,0 +1,27 @@
+/* Экран «Вдвоём» (ekran_dvoih.js): один полный экран до боя и после. Своя разметка .dv, правила старых шторок сюда не попадают. */
+.dv { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #04060c; color: #e9edf7; font: 500 16px/1.3 Inter, -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.dv[hidden] { display: none; }
+.dv > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dv > .sl { position: absolute; inset: 0; transition: opacity .15s; } .dv.vhod > .sl { opacity: 0; pointer-events: none; }
+.dv button { appearance: none; margin: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; letter-spacing: 0; cursor: pointer; } .dv button:active, .dv button.nzh { scale: .97; filter: brightness(.9); } /* .nzh держит holst_ekranov.js ещё 0,16 с после пальца: короткое касание тоже видно */
+@keyframes dvvhod { from { opacity: 0; } } .dv:not([hidden]):not(.vhod) > .sl { animation: dvvhod .2s ease-out; } /* слова любого экрана проявляются одинаково, а не встают склейкой */
+.dv .nz { position: absolute; left: 16px; top: max(var(--v), env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; z-index: 2; }
+.dv .im { position: absolute; left: 66px; right: 66px; top: max(var(--v), env(safe-area-inset-top)); min-height: 54px; display: block; text-align: center; }
+.dv .im b { display: block; font-size: 28px; font-weight: 650; line-height: 32px; white-space: nowrap; } .dv .im b svg { margin-left: 9px; vertical-align: 2px; } .dv .im.st b svg { display: none; }
+.dv .im span { color: #93a0b8; } .dv .im span.v { color: #8fd0a8; } .dv .im span.zvd { color: #ffb3c8; font-weight: 650; }
+.dv .cf { position: absolute; right: 32px; width: 70px; text-align: right; font-size: 44px; font-weight: 700; line-height: 1; translate: 0 -50%; } .dv .cf.ya { color: #8fe0f2; } .dv .cf.ego { color: #f08cab; } .dv .cf.rast { animation: dvcf .7s cubic-bezier(.2, 1.6, .4, 1); } @keyframes dvcf { from { scale: 2.4; filter: brightness(2.4); } }
+/* победа в счёте видна: от выросшей цифры расходится кольцо света и всплывает «+1» (чужие игроки, пачка 21: «победа ничем не отмечена») */
+.dv .cf.rast::before { content: ''; position: absolute; right: -6px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; box-shadow: 0 0 0 2px currentColor, 0 0 18px 2px currentColor; animation: dvcfk .8s ease-out both; pointer-events: none; } @keyframes dvcfk { from { scale: .5; opacity: 1; } to { scale: 3; opacity: 0; } }
+.dv .cf.rast::after { content: '+1'; position: absolute; right: 0; bottom: 100%; font-size: 20px; font-weight: 700; animation: dvcfp 1.1s ease-out both; pointer-events: none; } @keyframes dvcfp { from { translate: 0 14px; opacity: 0; } 25% { opacity: 1; } to { translate: 0 -16px; opacity: 0; } }
+.dv .sg { position: absolute; right: 32px; color: #93a0b8; } .dv .mi { position: absolute; left: 0; right: 0; height: 44px; color: #93a0b8; } .dv .gl:disabled { opacity: .4; }
+.dv .gl { position: absolute; left: 32px; right: 32px; height: 62px; border-radius: 31px; background: radial-gradient(75% 160% at 50% 45%, #d6f8fd, #7fdff1 55%, #2fb6d2); color: #07131c; font-size: 21px; font-weight: 700; box-shadow: 0 0 30px rgba(53, 199, 224, .4), inset 0 0 14px #eaffff; }
+.dv .gl.pul { animation: dvpul 1.4s ease-in-out infinite; } @keyframes dvpul { 50% { box-shadow: 0 0 52px rgba(83, 219, 244, .8), inset 0 0 14px #eaffff; } }
+.dv .gl.tih { background: rgba(150, 180, 220, .14); color: #e9edf7; box-shadow: none; }
+.dv .zh { position: absolute; left: 32px; right: 32px; height: 62px; display: grid; place-items: center; font-size: 21px; font-weight: 650; }
+.dv .nr { position: absolute; left: 32px; right: 32px; height: 44px; display: flex; align-items: center; justify-content: space-between; } .dv .nr.odin { justify-content: center; }
+.dv .dp { white-space: nowrap; min-height: 44px; padding: 0 clamp(12px, 4vw, 18px); border-radius: 22px; background: rgba(150, 180, 220, .14); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+.dv .pr { display: flex; border-radius: 22px; background: rgba(150, 180, 220, .1); } .dv .pr button { min-width: 56px; height: 44px; padding: 0 clamp(10px, 3vw, 14px); border-radius: 22px; font-size: 16px; font-weight: 600; color: #93a0b8; display: flex; align-items: center; justify-content: center; gap: 6px; } .dv .pr .on { background: rgba(170, 215, 235, .24); color: #fff; }
+.dv .kd { color: #93a0b8; } .dv .pd { position: absolute; left: 32px; right: 32px; height: 44px; display: grid; align-content: center; text-align: center; color: #93a0b8; line-height: 1.3; }
+.dv .pl { position: absolute; border-radius: 16px; background: rgba(120, 170, 220, .13); box-shadow: inset 0 0 0 1.5px rgba(160, 215, 245, .38); animation: dvpl .3s both; } .dv button.pl.zvd { animation: dvzv 1.2s ease-in-out 1; } .dv .pl.tus { background: rgba(120, 170, 220, .06); box-shadow: inset 0 0 0 1px rgba(160, 205, 240, .16); } @keyframes dvpl { from { opacity: 0; } } @keyframes dvzv { 50% { background: rgba(160, 225, 250, .32); } }
+.dv .vo { position: absolute; left: 32px; right: 32px; height: 24px; text-align: center; font-size: 19px; line-height: 24px; font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { .dv *, .dv { animation: none !important; } }

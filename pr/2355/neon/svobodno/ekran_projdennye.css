@@ -1,0 +1,11 @@
+/* «Пройденные бои» (ekran_projdennye.js): поле боя по центру, стрелки по бокам, одна главная кнопка. Общий вид — в ekran_dvoih.css. */
+.pb h1 { position: absolute; left: 66px; right: 66px; top: max(var(--v), env(safe-area-inset-top)); margin: 0; text-align: center; font: 650 28px/44px Inter, system-ui, sans-serif; letter-spacing: 0; color: #e9edf7; white-space: nowrap; }
+.pb .sk, .pb .bj { position: absolute; left: 16px; right: 16px; margin: 0; text-align: center; white-space: nowrap; } .pb .sk { font-size: 16px; line-height: 20px; color: #93a0b8; } .pb .bj { font-size: 19px; line-height: 26px; font-weight: 600; } .pb .bj.st { font-size: 16px; color: #ff9db9; }
+.pb .ram { position: absolute; left: 50%; translate: -50% 0; border-radius: 22px; background: rgba(150, 180, 220, .045); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); touch-action: none; transition: opacity .25s; }
+.pb .str { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; z-index: 2; } .pb .str.l { left: 16px; } .pb .str.p { right: 16px; } .pb .str:disabled { opacity: .25; } .pb .str:active:not(:disabled) { scale: .88; }
+.pb .gl { overflow: hidden; isolation: isolate; } .pb .gl::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(255, 111, 156, .45); transform: scaleX(0); transform-origin: left; transition: transform .16s ease-out; } .pb .gl.zh::before { transform: scaleX(1); transition: transform .55s linear; } .pb .gl.malo { animation: pbkach .15s 2; } @keyframes pbkach { 50% { translate: 3px 0; } }
+.pb.vhod .sl > :not(canvas) { opacity: 0; transition: opacity .25s; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pb .gl.malo { animation: none; } }
+
+.pbkrug { position: fixed; z-index: 5; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 2px #9ff3ff, 0 0 18px 4px rgba(37, 217, 245, 0.7), inset 0 0 10px rgba(159, 243, 255, 0.8); animation: pbkrug 0.6s ease-out both; }
+@keyframes pbkrug { from { scale: 0.5; opacity: 1; } to { scale: 3.2; opacity: 0; } }

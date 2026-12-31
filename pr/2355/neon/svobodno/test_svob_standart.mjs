@@ -1,0 +1,32 @@
+// test_svob_standart: четыре починки 31.12. 1) запись не того вида в памяти не закрывает игру: место в походе считается по победам, запись отложена рядом;
+// 2) второе касание по месту «Домой» не открывает ничего в меню; 3) после финала похода есть «Домой»; 4) картина меню и боя едет одним адресом.
+// Самопроверка: без сверки записей (proba.js) место не то. АРИЗ: design/standart_3112/ariz_standart.md
+// Запуск: PW=путь к playwright node test_svob_standart.mjs <адрес /neon/svobodno/>
+const { chromium } = await import(process.env.PW), U = process.argv[2], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+let plohih = 0, n = 0; const nado = (da, t, chto) => { n++; if (!da) plohih++; console.log(`  ${da ? 'ok ' : 'ПРОВАЛ'}  ${t}${da || chto === undefined ? '' : ' — ' + JSON.stringify(chto)}`); };
+const IGRAT = '.mn:not(.zanyat) .igrat', spat = ms => new Promise(f => setTimeout(f, ms));
+const pobedy = (do_, strazhej = 0) => { const zv = {}; for (let i = 0; i < do_; i++) zv[(Math.floor(i / 5) + 1) + '.' + (i % 5 + 1)] = 1; for (let q = 1; q <= strazhej; q++) zv['с' + q] = 1; return zv; };
+async function telefon(z, podmena) { const c = await b.newContext({ viewport: { width: 440, height: 956 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await c.newPage(), osh = [], dal = new Set();
+  p.on('pageerror', e => osh.push(String(e).slice(0, 200))); p.on('request', r => /dal\.webp/.test(r.url()) && dal.add(r.url()));
+  if (podmena) await c.route(podmena[0], async r => { const o = await r.fetch(), t = await o.text(), t2 = podmena[1](t); if (t === t2) throw Error('самопроверка: подменять нечего'); await r.fulfill({ response: o, body: t2 }); });
+  await c.addInitScript(z => { if (!localStorage.getItem('sv__gotovo')) for (const k in z) localStorage.setItem('sv_' + k, typeof z[k] === 'string' ? z[k] : JSON.stringify(z[k])); }, { _gotovo: '1', neon_zahodov: 30, neon_partij: 30, neon_prolet: 1, ...z });
+  await p.goto(U + '?posylka=net'); return { c, p, osh, dal }; }
+const doma = p => p.waitForFunction(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), v = r.width && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return v && e.contains(v); }, IGRAT, { timeout: 40000 }).then(() => spat(900), () => {});
+const mesto = p => p.evaluate(() => { const q = JSON.parse(localStorage.getItem('neon_blok') || 'null'); return q && [q.blok, q.uroven, q.boss]; });
+
+const BITO = { neon_zv_urovni: pobedy(12), neon_blok: '"x"', neon_ya: '5', neon_druzya: '{}', neon_sohr: '[1]', neon_krug: '7' };
+{ const { c, p, osh, dal } = await telefon(BITO); await doma(p); const m = await mesto(p), s = await p.evaluate(() => ({ n: !!document.querySelector('.mn .igrat'), bito: Object.keys(localStorage).filter(k => /neon_bitoe_/.test(k)).length }));
+  nado(s.n && !osh.length, 'пять негодных записей: игра открылась, ошибок нет', osh); nado(m && m.join() === '3,2,0', 'место в походе — по двенадцати победам: блок 3, взято 2', m); nado(s.bito === 5, 'негодные записи отложены, не стёрты', s.bito); nado(dal.size === 1, 'картина меню и боя едет одним адресом', [...dal]); await c.close(); }
+{ const { c, p } = await telefon(BITO, [/proba\.js/, t => t.replace('var L = window.localStorage, o = function (v)', 'return; var L = window.localStorage, o = function (v)')]); await spat(9000); const m = await mesto(p); nado(!m || m.join() !== '3,2,0', 'самопроверка: без сверки записей место потеряно', m); await c.close(); }
+
+const dvazhdy = async podmena => { const { c, p, osh } = await telefon({ neon_zv_urovni: pobedy(5), neon_blok: { blok: 2, uroven: 0, boss: 0 } }, podmena); await doma(p); await p.tap(IGRAT); await p.waitForFunction(() => window.__neon && __neon.S && __neon.S.t > 0.3 && !document.querySelector('#menu.on'), null, { timeout: 30000 });
+  await p.evaluate(() => { const S = __neon.S; S.zhdet && S.zhdet(); S.poslano = 1; S.t = 25; S.itog = 2; S.sob.push({ tip: 'konec', kto: 2 }); }); await p.waitForSelector('.dv.it.bere:not([hidden])', { timeout: 30000 }); /* итог принимает касания */ await spat(500);
+  const [x, y] = await p.evaluate(() => { const r = [...document.querySelectorAll('.dv.it [data-k]')].find(e => /Домой/.test(e.innerText)).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.touchscreen.tap(x, y); /* второе касание — как только меню видно: на медленной машине срок в миллисекундах ничего не значит */ await p.waitForFunction(() => { const m = document.querySelector('.mn'); return m && getComputedStyle(m).display !== 'none'; }, null, { timeout: 15000 }); await p.touchscreen.tap(x, y); await spat(2500);
+  const s = await p.evaluate(() => ({ tab: document.querySelector('.mn').dataset.tab, zanyat: document.querySelector('.mn').classList.contains('zanyat') })); await c.close(); return { ...s, osh }; };
+{ const s = await dvazhdy(null); nado(s.tab === 'pohod' && !s.zanyat && !s.osh.length, 'двойное касание «Домой»: меню на «Походе», ничего не нажато', s); }
+
+{ const { c, p, osh } = await telefon({ neon_zv_urovni: pobedy(75, 5), neon_blok: { blok: 16, uroven: 0, boss: 0 }, neon_final: 1, neon_final_idet: 1 }); await doma(p); await p.tap(IGRAT); let s = null;
+  for (let i = 0; i < 120 && !(s && s.itog); i++) { await spat(400); s = await p.evaluate(() => window.__neon.final && window.__neon.final.sost()); if (s && s.faza === 'zhdyot') { await p.mouse.move(s.yadro.x, s.yadro.y); await p.mouse.down(); for (let k = 1; k <= 8; k++) { await p.mouse.move(s.yadro.x, s.yadro.y + k * 18); await spat(30); } await p.mouse.up(); } }
+  nado(s && s.itog, 'финал дошёл до итога похода', s && s.faza); await p.waitForSelector('.fin2 .domoj', { timeout: 5000 }).catch(() => {}); await spat(2200); await p.tap('.fin2 .domoj', { timeout: 5000 }).catch(() => {}); await spat(3000);
+  const q = await p.evaluate(() => ({ fin: !!document.querySelector('.fin2'), metka: !!JSON.parse(localStorage.getItem('neon_final_zalp') || 'null'), menyu: !!document.querySelector('.mn:not(.zanyat) .igrat') })); nado(!q.fin && q.metka && q.menyu && !osh.length, '«Домой» из финала: меню стоит, финал отмечен показанным', { ...q, osh }); await c.close(); }
+await b.close(); console.log(`ПАСПОРТ svob_standart: заказано — негодные записи, двойное «Домой», «Домой» из финала, один адрес картины; проверок ${n}, плохо ${plohih}`); process.exit(plohih ? 1 : 0);
