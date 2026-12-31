@@ -60,6 +60,19 @@
 .mn.nol[data-tab=pohod] .schet{display:none}
 .mn.nol[data-tab=pohod] .nachalo{display:block}
 .mn.nol .taby [data-t=igry]{display:none}
+/* два режима одной сети (menyu.json → bez) */
+.mn .dvarez{display:flex;height:48px;margin:0 auto 12px;padding:3px;width:min(100%,320px);border-radius:24px;background:#0f0b22b8;border:1px solid #fff1;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mn .dvarez button{flex:1;border-radius:21px;font-size:15px;font-weight:600;color:var(--tih);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.mn .dvarez svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mn .schet span{white-space:nowrap}
+.mn.bez .set{transform:scaleX(-1)}
+.mn .dvarez button[aria-pressed=true]{color:#2a0f2c;background:var(--tepl)}
+.mn.nol .dvarez{display:none}
+.mn.sinij{--tepl:#a5f3f5}
+.mn.sinij .schet b{text-shadow:0 0 26px #35dcf288}
+.mn.bez .gl.igrat{background:linear-gradient(180deg,#e6fcff,#7fe3f2);color:#062a2c;box-shadow:0 0 0 1px #fff8,0 10px 44px #35dcf255,0 0 90px #35dcf233}
+.mn.sinij .taby button[aria-current=true] svg{filter:drop-shadow(0 0 8px #35dcf2)}
+.mn .vspyshka.sin{background:radial-gradient(circle at 50% 42%,#fff 6%,#9ff6ff 20%,#14b4d6 52%,#0b5f96)}
 
 .mn .ryad{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 10px;padding:0 18px;scrollbar-width:none}.mn .ryad::-webkit-scrollbar{display:none}
 .mn .chip{flex:none;height:44px;padding:0 16px;border-radius:22px;background:#150f2cb3;border:1px solid #fff1;font-size:15px;font-weight:600;color:var(--tih);display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:all .2s}
