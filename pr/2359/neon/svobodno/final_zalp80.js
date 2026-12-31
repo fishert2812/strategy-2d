@@ -75,4 +75,4 @@ vzdrog=t;S.slabo++;S.tZhd=t;S.pods=t;(S.krugi=S.krugi||[]).push({x:z.x0,y:z.y0,t
 "pointermove",dvig);el.addEventListener("pointerup",vverh);el.addEventListener("pointercancel",vverh);window.addEventListener("resize",vpisat);vpisat();cancelAnimationFrame(raf);raf=requestAnimationFrame(kadr)},zakryt(){cancelAnimationFrame(raf);raf=0;window.removeEventListener("resize",vpisat);el.removeEventListener(
 "pointerdown",vniz);el.removeEventListener("pointermove",dvig);el.removeEventListener("pointerup",vverh);el.removeEventListener("pointercancel",vverh);el.remove();S=null},sost(){return S?{faza:S.faza,voshlo:S.voshlo,vypushcheno:S.vypushcheno,zazhzheno:S.zazhzheno,dalnih:S.far.length,itog:!!S.tItog,slabo:S.
 slabo,mimo:S.mimo||0,podskazka:!!S.pods,volna:S.volKon?"doshla":S.tVol?"idyot":null,konec:S.konec,yadro:{x:ekrX(S.ya.x),y:ekrY(S.ya.y),r:S.ya.r*S.z},zov:{x:ekrX(S.zov.x),y:ekrY(S.zov.wy)},kraj:ekrY(S.ob.y0),razlom:S.zl?+S.zl.tB.toFixed(2):null,t:+tNow().toFixed(2)}:null}}};(globalThis.__sb||(globalThis.
-__sb={}))["573cd95"]=1;
+__sb={}))["fc4059c"]=1;
