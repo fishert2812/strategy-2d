@@ -65,6 +65,16 @@ zaplyv_file() { case "$1" in proby/zaplyv/*) return 0 ;; *) return 1 ;; esac; }
 pauza_nuzhna() { # stdin: список изменённых файлов; да, если среди них есть «Заплыв» или «Капля»
   local f; while IFS= read -r f; do zaplyv_file "$f" && return 0; done; return 1
 }
+# Архив ночью (01.01, решение координатора; Роман 24.12: «Исправь чтобы блять не было старых проверок»). Код «Заплыва» и «Капли» не менялся с 03.12,
+# а их шаткие шаги красили full шесть ночей подряд. Шаги 50–209 идут в full, только если архив или его проверки изменились: отпечаток файлов
+# не равен записанному в tools/arhiv_otpechatok.txt. Правило держит шаг 24_arhiv_noch. Прогнать архив всё равно: ARHIV=1. Новый отпечаток писать после
+# зелёного архива: . tools/check_mode.sh; arhiv_otpechatok > tools/arhiv_otpechatok.txt
+arhiv_fajly() { git ls-files -s -- proby/zaplyv 'tools/web/*zaplyv*' 'tools/web/*kaplya*' 'tools/web/*dvizhok*' 'tools/web/*miganie*' tools/web/sravnenie.mjs 'tools/selftest_*.sh'
+  git ls-files -s -- tools/checks | awk '{ n = $4; sub(/.*\//, "", n); if (n + 0 >= 50 && n + 0 <= 209) print }'; }
+arhiv_otpechatok() { arhiv_fajly | git hash-object --stdin; }
+arhiv_stoit() { # да, если архив тот же, что записан, и в рабочей папке не правлен
+  [ "${ARHIV:-}" != 1 ] && [ -s tools/arhiv_otpechatok.txt ] && [ "$(arhiv_otpechatok)" = "$(cat tools/arhiv_otpechatok.txt)" ] && git diff --quiet -- proby/zaplyv tools/web tools/checks
+}
 izmeneno() { # список изменённых файлов, как его видит check_mode
   if [ "${CI:-}" = true ] && [ -z "${GITHUB_BASE_REF:-}" ]; then
     git rev-parse -q --verify HEAD^1 >/dev/null && git diff --name-only HEAD^1 HEAD; return 0
@@ -74,7 +84,10 @@ izmeneno() { # список изменённых файлов, как его в�
 }
 run_in() {
   local m; m=$(check_mode)
-  [ "$m" = full ] && return 0
+  if [ "$m" = full ]; then
+    if pauza_shag "${BASH_SOURCE[1]:-}" && arhiv_stoit; then echo "  пропущен: архив «Заплыва» и «Капли» не менялся, отпечаток $(cut -c1-8 tools/arhiv_otpechatok.txt) (ARHIV=1 — прогнать)"; return 1; fi
+    return 0
+  fi
   if [ "$m" = svob ]; then
     if staraya_shag "${BASH_SOURCE[1]:-}"; then echo "  пропущен: режим svob (правка только «Свободного выстрела», шаг проверяет основную игру)"; return 1; fi
     m=neon
