@@ -45,7 +45,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   // Быстрый канал (АРИЗ design/neon_svobodno/duel_sport_2312/ariz_bystryj_kanal.md): письмо несёт такт и мои последние ходы b = [[номер, ход]…]. Потерялось — следующее принесёт то же.
   // pred — номер моего хода перед первым в b (0 — таких не было): друг верит такту k, только если знает все мои ходы до него. znayu — до какого номера я знаю ходы друга без пропусков.
   let svezhie = [], pred = 0, znayu = 0, hnDo = 0, zhdut = [], hodTik = -99, nadT = 0; const BK = O.bystryj || null, bystryjEst = () => !!(BK && pr && pr.bystryj && pr.bystryj() && performance.now() - slyshal < O.tiho_s * 1000);
-  const bystro = m => { while (svezhie.length > BK.hodov) pred = svezhie.shift()[0]; return pr.bystro({ ...m, b: svezhie, pr: pred }); };
+  const sHod = m => { if (!BK) return m; while (svezhie.length > BK.hodov) pred = svezhie.shift()[0]; return { ...m, b: svezhie, pr: pred }; }, bystro = m => pr.bystro(sHod(m)); // sHod: письмо с тактом несёт последние мои ходы — пропавший ход доезжает следующим письмом любой дорогой
   // Поля и экран «Вдвоём» (polya_dvoih.js, dvoih.js; описание игры, раздел 02_vdvoem)
   const KARTY = D.karty ? portalnye(sozdatKarty(yasnyj(D.karty)), D.portalPolya, () => c.zakonySv && c.zakonySv().includes('sv_vertushka')) : null, QP = new URLSearchParams(location.search), POL = sozdatPolya({ KARTY, v: D.karty ? D.karty.v : 0, imennye: () => D.polya_vdvoem ? D.polya_vdvoem.spisok : [], sluchaj: () => crypto.getRandomValues(new Uint32Array(1))[0], adres: QP.get('polya') || '' });
   const ZNAKI = (o => o ? o.pravka.svob.vid.znaki.nabor : {})(D.opyty.find(o => o.k === 'sv_znaki')); let lbPl = null, poslednij = 0;
@@ -143,7 +143,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function otchet(sejchas = false) { // «я на такте tik, все мои ходы до него ты уже получил»; друг раз в секунду меряет дорогу
     const t = performance.now(); if (!sejchas && (tik - poslK < O.paket_tikov && !(bystryjEst() && tik > poslK && tik - hodTik <= BK.povtor_tikov)) && t - poslT < 300) return; // сразу после хода быстрые письма идут каждый такт: потеря одного не видна
     const m = { t: rol, ot: moj, z, k: tik, nh: hodN }; if (rol === 'g' && t - pingT > 1000) { pingT = t; m.p = t; } if (rol === 'h' && pingE) { m.e = pingE; pingE = 0; }
-    if (sejchas || !bystryjEst() || !bystro(m)) { shli(m); nadT = tik; } else if (tik - nadT >= BK.nadezhno_tikov) { nadT = tik; shli({ t: rol, ot: moj, z, k: tik, nh: hodN }); }
+    if (sejchas || !bystryjEst() || !bystro(m)) { shli(sHod(m)); nadT = tik; } else if (tik - nadT >= BK.nadezhno_tikov) { nadT = tik; shli(sHod({ t: rol, ot: moj, z, k: tik, nh: hodN })); }
     poslK = tik; poslT = t;
   }
   function pismo(m) {
