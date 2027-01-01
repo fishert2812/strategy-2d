@@ -1,1 +1,1 @@
-export const probnaya=(j,n)=>({u:(2*j+1)/n-1,t:j*.618034%1,b:2*((.5+j*.754878)%1)-1});export const tverdo=(k,d2,sigma)=>Math.max(0,Math.round(k-sigma*Math.sqrt(d2)));;(globalThis.__sb||(globalThis.__sb={}))["ab8f4ae"]=1;
+export const probnaya=(j,n)=>({u:(2*j+1)/n-1,t:j*.618034%1,b:2*((.5+j*.754878)%1)-1});export const tverdo=(k,d2,sigma)=>Math.max(0,Math.round(k-sigma*Math.sqrt(d2)));;(globalThis.__sb||(globalThis.__sb={}))["d7b6d5c"]=1;
