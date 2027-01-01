@@ -1,6 +1,6 @@
 name: yashiki_zamer
 # Замер с машины GitHub. Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
-# 01.01: карта старой игры /neon/ в движке Safari на двух собранных сайтах (версии 1113 и 1118), по 4 раза вперемежку.
+# 01.01: бой вдвоём только через сервер встречи (без прямой связи), живая ссылка и проба PR 2371: поток, обрывы, стоит ли бой.
 on:
   push:
     branches: [claude/project-thread-48miiv]
@@ -20,16 +20,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: zamer
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: a
-          run-id: 53064117616
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: b
-          run-id: 53089318479
-          github-token: ${{ github.token }}
-      - run: bash zamer/safari_dva.sh
+      - run: |
+          npm i --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
+          export PW=$PWD/node_modules/playwright/index.mjs BEZ_PR=1 DOLGO=45
+          U=https://fishert2812.github.io/strategy-2d
+          for k in 1 2 3; do
+            echo "== PREZHNYAYA $k"; timeout 200 node zamer/igra_dvoe.mjs $U/neon/svobodno/ 1 || true
+            echo "== NOVAYA $k"; timeout 200 node zamer/igra_dvoe.mjs $U/pr/2371/neon/svobodno/ 1 || true
+          done
