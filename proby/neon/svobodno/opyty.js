@@ -17,7 +17,6 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (vkl.delom && P.delom) for (const t in P.delom.doma) Object.assign(P.doma[t], P.delom.doma[t]); else delete P.delom;
   if (!vkl.slava) delete P.slava; if (!vkl.put) delete P.put; if (!vkl.shag) delete P.shag; if (!vkl.svita) delete P.svita; if (!vkl.stol) delete P.stol; if (!vkl.karta || !vkl.put) delete P.karta; if (!vkl.zhar) delete P.zhar; if (!vkl.chervo) delete P.chervo; if (!vkl.zvezdy || !vkl.put) delete P.zvezdy; if (!vkl.uspej || !vkl.put) delete P.uspej; if (!vkl.derzhis || !vkl.put) delete P.derzhis; if (!vkl.posev) delete P.posev; if (!vkl.pochka) delete P.pochka; if (!vkl.sektora || !vkl.put || !vkl.lestnica) delete P.sektora; else { P.put.liga = P.sektora.po; P.lestnica.zvanie_kazhdye = P.sektora.po; } if (!vkl.set) delete P.set; else if (!vkl.usiki) delete P.set.usiki; if (!vkl.rozhd) delete P.rozhd; if (!vkl.vyzov) delete P.vyzov; if (!vkl.lestnica) delete P.lestnica; if (!vkl.sshibka) delete P.sshibka; if (!vkl.golos) delete P.golos;
   if (!vkl.pocherk) delete P.pocherk; // почерк игрока: без галочки игра его не пишет
-  if (vkl.svob && P.svob && P.svob.veter_k && P.veter) P.veter = { ...P.veter, sila: P.veter.sila * P.svob.veter_k }; // свободный выстрел: ветер слабее обычного — сносит, но поправка по силам пальцу
   if (!vkl.svob) delete P.svob; // свободный выстрел (проба /neon/svobodno/)
   else if (P.svob.bronya_hq) P.doma.hq.bronya = P.svob.bronya_hq;
   if (!vkl.um) delete P.um; // ум соперника: без галочки бот ходит по-старому
@@ -52,6 +51,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш
   for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka);
+  if (vkl.svob && P.svob && P.svob.veter_k && P.veter) P.veter = { ...P.veter, sila: P.veter.sila * P.svob.veter_k }; // свободный выстрел: ветер слабее обычного — сносит, но поправка по силам пальцу. После правок галочек: «Прежний быстрый полёт» меняет и ветер
   for (const o of D.opyty) if (o.vyklyuchatel) { const p = o.vyklyuchatel.split('.'); let q = P; for (const k of p) q = q && q[k]; if (q && typeof q === 'object') q.vkl = !!vkl[o.k]; } // галочка-выключатель: раздел чисел (путь «svob.promah») включён ровно тогда, когда стоит галочка; в числах он лежит выключенным // правка чисел: меняет только те разделы, что остались в партии
   if (P.svob && P.svob.stavka && P.svob.stavka.vkl && P.svob.bot && P.svob.bot.ruka) P.svob.bot.ruka.vkl = true; // «Ставка» (sv_stavka): прицел компьютера виден — без руки ставку не прочесть
   for (const o of D.opyty) if (o.zakon && !vkl[o.k]) delete P[o.k]; // закон стола: в партии только тот, что вынут из шляпы

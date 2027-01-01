@@ -43,7 +43,7 @@ import { vybrat, primenit } from './opyty.js';
 import { pochemu } from './test_pom_galki.mjs';
 const J = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), RAW = J('./neon.json'), POLYA = J('./test_svob_zalp_polya.json').polya, MAIN = kodMain().split('\n');
 // «Было» на этих 5 полях (main 31c4261, прежняя точка встречи, ветер, палец в центр цели): перемерено копией zamer_zalp.mjs при сборке сторожа 21.12.
-const BYLO = { par: 311, razosh: 182 }; // круг 3: поле 7.1 — другой снимок, каждое поле при ветре в обе стороны (было 94 из 146 на прежнем наборе)
+const BYLO = { par: 277, razosh: 193 }; /* 01.01: полёт медленнее, ветер слабее (neon.json → veter_k) — снимок полей перемерен, был 182 из 311 */ // круг 3: поле 7.1 — другой снимок, каждое поле при ветре в обе стороны (было 94 из 146 на прежнем наборе)
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; console.log('  ПРОВАЛ: ' + chto); } }, pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + ' %';
 
 const cfg = (veter, f) => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, {}, veter ? 'veter' : null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; P.svob.shlang.vkl = false; P.svob.brosok.vkl = false; if (f) f(P); return P; };

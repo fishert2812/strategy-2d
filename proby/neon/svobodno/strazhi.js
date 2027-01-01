@@ -40,9 +40,10 @@ export function shag(S, D, dt, iskra) { const Z = D.strazh; if (!Z) return; cons
 
 // «Дыхание» (dyh): Ядро стража раздувается vdoh_s секунд (искры летят как всегда), потом выдыхает — сносит твои искры прочь и закручивает вбок (vihr).
 // Луч прицела гнётся так же, как полетят искры: поправку берёт рука. К Ядру не тянет никогда — это была бы автонаводка. vdoh: 0…1 — вдох, 0…−1 — выдох.
-export const vdoh = (D, t) => { const Y = D.strazh.dyh, q = t % Y.period_s; return q < Y.vdoh_s ? Math.sin(Math.PI * q / Y.vdoh_s) : -Math.sin(Math.PI * (q - Y.vdoh_s) / (Y.period_s - Y.vdoh_s)); };
+const medl = D => D.svob && D.svob.vremya_k || 1; // снаряды летят медленнее — страж дышит во столько же раз реже и мягче
+export const vdoh = (D, t) => { const Y = D.strazh.dyh, q = t / medl(D) % Y.period_s; return q < Y.vdoh_s ? Math.sin(Math.PI * q / Y.vdoh_s) : -Math.sin(Math.PI * (q - Y.vdoh_s) / (Y.period_s - Y.vdoh_s)); };
 export function tyaga(S, D, w, dt, t) { const Y = D.strazh && D.strazh.dyh, v = Y && w.vlad === 1 ? vdoh(D, t) : 0; if (v >= 0) return; const h = yadro(S, 2); if (!h) return; const dx = h.x - w.x, dy = h.y - w.y, L = Math.hypot(dx, dy) || 1; if (L > Y.dal) return;
-  const a = Y.sila[st(S)] * v * (1 - L / Y.dal) * dt; w.ux += (dx - dy * Y.vihr) / L * a; w.uy += (dy + dx * Y.vihr) / L * a; const n = Math.hypot(w.ux, w.uy) || 1; w.ux /= n; w.uy /= n; }
+  const a = Y.sila[st(S)] * v * (1 - L / Y.dal) * dt / medl(D); w.ux += (dx - dy * Y.vihr) / L * a; w.uy += (dy + dx * Y.vihr) / L * a; const n = Math.hypot(w.ux, w.uy) || 1; w.ux /= n; w.uy /= n; }
 
 // «Эхо» (ekho): твой залп по чужому Сердце повторяет зеркально — с планеты напротив (нет её — с ближайшей к тому месту), через zad_s секунд. Его прицел виден сразу, как у любого хода соперника.
 export function zalpIgroka(S, D, iz, tochka) { if (D.strazh && D.strazh.ekho && S.tObmen == null && !(S.doma[tochka.cel] && S.doma[tochka.cel].vlad === 1) && !tochka.ryad) (S.ekho || (S.ekho = [])).push({ x: iz.x, y: iz.y, tx: tochka.x, ty: tochka.y, rb: tochka.rb }); }
