@@ -1,0 +1,7 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Три дома</title>
+<style>body{margin:0;background:#05030f;color:#fff;font:16px/1.45 system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 20px 40px}h1{font-size:24px}h2{font-size:19px;margin:26px 0 4px}p{margin:0 0 10px;color:#c9c3e6}a{display:block;margin:8px 0;padding:14px 16px;border-radius:14px;background:#1b1640;color:#fff;text-decoration:none}a.g{background:#e8b04a;color:#1a1000;font-weight:700}</style>
+<h1>Три дома для игры</h1><p>Бой внутри короткий и упрощённый: здесь выбираем дом, финал и всё вокруг боя. Прогресс твоей настоящей игры не меняется.</p>
+<script>
+const V=[['a7','1. Взял — твоё','Победил, и мир врага опускается под палец. Меню нет, всё на одном небе.'],['a9','2. Посей небо','Высыпь пальцем свои звёзды, и небо станет твоим.'],['a3','3. Завтрашняя звезда','Сведи два своих боя, и родится новый.']];
+for(const [k,n,s] of V)document.write(`<h2>${n}</h2><p>${s}</p><a class="g" href="${k}/?kto=roman">Ты прошёл поход</a><a href="${k}/?kto=finish">Перед последним боем</a><a href="${k}/?kto=novichok">Первый вход новичка</a>`);
+</script></html>
