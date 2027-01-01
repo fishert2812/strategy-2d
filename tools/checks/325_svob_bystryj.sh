@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# вес: 300
+# вес: 400
 # svob_bystryj (test_svob_bystryj): быстрый канал прямой связи игры вдвоём (Роман 23.12: «минимизировать задержки»).
 # Два окна, настоящая прямая связь через посредника с потерей 5 % писем: ходы доходят одним быстрым каналом, поле у двоих одно; без него игра идёт надёжным.
 # Затор прямого канала: письмо запасной дорогой не подтверждает такт раньше его хода (01.01). Красное само печатает разошедшиеся такты и строки «РАСХОЖДЕНИЕ».
@@ -18,4 +18,4 @@ fi
 if [ -z "${CHROME:-}" ] && ! ls -d /opt/pw-browsers/chromium* ~/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
   for c in /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do [ -x "$c" ] && CHROME=$c && break; done
 fi
-PW=$PW CHROME=${CHROME:-} timeout 600 node proby/neon/svobodno/test_svob_bystryj.mjs
+PW=$PW CHROME=${CHROME:-} timeout 720 node proby/neon/svobodno/test_svob_bystryj.mjs

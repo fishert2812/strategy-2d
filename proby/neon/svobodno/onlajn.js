@@ -181,7 +181,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     // повтор «старта» той же партии (хозяин отвечает на каждый «привет») партию друга не обнуляет
     else if (rol === 'g' && m.t === 'start' && m.komu === moj && !(igra && m.semya === z)) { if (m.ver !== D.versiya) OT.z('ОШИБКА', 'версия друга ' + m.ver); if (m.e) rtt = t - m.e; svR = !!m.sv; zkK = zkProv(m.zk); start(m.semya, m.pl || ''); }
     else if ((m.t === 'h' || m.t === 'g') && m.t !== rol && igra && m.z === z) {
-      znaet = true; let hodyDr = m.c || []; if (m.b) { if (m.pr <= znayu && m.b.length) znayu = Math.max(znayu, m.b[m.b.length - 1][0]); hodyDr = m.b.filter(q => q[0] > hnDo && !vidal.has(q[0])).map(q => { vidal.add(q[0]); return q[1]; }); }
+      znaet = true; let hodyDr = m.c || []; if (m.b) { if (m.pr > znayu) { OT.z('вдвоём', 'ходы друга пропали', 'знал до ' + znayu, 'письмо с ' + m.pr); znayu = m.pr; } /* пропало больше ходов, чем несёт письмо: их уже не будет — идём дальше, поле выровняет снимок хозяина */ if (m.b.length) znayu = Math.max(znayu, m.b[m.b.length - 1][0]); hodyDr = m.b.filter(q => q[0] > hnDo && !vidal.has(q[0])).map(q => { vidal.add(q[0]); return q[1]; }); }
       else if (m.n) { if (vidal.has(m.n)) hodyDr = []; else vidal.add(m.n); if (m.pn == null) znayu = Math.max(znayu, m.n); else zhdut.push([m.pn, m.n]); }
       // Знаю ходы друга подряд до znayu. Письмо запасной дорогой может обогнать прежний ход, застрявший в прямом канале: ход несёт номер хода перед собой (pn),
       // и через пропуск не прыгаем — иначе такт подтвердится раньше, чем дошёл его ход (АРИЗ design/pochinki_0101/ariz_hod_pozzhe_takta.md)
