@@ -14,7 +14,7 @@ export function zvezda(vnutri, snaruzhi, ostro, oreol, luchi) { const s = 128, k
 
 // Сеть. M: { x0, y0, w, h } — кусок мира сцены; zov — место мира, куда ложится узел N.uzel_zova. Картина повторяется без шва
 export function sozdatSet(d, N, M, zov) {
-  const pl = Math.min(N.plotno, N.max_px / M.h), w = Math.round(M.w * pl), h = Math.round(M.h * pl), T = M.w * N.krupno, T2 = T * 2; // T — ширина картины в точках мира
+  const pl = Math.min(N.plotno, N.max_px / M.h), w = Math.round(M.w * pl), h = Math.round(M.h * pl), T = Math.min(M.w, M.h * .6) * N.krupno, T2 = T * 2; // T — ширина картины в точках мира
   const [ux, uy] = d.uzly[N.uzel_zova], ox = zov.x - ux * T, oy = zov.wy - uy * T2, kuski = []; // узлы даны в долях картины: x по ширине, y по высоте
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const x = ox + i * T, y = oy + j * T2; if (x < M.x0 + M.w && x + T > M.x0 && y < M.y0 + M.h && y + T2 > M.y0) kuski.push([x, y]); }
   const son = holst(w, h), moj = holst(w, h), q = son.getContext('2d', { willReadFrequently: true }); q.setTransform(pl, 0, 0, pl, -M.x0 * pl, -M.y0 * pl); for (const [x, y] of kuski) q.drawImage(d.kartina, x, y, T, T2); q.setTransform(1, 0, 0, 1, 0, 0);
@@ -31,7 +31,7 @@ export function sozdatSet(d, N, M, zov) {
     sq.setTransform(1, 0, 0, 1, 0, 0); sq.globalCompositeOperation = 'copy'; sq.setTransform(kam[0] * k, 0, 0, kam[0] * k, kam[1] * k, kam[2] * k); sq.drawImage(moj, M.x0, M.y0, M.w, M.h); sq.globalCompositeOperation = 'destination-in'; sq.imageSmoothingQuality = 'high'; sq.drawImage(mk, M.x0, M.y0, M.w, M.h);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = cl(a); if (lighter) g.globalCompositeOperation = 'lighter'; g.drawImage(sl, 0, 0, cw, ch); g.restore(); };
   const uzly = []; for (const [x, y] of kuski) for (const u of d.uzly) { const X = x + u[0] * T, Y = y + u[1] * T2; if (X > M.x0 && X < M.x0 + M.w && Y > M.y0 && Y < M.y0 + M.h) uzly.push({ x: X, wy: Y, ves: u[2] }); } uzly.sort((a, b) => b.ves - a.ves);
-  return { M, uzly, put, pokryt, son: (g, a) => { g.globalAlpha = cl(a); g.drawImage(son, M.x0, M.y0, M.w, M.h); g.globalAlpha = 1; }, moj: (g, a) => { g.globalAlpha = cl(a); g.drawImage(moj, M.x0, M.y0, M.w, M.h); g.globalAlpha = 1; } };
+  return { ubrat: () => { for (const k of [son, moj, sl, mal, mk]) k.width = k.height = 1; } /* iPhone держит холсты, пока их не обнулить */, M, uzly, put, pokryt, son: (g, a) => { g.globalAlpha = cl(a); g.drawImage(son, M.x0, M.y0, M.w, M.h); g.globalAlpha = 1; }, moj: (g, a) => { g.globalAlpha = cl(a); g.drawImage(moj, M.x0, M.y0, M.w, M.h); g.globalAlpha = 1; } };
 }
 
 // Планета боя на своём холсте. kadr(t, вид) перерисовывает холст: тело радиусом R точек в середине. Нет WebGL — null, остаётся прежний рисунок
