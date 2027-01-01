@@ -1,0 +1,19 @@
+Отчёт об ошибке · Неон 195 · 01.01.2027, 12:43:44
+Экран: pauza, окно 440×796, партия 10 с, узел 1
+Галочки: svob sv_tetiva sv_ocenka sv_pravila17 sv_vertushka sv_set_boj sv_vid_broska sv_yasno_vid sv_znaki sv_final_ogonki rozhd zhar chervo posev pochka zerkalo pocherk um put myagkoe shag stol uspej derzhis zvezdy itog1 pere sohr lab itogk vzk domUgol otlozh zhurnal logi uchitsya uroki fin vyzov sv_pauza2 sv_menyu sv_glavnyj sv_nebo sv_nachalo sektora blok5 final osnova svet vostorg kamera zakonvid zona rezhisser krivaya strazsvet rekdrug sekcel pobej vstrecha sozv karta velk ui2 lestnica novichku ramka sv_perenos natyag natyag_umno merka dirizher dengi set usiki bezslov zvuk8 neyron tkan pautina delom
+Ошибок скрипта: 0, тормозов кадра: 0
+— События —
+12:43:20.847 запуск версия 195 414×896 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/60
+12:43:23.916 партия одна узел 1 расклад 183919
+12:43:33.593 ход 0→-1 ушло 8 партия 1.5 с
+12:43:34.288 захват korzina 2 цвет 1 партия 2.2 с
+12:43:35.621 ход 0→своя 2 ушло 5 партия 3.4 с
+12:43:37.255 ход 0+2→-1 ушло 11 партия 5.1 с
+12:43:37.913 захват korzina 4 цвет 1 партия 5.8 с
+12:43:38.292 захват korzina 4 цвет 2 партия 6.1 с
+12:43:38.805 ход 0+2→-1 ушло 7 партия 6.5 с
+12:43:39.900 захват korzina 4 цвет 1 партия 7.6 с
+12:43:40.285 ход 2→своя 4 ушло 4 партия 7.9 с
+— Журнал партий —
+Журнал партий, Неон 195 · 0fd58bf, строк 0
+когда · узел · итог · с · касаний · доля сил мин–макс · пауза ср/макс, с
