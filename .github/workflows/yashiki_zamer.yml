@@ -1,6 +1,6 @@
 name: yashiki_zamer
 # Замер с машины GitHub. Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
-# 01.01: бой вдвоём только через сервер встречи (без прямой связи), живая ссылка и проба PR 2371: поток, обрывы, стоит ли бой.
+# 01.01: живая ссылка после PR 2371: 3 минуты боя без прямой связи, то же через hivemq, обычные бои до итога.
 on:
   push:
     branches: [claude/project-thread-48miiv]
@@ -22,9 +22,8 @@ jobs:
           sparse-checkout: zamer
       - run: |
           npm i --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
-          export PW=$PWD/node_modules/playwright/index.mjs BEZ_PR=1 DOLGO=45
-          U=https://fishert2812.github.io/strategy-2d
-          for k in 1 2 3; do
-            echo "== PREZHNYAYA $k"; timeout 200 node zamer/igra_dvoe.mjs $U/neon/svobodno/ 1 || true
-            echo "== NOVAYA $k"; timeout 200 node zamer/igra_dvoe.mjs $U/pr/2371/neon/svobodno/ 1 || true
-          done
+          export PW=$PWD/node_modules/playwright/index.mjs
+          U=https://fishert2812.github.io/strategy-2d/neon/svobodno/
+          echo "== BEZ PRYAMOJ, 3 minuty"; BEZ_PR=1 DOLGO=180 timeout 330 node zamer/igra_dvoe.mjs $U 1 || true
+          echo "== BEZ PRYAMOJ, hivemq"; BEZ_PR=1 DOLGO=90 timeout 260 node zamer/igra_dvoe.mjs $U 2 '[{"url":"wss://broker.hivemq.com:8884/mqtt"}]' || true
+          echo "== OBYCHNO do itoga"; timeout 600 node zamer/igra_dvoe.mjs $U 3 || true
