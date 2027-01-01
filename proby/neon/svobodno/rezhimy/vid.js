@@ -13,8 +13,8 @@ vec3 c=vec3(.022,.024,.075);c+=vec3(.03,.24,.34)*smoothstep(.05,-.62,u.y-.5)*(.3
 vec2 g=floor(p*2.6),f=fract(p*2.6)-.5;float z=h21(g);if(z>.86){vec2 q=f-(vec2(h21(g+3.),h21(g+9.))-.5)*.7;c+=vec3(.8,.85,1.)*exp(-dot(q,q)*mix(260.,900.,h21(g+1.)))*(z-.8)*4.;}
 gl_FragColor=vec4(c,1.);}`;
 // Планета: живой край, поверхность с рельефом, свет сверху слева. klyuv вытягивает тело в сторону взгляда: форма сама показывает, куда она смотрит.
-const PLAN_V = `attribute vec4 a,b,c;attribute vec4 d;attribute vec2 e;varying vec2 p,E;varying float son;varying vec4 B,C,D;void main(){p=position.xy*4.4;son=a.w;B=b;C=c;D=d;E=e;gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+position.xy*4.4*a.z,0.,1.);}`;
-const PLAN_F = `precision highp float;varying vec2 p,E;varying float son;varying vec4 B,C,D;uniform float t,zh;uniform sampler2D kraj;${SHUM}
+export const PLAN_V = `attribute vec4 a,b,c;attribute vec4 d;attribute vec2 e;varying vec2 p,E;varying float son;varying vec4 B,C,D;void main(){p=position.xy*4.4;son=a.w;B=b;C=c;D=d;E=e;gl_Position=projectionMatrix*viewMatrix*vec4(a.xy+position.xy*4.4*a.z,0.,1.);}`;
+export const PLAN_F = `precision highp float;varying vec2 p,E;varying float son;varying vec4 B,C,D;uniform float t,zh;uniform sampler2D kraj;${SHUM}
 vec3 cv(float v){return v<.5?vec3(.56,.54,.74):v<1.5?vec3(.1,.89,1.):vec3(1.,.24,.5);}
 void main(){float vz=B.x,kl=B.y,ug=B.z,ud=B.w,tip=C.x,se=C.y,en=C.z,zal=C.w,r=length(p),q=atan(p.y,p.x),dq=atan(sin(q-ug),cos(q-ug));
 float vs=D.w<0.?0.:fract(D.w+1e-4),kr=1.+.018*sin(q*3.+t*zh*1.1+se)+.014*sin(q*5.-t*zh*1.7+se*2.)+ud*.05*sin(q*7.+t*30.)+kl*.62*exp(-pow(abs(dq)/(kl<0.?.19:.3),1.5))+(D.w<0.?0.:texture2D(kraj,vec2(q/6.28319+.5/48.,(floor(D.w+1e-4)+.5)/48.)).r-.50196),e=r/kr;
