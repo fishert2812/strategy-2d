@@ -18,7 +18,7 @@ export function sozdat(SIM) {
     return { n, m, vzyato, ost, ves, poslano, let_s: K.t - t0 };
   }
   let ms1 = 0, tPosl = -1e9, zhdu = {}; /* zhdu — какой жест просили в прошлый раз: палец встал (жест тот же stoit_ms) — свежее число считается сразу, не дожидаясь срока */ const odna = (S, P, hody, c, G, i) => { const a = performance.now(); let o = null; try { o = proba(S, P, hody, c, i ? { ...G, zerno: G.zerno + i } : G); } catch (e) { oshibok++; } tPosl = performance.now(); ms1 = tPosl - a; vremya += ms1; prob++; return o; };
-  const vybor = vse => { const ne = vse.filter(o => !o.vzyato).sort((a, b) => a.n - b.n); return ne.length ? ne[(ne.length - 1) >> 1] : vse.reduce((a, b) => a.ost <= b.ost ? a : b); }; // расклады веера: хоть один не взял — «не хватит» со средним числом вошедших (худший расклад с нулём прятал бы число); все взяли — с меньшим остатком
+  const vybor = vse => { const ne = vse.filter(o => !o.vzyato).sort((a, b) => a.n - b.n); return ne.length ? { ...ne[(ne.length - 1) >> 1], n: Math.round(ne.reduce((a, o) => a + o.n, 0) / ne.length) } : vse.reduce((a, b) => a.ost <= b.ost ? a : b); }; // расклады веера: хоть один не взял — «не хватит», число — среднее по невзявшим раскладам (из двух раскладов 35 и 33 показывалось меньшее, вошло 36: приёмка 02.01; худший расклад с нулём прятал бы число); все взяли — с меньшим остатком
   return {
     /* «из M» на запасном пути: расчёт не дал числа (null или предел) — идёт цена гарнизона; если проба сказала «не берёт», M не меньше N + 1, иначе на поле «30 из 26» при невзятии (находка приёмки 26.12) */
     izM(nadoP, cena, n, pz) { return nadoP ?? (pz && !pz.vzyato ? Math.max(cena, n + 1) : cena); },
