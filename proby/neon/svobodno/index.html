@@ -294,7 +294,7 @@ body.ui2 #verh { height: 18px; border-radius: 9px; } body.ui2 #verh .vp { line-h
 body.ui2 #seriya { color: rgba(255, 255, 255, 0.7); font-size: 15px; }
 body.ui2 #sop.v2 .yakol.ty small { top: auto; bottom: 100%; margin: 0 0 10px; }
 #silA, #silB { display: none; } body.ui2 :is(#silA, #silB) { display: block; position: fixed; top: calc(env(safe-area-inset-top) + 13px); font-family: var(--u-zag); font-size: 15px; font-weight: 800; line-height: 20px; pointer-events: none; } body.ui2 #silA { left: 64px; color: var(--u-igrok); } body.ui2 #silB { right: 64px; color: var(--u-vrag); text-align: right; }
-body.ui2 #verh { left: 100px; right: 100px; } body.ui2 #verh .vp { display: none; } body.ui2 #seriya { display: none; }
+body.ui2 #verh { left: 100px; right: 100px; } body.ui2 #verh .vp { display: none; } /* телефон на боку (bok.js): полоса короткая, мой цвет с той же стороны, что и моё Ядро; кнопки не под вырезом */ body.bok.ui2 #verh { left: calc(50% - 130px); right: calc(50% - 130px); top: calc(env(safe-area-inset-top) + 9px); height: 10px; } body.bok_p #verh { scale: -1 1; } body.bok.ui2 #silA { left: calc(50% - 170px); right: auto; } body.bok.ui2 #silB { right: calc(50% - 170px); left: auto; } body.bok_p.ui2 #silA { left: auto; right: calc(50% - 170px); } body.bok_p.ui2 #silB { right: auto; left: calc(50% - 170px); } body.bok .sv.stol.upol { right: max(12px, env(safe-area-inset-right)); } body.bok.bok #podskazka { top: calc(env(safe-area-inset-top) + 21px); } body.bok.bok #pz { left: max(8px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 8px); } body.ui2 #seriya { display: none; }
 body:has(#menu.on) .sil { visibility: hidden; } body:has(#sop.on.v2) .sil { filter: blur(4px); opacity: 0.3; }
 body.ui2 #menu.velk:has(.pob2) #doroga { filter: brightness(0.55); }
 body.ui2 #menu.velk .zv3 .slot { font-size: 64px; } body.ui2 #menu.velk .zv3 .slot:nth-child(2) { font-size: 84px; transform: translateY(-16px); } /* звёзды итога значком round-star (game-icons.net) вместо символа: пустая и полная одной формы и места */ body.ui2 #menu.velk .zv3 { align-items: center; } body.ui2 #menu.velk .zv3 .slot { width: 1em; height: 1em; } body.ui2 #menu.velk .zv3 .slot::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, 0.14); -webkit-mask: url(ik/round-star.svg) center / contain no-repeat; mask: url(ik/round-star.svg) center / contain no-repeat; -webkit-text-stroke: 0; } body.ui2 #menu.velk .zv3 .slot i { inset: 0; width: 1em; height: 1em; font-size: inherit; color: transparent !important; -webkit-mask: url(ik/round-star.svg) center / contain no-repeat; mask: url(ik/round-star.svg) center / contain no-repeat; } body.ui2 #menu.velk .zv3 .slot i:not(.da) { display: none; } body.ui2 #menu.velk .zv3 .slot i.da { background: linear-gradient(#fff0a8, #ffc83d 45%, #e58a00); -webkit-background-clip: border-box; background-clip: border-box; filter: drop-shadow(0 0 10px rgba(255, 196, 60, 0.8)); }
@@ -596,6 +596,7 @@ const slova = t => t.trim().split(/\s+/);
 const S = `
 bliki.js
 blok.js
+bok.js
 cel.js
 chip.js
 den.js
