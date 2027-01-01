@@ -1,10 +1,11 @@
 // Пауза вдвоём (АРИЗ design/neon_svobodno/pauza_dueli_2312/ariz_pauza_dueli.md; описание игры, 03_menu_boya.md): под открытым меню бой у обоих стоит; бой кончился под моим открытым меню (друг сдался) —
 // меню ушло, я на экране «Вдвоём»: друг остался — у меня П2, выбирает он; друг ушёл домой — у меня «Позвать снова», и она под пальцем; касание на месте «Продолжить» в первый миг ничего не нажимает.
 // Самопроверка: меню на конце боя не закрываем — обязано дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_pauza_dvoe.mjs <адрес игры>
-import fs from 'node:fs'; import { EK, VDV, derzhat } from './most_ruka.mjs';
+import fs from 'node:fs'; import { EK, VDV, derzhat, svoiOkna } from './most_ruka.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1'; let upalo = [], tiho = false, vsego = 0;
 const ok = (t, v, q = '') => { if (!v) upalo.push(t); if (!tiho) { vsego++; console.log(`  ${v ? 'ок ' : 'ПЛОХО'} ${t}${v ? '' : ' — ' + JSON.stringify(q)}`); } };
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+svoiOkna(b); // каждому игроку своё окно: задняя вкладка получает редкие кадры и отстаёт
 const SNOVA = JSON.parse(fs.readFileSync(new URL('ekran_dvoih.json', import.meta.url), 'utf8')).ru.snova; // «Позвать снова» — слово из данных экрана
 const LOM = "function poslBoj({ pob, ...o }) { igra = false; zabyt(); c.menu('');", LOMN = 'function poslBoj({ pob, ...o }) { igra = false; zabyt();'; // строка onlajn.js: бой кончился — меню закрыто; в самопроверке не закрываем
 const zhdi = (p, f, a = null, ms = 20000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false), naVide = (p, s, ms = 20000) => zhdi(p, s => { const v = window.__onlajn && window.__onlajn.LB.sost().vid; return !!v && s.split(' ').includes(v.s); }, s, ms);

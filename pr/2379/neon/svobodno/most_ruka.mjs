@@ -21,3 +21,12 @@ const MN = '.mn:not(.zanyat):not([style*="display: none"])';
 export const vMenyu = async p => { const est = await p.waitForFunction(q => { if (!window.__onlajn || !window.__onlajn.LB || document.querySelector('#zagruzka')) return false; if (document.querySelector(q)) return 'mn'; if (document.querySelector('.mn')) return false; /* меню на странице, но занято (темнота первого входа, полёт): ждём его, прежний главный под ним не в счёт */ const e = document.querySelector('.dv.gv:not([hidden]) [data-k="vdvoem"]') || document.querySelector('button[data-m="drug"]'); return !!e && e.getClientRects().length > 0 && 'net'; }, MN, { timeout: 180000 } /* вспышка запуска идёт кадрами (около 80, шаг не больше 0,05 с): на машине CI с двумя окнами это больше минуты */).then(h => h.jsonValue()); if (est !== 'mn') return false;
   for (let i = 0; i < 10 && !(await p.evaluate(() => window.__onlajn.LB.otkryt())); i++) { const k = await p.evaluate(q => { const m = document.querySelector(q); return m ? (m.dataset.tab === 'vdvoem' ? '.mn .gl.vyzvat' : '.mn .taby [data-t="vdvoem"]') : ''; }, MN); if (k) await p.click(k, { timeout: 3000 }).catch(() => {}); await p.waitForFunction(() => window.__onlajn.LB.otkryt(), null, { timeout: /taby/.test(k) ? 500 : 2500 }).catch(() => {}); }
   return true; };
+
+// Каждой странице контекста своё окно браузера. Задней вкладке того же окна браузер даёт кадр раз в секунду и реже, а бой вдвоём идёт кадрами (за кадр не больше 15 тактов):
+// окно отстаёт, и тест видит «заминку», которой у игрока нет (svob_bystryj и svob_obryv_dvoih на CI, 01.01). Зови сразу после launch. ODNO=1 — по-старому, вкладки одного окна.
+// В каждом окне идёт счёт кадров window.__kd: печатай его в строке проверки темпа.
+export const svoiOkna = b => { if (process.env.ODNO) return b; const n = b.newContext.bind(b); b.newContext = async o => { const c = await n(o), np = c.newPage.bind(c); let id = '', s = null;
+  await c.addInitScript(() => { window.__kd = 0; const f = () => { window.__kd++; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  c.newPage = async () => { if (!s) { const p = await np(), q = await c.newCDPSession(p); id = (await q.send('Target.getTargetInfo')).targetInfo.browserContextId; await q.detach(); s = await b.newBrowserCDPSession(); return p; }
+    const [p] = await Promise.all([c.waitForEvent('page'), s.send('Target.createTarget', { url: 'about:blank', browserContextId: id, newWindow: true })]); if (o && o.viewport) await p.setViewportSize(o.viewport); return p; };
+  return c; }; return b; };
