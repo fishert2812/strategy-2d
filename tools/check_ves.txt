@@ -154,7 +154,6 @@ prohod 147
 ramka 109
 rost 114
 safari_karta 16
-selftest 1
 set_reklama 65
 shardy 1
 skorost 57
