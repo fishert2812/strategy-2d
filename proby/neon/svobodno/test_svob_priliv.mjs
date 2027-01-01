@@ -15,7 +15,7 @@ const nabor = r => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, 
 const P = nabor({ sv_priliv: 'vkl' });
 // поле то же, что в test_svob_ishod: 0 моё Ядро внизу, 1 Ядро соперника вверху, 2 розовая на прямой Ядро — моя 3; 4 моя, 5 розовая, 6 ничья, 7 розовая
 const POLE = { doma: [[0, 2.6, 'korzina', 10, 0, 0], [0, -2.6, 'korzina', 6, 0, 0], [-2.6, -1.6, 'korzina', 14, 0, 0], [2.6, 1.6, 'korzina', 8, 0, 0], [2.9, -3.6, 'korzina', 3, 0, 0], [-2.9, 3.6, 'korzina', 3, 0, 0]] };
-const CH = { 0: [1, 24], 1: [2, 30], 2: [2, 10], 3: [1, 6], 4: [1, 14], 5: [2, 8], 6: [0, 3], 7: [2, 3] };
+const CH = { 0: [1, 36], 1: [2, 44], 2: [2, 10], 3: [1, 6], 4: [1, 22], 5: [2, 8], 6: [0, 3], 7: [2, 3] };
 const pole = () => { const S = novayaPartiya({ ...P, ur: POLE }, 1); S.kamni = []; S.portaly = []; S.zerkala = []; S.botT = 1e9; for (const d of S.doma) { d.vlad = CH[d.id][0]; d.n = CH[d.id][1]; d.ochered.length = 0; } return S; };
 const zalp = (S, iz, v) => poslat(S, P, iz, v, false, { ...pricel(S, P, S.doma[iz], S.doma[v]), rb: 0.05 }), letit = S => S.voiny.length || S.doma.some(d => d.ochered.length);
 const sluchaj = zalpy => { const S = pole(), ref = {}, doli = {}; for (const [a, b] of zalpy) zalp(S, a, b); const srazu = ugrozy(S, P, ref); for (let i = 0; i < 60; i++) shag(S, P, 1 / 60); const vPolete = ugrozy(S, P, ref);
