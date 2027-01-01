@@ -11,12 +11,12 @@ const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url)));
 const cfg = (pr = {}) => { const P = primenit(RAW, vybrat(RAW.opyty, {}, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; Object.assign(P.svob.koridor, pr); return P; };
 // id: 0 своё Ядро (0, −5.6), 1 Ядро соперника (0, 5.6), 2 ничья (0, 0), 3 своя (−2, −3), 4 — стрелок соперника (−2, 2)
 const POLE = { doma: [[0, 0, 'korzina', 10, 0, 0], [-2, -3, 'korzina', 20, 0, 1], [-2, 2, 'korzina', 5, 0, 0]] };
-const pole = (P, nV = 30) => { const S = novayaPartiya({ ...P, ur: POLE }, 1); S.botT = 1e9; S.kamni = []; S.portaly = []; S.zerkala = []; S.doma[4].vlad = 2; S.doma[4].n = nV; S.doma[3].n = 30; return S; };
+const pole = (P, nV = 30, zerno = 1) => { const S = novayaPartiya({ ...P, ur: POLE }, zerno); S.botT = 1e9; S.kamni = []; S.portaly = []; S.zerkala = []; S.doma[4].vlad = 2; S.doma[4].n = nV; S.doma[3].n = 30; return S; };
 let oshibok = 0, shagov = 0; const ok = (usl, chto) => { shagov++; if (!usl) { oshibok++; console.log('  ПРОВАЛ: ' + chto); } };
 
 // Соперник с планеты 4 даёт залп шириной rbV в точку kuda; через 0,3 с я отвечаю с планеты 3 в его планету залпом шириной rbO.
 // Вернёт: через сколько секунд пришла первая искра ответа, сколько искр стрелок потерял за 4 с, сколько искр дошли ускоренными (не вышли из коридора до удара).
-function otvet(P, rbV, kuda, rbO) { const S = pole(P, 60), V = S.doma[4]; // у стрелка 60 искр: залп уносит половину, ответ его не берёт — считаем урон
+function otvet(P, rbV, kuda, rbO, zerno = 1) { const S = pole(P, 60, zerno), V = S.doma[4]; // у стрелка 60 искр: залп уносит половину, ответ его не берёт — считаем урон
   poslat(S, P, 4, -1, false, { x: kuda.x, y: kuda.y, cel: -1, rb: rbV }); for (let i = 0; i < 9; i++) shag(S, P, 1 / 30); S.sob.length = 0;
   const t0 = S.t, n = poslat(S, P, 3, -1, false, { x: V.x, y: V.y, cel: 4, rb: rbO }), uskor = new Set(), posl = new Map(); let pervaya = -1, bylo = V.n, poteryal = 0;
   for (let i = 0; i < 120; i++) { shag(S, P, 1 / 30); const zhivy = new Set(); for (const w of S.voiny) if (w.vlad === 1 && !w.ubit) { zhivy.add(w.id); posl.set(w.id, w.kor); } for (const [id, k] of posl) if (!zhivy.has(id)) { if (k >= 0) uskor.add(id); posl.delete(id); } if (pervaya < 0 && S.sob.some(e => (e.tip === 'udar' || e.tip === 'zahvat') && e.vlad === 1)) pervaya = S.t - t0; S.sob.length = 0;
@@ -33,8 +33,9 @@ function pravilo(P) { const bed = [], nado = (u, chto) => { if (!u) bed.push(cht
   const S = pole(P), V = S.doma[4]; poslat(S, P, 4, -1, false, { x: -2, y: -3, cel: -1, rb: F.veer }); const shir = vKoridore(P, V, -1.4, -0.5, 0, 1) >= 0;
   const S2 = pole(P); poslat(S2, P, 4, -1, false, { x: -2, y: -3, cel: -1, rb: F.igla }); const uzk = vKoridore(P, S2.doma[4], -1.4, -0.5, 0, 1) >= 0;
   nado(shir && !uzk, `ширина коридора не от ширины залпа: широкий ${shir}, игла ${uzk}`);
-  const vS = otvet(P, F.veer, { x: -2, y: -3 }, F.veer), vI = otvet(P, F.igla, { x: -2, y: -3 }, F.veer);
-  nado(vI.uskor < vS.uskor * 0.75, `игла не прикрывает стрелка: ответ веером дошёл ускоренным: ${vI.uskor} искр против ${vS.uskor} после широкого залпа`);
+  // 01.01: сумма по 20 зёрнам — веер случаен, на одном зерне доля гуляла от 0,55 до 1 (40 зёрен: 0,74 на нынешнем полёте и 0,72 на прежнем быстром)
+  const po20 = rb => { const r = { uskor: 0 }; for (let z = 1; z <= 20; z++) r.uskor += otvet(P, rb, { x: -2, y: -3 }, F.veer, z).uskor; return r; }, vS = po20(F.veer), vI = po20(F.igla);
+  nado(vI.uskor < vS.uskor * 0.85, `игла не прикрывает стрелка: ответ веером дошёл ускоренным: ${vI.uskor} искр против ${vS.uskor} после широкого залпа`);
   // 3. Компьютер видит открытый коридор и отвечает в него
   { const S = pole(P, 14); poslat(S, P, 4, -1, false, { x: -2, y: -3, cel: -1, rb: F.veer }); for (let i = 0; i < 6; i++) shag(S, P, 1 / 30); const h = UM.hod(S, P, 1, 1); nado(h && h.vid === 'otvet' && h.c.id === 4, 'компьютер не отвечает в открытый коридор: ' + (h ? h.vid + ' в ' + h.c.id : 'нет хода')); }
   return { bed, v, mimo, vS, vI }; }

@@ -41,7 +41,7 @@
  "pogoda": { "shans": [0.5, 0.42, 0.08], "pary": [["veter", "sv_volosok"], ["kom", "sv_volosok"], ["sv_kleshchi", "sv_volosok"], ["sv_kleshchi", "syurpriz"]] },
  "shodstvo": { "s": 0.6, "b": 0.7, "f": 0.15, "z": 0.1, "risunok": 1.5, "risunok_kl": 1.6 },
  "dalshe": 10,
- "kamni": { "_": "камни случайных полей (kamni_otvet.js): vylet — когда вылетают искры залпа, секунды; otvet — яркость камня под прицелом [одна искра из четырёх погаснет, весь залп]; s — за сколько секунд разгорается и гаснет; cvet — цвет ответа; vid, stena — светлее, чем в походе: камень и его обод, тело и кромка стены", "vylet": [0, 0.15, 0.3, 0.45], "otvet": [0.15, 0.5], "s": 0.12, "cvet": "#ffd9a0", "vid": { "kamen": "#8a90b4", "kamen_telo": 0.42, "kamen_obod": 0.95 }, "stena": { "telo": 1, "yarko": 0.6, "kraj": 0.08, "vnutri": 0.8 } },
+ "kamni": { "_": "камни случайных полей (kamni_otvet.js): vylet — когда вылетают искры залпа, секунды; otvet — яркость камня под прицелом [одна искра из четырёх погаснет, весь залп]; s — за сколько секунд разгорается и гаснет; cvet — цвет ответа; vid, stena — светлее, чем в походе: камень и его обод, тело и кромка стены", "vylet": [0, 0.3, 0.6, 0.9], "otvet": [0.15, 0.5], "s": 0.12, "cvet": "#ffd9a0", "vid": { "kamen": "#8a90b4", "kamen_telo": 0.42, "kamen_obod": 0.95 }, "stena": { "telo": 1, "yarko": 0.6, "kraj": 0.08, "vnutri": 0.8 } },
  "igra": { "stupen": 5 },
  "posle": { "poslednih": 8, "temp": [0.7, 2.5], "min_s": 12, "smena": 3 },
  "sluchajnyj": { "ves": { "boj": 2, "grozd": 1, "zagovor": 1, "sverhnovaya": 1, "brosok": 1 }, "cvet": { "boj": 0, "grozd": 1, "zagovor": 1, "sverhnovaya": 2, "brosok": 2 } },

@@ -36,10 +36,15 @@ const klVes = (C, g, v0) => Math.max(1, Math.min(1 + (C.kleshchi.ves - 1) * g, M
 // Залпы жеста (zalpPo) и мои искры, что уже летят в c с другой стороны: сомкнутся ли. Вернёт { g — самый широкий угол, a — ось сжатия, k — во сколько раз тяжелее ударит жест } или null.
 // Без залпов жеста (zalpy пуст) — только то, что уже летит от стороны ya: цель остаётся сжатой до самого удара.
 export function kleshchi(S, P, c, zalpy, ya = 1) { const C = P.svob, Kl = C && C.kleshchi; if (!Kl || !Kl.vkl || !c) return null; const R = rPop(P, c), sob = [];
-  for (const z of zalpy) for (let i = 0, n = Math.ceil(z.k); i < n; i++) sob.push({ t: z.t + (i + 0.5) * z.vsego / n * z.shag, z, v: z.k / n });
+  for (const z of zalpy) for (let i = 0, n = Math.ceil(z.k); i < n; i++) sob.push({ t: z.t + ((i + 0.5) * z.vsego / n - 0.5) * z.shag, z, v: z.k / n });
   for (const w of S.voiny) { if (w.ubit || w.vlad !== ya || !w.sv || w.ux == null) continue; const al = (c.x - w.x) * w.ux + (c.y - w.y) * w.uy; if (al < 0 || Math.abs((c.x - w.x) * w.uy - (c.y - w.y) * w.ux) > R) continue; // летит в эту цель
     if (S.doma.some(q => { if (q === c || q.id === w.izId || q.vlad === ya && C.svoi_propuskayut) return false; const s = (q.x - w.x) * w.ux + (q.y - w.y) * w.uy; return s > 0 && s < al && Math.abs((q.x - w.x) * w.uy - (q.y - w.y) * w.ux) < rPop(P, q); })) continue; sob.push({ t: Math.max(0, al - R) / (w.sk || P.voin.skorost), z: { iz: w.izId, ux: w.ux, uy: w.uy } }); }
-  sob.sort((a, b) => a.t - b.t); const L = []; let vs = 0, u = 0, g = 0, a = 0; for (const e of sob) { const p = para(Kl, L, e.t, e.z), v = e.v || 0; vs += v; u += v * (p ? klVes(C, p.g, e.z.ves || 1) : 1); if (p && p.g > g) { g = p.g; a = p.a; } }
+  for (const d of S.doma) if (d.vlad === ya) for (const o of d.ochered || []) { const Lo = Math.hypot(o.tx - d.x, o.ty - d.y) || 1, ux = (o.tx - d.x) / Lo, uy = (o.ty - d.y) / Lo, al = (c.x - d.x) * ux + (c.y - d.y) * uy; if (o.v !== c.id || al < 0) continue; // залп ещё выходит ручейком: хвост в очереди тоже прилетит
+    for (let i = 0; i < o.ost + (o.dar || 0); i++) sob.push({ t: i * (o.shag || P.voin.vyhod_s) + Math.max(0, al - R) / ((C.skorost_k || 1) * P.voin.skorost), z: { iz: d.id, ux, uy } }); }
+  // k — во сколько раз тяжелее этот залп: вместе с тем, что он добавит своим же искрам в пути (ручьи идут вперемежку)
+  sob.sort((a, b) => a.t - b.t); let vs = 0, g = 0, a = 0; for (const e of sob) vs += e.v || 0;
+  const schet = (s, vse) => { const L = []; let u = 0; for (const e of s) { const p = para(Kl, L, e.t, e.z); u += (e.v || 1) * (p ? klVes(C, p.g, e.z.ves || 1) : 1); if (vse && p && p.g > g) { g = p.g; a = p.a; } } return u; };
+  const u = schet(sob, true) - schet(sob.filter(e => !e.v), false);
   return g > 0 ? { g, a, k: vs ? u / vs : 1 } : null; }
 
 // Прогноз: какую долю нужного даст залп zalpy ([zalpPo, …]) планете c на миг прилёта, если соперник не ответит.
