@@ -1,3 +1,3 @@
-import{vid}from"./pauza.js?b=dad35d7";const korotko=s=>{const b=[...String(s||"")];return b.length>12?b.slice(0,12).join("")+"…":b.join("")},chisto=s=>s.replace(/[&<>"]/g,q=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[q]);export const obryv=(K,yaz)=>(chto,{imya="",zabrat=false,obnovit=false}={})=>{
+import{vid}from"./pauza.js?b=a387580";const korotko=s=>{const b=[...String(s||"")];return b.length>12?b.slice(0,12).join("")+"…":b.join("")},chisto=s=>s.replace(/[&<>"]/g,q=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[q]);export const obryv=(K,yaz)=>(chto,{imya="",zabrat=false,obnovit=false}={})=>{
 const T=K[yaz]||K.ru,[zag,pod]=T[chto];return vid({zag,pod:pod?`<p>${chisto(pod.replace("{imya}",korotko(imya)))}</p>`:"",glav:chto==="versiya"?obnovit?{m:"ob_obnovit",t:T.obnovit}:null:zabrat&&chto!=="net_inet"?{m:"ob_pobeda",t:T.zabrat}:null,prochie:[{m:"ob_domoj",t:T.domoj,cena:T.ne_v_schet,mesto:4}]})};
-;(globalThis.__sb||(globalThis.__sb={}))["dad35d7"]=1;
+;(globalThis.__sb||(globalThis.__sb={}))["a387580"]=1;
