@@ -1,3 +1,3 @@
-import{imya,godno,vNabore}from"./imena.js?b=11cab2a";const okno=()=>typeof window!=="undefined"?window:{};export const vPrilozhenii=(w=okno())=>!!w.Capacitor||!/^https?:$/.test(w.location&&w.location.protocol||"https:");export function osnova(S,w=okno()){const l=w.location||{};return vPrilozhenii(w)&&
+import{imya,godno,vNabore}from"./imena.js?b=ce17e11";const okno=()=>typeof window!=="undefined"?window:{};export const vPrilozhenii=(w=okno())=>!!w.Capacitor||!/^https?:$/.test(w.location&&w.location.protocol||"https:");export function osnova(S,w=okno()){const l=w.location||{};return vPrilozhenii(w)&&
 S&&S.veb?S.veb:`${l.origin}${l.pathname}`}export const pobejAdres=(S,u,t,ya,w)=>`${osnova(S,w)}?pobej=${u.blok}.${u.uroven}.${t}.${encodeURIComponent(ya.imya)}${godno(ya.im)?"&im="+ya.im:""}`;export function pobejImya(D,Q,tekst,zapas){if(!vNabore(Q))return tekst;const s=Q.get("im")||"",im=/^\d{1,10}$/.
-test(s)?+s:-1;return godno(im)&&D.imena?imya(D.imena,im):zapas};(globalThis.__sb||(globalThis.__sb={}))["11cab2a"]=1;
+test(s)?+s:-1;return godno(im)&&D.imena?imya(D.imena,im):zapas};(globalThis.__sb||(globalThis.__sb={}))["ce17e11"]=1;
