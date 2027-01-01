@@ -15,7 +15,7 @@ async function krug(N, slom) { const c = await b.newContext({ viewport: { width:
 // ── Новый главный ──
 const D = await import('./dom_ruka.mjs');
 async function telN(slom, bezPolej) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), osh = []; await D.pamyat(c, PAM); if (slom) await D.slomat(c, slom); if (bezPolej) await c.route('**/karty.json*', q => q.abort()); const p = await c.newPage(); p.on('pageerror', e => osh.push(e.message)); await p.goto(U + '?test=1'); await D.glavnyj(p); return { c, p, osh }; }
-const nomerN = async p => +(/\d+/.exec(await D.slova(p, D.GV + ' .bv')) || [0])[0];
+const nomerN = async p => +(/бой\s+(\d+)/.exec(await p.evaluate(() => [...document.querySelectorAll('.mn:not(.zanyat) .gl.igrat')].filter(e => e.getClientRects().length).map(e => e.innerText).join(' '))) || [0, 0])[1]; // номер стоит на кнопке «Играть» меню «вся сеть» (прежний главный с .bv под ним без вида)
 async function krugN(N, slom) { const { c, p, osh } = await telN(slom), boi = []; let vtoryh = 0; const n0 = await nomerN(p);
   for (let i = 0; i < N; i++) { if (i === N - 1) { await D.zhat(p, D.IT + ' [data-k="domoj"]'); await D.glavnyj(p); } /* последний — снова с главного */ const kn = i && i < N - 1 ? D.IT + ' .gl' : D.GL; if (i && i < N - 1 && await D.slova(p, kn) !== 'Новое поле') osh.push('на итоге «' + await D.slova(p, kn) + '»'); await D.zhat(p, kn); if (!await D.vBoyu(p, 9000)) { vtoryh++; await D.zhat(p, kn); if (!await D.vBoyu(p)) break; }
     boi.push(await p.evaluate(() => window.__karty.zerno()) + ':' + (await D.pole(p)).length); if (!await D.konec(p, 1)) { osh.push('итога нет'); break; } }

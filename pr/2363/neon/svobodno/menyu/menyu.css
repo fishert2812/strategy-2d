@@ -46,10 +46,9 @@
 .mn .taby .dot{fill:currentColor;stroke:none}
 .mn .zel{position:relative;display:flex}.mn.vseti .zel::after{content:"";position:absolute;right:-7px;top:-2px;width:8px;height:8px;border-radius:50%;background:#49e39a;box-shadow:0 0 8px #49e39a}
 
-.mn .nazad{position:absolute;right:18px;bottom:calc(var(--niz) + 162px);width:48px;height:48px;border-radius:50%;background:#150f2ccc;border:1px solid #fff2;display:grid;place-items:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mn .nazad{position:absolute;right:18px;bottom:calc(var(--niz) + 222px) /* над переключателем режимов (48 + 12): под ним кнопку не видно, а касание меняло режим (31.12) */;width:48px;height:48px;border-radius:50%;background:#150f2ccc;border:1px solid #fff2;display:grid;place-items:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .mn .nazad.vid{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
 .mn:not([data-tab=pohod]) .nazad{display:none}
-.mn:not(.nol) .nazad{bottom:calc(var(--niz) + 222px)} /* над переключателем режимов (48 + 12): под ним кнопку не видно, а касание меняло режим (31.12) */
 
 .mn .imya{position:absolute;left:0;top:0;transform:translate(-999px);pointer-events:none;display:none;white-space:nowrap;font-size:15px;font-weight:600;color:#ffd3e4;text-shadow:0 0 4px #04030b;background:#04030b8c;padding:2px 9px;border-radius:11px;will-change:transform;transition:opacity .3s}
 .mn[data-tab=vdvoem] .imya{display:block}
@@ -60,7 +59,6 @@
 .mn .nachalo{display:none;font-size:19px;font-weight:600;line-height:1.3;max-width:300px;text-wrap:balance;letter-spacing:-.01em;margin-top:6px;text-shadow:0 0 18px #04030b}
 .mn.nol[data-tab=pohod] .schet{display:none}
 .mn.nol[data-tab=pohod] .nachalo{display:block}
-.mn.nol .taby [data-t=igry]{display:none}
 /* два режима одной сети (menyu.json → bez) */
 .mn .dvarez{display:flex;height:48px;margin:0 auto 12px;padding:3px;width:min(100%,320px);border-radius:24px;background:#0f0b22b8;border:1px solid #fff1;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .mn .dvarez button{flex:1;border-radius:21px;font-size:15px;font-weight:600;color:var(--tih);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
@@ -68,7 +66,6 @@
 .mn .schet span{white-space:nowrap}
 .mn.bez .set{transform:scaleX(-1)}
 .mn .dvarez button[aria-pressed=true]{color:#2a0f2c;background:var(--tepl)}
-.mn.nol .dvarez{display:none}
 .mn.sinij{--tepl:#a5f3f5}
 .mn.sinij .schet b{text-shadow:0 0 26px #35dcf288}
 .mn.bez .gl.igrat{background:linear-gradient(180deg,#e6fcff,#7fe3f2);color:#062a2c;box-shadow:0 0 0 1px #fff8,0 10px 44px #35dcf255,0 0 90px #35dcf233}
