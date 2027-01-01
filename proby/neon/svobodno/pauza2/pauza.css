@@ -27,7 +27,7 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 .pzy [data-derzhi].zh::before { --pzq: 360deg; transition: --pzq .6s linear; } .pzy [data-derzhi].zh { background: rgba(255, 91, 147, .3) !important; transition: background .6s linear; }
 .pzy [data-derzhi].malo { animation: pzyderzhi 1.5s ease-in-out; } @keyframes pzyderzhi { 12%, 68% { scale: .86; background: rgba(255, 91, 147, .3); } 100% { scale: 1; } }
 @keyframes pzynet { 30% { translate: calc(-50% - 5px) -50%; } 70% { translate: calc(-50% + 5px) -50%; } }
-#menu#menu .pzy .pzyu, .pzy .pzyu { right: 6px; left: auto; top: calc(env(safe-area-inset-top) + 4px); translate: none; width: 44px; height: 44px; background: none; box-shadow: none; color: rgba(200, 212, 232, .42); } .pzyu .pzyz { width: 21px; height: 21px; }
+#menu#menu .pzy .pzyu, .pzy .pzyu { right: max(6px, env(safe-area-inset-right)); left: auto; top: calc(env(safe-area-inset-top) + 4px); translate: none; width: 44px; height: 44px; background: none; box-shadow: none; color: rgba(200, 212, 232, .42); } .pzyu .pzyz { width: 21px; height: 21px; }
 .pzy.srazu, .pzy.srazu .pzyl, .pzy.srazu .pzyk { animation: none !important; } .pzy.srazu .pzyg { animation: pzydysh 2.4s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .pzy, .pzy * { animation: none !important; } }
 
@@ -48,7 +48,8 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 #menu#menu .pzy.yadro .pzyg, .pzy.yadro .pzyg { color: #06202b; }
 .pzy.yadro .pzyg::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 1.5); height: calc(var(--r) * 1.5); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 50% 36%, #f6feff, #a6eefa 45%, #3cc3de 82%); box-shadow: 0 0 22px rgba(140, 236, 255, .9), 0 0 0 1px rgba(255, 255, 255, .6) inset; }
 .pzy.yadro .pzyg .pzyz { position: relative; width: calc(var(--r) * .72); height: calc(var(--r) * .72); translate: 8% 0; filter: none; }
-#menu#menu .pzy .pzyv, .pzy .pzyv { left: 8px; top: calc(env(safe-area-inset-top) + 0px); translate: none; width: 44px; height: 44px; border-radius: 14px; background: #a6eefa; color: #06202b; box-shadow: 0 0 16px rgba(120, 232, 255, .6); } .pzyv .pzyz { width: 20px; height: 20px; translate: 6% 0; }
+#menu#menu .pzy .pzyv, .pzy .pzyv { left: max(8px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 0px); translate: none; width: 44px; height: 44px; border-radius: 14px; background: #a6eefa; color: #06202b; box-shadow: 0 0 16px rgba(120, 232, 255, .6); } .pzyv .pzyz { width: 20px; height: 20px; translate: 6% 0; }
 /* значки-клетки: тот же мягкий свет и объём, что у ничьих планет поля, но плотные */
 #menu#menu .pzy .pzyl, .pzy .pzyl { background: radial-gradient(circle at 42% 32%, #56608c, #2b3355 55%, #1a2040); box-shadow: 0 0 0 1.5px rgba(196, 200, 255, .5) inset, 0 0 16px rgba(150, 160, 255, .28), 0 6px 20px rgba(0, 0, 0, .5); color: #f1f3ff; }
 #menu#menu .pzy .pzyl.zv, .pzy .pzyl.zv { background: radial-gradient(closest-side, #3a4470 0, #222a4c 70%, rgba(196, 200, 255, .5) 72% 76%, transparent 78%); box-shadow: none; }
+body.bok #menu#menu .pzy .pzyv, body.bok .pzy .pzyv { top: calc(env(safe-area-inset-top) + 8px); } /* телефон на боку: кнопка стоит там же, где ⏸ в бою */
