@@ -1,30 +1,35 @@
 name: yashiki_zamer
-# Замер бесплатных почтовых серверов «Вдвоём» с машины GitHub (координатор, 26.12). Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
+# Замер с машины GitHub. Только эта ветка и только при правке zamer/. Игру и сайт не трогает.
+# 01.01: карта старой игры /neon/ в движке Safari на двух собранных сайтах (версии 1113 и 1118), по 4 раза вперемежку.
 on:
   push:
     branches: [claude/project-thread-48miiv]
     paths: ['zamer/**']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: yashiki-zamer-2
   cancel-in-progress: true
 jobs:
   zamer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: zamer
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 22
-      - run: cd /tmp && npm init -y >/dev/null && npm i playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      # основная ссылка после склейки: 3 полных игр, потом друг открывает ссылку, пока хозяин в мессенджере
-      - run: |
-          P=https://fishert2812.github.io/strategy-2d/neon/svobodno/
-          timeout 900 node zamer/igra_dvoe.mjs $P 3
-          timeout 300 node zamer/messendzher.mjs $P 20 2
-        env:
-          PW: /tmp/node_modules/playwright/index.mjs
+          name: site
+          path: a
+          run-id: 53064117616
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: b
+          run-id: 53089318479
+          github-token: ${{ github.token }}
+      - run: bash zamer/safari_dva.sh
