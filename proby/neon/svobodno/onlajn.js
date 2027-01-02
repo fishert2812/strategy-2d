@@ -163,7 +163,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     if (m.t === 'rtc') { if (pr) pr.pismo(m); return; } // знакомство для прямой связи
     if (m.t === 'privet' && m.v && vozvrat && rol === 'h' && K) { vozvrat = false; if (!igra) return; } // вернулись оба: поле хозяина — правда
     if (m.t === 'privet' && m.v && igra && !itog && K && !vozvrat) { // друг вернулся после вылета: шлём ему поле
-      if (rol === 'h') gost = m.ot; if (m.z && m.z !== z) return; znayu = hnDo = 0; vidal = new Set(); zhdut = []; /* у вернувшегося номера ходов новые */ znaet = true; if (pr) pr.zakryt(); /* прежняя прямая связь вела в закрытую вкладку: письма уходили в неё, и вернувшийся 10 с видел «Связь пропала» (приёмка лобби 24.12) */ rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, ...poleDlya() }); return; }
+      if (rol === 'h') gost = m.ot; if (m.z && m.z !== z) return; MN.vernulsya(); znayu = hnDo = 0; vidal = new Set(); zhdut = []; /* у вернувшегося номера ходов новые */ znaet = true; if (pr) pr.zakryt(); /* прежняя прямая связь вела в закрытую вкладку: письма уходили в неё, и вернувшийся 10 с видел «Связь пропала» (приёмка лобби 24.12) */ rtcN = 0; rtcT = 0; sv.poslat({ t: 'sost', ot: moj, komu: m.ot, ...poleDlya() }); return; }
     if (m.t === 'sost' && m.komu === moj && vozvrat) { if (m.ver !== D.versiya) OT.z('ОШИБКА', 'версия друга ' + m.ver); vosstanovit(m); return; }
     if (m.t === 'otlov?') { shli({ t: 'otlov', ot: moj, L: OT.spisok().slice(-D.otlov.v_otchet), ih: Date.now(), e: m.e }); return; } // друг собирает отчёт об ошибке: шлём ему свой журнал
     if (m.t === 'otlov' && zhdetOtlov) { zhdetOtlov({ L: m.L, sdvig: m.ih - (m.e + Date.now()) / 2 }); return; }
@@ -243,6 +243,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     setInterval(() => { if (rol && sv && (ya.o || T() < doT) && T() - posl > MK.povtor_ms) slat(); if (!igra || itog) return; obryv(); if (!igra) return; if (ya.q && T() - prosT > MK.prosba_s * 1000) { netOtveta = true; skazat({ q: '' }); } pokazat(); }, 200);
     return { est, stoit: () => est() || !!obr || T() < otkazT || T() < startT, vyshlo: () => egoS() >= LIM, obr: () => obr,
       vhod(m) { startT = T() + m; }, kolco() { if (!igra || itog || est()) return; ms = MK.start_ms; kolcoYadra(); }, // vhod — такт стоит, пока клетки встают на места; kolco — кольцо у Ядра: кто-то вернулся
+      vernulsya() { if (!on.o && !on.q) return; on = { ...on, s: on.s + (on.o ? T() - on.t : 0), o: 0, q: '' }; ms = MK.start_ms; pokazat(); }, // друг открыл игру заново: его меню пропало вместе со страницей, и письма «закрыл» он не пришлёт — закрываю сам, иначе бой стоит у обоих до «Играть дальше» (проверка 02.01.2027)
       sbros() { bylaProsba = netOtveta = false; ya = { ...PUSTO, n: ya.n }; on = { ...PUSTO, n: -1, s: 0, t: 0 }; vidno = obr = ''; startT = doT = sp = netEgo = otkazT = shagT = 0; },
       otkryt() { if (!igra || itog || obr || !znaet) return; moyo(); skazat({ o: 1, q: '' }); OT.z('вдвоём', 'меню открыто', 'т' + tik); }, zvuk() { moyo(); c.zvuk(); vidno = ''; pokazat(); },
       zakryt() { moyo(); if (ya.q) return zakryt('snyal'); ms = MK.start_ms; skazat({ o: 0, q: '' }); }, dalshe() { moyo(); if (on.o && egoS() >= LIM) zakryt('dalshe', MK.dalshe_ms); }, // «Не нужно, играем» закрывает меню у обоих
