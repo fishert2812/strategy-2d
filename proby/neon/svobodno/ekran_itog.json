@@ -7,6 +7,8 @@
   "cvet": { "ya": [0.1, 0.72, 0.88], "drug": [0.95, 0.2, 0.44], "liniya_ya": "#8feaff", "liniya_drug": "#ff7fa6" },
   "pobeda": { "obod_s": 0.55, "otvet": 0, "zaliv": { "s": 0.8, "front": 0.6, "rozovyj": 0.17, "gasnet": 0.7 }, "pole": 1, "svet": [0.8, 0.34], "udar_s": 0.45, "otskok": 0.09, "naezd": { "k": 0.8, "v": 0.35, "derzh": 0.7, "iz": 0.55, "centr": 0.75, "y": 0.4 }, "skorlupa": { "s": 0.7, "kuskov": 7, "dalshe": 3 }, "zag": 1.6, "vtoroj": { "mig": 0.8, "otskok": 0.22, "gasnet": 7, "chastota": 16 } },
   "porazhenie": { "pole": 0.4, "gasnet_do": 0.9, "naezd": { "k": 0.6, "v": 0.3, "derzh": 0.7, "iz": 0.6, "centr": 0.6, "y": 0.55 }, "zaliv": { "s": 0.8, "front": 0.5, "rozovyj": 0.17, "gasnet": 0 } },
+  "posled_udar": { "_": "последний удар до итога, числа объяснены в posled_udar.js; dal — сколько клеток до Ядра искра считается близкой, ves_max — сколько единиц Ядра снимает искра самое большее, naezd_s — за сколько секунд поле набирает наклон, okno_s, medl — [моя победа, моё поражение]: у поражения срок короткий, чтобы лишние секунды не давали времени спастись; ton — низкий тон [Гц, Гц, секунд, громкость]; sled — свет за решающей искрой [размер, секунд]",
+    "okno_s": [0.62, 0.25], "medl": [0.36, 0.25], "vhod_s": 0.3, "max_s": 2.2, "naezd": 0.3, "naezd_s": 1.3, "shag_s": 0.0166, "chasto_s": 0.05, "opozd_s": 0.05, "otdyh_s": 1, "dal": 2.2, "ves_max": 2, "ton": [196, 82, 1.5, 0.16], "sled": [0.36, 0.36] },
   "lopaet": { "vzdut": 0.5, "vzdut_s": 0.1, "bel": 0.3, "iskr": 64, "sila": 1.9, "rost_s": 0.34, "perelet": 0.22, "kuski": { "s": 0.42, "kuskov": 0, "dalshe": 3.6 } },
   "cifra": [16, 24],
   "pochti": 5, "drugoe_ot": 3, "uroki": 5, "popytka_ot": 3, "pohod": 80, "vseh": 238, "bez_itoga": 0, "itog_poslednego": true,
