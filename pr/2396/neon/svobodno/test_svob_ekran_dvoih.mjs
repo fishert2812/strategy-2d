@@ -21,6 +21,6 @@ async function progon(w, h, slom) { const c = await b.newContext({ viewport: { w
   ok(`${w}×${h}: одна победа срывает все восемь искр друга, ставка названа числом`, sv.join('|') === 'На кону 8. Где отыграешься?|8|Где отыграешься?', sv);
   const vh = await p.evaluate(() => { S('D8'); let g = 0; E.vhod({ doma: [{ x: 0, y: 0, vlad: 0, chislo: 5 }] }, () => g++); T += .3; E.kadr(); const do_ = g; T += .31; E.kadr(); return [do_, g, !!document.querySelector('.dv.vhod')]; }); ok(`${w}×${h}: вход зовёт бой один раз и только через 0,6 с`, vh[0] === 0 && vh[1] === 1 && vh[2], vh);
   ok(`${w}×${h}: без ошибок`, !osh.length, osh); await c.close(); }
-await progon(440, 956); await progon(375, 667); tiho = true;
+await progon(440, 956); await progon(375, 667); await progon(956, 440); await progon(667, 375); tiho = true;
 for (const [t, s] of [['чужие слова', ["D8: 'zhdet_tebya'", "D8: 'na_meste'"]], ['выбор под замком', ["&& st.zamok", '&& false']], ['залп без друга', ['!ZALP[st.s]', 'false']], ['залп без счёта пауз', ['posle(st.s) && palil', 'false']], ['искры не срываются', ['isk.chi !== ni.chi) sryv', 'false) sryv']], ['ранний бой', ['t - vhodT >= K.s.vhod', 't - vhodT >= 0.1']]]) { upalo = 0; await progon(440, 956, s); tiho = false; ok('самопроверка: ' + t + ' — красное', upalo > 0); tiho = true; }
 await b.close(); console.log(`экран «Вдвоём»: проверок ${vsego}, плохо ${plokho}`); process.exit(plokho ? 1 : 0);
