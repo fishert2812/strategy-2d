@@ -12,7 +12,7 @@ export function novyj(K, r_, seed, sila = 0.3, sled = 0, pervyj = false) {
   if (pervyj && r_ === 'brosok') { const F = K.brosok.pervoe; for (const [x, y, n] of F.pl) { post(x, y, 'pl', 0, n, 0.5); if (x || y) post(-x, -y, 'pl', 0, n, 0.5); } S.botT = F.start_s; S.sila = F.sila; S.bronYa = F.bronya; S.mir_s = F.mir_s; S.medl = F.medl; pl[1].rost *= F.rost_sopernika; return S; } // первый бой: поле расставлено рукой, дорога к стене и от стены к Ядру свободна
   for (let i = 0, p = 0; i < par && p < 600; p++) { const x = (r() * 2 - 1) * P.kraj_x, y = -(P.niz_y[0] + r() * (P.niz_y[1] - P.niz_y[0])); if (!mesto(x, y)) continue; const q = r(), n = Math.round(mezh(...P.nichyi, r())); post(x, y, 'pl', 0, n, q); post(-x, -y, 'pl', 0, n, q); i++; }
   if (!centr && r() < 0.5 && mesto(0, 1e-9 + P.mezhdu / 2) !== null && pl.every(d => Math.hypot(d.x, d.y) >= P.mezhdu)) post(0, 0, 'pl', 0, 14, 1);
-  if (r_ === 'sverhnovaya') S.zv = { x: 0, y: 0, m: 0, q: 0, gaz: -1, r: K.sverhnovaya.r[0], och: null };
+  if (r_ === 'sverhnovaya') S.zv = { x: 0, y: 0, m: 0, q: 0, gaz: K.sverhnovaya.spit_s ?? -1, r: K.sverhnovaya.r[0], och: null }; // spit_s — сколько Звезда рождается в начале боя (проба 02.01)
   if (r_ === 'roj') S.ruki = { 1: ruka(), 2: ruka() };
   if (r_ === 'brosok' && K.brosok.shchit && !otStoroni(S, pl[0], pl[1]) && sled < 400) return novyj(K, r_, (seed + 7919) >>> 0, sila, sled + 1); // от своего Ядра всегда есть чистый отскок в чужое
   return S;
@@ -84,7 +84,7 @@ function zvShag(S, dt) { const V = S.zv, K = S.K.sverhnovaya; if (V.och) { const
 function vZvezdu(S, w) { const V = S.zv, K = S.K.sverhnovaya, zn = w.vlad === 1 ? 1 : -1;
   if (w.zv && gotovaZv(S) && V.q * zn > 0) { const k = Math.floor(V.m), s = Math.hypot(w.vx, w.vy); V.och = { nomer: S.nomer++, vlad: w.vlad, ux: w.vx / s, uy: w.vy / s, ost: k, k, t: 0, shag: K.za_s / k, sk: K.skor, shir: K.shir, ves: 1, sila: 1, zv: false }; V.gaz = K.pauza_s; S.luch[w.vlad]++; S.sob.push({ tip: 'vzryv', x: 0, y: 0, vlad: w.vlad, k, ux: V.och.ux, uy: V.och.uy, nomer: V.och.nomer }); return true; }
   if (K.syta && gotovaZv(S)) return false; // готовая Звезда больше не ест: её не перекрасить горстью, и лишние искры летят дальше
-  const b = gotovaZv(S); V.m = Math.min(K.predel, V.m + 1); const q0 = Math.sign(V.q); V.q = zazhat(V.q + zn, -K.zaryad_maks, K.zaryad_maks); S.sob.push({ tip: 'zv_est', x: w.x, y: w.y, vlad: w.vlad, z: w.z }); if (q0 !== Math.sign(V.q) && V.q) S.sob.push({ tip: 'zv_cvet', x: 0, y: 0, vlad: w.vlad }); if (!b && gotovaZv(S)) S.sob.push({ tip: 'zv_gotova', x: 0, y: 0, vlad: cvetZv(S) }); return true; }
+  const b = gotovaZv(S); V.m = Math.min(K.predel, V.m + (K.mnozh || 1)); const q0 = Math.sign(V.q); V.q = zazhat(V.q + zn, -K.zaryad_maks, K.zaryad_maks); S.sob.push({ tip: 'zv_est', x: w.x, y: w.y, vlad: w.vlad, z: w.z }); if (q0 !== Math.sign(V.q) && V.q) S.sob.push({ tip: 'zv_cvet', x: 0, y: 0, vlad: w.vlad }); if (!b && gotovaZv(S)) S.sob.push({ tip: 'zv_gotova', x: 0, y: 0, vlad: cvetZv(S) }); return true; }
 
 // ── Ум компьютера ── видит то же, что игрок. Сила меняет паузу и дрожь руки, правил не меняет.
 const krest = (a, b, c) => { const L = dal(a, b) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, s = (c.x - a.x) * ux + (c.y - a.y) * uy; return s > 0 && s < L ? Math.abs((c.x - a.x) * uy - (c.y - a.y) * ux) : 1e9; }; // как близко прямая a → b проходит к c
