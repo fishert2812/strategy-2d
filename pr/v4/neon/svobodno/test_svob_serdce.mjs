@@ -1,0 +1,17 @@
+// test_svob_serdce: «Сердце» (галочка sv_serdce, serdce.js, design/neon_svobodno/ariz_serdce_2312.md): жар в Ядре говорит правду о его росте.
+//  1. отстаю на 2 планеты (рост ×2,4) — жар горит, и каждый сброс жара приходится на кадр, где число прибавило;  2. планет поровну, Сжатие, потолок, конец боя — жара нет;
+//  3. осада гасит жар вместе с ростом;  4. галочка снята — раздела нет.  Самопроверка: жар по часам с числом расходится.
+import { readFileSync } from 'node:fs'; import { vybrat, primenit } from './opyty.js'; import { novayaPartiya, shag as shagBoya } from './sim.js'; import { shag, mnozhitel, vkl } from './serdce.js'; import { protivZalpa } from './mesto.js';
+const RAW = JSON.parse(readFileSync(new URL('./neon.json', import.meta.url), 'utf8')); let bed = 0; const nado = (ok, t) => { console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) bed++; };
+const nabor = r => { const P = primenit(structuredClone(RAW), vybrat(RAW.opyty, r, null)); if (P.rezh) P.rezh.vkl = false; delete P.rozhd; delete P.chervo; return P; }, P = nabor({ sv_serdce: 'vkl' }); P.svob.osada = null;
+const POLE = { doma: [[3, 0.5, 'korzina', 9, 0, 0], [-3, 1.5, 'korzina', 9, 0, 0]] }, pole = (vl, t = 6) => { const S = novayaPartiya({ ...P, ur: POLE }, 1); S.kamni = []; S.botT = 1e9; S.t = t; S.doma.forEach((d, i) => { d.vlad = vl[i]; d.n = 10; }); return S; };
+const OTSTAYU = [1, 2, 2, 2], schet = chasy => { const S = pole(OTSTAYU), V = P.svob.dogon.serdce, z = {}; let sbros = 0, plus = 0, vraz = 0, f0 = 0, n0 = 10, t = 0, zh = 0;
+  for (let i = 0; i < 240; i++) { shagBoya(S, P, 1 / 60); t += 1 / 60; const d = S.doma[0], m = mnozhitel(S, P, d), v = P.doma.hq.rost * m, u = shag(z, m, chasy ? t * 2.3 : d.n, v, 1 / 60, V), a = u.zh && u.f < f0, b = Math.floor(d.n) > Math.floor(n0); if (i > 20) { sbros += a; plus += b; vraz += a && b; } f0 = u.f; n0 = d.n; zh = u.zh; } return { sbros, plus, vraz, zh }; };
+const A = schet(false), B = schet(true); nado(A.zh > 0.4 && A.plus > 8 && A.vraz === A.plus && A.sbros === A.plus, `1. за 4 с число прибавило ${A.plus} раз, жар дошёл до края ${A.sbros} раз, вместе ${A.vraz}`);
+const m = (S, i = 0) => mnozhitel(S, P, S.doma[i]), pot = pole(OTSTAYU), kon = pole(OTSTAYU); pot.doma[0].n = P.doma.hq.potolok; kon.itog = 2;
+nado(Math.abs(m(pole(OTSTAYU)) - 1 - 2 * P.svob.dogon.za_planetu) < 1e-9 && m(pole([1, 2, 1, 2])) === 1 && m(pole(OTSTAYU, P.svob.szhatie.s + 1)) === 1 && m(pot) === 1 && m(kon) === 1 && m(pole(OTSTAYU), 1) === 1, '2. поровну, Сжатие, потолок, конец боя, лидер — Ядро спокойно');
+{ const S = pole(OTSTAYU), Q = { ...P, svob: { ...P.svob, osada: { rost: 0.2 } } }; S.osada = { 1: 1, 2: 0 }; nado(mnozhitel(S, Q, S.doma[0]) < 1, '3. осада: рост ниже обычного, жара нет'); }
+nado(!vkl(nabor({})) && vkl(P), '4. галочка снята — вид прежний');
+{ const p = protivZalpa(0, 0, [{ x: 0, y: -2 }, { x: 0.1, y: -3 }]), q = protivZalpa(0, 0, [{ x: -3, y: 0 }]); nado(p[0][0] === 0 && p[0][1] === -1 && q[0][0] === 1 && q[0][1] === 0 && protivZalpa(0, 0, []) === null, '5. залп снизу — «−N» сверху, залп слева — справа, залпа нет — порядок обычный'); }
+nado(B.vraz < B.plus, `самопроверка: жар по часам совпал с числом ${B.vraz} раз из ${B.plus}`);
+console.log(`ПАСПОРТ svob_serdce: заказано — жар доходит до края вместе с +1; вышло — ${A.vraz} из ${A.plus}, расхождений ${bed}`); console.log(bed ? 'svob_serdce: ПРОВАЛ' : 'svob_serdce: ок'); process.exit(bed ? 1 : 0);
