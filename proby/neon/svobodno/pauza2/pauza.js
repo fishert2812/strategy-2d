@@ -22,7 +22,7 @@ export const vid = o => { const { glav, prochie = [], zvuk, bag, pod = '' } = o;
   return `<div class="pzy${srazu ? ' srazu' : ''}"><div class="pzyp">${pod}</div><i class="pzyk"></i><button class="pzyg" data-m="${glav.m}" aria-label="${chisto(glav.t)}">${zn('play')}</button>`
     + l.map((k, i) => `<button class="pzyl${k.m === 'zvukp' ? ' zv' : ''}${k.m === 'zvukp' && tiho() ? ' net' : ''}" style="--i:${i}" data-m="${k.m}"${k.teryaet ? ' data-derzhi="1"' : ''} aria-label="${chisto(k.t)}">${zn(k.m === 'zvukp' ? (tiho() ? 'speaker-slash' : 'speaker-high') : k.m === 'dom' && sdacha && k.teryaet ? 'flag' : ZNAK[k.m])}${k.cena ? '<small hidden></small>' : ''}</button>`).join('')
     + `<button class="pzyv" data-m="${glav.m}" aria-label="${chisto(glav.t)}">${zn('play')}</button>` /* там, где была ⏸, теперь ▶: пауза снимается и тем же местом, которым ставилась */
-    + (bag ? `<button class="pzyu" data-m="${bag.m}" aria-label="${chisto(bag.t)}">${zn('bug')}</button>` : '') + '</div>'; };
+    + (bag ? `<button class="pzyu" data-m="${bag.m}" aria-label="${chisto(bag.t)}">${zn('bug')}<span>${chisto(bag.t)}</span></button>` : '') + '</div>'; };
 
 // Места. Роман 24.12 12:18: «странно что она на планете». Меню — отдельный слой над полем, оно не садится на Ядро: ▶ в середине экрана, значки рядом под ним.
 function razlozhit() { for (const K of document.querySelectorAll('.pzy')) { const W = innerWidth, H = innerHeight, D = Math.max(108, Math.min(132, W * .3)), cx = W / 2, cy = H * .5, L = [...K.querySelectorAll('.pzyl')], n = L.length, shag = Math.min(96, (W - 80) / Math.max(1, n - 1));

@@ -1,7 +1,7 @@
 // Отлов ошибок: «чёрный ящик» телефона. Пишет последние события — ходы, начало и конец партии, связь с другом,
 // откаты, расхождения полей, долгие кадры и ошибки скрипта — и хранит их в телефоне, чтобы пережить вылет игры.
 // Кнопка «Сообщить об ошибке» собирает отчёт: шапка (версия, телефон, связь), события обоих игроков на общем
-// времени, прошлый запуск (если игра вылетела). Отчёт уходит к нам сам (posylka.js); игрок видит только «Спасибо» и «Закрыть».
+// времени, прошлый запуск (если игра вылетела). Отчёт уходит к нам вместе со снимком и словами игрока (bag.js, posylka.js).
 // Числа — neon.json → otlov: zapisej (сколько событий помнить), proshlyj_min (сколько минут помнить прошлый запуск),
 // v_otchet (сколько последних событий в отчёт), drug_s (сколько ждать журнал друга), kadr_ms (кадр дольше — «тормоз»).
 const KL = 'neon_otlov';
@@ -53,15 +53,5 @@ export function sozdatOtlov(O, versiya, T = {}) { // T — neon.json → tekst: 
     try { if (navigator.canShare && navigator.canShare({ files: f })) { await navigator.share({ files: f, title: tx(T, 'otchet.zagolovok') }); return 'podelilsya'; } } catch (e) { if (e && e.name === 'AbortError') return 'otmena'; }
     try { await Promise.race([navigator.clipboard.writeText(t), new Promise((_, n) => setTimeout(n, 2500))]); return 'skopirovano'; } catch (_) { return 'net'; }
   }
-  // Окно для игрока: шторка в стиле остальных окон игры (вид — #otlovtekst в index.html): заголовок, одна строка и кнопки. Сам текст отчёта игроку не показываем — его читаем мы.
-  // ushel — отчёт ушёл к нам сам (posylka.js); не ушёл — главная кнопка «Скопировать отчёт». Подложка непрозрачная, касание мимо шторки закрывает.
-  function okno(ushel, t, snimok) {
-    const st = document.getElementById('otlovtekst'); if (st) st.remove();
-    const e = document.createElement('div'); e.id = 'otlovtekst';
-    e.innerHTML = `<div class="shtorka"><i class="ruchka"></i><h1>${tx(T, 'nastr.bag')}</h1><p class="tih">${tx(T, ushel ? 'otchet.spasibo' : 'otchet.ne_ushel')}</p>`
-      + (ushel ? '' : `<button class="gl" data-o="kop">${tx(T, 'otchet.kopirovat')}</button>`) + `<button class="${ushel ? 'gl' : 'vtor'}" data-o="zakr">${tx(T, 'otchet.zakryt')}</button></div>`;
-    e.querySelector('[data-o="zakr"]').onclick = () => e.remove(); e.onclick = v => { if (v.target === e) e.remove(); };
-    const k = e.querySelector('[data-o="kop"]'); if (k) k.onclick = async () => { const r = await otdat(t, snimok); if (r !== 'otmena') k.textContent = tx(T, r === 'net' ? 'otchet.ne_skopirovan' : 'otchet.skopirovan'); };
-    document.body.appendChild(e); return e; }
-  return { z, kadr, tekst, otdat, okno, spisok: () => L, oshibok: () => oshibok };
+  return { z, kadr, tekst, otdat, spisok: () => L, oshibok: () => oshibok };
 }
