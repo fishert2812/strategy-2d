@@ -57,7 +57,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     otvet(da) { const q = gost; gost = null; if (!q) return; izAdresa(); if (da) dobavit(q, true); }, // prosit — имя того, чья ссылка «Добавь меня» ждёт ответа
     ubrat(id) { druzya = druzya.filter(d => d.id !== id); pisat(KD, druzya); podkl(); },
     drugoeImya() { ya.im = sluchajnoe(); pisat(KY, ya); zapiska(); return moe(); }, // приложение, кнопка у имени: другое имя из набора
-    imya(s) { if (nabor) return; s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; ya.svoe = 1; pisat(KY, ya); zapiska(); },
+    imya(s) { if (nabor) return; s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; ya.svoe = 1; pisat(KY, ya); if (sv) podkl(); else zapiska(); }, /* прощальное письмо ящик помнит с мига входа: входим заново, иначе друг после моего ухода снова видел «Игрок 7607» */
     vyzovPoslat(den, t) { vyzMoj = { den, t: Math.round(t), imya: moe() }; vyzSlat(); }, // своё лучшее время вызова дня — в свою трубку
     vyzovDruga(den) { let r = null; for (const d of druzya) { const m = vyz[d.id]; if (m && m.den === den && (!r || m.t < r.t)) r = { imya: pokaz(d), t: m.t }; } return r; }, // лучшее время друга за этот день или null
     rekPoslat(r) { rekMoj = { imya: moe(), rek: r }; rekSlat(); }, // свои лучшие времена всех уровней — в свою трубку
