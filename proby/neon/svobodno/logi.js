@@ -60,7 +60,7 @@ export function sozdatLog() {
     if (!L) return null; kadr(S); const r = L; L = null;
     r.sily.push([okr(S.t), ...sily(S)]); r.snimki.push(snimok(S)); r.itog = itog; return r;
   }
-  return { nachat, kadr, konec, kas, hod, vzyatHod, idet: () => !!L };
+  return { nachat, kadr, konec, kas, hod, vzyatHod, idet: () => !!L, sejchas: () => L /* идущий бой — для «Нашёл ошибку» (bag.js) */ };
 }
 
 // Наблюдатель касаний: стоит на окне, видит касание до поля и после него, сам ничего не отменяет и не решает.
