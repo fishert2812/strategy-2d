@@ -50,7 +50,7 @@ export function primenit(D, vkl) { // числа партии: выключен�
   if (!vkl.lab) delete P.lab; // лаборатория отдельно от окна игрока
   if (!vkl.sohr) delete P.sohr; // сохранение партии
   if (!vkl.pere || !vkl.put) delete P.pere; // переигровка узла и честный реванш
-  for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka);
+  for (const o of D.opyty) if (o.pravka && vkl[o.k]) slit(P, o.pravka); if (P.svob && P.svob.vertushka && !vkl.sv_vertushka) delete P.svob.vertushka; /* «дуло в миг выстрела» правит пушку и не заводит её сама */
   if (vkl.svob && P.svob && P.svob.veter_k && P.veter) P.veter = { ...P.veter, sila: P.veter.sila * P.svob.veter_k }; // свободный выстрел: ветер слабее обычного — сносит, но поправка по силам пальцу. После правок галочек: «Прежний быстрый полёт» меняет и ветер
   for (const o of D.opyty) if (o.vyklyuchatel) { const p = o.vyklyuchatel.split('.'); let q = P; for (const k of p) q = q && q[k]; if (q && typeof q === 'object') q.vkl = !!vkl[o.k]; } // галочка-выключатель: раздел чисел (путь «svob.promah») включён ровно тогда, когда стоит галочка; в числах он лежит выключенным // правка чисел: меняет только те разделы, что остались в партии
   if (P.svob && P.svob.stavka && P.svob.stavka.vkl && P.svob.bot && P.svob.bot.ruka) P.svob.bot.ruka.vkl = true; // «Ставка» (sv_stavka): прицел компьютера виден — без руки ставку не прочесть

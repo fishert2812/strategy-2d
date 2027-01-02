@@ -18,7 +18,7 @@
   "start":{"uzel":"Level {n}","blok":"Block {n} · Level {u}","uspej_t":"Race","uspej":"{n} planets in {t}s","derzhis_t":"Hold out","derzhis_zhdet":"Shoot, then hold for {t}s","derzhis":"Guard your Core {t}s","boj_t":"Fight","boj":"Take the rival's ★ Core","boss_t":"Guardian","boss_ts":"{s} Guardian","boss":"Take the Guardian's ★ Core","kasanie":"Start","yadro_ego":"★ Rival Core","yadro_tvoe":"★ Your Core","ty":"★ You"},
   "nastr":{"zagolovok":"Settings", "nemoe": "No words","zvuk":"Sound","drozh":"Screen shake","kak":"How to play","perenos":"Transfer progress","bag":"Report a bug","sbros":"Reset progress","sbros_vopros":"Levels and stars start from zero","otmena":"Cancel","gotovo":"Done","obnovit":"Update game","yazyk":"Language","tablica":"Leaderboard","politika":"Privacy Policy"},
   "pamyat": {"domoj":"To keep your progress safe: Share → Add to Home Screen","zakryta":"Your browser blocks saving. Close the tab and progress is lost","polna":"Storage is full, the game can\u2019t save. Close the tab and progress is lost","yazyk":"Can\u2019t switch language now: the game isn\u2019t saving, and switching would erase your wins"},
-  "obnov": {"est":"Neon {n} is out","knopka":"Update"},
+  "obnov": {"est":"Neon {n} is out","knopka":"Update","net":"No internet. We will update when it is back"},
   "znachki": {"avtory":"Icons: game-icons.net, CC BY 3.0"},
   "sovet": {"rano":"Don't empty your Core at once: leave it some defense","obshchie":["Take neutral planets nearby first: they grow your forces","Drag from several planets at once: the squads merge into one strike","Strike where your rival just moved a squad out"]},
   "pauza": {"pauza":"Pause","c_zanovo":"hold: this battle is erased","c_dom":"the battle waits","uzel":"Level {n} · {t}","prodolzhit":"Continue","zanovo":"Restart","shtraf":"Restarting counts as a loss","zvuk_vkl":"Sound: on","zvuk_vykl":"Sound: off","bag":"Found a bug","drugoe":"Another field","igra":"Another game","porazh_uzel":"Level {n} · {t}"},
@@ -46,7 +46,7 @@
   "sektora": {"spisok":[{"imya":"Rim"},{"imya":"Belt"},{"imya":"Currents"},{"imya":"Gravity"},{"imya":"Blaze"}]}
  },
  "zakony": {
-  "popkorn": {"imya":"Popcorn","chto":"a small planet holds no more than 8 sparks"},
+  "popkorn": {"imya":"Popcorn","chto":"a small planet grows no more than 8 sparks by itself"},
   "kom": {"imya":"Snowball","chto":"the farther a spark flies, the harder it hits"},
   "razgon": {"imya":"Overdrive","chto":"the match speeds up every 15 seconds"},
   "veter": {"imya":"Wind","chto":"sparks drift sideways, and the wind keeps changing"},

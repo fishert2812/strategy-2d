@@ -53,3 +53,6 @@ body:has(:is(#menu.on, .pzf) .pzy) :is(#metki, #silA, #silB, #verh, #pz, #seriya
 #menu#menu .pzy .pzyl, .pzy .pzyl { background: radial-gradient(circle at 42% 32%, #56608c, #2b3355 55%, #1a2040); box-shadow: 0 0 0 1.5px rgba(196, 200, 255, .5) inset, 0 0 16px rgba(150, 160, 255, .28), 0 6px 20px rgba(0, 0, 0, .5); color: #f1f3ff; }
 #menu#menu .pzy .pzyl.zv, .pzy .pzyl.zv { background: radial-gradient(closest-side, #3a4470 0, #222a4c 70%, rgba(196, 200, 255, .5) 72% 76%, transparent 78%); box-shadow: none; }
 body.bok #menu#menu .pzy .pzyv, body.bok .pzy .pzyv { left: max(8px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 8px); } /* телефон на боку: кнопка стоит там же, где ⏸ в бою */
+
+/* Коснулся и отпустил: под кнопкой на полторы секунды встаёт слово. Кольцо без слова полностью заполнялось, а бой оставался прежним (проверка 02.01) */
+.pzy [data-derzhi].malo::after { content: attr(data-uder); position: absolute; left: 50%; top: calc(100% + 12px); translate: -50% 0; font: 600 15px/18px Inter, system-ui, sans-serif; color: #ffd3e1; white-space: nowrap; pointer-events: none; animation: pzyslovo 1.5s ease both; } @keyframes pzyslovo { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }

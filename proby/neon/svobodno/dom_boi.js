@@ -15,5 +15,6 @@ export function sverit(hran, gorit, vse) {
   const q = vzyat(hran), est = new Set(q.L.map(b => b.k)), net = vse.filter(k => k in gorit && !est.has(k));
   if (net.length || !q.g) { const vr = hran('neon_vremya_urovni') || {}, sl = hran('neon_sled_urovni') || {}; for (const k of net) { const b = { k }, s = sl[k] && sl[k].s; if (vr[k]) b.t = okr(vr[k]); if (s && s.length) b.d = okr((1 + Math.min(...s)) / 2); q.L.push(b); }
     if (!q.g) { q.L.sort((a, b) => vse.indexOf(a.k) - vse.indexOf(b.k)); q.g = 1; } hran(K, q); }
+  const D = hran('neon_dalshe'), g = D && D.g || {}, dal = Object.keys(gorit).filter(k => /^к\d+$/.test(k) && !est.has(k)); /* поля после похода приехали ссылкой: строк боя у них нет, клетки ставим по времени */ if (dal.length) { for (const k of dal) { const z = +k.slice(1); q.L.push({ k, ...(D && D.L && D.L[z] ? { t: okr(D.L[z]) } : {}), mir: z % 5, zol: g[z] ? 0 : 1 }); } hran(K, q); }
   return q.L.filter(b => b.k in gorit);
 }

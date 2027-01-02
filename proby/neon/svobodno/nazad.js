@@ -13,7 +13,7 @@ export function sozdatNazad(win = window) {
   const nasha = () => { try { return !!(ist.state && ist.state[MET]); } catch (_) { return false; } };
   // Главный экран: меню «дом» без окон поверх и без другой игры. Пока игра грузится, тоже считаем главным: ловить нечего.
   const koren = () => { if (dok.getElementById('zagruzka')) return true; if (!M || win.__rezhim || dok.querySelector('.rz')) return false;
-    return M.classList.contains('on') && M.classList.contains('dom') && ![...dok.querySelectorAll('.dv')].some(viden); };
+    return M.classList.contains('on') && M.classList.contains('dom') && !dok.querySelector('.mn.zanyat') /* нырок в бой уже начался: «назад» ведёт в паузу, а не с сайта (02.01) */ && ![...dok.querySelectorAll('.dv')].some(viden); };
   let est = nasha(), sam = false, taimery = [];
   const polozhit = () => { if (est || sam || koren()) return; try { ist.pushState({ [MET]: 1 }, ''); est = true; } catch (_) {} };
   // Игрок вернулся на главный кнопкой экрана: свою запись снимаем сами, иначе первый «назад» с главного ничего бы не делал

@@ -57,7 +57,7 @@ export function sobrat(b, semya, tel, o) { const D = chisla(o), st = BL.stupen(b
   const novichok = o.sopernik === 'novichok', sost = novichok ? MK.novoe(MJ) : tel.merka;
   const u = b.boss ? 'boss' : b.uroven, tr = MK.trudnost(MJ, st, b.boss ? 'b' : u === 0 ? 'u' : u === BL.UROVNEJ - 1 ? 'c' : 'p', UR.klyuch(b)), x = MK.natyag(MJ, sost.th, u, tr, b.proigr, MK.blokNomer(b));
   const mk = { x, b: tr, u, r: MK.rychagi(MJ, NJ, x, sost.temp), zerk: null };
-  if (!novichok && vkl.zerkalo && vkl.dirizher && P.pocherk && tel.pocherk) { const z = { p: tel.pocherk, acc: tel.zerkalo.ruch ?? tel.zerkalo.acc, ur: PC.uroven(tel.pocherk, P.pocherk) }; if (DZ.zerkVkl(DJ, z)) { mk.zerk = z; mk.r = { ...mk.r, zapas: 0 }; } }
+  if (!novichok && vkl.zerkalo && vkl.dirizher && P.pocherk && tel.pocherk) { const z = { p: tel.pocherk, acc: tel.zerkalo.ruch ?? tel.zerkalo.acc, ur: PC.uroven(tel.pocherk, P.pocherk) }; if (DZ.zerkVkl(DJ, z) && ((UR.uroven(UJ, b, 'rovnyj') || {}).cel || {}).tip !== 'derzhis' /* как в main.js: «Продержись» без зеркала */) { mk.zerk = z; mk.r = { ...mk.r, zapas: 0 }; } }
   P.sop.start += mk.r.zapas;
   const rzV = RZ.vybrat(P.rezhisser, b, tel.rezhisser, 'pohod', vkl);
   UR.vUroven(P, D, UJ, UR.uroven(UJ, b, rzV), b, mk.r.zapas); if (P.pristrel && !tel.pristrel) delete P.pristrel;
