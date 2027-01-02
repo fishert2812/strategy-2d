@@ -1,0 +1,28 @@
+// test_svob_kasaniya_zhurnal: журнал партии помнит, чем кончилось каждое касание боя (logi.js → kas, АРИЗ design/neon_svobodno/robot_igrok_2312/ariz_kasaniya_2312.md).
+// Касания настоящие (CDP), журнал берём из письма партии. Самопроверка: без наблюдателя письмо касаний не несёт.
+// Запуск: node proby/neon/svobodno/test_svob_kasaniya_zhurnal.mjs <адрес /neon/svobodno/>; PW — путь к playwright, CHROME — браузер.
+import { KAS } from './logi.js';
+const URL0 = process.argv[2], t00 = Date.now(), pw = await import(process.env.PW || 'playwright').then(m => m.default || m), b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] });
+const R = [], nado = (ok, t) => { R.push(!!ok); console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); }, imya = Object.fromEntries(Object.entries(KAS).map(([k, v]) => [v, k]));
+async function scena(bez = false) { const c = await b.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }), p = await c.newPage(), osh = [], zhdem = []; p.on('pageerror', e => osh.push(e.message));
+  if (bez) await c.route(/svobodno\/logi\.js/, async r => { const o = await r.fetch(); await r.fulfill({ response: o, body: (await o.text()).replace('export function sledKasanij(okno, LG, sost) {', 'export function sledKasanij(okno, LG, sost) { return;') }); });
+  await c.addInitScript(() => localStorage.setItem('sv_neon_opyty', '{"sv_glavnyj":"vkl"}')); const GL = '.dv.gv:not([hidden]) [data-k="glav"]';
+  await p.goto(URL0 + '?posylka=test'); await p.waitForFunction(q => window.__neon && document.querySelector(q) && !document.querySelector('#zagruzka'), GL, { timeout: 40000 }); await p.waitForTimeout(900);
+  await p.evaluate(() => { window.__posylka.partiya = x => { window.__pismo = x; return x; }; }); await p.locator(GL).tap(); await p.waitForFunction(() => !document.querySelector('#menu.on') && !document.querySelector('.dv:not([hidden])') && window.__neon.S.t > 0.3 && !window.__neon.S.itog, null, { timeout: 15000 });
+  const cdp = await c.newCDPSession(p), palec = (type, ...t) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: t }), zhdi = ms => p.waitForTimeout(ms);
+  const m = await p.evaluate(() => { const { S, vPx } = window.__neon, q = (x, y) => { const [a, b] = vPx(x, y); return { x: a, y: b }; }, ya = S.doma.find(d => d.vlad === 1), on = S.doma.find(d => d.vlad === 2); let pusto = null; for (let y = -5; y <= 5 && !pusto; y += 0.5) for (let x = -3; x <= 3; x += 0.5) if (S.doma.every(d => Math.hypot(d.x - x, d.y - y) > 2.2)) { const e = q(x, y); if (document.elementFromPoint(e.x, e.y) === document.querySelector('#pole')) { pusto = e; break; } }
+    const el = document.createElement('div'); el.id = 'pomeha'; el.style.cssText = 'position:fixed;left:0;top:300px;width:30px;height:30px;z-index:99999'; document.body.appendChild(el); return { ya: q(ya.x, ya.y), on: q(on.x, on.y), pusto, n: ya.n }; });
+  const tyk = async (chto, t, id = 1) => { zhdem.push(chto); await palec('touchStart', { ...t, id }); await zhdi(60); await palec('touchEnd'); await zhdi(120); };
+  const tyani = async (chto, a, z, konec = 'touchEnd') => { zhdem.push(chto); await palec('touchStart', { ...a, id: 1 }); for (let i = 1; i <= 6; i++) { await palec('touchMove', { x: a.x + (z.x - a.x) * i / 6, y: a.y + (z.y - a.y) * i / 6, id: 1 }); await zhdi(25); } await palec(konec); await zhdi(120); };
+  await tyk('pusto', m.pusto); await tyk('chuzhaya', m.on); await tyk('vybor', m.ya); await tyk('otmena', m.ya); // второй тычок в выбранную снимает выбор
+  await tyk('ne_pole', { x: 15, y: 315 }); await tyani('vystrel', m.ya, m.pusto); await tyani('poteryan', m.ya, m.pusto, 'touchCancel');
+  await p.evaluate(() => { for (const d of window.__neon.S.doma) if (d.vlad === 1) d.n = 0; }); await tyani('net_iskr', m.ya, m.pusto);
+  zhdem.push('ne_otpushchen'); await palec('touchStart', { ...m.pusto, id: 1 }); await palec('touchCancel'); zhdem.pop(); zhdem.push('pusto');
+  await p.evaluate(() => { for (const d of window.__neon.S.doma) if (d.vlad === 1) d.n = 9; }); zhdem.push('ne_otpushchen'); await palec('touchStart', { ...m.ya, id: 1 }); await zhdi(80); // палец лежит до конца боя
+  await p.evaluate(() => { const S = window.__neon.S; S.itog = 2; S.sob.push({ tip: 'konec', kto: 2 }); }); await p.waitForFunction(() => window.__pismo, null, { timeout: 15000 }).catch(() => {}); const pismo = await p.evaluate(() => window.__pismo && window.__pismo.log); await c.close(); return { kas: pismo && pismo.kas, est: !!pismo, osh, zhdem }; }
+const [a, z] = await Promise.all([scena(), scena(true)]), vid = (a.kas || []).map(r => r[1] < 0 ? 'ne_otpushchen' : imya[r[1]]);
+nado(a.est && JSON.stringify(vid) === JSON.stringify(a.zhdem), `исходы по порядку: вышло ${vid.join(', ')}; ждали ${a.zhdem.join(', ')}`);
+nado((a.kas || []).every((r, i, q) => r[0] >= 0 && (!i || r[0] >= q[i - 1][0]) && (r[1] === KAS.vystrel ? r.length === 2 : r.length >= 4)), 'время не убывает, у касаний без выстрела есть место: ' + JSON.stringify(a.kas));
+nado((a.kas || []).some(r => r[1] === KAS.ne_pole && r[4] === '#pomeha'), 'касание мимо поля названо именем элемента');
+nado(!a.osh.length && !z.osh.length, 'ошибок скрипта нет: ' + a.osh.concat(z.osh).join('; ')); nado(z.est && !z.kas, 'самопроверка: без наблюдателя письмо пришло без касаний');
+await b.close(); const bad = R.filter(x => !x).length; console.log(`ПАСПОРТ: касаний заказано ${a.zhdem.length}, в журнале ${vid.length}; ${((Date.now() - t00) / 1000).toFixed(0)} с`); console.log(bad ? 'svob_kasaniya_zhurnal: ПРОВАЛОВ ' + bad : 'svob_kasaniya_zhurnal: ок'); process.exit(bad || R.length < 5 ? 1 : 0);

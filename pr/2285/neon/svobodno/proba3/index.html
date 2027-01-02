@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070818">
+<title>Neon, проба 3.0</title>
+<style>body { margin: 0; height: 100vh; display: grid; place-items: center; background: #070818; color: #fff; font: 700 18px/1.4 -apple-system, system-ui, sans-serif; text-align: center; } button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: #19a9c9; color: #fff; font: inherit; }</style>
+</head>
+<body>
+<div><p id="s">Открываю свежую пробу</p><button id="b" hidden>Ещё раз</button></div>
+<script>
+// Постоянный вход в «пробу 3.0». Саму игру отдаёт sw.js рядом: берёт последнюю пачку из ветки, поэтому новая пачка не ждёт выкладки сайта.
+(async () => {
+  const s = document.getElementById('s'), b = document.getElementById('b'); b.onclick = () => location.reload();
+  const ne = t => { s.textContent = t; b.hidden = false; };
+  if (!navigator.serviceWorker) return ne('Открой ссылку в Safari, в обычной вкладке: в приватной проба не работает.');
+  try {
+    const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }), w = r.installing || r.waiting || r.active;
+    if (!r.active) await new Promise((ok, net) => { w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') net(new Error('воркер не встал')); }); setTimeout(() => net(new Error('долго')), 15000); });
+    // игра на месте? спрашиваем до перехода, чтобы вместо пустого экрана были слова
+    const o = await new Promise((ok, net) => { const k = new MessageChannel(); k.port1.onmessage = e => ok(e.data); r.active.postMessage('svezhaya', [k.port2]); setTimeout(() => net(new Error('долго')), 15000); });
+    if (!o.sha) throw new Error('пачка не найдена');
+    location.replace('neon/svobodno/index.html' + location.search);
+  } catch (e) { ne('Проба не открылась: ' + (e && e.message || e)); }
+})();
+</script>
+</body>
+</html>

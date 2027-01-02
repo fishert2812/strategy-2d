@@ -1,0 +1,52 @@
+// «Заговор» на двух телефонах (rezhimy/drug_hod.js). Без экрана: два телефона играют партии, письма теряются, двоятся и опаздывают,
+// телефоны засыпают и открываются заново; поля обязаны сойтись, партия — кончиться. Самопроверка: без поля в письме телефоны обязаны разойтись.
+// С адресом — ещё и две настоящие страницы: партия до конца, уснувший друг, сдача. АРИЗ: design/rezhimy_2212/ariz_zagovor_vdvoem_2312.md
+import { readFileSync } from 'node:fs';
+import * as G from './rezhimy/zagovor.js';
+import { sozdat, zerkalo } from './rezhimy/drug_hod.js';
+const K = JSON.parse(readFileSync(new URL('./rezhimy/rezhimy.json', import.meta.url))), W = K.zagovor.vdvoem, plokho = []; let vsego = 0;
+const nado = (ok, t) => { vsego++; console.log((ok ? '  ok  ' : '  ПРОВАЛ  ') + t); if (!ok) plokho.push(t); };
+const sluch = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const lico = p => JSON.stringify([p.hod, p.chej, p.itog, p.pl.map(d => [d.vlad, d.n, +(((d.a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).toFixed(6) % 6.283185])]);
+// Один шаг — секунда. Телефон ходит через 1–6 с, ждёт огонь 20 + 4 с, спящий не делает ничего.
+function partiya(seed, { ter = 0.25, dvo = 0.15, son = 0.01, zanovo = 0.004, bezPolya = false } = {}) { const r = sluch(seed), put = [], itog = { hodov: 0, za: 0, son: 0, zanovo: 0 };
+  const tel = [0, 1].map(i => { const t = { i, spit: 0, zh: 0, hodT: 0 }; t.nov = () => { t.S = G.novyj(K, seed, W.sila); if (i === 1) Object.assign(t.S, zerkalo(G.snimok(t.S))); t.zh = 0; t.hodT = 1 + r() * 5;
+      t.dr = sozdat({ pervyj: i === 0, molchit: 99, snimok: () => G.snimok(t.S), poslat: q => { q = JSON.parse(JSON.stringify(q)); if (bezPolya && q.t === 'hod' && q.n > 0) q.bez = 1; for (let k = r() < dvo ? 2 : 1; k--;) if (r() >= ter) put.push({ komu: 1 - i, kogda: sek + r() * 4, q }); } }); t.dr.nachalo(); }; return t; });
+  let sek = 0, konT = 0; tel.forEach(t => t.nov());
+  const polozhit = (S, p) => { G.vernut(S, p); S.itog = p.itog; };
+  for (; sek < 6000; sek++) { for (let j = put.length; j--;) if (put[j].kogda <= sek) { const { komu, q } = put.splice(j, 1)[0], t = tel[komu]; if (!t.spit) t.dr.pismo(q); }
+    for (const t of tel) { if (t.spit) { if (--t.spit === 0) t.dr.sprosit(); t.zh++; continue; } if (r() < son) { t.spit = 5 + Math.floor(r() * 60); itog.son++; continue; } if (r() < zanovo && !t.S.itog) { itog.zanovo++; t.nov(); }
+      t.zh++; if (sek % W.spros_s === 0 && (t.S.itog || t.S.chej === 2 || !t.dr.est)) t.dr.sprosit();
+      const q = t.dr.zhdem && t.dr.vzyat(); if (q) { if (q.baza) polozhit(t.S, q.baza); if (q.h && bezPolya) G.hoditi(t.S, q.h); else polozhit(t.S, q.posle); t.zh = 0; t.hodT = 1 + r() * 5; continue; }
+      if (t.S.itog || !t.dr.est) continue; const S = t.S;
+      if (S.chej === 1 && t.zh >= Math.min(t.hodT, K.zagovor.vremya_s)) { const h = t.zh >= K.zagovor.vremya_s ? { mimo: true } : G.um(S, 0.4) || { mimo: true }; G.hoditi(S, h); t.dr.sdelan(h); t.zh = 0; itog.hodov++; }
+      else if (S.chej === 2 && t.zh > K.zagovor.vremya_s + W.zapas_s && t.dr.mozhnoZa()) { const do_ = G.snimok(S); G.hoditi(S, { mimo: true }); t.dr.sdelan({ mimo: true }, do_); t.zh = 0; t.hodT = 1 + r() * 5; itog.za++; } }
+    if (tel[0].S.itog && tel[1].S.itog) { konT ||= sek; if (sek > konT + 120) break; } }
+  const a = G.snimok(tel[0].S), b = zerkalo(G.snimok(tel[1].S)); return { ...itog, sek: konT || sek, konec: !!a.itog && !!b.itog, ravny: lico(a) === lico(b), pobed: a.itog }; }
+{ const N = 160, o = []; for (let i = 1; i <= N; i++) o.push(partiya(i * 31)); const sum = f => o.reduce((s, q) => s + f(q), 0);
+  nado(o.every(q => q.konec), `все партии кончились: ${sum(q => +q.konec)} из ${N}`); nado(o.every(q => q.ravny), `поля двух телефонов в конце одинаковы: ${sum(q => +q.ravny)} из ${N}`);
+  nado(sum(q => q.son) > N && sum(q => q.za) > 10 && sum(q => q.zanovo) > 10, `было чему ломаться: снов ${sum(q => q.son)}, отдано ходов за друга ${sum(q => q.za)}, открыто заново ${sum(q => q.zanovo)}, письма теряются 25 %, двоятся 15 %`);
+  const c = []; for (let i = 1; i <= 40; i++) c.push(partiya(i * 17, { ter: 0, dvo: 0, son: 0, zanovo: 0 })); nado(c.every(q => q.konec && q.ravny && !q.za), `ровная связь: ${c.filter(q => q.ravny).length} из 40 сошлись, лишних ходов за друга ${c.reduce((s, q) => s + q.za, 0)}`);
+  const s = G.novyj(K, 5, W.sila), z = zerkalo(zerkalo(G.snimok(s))); nado(lico(z) === lico(G.snimok(s)), 'зеркало дважды — то же поле');
+  let drug = 0; { const S = G.novyj(K, 5, W.sila), d = sozdat({ pervyj: true, molchit: 2, snimok: () => G.snimok(S), poslat() {} }); for (const m of [null, 7, {}, { t: 'hod' }, { t: 'hod', n: 1, posle: { hod: 1, chej: 1, itog: 0, pl: [{}] } }, { t: 'hod', n: 1, posle: { ...G.snimok(S), hod: 2 } }]) if (d.pismo(m) || d.zhdem) drug++; } nado(!drug, 'битые письма поля не трогают'); }
+// Самопроверка: потерял ход и поверил только номеру — поля разошлись бы.
+{ const S = G.novyj(K, 5, W.sila), T = G.novyj(K, 5, W.sila); Object.assign(T, zerkalo(G.snimok(T))); const h1 = G.hody(S)[0]; G.hoditi(S, h1); T.hod = S.hod; T.chej = 2; nado(lico(G.snimok(S)) !== lico(zerkalo({ ...G.snimok(T) })), 'самопроверка: без поля в письме потерянный ход разводит телефоны'); }
+
+const URL0 = process.argv[2]; if (URL0) { const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox'] }), osh = [];
+  async function para(kod, zerno) { const c = await b.newContext({ viewport: { width: 390, height: 664 }, locale: 'ru-RU' }), pp = []; for (const kto of [1, 2]) { const p = await c.newPage(); p.on('pageerror', e => osh.push(e.message)); await p.goto(new URL('rezhimy/?r=brosok&seed=1', URL0).href); await p.waitForFunction(() => window.rz && window.rz.S, null, { timeout: 60000 });
+      await p.evaluate(async ([kto, kod, zerno]) => { window.rz.zakryt(); const { nachat } = await import('./rezhim.js'), k = new BroadcastChannel(kod); let f = null; k.onmessage = e => f && f(e.data); window.sob = []; let sdvig = 0; const D0 = Date.now; Date.now = () => D0.call(Date) + sdvig * 1000;
+        const r = await nachat('zagovor', { seed: zerno, konec: i => window.sob.push({ konec: i }), set: { pervyj: kto, poslat: q => k.postMessage(q), prinyat: g => { f = g; }, propal: v => window.sob.push({ propal: v }) } }); r.stop(); const kd = r.V.kadr; let n = 0; r.V.kadr = (dt, D) => { if (n++ % 60) r.V.n = 0; else kd.call(r.V, dt, D); };
+        window.shag = s => { for (let i = 0; i < s * 30; i++) { sdvig += 1 / 30; r.takt(1 / 30); } }; }, [kto, kod, zerno]); pp.push(p); } return { c, pp }; }
+  const pole = p => p.evaluate(() => rz.G.snimok(rz.S)), oba = async (pp, s) => { for (const p of pp) await p.evaluate(s => shag(s), s); await pp[0].waitForTimeout(15); };
+  const tknut = p => p.evaluate(() => { if (rz.rezh !== 'igrok') return 0; const h = rz.G.um(rz.S, 0.9); if (!h) return 0; rz.sdelat(h); return 1; });
+  { const { c, pp } = await para('p1', 5); await oba(pp, 1); const a0 = await pole(pp[0]), b0 = await pole(pp[1]); nado(lico(a0) === lico(zerkalo(b0)) && b0.pl[0].y < 0 && b0.chej === 2, 'страницы: у обоих одно поле, каждый внизу, ходит первый');
+    const d = await pp[0].evaluate(() => { const d = rz.S.pl.find(d => d.vlad === 1 && d.tip !== 'hq' && d.n > 0), q = rz.V.naEkran(d.x, d.y); return [q.x, q.y]; }); await pp[0].mouse.click(...d); await oba(pp, 0.1); const kas = (await pole(pp[0])).hod; await oba(pp, 5); nado(kas === 1 && (await pole(pp[1])).hod >= 1, 'касание на одном телефоне — ход виден на другом');
+    let krug = 0; for (; krug < 500; krug++) { for (const p of pp) await tknut(p); await oba(pp, 0.6); if ((await Promise.all(pp.map(p => p.evaluate(() => rz.rezh)))).every(q => q === 'konec')) break; }
+    const a = await pole(pp[0]), z = await pole(pp[1]); await oba(pp, 3); const it = await Promise.all(pp.map(p => p.evaluate(() => rz.itog))); nado(krug < 500 && lico(a) === lico(zerkalo(z)) && it[0].vzyal !== it[1].vzyal, `страницы: партия до конца, ${a.hod} ходов, один взял, другой нет`);
+    const kn = await pp[0].evaluate(() => [...document.querySelectorAll('.rz-fin button')].map(b => b.textContent)); await pp[0].click('.rz-fin button'); const vyshel = await pp[0].evaluate(() => !!sob.at(-1)?.konec?.vdvoem && !document.querySelector('.rz-fin.on') && !(JSON.parse(localStorage.getItem('neon_rezhimy') || '{}').zagovor || {}).partij); nado(kn.length === 1 && vyshel, `в конце одна кнопка (${kn}), итог отдан, своя сила и рекорд не тронуты`); await c.close(); }
+  { const { c, pp } = await para('p2', 11); await oba(pp, 1); for (let i = 0; i < 40 && (await pp[1].evaluate(() => rz.S.hod)) < 2; i++) { for (const p of pp) await tknut(p); await oba(pp, 0.6); } await oba(pp, 3); const spit = (await pp[0].evaluate(() => rz.rezh)) === 'komp' ? 1 : 0, bodr = pp[1 - spit]; const h0 = (await pole(bodr)).hod;
+    await bodr.evaluate(() => shag(20)); const rano = (await pole(bodr)).hod; await bodr.evaluate(() => shag(6)); const h1 = (await pole(bodr)).hod; await tknut(bodr); await bodr.evaluate(() => shag(32)); await tknut(bodr); await bodr.evaluate(() => shag(60)); const s = await bodr.evaluate(() => ({ hod: rz.S.hod, sob })); nado(rano === h0 && h1 === h0 + 1 && s.sob.some(q => q.propal === true), `друг уснул: ход отдан после огня (${h0} → ${h1}), после двух подряд партия ждёт`);
+    await pp[spit].waitForTimeout(30); await oba(pp, 1); await oba(pp, 1); const x = await pole(pp[0]), y = await pole(pp[1]); nado(lico(x) === lico(zerkalo(y)), 'друг проснулся: поле то же у обоих');
+    await pp[0].evaluate(() => rz.pauza()); await oba(pp, 1); const idet = await pp[0].evaluate(() => !rz.stoit); await pp[0].evaluate(() => document.querySelector('.pzf [data-m=dom]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pp[0].waitForTimeout(30); await pp[1].evaluate(() => shag(4)); const f = await pp[1].evaluate(() => ({ i: rz.itog, t: document.querySelector('.rz-fin').textContent })); nado(idet && f.i && f.i.vzyal && f.i.sdal && /Друг сдался/.test(f.t), 'пауза партию не держит, «Сдаться» отдаёт победу другу'); await c.close(); }
+  nado(!osh.length, 'ошибок страницы нет ' + osh.slice(0, 2)); await b.close(); }
+console.log(`  «Заговор» вдвоём: проверок ${vsego}, провалов ${plokho.length}`); process.exit(plokho.length || vsego < (URL0 ? 14 : 7) ? 1 : 0);

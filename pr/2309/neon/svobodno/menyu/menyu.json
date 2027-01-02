@@ -1,0 +1,31 @@
+{
+  "_": "Числа и слова пробы меню «вся сеть». cvet: c0 пустота, c1–c3 разбуженная сеть от нити к узлу, s1–s3 спящая, dr свет друга (в бою он соперник, поэтому розовый), vr узел, который зовёт, ya — мой первый узел цвета моего Ядра в бою. put: как из узлов картины выбирается дорога похода (start — откуда, shag — не ближе друг к другу, vverh — тяга вверх, ves — тяга к крупным узлам, strazhi — какие бои по счёту стражи). svet: karta — ширина карты света в точках, r — докуда светит взятый бой, rost_s — за сколько секунд свет вырастает. kamera: dom — ширина экрана в мире у дома, vsya — у всей сети, blizko и daleko — пределы щипка, fokus — на какой доле высоты экрана стоит главное, myagko — скорость доводки. volna: skor, zhizn — волна от касания, palec — свет под пальцем. uzel: размеры точек в мире. nyrok_s, vozvrat_s — вход в бой и возврат, gasnet_s — за сколько меню гаснет перед боем. proba: с какого боя начинает проба и счёт с другом для показа.",
+  "cvet": { "c0": "#04030b", "c1": "#6a2fb8", "c2": "#ff7f5e", "c3": "#fff1c4", "s1": "#141c52", "s2": "#3a4cae", "s3": "#a9c2ff", "dr": "#ff5c9c", "vr": "#ff3d5a", "ya": "#35dcf2" },
+  "put": { "boev": 80, "start": [0.5, 1.6], "shag": 0.105, "vverh": 0.0, "ves": 0.012, "strazhi": [16, 32, 48, 64, 80] },
+  "svet": { "karta": 512, "r": 0.19, "rost_s": 1.6 },
+  "kamera": { "dom": 0.42, "vsya": 1.02, "blizko": 0.26, "daleko": 1.08, "fokus": 0.4, "myagko": 5.5 },
+  "volna": { "skor": 0.42, "zhizn": 1.5, "palec": 0.9 },
+  "uzel": { "spit": 0.06, "moj": 0.125, "zovet": 0.24, "strazh": 1.5, "kasanie": 0.045 },
+  "nyrok_s": 1.15,
+  "gasnet_s": 0.45,
+  "nyrok_do": 0.1,
+  "vozvrat_s": 1.3,
+  "proba": { "boj": 34, "drug": "Давид", "schet": [12, 9] },
+  "slova": {
+    "ru": {
+      "iz": "из 80", "igrat": "Играть", "prodolzhit": "Продолжить", "boj": "бой", "strazh": "страж", "serdce": "последний бой", "pereigrat": "Переиграть", "vzyat": "взят",
+      "pohod": "Поход", "vdvoem": "Вдвоём", "igry": "Игры",
+      "ty": "Ты", "v_seti": "в сети", "byl": "был вчера", "pozvat": "Позвать друга", "vyzvat": "Вызвать", "zhdem": "Ждём", "otmena": "отмена", "ssylkoj": "Позвать ссылкой", "do_strazha": "до стража", "nachalo": "Вселенная думает вспышками. Первая твоя", "s": "с",
+      "polya": ["Бой", "Бросок", "Гроздь", "Сверхновая"],
+      "igry_spisok": [
+        { "k": "brosok", "imya": "Бросок", "sut": "Смахни. Чем резче, тем быстрее летит" },
+        { "k": "grozd", "imya": "Гроздь", "sut": "Дай созреть и сорви одним залпом" },
+        { "k": "sverhnovaya", "imya": "Сверхновая", "sut": "Одна звезда на двоих. Взорви первым" },
+        { "k": "zagovor", "imya": "Заговор", "sut": "Время стоит. Поверни планеты в дорогу" }
+      ],
+      "zvuk": "Звук", "s_nachala": "С первого боя", "seredina": "Середина похода", "projden": "Поход пройден", "nastrojki": "Проба меню",
+      "vse": "Вся сеть твоя", "sluchajnyj": "Случайный бой"
+    },
+    "en": {"iz": "of 80", "igrat": "Play", "prodolzhit": "Continue", "boj": "battle", "strazh": "guardian", "serdce": "the last battle", "pereigrat": "Replay", "vzyat": "won", "pohod": "Campaign", "vdvoem": "Together", "igry": "Games", "ty": "You", "v_seti": "online", "byl": "", "pozvat": "Invite a friend", "vyzvat": "Challenge", "zhdem": "Waiting", "otmena": "cancel", "ssylkoj": "Invite by link", "do_strazha": "guardian in", "nachalo": "The universe thinks in flashes. The first one is yours", "s": "with", "polya": ["Battle", "Flick", "Cluster", "Supernova"], "igry_spisok": [{"k": "brosok", "imya": "Flick", "sut": "Swipe. The sharper, the faster it flies"}, {"k": "grozd", "imya": "Cluster", "sut": "Let it ripen, then tear it off in one volley"}, {"k": "sverhnovaya", "imya": "Supernova", "sut": "One star for two. Blow it up first"}, {"k": "zagovor", "imya": "Conspiracy", "sut": "Time stands still. Turn planets into a road"}], "zvuk": "Sound", "s_nachala": "From battle one", "seredina": "Mid campaign", "projden": "Campaign done", "nastrojki": "Menu preview", "vse": "The whole web is yours", "sluchajnyj": "Random battle"}
+  }
+}

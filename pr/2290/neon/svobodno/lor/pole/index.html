@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Поле: проба</title><style>
+@font-face{font-family:I;font-weight:100 900;src:url(inter-lat.woff2)}html,body{margin:0;height:100%;background:#04060c;overflow:hidden;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%}</style><canvas id="c"></canvas><script type="module">
+import { sozdat } from './kletka.js'; import { sozdatPole } from './pole.js'; import { risunok } from './znaki_nabor.js';
+const Q = new URLSearchParams(location.search), K = sozdat(c), P = sozdatPole(c, { risunok }), W = innerWidth, H = innerHeight, d = Math.min(+Q.get('d') || 2, devicePixelRatio); K.razmer(W, H, d); P.razmer(W, H, d);
+// три поля для пробы: доли ширины и высоты области между клетками, радиус, владелец, знак, число
+const POLYA = [[[.2, .3, 19, 0, '', 5], [.8, .24, 19, 0, 'plus', 4], [.5, .42, 24, 0, 'crosshair', 9], [.26, .6, 19, 1, 'chevrons-right', 6], [.76, .72, 19, 0, '', 5]], [[.5, .26, 22, 0, 'plus', 7], [.18, .46, 19, 0, '', 3], [.82, .46, 19, 2, '', 3], [.34, .7, 19, 0, 'chevrons-right', 5], [.68, .72, 19, 0, '', 5], [.5, .5, 17, 0, 'shell']], [[.24, .34, 22, 0, 'crosshair', 8], [.76, .62, 22, 0, 'crosshair', 8], [.5, .48, 19, 1, 'plus', 12]]];
+let n = 0; window.smena = () => n++; addEventListener('pointerdown', () => n++); const G = [.10, .72, .88], R = [.95, .20, .44];
+window.kadr = (t) => { K.ris([{ x: W / 2, y: H * .73, r: W * .1, cvet: G, rost: 1, svet: .6, zerno: 3 }, { x: W / 2, y: H * .23, r: W * .1, cvet: R, rost: 1, svet: .4, zerno: 11 }], t); if (!window.bezPolya) P.ris(POLYA[n % 3].map(([x, y, r, vlad, znak, chislo]) => ({ x: W * (.1 + .8 * x), y: H * (.23 + .5 * y), r, vlad, znak, chislo })), t); };
+document.fonts.load('800 58px I', '0').then(() => window.gotovo = 1); if (!Q.has('stop')) (function f() { kadr(performance.now() / 1000); requestAnimationFrame(f); })();
+</script></html>

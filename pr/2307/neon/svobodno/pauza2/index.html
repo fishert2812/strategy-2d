@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070818">
+<title>Neon, проба паузы</title>
+<style>body { margin: 0; height: 100vh; display: grid; place-items: center; background: #070818; color: #fff; font: 700 18px/1.4 -apple-system, system-ui, sans-serif; text-align: center; } button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: #19a9c9; color: #fff; font: inherit; }</style>
+</head>
+<body>
+<div><p id="s">Открываю игру</p><button id="b" hidden>Ещё раз</button></div>
+<script>
+// Вход в пробу паузы. Игру отдаёт sw.js рядом: пачка 23 «Пробы 3.0» и новая пауза поверх. ?pz=1 — та же игра с прежней паузой.
+(async () => {
+  const s = document.getElementById('s'), b = document.getElementById('b'), zhdat = ms => new Promise(k => setTimeout(k, ms)); b.onclick = () => location.reload();
+  const ne = t => { s.textContent = t; b.hidden = false; };
+  if (!navigator.serviceWorker) return ne('Открой ссылку в Safari, в обычной вкладке: в приватной проба не работает.');
+  try {
+    const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await r.update().catch(() => {});
+    const w = r.installing || r.waiting;
+    if (w) await Promise.race([zhdat(15000), new Promise(ok => { const q = () => { if (w.state === 'activated' || w.state === 'redundant') ok(); }; w.addEventListener('statechange', q); q(); })]);
+    for (let i = 0; i < 3; i++) {
+      const n = await new Promise(ok => { const k = new MessageChannel(); k.port1.onmessage = e => ok(e.data.n); r.active.postMessage('otkryt', [k.port2]); setTimeout(ok, 70000, 0); });
+      if (n) return location.replace('neon/svobodno/index.html' + location.search);
+      if (navigator.onLine === false) break; await zhdat(1500);
+    }
+    ne(navigator.onLine === false ? 'Нет связи. Проверь интернет.' : 'Игра не доехала. Попробуй ещё раз.');
+  } catch (e) { ne('Проба не открылась. Попробуй ещё раз.'); }
+})();
+</script>
+</body>
+</html>
