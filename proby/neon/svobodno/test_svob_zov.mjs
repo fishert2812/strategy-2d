@@ -10,7 +10,7 @@
 import path from 'node:path'; import { execSync } from 'node:child_process';
 const pw = await import(process.env.PW || path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')).then(m => m.default || m);
 const URL0 = process.argv[2]; if (!URL0) { console.log('нужен адрес'); process.exit(2); }
-import { rukaV, EK, VDV, vMenyu } from './most_ruka.mjs'; import { vkl } from './test_pom_galki.mjs'; const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+import { rukaV, EK, VDV, vMenyu, hvost } from './most_ruka.mjs'; import { vkl } from './test_pom_galki.mjs'; const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 rukaV(b); // «Играть» и поле проигравшего на экране «Вдвоём» жмёт рука
 // Хранимые письма вкладочной связи (маяк игры, записка «я тут»): копия игры пишет их в память с приставкой sv_, а svyaz.js → vkladki ищет без неё и не находит. Без маяка гость ждёт 0,8 с и считает ссылку мёртвой.
 // В настоящем ящике хранимое письмо приходит сразу. Здесь показываем связи её же ключи без приставки — как это сделает починка vkladki.
@@ -29,7 +29,7 @@ const pozvat = async p => { await vdvoem(p); await vid(p, 'D1 D2 D5', 15000); aw
 const domoj = async p => { for (let i = 0; i < 3 && !(await p.$(GL)); i++) { await p.tap('.dv:not(.gv):not([hidden]) [data-k="nazad"]').catch(() => {}); await p.waitForSelector(GL, { timeout: 5000 }).catch(() => {}); } await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); /* записка «я тут» уходит сейчас, а не раз в минуту */ return !!(await p.$(GL)); };
 const spisok = async p => { if (!(await p.$(SK))) { if (!(await p.$(EK))) await vdvoem(p); await p.waitForSelector(EK + ' [data-k="imya"]', { timeout: 15000 }); await p.waitForTimeout(300); await p.tap(EK + ' [data-k="imya"]'); } await p.waitForSelector(SK + ' .dr[data-k="novyj"]', { timeout: 15000 }); await p.waitForTimeout(400); return p.evaluate(s => [...document.querySelectorAll(s + ' .dr[data-k="drug"]')].map(q => { const m = /^ты (\d+) · (.*) (\d+)$/.exec((q.querySelector('span small') || {}).textContent || ''); return { id: q.dataset.n, imya: q.querySelector('b').textContent, schet: m ? m[1] + ':' + m[3] : '', komu: m ? m[2] : '' }; }), SK); };
 const A = await ctx.newPage(), B = await ctx.newPage(), U = URL0 + (URL0.includes('?') ? '&' : '?') + 'svyaz=vkladki'; for (const [im, p] of [['хозяин', A], ['друг', B]]) p.on('pageerror', e => osh.push(im + ': ' + e.message));
-await A.goto(U + '&profil=a&polya=karusel'); const kod = await pozvat(A); await B.goto(U + '&profil=b&drug=' + kod);
+await A.goto(U + '&profil=a&polya=karusel'); await pozvat(A); await B.goto(U + '&profil=b&' + await hvost(A));
 const idet = ms => Promise.all([A, B].map(p => p.waitForFunction(() => window.__onlajn && window.__onlajn.sost().igra && window.__onlajn.sost().tik > 8, null, { timeout: ms }))).then(() => true, () => false);
 ok(await idet(60000), 'друг вошёл по ссылке, оба нажали «Играть», дуэль идёт у обоих'); await ruka(0);
 const OBM = !!process.env.OBMEN, silnyj = OBM ? B : A, slabyj = OBM ? A : B; /* роботы берут поле по роли: у друга s.V, у хозяина s.K */

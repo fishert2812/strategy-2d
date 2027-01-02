@@ -28,14 +28,14 @@ globalThis.BroadcastChannel = class { constructor(n) { this.n = n; this.posl = 0
 const LS = {}; Object.defineProperties(LS, { getItem: { value: k => (k in LS ? LS[k] : null) }, setItem: { value: (k, v) => { LS[k] = String(v); } }, removeItem: { value: k => { delete LS[k]; } } });
 const el = () => { const e = { textContent: '', innerHTML: '', className: '', dataset: {}, style: {}, sl: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener(t, f) { (e.sl[t] = e.sl[t] || []).push(f); }, removeEventListener() {},
   querySelector: () => null, querySelectorAll: () => [], insertAdjacentHTML() {}, appendChild: x => x, prepend() {}, remove() {}, replaceWith() {}, focus() {}, blur() {}, setAttribute() {}, closest: () => null }; return e; };
-Object.assign(globalThis, { localStorage: LS, sessionStorage: LS, location: { search: '?svyaz=vkladki', origin: 'http://test', pathname: '/neon/svobodno/' }, history: { pushState() {}, replaceState() {} }, innerWidth: 390,
+Object.assign(globalThis, { localStorage: LS, sessionStorage: LS, location: { search: '?svyaz=vkladki&zamok=0', origin: 'http://test', pathname: '/neon/svobodno/' }, history: { pushState() {}, replaceState() {} }, innerWidth: 390,
   addEventListener() {}, removeEventListener() {}, window: { addEventListener() {}, removeEventListener() {} }, document: { body: el(), documentElement: el(), head: { append() {} }, hidden: false, createElement: el, getElementById: el, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null } });
 const { sozdat } = await import('./onlajn.js');
 
 // Игрок: onlajn.js и то, что ему даёт main.js. Партия — по правилам sim.js на числах primenit (как novaya вдвоём).
 // zhurnal — ходы, что легли в точно известное поле Kc: такт → [кто, откуда, точка]; otp — отпечаток Kc на каждом такте.
 function igrok(svob, profil) {
-  location.search = '?svyaz=vkladki&most=0&profil=' + profil; /* мосту нужен экран, его держит test_svob_most; здесь сверяем само поле */ // у каждого телефона своя память: без профиля друг открыл бы «свою же» ссылку и стал хозяином
+  location.search = '?svyaz=vkladki&zamok=0&most=0&profil=' + profil; /* без замка: тест сам читает письма комнаты (pisma — формат хода), а часы поддельные — шифр браузера их не ждёт */ /* мосту нужен экран, его держит test_svob_most; здесь сверяем само поле */ // у каждого телефона своя память: без профиля друг открыл бы «свою же» ссылку и стал хозяином
   const $c = {}, $ = id => $c[id] || ($c[id] = el()), I = { L: [], zhurnal: new Map(), otp: new Map() }; let S = null, P = null;
   I.ON = sozdat({ D, $, shag(S_, P_, dt) { shag(S_, P_, dt); const s = I.sost(); if (S_ === s.K) I.otp.set(s.tc, fp(S_)); }, novaya(pov) { if (!pov) return; P = primenit(D, pov.onlajn); S = novayaPartiya(P, pov.semya, pov.ur); }, menu() {}, vShtorke: () => false, S: () => S, P: () => P,
     OT: { z: (...a) => I.L.push(a.join(' ')), spisok: () => I.L }, otchet() {}, obnovit() {}, vPx: () => [0, 0], svob: () => svob,

@@ -1,6 +1,6 @@
 // Меню в бою вдвоём (onlajn.js → MN): открыл один — бой стоит у обоих; другое поле только по согласию, бой не в счёт, встреча цела; «Сдаться» ведёт на «Вдвоём»; перезагрузка под меню ничего не ломает.
 // Самопроверка: меню бой не останавливает — обязано дать красное. Запуск: PW=…/playwright/index.mjs node test_svob_menu_boj.mjs <адрес игры>
-import { rukaV, derzhat, EK, vMenyu } from './most_ruka.mjs';
+import { rukaV, derzhat, EK, vMenyu, hvost } from './most_ruka.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1';
 const b = rukaV(await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] }));
 const LOM = 'if (zhdu || MN.stoit()) { n = 0;'; let upalo = [], tiho = false, vsego = 0;
@@ -14,7 +14,7 @@ const ruka = (ps, v) => Promise.all(ps.map(p => p.evaluate(q => { window.__ruka 
 async function progon(slom) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }); await c.addInitScript(() => localStorage.setItem('sv_neon_opyty', '{"sv_glavnyj":"vkl"}')); const A = await c.newPage(), B = await c.newPage(), osh = []; for (const p of [A, B]) p.on('pageerror', e => osh.push(e.message));
   if (slom) await c.route(q => q.pathname.endsWith('/onlajn.js'), async r => { const o = await r.fetch(), t = await o.text(); if (!t.includes(LOM)) throw Error('слом: нет строки'); await r.fulfill({ response: o, body: t.replace(LOM, 'if (zhdu) { n = 0;') }); });
-  await A.goto(U + '&profil=a'); const kod = await pozvat(A); await B.goto(U + '&profil=b&drug=' + kod);
+  await A.goto(U + '&profil=a'); await pozvat(A); await B.goto(U + '&profil=b&' + await hvost(A));
   ok('бой начался у обоих', await zhdi(A, vBoyu, null, 60000) && await zhdi(B, vBoyu, null, 60000)); await ruka([A, B], 0);
   for (const [X, Y, kto] of [[A, B, 'хозяин'], [B, A, 'гость']]) {
     await X.tap('#pz'); await zhdi(Y, () => document.querySelector('#menu').classList.contains('pzd'), null, 5000); await X.waitForTimeout(400); const t0 = [await st(X), await st(Y)]; await X.waitForTimeout(2500); const t1 = [await st(X), await st(Y)];

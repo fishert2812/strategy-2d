@@ -37,7 +37,7 @@ async function para(slomat) { const ctx = await b.newContext({ viewport: { width
   const itog = { dl1: 0, takty: 0, raz: 0, podmen: 0 }, konec = async () => { nado(!osh.length, 'ошибок страниц нет' + (osh.length ? ': ' + [...new Set(osh)].slice(0, 2).join(' | ') : ''), 'oshibki'); itog.podmen = podmen; await ctx.close(); return { R, ...itog }; };
   // ——— вход по ссылке ———
   await A.goto(U + '&profil=a&polya=' + (process.env.POLE || 'karusel')); /* поле задано: длина боя 1 не гуляет */ const kod = await pozvat(A), ssylka = await A.evaluate(() => window.__slal.url), hvost = new URL(ssylka).search.slice(1), d5 = await vid(A);
-  nado(d5.s === 'D5' && new URLSearchParams(hvost).get('drug') === kod, `хозяин отправил ссылку и ждёт по ней: экран ${d5.s}, в ссылке код ${kod} («?${hvost}»)`, 'ssylka');
+  nado(d5.s === 'D5' && /^\d{10}$/.test(kod) && new URLSearchParams(hvost).get('z') === kod && /^\d{5}$/.test(new URLSearchParams(hvost).get('drug')), `хозяин отправил ссылку и ждёт по ней: экран ${d5.s}, в ссылке код ${kod} («?${hvost}»)`, 'ssylka');
   await B.goto(U + '&profil=b&' + hvost); const d6 = await naVide(A, 'D6') && await naVide(B, 'D6');
   if (!nado(d6, `друг открыл ссылку: оба «на месте» (хозяин ${(await vid(A)).s}, друг ${(await vid(B)).s})`, 'vhod')) return konec();
   await kas(B, '[data-k="glav"]'); const d78 = await naVide(A, 'D8', 8000) && await naVide(B, 'D7', 8000), bezBoya = !(await A.evaluate(() => window.__onlajn.sost().igra));
