@@ -28,7 +28,7 @@ const LOM1 = [['index.html', 'window.__adres.svoj = svoj; if (svoj) return;', 'w
   ['main.js', "if (!kl.endsWith('neon_blok') || vdvoem", "if (kl !== 'neon_blok' || vdvoem"], ['nastrojki_igry.js', '!kop || !kop.t ? 0 : seychas < kop.t ? DNEJ : seychas - kop.t', '!kop || !kop.t || seychas < kop.t ? 0 : seychas - kop.t'],
   ['main.js', "avtory: D.tekst.znachki && D.tekst.znachki.avtory || ''", "avtory: ''"], ['main.js', "for (const k of PER.nachatye(localStorage, hran('neon_blok'))) localStorage.removeItem(k);", '']];
 const LOM3 = [['main.js', "&& !PER.neTam(partiya, hran('neon_blok'))) return;", ') return;'], ['main.js', "idet() && PER.neTam(partiya, hran('neon_blok'))) { localStorage", 'false) { localStorage']];
-const LOM2 = [['nastrojki_igry.js', 'if (o.slit && !o.slit(k.k)) return;', '']];
+const LOM2 = [['nastrojki_igry.js', 'if (o.slit && !o.slit(k.k)) { window.__vernuli = false; return; }', '']];
 async function telefon(lom = [], pam = POBED8) { const c = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' }); c.osh = [];
   await c.route(u => u.hostname !== '127.0.0.1' && u.hostname !== 'neon.test', r => r.abort()); await c.route(/versiya\.txt/, r => r.fulfill({ contentType: 'text/plain', body: '999' }));
   await c.route(/\/pr\/7\//, r => r.continue({ url: r.request().url().replace('/pr/7/', '/') })); // проба PR: адрес с /pr/7/, файлы те же

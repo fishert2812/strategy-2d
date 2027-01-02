@@ -1,4 +1,4 @@
-import*as BK from"../bok.js?b=70c5495";import*as THREE from"../../../zaplyv/three.module.min.js";import{sozdatTkanRezhima}from"./tkan_rezhima.js?b=70c5495";import{sozdatKartu}from"./karta_seti.js?b=70c5495";export const CVET=[[.56,.54,.74],[.1,.89,1],[1,.24,.5]];const SHUM=`float h21(vec2 p){p=fract\
+import*as BK from"../bok.js?b=ee7c35b";import*as THREE from"../../../zaplyv/three.module.min.js";import{sozdatTkanRezhima}from"./tkan_rezhima.js?b=ee7c35b";import{sozdatKartu}from"./karta_seti.js?b=ee7c35b";export const CVET=[[.56,.54,.74],[.1,.89,1],[1,.24,.5]];const SHUM=`float h21(vec2 p){p=fract\
 (p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float shum(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return shum(p)*.55+shum(p*2.1+7.)*.3+shum(p*4.3+3.)*.15;}`;const FON=`precision highp float;varying vec2 u;uniform vec2 razm;${SHUM}
@@ -60,4 +60,4 @@ V.n=0;return}r.render(sc,kam);{const nx=(steklo?steklo.b*ty:-tx)*V.m,ny=(steklo?
 ()=>{tkan.stop();if(setM)setM.dispose();if(tkT)tkT.dispose();pl.g.dispose();sv.g.dispose();if(kp){kp.g.dispose();kp.m.material.dispose()}cel.dispose();krai.value.dispose();kv.dispose();for(const m of[pl.m.material,sv.m.material,fonM,kop])m.dispose();if(hoz){for(const o of[pl.m,sv.m,fon])sc.remove(o);
 return}r.dispose();r.forceContextLoss();r.domElement.remove()};V.fonFormy=()=>{const i=tkT&&tkT.image;return i?i.width/i.height:null};V.svetPod=()=>{sv.m.renderOrder=.5};let kp=null,kn=0;V.kapli=n=>{kp=inst(n,{a:4,b:4,c:3},SVET_V,SVET_F,2);kp.g.instanceCount=0};V.kaplya=(x,y,ug,dl,sh,k,yarch)=>{if(kn>=
 kp.n)return;kp.A.a.setXYZW(kn,x,y,ug,0);kp.A.b.setXYZW(kn,dl,sh,yarch,4);kp.A.c.setXYZ(kn++,k[0],k[1],k[2])};V.kapliSled=()=>kp&&{n:kp.g.instanceCount,vyshe:kp.m.renderOrder>pl.m.renderOrder,dlina:kp.g.instanceCount?kp.A.b.getX(0):0};V.vidno=v=>{pl.m.visible=sv.m.visible=fon.visible=v};V.razmer();return V}
-;(globalThis.__sb||(globalThis.__sb={}))["70c5495"]=1;
+;(globalThis.__sb||(globalThis.__sb={}))["ee7c35b"]=1;

@@ -28,3 +28,8 @@
 
 /* зеркальный край поля на картинке: светлая струна, как в бою */
 .dv .zk { position: absolute; width: 3px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px 1px currentColor; opacity: .95; pointer-events: none; animation: dvpl .3s both; } .dv .pl.tus ~ .zk { opacity: .45; }
+
+/* Телефон на боку: сцена слева, имя, слова и кнопки столбцом справа (места: ekran_dvoih.json, mesta_bok; --l, --rl, --rr ставит ekran_dvoih.js). Стоя кнопки уходили за нижний край: «Играть» и «Отправить ссылку» было не нажать (проверка 4.0) */
+.dv > .sl { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.dv.bok .nz { left: var(--l); } .dv.bok :is(.im, .gl, .zh, .nr, .pd, .mi, .vo) { left: var(--rl); right: var(--rr); } .dv.bok .cf, .dv.bok .sg { right: var(--cf); }
+@media (max-width: 760px) { .dv.bok .nr { font-size: 14.5px; } .dv.bok .dp { padding: 0 11px; gap: 6px; font-size: 14.5px; } .dv.bok .pr button { padding: 0 9px; min-width: 46px; font-size: 14.5px; } }
