@@ -27,7 +27,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   const zapiska = () => { if (!gotov) return; sv.poslat({ v: vidno ? 1 : 0, im: ya.im, imya: moe(), t: Date.now() }, tr(ya.id, 's'), true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
     if (sv) sv.zakryt(); sv = null; gotov = false; if (c.Q.get('bot') || !druzya.length && chitat(KN, 0)) return; // новый телефон (имя создано этой версией), друзей нет, ссылки «Добавь меня» не давал: слушать некого. Кто играл раньше, слушает, как прежде: его ссылка могла уже уйти другу. Каждый зритель роликов иначе занимал бы место на общем сервере (АРИЗ design/otkrytyj_test/ariz_otzyv.md)
-    sv = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[0], [tr(ya.id, 'zov'), ...druzya.map(d => tr(d.id, 's')), ...druzya.map(d => tr(d.id, 'vyzov')), ...druzya.map(d => tr(d.id, 'rek'))], tr(ya.id, 's'), pismo, s => { gotov = s === 'svyaz'; zapiska(); vyzSlat(); rekSlat(); }, { t: tr(ya.id, 's'), m: { v: 0, im: ya.im, imya: moe(), t: 0 } });
+    sv = (c.Q.get('svyaz') === 'vkladki' ? vkladki : svyaz)(c.D.onlajn.brokery[0], [tr(ya.id, 'zov'), ...druzya.map(d => tr(d.id, 's')), ...druzya.map(d => tr(d.id, 'vyzov')), ...druzya.map(d => tr(d.id, 'rek'))], tr(ya.id, 's'), pismo, s => { gotov = s === 'svyaz'; zapiska(); vyzSlat(); rekSlat(); }, { t: tr(ya.id, 's'), m: { v: 0, im: ya.im, t: 0 } }); /* в прощальном письме имени нет: ящик помнит письмо с мига входа, и после смены имени друг снова видел «Игрок 7607» (круг 3). Входить заново при смене имени нельзя: зов, пришедший в эту секунду, пропадал (круг 4) */
   }
   const vyzSlat = () => { if (vyzMoj && gotov && sv.poslat(vyzMoj, tr(ya.id, 'vyzov'), true)) vyzMoj = null; }; // с хранением: друг увидит время, когда откроет карту
   const rekSlat = () => { if (rekMoj && gotov && sv.poslat(rekMoj, tr(ya.id, 'rek'), true)) rekMoj = null; }; // с хранением: друг увидит рекорды, когда откроет карту
@@ -57,7 +57,7 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
     otvet(da) { const q = gost; gost = null; if (!q) return; izAdresa(); if (da) dobavit(q, true); }, // prosit — имя того, чья ссылка «Добавь меня» ждёт ответа
     ubrat(id) { druzya = druzya.filter(d => d.id !== id); pisat(KD, druzya); podkl(); },
     drugoeImya() { ya.im = sluchajnoe(); pisat(KY, ya); zapiska(); return moe(); }, // приложение, кнопка у имени: другое имя из набора
-    imya(s) { if (nabor) return; s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; ya.svoe = 1; pisat(KY, ya); if (sv) podkl(); else zapiska(); }, /* прощальное письмо ящик помнит с мига входа: входим заново, иначе друг после моего ухода снова видел «Игрок 7607» */
+    imya(s) { if (nabor) return; s = String(s || '').trim().slice(0, 24); if (!s) return; ya.imya = s; ya.svoe = 1; pisat(KY, ya); zapiska(); },
     vyzovPoslat(den, t) { vyzMoj = { den, t: Math.round(t), imya: moe() }; vyzSlat(); }, // своё лучшее время вызова дня — в свою трубку
     vyzovDruga(den) { let r = null; for (const d of druzya) { const m = vyz[d.id]; if (m && m.den === den && (!r || m.t < r.t)) r = { imya: pokaz(d), t: m.t }; } return r; }, // лучшее время друга за этот день или null
     rekPoslat(r) { rekMoj = { imya: moe(), rek: r }; rekSlat(); }, // свои лучшие времена всех уровней — в свою трубку
