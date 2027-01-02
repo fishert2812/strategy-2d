@@ -7,11 +7,16 @@ import { razbor } from './svyaz.js';
 const te = new TextEncoder(), td = new TextDecoder(), OKNO = 1024;
 const v64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), iz64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 // Номер годен, если в нём ровно dlina цифр. Новый номер — из случайных чисел устройства, без перекоса.
-export const goden = (s, dlina = 10) => typeof s === 'string' && s.length === dlina && /^\d+$/.test(s);
-export function novyj(dlina = 10) { let s = ''; while (s.length < dlina) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) if (x < 250 && s.length < dlina) s += x % 10; } return s; }
-export async function klyuchi(nomer, { krugov = 150000, sol = 's2d-neon/zamok/1', pamyat = null } = {}) { // pamyat { chitat(komnata), pisat(o) } — где помнить счётчики между перезагрузками страницы: без неё после перезагрузки чужой мог бы повторить старые письма комнаты
-  const osn = await crypto.subtle.importKey('raw', te.encode(String(nomer)), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(sol), iterations: krugov }, osn, 384));
-  return zamok(await crypto.subtle.importKey('raw', b.slice(16, 48), 'AES-GCM', false, ['encrypt', 'decrypt']), [...b.slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''), pamyat); }
+export const goden = (s, dlina = 12) => typeof s === 'string' && s.length === dlina && /^\d+$/.test(s);
+// Последние две цифры номера — час выдачи (номер часа от 1970 года по модулю 100). Час входит в растяжение: таблицу «адрес комнаты → номер» нельзя посчитать один раз на все времена, только на каждый час заново.
+export const chasSejchas = (t = Date.now()) => Math.floor(t / 3600000);
+export function novyj(dlina = 12, t = Date.now()) { let s = ''; while (s.length < dlina - 2) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) if (x < 250 && s.length < dlina - 2) s += x % 10; } return s + String(chasSejchas(t) % 100).padStart(2, '0'); }
+export const chasNomera = (nomer, t = Date.now()) => { const h = chasSejchas(t), q = +String(nomer).slice(-2) || 0; let d = ((q - h) % 100 + 100) % 100; if (d > 50) d -= 100; return h + d; }; // ближайший к «сейчас» час с этими двумя цифрами: часы телефонов могут расходиться хоть на двое суток
+export async function klyuchi(nomer, { krugov = 600000, sol = 's2d-neon/zamok/2', pamyat = null, t = Date.now() } = {}) { // pamyat { chitat(komnata), pisat(o) } — где помнить счётчики между перезагрузками страницы: без неё после перезагрузки чужой мог бы повторить старые письма комнаты
+  // Растяжение даёт ровно 256 бит (один блок PBKDF2: и нам, и тому, кто перебирает, работа одна и та же), адрес комнаты и ключ — две разные выжимки из них.
+  const osn = await crypto.subtle.importKey('raw', te.encode(String(nomer)), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(sol + '/' + chasNomera(nomer, t)), iterations: krugov }, osn, 256));
+  const vyzhat = async m => { const a = te.encode(m), v = new Uint8Array(a.length + b.length); v.set(a); v.set(b, a.length); return new Uint8Array(await crypto.subtle.digest('SHA-256', v)); }, ad = await vyzhat('adres'), kl = await vyzhat('klyuch');
+  return zamok(await crypto.subtle.importKey('raw', kl, 'AES-GCM', false, ['encrypt', 'decrypt']), [...ad.slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''), pamyat); }
 // Замок из готового секрета пары (32 байта, как их даёт para().obshchij): им закрыт зов другу из списка. Комнаты у него нет.
 export const izSekreta = async s => zamok(await crypto.subtle.importKey('raw', iz64(s).slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), '', null);
 function zamok(klyuch, komnata, pamyat) {
@@ -36,10 +41,10 @@ export async function para() { const kp = await crypto.subtle.generateKey({ name
 const MESTO = '@', vmesto = (t, k) => Array.isArray(t) ? t.map(x => x.replace(MESTO, k)) : t.replace(MESTO, k);
 export const otkryto = (fabrika, k) => (broker, slushat, pisat, naPismo, naSost, zav = null) => { const q = fabrika(broker, vmesto(slushat, k), vmesto(pisat, k), (m, t) => naPismo(m, t.replace(k, MESTO)), naSost, zav ? { t: vmesto(zav.t, k), m: zav.m } : null); // та же разметка «@» без замка: открытая комната (звонок для старой версии игры, проверки на связи вкладок)
   return { poslat: (o, t = pisat, hranit = false) => q.poslat(o, vmesto(t, k), hranit), steret: t => q.steret(vmesto(t, k)), gotov: () => q.gotov(), proverit() { if (q.proverit) q.proverit(); }, zakryt: () => q.zakryt() }; };
-export function zamknut(fabrika, Zp) { return (broker, slushat, pisat, naPismo, naSost, zav = null) => { let sv = null, Z = null, zhiv = true, ush = Promise.resolve(), prish = Promise.resolve(); const R = t => vmesto(t, Z.komnata); let moj = null;
+export function zamknut(fabrika, Zp, kakoj = br => br && br.url || '') { /* kakoj(ящик) — имя ящика для проверки подлинности: одно и то же у обоих игроков */ return (broker, slushat, pisat, naPismo, naSost, zav = null) => { let sv = null, Z = null, zhiv = true, ush = Promise.resolve(), prish = Promise.resolve(); const R = t => vmesto(t, Z.komnata), gde = kakoj(broker) + ' ', A = t => gde + R(t); /* в проверку подлинности входит и адрес ящика: письмо нельзя переложить в соседний ящик */ let moj = null;
   const posle = f => (ush = ush.then(f).catch(() => {})); // письма уходят по одному, в том порядке, в каком их послали: шифрование не мгновенное
-  Zp.then(async z => { if (!zhiv) return; Z = z; const zv = zav ? { t: R(zav.t), m: await Z.zakryt(zav.m, R(zav.t), true) } : null; if (!zhiv) return;
-    sv = fabrika(broker, R(slushat), R(pisat), (p, t) => { prish = prish.then(async () => { const o = await Z.otkryt(p, t, moj || (moj = Z.sluh())); if (o != null && zhiv) naPismo(o, t.replace(Z.komnata, MESTO)); }).catch(() => {}); }, s => zhiv && naSost(s), zv); }).catch(() => { if (zhiv) naSost('net'); });
-  return { poslat(o, t = pisat, hranit = false) { if (!sv || !sv.gotov()) return false; posle(async () => { const p = await Z.zakryt(o, R(t), hranit); if (sv) sv.poslat(p, R(t), hranit); }); return true; },
+  Zp.then(async z => { if (!zhiv) return; Z = z; const zv = zav ? { t: R(zav.t), m: await Z.zakryt(zav.m, A(zav.t), true) } : null; if (!zhiv) return;
+    sv = fabrika(broker, R(slushat), R(pisat), (p, t) => { prish = prish.then(async () => { const o = await Z.otkryt(p, gde + t, moj || (moj = Z.sluh())); if (o != null && zhiv) naPismo(o, t.replace(Z.komnata, MESTO)); }).catch(() => {}); }, s => zhiv && naSost(s), zv); }).catch(() => { if (zhiv) naSost('net'); });
+  return { poslat(o, t = pisat, hranit = false) { if (!sv || !sv.gotov()) return false; posle(async () => { const p = await Z.zakryt(o, A(t), hranit); if (sv) sv.poslat(p, R(t), hranit); }); return true; },
     steret(t) { if (sv) posle(() => sv && sv.steret(R(t))); }, gotov: () => !!sv && sv.gotov(), proverit() { if (sv && sv.proverit) sv.proverit(); },
     zakryt() { zhiv = false; posle(() => { const q = sv; sv = null; if (q) q.zakryt(); }); } }; }; }

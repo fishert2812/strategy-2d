@@ -14,7 +14,7 @@ export const VDV = '.dv.gv:not([hidden]) [data-k="vdvoem"]', vdvoem = async p =>
 export const pozvat = async p => { await p.waitForFunction(() => window.__onlajn && document.querySelector('button[data-m="drug"]'), null, { timeout: 60000 }); await p.evaluate(() => { navigator.share = async o => { window.__slal = o; }; }); await vdvoem(p); await p.waitForFunction(() => { const v = window.__onlajn.LB.sost().vid; return v && 'D1 D2 D5'.includes(v.s); }, null, { timeout: 15000 }); await p.waitForTimeout(400); await p.click(EK + ' [data-k="glav"]'); await p.waitForFunction(() => window.__slal && window.__onlajn.sost().kod, null, { timeout: 15000 }); return p.evaluate(() => window.__onlajn.sost().kod); };
 // Хвост адреса ссылки друга: метка звонка (drug, пять цифр) и номер приглашения (z, десять цифр) — как в ссылке, которую шлёт сама игра (onlajn.js → ssylka).
 export const hvost = p => p.evaluate(() => { const s = window.__onlajn.sost(); return `drug=${s.zv}&z=${s.kod}`; });
-export const gruppy = k => String(k).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3'); // номер, как его видит игрок
+export const gruppy = k => String(k).replace(/^(\d{4})(\d{4})(\d{4})$/, '$1 $2 $3'); // номер, как его видит игрок
 export const rukaV = b => { const n = b.newContext.bind(b); b.newContext = async o => { const c = await n(o); await c.addInitScript(RUKA); return c; }; return b; };
 // Опасные кнопки меню («Сдаться», «Домой») срабатывают удержанием 0,55 с (pauza.js): держим настоящим нажатием.
 export const derzhat = async (p, k, ms = 750) => { const q = await (await p.waitForSelector(`#menu [data-m="${k}"]`)).boundingBox(); await p.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };
