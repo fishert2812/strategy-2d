@@ -9,4 +9,4 @@ min(blizhe,chislo(y.d))}function itog(S,P){shag(S,P);const kto=S.itog,c=yadra.fi
 if(!c)return pusto;const sob=S.sob.find(q=>q.tip==="zahvat"&&q.dom===c.d.id&&q.isk!=null),vse=[...popali.values()].filter(q=>q.yadro===c.d.id&&q.vlad===kto),r=sob&&vse.find(q=>q.id===sob.isk)||vse.sort((a,b)=>b.S-a.S||b.id-a.id)[0];if(!r)return pusto;const puti=[{iz:r.t.iz,reshil:true,tochki:put(r.t)}],
 est=new Set([r.t.iz]),svoj=t=>!est.has(t.iz)&&Math.abs(t.zalp-r.t.zalp)<1e-6;for(const q of vse)if(svoj(q.t)){est.add(q.t.iz);puti.push({iz:q.t.iz,tochki:put(q.t)})}if(luch){for(const[w,t]of sled)if(w.vlad===kto&&svoj(t)){const L=luch(S,P,S.doma[w.izId],0,0,c.d.id,{...w,cel:c.d.id,svoi:[]});if(L.dom===
 c.d.id){est.add(t.iz);puti.push({iz:t.iz,tochki:[...put(t),...L.tochki.slice(1)]})}}}return{...pusto,strelyali:puti.map(q=>q.iz),puti}}return{shag,itog}}export const snimok=(S,r)=>({doma:S.doma.map(d=>({id:d.id,x:d.x,y:d.y,r:r(d),tip:d.tip,vlad:d.vlad}))});;(globalThis.__sb||(globalThis.__sb={}))["9\
-7d417c"]=1;
+d5ce8d"]=1;
