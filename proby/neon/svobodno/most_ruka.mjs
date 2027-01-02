@@ -30,3 +30,6 @@ export const svoiOkna = b => { if (process.env.ODNO) return b; const n = b.newCo
   c.newPage = async () => { if (!s) { const p = await np(), q = await c.newCDPSession(p); id = (await q.send('Target.getTargetInfo')).targetInfo.browserContextId; await q.detach(); s = await b.newBrowserCDPSession(); return p; }
     const [p] = await Promise.all([c.waitForEvent('page'), s.send('Target.createTarget', { url: 'about:blank', browserContextId: id, newWindow: true })]); if (o && o.viewport) await p.setViewportSize(o.viewport); return p; };
   return c; }; return b; };
+// Закрытие без падения: подменённый файл ещё качается (route.fetch), а тест уже закрыл страницу — Node падал после зелёных проверок (svob_perehody на CI, 02.01).
+// Перед закрытием контекста снимаем подмены: их хвосты больше не ошибка. Ошибки самой игры и проверок это не прячет. Зови сразу после launch.
+export const tihoZakryt = b => { const n = b.newContext.bind(b); b.newContext = async o => { const c = await n(o), z = c.close.bind(c); c.close = async q => { for (const p of c.pages()) await p.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {}); await c.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {}); return z(q); }; return c; }; return b; };
