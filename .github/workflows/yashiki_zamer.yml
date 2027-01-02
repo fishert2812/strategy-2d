@@ -13,15 +13,20 @@ concurrency:
   cancel-in-progress: true
 jobs:
   zamer:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: e8e9617e76ba685cef705380292d8401443f7d61
+          sparse-checkout: proby/neon
+      - uses: actions/checkout@v4
+        with:
+          path: z
           sparse-checkout: zamer
       - run: |
-          npm i --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
-          export PW=$PWD/node_modules/playwright/index.mjs
-          U=https://fishert2812.github.io/strategy-2d/neon/svobodno/
-          timeout 400 node zamer/bag_zhivoj.mjs $U
+          cp z/zamer/hranit_*.mjs proby/neon/svobodno/; google-chrome --version; npm i --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
+          export PW=$PWD/node_modules/playwright/index.mjs CHROME=/usr/bin/google-chrome
+          python3 -m http.server 8390 --bind 127.0.0.1 --directory proby >/dev/null 2>&1 &
+          sleep 2; U=http://127.0.0.1:8390/neon/svobodno/
+          timeout 200 node proby/neon/svobodno/hranit_prezhnij.mjs $U прежний | grep -v '  ок'; timeout 200 node proby/neon/svobodno/hranit_novyj.mjs $U новый | grep -v '  ок'
