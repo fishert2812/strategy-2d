@@ -30,6 +30,7 @@ export function sozdat(K) { // K: S(), P(), zvuk(imya, f0, f1, dl, gr, vid, pauz
     mash(c) { const C = M(); if (!C || !st) return null; const m = st.mash[c.id], v = st.vdoh[c.id]; let k = 1, a = 0;
       if (m) { const f = m.t / m.T, s = Math.sin(Math.PI * f); if (m.vid === 'vydoh') k = 1 + (C.vydoh.shchit_r - 1) * s; else { k = 1 - (1 - C.osada.shchit_r) * s; a = C.osada.drozh * (1 - f); } } // выдох — оболочка расходится и садится; осада — вздрагивает и сжимается
       if (c.tip === 'hq' && c.vlad === 2) { const q = st.ser[c.id], S = K.S(); if (q && S && S.t - q.t < C.ostatok.drozh_s) a = Math.max(a, C.ostatok.drozh * (1 - Math.max(0, q.ost) / q.n0)); if (v && v.on) a = Math.max(a, C.vdoh.drozh); } // дрожит сильнее к нулю; «Вдох» — дрожит весь подлёт
+      if (K.udar && K.udar(c.id)) a = Math.max(a, C.vdoh.drozh); // последний удар: дрожит и моё Ядро
       if (k === 1 && !a) return null; if (!K.drozh()) a = 0; return { k, dx: (Math.random() - 0.5) * 2 * a, dy: (Math.random() - 0.5) * 2 * a }; },
     vid: () => st ? { ...st.sch, osada: st.sch.osada.slice(), okno: !!st.okno, vdohNa: Object.keys(st.vdoh).filter(k => st.vdoh[k].on).length, mash: Object.keys(st.mash).length } : null,
     sbros() { st = null; },
