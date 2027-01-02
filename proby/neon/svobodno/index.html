@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Neon">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#070818">
-<link rel="manifest" href="manifest.webmanifest">
+<script>if (navigator.standalone !== false || window.Capacitor) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">'); /* Safari на iPhone запоминает первое описание ярлыка и замены уже не видит (замер в симуляторе 02.01): там его ставит hranit.js, вместе с прогрессом */</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Neon — свободный выстрел</title>
@@ -668,6 +668,7 @@ pauza2/pauza_ik/squares-four.svg
 pocherk.js
 polya_vdvoem.json
 perenos.js
+hranit.js
 posylka.js
 pricel.js
 pricel_yadra.js
