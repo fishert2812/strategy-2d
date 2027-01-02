@@ -189,6 +189,7 @@ body:has(#slovo.vidno) #podskazka { visibility: hidden; } /* класс, не [s
 #smajly { position: fixed; left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 16px); display: none; justify-content: space-between; z-index: 6; pointer-events: none; transition: opacity 0.2s; }
 #smajly span { display: flex; gap: 6px; pointer-events: auto; }
 body.onl #smajly { display: flex; } body.onl #menu.on ~ #smajly { display: none; } #smajly.zhdi { opacity: 0.5; }
+@media (max-width: 400px) { #smajly { align-items: flex-end; } #smajly span { flex-direction: column; } } /* узкий экран: парами в столбик у края, в ряд они ложились на своё Ядро и планеты рядом с ним */
 #smajly button { width: 48px; height: 48px; padding: 0; border-radius: 24px; font-size: 26px; line-height: 48px; background: rgba(5, 4, 20, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); -webkit-tap-highlight-color: transparent; }
 .pulse { animation: pulse 1.2s ease-in-out infinite; } @keyframes pulse { 50% { opacity: 0.65; } }
 .smajl { position: fixed; z-index: 8; font-size: 44px; pointer-events: none; transform: translate(-50%, -50%); animation: smajlV 1.8s ease-out forwards; filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.6)); }
