@@ -1,6 +1,6 @@
 // Прогресс не пропадает сам (АРИЗ design/sohranenie_0201/ariz_hranit.md). Три пути пропажи, каждый повторён на живой игре 02.01:
 // 1. Играл по другой нашей ссылке. Все они на одном сайте, но память у каждой под своей приставкой (sv_, sv_proba3_, sv_pr12_): открыл основную — поход с нуля.
-//    При запуске смотрим записи соседних ссылок и берём лучшее по каждому бою, тем же сведением, что у переноса (perenos.js). Чужие записи только читаем.
+//    При запуске смотрим записи соседних ссылок. Здесь пусто — берём лучшее молча. Здесь уже свой поход — один раз спрашиваем: поход соседа может быть старым, брошенным до сброса. Чужие записи только читаем.
 // 2. Память сайта потеряна или испорчена, а база браузера цела: рядом лежит копия в IndexedDB, своя у каждой приставки.
 // 3. Сброс прогресса — воля игрока: у него новый номер поколения (neon_hran.pok), прежняя копия и соседи его не отменят.
 import { sobrat, razobrat, svesti, zapisat, pusto, nachatye } from './perenos.js';
@@ -18,16 +18,24 @@ export function mestoPoPobedam(b, zv) {
   if (!m) return null; if (m.uroven < 5) return { ...m, proigr: 0, vBloke: 0, boss: 0 };
   const strazh = m.blok % 3 === 0 && !zv['с' + m.blok / 3] ? m.blok / 3 : 0; return { blok: m.blok + 1, uroven: 0, proigr: 0, vBloke: 0, boss: strazh };
 }
+function chistit(ls, s) { // чужая строка → что из неё годится этому телефону
+  const o = s && razobrat(s); if (!o) return null;
+  const b = mestoPoPobedam(o.neon_blok, o.neon_zv_urovni || {}); if (!rovno(b, o.neon_blok)) delete o.neon_lestnica; if (b) o.neon_blok = b; else delete o.neon_blok;
+  if (!pusto(ls)) { delete o.neon_seriya; delete o.neon_merka; if (o.neon_bez) { delete o.neon_bez.seriya; delete o.neon_bez.vkl; } } return o;
+}
 // Взять лучшее из чужой строки прогресса s. true — что-то записано. Ничего нового — не пишем ни знака.
 export function vzyat(ls, s, svoya) {
-  const o = s && razobrat(s); if (!o) return false; const pust = pusto(ls);
-  const b = mestoPoPobedam(o.neon_blok, o.neon_zv_urovni || {}); if (!rovno(b, o.neon_blok)) delete o.neon_lestnica; if (b) o.neon_blok = b; else delete o.neon_blok;
-  if (!pust) { delete o.neon_seriya; delete o.neon_merka; if (o.neon_bez) { delete o.neon_bez.seriya; delete o.neon_bez.vkl; } }
+  const o = chistit(ls, s); if (!o) return false;
   const n = svesti(ls, o); if (!SCHITAEM.some(k => n[k] && !rovno(n[k], json(ls.getItem(k)))) && !(n.neon_blok && !ls.getItem('neon_blok'))) return false;
   const nach = nachatye(ls, n.neon_blok); if (svoya) for (const k in n) ls.setItem(k, JSON.stringify(n[k])); /* своя копия при полной памяти живёт до закрытия вкладки (proba.js), а в базе остаётся */ else if (!zapisat(ls, o)) return false; for (const k of nach) ls.removeItem(k); return true; // начатый бой с прежнего места продолжать нечем
 }
 export const sosedi = (L, svoya) => Object.keys(L).map(k => (SOSED.exec(k) || [])[1]).filter(p => p && p !== svoya);
 const vidSoseda = (L, p) => ({ getItem: k => Object.prototype.hasOwnProperty.call(L, p + k) ? L[p + k] : null });
+// Что у соседа s есть сверх здешнего: { boev — его побед, novye — есть бои, которых здесь нет, rezhimy — больше сыграно в других режимах, nach — место уйдёт из-под начатого здесь боя, skolko — сколько у него всего сыграно }
+export function chtoUSoseda(ls, s) {
+  const o = chistit(ls, s); if (!o) return null; const g = k => json(ls.getItem(k)) || {}, zv = o.neon_zv_urovni || {}, tut = g('neon_zv_urovni'), R = o.neon_rezhimy || {}, tR = g('neon_rezhimy'), p = z => (z || {}).partij || 0;
+  return { boev: boev(zv), novye: Object.keys(zv).some(k => !tut[k]), rezhimy: p(o.neon_bez) > p(g('neon_bez')) || Object.keys(R).some(k => p(R[k]) > p(tR[k])), nach: nachatye(ls, svesti(ls, o).neon_blok).length > 0, skolko: boev(zv) + p(o.neon_bez) + Object.values(R).reduce((a, z) => a + p(z), 0) };
+}
 const boev = o => Object.keys(o || {}).length, pokolenie = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Значок на экране «Домой». iPhone даёт ему свою память: поставил игру — поход с нуля (замер в симуляторе 02.01). Поэтому адрес, который iPhone запоминает
@@ -52,8 +60,8 @@ export function znachok(ls, dok = document) {
 const baza = () => new Promise(ok => { try { const q = indexedDB.open(BD, 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch (_) { ok(null); } });
 const delo = (b, vid, f) => new Promise(ok => { try { const t = b.transaction('k', vid), q = f(t.objectStore('k')); t.oncomplete = () => ok({ r: q.result }); t.onerror = t.onabort = () => ok(null); } catch (_) { ok(null); } }); // null — не вышло, { r } — вышло
 
-// c: { ls — память с приставкой, L — та же память как есть, P — приставка, zhdu_ms — сколько ждать копию при запуске }
-export function sozdat({ ls, L, P, zhdu_ms = 1500 }) {
+// c: { ls — память с приставкой, L — та же память как есть, P — приставка, zhdu_ms — сколько ждать копию при запуске, sprosit({ boev, rezhimy, nach }) → true — игрок согласен взять поход соседа; нет её — сейчас не спрашиваем }
+export function sozdat({ ls, L, P, zhdu_ms = 1500, sprosit = null }) {
   let b = null, bylo = '', pishem = false, otkr = false;
   const svoi = () => Object.keys(L).filter(k => k.startsWith(P + 'neon_') && !NE_V_KOPIYU.test(k.slice(P.length))), metka = () => json(ls.getItem(KL)) || null, sbrosKogda = () => (json(ls.getItem('neon_sbros_kopiya')) || {}).t || 0;
   const otpechatok = () => ['neon_zv_urovni', 'neon_vremya_urovni', 'neon_oc_urovni', 'neon_blok', 'neon_bez', 'neon_rezhimy', 'neon_sohr', 'neon_bez_boj', 'neon_yazyk', 'neon_tiho', 'neon_bez_drozhi', KL].map(k => ls.getItem(k)).join('|');
@@ -63,6 +71,17 @@ export function sozdat({ ls, L, P, zhdu_ms = 1500 }) {
     if (!otkr || pishem || !metka() || window.__bezPamyati === 1) return; const o = otpechatok(); if (o === bylo || !est() && !metka().sbros) return;
     const vse = {}; for (const k of svoi()) vse[k.slice(P.length)] = ls.getItem(k.slice(P.length)); const z = { pok: metka().pok, kogda: Date.now(), s: sobrat(ls), vse }; pishem = true;
     try { b = b || await otkryt(); if (b && await delo(b, 'readwrite', s => s.put(z, P))) bylo = o; else b = null; } finally { pishem = false; } // не легло — через 3 с ещё раз
+  }
+  // Ответы игрока о соседях лежат в метке: neon_hran.sos = { приставка: true — согласен, число — отказался, когда у соседа было столько сыграно }. Сброс их стирает.
+  async function uSosedej() {
+    if ((metka() || {}).sbros || /^sv_pr\d+_$/.test(P)) return ''; // проба PR начинается с чистого листа: на ней смотрят и первый запуск
+    const pust = pusto(ls), vopr = []; let r = ''; const otvet = (p, v) => { const m = metka(); if (m) ls.setItem(KL, JSON.stringify({ ...m, sos: { ...m.sos, [p]: v } })); };
+    for (const p of sosedi(L, P)) { const s = sobrat(vidSoseda(L, p)), x = chtoUSoseda(ls, s), bylo = ((metka() || {}).sos || {})[p]; if (!x) continue;
+      if ((pust || bylo === true) && !x.nach) { if (vzyat(ls, s)) r = 'sosed'; if (bylo !== true) otvet(p, true); }
+      else if ((x.novye || x.rezhimy) && !(x.skolko <= bylo)) vopr.push({ p, s, ...x }); } // отказ держится, пока сосед стоит на месте
+    if (!vopr.length || !sprosit || !metka()) return r; // ответ записать некуда — не спрашиваем, иначе спросим каждый запуск
+    const da = await sprosit({ boev: Math.max(...vopr.map(x => x.boev)), rezhimy: !vopr.some(x => x.novye), nach: vopr.some(x => x.nach) });
+    for (const x of vopr) { if (da && vzyat(ls, x.s)) r = 'sosed'; otvet(x.p, da ? true : x.skolko); } return r;
   }
   const novoe = () => ls.setItem(KL, JSON.stringify({ pok: pokolenie(), sbros: 1, t: sbrosKogda() }));
   return { pisat,
@@ -79,7 +98,7 @@ export function sozdat({ ls, L, P, zhdu_ms = 1500 }) {
         if (otkr && !metka()) ls.setItem(KL, JSON.stringify({ pok: k && k.pok || pokolenie() }));
         const z = k && metka() && k.pok === metka().pok && razobrat(k.s); if (z && boev(z.neon_zv_urovni) > boev(json(ls.getItem('neon_zv_urovni')))) otkr = false; // вернуть не вышло: копия богаче, её бережём
         soZnachka(ls);
-        if (!(metka() || {}).sbros && !/^sv_pr\d+_$/.test(P)) /* проба PR начинается с чистого листа: на ней смотрят и первый запуск */ for (const p of sosedi(L, P)) if (vzyat(ls, sobrat(vidSoseda(L, p)))) r = r || 'sosed';
+        r = await uSosedej() || r;
       } catch (_) {} // сбой хранения не должен закрыть вход в игру
       const zn = znachok(ls), t = () => { pisat().catch(() => {}); try { zn.svezhij(); } catch (_) {} }; t(); setInterval(t, 3000); addEventListener('pagehide', t); document.addEventListener('visibilitychange', () => { if (document.hidden) t(); });
       return r;
