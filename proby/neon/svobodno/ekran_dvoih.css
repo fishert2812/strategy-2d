@@ -25,3 +25,6 @@
 .dv .pl { position: absolute; border-radius: 16px; background: rgba(120, 170, 220, .13); box-shadow: inset 0 0 0 1.5px rgba(160, 215, 245, .38); animation: dvpl .3s both; } .dv button.pl.zvd { animation: dvzv 1.2s ease-in-out 1; } .dv .pl.tus { background: rgba(120, 170, 220, .06); box-shadow: inset 0 0 0 1px rgba(160, 205, 240, .16); } @keyframes dvpl { from { opacity: 0; } } @keyframes dvzv { 50% { background: rgba(160, 225, 250, .32); } }
 .dv .vo { position: absolute; left: 32px; right: 32px; height: 24px; text-align: center; font-size: 19px; line-height: 24px; font-weight: 650; } .dv .vo.pb { color: #8fe0f2; font-size: 28px; font-weight: 700; line-height: 30px; height: 30px; margin-top: -6px; } /* «Победа» у выигравшего, цветом своей сети */
 @media (prefers-reduced-motion: reduce) { .dv *, .dv { animation: none !important; } }
+
+/* зеркальный край поля на картинке: светлая струна, как в бою */
+.dv .zk { position: absolute; width: 3px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px 1px currentColor; opacity: .95; pointer-events: none; animation: dvpl .3s both; } .dv .pl.tus ~ .zk { opacity: .45; }
