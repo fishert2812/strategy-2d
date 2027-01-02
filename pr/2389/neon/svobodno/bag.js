@@ -34,4 +34,4 @@ const r=sn.getBoundingClientRect();met=[(e.clientX-r.left)/r.width,(e.clientY-r.
 const vv=window.visualViewport,na=f=>{for(const q of[vv,window])if(q)q[f]("resize",razlozhit);if(vv)vv[f]("scroll",razlozhit)};na("addEventListener");const t=setInterval(()=>{if(!gotovo&&(!shtorka.isConnected||shtorka.id==="menu"&&!shtorka.classList.contains("on")))zakryt()},300);L.konec=()=>{na("re\
 moveEventListener");clearInterval(t)};razlozhit()}const izIgry=r=>{const k=r.V.el.closest(".rz");return{holsty:[...k.querySelectorAll(":scope > canvas")],sloi:[...k.querySelectorAll(".rz-cisla")],polosy:[...k.querySelectorAll(".rz-verh")],gde:r.bez?"без прицела":"другая игра",S:r.
 S}};document.head.append(Object.assign(document.createElement("style"),{textContent:STIL}));document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('.pzf [data-m="bag"]');if(b)otkryt(b)});return{otkryt,shag,imya:T.knopka,otkryto:()=>!!L}};(globalThis.__sb||(globalThis.__sb={}))["\
-298ac31"]=1;
+2444a33"]=1;
