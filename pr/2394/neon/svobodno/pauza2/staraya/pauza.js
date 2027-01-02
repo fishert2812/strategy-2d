@@ -1,1 +1,1 @@
-export*from"../../pauza.js?b=a0cdc4b";;(globalThis.__sb||(globalThis.__sb={}))["a0cdc4b"]=1;
+export*from"../../pauza.js?b=5da6388";;(globalThis.__sb||(globalThis.__sb={}))["5da6388"]=1;
