@@ -566,7 +566,7 @@ body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.i
 // и на телефоне, где уже открыта лаборатория (?lab=1 или ручные галочки: телефоны Романа и Давида). Ключи игрока (drug, pobej, drug_id, perenos, ot, метки рекламы) не трогаем.
 // Новый служебный ключ вписать в SLUZH, ключ игрока — в IGROKU: сторож svob_chas_gotovnost краснеет, если код читает ключ, которого нет ни там, ни там.
 (function () { var SLUZH = 'bot chisto dom3 etalon final imena intro iskra karty kmax medlenno nachalo nebo nyrok opyty polya portal pristrel profil pryamo puls pz recept seed set skorost sochno strazh svyaz test utro vhod vid volna vspyshka zaderzhka zakon zakon_novyj zamer'.split(' '),
-    IGROKU = 'b bylo drug drug_id i im imya kopiya lab ot pobej posylka v'.split(' ');
+    IGROKU = 'b bylo drug drug_id i im imya kopiya lab ot pobej posylka v zvezda'.split(' ');
   window.__adres = { sluzh: SLUZH, igroku: IGROKU, svoj: false, ubrano: [] };
   try { var svoj = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /\/pr\/\d+\//.test(location.pathname) || localStorage.getItem('neon_lab') === '1'; window.__adres.svoj = svoj; if (svoj) return;
     var q = new URLSearchParams(location.search), ubr = SLUZH.filter(function (k) { return q.has(k); }); if (!ubr.length) return;
