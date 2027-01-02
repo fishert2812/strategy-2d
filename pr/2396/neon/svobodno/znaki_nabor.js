@@ -7,4 +7,4 @@ export const KONTUR={"crown":["M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 
 2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16"],"shield":["M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"],"otskok":["M4 3L19 12L5 20.4","M12.5 21.5L4.6 20.7L\
 7.6 13.4"]};export function risunok(g,w,imya,tolsh,zalit){g.scale(w/24,w/24);g.translate(12,12);g.scale(.86,.86);g.translate(-12,-12);g.strokeStyle=g.fillStyle="#fff";g.lineWidth=tolsh;g.lineCap=g.lineJoin="round";for(const p of KONTUR[imya]){const q=new Path2D(p);if(zalit)g.fill(q);g.stroke(q)}}export function glyba(g,w,K){
 g.scale(w/24,w/24);const q=new Path2D(KONTUR.hexagon[0]);g.fillStyle=K.telo;g.fill(q);g.save();g.clip(q);g.fillStyle=K.gran;g.beginPath();g.moveTo(3,7);g.lineTo(12,12);g.lineTo(21,7);g.lineTo(12,1.5);g.fill();g.restore();g.strokeStyle=K.kraj;g.lineWidth=K.tolsh;g.lineJoin="round";g.stroke(q)};(globalThis.
-__sb||(globalThis.__sb={}))["ee7c35b"]=1;
+__sb||(globalThis.__sb={}))["5989cc3"]=1;
