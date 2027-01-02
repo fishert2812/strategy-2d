@@ -111,6 +111,8 @@ export function sozdat({ D, vkl }) { // D — neon.json; vkl() — включе�
     if (!zapisat(ls, o)) return 'polna'; for (const k of nach) ls.removeItem(k); api.vzyato = true; /* main.js: уходя со страницы, начатый бой обратно не пишем */ return 'ok';
   }
   const api = { vkl, sobrat: () => sobrat(ls), ssylka, vzyat, vzyato: false,
+    // Поход с другой нашей ссылки (hranit.js): здесь уже играли, поэтому решает игрок. rezhimy — боёв похода там не больше, больше сыграно в других режимах
+    sosed: async ({ boev, rezhimy, nach }) => await okno([T('sosed'), ...(rezhimy ? [T('sosed_rezhimy')] : [`${T('tam')} ${tx(D.tekst, 'perenos.boev', { n: boev, iz: KLYUCHI.length })}`, `${T('zdes')} ${chto()}`]), [T('luchshee'), 'tih'], ...(nach ? [[T('nachatyj'), 'vazh']] : [])], [['da', T('vzyat')], ['net', T('net')]]) === 'da',
     async prinyat() { // при запуске, до первого чтения прогресса; ссылка из строки адреса убирается сразу
       addEventListener('hashchange', () => { if (vkl() && location.hash.startsWith(METKA)) location.reload(); });
       const adres = (q, hash = '') => { const s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + hash); }; // q.size есть не в каждом Safari

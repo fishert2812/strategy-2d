@@ -1,0 +1,36 @@
+# Постоянная ссылка версии 4.0: …/strategy-2d/pr/v4/neon/svobodno/ . В ветку claude/v4-vypusk пишет только тред выпуска: ставит её на точный sha сборки после «да» координатора.
+# Копия ложится на склад (ветка web-proby), web_proby.yml выкладывает её, когда сайт свободен, как пробы PR. Основную игру не трогает.
+name: web_v4
+on:
+  push:
+    branches: [claude/v4-vypusk]
+concurrency:
+  group: web-v4
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: write # позвать web_proby.yml
+jobs:
+  web_v4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # номер версии считается по истории
+      - env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            rm -rf out/sklad; git clone -q --depth 1 -b web-proby "$URL" out/sklad
+            bash tools/web/pr_sborka.sh v4 "$SHA" out/sklad
+            git -C out/sklad add -A
+            git -C out/sklad diff --cached --quiet && break
+            git -C out/sklad -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "4.0 ${SHA:0:7}"
+            git -C out/sklad push -q "$URL" web-proby && break
+            [ "$i" = 6 ] && { echo "не удалось положить 4.0 на склад за 6 попыток"; exit 1; }
+            sleep $((3 + RANDOM % 6)) # опередила проба PR
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/web_proby.yml/dispatches" -f ref=main

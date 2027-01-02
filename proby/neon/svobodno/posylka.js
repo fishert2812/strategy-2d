@@ -151,6 +151,11 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   // Отзыв: оценка 1–5 и слова под замком (zamok.js). Лежит в запасе телефона, пока сборщик не ответил «получил»
   async function otzyv(o) { if (!mozhno || !OZ) return null; const t = Date.now(), slova = o.slova ? await zakryt(OZ.klyuch, String(o.slova).slice(0, OZ.znakov)) : null, m = { v: c.D.versiya, id, t, vid: 'otzyv', ocenka: o.ocenka | 0, boev: +ls.getItem('neon_doigral') || 0, yazyk: String(o.yazyk || '').slice(0, 5), ...metka, ...(slova ? { slova } : {}) };
     vZapas(t, 'otzyv', m); return m; }
+  // «Нашёл ошибку» (bag.js): снимок с меткой и письмо со словами и данными. Оба в запасе, пока сборщик не ответил «получил». true — ушло; 'pozzhe' — связи нет, уйдёт само; false — слать нельзя
+  async function bag(o) { const B = c.D.bag; if (!mozhno || !B) return false; const t = Date.now(), slova = o.slova ? await zakryt(c.D.otzyv && c.D.otzyv.klyuch, o.slova.slice(0, B.znakov)).catch(() => null) : ''; if (slova === null) return false;
+    const m = { v: c.D.versiya, id, t, vid: 'bag', gde: o.gde, met: o.met, slova, yazyk: o.yazyk, ua: navigator.userAgent.slice(0, 140), otchet: String(o.otchet).slice(-B.otchet_max), pole: o.pole, iskry: o.iskry, log: o.log }, dlina = () => new TextEncoder().encode(JSON.stringify(m)).length; for (const k of ['log', 'pole', 'iskry']) if (dlina() > B.pismo_max) delete m[k];
+    let z = zapas(); if (o.kadr) z = zapasDobavit(z, K, tr(t, 'kadr'), { t, vid: 'bag', kadr: o.kadr }, 0); zapasV(zapasDobavit(z, K, tr(t, 'bag'), m, 0)); vse();
+    for (let i = 0; i < K.zhdat_s * 5; i++) { await new Promise(ok => setTimeout(ok, 200)); const q = zapas().filter(x => x[1].t === t); if (!q.length || q.every(x => x[2])) return true; } return zapas().some(x => x[1].t === t) ? 'pozzhe' : false; }
   // «Выход»: игру свернули или закрыли — одна короткая запись о том, где игрок был и после чего ушёл. Кто расскажет, даёт main.js (vyhodKto).
   // Запись лежит в своей коробке neon_vyhod (не в запасе партий: мест у партий не занимает, в счёт пачки не идёт) и сама связь не открывает:
   // едет, когда связь открылась по другой причине (пачка партий при сворачивании, запуск игры, отчёт), и лежит, пока сборщик не ответил «получил».
@@ -162,5 +167,5 @@ export function sozdatPosylku(c) { // c: { D, Q, OT }
   const vyhodVOchered = () => { for (const m of vyhZ()) if (!ochered.some(y => y[1] === m || (y[1].vid === 'vyhod' && y[1].t === m.t && y[1].n === m.n))) ochered.push([tr(m.t, 'vyhod'), m]); };
   if (mozhno && K.hranit) { const ujti = zakryli => { if (!ushel || !zakryli) vyhod(); ushel = true; if (neposl().length || kadry.length) vse(); }; document.addEventListener('visibilitychange', () => { if (document.hidden) ujti(false); else ushel = false; }); window.addEventListener('pagehide', () => ujti(true)); } // игру свернули или закрыли: успеть отдать пачку
   if (mozhno && K.hranit && zapas().length) setTimeout(() => { otpravit(true); setTimeout(povtor, 2500); }, K.start_s * 1000);
-  return { partiya, oshibka, otchet, otzyv, doigral: () => +ls.getItem('neon_doigral') || 0, tik, nash, hvost: SK.hvost, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1, vyhod, vyhodKto, vyhody: () => vyhZ() };
+  return { partiya, oshibka, otchet, otzyv, bag, doigral: () => +ls.getItem('neon_doigral') || 0, tik, nash, hvost: SK.hvost, nachalo: SK.nachalo, id, mozhno, povtor, zapas, zapusk, hod1, vyhod, vyhodKto, vyhody: () => vyhZ() };
 }

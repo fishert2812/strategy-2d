@@ -1,11 +1,11 @@
 // test_svob_perehody: переходы между экранами не показывают разобранный экран. Пауза → бой: числа поля скрыты, пока поле растёт, и видны, когда оно встало. Вне паузы поле не едет само (после итога боя встаёт сразу).
 // Съёмка и судьи: /mnt/project-files/design/ekrany_2312/perehody/. АРИЗ: design/neon_dom/ariz_pauza_2312.md. Запуск: node test_svob_perehody.mjs <адрес /neon/svobodno/>; PW — путь к playwright.
 // Галочка sv_pauza2 (пауза слоем над полем): поле в паузе не уменьшается, оно гаснет на месте; числа спрятаны так же. Без галочки тест прежний.
-import { vkl } from './test_pom_galki.mjs';
+import { vkl } from './test_pom_galki.mjs'; import { tihoZakryt } from './most_ruka.mjs';
 // Галочка sv_menyu (меню «вся сеть»): «домой» ведёт в сеть, а не на прежний главный с клетками; номер боя читаем с кнопки «Играть» меню.
 const MENYU = vkl('sv_menyu'), MN = '.mn:not(.zanyat):not([style*="display: none"])';
 const N = vkl('sv_pauza2'), K = N ? '.pzy' : '.pzs', DAL = N ? '.pzyg' : '.pzs [data-m=dalshe]', DOM = N ? '.pzyl[data-m=dom]' : '.pzs [data-m=dom]';
-const { chromium } = await import(process.env.PW), ADRES = process.argv[2], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const { chromium } = await import(process.env.PW), ADRES = process.argv[2], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); tihoZakryt(b);
 let plohih = 0, n = 0; const nado = (da, t, chto) => { n++; if (!da) plohih++; console.log(`  ${da ? 'ok ' : 'ПРОВАЛ'}  ${t}${da || chto === undefined ? '' : ' — ' + JSON.stringify(chto)}`); };
 async function progon(slom) { const bylo = plohih, c = await b.newContext({ viewport: { width: 440, height: 894 }, hasTouch: true, isMobile: true, locale: 'ru-RU', serviceWorkers: 'block' });
   await c.route(/\/neon\.json/, async r => { const o = await r.fetch(), D = JSON.parse(await o.text()); for (const q of D.opyty) if (['sv_pravila17', 'sv_yasno_vid', 'sv_znaki', 'sv_glavnyj'].includes(q.k)) delete q.vykl; else if (['sv_vecher', 'sv_zavtra', 'sv_vspyshka', 'sv_odna_zvezda'].includes(q.k)) q.vykl = true; await r.fulfill({ response: o, body: JSON.stringify(D) }); });
