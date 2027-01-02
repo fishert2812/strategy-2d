@@ -292,7 +292,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
   function obnovitsya() { // у друга версия новее: запоминаем, кто мы в этой игре, обновляемся и входим снова с тем же кодом
     if (obnT) return; if (obnBylo === D.versiya) { zametka = 'sam'; ekran(); return; } // уже обновлялись, а версия та же — сайт ещё не отдал новую: не крутим перезагрузки
     obnT = 1; zametka = 'ya'; ekran(); document.body.dataset.obnov = '1'; const nv = $('novver'); if (nv) nv.remove(); OT.z(MZ.vd, MZ.obnovlyayus); // плашка «Вышел Неон N» не спорит с автообновлением
-    try { localStorage.setItem(OB, JSON.stringify({ rol, kod, b: brI, drug: LB.drug(), ot: D.versiya, t: Date.now() })); } catch (_) {} setTimeout(() => c.obnovit(), 400); }
+    try { localStorage.setItem(OB, JSON.stringify({ rol, kod, b: brI, drug: LB.drug(), ot: D.versiya, t: Date.now() })); } catch (_) {} setTimeout(async () => { if (await c.obnovit() !== false) return; obnT = 0; delete document.body.dataset.obnov; try { localStorage.removeItem(OB); } catch (_) {} zametka = 'sam'; ekran(); }, 400); /* сайт не ответил: не стоим на «обновляем», даём кнопку (круг 2) */ }
   function posleObnov() { let z0 = null; try { z0 = JSON.parse(localStorage.getItem(OB) || 'null'); localStorage.removeItem(OB); } catch (_) {}
     if (!z0 || Date.now() - z0.t > O.obnov_s * 1000) return false; obnBylo = z0.ot; OT.z(MZ.vd, MZ.obnovilsya, z0.ot + '→' + D.versiya); if (z0.rol === 'h') LB.snova(z0.kod, z0.b, z0.drug); else LB.vojti(z0.kod, z0.b, z0.drug); return true; }
   function ozhit() { // развернул игру: телефон в фоне мог молча порвать обе дороги — строим их заново и сразу говорим другу
