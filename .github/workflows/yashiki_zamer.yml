@@ -24,5 +24,4 @@ jobs:
           npm i --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
           export PW=$PWD/node_modules/playwright/index.mjs
           U=https://fishert2812.github.io/strategy-2d/neon/svobodno/
-          H='[{"url":"wss://broker.hivemq.com:8884/mqtt"}]'; S=https://fishert2812.github.io/strategy-2d/pr/2389/neon/svobodno/
-          for k in 1 2 3; do for q in "NOVAYA $U" "PREZHNYAYA $S"; do set -- $q; echo "== HIVEMQ $1"; BEZ_PR=1 DOLGO=12 timeout 200 node zamer/igra_dvoe.mjs $2 3 "$H" || true; done; done
+          timeout 400 node zamer/bag_zhivoj.mjs $U
