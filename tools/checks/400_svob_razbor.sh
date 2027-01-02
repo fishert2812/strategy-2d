@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # svob_razbor (test_svob_razbor): «Продержись» ждёт первого выстрела, из финала есть выход, «Игры» не срезаны, знак закона говорит, сеть встаёт на пройденный бой.
-# вес: 140
+# вес: 160
 # Самопроверка внутри теста: без ожидания часы идут сами. АРИЗ: design/razbor_0201/ariz_pochinki.md
 set -u
 . "$(dirname "${BASH_SOURCE[0]}")/../check_mode.sh"; run_in fast || exit 0
