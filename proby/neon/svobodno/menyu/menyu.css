@@ -123,5 +123,5 @@
 .mn .kart b{font-size:min(19px,16cqw)}
 /* Телефон на боку: кнопка шириной в весь экран (около 900 точек) — не шире, чем стоймя */
 @media (max-height:600px) and (min-aspect-ratio:1/1){.mn .gl{max-width:420px;margin-left:auto;margin-right:auto}.mn .niz{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.mn .verh{left:max(22px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}}
-/* Низкая карточка (iPhone SE): картинка целиком над словами — раньше нижнюю половину с главным приёмом закрывала подпись (31.12) */
-@media (max-height:760px) and (max-aspect-ratio:1/1){.mn .kart{background-size:auto calc(100% - 82px)!important}.mn .kart::before{background:linear-gradient(to top,#08061a 76px,#08061a00 108px),linear-gradient(90deg,#08061a 4%,#08061a00 26%,#08061a00 74%,#08061a 96%)}}
+/* Кадр игры целиком над словами, на любом экране: нижнюю половину с главным приёмом закрывала подпись, а по ширине карточки кадр не помещался (31.12, 02.01) */
+.mn .kart.ris{background-size:auto calc(100% - 82px)}.mn .kart.ris::before{background:linear-gradient(to top,#08061a 76px,#08061a00 108px),linear-gradient(90deg,#08061a 4%,#08061a00 26%,#08061a00 74%,#08061a 96%)}
