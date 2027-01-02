@@ -3,6 +3,7 @@
 // Встреча: хозяин раз в povtor_ms шлёт договор «lb» { nom, pole, tri, v — чей выбор (0 оба, 1 хозяин, 2 гость), got, kto — кто сменил поле, pa — память пары до сверки }, гость отвечает «lg» { nom, g, vy, sm, pa }. Правда о договоре у хозяина, повтор закрывает потерю письма.
 // c: { K — onlajn.dvoih, yaz, SCH, DR, polya — { novoe(sygrannye, ne), troe(sygrannye), najti(ключ) }, rol, kod, idet, skryt — страница не видна, shli(письмо), nachat(ключ), pozvat(код, ящик), voiti(код, ящик, сразу), razojtis(), dom(), slat() → 'da' | 'net', svyaz — { est, net, mayak, versiya }, zovi(id, слово), solo(), storozh(зов | null), zvon(имя), zapis(…), znak(вид) }
 import { sozdat as sozdatEkran } from './ekran_dvoih.js';
+import { svAvtor, kamenXY } from './sim.js';
 import { sozdat as sozdatSpisok, plashka } from './ekran_s_kem.js';
 export function sozdat(c) {
   const K = c.K, T = () => performance.now() / 1000, S = c.SCH, D = c.DR; let E = null, N = null, PL = null, gruzT = null;
@@ -15,7 +16,9 @@ export function sozdat(c) {
   const naMeste = () => !!V && V.byl && !V.ushel && T() - V.zhiv < K.tiho_s, pamyat = () => S.segodnya(drug);
   // поле для экрана: своё Ядро внизу у обоих — поле само на себя повёрнуто
   const pole = k => { const p = c.polya.najti(k); if (!p) return null; const x0 = p.yadro || 0, d = [[x0, -6.4, 'hq', null, 1, .95], [-x0, 6.4, 'hq', null, 2, .95]]; for (const [x, y, tip, n, zerk, vl] of p.doma) { d.push([x, y, tip, n, vl || 0, .62]); if (zerk) d.push([-x, -y, tip, n, vl ? 3 - vl : 0, .62]); }
-    return { doma: d.map(([x, y, tip, n, vlad, r]) => ({ x, y, r, vlad, znak: c.znak(tip), chislo: n == null ? undefined : n })) }; };
+    const sv = svAvtor(p.sv, c.D && c.D.svob ? c.D : null), CP = c.D && c.D.svob ? c.D.svob : null; // вещи поля те же, что встанут в бою (sim.js): камни на местах начала боя, порталы парами, зеркальные края
+    return { doma: d.map(([x, y, tip, n, vlad, r]) => ({ x, y, r, vlad, znak: c.znak(tip), chislo: n == null ? undefined : n })), shir: CP ? c.D.pole.shir : 9,
+      kamni: sv.kamni.map(k => ({ ...kamenXY(k, 0), r: k.r })), portaly: sv.portaly.map(q => ({ x: q.x, y: q.y, r: CP ? CP.portal.r : .55, cvet: CP ? CP.vid.portal[q.cv || 0] : '#7dffb0', znak: c.znak('portal') })), zerkala: sv.zerkala.map(z => ({ s: z.s, y0: z.y0, y1: z.y1 })), cvetZ: CP ? CP.zerkala.cvet : '#cfd3ff' }; };
   const novoe = ne => c.polya.novoe(pamyat().po, ne);
 
   function sostoyanie() { const p = pamyat(), im = drug ? imyaDr(drug) : '', o = { imya: im, schet: drug ? V && T() < V.cifraT ? V.bylo : p.s : null, iskry: drug ? V && T() < V.cifraT ? V.iskBylo : S.iskry(drug) : null, igra: null, kod: c.kod(), oboim: !p.v, bez_imeni: D.bezImeni() }, est = naMeste(), sv = c.svyaz(), isk2 = a => a && (a[0] ? { chi: 'ya', n: a[0] } : a[1] ? { chi: 'drug', n: a[1] } : null), st = (s, d = {}) => { const q = { ...o, s, ...d }; q.iskry = isk2(q.iskry); if (s === 'P2' && q.knopka === 'predlozhit') { delete q.knopka; q.predlozhit = true; } return q; }; // экран ждёт искры у победившего последним и свою кнопку «Предложить поле»
@@ -97,7 +100,7 @@ export function sozdat(c) {
   function vojti(kod, b, id, srazu = false) { V = zov = null; ekr = 'dv'; drug = id || ''; c.voiti(kod, b, srazu); ssyl = { id: drug }; nachatV(); pokazat(); }
 
   const A = {
-    gotovo: gruz, otkryt: () => !!ekr, pole(k) { moePole = k; pokazat(); }, // pole — для проверки вида: показать именно это поле
+    gotovo: gruz, otkryt: () => !!ekr, pole(k) { moePole = k; pokazat(); }, tela: () => E && E.tela ? E.tela() : [], // pole — для проверки вида: показать именно это поле
      naMeste, est: () => !!(V && V.byl), pokazat: () => { byloVid = ''; pokazat(); }, sost: () => ({ ekr, drug, V, zov, zv, stuk, ssyl, vid: ekr === 'dv' ? sostoyanie() : null }), drug: () => drug,
     menu() { ekr = 'dv'; if (!c.rol()) { drug = S.posl() && imyaDr(S.posl()) ? S.posl() : (D.spisok().sort((a, b) => b.v - a.v)[0] || {}).id || ''; if (drug) S.obnovit(drug); moePole = novoe(moePole); const z = c.storozh(null); if (z) { if (z.komu && imyaDr(z.komu)) { drug = String(z.komu); S.obnovit(drug); } /* ссылка дана этому другу: «Вызвать» его же не гасит её */ c.pozvat(z.kod, z.b); nachatV(); zov = { id: '', t0: T(), otv: '', ssylka: true }; } } pokazat(); }, // моя ссылка ещё жива: ждём друга дальше
     pozvat(id) { this.menu(); if (zov && zov.ssylka && drug === id) return; /* моя ссылка этому же другу жива: ждём его по ней, новый зов её бы погасил */ c.razojtis(); V = zov = null; drug = id; S.obnovit(id); if (D.vSeti(id)) pozvat(); else pokazat(); }, novyj() { this.menu(); if (!(zov && zov.ssylka)) kasSk('novyj'); /* моя ссылка уже у друга и жива: показываем её же, новая её бы погасила */ }, /* меню «вся сеть»: «Позвать друга» сразу открывает нового друга со ссылкой, а не последнего */ vojti,
