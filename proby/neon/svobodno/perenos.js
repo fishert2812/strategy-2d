@@ -6,7 +6,7 @@ import { tx } from './teksty.js';
 import { osnova } from './ssylki.js';
 import { BLOKOV, UROVNEJ } from './blok.js';
 
-const STRAZHEJ = 5, VERS = '1', METKA = '#perenos=', CHASTEJ = 12, DLINA = 20000;
+const STRAZHEJ = 5, VERS = '1', METKA = '#perenos=', CHASTEJ = 12, DLINA = 20000, POLEJ = 400;
 export const KLYUCHI = [...Array.from({ length: BLOKOV * UROVNEJ }, (_, i) => `${Math.floor(i / UROVNEJ) + 1}.${i % UROVNEJ + 1}`), ...Array.from({ length: STRAZHEJ }, (_, i) => 'с' + (i + 1))];
 const cel = (v, ot, d) => Number.isInteger(v) && v >= ot && v <= d, chislo = (v, ot, d) => typeof v === 'number' && Number.isFinite(v) && v >= ot && v <= d;
 const v36 = (v, n) => Math.min(Math.max(0, Math.round(v)), 36 ** n - 1).toString(36).padStart(n, '0'), iz36 = s => /^[0-9a-z]+$/.test(s) ? parseInt(s, 36) : NaN;
@@ -56,6 +56,10 @@ const PROCHEE = {
   neon_zavtra: { god: zavtra, vSsylku: o => ({ ...o, vz: o.vz.map(z => z.k.split('+').map(k => v36(KLYUCHI.indexOf(k), 2)).join('') + v36(z.t, 3) + v36(z.d, 3)).join('') }), izSsylki: o => ({ ...o, vz: String(o.vz).match(/.{10}/g)?.map(z => ({ k: [KLYUCHI[iz36(z.slice(0, 2))], KLYUCHI[iz36(z.slice(2, 4))]].join('+'), t: iz36(z.slice(4, 7)), d: iz36(z.slice(7)) })) || [] }),
     luchshe: (a, b) => { const M = new Map(a.vz.map(z => [z.k, z])); for (const z of b.vz) { const x = M.get(z.k); if (!x || z.t < x.t) M.set(z.k, z); } const p = a.p || (a.d ? null : b.p); return { d: a.d, s: a.s, p: p && M.has(p.join('+')) ? null : p, vz: [...M.values()] }; } },
   neon_bez: { god: (o, m) => { const r = pola(o, { vkl: v => typeof v === 'boolean', seriya: c(0, MNOGO), rekord: c(0, MNOGO), partij: c(0, MNOGO), pobed: c(0, MNOGO) }, m); return m && r && !r.partij ? null : r; }, luchshe: (a, b) => { const r = { ...a }; for (const k in b) r[k] = k === 'vkl' ? a.vkl ?? b.vkl : Math.max(a[k] || 0, b[k]); return r; }, svoe: v => ({ ...v, vkl: false }) /* здесь уже играли поход: чужая ссылка режим не переключает */ }, // «Без прицела»: серия побед; выбранный режим у телефона свой, на пустой едет вместе со счётом. Ни одного боя — нести нечего: ссылка читается и прежней сборкой
+  // Поля после похода: лучшее время и непобитая цель, 15 знаков на поле (зерно, время ×10, цель ×10; 0 — цель побита). Очередь полей и темп у каждого телефона свои. Ни одного поля — нести нечего: ссылка читается и прежней сборкой
+  neon_dalshe: { god: (o, m) => { if (!o || typeof o !== 'object' || !o.L || typeof o.L !== 'object' || Array.isArray(o.L)) return null; const vr = d(0.1, MNOGO), zer = z => /^\d{1,9}$/.test(z), L = Object.entries(o.L), da = ([z, t]) => zer(z) && vr(t); if (!m && (L.length > POLEJ || !L.every(da))) return null; const r = { ...(o.b && cel(o.b, 0, MNOGO) ? { b: o.b } : {}), L: {}, g: {} }; for (const [z, t] of L.filter(da).slice(0, POLEJ)) { r.L[z] = t; const g = o.g && o.g[z]; if (vr(g)) r.g[z] = g; } return Object.keys(r.L).length ? r : null; },
+    vSsylku: o => ({ b: o.b || 0, L: Object.entries(o.L).map(([z, t]) => v36(+z, 7) + v36(t * 10, 4) + v36((o.g[z] || 0) * 10, 4)).join('') }), izSsylki: o => { const r = { b: +o.b || 0, L: {}, g: {} }; for (const q of String(o.L).match(/.{15}/g) || []) { const z = iz36(q.slice(0, 7)), g = iz36(q.slice(11)) / 10; r.L[z] = iz36(q.slice(7, 11)) / 10; if (g) r.g[z] = g; } return r; },
+    luchshe: (a, b) => { const r = { ...a, L: { ...a.L }, g: { ...a.g }, b: Math.max(a.b || 0, b.b || 0) }; for (const z in b.L) { if (!(z in a.L)) { if (b.g[z]) r.g[z] = b.g[z]; } else if (!b.g[z]) delete r.g[z]; r.L[z] = Math.min(a.L[z] ?? Infinity, b.L[z]); } return r; } },
   neon_final: { god: v => typeof v === 'string' && DEN.test(v) ? v : null, luchshe: (a, b) => a < b ? a : b },
   ...Object.fromEntries(['neon_partij', 'neon_nv_sygrano', 'neon_final_vid', 'neon_prolet', 'neon_seriya'].map(k => [k, { god: v => cel(+v, 0, MNOGO) ? +v : null, luchshe: Math.max }])),
 };
@@ -81,7 +85,7 @@ export function razobrat(t) {
 export function svesti(ls, o) {
   const r = {}, pust = pusto(ls); for (const [k, v] of Object.entries(o)) { const S = STOLB[k], a = chitat(ls, k);
     if (S) { const m = a && typeof a === 'object' && !Array.isArray(a) ? { ...a } : {}; if (a != null && !Object.keys(m).length && JSON.stringify(a) !== '{}') continue; for (const b in v) m[b] = !m[b] ? v[b] : S.pis(m[b]) ? S.luchshe(m[b], v[b]) : m[b]; r[k] = m; }
-    else { const g = a == null ? null : PROCHEE[k].god(a); if (a != null && g == null) continue; /* свою запись не прочли — она остаётся */ const w = pust || !PROCHEE[k].svoe ? v : PROCHEE[k].svoe(v), z = w == null ? g : g == null ? w : PROCHEE[k].luchshe(g, w); if (z !== g) r[k] = z; } } // своя запись осталась — её не переписываем
+    else { const g = a == null ? null : PROCHEE[k].god(a); if (a != null && g == null && !(k === 'neon_dalshe' && a && typeof a === 'object' && a.L && !Object.keys(a.L).length) /* бой 81 начат, но ещё не взят: терять нечего, поля из ссылки берём (круг 3) */) continue; /* свою запись не прочли — она остаётся */ const w = pust || !PROCHEE[k].svoe ? v : PROCHEE[k].svoe(v), z = w == null ? g : g == null ? w : PROCHEE[k].luchshe(g, w); if (z !== g) r[k] = k === 'neon_dalshe' && a ? { ...Object.fromEntries(['s', 'p', 't', 'i'].filter(q => a[q] !== undefined).map(q => [q, a[q]])), ...z } : z; /* ждущее поле и темп после похода у каждого телефона свои: перенос их не стирает (круг 2) */ } } // своя запись осталась — её не переписываем
   return r;
 }
 export const pusto = ls => !Object.keys(chitat(ls, 'neon_zv_urovni') || {}).length;

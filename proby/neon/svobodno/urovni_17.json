@@ -177,7 +177,7 @@
    "chervo":[-2.6,-2.0,2]
   },
   "9":{
-   "slovo":"Держись: сбереги своё Ядро до конца секунд",
+   "slovo":"Сбереги своё Ядро: держи рядом свои планеты",
    "doma":[[0,-3.6,"katushka",12,false,1],[-2.2,-4.4,"korzina",3,true],[2.2,-4.4,"korzina",3,true]]
   },
   "13":{
@@ -200,7 +200,7 @@
   "5":"Take a spiral and drag from it into the other",
   "7":"Grab small planets before your rival does",
   "8":"Light the planets before time runs out",
-  "9":"Hold out: guard your Core until time runs out",
+  "9":"Guard your Core: keep your planets close",
   "13":"Wind pushes sparks sideways: aim ahead",
   "19":"Strike from afar: a distant spark hits harder",
   "25":"A full planet boils and fires sparks on its own"
