@@ -549,7 +549,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 /* запуск с новым меню (sv_menyu): заставка — темнота с одной ровной искрой в середине, из неё и раскрывается сеть; слова нет; под искрой линия загрузки (Роман 30.12: «На загрузке показывало линию загрузки») */ html:is(.tma, .tiho) #zagruzka:not(.sboj) i { position: absolute; left: 50%; top: calc(50% + 64px); margin-left: -100px; } html.tiho:not(.tma) #zagruzka:not(.sboj) { background: #000; } html.tiho:not(.tma) #zagruzka:not(.sboj) > b { display: none; } html.tiho:not(.tma) #zagruzka:not(.sboj)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: radial-gradient(#fff 0 6%, #d8ccff88 13%, #7b6cff33 36%, #7b6cff00 70%); animation: zasttiho 3.6s ease-in-out infinite alternate; } @keyframes zasttiho { from { transform: scale(0.94); } to { transform: scale(1.06); } }
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(.sil, .svzn) { visibility: hidden; } /* полоса сил в первом бою видна (описание, раздел 10, 5) */
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
-<script src="proba.js?b=d402803"></script>
+<script src="proba.js?b=6c831d2"></script>
 <script>try { if (location.hash === '#_=_') history.replaceState(null, '', location.pathname + location.search); } catch (_) {} /* пустой хвост, который соцсеть дописывает к ссылке: игре он не нужен, а новичка лишал вступления (проверка 25.12, А8) */ try { if (localStorage.getItem('neon_zast_tiho') !== '0') document.documentElement.classList.add('tiho'); /* меню «вся сеть» включено всем: тихая заставка и на первом запуске после обновления; '0' ставит игра, если меню на этом телефоне выключено */ } catch (_) {} try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- до заставки: иначе браузер успевает показать прежнюю синюю «НЕОН» и сменить её чёрной (31.12) -->
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i role="progressbar" aria-label="…"><u></u></i></div>
 <script>
@@ -592,7 +592,7 @@ window.__svezho = function () { var u = performance.getEntriesByType('resource')
     clearInterval(T); try { sessionStorage.setItem(K, n + 1); } catch (_) { return; } setTimeout(window.__svezho, 1000 + 2000 * n); }, 500); })();
 </script>
 <script type="module">
-const v = new URLSearchParams(location.search).get('v') || 'd402803';
+const v = new URLSearchParams(location.search).get('v') || '6c831d2';
 // Все файлы игры просим сразу, а не по одному: main.js зовёт их цепочкой, и каждый ждал предыдущего (70 раз туда и обратно — на задержке 150 мс 13 с заставки).
 // Нового файла нет в списке — игра работает, только открывается дольше; список сверяет шаг svob_zaranee. S — с ?v=, B — без. Одно имя на строке, по алфавиту: два новых файла из разных веток не сталкиваются.
 const slova = t => t.trim().split(/\s+/);
@@ -737,72 +737,72 @@ menyu/razmetka.js
 kartiny/dal.webp
 `;
 const B = `../../zaplyv/three.module.min.js
-blok.js?b=d402803
-dom.js?b=d402803
-dom_neba_dannye.js?b=d402803
-druzya.js?b=d402803
-imena.js?b=d402803
-ishod.js?b=d402803
-karty.js?b=d402803
-koloda.js?b=d402803
-ekran_glavnyj.js?b=d402803
-glavnyj_igry.js?b=d402803
-menyu_v_igre.js?b=d402803
-nastrojki_igry.js?b=d402803
-projdennye_igry.js?b=d402803
-ekran_projdennye.js?b=d402803
-ekran_nastrojki.js?b=d402803
-itog_igry.js?b=d402803
-otzyv.js?b=d402803
-zamok.js?b=d402803
-final_igry.js?b=d402803
-final_zalp80.js?b=d402803
-ekran_itog.js?b=d402803
-yadro_lopaet.js?b=d402803
-posled_liniya.js?b=d402803
-posled_udar.js?b=d402803
-ekran_igry.js?b=d402803
-ekran_igry_sceny.js?b=d402803
-dvoih.js?b=d402803
-polya_dvoih.js?b=d402803
-ekran_dvoih.js?b=d402803
-ekran_s_kem.js?b=d402803
-holst_ekranov.js?b=d402803
-kletka.js?b=d402803
-pole.js?b=d402803
-merka.js?b=d402803
-natyag.js?b=d402803
-nebo_dyra.js?b=d402803
-nebo_igroka.js?b=d402803
-nebo_mir.js?b=d402803
-pochta.js?b=d402803
-pryamo.js?b=d402803
-schet.js?b=d402803
-sim.js?b=d402803
-ssylki.js?b=d402803
-stavka.js?b=d402803
-strazhi.js?b=d402803
-sverhnovaya.js?b=d402803
-sverka.js?b=d402803
-svyaz.js?b=d402803
-teksty.js?b=d402803
-um.js?b=d402803
-urovni.js?b=d402803
-utro.js?b=d402803
-vhody.js?b=d402803
-zakony_polya.js?b=d402803
-vertushka.js?b=d402803
-vertushka_polya.js?b=d402803
-kasanie.js?b=d402803
-znaki_nabor.js?b=d402803
-rezhimy/vid.js?b=d402803
-rezhimy/karta_seti.js?b=d402803
-rezhimy/tkan_rezhima.js?b=d402803
-tkan_polya.js?b=d402803
-pauza2/staraya/pauza.js?b=d402803
-pauza2/staraya/cena_palca.js?b=d402803
-pauza.js?b=d402803
-cena_palca.js?b=d402803`;
+blok.js?b=6c831d2
+dom.js?b=6c831d2
+dom_neba_dannye.js?b=6c831d2
+druzya.js?b=6c831d2
+imena.js?b=6c831d2
+ishod.js?b=6c831d2
+karty.js?b=6c831d2
+koloda.js?b=6c831d2
+ekran_glavnyj.js?b=6c831d2
+glavnyj_igry.js?b=6c831d2
+menyu_v_igre.js?b=6c831d2
+nastrojki_igry.js?b=6c831d2
+projdennye_igry.js?b=6c831d2
+ekran_projdennye.js?b=6c831d2
+ekran_nastrojki.js?b=6c831d2
+itog_igry.js?b=6c831d2
+otzyv.js?b=6c831d2
+zamok.js?b=6c831d2
+final_igry.js?b=6c831d2
+final_zalp80.js?b=6c831d2
+ekran_itog.js?b=6c831d2
+yadro_lopaet.js?b=6c831d2
+posled_liniya.js?b=6c831d2
+posled_udar.js?b=6c831d2
+ekran_igry.js?b=6c831d2
+ekran_igry_sceny.js?b=6c831d2
+dvoih.js?b=6c831d2
+polya_dvoih.js?b=6c831d2
+ekran_dvoih.js?b=6c831d2
+ekran_s_kem.js?b=6c831d2
+holst_ekranov.js?b=6c831d2
+kletka.js?b=6c831d2
+pole.js?b=6c831d2
+merka.js?b=6c831d2
+natyag.js?b=6c831d2
+nebo_dyra.js?b=6c831d2
+nebo_igroka.js?b=6c831d2
+nebo_mir.js?b=6c831d2
+pochta.js?b=6c831d2
+pryamo.js?b=6c831d2
+schet.js?b=6c831d2
+sim.js?b=6c831d2
+ssylki.js?b=6c831d2
+stavka.js?b=6c831d2
+strazhi.js?b=6c831d2
+sverhnovaya.js?b=6c831d2
+sverka.js?b=6c831d2
+svyaz.js?b=6c831d2
+teksty.js?b=6c831d2
+um.js?b=6c831d2
+urovni.js?b=6c831d2
+utro.js?b=6c831d2
+vhody.js?b=6c831d2
+zakony_polya.js?b=6c831d2
+vertushka.js?b=6c831d2
+vertushka_polya.js?b=6c831d2
+kasanie.js?b=6c831d2
+znaki_nabor.js?b=6c831d2
+rezhimy/vid.js?b=6c831d2
+rezhimy/karta_seti.js?b=6c831d2
+rezhimy/tkan_rezhima.js?b=6c831d2
+tkan_polya.js?b=6c831d2
+pauza2/staraya/pauza.js?b=6c831d2
+pauza2/staraya/cena_palca.js?b=6c831d2
+pauza.js?b=6c831d2
+cena_palca.js?b=6c831d2`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 const vse = ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => /\.webp$/.test(x) ? x : x + '?v=' + v)] /* картину меню и бой берут по адресу без номера: с номером она ехала бы второй раз */; let prishlo = 0; const est = () => { prishlo++; __liniya(0.04 + 0.76 * prishlo / vse.length); }; // не дошедший файл тоже считаем: его ещё раз просит сама игра, а линия не должна застрять
 for (const f of vse) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}).then(est); continue; }
