@@ -34,6 +34,6 @@ export function sozdat(SIM) {
       if (!k.svezh && !k.gotov && k.sdelano < k.nuzhno && (novMozhno || vstal)) { /* палец стоит: остальные расклады веера досчитываются по одному на кадр, иначе у цели держится число одного расклада */ const o = odna(S, P, hody, c, G, k.sdelano); if (o) { k.vse.push(o); k.nov = vybor(k.vse); } k.sdelano++; k.tP = tPosl; }
       if (!k.gotov) { if (!k.tiho) k.otvet = k.nov; if (k.sdelano >= k.nuzhno) { k.gotov = true; k.otvet = k.nov; } }
       k.tZ = t; return k.otvet; },
-    proba, zamer: () => ({ prob, oshibok, ms_vsego: vremya, posl: [...kesh].map(([id, k]) => ({ id, poslano: k.nov ? k.nov.poslano : 0, n: k.otvet && k.otvet.n, vz: k.otvet && k.otvet.vzyato, vse: k.vse.map(o => o.n), nuzhno: k.nuzhno, sdelano: k.sdelano, vozrast: Math.round(performance.now() - k.tP), let_s: k.nov ? +k.nov.let_s.toFixed(2) : 0 })), ms: prob ? vremya / prob : 0 }),
+    proba, kopiya: S => { const t = S.botT, K = kopiya(S, 1); K.botT = t; return K; } /* поле как есть, соперник на нём ходит: posled_udar.js */, zamer: () => ({ prob, oshibok, ms_vsego: vremya, posl: [...kesh].map(([id, k]) => ({ id, poslano: k.nov ? k.nov.poslano : 0, n: k.otvet && k.otvet.n, vz: k.otvet && k.otvet.vzyato, vse: k.vse.map(o => o.n), nuzhno: k.nuzhno, sdelano: k.sdelano, vozrast: Math.round(performance.now() - k.tP), let_s: k.nov ? +k.nov.let_s.toFixed(2) : 0 })), ms: prob ? vremya / prob : 0 }),
   };
 }
