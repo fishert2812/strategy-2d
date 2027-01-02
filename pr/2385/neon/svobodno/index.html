@@ -63,8 +63,8 @@ canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 #menu::before, #menu::after { content: ''; margin: auto; } #menu > * { flex: none; }
 #menu.on { display: flex; } #menu.dom, #menu.kak, #menu.uzel, #menu.igrok, #menu.kopiya, #menu.itog, #menu.vzk { background: #07061a; } #karta .kvz circle { fill: #ffb300; opacity: 0.25; transform-box: fill-box; transform-origin: center; animation: kvsp 1.6s ease-in-out infinite alternate; } @keyframes kvsp { to { opacity: 0.6; transform: scale(1.35); } } #menu.itog h1.pob { font-size: 48px; } #menu .itg { margin: 0; font-size: 22px; font-weight: 800; } #menu .itg .zv { font-size: 1.5em; vertical-align: -0.12em; } #menu.uzel h1 { font-size: 34px; letter-spacing: 1px; } #menu.uzel .zv { margin: 0; font-size: 46px; } #menu h1 { margin: 0; font-size: 44px; font-weight: 900; letter-spacing: 3px; color: #eafcff; text-shadow: 0 0 14px #19e3ff, 0 0 40px #19e3ff, 0 0 70px #0090ff; } #menu.pauza h1, #menu.kak h1 { font-size: 36px; letter-spacing: 1px; } #menu.pauza { background: rgba(5, 4, 20, 0.96); }
 #menu p { margin: 0; font-size: 18px; line-height: 1.35; } #menu .tih { font-size: 14px; opacity: 0.7; } #menu ol { margin: 0; padding: 0 4px 0 24px; text-align: left; font-size: 17px; line-height: 1.35; max-width: 400px; } #menu li { margin-bottom: 10px; }
-.sv { position: absolute; transform: translate(-50%, -50%); font-size: 22px; opacity: 0.85; filter: drop-shadow(0 0 6px rgba(25, 227, 255, 0.8)); pointer-events: none; } .sv.stol { font-size: 27px; opacity: 1; filter: drop-shadow(0 0 7px rgba(255, 70, 150, 0.9)); } .sv.stol.knop { pointer-events: auto; touch-action: none; cursor: pointer; } .sv.stol.knop::after { content: ''; position: absolute; inset: -9px; } /* значок закона — кнопка повтора показа, зона касания не меньше 44 pt */
-.sv.stol.upol { left: auto; right: 12px; top: calc(env(safe-area-inset-top) + 23px); transform: translateY(-50%); font-size: 28px; filter: drop-shadow(0 0 7px var(--zc, #fff)); animation: zkpoyav 1.6s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 100% 0; } @keyframes zkpoyav { 0% { scale: 1.1; opacity: 0; filter: drop-shadow(0 0 16px var(--zc, #fff)) brightness(1.6); } 40% { scale: 1.1; opacity: 1; filter: drop-shadow(0 0 16px var(--zc, #fff)) brightness(1.6); } } .sv.stol.upol.vch { right: 16px; font-size: 17px; filter: grayscale(1) brightness(0.75); transition: opacity 0.3s; } .sv.stol.upol.vch[data-gorit] { filter: drop-shadow(0 0 3px var(--zc, #fff)) drop-shadow(0 0 9px var(--zc, #fff)) brightness(1.15); } /* в покое знак серый, без свечения; закон сработал — цвет закона и свечение */ /* знак закона вечера — в рост чисел полосы сил: своего света на поле у закона нет */ .sv.pryg { animation: pryg 0.5s ease-out; } @keyframes pryg { 30% { transform: translate(-50%, -110%) scale(1.5); } }
+.sv { position: absolute; transform: translate(-50%, -50%); font-size: 22px; opacity: 0.85; filter: drop-shadow(0 0 6px rgba(25, 227, 255, 0.8)); pointer-events: none; } .sv.stol { font-size: 27px; opacity: 1; filter: drop-shadow(0 0 7px rgba(255, 70, 150, 0.9)); } .sv.stol.knop { pointer-events: auto; touch-action: none; cursor: pointer; } .sv.stol.knop::after { content: ''; position: absolute; inset: -9px; } .zkslovo { position: absolute; right: 0; top: calc(100% + 12px); margin: 0; width: max-content; max-width: 236px; padding: 9px 14px; border-radius: 14px; background: rgba(12, 10, 30, .9); color: #f3f1ff; font: 600 16px/1.3 Inter, system-ui, sans-serif; text-align: left; pointer-events: none; animation: zkslovo 2.4s both; } .zkslovo::first-letter { text-transform: uppercase; } @keyframes zkslovo { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } } /* значок закона — кнопка повтора показа, зона касания не меньше 44 pt */
+.sv.stol.upol { left: auto; right: 12px; top: calc(env(safe-area-inset-top) + 23px); transform: translateY(-50%); font-size: 28px; filter: drop-shadow(0 0 7px var(--zc, #fff)); animation: zkpoyav 1.6s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 100% 0; } .sv.stol.upol.vtoroj { top: calc(env(safe-area-inset-top) + 61px); } .sv.stol.upol:has(.zkslovo) { z-index: 2; } .sv.stol.upol:has(+ .vtoroj) .zkslovo { top: calc(100% + 50px); } /* слова первого закона — под знаком второго и поверх чисел */ @keyframes zkpoyav { 0% { scale: 1.1; opacity: 0; filter: drop-shadow(0 0 16px var(--zc, #fff)) brightness(1.6); } 40% { scale: 1.1; opacity: 1; filter: drop-shadow(0 0 16px var(--zc, #fff)) brightness(1.6); } } .sv.stol.upol.vch { right: 16px; font-size: 17px; filter: grayscale(1) brightness(0.75); transition: opacity 0.3s; } .sv.stol.upol.vch[data-gorit] { filter: drop-shadow(0 0 3px var(--zc, #fff)) drop-shadow(0 0 9px var(--zc, #fff)) brightness(1.15); } /* в покое знак серый, без свечения; закон сработал — цвет закона и свечение */ /* знак закона вечера — в рост чисел полосы сил: своего света на поле у закона нет */ .sv.pryg { animation: pryg 0.5s ease-out; } @keyframes pryg { 30% { transform: translate(-50%, -110%) scale(1.5); } }
 .vsplyv.vsv { color: #aef4ff; font-size: 17px; text-shadow: 0 0 10px #19e3ff; }
 .vsplyv.vsu { animation: none; transform: translate(-50%, -50%); transition: opacity 0.5s; } .vsplyv.vsu.skok { animation: vsuskok 0.3s cubic-bezier(.2, 1.6, .4, 1); } .vsplyv.vsu.ush { opacity: 0; } @keyframes vsuskok { 0% { transform: translate(-50%, -50%) scale(var(--sk, 1)); } 100% { transform: translate(-50%, -50%) scale(1); } } /* урон залпа: одна цифра на цели, подпрыгивает с каждым ударом */
 .kormetka { position: absolute; transform: translate(-50%, -50%); font-weight: 900; white-space: nowrap; } .kormetka i { display: inline-block; font-style: normal; margin-right: 1px; font-size: 0.85em; } /* «×2» у планеты с открытым коридором */
@@ -557,7 +557,7 @@ html.tma #zagruzka:not(.sboj) { background: #000; } html.tma #zagruzka:not(.sboj
 /* запуск с новым меню (sv_menyu): заставка — темнота с одной ровной искрой в середине, из неё и раскрывается сеть; слова нет; под искрой линия загрузки (Роман 30.12: «На загрузке показывало линию загрузки») */ html:is(.tma, .tiho) #zagruzka:not(.sboj) i { position: absolute; left: 50%; top: calc(50% + 64px); margin-left: -100px; } html.tiho:not(.tma) #zagruzka:not(.sboj) { background: #000; } html.tiho:not(.tma) #zagruzka:not(.sboj) > b { display: none; } html.tiho:not(.tma) #zagruzka:not(.sboj)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: radial-gradient(#fff 0 6%, #d8ccff88 13%, #7b6cff33 36%, #7b6cff00 70%); animation: zasttiho 3.6s ease-in-out infinite alternate; } @keyframes zasttiho { from { transform: scale(0.94); } to { transform: scale(1.06); } }
 body.nachtiho #podskazka { visibility: hidden; } body.nach1 :is(.sil, .svzn) { visibility: hidden; } /* полоса сил в первом бою видна (описание, раздел 10, 5) */
 body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.itog :is(.schet, .korpod, .korvr) { display: none !important; }</style>
-<script src="proba.js?b=004a13e"></script>
+<script src="proba.js?b=31ecaa5"></script>
 <script>try { if (location.hash === '#_=_') history.replaceState(null, '', location.pathname + location.search); } catch (_) {} /* пустой хвост, который соцсеть дописывает к ссылке: игре он не нужен, а новичка лишал вступления (проверка 25.12, А8) */ try { if (localStorage.getItem('neon_zast_tiho') !== '0') document.documentElement.classList.add('tiho'); /* меню «вся сеть» включено всем: тихая заставка и на первом запуске после обновления; '0' ставит игра, если меню на этом телефоне выключено */ } catch (_) {} try { const q = new URLSearchParams(location.search), z = localStorage.getItem('neon_zv_urovni'); if ((!z || z === '{}') && !location.hash && [...q.keys()].every(k => ['v', 'nachalo', 's_nulya'].includes(k))) document.documentElement.classList.add('tma'); } catch (_) {}</script><!-- до заставки: иначе браузер успевает показать прежнюю синюю «НЕОН» и сменить её чёрной (31.12) -->
 <div id="zagruzka"><b data-tx="menu.neon">НЕОН</b><i role="progressbar" aria-label="…"><u></u></i></div>
 <script>
@@ -566,7 +566,7 @@ body:is(.perv1, .perv2) #menu.itog :is(.vtor, .svmom, .otkr), body.perv1 #menu.i
 // и на телефоне, где уже открыта лаборатория (?lab=1 или ручные галочки: телефоны Романа и Давида). Ключи игрока (drug, pobej, drug_id, perenos, ot, метки рекламы) не трогаем.
 // Новый служебный ключ вписать в SLUZH, ключ игрока — в IGROKU: сторож svob_chas_gotovnost краснеет, если код читает ключ, которого нет ни там, ни там.
 (function () { var SLUZH = 'bot chisto dom3 etalon final imena intro iskra karty kmax medlenno nachalo nebo nyrok opyty polya portal pristrel profil pryamo puls pz recept seed set skorost sochno strazh svyaz test utro vhod vid volna vspyshka zaderzhka zakon zakon_novyj zamer'.split(' '),
-    IGROKU = 'b bylo drug drug_id i im imya kopiya lab ot pobej posylka v'.split(' ');
+    IGROKU = 'b bylo drug drug_id i im imya kopiya lab ot pobej posylka v zvezda'.split(' ');
   window.__adres = { sluzh: SLUZH, igroku: IGROKU, svoj: false, ubrano: [] };
   try { var svoj = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /\/pr\/\d+\//.test(location.pathname) || localStorage.getItem('neon_lab') === '1'; window.__adres.svoj = svoj; if (svoj) return;
     var q = new URLSearchParams(location.search), ubr = SLUZH.filter(function (k) { return q.has(k); }); if (!ubr.length) return;
@@ -600,7 +600,7 @@ window.__svezho = function () { var u = performance.getEntriesByType('resource')
     clearInterval(T); try { sessionStorage.setItem(K, n + 1); } catch (_) { return; } setTimeout(window.__svezho, 1000 + 2000 * n); }, 500); })();
 </script>
 <script type="module">
-const v = new URLSearchParams(location.search).get('v') || '004a13e';
+const v = new URLSearchParams(location.search).get('v') || '31ecaa5';
 // Все файлы игры просим сразу, а не по одному: main.js зовёт их цепочкой, и каждый ждал предыдущего (70 раз туда и обратно — на задержке 150 мс 13 с заставки).
 // Нового файла нет в списке — игра работает, только открывается дольше; список сверяет шаг svob_zaranee. S — с ?v=, B — без. Одно имя на строке, по алфавиту: два новых файла из разных веток не сталкиваются.
 const slova = t => t.trim().split(/\s+/);
@@ -744,72 +744,72 @@ menyu/razmetka.js
 kartiny/dal.webp
 `;
 const B = `../../zaplyv/three.module.min.js
-blok.js?b=004a13e
-dom.js?b=004a13e
-dom_neba_dannye.js?b=004a13e
-druzya.js?b=004a13e
-imena.js?b=004a13e
-ishod.js?b=004a13e
-karty.js?b=004a13e
-koloda.js?b=004a13e
-ekran_glavnyj.js?b=004a13e
-glavnyj_igry.js?b=004a13e
-menyu_v_igre.js?b=004a13e
-nastrojki_igry.js?b=004a13e
-projdennye_igry.js?b=004a13e
-ekran_projdennye.js?b=004a13e
-ekran_nastrojki.js?b=004a13e
-itog_igry.js?b=004a13e
-otzyv.js?b=004a13e
-zamok.js?b=004a13e
-final_igry.js?b=004a13e
-final_zalp80.js?b=004a13e
-ekran_itog.js?b=004a13e
-yadro_lopaet.js?b=004a13e
-posled_liniya.js?b=004a13e
-posled_udar.js?b=004a13e
-ekran_igry.js?b=004a13e
-ekran_igry_sceny.js?b=004a13e
-dvoih.js?b=004a13e
-polya_dvoih.js?b=004a13e
-ekran_dvoih.js?b=004a13e
-ekran_s_kem.js?b=004a13e
-holst_ekranov.js?b=004a13e
-kletka.js?b=004a13e
-pole.js?b=004a13e
-merka.js?b=004a13e
-natyag.js?b=004a13e
-nebo_dyra.js?b=004a13e
-nebo_igroka.js?b=004a13e
-nebo_mir.js?b=004a13e
-pochta.js?b=004a13e
-pryamo.js?b=004a13e
-schet.js?b=004a13e
-sim.js?b=004a13e
-ssylki.js?b=004a13e
-stavka.js?b=004a13e
-strazhi.js?b=004a13e
-sverhnovaya.js?b=004a13e
-sverka.js?b=004a13e
-svyaz.js?b=004a13e
-teksty.js?b=004a13e
-um.js?b=004a13e
-urovni.js?b=004a13e
-utro.js?b=004a13e
-vhody.js?b=004a13e
-zakony_polya.js?b=004a13e
-vertushka.js?b=004a13e
-vertushka_polya.js?b=004a13e
-kasanie.js?b=004a13e
-znaki_nabor.js?b=004a13e
-rezhimy/vid.js?b=004a13e
-rezhimy/karta_seti.js?b=004a13e
-rezhimy/tkan_rezhima.js?b=004a13e
-tkan_polya.js?b=004a13e
-pauza2/staraya/pauza.js?b=004a13e
-pauza2/staraya/cena_palca.js?b=004a13e
-pauza.js?b=004a13e
-cena_palca.js?b=004a13e`;
+blok.js?b=31ecaa5
+dom.js?b=31ecaa5
+dom_neba_dannye.js?b=31ecaa5
+druzya.js?b=31ecaa5
+imena.js?b=31ecaa5
+ishod.js?b=31ecaa5
+karty.js?b=31ecaa5
+koloda.js?b=31ecaa5
+ekran_glavnyj.js?b=31ecaa5
+glavnyj_igry.js?b=31ecaa5
+menyu_v_igre.js?b=31ecaa5
+nastrojki_igry.js?b=31ecaa5
+projdennye_igry.js?b=31ecaa5
+ekran_projdennye.js?b=31ecaa5
+ekran_nastrojki.js?b=31ecaa5
+itog_igry.js?b=31ecaa5
+otzyv.js?b=31ecaa5
+zamok.js?b=31ecaa5
+final_igry.js?b=31ecaa5
+final_zalp80.js?b=31ecaa5
+ekran_itog.js?b=31ecaa5
+yadro_lopaet.js?b=31ecaa5
+posled_liniya.js?b=31ecaa5
+posled_udar.js?b=31ecaa5
+ekran_igry.js?b=31ecaa5
+ekran_igry_sceny.js?b=31ecaa5
+dvoih.js?b=31ecaa5
+polya_dvoih.js?b=31ecaa5
+ekran_dvoih.js?b=31ecaa5
+ekran_s_kem.js?b=31ecaa5
+holst_ekranov.js?b=31ecaa5
+kletka.js?b=31ecaa5
+pole.js?b=31ecaa5
+merka.js?b=31ecaa5
+natyag.js?b=31ecaa5
+nebo_dyra.js?b=31ecaa5
+nebo_igroka.js?b=31ecaa5
+nebo_mir.js?b=31ecaa5
+pochta.js?b=31ecaa5
+pryamo.js?b=31ecaa5
+schet.js?b=31ecaa5
+sim.js?b=31ecaa5
+ssylki.js?b=31ecaa5
+stavka.js?b=31ecaa5
+strazhi.js?b=31ecaa5
+sverhnovaya.js?b=31ecaa5
+sverka.js?b=31ecaa5
+svyaz.js?b=31ecaa5
+teksty.js?b=31ecaa5
+um.js?b=31ecaa5
+urovni.js?b=31ecaa5
+utro.js?b=31ecaa5
+vhody.js?b=31ecaa5
+zakony_polya.js?b=31ecaa5
+vertushka.js?b=31ecaa5
+vertushka_polya.js?b=31ecaa5
+kasanie.js?b=31ecaa5
+znaki_nabor.js?b=31ecaa5
+rezhimy/vid.js?b=31ecaa5
+rezhimy/karta_seti.js?b=31ecaa5
+rezhimy/tkan_rezhima.js?b=31ecaa5
+tkan_polya.js?b=31ecaa5
+pauza2/staraya/pauza.js?b=31ecaa5
+pauza2/staraya/cena_palca.js?b=31ecaa5
+pauza.js?b=31ecaa5
+cena_palca.js?b=31ecaa5`;
 const mp = document.createElement('link').relList.supports('modulepreload'); // старый Safari (до 17) этого не умеет — берём файл в запас обычным запросом
 const vse = ['main.js?v=' + v, ...slova(B), ...slova(S).map(x => /\.webp$/.test(x) ? x : x + '?v=' + v)] /* картину меню и бой берут по адресу без номера: с номером она ехала бы второй раз */; let prishlo = 0; const est = () => { prishlo++; __liniya(0.04 + 0.76 * prishlo / vse.length); }; // не дошедший файл тоже считаем: его ещё раз просит сама игра, а линия не должна застрять
 for (const f of vse) { const js = /\.js(\?|$)/.test(f); if (js && !mp) { fetch(f).then(r => r.blob()).catch(() => {}).then(est); continue; }

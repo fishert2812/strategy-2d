@@ -12,4 +12,4 @@ const tiho=!!(k&&k.klyuch===klyuch&&k.otvet),o=odna(S,P,hody,c,G,0),shir=G.veer_
 tP:tPosl,tZ:t};kesh.set(c.id,k)}else k.svezh=false;while(!k.gotov&&k.sdelano<k.nuzhno&&k.nov&&ms1*(k.nuzhno-k.sdelano)<=Math.max(G.srazu_ms||0,vstal?(G.kadr_dolya||0)*kadr:0)){const o=odna(S,P,hody,c,G,k.sdelano);if(o){k.vse.push(o);k.nov=vybor(k.vse)}k.sdelano++;k.tP=tPosl}if(!k.svezh&&!k.gotov&&k.
 sdelano<k.nuzhno&&(novMozhno||vstal)){const o=odna(S,P,hody,c,G,k.sdelano);if(o){k.vse.push(o);k.nov=vybor(k.vse)}k.sdelano++;k.tP=tPosl}if(!k.gotov){if(!k.tiho)k.otvet=k.nov;if(k.sdelano>=k.nuzhno){k.gotov=true;k.otvet=k.nov}}k.tZ=t;return k.otvet},proba,kopiya:S=>{const t=S.botT,K=kopiya(S,1);K.botT=
 t;return K},zamer:()=>({prob,oshibok,ms_vsego:vremya,posl:[...kesh].map(([id,k])=>({id,poslano:k.nov?k.nov.poslano:0,n:k.otvet&&k.otvet.n,vz:k.otvet&&k.otvet.vzyato,vse:k.vse.map(o=>o.n),nuzhno:k.nuzhno,sdelano:k.sdelano,vozrast:Math.round(performance.now()-k.tP),let_s:k.nov?+k.nov.let_s.toFixed(2):
-0})),ms:prob?vremya/prob:0})}};(globalThis.__sb||(globalThis.__sb={}))["004a13e"]=1;
+0})),ms:prob?vremya/prob:0})}};(globalThis.__sb||(globalThis.__sb={}))["31ecaa5"]=1;
