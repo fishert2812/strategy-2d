@@ -1048,4 +1048,4 @@ NA.tma()){}else if(nvPole){}else if((Q.get("karty")||zpProba)&&await slZagruzit(
 "#nastr")history.replaceState(null,"",location.pathname+location.search);if(vn&&P.lab){igrokOtkuda="dom";menu("igrok")}}if(menuVid!=="dom")window.__zhduMenyu=0;if(/^\d{5}$/.test(Q.get("drug")||""))ON.voiti(Q.get("drug"),Q.get("b")?+Q.get("b"):null,Q.get("i")||"");else if(!Q.get("bot")&&ON.posleObnov()){}else if(!Q.
 get("bot")&&ON.zapis())ON.vernutsya(ON.zapis());(/^(localhost|127\.|\[?::1)/.test(location.hostname)?Promise.reject():fetch("../../version.txt")).then(r=>r.ok?r.text():"").then(t=>{$("ver").textContent=`${TX("karta.versiya",{n:D.versiya})} · ${t.trim().slice(0,7)||TX("menu.proba")}`}).catch(()=>{$(
 "ver").textContent=TX("karta.versiya",{n:D.versiya})});requestAnimationFrame(kadr);import("./rezhimy/vhod.js?v="+VER).then(m=>m.vhod({menu:$("menu"),znak:ikR("sparkles"),yaz,zvezd:()=>ZV.vsegoZvezd(hran("neon_zv_urovni")||{},blkK()),boev:()=>odnaVkl()?ZV.vzyato(blkK(),hran("neon_zv_urovni")||{}):0})).
-catch(()=>{});;(globalThis.__sb||(globalThis.__sb={}))["bbfeb48"]=1;
+catch(()=>{});;(globalThis.__sb||(globalThis.__sb={}))["c7f01c9"]=1;
