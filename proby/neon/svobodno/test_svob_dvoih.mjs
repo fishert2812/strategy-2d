@@ -7,7 +7,7 @@
 // Самопроверки партии 3: dvoih.js, где ушедший всё ещё «на встрече», — плашки нет; dvoih.js, где занятых не бывает, — плашка третьего поверх встречи.
 // Самопроверка: экран без замка выбора (ekran_dvoih.js) — двадцать касаний в конце боя обязаны выбрать поле и дать красное.
 // Запуск: PW=…/playwright/index.mjs node test_svob_dvoih.mjs <адрес игры>   (BEZ_SAMO=1 — без самопроверки, KADRY=папка — кадры состояний)
-import { EK } from './most_ruka.mjs'; import { vkl } from './test_pom_galki.mjs';
+import { EK, hvost, gruppy } from './most_ruka.mjs'; import { vkl } from './test_pom_galki.mjs';
 const pw = await import(process.env.PW), PL = pw.chromium || pw.default.chromium, U = process.argv[2] + '?svyaz=vkladki&test=1', KADRY = process.env.KADRY || '';
 const b = await PL.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
 // Ошибка игры (24.12): срок замка знает dvoih.js (V.zamok), а касание отсекает ekran_dvoih.js по своей копии st.zamok, которую обновляет таймер на 15 мс позже срока. Между ними касание пропадает: в замерах 0–290 мс,
@@ -79,7 +79,7 @@ async function vecher(slom) { // партия 1
   const { c, osh, okno } = await novyj(slom), A = await okno('a'); await vdvoem(A); await ekran(A, 'D1'); await A.waitForTimeout(500); let a = await vid(A), d;
   ok('Д1: «Новый друг», «появится здесь по ссылке», кнопка «Отправить ссылку»', a.s === 'D1' && a.imya === 'Новый друг' && a.stroka === 'появится здесь по ссылке' && a.glav === 'Отправить ссылку', a); await kadr(A, 'D1');
   await kn(A, 'glav'); await ekran(A, 'D5'); await A.waitForTimeout(400); a = await vid(A); const sl = await A.evaluate(() => ({ ...window.__slal, kod: window.__onlajn.sost().kod }));
-  ok('Д5: «ждём по ссылке», «Отправить ещё раз», код на виду; телефону отдана ссылка с этим кодом', a.s === 'D5' && a.stroka === 'ждём по ссылке' && a.glav === 'Отправить ещё раз' && a.ryad === 'код ' + sl.kod && !!sl.url && new URL(sl.url).searchParams.get('drug') === sl.kod, [a, sl]); await kadr(A, 'D5');
+  ok('Д5: «ждём по ссылке», «Отправить ещё раз», код на виду; телефону отдана ссылка с этим кодом', a.s === 'D5' && a.stroka === 'ждём по ссылке' && a.glav === 'Отправить ещё раз' && a.ryad === 'код ' + gruppy(sl.kod) && /^\d{10}$/.test(sl.kod) && !!sl.url && new URL(sl.url).searchParams.get('z') === sl.kod && /^\d{5}$/.test(new URL(sl.url).searchParams.get('drug')), [a, sl]); await kadr(A, 'D5');
   const B = await okno('b', '&' + new URL(sl.url).search.slice(1)); ok('друг открыл ссылку: Д6 у обоих — «на месте», «Играть», нижний ряд «Другое поле»', await ekran(B, 'D6', 60000) && await ekran(A, 'D6'), [await vid(A, v => v.s), await vid(B, v => v.s)]); await A.waitForTimeout(700); [a, d] = [await vid(A), await vid(B)];
   ok('Д6: слова по таблице, имена друг друга, счёта до первого боя нет, поле у обоих одно', [a, d].every(v => v.stroka === 'на месте' && v.glav === 'Играть' && v.ryad === 'Другое поле' && v.imya && v.schet === '0,0') && a.pole && a.pole === d.pole && a.imya !== d.imya, [a, d]); await kadr(A, 'D6'); await kadr(B, 'D6_drug');
   if (!slom) { // «Другое поле» меняет поле у обоих, кто бы ни нажал; у друга на 2 с «поле сменилось»
@@ -155,12 +155,12 @@ async function zovy() { // партия 2
   await vdvoem(A, true); if (!MENYU) { await ekran(A, 'D3', 10000); await A.waitForTimeout(400); await kn(A, 'glav'); } ok('30 минут прошли: зов снова виден', await plashka(B, 'зовёт играть')); await pk(B, 'igrat');
   ok('друг согласился сразу: бой у обоих, у звавшего от главного два касания («Вдвоём», ' + (MENYU ? '«Вызвать»' : '«Играть»') + ')', await vBoyu(A) && await vBoyu(B), [await vid(A), await vid(B)]);
   // третий по ссылке этой встречи
-  const kod = await A.evaluate(() => window.__onlajn.sost().kod); let C = await okno('c', '&drug=' + kod); ok('третий по ссылке: «здесь уже играют двое», кнопка «Позвать своего друга»', await stroka(C, 'zanyato', 20000)); await C.waitForTimeout(500); let t = await vid(C); ok('слова третьему по таблице', t.stroka === 'здесь уже играют двое' && t.glav === 'Позвать своего друга', t); await kadr(C, 'tretij');
+  const kod = await A.evaluate(() => window.__onlajn.sost().kod); let C = await okno('c', '&' + await hvost(A)); ok('третий по ссылке: «здесь уже играют двое», кнопка «Позвать своего друга»', await stroka(C, 'zanyato', 20000)); await C.waitForTimeout(500); let t = await vid(C); ok('слова третьему по таблице', t.stroka === 'здесь уже играют двое' && t.glav === 'Позвать своего друга', t); await kadr(C, 'tretij');
   await kn(C, 'glav'); ok('«Позвать своего друга»: Д1', await ekran(C, 'D1', 5000));
   await B.evaluate(() => window.__onlajn.MN.sdayus()); ok('друг сдался при третьем на связи: у меня П2', await ekran(A, 'P2'), await vid(A)); await A.waitForTimeout(700); await domoj(A); await ekran(B, 'B1', 8000); await domoj(B);
   // вход по коду: «С кем играть» → «У меня есть код». Чужой код — «Такого кода нет» (25 с сдвигаем), свой — Д6 у обоих
   await vdvoem(A); await ekran(A, MENYU ? 'D4 D2' : 'D3 D2', 10000); await A.waitForTimeout(400); await kn(A, 'imya'); await A.tap('.dv.sk:not([hidden]) [data-k="novyj"]', { timeout: 5000 }); await ekran(A, 'D1'); await A.waitForTimeout(400); await kn(A, 'glav'); await ekran(A, 'D5'); const k2 = await A.evaluate(() => window.__onlajn.sost().kod);
-  await kn(C, 'imya'); await C.tap('.dv.sk:not([hidden]) [data-k="kod_otkryt"]', { timeout: 5000 }); await C.fill('.dv.sk .kd5 input', '00000'); ok('пятая цифра сразу отправляет: «Ищем игру…»', await zhdi(C, () => /Ищем игру/.test(document.querySelector('.dv.sk').innerText), null, 4000)); await sdvig(C, 26);
+  await kn(C, 'imya'); await C.tap('.dv.sk:not([hidden]) [data-k="kod_otkryt"]', { timeout: 5000 }); await C.fill('.dv.sk .kd5 input', '0000000000'); ok('десятая цифра сразу отправляет: «Ищем игру…»', await zhdi(C, () => /Ищем игру/.test(document.querySelector('.dv.sk').innerText), null, 4000)); await sdvig(C, 26);
   ok('кода нет: «Такого кода нет», окошки пустые', await zhdi(C, () => /Такого кода нет/.test(document.querySelector('.dv.sk').innerText) && !document.querySelector('.dv.sk .kd5 input').value, null, 8000)); await kadr(C, 'net_koda');
   await C.fill('.dv.sk .kd5 input', k2); ok('вошёл по коду: Д6 у обоих', await ekran(C, 'D6', 30000) && await ekran(A, 'D6', 8000), [await vid(A, v => v.s), await vid(C, v => v.s)]);
   // Д2: друг давно молчит («в сети» гаснет через 150 с — двигаем часы)

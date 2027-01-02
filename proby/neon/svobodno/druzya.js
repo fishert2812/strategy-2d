@@ -11,6 +11,7 @@ import { svyaz, vkladki, KOREN } from './svyaz.js';
 import { tx } from './teksty.js';
 import { imya as imyaIz, chislo, godno, sluchajnoe } from './imena.js';
 import { osnova } from './ssylki.js';
+import { izSekreta, goden as godenN } from './zamok_vstrechi.js';
 const GODEN = /^[a-z0-9]{1,24}$/; // номер игрока, как его делает sozdatDruzej. Номер встаёт в адрес трубки, а там «#», «+» и «/» — свои знаки: с таким «другом» ящик рвёт связь снова и снова
 export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса), zovut(z) — друг зовёт в партию, obnovit() — список поменялся
   const O = c.D.onlajn.druzya, sfx = c.Q.get('profil') || '', KY = 'neon_ya' + sfx, KD = 'neon_druzya' + sfx, KN = 'neon_novyj' + sfx; // profil — для проверки двумя окнами
@@ -23,6 +24,11 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   let druzya = chitat(KD, []); { const g = druzya.filter(d => d && GODEN.test(d.id)); if (g.length !== druzya.length) pisat(KD, druzya = g); } /* негодный номер мог лечь в память от прежних версий */ let sv = null, gotov = false, vidno = !document.hidden; const sost = {}; // sost[id] — последняя записка друга
   const rek = {}; let rekMoj = null, naRek = null; /* рекорды уровней: rek[id] — { ключ уровня: секунды } из трубки друга …/rek; rekMoj — своё письмо, ждёт связи */ const vyz = {}; let vyzMoj = null, naVyz = null; // вызов дня: vyz[id] — письмо друга { den, t, imya } из его трубки …/vyzov; vyzMoj — своё письмо, ждёт связи
   const tr = (id, k) => `${KOREN}/u/${id}/${k}`;
+  // Зов под замком (АРИЗ design/pochinki_0201/ariz_vstrecha_zamok.md): у пары, которая уже встречалась под замком, есть общий секрет (d.ps, его кладёт onlajn.js → sekret). Зов такой паре закрыт им: номера приглашения на сервере не видно.
+  // Пары без секрета (друг добавлен ссылкой «Добавь меня» или встречались до этой версии) зовут открыто один раз: kod — метка звонка для игры старой версии, nm — номер. Открытому зову от имени друга, с которым секрет есть, не верим.
+  const ZDL = c.D.onlajn.zamok.dlina, goden = k => godenN(String(k == null ? '' : k), ZDL), zmk = {}, zamD = d => { const q = zmk[d.id]; if (q && q.ps === d.ps) return q.p; const p = izSekreta(d.ps); zmk[d.id] = { ps: d.ps, p }; return p; }, metki = {}, zhdutS = {};
+  function zovPrishel(m, podZamkom) { if (!m || !m.ot || !GODEN.test(m.ot.id) || m.ot.id === ya.id) return; const d0 = druzya.find(x => x.id === m.ot.id); if (!podZamkom && d0 && d0.ps && m.kod) return;
+    if (!podZamkom && goden(m.nm)) { metki[m.nm] = String(m.kod || ''); m.kod = m.nm; } delete m.nm; m.ot = { id: String(m.ot.id), im: m.ot.im, imya: pokaz(m.ot) }; dobavit(m.ot); if (m.kod && Date.now() - (m.t || 0) < O.zov_s * 1000) c.zovut(m); }
   const svoe = () => !!ya.svoe || !/^\D*\d{4}$/.test(ya.imya); /* блок 5, 5.7: имя «Игрок 1234» игрок не выбирал — в поле зовём «Твоё имя», друг видит прежнее */
   const zapiska = () => { if (!gotov) return; sv.poslat({ v: vidno ? 1 : 0, im: ya.im, imya: moe(), t: Date.now() }, tr(ya.id, 's'), true); };
   function podkl() { // одна связь на всё: своя трубка приглашений и трубки «я тут» всех друзей
@@ -34,13 +40,13 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   function pismo(m, t) {
     { const d = druzya.find(q => t === tr(q.id, 'rek')); if (d) { if (m && m.rek && typeof m.rek === 'object') { const r = {}; for (const k of Object.keys(m.rek).slice(0, O.rek_urovnej)) if (+m.rek[k] > 0) r[String(k).slice(0, 6)] = +m.rek[k]; rek[d.id] = r; if (naRek) naRek(); } return; } }
     { const d = druzya.find(q => t === tr(q.id, 'vyzov')); if (d) { if (m && m.den > 0 && m.t > 0) { vyz[d.id] = { den: +m.den, t: +m.t }; if (naVyz) naVyz(); } return; } }
-    if (t === tr(ya.id, 'zov')) { if (m.ot && GODEN.test(m.ot.id) && m.ot.id !== ya.id) { m.ot = { id: String(m.ot.id), im: m.ot.im, imya: pokaz(m.ot) }; dobavit(m.ot); if (m.kod && Date.now() - (m.t || 0) < O.zov_s * 1000) c.zovut(m); } return; }
+    if (t === tr(ya.id, 'zov')) { if (m && typeof m.od === 'string' && typeof m.z === 'string') { const d = druzya.find(x => x.id === m.od); if (d && d.ps) zamD(d).then(z => z.otkryt({ z: m.z }, t)).then(o => { if (o && o.ot && o.ot.id === d.id) zovPrishel(o, true); }).catch(() => {}); return; } zovPrishel(m, false); return; }
     const d = druzya.find(q => t === tr(q.id, 's')); if (!d) return; sost[d.id] = m; if ((m.imya && m.imya !== d.imya) || (godno(m.im) && m.im !== d.im)) { if (m.imya) d.imya = String(m.imya).slice(0, 24); if (godno(m.im)) d.im = m.im; pisat(KD, druzya); } c.obnovit();
   }
   function dobavit(q, otvet = false) { // q: { id, im, imya }; otvet — сказать ему, чтобы и он нас добавил
     if (!q || !GODEN.test(q.id) || q.id === ya.id) return; const d = druzya.find(x => x.id === q.id);
     if (d) { if ((q.imya && d.imya !== q.imya) || (godno(q.im) && d.im !== q.im)) { if (q.imya) d.imya = String(q.imya).slice(0, 24); if (godno(q.im)) d.im = q.im; pisat(KD, druzya); } return; }
-    { const id = String(q.id); druzya.push({ id, im: chislo(q.im, id), imya: String(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24) }); } pisat(KD, druzya); podkl(); c.obnovit();
+    { const id = String(q.id); druzya.push({ id, im: chislo(q.im, id), imya: String(q.imya || tx(c.D.tekst, 'vdvoem.drug')).slice(0, 24), ...(zhdutS[id] ? { ps: zhdutS[id] } : {}) }); delete zhdutS[id]; } pisat(KD, druzya); podkl(); c.obnovit();
     if (otvet) setTimeout(() => sv && sv.poslat({ ot: { id: ya.id, im: ya.im, imya: moe() }, t: Date.now() }, tr(q.id, 'zov')), 1500);
   }
   const vSeti = id => { const m = sost[id]; return !!m && m.v === 1 && Date.now() - m.t < O.zhiv_s * 1000; };
@@ -51,8 +57,11 @@ export function sozdatDruzej(c) { // c: D, $, Q (параметры адреса
   { const id = c.Q.get('drug_id'); if (GODEN.test(id || '') && id !== ya.id && !druzya.some(d => d.id === id)) gost = { id, im: c.Q.has('im') ? +c.Q.get('im') : null, imya: c.Q.get('imya') || tx(c.D.tekst, 'vdvoem.drug') }; else if (id !== null) izAdresa(); }
   podkl();
   return {
-    ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), nabor, dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(d => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })),
-    zovi(id, kod, b, sl = '') { return sv && sv.poslat({ ot: { id: ya.id, im: ya.im, imya: moe() }, kod, b, t: Date.now(), ...(sl ? { sl } : {}) }, tr(id, 'zov')); }, // sl — слово о зове: '' зову, 'snyat' передумал; ответы: 'vidno', 'boj', 'zanyat', 'net'
+    ya: () => ({ id: ya.id, im: ya.im, imya: moe() }), bezImeni: () => !nabor && !svoe(), nabor, dobavit, vSeti, pokaz, /* pokaz — имя друга для дома-галактики (dom.js): он читает список друзей из памяти сам */ spisok: () => druzya.map(({ ps, ...d }) => ({ ...d, imya: pokaz(d), v: vSeti(d.id) })), /* секрет пары из памяти наружу не отдаём */
+    sekret(id, ps) { if (!GODEN.test(id) || id === ya.id || typeof ps !== 'string' || ps.length !== 43) return; const d = druzya.find(x => x.id === id); if (!d) zhdutS[id] = ps; else if (d.ps !== ps) { d.ps = ps; pisat(KD, druzya); } }, estSekret: id => { const d = druzya.find(x => x.id === id); return !!(d && d.ps); },
+    zovi(id, kod, b, sl = '', zv = '') { if (!sv) return sv; const d = druzya.find(x => x.id === id), o = { ot: { id: ya.id, im: ya.im, imya: moe() }, kod, b, t: Date.now(), ...(sl ? { sl } : {}) }, T = tr(id, 'zov'); if (zv) metki[kod] = zv;
+      if (d && d.ps) { if (!gotov) return false; zamD(d).then(z => z.zakryt(o, T)).then(p => { if (sv) sv.poslat({ od: ya.id, z: p.z }, T); }).catch(() => {}); return true; }
+      return sv.poslat(goden(kod) ? { ...o, kod: metki[kod] || '', nm: kod } : o, T); }, // sl — слово о зове: '' зову, 'snyat' передумал; ответы: 'vidno', 'boj', 'zanyat', 'net'
     prosit: () => { if (gost && druzya.some(d => d.id === gost.id)) { gost = null; izAdresa(); } return gost && pokaz(gost); }, // подружились, пока вопрос ждал (он позвал сам): спрашивать не о чем
     otvet(da) { const q = gost; gost = null; if (!q) return; izAdresa(); if (da) dobavit(q, true); }, // prosit — имя того, чья ссылка «Добавь меня» ждёт ответа
     ubrat(id) { druzya = druzya.filter(d => d.id !== id); pisat(KD, druzya); podkl(); },
