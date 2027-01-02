@@ -68,13 +68,13 @@ export function sobrat(b, semya, tel, o) { const D = chisla(o), st = BL.stupen(b
 }
 
 // Одна партия робота. semya — семя руки робота; вернёт строку записи r и память телефона после партии (tel не портится).
-export function partiya(b, semya, tel, nastr = {}) { const o = { ...NASTR, ...nastr }, novichok = o.sopernik === 'novichok';
+export function partiya(b, semya, tel, nastr = {}) { const o = { ...NASTR, ...nastr }, dt0 = o.dt, novichok = o.sopernik === 'novichok';
   if (!ROB[o.robot]) throw new Error(`робота «${o.robot}» нет; есть: ${ROBOTY.join(', ')}`);
   const bylR = Math.random, bylRuka = { ...RUKA }; Math.random = sluchaj(semya); Object.assign(RUKA, { on: o.drozh != null, um: false, drozh: o.drozh ?? 0 }); // рука робота берёт дрожь из Math.random: на время партии он с семенем
   try {
     const { S, P, nt, mk, vkl, rzV, sost } = sobrat(b, o.polya === 'igra' ? BL.semya(b) : semya, tel, o), rb = ROB[o.robot](semya * 3 + 1), pcZ = P.pocherk ? PC.novyj() : null, sily = []; let palec = 1, sek = 0;
     while (!S.itog && S.t < o.predel_s) {
-      shag(S, P, o.dt); if (pcZ) PC.shag(pcZ, S, P); if (nt.dz) DZ.shag(DJ, MJ, NJm, nt, S, P, o.dt); else NT.shag(novichok ? NJ : NJm, nt, S, P, o.dt); S.sob.length = 0; if (S.itog) break;
+      if (o.tempo) { const k = o.tempo(S, P, dt0); o.dt = dt0 * k; } /* экран замедляет последний удар (posled_udar.js): тот же бой мелким шагом */ shag(S, P, o.dt); if (pcZ) PC.shag(pcZ, S, P); if (nt.dz) DZ.shag(DJ, MJ, NJm, nt, S, P, o.dt); else NT.shag(novichok ? NJ : NJm, nt, S, P, o.dt); S.sob.length = 0; if (S.itog) break;
       if (S.t >= sek) { sek++; const pl = k => S.doma.filter(d => d.vlad === k && d.tip !== 'hq').length; sily.push([+S.t.toFixed(1), Math.round(sila(S, 1)), Math.round(sila(S, 2)), pl(1), pl(2)]); }
       if ((palec -= o.dt) <= 0) { palec = rb(S, P); S.sob.length = 0; MK.kas(MJ, S); }
     }
