@@ -99,7 +99,7 @@ export function sozdat(c) { // c: D, $, shag, poslat, novaya(pov), menu(v), S(),
     chasy = []; snimki = {}; sled = {}; prinyato = { 1: 0, 2: 0 }; slyshal = performance.now(); vidal = new Set(); svezhie = []; zhdut = []; pred = znayu = hnDo = hodN = 0; hodTik = -99; zametka = '';
     plK = pl && plNajti(pl) ? pl : ''; c.novaya({ semya, ur: 0, zakon: '', stol: '', pole: plK ? plNajti(plK) : null, onlajn: { ...Object.fromEntries(O.vkl.map(k => [k, true])), ...(svR ? { svob: true, ...Object.fromEntries(zkK.map(k => [k, true])) } : {}) } }); P = c.P();
     V = c.S(); V.botT = 1e12; delete V.mest; V.rs = V.rs0 = semya >>> 0; rng(V); Kc = klon(V); K = klon(V); SV.sbros(); dozhd = []; V.poslano = V.kasaniy = V.zahvatov = 0; vid([]);
-    document.body.classList.add('onl'); c.menu(''); $('podskazka').textContent = ''; OT.z('вдвоём', 'партия', rol === 'h' ? 'я хозяин' : 'я друг', 'код ' + kod, 'расклад ' + semya, 'поле ' + (plK ? (plNajti(plK) || {}).imya + ' ' + plK : 'из зерна'));
+    document.body.classList.add('onl'); c.menu(''); $('podskazka').textContent = ''; OT.z('вдвоём', 'партия', rol === 'h' ? 'я хозяин' : 'я друг', /* номер приглашения в журнал не пишем: письма о боях лежат в открытой ветке, номеру там не место (02.01.2027); пару писем сводит расклад */ 'расклад ' + semya, 'поле ' + (plK ? (plNajti(plK) || {}).imya + ' ' + plK : 'из зерна'));
     if (rol === 'g') otchet(true); zapomnit(); zaderzhatNazad();
   }
   // Поле, как я его точно знаю, и ходы после него: письмо вернувшемуся другу и запись в памяти телефона. Закрыли игру оба — бой поднимается из записей (правда — у хозяина)
